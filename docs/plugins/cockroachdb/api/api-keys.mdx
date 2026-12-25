@@ -1,0 +1,243 @@
+---
+title: "CockroachDB API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "CockroachDB API reference for Api Keys: 5 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create an API key for a service account. The reply holds the secret once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.apiKeys.create({
+	body: { name: 'pipeline', service_account_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  service_account_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  service_account_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Get one API key's name and service account. The secret is never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.apiKeys.get({ id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | the ID of the api key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API keys by name and service account. The secrets are never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_account_id` | `string \| number` | No | Optional filter to limit the response to include only api keys for a specific service account. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_keys` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api_keys full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  service_account_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`apiKeys.remove`
+
+Delete an API key. Everything that uses it stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.apiKeys.remove({ id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the api key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`apiKeys.rename`
+
+Rename an API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.cockroachdb.api.apiKeys.rename({
+	id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+	body: { name: 'pipeline-2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the api key. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

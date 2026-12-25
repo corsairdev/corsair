@@ -110,9 +110,9 @@ describe('batches name what is missing', () => {
 	const GONE = 'ENSG00000999999';
 	it('genes by ID', async () => {
 		replies({ [ID]: { id: ID }, [GONE]: null });
-		await expect(
-			genes.lookupMany({ ids: [ID, GONE] }),
-		).resolves.toMatchObject({ missing: [GONE] });
+		await expect(genes.lookupMany({ ids: [ID, GONE] })).resolves.toMatchObject({
+			missing: [GONE],
+		});
 	});
 	it('genes by symbol', async () => {
 		replies({ BRCA2: { id: ID } });
@@ -128,9 +128,9 @@ describe('batches name what is missing', () => {
 	});
 	it('sequences', async () => {
 		replies([{ id: ID, query: ID, seq: 'AC' }]);
-		await expect(
-			sequences.getMany({ ids: [ID, GONE] }),
-		).resolves.toMatchObject({ missing: [GONE] });
+		await expect(sequences.getMany({ ids: [ID, GONE] })).resolves.toMatchObject(
+			{ missing: [GONE] },
+		);
 	});
 	it('places, and the ones cut at the end of a chromosome', async () => {
 		replies([bases('X:1-4', 'ACGT'), bases('X:9-20', 'ACG')]);
@@ -247,7 +247,9 @@ describe('inputs that Ensembl misreads or refuses', () => {
 		async (score) => {
 			const fetched = replies([]);
 			const args = { species: 'human', ids: ['rs7412'], [score]: true };
-			await expect(variants.predictById(args)).rejects.toThrow('does not exist');
+			await expect(variants.predictById(args)).rejects.toThrow(
+				'does not exist',
+			);
 			expect(fetched).not.toHaveBeenCalled();
 		},
 	);

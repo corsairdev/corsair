@@ -1,0 +1,181 @@
+---
+title: "HYROS API: Ads"
+sidebarTitle: "Ads"
+description: "HYROS API reference for Ads: 3 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOnPlatform
+
+`ads.getOnPlatform`
+
+Read the status and daily budget of Meta ad sets from Meta itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.ads.getOnPlatform({
+	adSourceIds: ['120210000000000001', '120210000000000002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adSourceIds` | `(string \| number)[]` | Yes | The adSource.adSourceId of the ads to read, as returned by GET /api/v1.0/sources or GET /api/v1.0/ads. Each must belong to a Meta source of the account. Maximum of 50 ids; a repeated id is read once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  adSourceId?: string | number | null,
+  status?: string | number | null,
+  dailyBudget?: number | string | null,
+  todaySpend?: number | string | null,
+  currency?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ads.list`
+
+List ads with their sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.ads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationType` | `FACEBOOK \| GOOGLE \| GOOGLE_V2 \| TIKTOK \| SNAPCHAT \| LINKEDIN \| TWITTER \| PINTEREST \| BING \| REDDIT \| APPLOVIN \| WHOP_ADS` | No | — |
+| `adSourceIds` | `string[]` | No | List of ad source ids to retrieve. Maximum of 50 ad source ids. |
+| `pageSize` | `number` | No | Between 1 and 250. |
+| `pageId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name?: string | number | null,
+  adSource?: {
+    adSourceId?: string | number | null,
+    adAccountId?: string | number | null,
+    platform?: string | number | null
+  } | null,
+  source?: {
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    creationDate?: number | string | null
+  } | null,
+  creationDate?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOnPlatform
+
+`ads.updateOnPlatform`
+
+Turn Meta ad sets on or off and set their daily budget, which changes what you spend. Up to 50 at once. HYROS passes this on to Meta and does not say whether Meta did it: check with ads.getOnPlatform. Meta takes one change per ad set every 30 seconds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.ads.updateOnPlatform({
+	ads: [{ adSourceId: '120210000000000001', status: 'PAUSED' }, { adSourceId: '120210000000000002', status: 'ACTIVE', dailyBudget: 50 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ads` | `object[]` | Yes | The ads to update. Maximum of 50 ads. |
+
+<AccordionGroup>
+<Accordion title="ads full type">
+
+```text
+{
+  adSourceId: string | number,
+  status: ACTIVE | PAUSED,
+  dailyBudget?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

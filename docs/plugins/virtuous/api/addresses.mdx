@@ -1,0 +1,358 @@
+---
+title: "Virtuous API: Addresses"
+sidebarTitle: "Addresses"
+description: "Virtuous API reference for Addresses: 7 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`addresses.archive`
+
+Archives the address so it is no longer used for mailings while remaining on the record for history.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.addresses.archive({ contactAddressId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactAddressId` | `string \| number` | Yes | The contact address identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`addresses.create`
+
+Adds an address to an existing contact. Use setAsPrimary to make it the contact's mailing address, and the start and end month and day fields for a seasonal address.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.addresses.create({
+	body: {
+		contactId: 1,
+		label: 'Home',
+		address1: '1007 Mountain Drive',
+		address2: 'Suite 1',
+		city: 'Gotham',
+		state: 'NJ',
+		postal: '07001',
+		country: 'US',
+		setAsPrimary: true,
+		startMonth: 1,
+		startDay: 1,
+		endMonth: 12,
+		endDay: 31,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactId?: string | number,
+  label?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  postal?: string,
+  country?: string,
+  setAsPrimary?: boolean,
+  startMonth?: number,
+  startDay?: number,
+  endMonth?: number,
+  endDay?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `label` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `JsonValue \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `postal` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `isPrimary` | `boolean \| string \| null` | No | — |
+| `canBePrimary` | `boolean \| string \| null` | No | — |
+| `startMonth` | `JsonValue \| null` | No | — |
+| `startDay` | `JsonValue \| null` | No | — |
+| `endMonth` | `JsonValue \| null` | No | — |
+| `endDay` | `JsonValue \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`addresses.get`
+
+Returns a single address on a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.addresses.get({ contactAddressId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactAddressId` | `string \| number` | Yes | The contact address identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `label` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `JsonValue \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `postal` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `isPrimary` | `boolean \| string \| null` | No | — |
+| `canBePrimary` | `boolean \| string \| null` | No | — |
+| `startMonth` | `JsonValue \| null` | No | — |
+| `startDay` | `JsonValue \| null` | No | — |
+| `endMonth` | `JsonValue \| null` | No | — |
+| `endDay` | `JsonValue \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listByContact
+
+`addresses.listByContact`
+
+Returns the addresses on the contact, including which one is primary and any seasonal start and end dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.addresses.listByContact({ contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`addresses.remove`
+
+Deletes the address from its contact. To keep the address for history, archive it instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.addresses.remove({ contactAddressId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactAddressId` | `string \| number` | Yes | The contact address identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`addresses.replace`
+
+Write a whole contact address. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls setAsPrimary isPrimary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.addresses.replace({
+	contactAddressId: 4821,
+	body: {
+		label: 'Home',
+		address1: '1007 Mountain Drive',
+		address2: 'Suite 1',
+		city: 'Gotham',
+		state: 'NJ',
+		postal: '07001',
+		country: 'US',
+		setAsPrimary: true,
+		startMonth: 1,
+		startDay: 1,
+		endMonth: 12,
+		endDay: 31,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactAddressId` | `string \| number` | Yes | The contact address identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal?: string | null,
+  country?: string | null,
+  setAsPrimary?: boolean | null,
+  startMonth?: number | null,
+  startDay?: number | null,
+  endMonth?: number | null,
+  endDay?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `label` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `JsonValue \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `postal` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `isPrimary` | `boolean \| string \| null` | No | — |
+| `canBePrimary` | `boolean \| string \| null` | No | — |
+| `startMonth` | `JsonValue \| null` | No | — |
+| `startDay` | `JsonValue \| null` | No | — |
+| `endMonth` | `JsonValue \| null` | No | — |
+| `endDay` | `JsonValue \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## unarchive
+
+`addresses.unarchive`
+
+Restores an archived address so it can be used again. It does not become the primary address.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.addresses.unarchive({ contactAddressId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactAddressId` | `string \| number` | Yes | The contact address identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+

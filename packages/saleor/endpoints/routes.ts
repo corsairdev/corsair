@@ -2663,7 +2663,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'List what a webhook sent lately and how the receiver answered.',
+			"List what a webhook sent lately and how the receiver answered. Each delivery has its newest 5 attempts, and older ones can't be read here.",
 	},
 	'webhooks.getSamplePayload': {
 		method: 'POST',

@@ -1,0 +1,447 @@
+---
+title: "Guesty API: Addresses"
+sidebarTitle: "Addresses"
+description: "Guesty API reference for Addresses: 4 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## geocode
+
+`addresses.geocode`
+
+Turn a full address into coordinates and separate address fields. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.addresses.geocode({
+	body: {
+		address: { full: '30-19 32nd St, Long Island City, NY 11102, USA' },
+		publishedAddress: { full: '30-19 32nd St, Long Island City, NY 11102, USA' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    full?: string
+  },
+  publishedAddress: {
+    full?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`addresses.get`
+
+Read the address of a property.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.addresses.get({ id: '5b2149c9f579400024388c47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The Guesty ID of the property for which you would like to retrieve the address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `isPublishedAddressEnabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null,
+  apartment?: string | null,
+  county?: string | null,
+  floor?: string | null,
+  unitNumber?: string | null,
+  neighborhood?: string | null,
+  searchable?: string | null,
+  buildingName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null,
+  apartment?: string | null,
+  county?: string | null,
+  floor?: string | null,
+  unitNumber?: string | null,
+  neighborhood?: string | null,
+  searchable?: string | null,
+  buildingName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`addresses.update`
+
+Replace the address of a property. If it is a multi-unit, all sub-units are updated too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.addresses.update({
+	id: '5b2149c9f579400024388c47',
+	body: {
+		address: {
+			location: {},
+		},
+		publishedAddress: {
+			location: {},
+		},
+		isPublishedAddressEnabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The Guesty ID of the property for which you would like to edit the address. If it is a multi-unit parent, all sub-units will be updated too. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    full?: string,
+    apartment?: string,
+    city?: string,
+    country?: string,
+    county?: string,
+    floor?: string,
+    unitNumber?: string,
+    location: {
+      lat?: number,
+      lng?: number
+    },
+    neighborhood?: string,
+    searchable?: string,
+    state?: string,
+    street?: string,
+    zipcode?: string,
+    buildingName?: string
+  },
+  publishedAddress: {
+    full?: string,
+    apartment?: string,
+    city?: string,
+    country?: string,
+    county?: string,
+    floor?: string,
+    unitNumber?: string,
+    location: {
+      lat?: number,
+      lng?: number
+    },
+    neighborhood?: string,
+    searchable?: string,
+    state?: string,
+    street?: string,
+    zipcode?: string,
+    buildingName?: string
+  },
+  isPublishedAddressEnabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `isPublishedAddressEnabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComplex
+
+`addresses.updateComplex`
+
+Replace the address of a complex. All its properties are updated too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.addresses.updateComplex({
+	id: '5b2149c9f579400024388c47',
+	body: {
+		address: {
+			location: {},
+		},
+		publishedAddress: {
+			location: {},
+		},
+		isPublishedAddressEnabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The Guesty ID of the complex for which you would like to edit the address. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    full?: string,
+    apartment?: string,
+    city?: string,
+    country?: string,
+    county?: string,
+    floor?: string,
+    unitNumber?: string,
+    location: {
+      lat?: number,
+      lng?: number
+    },
+    neighborhood?: string,
+    searchable?: string,
+    state?: string,
+    street?: string,
+    zipcode?: string,
+    buildingName?: string
+  },
+  publishedAddress: {
+    full?: string,
+    apartment?: string,
+    city?: string,
+    country?: string,
+    county?: string,
+    floor?: string,
+    unitNumber?: string,
+    location: {
+      lat?: number,
+      lng?: number
+    },
+    neighborhood?: string,
+    searchable?: string,
+    state?: string,
+    street?: string,
+    zipcode?: string,
+    buildingName?: string
+  },
+  isPublishedAddressEnabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `publishedAddress` | `object \| null` | No | — |
+| `isPublishedAddressEnabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishedAddress full type">
+
+```text
+{
+  full?: string | null,
+  city?: string | null,
+  country?: string | null,
+  location?: {
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null,
+  state?: string | null,
+  street?: string | null,
+  zipcode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

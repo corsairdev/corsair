@@ -13,7 +13,7 @@ Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every ope
 
 `regions.getAlignment`
 
-Compare a place in the genome with other species: aligned sequences in blocks.
+Compare a place in the genome with other species: aligned sequences in blocks. Human positions are on GRCh38.
 
 **Risk:** `read`
 
@@ -33,10 +33,15 @@ await corsair.ensembl.api.regions.getAlignment({ species: 'homo_sapiens', region
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -56,13 +61,14 @@ await corsair.ensembl.api.regions.getAlignment({ species: 'homo_sapiens', region
 </AccordionGroup>
 
 
+
 ---
 
 ## listFeatures
 
 `regions.listFeatures`
 
-List genes, transcripts, variants, regulatory elements and other features in a place in the genome.
+List genes, transcripts, variants, regulatory elements and other features in a place in the genome. Human positions are on GRCh38 unless assembly says GRCh37.
 
 **Risk:** `read`
 
@@ -81,17 +87,22 @@ await corsair.ensembl.api.regions.listFeatures({
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `region` | `string` | Yes | Place in the genome, as chromosome:start-end, such as 7:140719327-140724764. At most 5 million bases. |
 | `features` | `(band \| gene \| transcript \| cds \| exon \| repeat \| simple \| misc \| variation \| somatic_variation \| structural_variation \| somatic_structural_variation \| constrained \| regulatory \| motif \| mane)[]` | Yes | What to list. variation can return very many records, so keep the region small. |
-| `biotype` | `string` | No | Only genes or transcripts of this biotype, such as protein_coding. |
-| `consequence` | `string` | No | Only variants with this effect, as a Sequence Ontology term such as missense_variant or SO:0001583. |
+| `biotype` | `string` | No | Only genes or transcripts of this biotype, in the exact form of species.listBiotypes, such as protein_coding. |
+| `consequence` | `string` | No | Only variants with this effect, as the exact Sequence Ontology term, such as missense_variant or SO:0001583. reference.listConsequences has them. |
 | `variant_set` | `string` | No | Only variants in this set, such as ClinVar or 1kg_3. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -140,6 +151,7 @@ await corsair.ensembl.api.regions.listFeatures({
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -163,18 +175,23 @@ await corsair.ensembl.api.regions.listFeaturesAt({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the gene, transcript or exon, such as ENSG00000157764. |
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript or exon, such as ENSG00000157764. Leave out the version at the end, such as .16. |
 | `features` | `(band \| gene \| transcript \| cds \| exon \| repeat \| simple \| misc \| variation \| somatic_variation \| structural_variation \| somatic_structural_variation \| constrained \| regulatory \| motif \| mane)[]` | Yes | What to list. variation can return very many records, so keep the region small. |
-| `biotype` | `string` | No | Only genes or transcripts of this biotype, such as protein_coding. |
-| `consequence` | `string` | No | Only variants with this effect, as a Sequence Ontology term such as missense_variant or SO:0001583. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `biotype` | `string` | No | Only genes or transcripts of this biotype, in the exact form of species.listBiotypes, such as protein_coding. |
+| `consequence` | `string` | No | Only variants with this effect, as the exact Sequence Ontology term, such as missense_variant or SO:0001583. reference.listConsequences has them. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -225,13 +242,14 @@ await corsair.ensembl.api.regions.listFeaturesAt({
 </AccordionGroup>
 
 
+
 ---
 
 ## listPhenotypes
 
 `regions.listPhenotypes`
 
-List phenotypes and diseases linked to variants and genes in a place in the genome.
+List phenotypes and diseases linked to variants and genes in a place in the genome. Human positions are on GRCh38 unless assembly says GRCh37.
 
 **Risk:** `read`
 
@@ -247,14 +265,19 @@ await corsair.ensembl.api.regions.listPhenotypes({ species: 'homo_sapiens', regi
 | `region` | `string` | Yes | Place in the genome, as chromosome:start-end, such as 9:22125500-22136000. At most 5 million bases. |
 | `feature_type` | `Variation \| StructuralVariation \| Gene \| QTL` | No | Only phenotypes of this kind of feature. |
 | `include_pubmed_id` | `boolean` | No | Include PubMed IDs of the papers. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -283,6 +306,7 @@ await corsair.ensembl.api.regions.listPhenotypes({ species: 'homo_sapiens', regi
 </AccordionGroup>
 
 
+
 ---
 
 ## listProteinFeatures
@@ -304,14 +328,19 @@ await corsair.ensembl.api.regions.listProteinFeatures({ id: 'ENSP00000493543', t
 | `id` | `string` | Yes | Ensembl ID of the protein, such as ENSP00000493543. |
 | `feature` | `protein_feature \| transcript_variation \| somatic_transcript_variation \| residue_overlap \| translation_exon` | No | What to list. The default is protein_feature. |
 | `type` | `string` | No | Only from this source or of this effect, such as Pfam or missense_variant. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -343,6 +372,7 @@ await corsair.ensembl.api.regions.listProteinFeatures({ id: 'ENSP00000493543', t
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

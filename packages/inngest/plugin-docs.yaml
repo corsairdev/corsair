@@ -1,0 +1,373 @@
+displayName: Inngest
+domain: inngest.com
+description: Find failed Inngest runs, read their traces, rerun or cancel them, send events and invoke functions.
+category: developer
+readmeAuthLine: In the Inngest dashboard, an organization admin can create a key on the API keys page. Give it read access,
+  plus write access for what an agent may change. A signing key works too, for its own environment.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: apps.list
+overviewNote: 'In the Inngest dashboard, an organization admin can create a key on the API keys page. Give it read access,
+  plus write access for what an agent may change. A signing key works too, for its own environment.
+
+
+  Calls reach the production environment unless you pass `env` with another environment or branch name. envs.list shows the
+  custom ones.
+
+
+  To look into a failure, call runs.list with `status` `["FAILED"]`, then runs.getTrace to find the step and its error. runs.rerun
+  starts it again. events.send answers with an event ID: events.listRuns shows the runs it started.
+
+
+  Lists return one page. While `page.hasMore` is true, pass `page.cursor` back with the same filters, or the list is cut off.
+  An empty list can mean the wrong environment or a mistyped ID. events.list only looks at the last hour unless you set `from`.
+
+
+  Some replies leave out fields that are false, zero or empty, so a missing `hasMore` or `isPaused` means no.
+
+
+  Sandboxes, builds, deploys and compute logs belong to Inngest''s hosted compute, which is in beta and not on every account.
+
+
+  [API reference](https://api-docs.inngest.com/v2)'
+examples:
+  read:
+    path: apps.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  account.get:
+    args: {}
+  account.getUsage:
+    args: {}
+  apps.list:
+    args: {}
+  apps.get:
+    args:
+      appId: shop
+  apps.remove:
+    args:
+      appId: shop
+  apps.listSyncs:
+    args:
+      appId: shop
+  apps.getSync:
+    args:
+      appId: shop
+      syncId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  apps.sync:
+    args:
+      appId: shop
+      body:
+        url: https://shop.example.org/api/inngest
+  functions.list:
+    args: {}
+  functions.listByApp:
+    args:
+      appId: shop
+  functions.get:
+    args:
+      appId: shop
+      functionId: send-receipt
+  functions.invoke:
+    args:
+      appId: shop
+      functionId: send-receipt
+      body:
+        data:
+          orderId: '1001'
+        idempotencyKey: receipt-1001
+  functions.pause:
+    args:
+      appId: shop
+      functionId: send-receipt
+  functions.resume:
+    args:
+      appId: shop
+      functionId: send-receipt
+  functions.pauseMany:
+    args:
+      appId: shop
+      body:
+        functionIds:
+        - send-receipt
+        - sync-stock
+  functions.resumeMany:
+    args:
+      appId: shop
+      body:
+        functionIds:
+        - send-receipt
+        - sync-stock
+  functions.archive:
+    args:
+      appId: shop
+      functionId: send-receipt
+  functions.unarchive:
+    args:
+      appId: shop
+      functionId: send-receipt
+  functions.getObjectState:
+    args:
+      appId: shop
+      functionId: send-receipt
+      key: cart-42
+  runs.listInboxEvents:
+    args:
+      runId: 01hp1zx8m3ng9vp6qn0xk7j4cy
+      inbox: default
+  runs.list:
+    args:
+      limit: 20
+      from: '2026-12-01T00:00:00Z'
+      until: '2026-12-02T00:00:00Z'
+      status:
+      - FAILED
+  runs.listByFunction:
+    args:
+      appId: shop
+      functionId: send-receipt
+      limit: 20
+      status:
+      - FAILED
+      - CANCELLED
+  runs.get:
+    args:
+      runId: 01hp1zx8m3ng9vp6qn0xk7j4cy
+      include:
+      - output
+  runs.getTrace:
+    args:
+      runId: 01hp1zx8m3ng9vp6qn0xk7j4cy
+      include:
+      - output
+  runs.cancel:
+    args:
+      runId: 01hp1zx8m3ng9vp6qn0xk7j4cy
+  runs.rerun:
+    args:
+      runId: 01hp1zx8m3ng9vp6qn0xk7j4cy
+      body:
+        fromStep:
+          stepId: charge-card
+  runs.addScores:
+    args:
+      runId: 01hp1zx8m3ng9vp6qn0xk7j4cy
+      body:
+      - name: accuracy
+        value: 0.95
+  runs.cancelMany:
+    args:
+      appId: shop
+      functionId: send-receipt
+      body:
+        from: '2026-12-01T00:00:00Z'
+        until: '2026-12-02T00:00:00Z'
+        if: event.data.plan == 'free'
+        name: Stop the bad batch
+  runs.replay:
+    args:
+      appId: shop
+      functionId: send-receipt
+      body:
+        name: Replay failed orders
+        from: '2026-12-01T00:00:00Z'
+        until: '2026-12-02T00:00:00Z'
+        statuses:
+        - FAILED
+  events.list:
+    args:
+      limit: 5
+      from: '2026-12-01T00:00:00Z'
+      until: '2026-12-02T00:00:00Z'
+      name:
+      - app/order.created
+      include:
+      - payload
+  events.get:
+    args:
+      eventId: 01K1QQ3VQ8R3M8QX4D51J8G7XH
+  events.listRuns:
+    args:
+      eventId: 01K1QQ3VQ8R3M8QX4D51J8G7XH
+  events.send:
+    args:
+      body:
+        name: app/order.created
+        data:
+          orderId: '1001'
+        id: order-created-1001
+  insights.listEventSchemas:
+    args: {}
+  insights.listTables:
+    args: {}
+  insights.query:
+    args:
+      body:
+        query: SELECT name, count(*) FROM events GROUP BY name LIMIT 10
+  experiments.list:
+    args: {}
+  experiments.listByFunction:
+    args:
+      appId: shop
+      functionId: send-receipt
+  experiments.get:
+    args:
+      appId: shop
+      functionId: send-receipt
+      experimentId: subject-line
+  sessions.listKeys:
+    args: {}
+  sessions.list:
+    args:
+      sessionKey: customer
+  sessions.listRuns:
+    args:
+      sessionKey: customer
+      sessionId: cus_123
+  envs.list:
+    args: {}
+  envs.create:
+    args:
+      body:
+        name: staging
+  envs.setArchived:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        isArchived: true
+  webhooks.list:
+    args:
+      env: production
+  webhooks.create:
+    args:
+      env: production
+      body:
+        name: Payments
+        transform: 'function transform(evt, headers = {}, queryParams = {}, raw = '''') { return { name: ''payments/received'',
+          data: evt }; }'
+        eventFilter:
+          events:
+          - payments/received
+          filter: ALLOW
+  webhooks.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      env: production
+      body:
+        name: Payments
+        transform: 'function transform(evt, headers = {}, queryParams = {}, raw = '''') { return { name: ''payments/received'',
+          data: evt }; }'
+  keys.listEventKeys:
+    args: {}
+  keys.listSigningKeys:
+    args: {}
+  compute.listLogs:
+    args:
+      from: '2026-12-01T00:00:00Z'
+      until: '2026-12-02T00:00:00Z'
+  builds.list:
+    args: {}
+  builds.get:
+    args:
+      buildId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  builds.cancel:
+    args:
+      buildId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deploys.list:
+    args: {}
+  deploys.get:
+    args:
+      deployId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deploys.cancel:
+    args:
+      deployId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  sandboxes.list:
+    args: {}
+  sandboxes.get:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  sandboxes.create:
+    args:
+      body:
+        name: report
+        vcpu: 1
+        memoryMb: 512
+  sandboxes.remove:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  sandboxes.pause:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  sandboxes.resume:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  sandboxes.exec:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        command:
+        - python
+        - report.py
+        cwd: /work
+        timeout: 20s
+  sandboxes.readFile:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      path: /work/report.csv
+  sandboxes.writeFile:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      path: /work/report.csv
+      file:
+        base64: YSxiCjEsMgo=
+        filename: report.csv
+        contentType: text/csv
+  processes.list:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  processes.get:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      processId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  processes.start:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        command:
+        - python
+        - serve.py
+        cwd: /work
+  processes.getOutput:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      processId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  processes.signal:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      processId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        signal: 15
+        includeChildren: true
+  processes.wait:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      processId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  snapshots.list:
+    args: {}
+  snapshots.get:
+    args:
+      snapshotId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  snapshots.create:
+    args:
+      sandboxId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: ready
+  snapshots.remove:
+    args:
+      snapshotId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d

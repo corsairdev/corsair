@@ -25,7 +25,7 @@ await corsair.ensembl.api.sequences.get({ id: 'ENSP00000493543', type: 'protein'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the gene, transcript, exon or protein, such as ENSP00000493543. |
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript, exon or protein, such as ENSP00000493543. Leave out the version at the end, such as .16. |
 | `type` | `genomic \| cdna \| cds \| protein` | No | cdna is the spliced transcript, cds only its coding part, protein the translation. The default is genomic, or protein for a protein ID. |
 | `start` | `number` | No | Where to begin within it, from 1. Not together with the expand inputs. |
 | `end` | `number` | No | Where to stop within it. |
@@ -33,7 +33,7 @@ await corsair.ensembl.api.sequences.get({ id: 'ENSP00000493543', type: 'protein'
 | `expand_3prime` | `number` | No | Extra bases after it. |
 | `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
 | `multiple_sequences` | `boolean` | No | Return every sequence when there is more than one, such as the proteins of a gene. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -69,7 +69,7 @@ await corsair.ensembl.api.sequences.get({ id: 'ENSP00000493543', type: 'protein'
 
 `sequences.getMany`
 
-Read the sequences of up to 50 IDs.
+Read the sequences of up to 50 IDs. `missing` holds the IDs without a sequence of this type.
 
 **Risk:** `read`
 
@@ -87,14 +87,19 @@ await corsair.ensembl.api.sequences.getMany({
 | `ids` | `string[]` | Yes | Ensembl IDs. |
 | `type` | `genomic \| cdna \| cds \| protein` | No | cdna is the spliced transcript, cds only its coding part, protein the translation. The default is genomic, or protein for a protein ID. |
 | `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -110,13 +115,14 @@ await corsair.ensembl.api.sequences.getMany({
 </AccordionGroup>
 
 
+
 ---
 
 ## getRegion
 
 `sequences.getRegion`
 
-Read the DNA of a place in the genome.
+Read the DNA of a place in the genome, on the forward strand unless the region ends in :-1. sequences.get reads a gene on its own strand instead. Human positions are on GRCh38 unless assembly says GRCh37. `note` says when the end of the chromosome cut the sequence short.
 
 **Risk:** `read`
 
@@ -133,7 +139,7 @@ await corsair.ensembl.api.sequences.getRegion({ species: 'human', region: 'X:100
 | `expand_5prime` | `number` | No | Extra bases before it. |
 | `expand_3prime` | `number` | No | Extra bases after it. |
 | `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -147,6 +153,7 @@ await corsair.ensembl.api.sequences.getRegion({ species: 'human', region: 'X:100
 | `molecule` | `string \| null` | No | — |
 | `id` | `number \| string \| null` | No | — |
 | `version` | `number \| string \| null` | No | — |
+| `note` | `string` | No | — |
 
 
 
@@ -156,7 +163,7 @@ await corsair.ensembl.api.sequences.getRegion({ species: 'human', region: 'X:100
 
 `sequences.getRegions`
 
-Read the DNA of up to 50 places in the genome of one species.
+Read the DNA of up to 50 places in the genome of one species, on the forward strand unless a region ends in :-1. Human positions are on GRCh38 unless assembly says GRCh37. `missing` holds the places that do not exist, and `cut` the ones that go past the end of a chromosome.
 
 **Risk:** `read`
 
@@ -174,14 +181,20 @@ await corsair.ensembl.api.sequences.getRegions({
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `regions` | `string[]` | Yes | Places, as chromosome:start-end, such as X:1000000-1000100. |
 | `mask` | `hard \| soft` | No | hard writes repeats as N, soft in small letters. Only for genomic. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
+| `cut` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -195,6 +208,7 @@ await corsair.ensembl.api.sequences.getRegions({
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

@@ -28,14 +28,19 @@ await corsair.ensembl.api.genes.findByReference({ species: 'homo_sapiens', symbo
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `symbol` | `string` | Yes | Name, synonym or ID in another database. |
 | `external_db` | `string` | No | Only links from this database. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -47,13 +52,14 @@ await corsair.ensembl.api.genes.findByReference({ species: 'homo_sapiens', symbo
 </AccordionGroup>
 
 
+
 ---
 
 ## findBySymbol
 
 `genes.findBySymbol`
 
-Find a gene by its name in one species.
+Find a gene by its current official name in one species, such as TP53. For an older name or a synonym such as p53, use genes.findByReference.
 
 **Risk:** `read`
 
@@ -68,7 +74,7 @@ await corsair.ensembl.api.genes.findBySymbol({ species: 'homo_sapiens', symbol: 
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `symbol` | `string` | Yes | Name of the gene, such as BRCA2. |
 | `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -268,7 +274,7 @@ await corsair.ensembl.api.genes.findBySymbol({ species: 'homo_sapiens', symbol: 
 
 `genes.findManyBySymbol`
 
-Find up to 1000 genes by name in one species. Unknown names are left out of the reply.
+Find up to 1000 genes by their current official names in one species. `missing` holds the names that were not found: genes.findByReference finds synonyms.
 
 **Risk:** `read`
 
@@ -286,14 +292,19 @@ await corsair.ensembl.api.genes.findManyBySymbol({
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `symbols` | `string[]` | Yes | Names of the genes, such as BRCA2. |
 | `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 Record<string, {
@@ -442,6 +453,7 @@ Record<string, {
 </AccordionGroup>
 
 
+
 ---
 
 ## getLatestVersion
@@ -460,8 +472,8 @@ await corsair.ensembl.api.genes.getLatestVersion({ id: 'ENSG00000157764' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. Leave out the version at the end, such as .16. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -487,7 +499,7 @@ await corsair.ensembl.api.genes.getLatestVersion({ id: 'ENSG00000157764' });
 
 `genes.getLatestVersions`
 
-Read the latest version of up to 1000 Ensembl IDs.
+Read the latest version of up to 1000 Ensembl IDs. `missing` holds the IDs that Ensembl does not know.
 
 **Risk:** `read`
 
@@ -502,14 +514,19 @@ await corsair.ensembl.api.genes.getLatestVersions({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `string[]` | Yes | Ensembl IDs. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -526,6 +543,7 @@ await corsair.ensembl.api.genes.getLatestVersions({
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -551,14 +569,19 @@ await corsair.ensembl.api.genes.listPhenotypes({ species: 'homo_sapiens', gene: 
 | `include_associated` | `boolean` | No | Include phenotypes of the variants reported for the gene. |
 | `include_overlap` | `boolean` | No | Include phenotypes of everything that overlaps the gene. |
 | `include_pubmed_id` | `boolean` | No | Include PubMed IDs of the papers. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -576,6 +599,7 @@ await corsair.ensembl.api.genes.listPhenotypes({ species: 'homo_sapiens', gene: 
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -596,17 +620,22 @@ await corsair.ensembl.api.genes.listReferences({ id: 'ENSG00000157764' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. |
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. Leave out the version at the end, such as .16. |
 | `all_levels` | `boolean` | No | Also list the records of the transcripts and proteins of a gene. Without it only those of the ID itself. |
-| `external_db` | `string` | No | Only this database, such as HGNC or Uniprot_gn. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `external_db` | `string` | No | Only this database, such as HGNC or Uniprot_gn, as species.listDatabases writes it. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -635,6 +664,7 @@ await corsair.ensembl.api.genes.listReferences({ id: 'ENSG00000157764' });
 </AccordionGroup>
 
 
+
 ---
 
 ## lookup
@@ -653,12 +683,12 @@ await corsair.ensembl.api.genes.lookup({ id: 'ENSG00000157764', expand: true, ma
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the gene, transcript, exon or protein, such as ENSG00000157764. |
+| `id` | `string` | Yes | Ensembl ID of the gene, transcript, exon or protein, such as ENSG00000157764. Leave out the version at the end, such as .16. |
 | `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
 | `mane` | `boolean` | No | With expand, mark the MANE transcripts, the agreed reference for clinical use. |
 | `utr` | `boolean` | No | With expand, include the untranslated regions. |
 | `phenotypes` | `boolean` | No | Include phenotypes and diseases. Only for genes. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -858,7 +888,7 @@ await corsair.ensembl.api.genes.lookup({ id: 'ENSG00000157764', expand: true, ma
 
 `genes.lookupMany`
 
-Read up to 1000 Ensembl IDs at once. The reply has one entry for each ID, and null for an unknown one. An ID without an entry was not checked.
+Read up to 1000 Ensembl IDs at once. `missing` holds the IDs that came back without a record.
 
 **Risk:** `read`
 
@@ -872,16 +902,21 @@ await corsair.ensembl.api.genes.lookupMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `string[]` | Yes | Ensembl IDs. |
+| `ids` | `string[]` | Yes | Ensembl IDs without the version at the end. |
 | `expand` | `boolean` | No | Include the transcripts, exons and protein of a gene. The default is false. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 Record<string, {
@@ -1030,6 +1065,7 @@ Record<string, {
 </AccordionGroup>
 
 
+
 ---
 
 ## searchReferences
@@ -1051,14 +1087,19 @@ await corsair.ensembl.api.genes.searchReferences({ species: 'human', name: 'BRCA
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `name` | `string` | Yes | Name or ID in the other database, such as BRCA2. |
 | `external_db` | `string` | No | Only this database, such as HGNC. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -1085,6 +1126,7 @@ await corsair.ensembl.api.genes.searchReferences({ species: 'human', name: 'BRCA
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

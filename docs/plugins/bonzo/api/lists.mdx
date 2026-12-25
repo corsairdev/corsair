@@ -1,0 +1,109 @@
+---
+title: "Bonzo API: Lists"
+sidebarTitle: "Lists"
+description: "Bonzo API reference for Lists: 3 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`lists.delete`
+
+Delete a saved list. Bonzo does not say what happens to a broadcast that still uses it: check first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.lists.delete({ entityList: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityList` | `string \| number` | Yes | The entity list ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`lists.list`
+
+List saved lists. For type the reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `0 \| 1 \| 2 \| 3` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  name?: JsonValue | null,
+  filters?: JsonValue | null,
+  is_shared?: number | string | null,
+  is_pinned?: number | string | null,
+  type?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPinned
+
+`lists.setPinned`
+
+Pin a saved list, or unpin it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.lists.setPinned({ entityList: 8, value: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityList` | `string \| number` | Yes | The entity list ID |
+| `value` | `boolean` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

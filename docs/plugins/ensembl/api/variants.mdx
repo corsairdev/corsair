@@ -13,7 +13,7 @@ Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every ope
 
 `variants.convertNames`
 
-Turn variant IDs, HGVS or SPDI names into every other name for the same variants. Up to 200 at a time.
+Turn variant IDs, HGVS or SPDI names into every other name for the same variants. Up to 200 at a time. `missing` holds the names that could not be read. Human positions are on GRCh38 unless assembly says GRCh37.
 
 **Risk:** `read`
 
@@ -31,14 +31,19 @@ await corsair.ensembl.api.variants.convertNames({
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `ids` | `string[]` | Yes | Names of the variants, such as rs56116432, ENST00000646891.2:c.1799T&gt;A or NC_000001.11:230710047:A:G. |
 | `fields` | `string` | No | Only these kinds of name, joined with commas: id, hgvsg, hgvsc, hgvsp, spdi, var_synonyms or vcf_string. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 Record<string, {
@@ -56,13 +61,14 @@ Record<string, {
 </AccordionGroup>
 
 
+
 ---
 
 ## get
 
 `variants.get`
 
-Read a known variant: alleles, place, worst effect, frequency, clinical significance and synonyms.
+Read a known variant: alleles, place, worst effect, frequency, clinical significance and synonyms. An rs ID that was merged into another comes back under the new one, with the old one in `synonyms`. Human positions are on GRCh38 unless assembly says GRCh37.
 
 **Risk:** `read`
 
@@ -75,12 +81,12 @@ await corsair.ensembl.api.variants.get({ species: 'human', id: 'rs56116432' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
-| `id` | `string` | Yes | ID of the variant, such as rs56116432, COSV or a ClinVar ID. |
+| `id` | `string` | Yes | ID of the variant, such as rs1042779, COSV or a ClinVar ID. An rs ID that was merged leads to the new one. |
 | `phenotypes` | `boolean` | No | Include phenotypes and diseases. |
 | `populations` | `boolean` | No | Include how often it occurs in each population. |
 | `genotypes` | `boolean` | No | Include the genotype of each sampled person in public studies. Can be long. |
 | `population_genotypes` | `boolean` | No | Include genotype frequencies for each population. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -183,7 +189,7 @@ await corsair.ensembl.api.variants.get({ species: 'human', id: 'rs56116432' });
 
 `variants.getMany`
 
-Read up to 200 known variants of one species. Unknown IDs are left out of the reply.
+Read up to 200 known variants of one species. An rs ID that was merged comes back under its new ID, and `renamed` says which. `missing` holds the IDs that Ensembl does not know. Human positions are on GRCh38 unless assembly says GRCh37.
 
 **Risk:** `read`
 
@@ -201,14 +207,20 @@ await corsair.ensembl.api.variants.getMany({
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `ids` | `string[]` | Yes | IDs of the variants, such as rs56116432. |
 | `phenotypes` | `boolean` | No | Include phenotypes and diseases. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `missing` | `string[]` | Yes | — |
+| `renamed` | `Record<string, string>` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 Record<string, {
@@ -267,6 +279,7 @@ Record<string, {
 </AccordionGroup>
 
 
+
 ---
 
 ## listByPmcId
@@ -287,14 +300,19 @@ await corsair.ensembl.api.variants.listByPmcId({ species: 'human', pmcid: 'PMC50
 |------|------|----------|-------------|
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `pmcid` | `string` | Yes | PubMed Central ID of the paper. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -351,6 +369,7 @@ await corsair.ensembl.api.variants.listByPmcId({ species: 'human', pmcid: 'PMC50
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -373,14 +392,19 @@ await corsair.ensembl.api.variants.listByPubmedId({ species: 'human', pmid: '263
 |------|------|----------|-------------|
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
 | `pmid` | `string` | Yes | PubMed ID of the paper. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -439,13 +463,14 @@ await corsair.ensembl.api.variants.listByPubmedId({ species: 'human', pmid: '263
 </AccordionGroup>
 
 
+
 ---
 
 ## predictByHgvs
 
 `variants.predictByHgvs`
 
-Predict what variants do to genes and proteins, from their HGVS names. Up to 200 at a time.
+Predict what variants do to genes and proteins, from their HGVS names. Up to 200 at a time. `missing` holds the names that could not be read, or whose reference base is not the one in the genome. Human names with a chromosome are on GRCh38 unless assembly says GRCh37.
 
 **Risk:** `read`
 
@@ -472,18 +497,20 @@ await corsair.ensembl.api.variants.predictByHgvs({
 | `numbers` | `boolean` | No | Include the numbers of the exons and introns. |
 | `variant_class` | `boolean` | No | Include the kind of variant, such as SNV or deletion. |
 | `pick` | `boolean` | No | Return one effect for each variant instead of one for each transcript. |
-| `alpha_missense` | `boolean` | No | Include AlphaMissense scores. |
-| `cadd` | `boolean` | No | Include CADD scores. |
-| `revel` | `boolean` | No | Include REVEL scores. |
-| `splice_ai` | `boolean` | No | Include SpliceAI scores. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `alpha_missense` | `boolean` | No | Include AlphaMissense scores (CC BY 4.0). |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -529,24 +556,10 @@ await corsair.ensembl.api.variants.predictByHgvs({
     canonical?: number | string | null,
     swissprot?: string[] | null,
     mane_select?: string | null,
-    cadd_phred?: number | string | null,
     distance?: number | string | null,
-    cadd_raw?: number | string | null,
-    revel?: number | string | null,
     alphamissense?: {
       am_pathogenicity?: number | string | null,
       am_class?: string | null
-    } | null,
-    spliceai?: {
-      DP_AL?: number | string | null,
-      DS_AG?: number | string | null,
-      DS_AL?: number | string | null,
-      DP_AG?: number | string | null,
-      DP_DL?: number | string | null,
-      DS_DG?: number | string | null,
-      DS_DL?: number | string | null,
-      SYMBOL?: string | null,
-      DP_DG?: number | string | null
     } | null
   }[] | null,
   assembly_name?: string | null,
@@ -581,13 +594,14 @@ await corsair.ensembl.api.variants.predictByHgvs({
 </AccordionGroup>
 
 
+
 ---
 
 ## predictById
 
 `variants.predictById`
 
-Predict what known variants do to genes and proteins, from their IDs. Up to 200 at a time.
+Predict what known variants do to genes and proteins, from their IDs. Up to 200 at a time. `missing` holds the IDs that Ensembl does not know.
 
 **Risk:** `read`
 
@@ -613,18 +627,20 @@ await corsair.ensembl.api.variants.predictById({
 | `numbers` | `boolean` | No | Include the numbers of the exons and introns. |
 | `variant_class` | `boolean` | No | Include the kind of variant, such as SNV or deletion. |
 | `pick` | `boolean` | No | Return one effect for each variant instead of one for each transcript. |
-| `alpha_missense` | `boolean` | No | Include AlphaMissense scores. |
-| `cadd` | `boolean` | No | Include CADD scores. |
-| `revel` | `boolean` | No | Include REVEL scores. |
-| `splice_ai` | `boolean` | No | Include SpliceAI scores. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `alpha_missense` | `boolean` | No | Include AlphaMissense scores (CC BY 4.0). |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -670,24 +686,10 @@ await corsair.ensembl.api.variants.predictById({
     canonical?: number | string | null,
     swissprot?: string[] | null,
     mane_select?: string | null,
-    cadd_phred?: number | string | null,
     distance?: number | string | null,
-    cadd_raw?: number | string | null,
-    revel?: number | string | null,
     alphamissense?: {
       am_pathogenicity?: number | string | null,
       am_class?: string | null
-    } | null,
-    spliceai?: {
-      DP_AL?: number | string | null,
-      DS_AG?: number | string | null,
-      DS_AL?: number | string | null,
-      DP_AG?: number | string | null,
-      DP_DL?: number | string | null,
-      DS_DG?: number | string | null,
-      DS_DL?: number | string | null,
-      SYMBOL?: string | null,
-      DP_DG?: number | string | null
     } | null
   }[] | null,
   assembly_name?: string | null,
@@ -722,20 +724,21 @@ await corsair.ensembl.api.variants.predictById({
 </AccordionGroup>
 
 
+
 ---
 
 ## predictByPosition
 
 `variants.predictByPosition`
 
-Predict what variants do to genes and proteins, from their place and alleles. Up to 200 at a time.
+Predict what variants do to genes and proteins, from their place and alleles. Up to 200 at a time. Human positions are on GRCh38 unless assembly says GRCh37. `missing` holds the variants that could not be read. The plugin compares the reference allele with the genome: `wrong_reference` holds the variants where it differs, which mostly means that the position is from the other assembly, and no effect is given for them.
 
 **Risk:** `read`
 
 ```ts
 await corsair.ensembl.api.variants.predictByPosition({
 	species: 'homo_sapiens',
-	variants: ['21 26960070 rs116645811 G A . . .'],
+	variants: ['21 25587758 rs116645811 G A'],
 });
 ```
 
@@ -744,7 +747,7 @@ await corsair.ensembl.api.variants.predictByPosition({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
-| `variants` | `string[]` | Yes | Each as chromosome, start, ID or a dot, reference allele and new allele, such as 21 26960070 rs116645811 G A. |
+| `variants` | `string[]` | Yes | Each as chromosome, start, ID or a dot, reference allele and new allele, such as 21 25587758 rs116645811 G A. |
 | `canonical` | `boolean` | No | Mark the canonical transcripts. |
 | `hgvs` | `boolean` | No | Include the HGVS names of the effect. |
 | `mane` | `boolean` | No | Mark the MANE transcripts, the agreed reference for clinical use. |
@@ -754,18 +757,21 @@ await corsair.ensembl.api.variants.predictByPosition({
 | `numbers` | `boolean` | No | Include the numbers of the exons and introns. |
 | `variant_class` | `boolean` | No | Include the kind of variant, such as SNV or deletion. |
 | `pick` | `boolean` | No | Return one effect for each variant instead of one for each transcript. |
-| `alpha_missense` | `boolean` | No | Include AlphaMissense scores. |
-| `cadd` | `boolean` | No | Include CADD scores. |
-| `revel` | `boolean` | No | Include REVEL scores. |
-| `splice_ai` | `boolean` | No | Include SpliceAI scores. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `alpha_missense` | `boolean` | No | Include AlphaMissense scores (CC BY 4.0). |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `missing` | `string[]` | Yes | — |
+| `wrong_reference` | `string[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="results full type">
 
 ```text
 {
@@ -811,24 +817,10 @@ await corsair.ensembl.api.variants.predictByPosition({
     canonical?: number | string | null,
     swissprot?: string[] | null,
     mane_select?: string | null,
-    cadd_phred?: number | string | null,
     distance?: number | string | null,
-    cadd_raw?: number | string | null,
-    revel?: number | string | null,
     alphamissense?: {
       am_pathogenicity?: number | string | null,
       am_class?: string | null
-    } | null,
-    spliceai?: {
-      DP_AL?: number | string | null,
-      DS_AG?: number | string | null,
-      DS_AL?: number | string | null,
-      DP_AG?: number | string | null,
-      DP_DL?: number | string | null,
-      DS_DG?: number | string | null,
-      DS_DL?: number | string | null,
-      SYMBOL?: string | null,
-      DP_DG?: number | string | null
     } | null
   }[] | null,
   assembly_name?: string | null,
@@ -861,6 +853,7 @@ await corsair.ensembl.api.variants.predictByPosition({
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

@@ -57,13 +57,14 @@ async function read(response: Response) {
 	return Buffer.concat(chunks);
 }
 
-const Sequences = z
-	.looseObject({ query: z.string(), seq: z.string() })
-	.array();
+const Sequences = z.looseObject({ query: z.string(), seq: z.string() }).array();
 
 /** Ensembl predicts an effect even when the reference allele is not in the genome. This finds those variants. */
 async function wrongReferences(asked: Request, references: Reference[]) {
-	const path = asked.path.replace(/^\/vep\/([^/]+)\/region$/, '/sequence/region/$1');
+	const path = asked.path.replace(
+		/^\/vep\/([^/]+)\/region$/,
+		'/sequence/region/$1',
+	);
 	const wrong: string[] = [];
 	// One call takes 50 places.
 	for (let i = 0; i < references.length; i += 50) {
@@ -75,7 +76,9 @@ async function wrongReferences(asked: Request, references: Reference[]) {
 		);
 		if (!found.success)
 			throw new Error('Ensembl sent an unexpected reply at sequence.');
-		const bases = new Map(found.data.map(({ query, seq }) => [query, seq.toUpperCase()]));
+		const bases = new Map(
+			found.data.map(({ query, seq }) => [query, seq.toUpperCase()]),
+		);
 		for (const one of some) {
 			const real = bases.get(one.place);
 			// A place without bases in the reply does not exist, and the predictor leaves it out itself.
@@ -138,7 +141,9 @@ async function send({
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
 		if (signal.aborted)
-			throw new Error('Ensembl did not answer within 60 seconds. Ask for a smaller region, fewer IDs or a more exact term.');
+			throw new Error(
+				'Ensembl did not answer within 60 seconds. Ask for a smaller region, fewer IDs or a more exact term.',
+			);
 		throw new Error('Could not reach Ensembl. Try again in a moment.');
 	}
 	if (!response.ok) {

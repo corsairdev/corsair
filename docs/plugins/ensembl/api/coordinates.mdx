@@ -13,7 +13,7 @@ Part of the [Ensembl API reference](/plugins/ensembl/api), which lists every ope
 
 `coordinates.convertAssembly`
 
-Convert a place from one version of a genome to another, such as GRCh37 to GRCh38.
+Convert a place from one version of a genome to another, such as GRCh37 to GRCh38. Parts without a match in the other version are left out, so compare `original` with what you asked for.
 
 **Risk:** `read`
 
@@ -31,9 +31,9 @@ await corsair.ensembl.api.coordinates.convertAssembly({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `species` | `string` | Yes | Species, as homo_sapiens or an alias such as human or mouse. species.list has them all. |
-| `from` | `string` | Yes | Version the place is given in, such as GRCh37. |
+| `from` | `string` | Yes | Version the place is given in, such as GRCh37, which is hg19. |
 | `region` | `string` | Yes | Place, as chromosome:start-end. |
-| `to` | `string` | Yes | Version to convert to, such as GRCh38. |
+| `to` | `string` | Yes | Version to convert to, such as GRCh38, which is hg38. |
 
 
 
@@ -42,6 +42,7 @@ await corsair.ensembl.api.coordinates.convertAssembly({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `mappings` | `object[] \| null` | No | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="mappings full type">
@@ -77,7 +78,7 @@ await corsair.ensembl.api.coordinates.convertAssembly({
 
 `coordinates.fromCdna`
 
-Convert positions in the transcript to positions in the genome.
+Convert positions in the transcript to positions in the genome, for human on GRCh38 unless assembly says GRCh37. A row with gap 1 is not a place in the genome: its numbers are the ones you sent.
 
 **Risk:** `read`
 
@@ -89,9 +90,9 @@ await corsair.ensembl.api.coordinates.fromCdna({ id: 'ENST00000288602', range: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. |
-| `range` | `string` | Yes | First and last position, such as 100-300. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. Leave out the version at the end, such as .16. |
+| `range` | `string` | Yes | First and last position, such as 100-300, or 5-5 for one. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -100,6 +101,7 @@ await corsair.ensembl.api.coordinates.fromCdna({ id: 'ENST00000288602', range: '
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `mappings` | `object[] \| null` | No | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="mappings full type">
@@ -127,7 +129,7 @@ await corsair.ensembl.api.coordinates.fromCdna({ id: 'ENST00000288602', range: '
 
 `coordinates.fromCds`
 
-Convert positions in the coding part of a transcript to positions in the genome.
+Convert positions in the coding part of a transcript to positions in the genome, for human on GRCh38 unless assembly says GRCh37. A row with gap 1 is not a place in the genome: its numbers are the ones you sent.
 
 **Risk:** `read`
 
@@ -139,9 +141,9 @@ await corsair.ensembl.api.coordinates.fromCds({ id: 'ENST00000288602', range: '1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. |
-| `range` | `string` | Yes | First and last position, such as 1-1000. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `id` | `string` | Yes | Ensembl ID of the transcript, such as ENST00000288602. Leave out the version at the end, such as .16. |
+| `range` | `string` | Yes | First and last position, such as 1-1000, or 5-5 for one. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -150,6 +152,7 @@ await corsair.ensembl.api.coordinates.fromCds({ id: 'ENST00000288602', range: '1
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `mappings` | `object[] \| null` | No | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="mappings full type">
@@ -177,7 +180,7 @@ await corsair.ensembl.api.coordinates.fromCds({ id: 'ENST00000288602', range: '1
 
 `coordinates.fromProtein`
 
-Convert positions in a protein to positions in the genome.
+Convert positions in a protein to positions in the genome, for human on GRCh38 unless assembly says GRCh37. A row with gap 1 is not a place in the genome: its numbers are the ones you sent.
 
 **Risk:** `read`
 
@@ -189,9 +192,9 @@ await corsair.ensembl.api.coordinates.fromProtein({ id: 'ENSP00000288602', range
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | Ensembl ID of the protein, such as ENSP00000288602. |
-| `range` | `string` | Yes | First and last position, such as 100-300. |
-| `assembly` | `GRCh38 \| GRCh37` | No | GRCh37 asks the older human genome. The default is the current one, GRCh38. |
+| `id` | `string` | Yes | Ensembl ID of the protein, such as ENSP00000288602. Leave out the version at the end, such as .16. |
+| `range` | `string` | Yes | First and last position, such as 100-300, or 5-5 for one. |
+| `assembly` | `GRCh38 \| GRCh37` | No | For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38. |
 
 
 
@@ -200,6 +203,7 @@ await corsair.ensembl.api.coordinates.fromProtein({ id: 'ENSP00000288602', range
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `mappings` | `object[] \| null` | No | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="mappings full type">
