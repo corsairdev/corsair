@@ -6073,28 +6073,28 @@ export const seamEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Lower limit in °C. Seam sends an event when it is colder. Required in °C or °F, null for no limit.',
+					'Lower limit in °C. Seam sends an event when it is colder. Required in °C or °F, not both. null means no limit.',
 				),
 			lower_limit_fahrenheit: z
 				.number()
 				.nullable()
 				.optional()
 				.describe(
-					'Lower limit in °F. Seam sends an event when it is colder. Required in °C or °F, null for no limit.',
+					'Lower limit in °F. Seam sends an event when it is colder. Required in °C or °F, not both. null means no limit.',
 				),
 			upper_limit_celsius: z
 				.number()
 				.nullable()
 				.optional()
 				.describe(
-					'Upper limit in °C. Seam sends an event when it is warmer. Required in °C or °F, null for no limit.',
+					'Upper limit in °C. Seam sends an event when it is warmer. Required in °C or °F, not both. null means no limit.',
 				),
 			upper_limit_fahrenheit: z
 				.number()
 				.nullable()
 				.optional()
 				.describe(
-					'Upper limit in °F. Seam sends an event when it is warmer. Required in °C or °F, null for no limit.',
+					'Upper limit in °F. Seam sends an event when it is warmer. Required in °C or °F, not both. null means no limit.',
 				),
 		})
 		.refine(

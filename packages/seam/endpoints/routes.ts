@@ -153,7 +153,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an access grant. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows its codes, cards and keys, they may still open the doors.',
+			'Delete an access grant. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then its codes, cards and keys may still open the doors. A door code can stay on a lock after its access method is gone: accessCodes.list shows it, and the event accessMethod.deleted names it.',
 	},
 	'accessGrants.get': {
 		method: 'GET',
@@ -253,7 +253,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete one access method. The rest of the grant stays. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows it, it may still open the doors. Seam plans to replace this call.',
+			'Delete one access method. The rest of the grant stays. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then it may still open the doors. A door code can stay on a lock after its access method is gone: accessCodes.list shows it, and the event accessMethod.deleted names it. Seam plans to replace this call.',
 	},
 	'accessMethods.encodeCard': {
 		method: 'POST',
