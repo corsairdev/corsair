@@ -1,0 +1,573 @@
+---
+title: "Gandi API: Acme"
+sidebarTitle: "Acme"
+description: "Gandi API reference for Acme: 12 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSubscription
+
+`acme.createSubscription`
+
+Order an ACME certificate subscription. It is not free. It starts when its bill is paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.acme.createSubscription({
+	sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	name: 'Shop certificates',
+	provider: 'sectigo',
+	validation_type: 'dv',
+	grid: 'A',
+	currency: 'EUR',
+	duration: 1,
+	country: 'FR',
+	domains: ['example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `name` | `string` | Yes | — |
+| `provider` | `sectigo \| digicert` | Yes | ACME providers enumeration |
+| `validation_type` | `dv \| ov` | Yes | — |
+| `grid` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `duration` | `number` | Yes | duration in years |
+| `country` | `string` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteSubscription
+
+`acme.deleteSubscription`
+
+Delete an ACME subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.acme.deleteSubscription({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. The organization that owns the record |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## getAccount
+
+`acme.getAccount`
+
+Get one ACME account of a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.getAccount({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', account_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `ip` | `string \| number \| null` | No | — |
+| `last_activity` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getDomain
+
+`acme.getDomain`
+
+Get one domain of an ACME subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.getDomain({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', domain_id: 25, sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `domain_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string \| number \| null` | No | — |
+| `hostname_ulabel` | `string \| number \| null` | No | — |
+| `is_wildcard` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPrices
+
+`acme.getPrices`
+
+See what a certificate subscription costs per domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.getPrices({
+	country: 'FR',
+	currency: 'EUR',
+	duration: '1',
+	grid: 'A',
+	process: 'add_fqdn',
+	provider: 'sectigo',
+	sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	validation_type: 'dv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `duration` | `string` | Yes | — |
+| `grid` | `string` | Yes | — |
+| `process` | `string` | Yes | — |
+| `provider` | `string` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+| `validation_type` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    name?: string | number | null,
+    params?: {
+      provider?: string | number | null,
+      validation_type?: string | number | null
+    } | null
+  } | null,
+  process?: string | number | null,
+  grid?: string | number | null,
+  currency?: string | number | null,
+  price_before_taxes?: string | number | null,
+  price_after_taxes?: string | number | null,
+  min_duration?: number | string | null,
+  max_duration?: number | string | null,
+  duration_unit?: string | number | null,
+  tax_rate?: string | number | null,
+  taxes?: {
+    label?: string | number | null,
+    name?: string | number | null,
+    rate?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSubscription
+
+`acme.getSubscription`
+
+Get one ACME subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.getSubscription({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `validation_type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `eab_id` | `string \| number \| null` | No | — |
+| `eab_hmac` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `years` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `server_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listAccounts
+
+`acme.listAccounts`
+
+List the ACME accounts of a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.listAccounts({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  external_id?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  ip?: string | number | null,
+  last_activity?: string | number | null,
+  subscription_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDomains
+
+`acme.listDomains`
+
+List the domains of an ACME subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.listDomains({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `domain` | `string` | No | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hostname?: string | number | null,
+  hostname_ulabel?: string | number | null,
+  is_wildcard?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  subscription_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubscriptions
+
+`acme.listSubscriptions`
+
+List the ACME certificate subscriptions of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.listSubscriptions({ sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | No | — |
+| `ends_at` | `string` | No | — |
+| `name` | `string` | No | — |
+| `provider` | `string` | No | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. Give it for records of another organization |
+| `status` | `string` | No | — |
+| `validation_type` | `string` | No | — |
+| `years` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subscription_id?: string | number | null,
+  provider?: string | number | null,
+  validation_type?: string | number | null,
+  status?: string | number | null,
+  eab_id?: string | number | null,
+  eab_hmac?: string | number | null,
+  created_at?: string | number | null,
+  ends_at?: string | number | null,
+  years?: string | number | null,
+  name?: string | number | null,
+  server_url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## quote
+
+`acme.quote`
+
+Get the price of a certificate subscription for a list of domains. This only asks for a price.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.acme.quote({
+	sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	provider: 'sectigo',
+	validation_type: 'dv',
+	grid: 'A',
+	currency: 'EUR',
+	process: 'add_fqdn',
+	duration: '1',
+	country: 'FR',
+	domains: ['example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `provider` | `string` | Yes | — |
+| `validation_type` | `string` | Yes | — |
+| `grid` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `process` | `string` | Yes | — |
+| `duration` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    name?: string | number | null,
+    params?: {
+      provider?: string | number | null,
+      validation_type?: string | number | null
+    } | null
+  } | null,
+  process?: string | number | null,
+  grid?: string | number | null,
+  currency?: string | number | null,
+  price_before_taxes?: string | number | null,
+  price_after_taxes?: string | number | null,
+  min_duration?: number | string | null,
+  max_duration?: number | string | null,
+  duration_unit?: string | number | null,
+  tax_rate?: string | number | null,
+  taxes?: {
+    label?: string | number | null,
+    name?: string | number | null,
+    rate?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  quantity?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renameSubscription
+
+`acme.renameSubscription`
+
+Change the name of an ACME subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.acme.renameSubscription({ subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', name: 'Shop certificates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. The organization that owns the record |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## updateDomains
+
+`acme.updateDomains`
+
+Add domains to an ACME subscription or take them off. Added domains can cost money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.acme.updateDomains({
+	subscription_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	grid: 'A',
+	provider: 'sectigo',
+	validation_type: 'dv',
+	currency: 'EUR',
+	country: 'FR',
+	domains_to_add: ['shop.example.com'],
+	domains_to_delete: ['old.example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | Yes | Organization ID, from organizations.list. The organization that owns the record |
+| `grid` | `string` | Yes | — |
+| `provider` | `string` | Yes | — |
+| `validation_type` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+| `domains_to_add` | `string[]` | Yes | — |
+| `domains_to_delete` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

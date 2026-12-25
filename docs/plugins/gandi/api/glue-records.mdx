@@ -1,0 +1,186 @@
+---
+title: "Gandi API: Glue Records"
+sidebarTitle: "Glue Records"
+description: "Gandi API reference for Glue Records: 5 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`glueRecords.create`
+
+Create a glue record, so a nameserver under this domain can be found.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.glueRecords.create({
+	domain: 'example.com',
+	ips: ['203.0.113.2', '203.0.113.3', '2001:db8:0:0:0:0:0:00ff'],
+	name: 'ns2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `ips` | `(string \| string)[]` | Yes | List of IP addresses. |
+| `name` | `string` | Yes | Host name of the glue record. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`glueRecords.delete`
+
+Delete a glue record. Domains that use this nameserver can stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.glueRecords.delete({ domain: 'example.com', name: 'ns1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `name` | `string \| number` | Yes | Host name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`glueRecords.get`
+
+Get one glue record.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.glueRecords.get({ domain: 'example.com', name: 'ns1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `name` | `string \| number` | Yes | Host name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number \| null` | No | — |
+| `fqdn_unicode` | `string \| number \| null` | No | — |
+| `ips` | `(string \| number)[]` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`glueRecords.list`
+
+List the glue records of a domain: nameservers under the domain itself with their IP addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.glueRecords.list({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fqdn?: string | number | null,
+  fqdn_unicode?: string | number | null,
+  ips?: (string | number)[] | null,
+  name?: string | number | null,
+  href?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`glueRecords.update`
+
+Change the IP addresses of a glue record. The new list replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.glueRecords.update({
+	domain: 'example.com',
+	name: 'ns1',
+	ips: ['203.0.113.2', '203.0.113.3', '2001:db8:0:0:0:0:0:00ff'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `name` | `string \| number` | Yes | Host name. |
+| `ips` | `(string \| string)[]` | Yes | List of IP addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

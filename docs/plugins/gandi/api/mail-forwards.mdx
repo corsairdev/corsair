@@ -1,0 +1,150 @@
+---
+title: "Gandi API: Mail Forwards"
+sidebarTitle: "Mail Forwards"
+description: "Gandi API reference for Mail Forwards: 4 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailForwards.create`
+
+Forward email of an address to other addresses. The domain needs a mailbox first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.mailForwards.create({
+	source: 'alice@gandi.net',
+	destinations: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | The source email address. |
+| `destinations` | `string[]` | Yes | A list of email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`mailForwards.delete`
+
+Delete a forwarding address. Email to it no longer arrives.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.mailForwards.delete({ source: 'info@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`mailForwards.list`
+
+List the forwarding addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailForwards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filter the list by source or destination. |
+| `sort_by` | `source \| -source` | No | Result sorting field. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source?: string | number | null,
+  destinations?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`mailForwards.update`
+
+Change where an address forwards to. The list replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.mailForwards.update({
+	source: 'info@example.com',
+	destinations: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| number` | Yes | — |
+| `destinations` | `string[]` | Yes | A list of email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

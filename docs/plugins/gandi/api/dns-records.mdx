@@ -1,0 +1,591 @@
+---
+title: "Gandi API: Dns Records"
+sidebarTitle: "Dns Records"
+description: "Gandi API reference for Dns Records: 15 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addVerification
+
+`dnsRecords.addVerification`
+
+Add values to a DNS record to prove to another service that you own the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.addVerification({
+	fqdn: 'example.com',
+	rrset_name: 'www',
+	rrset_type: 'TXT',
+	rrset_values: ['"b7cebcf661243ff8f6bf5a29c7f97ba00847edaf6e48a3eac90213ac4ee0c9c9"'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | The name of the validation record (e.g., _acme-challenge) |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | The type of the validation record |
+| `rrset_values` | `string[]` | Yes | List of values to add to the record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrset_name` | `string \| number \| null` | No | — |
+| `rrset_type` | `string \| number \| null` | No | — |
+| `rrset_ttl` | `number \| string \| null` | No | — |
+| `rrset_values` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## changeValues
+
+`dnsRecords.changeValues`
+
+Add values to a DNS record or take some out. The other values stay. When none is left, the record is gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.changeValues({
+	fqdn: 'example.com',
+	rrset_name: 'www',
+	rrset_type: 'A',
+	add_rrset_values: ['192.0.2.11'],
+	remove_rrset_values: ['192.0.2.10'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | Type of the record |
+| `add_rrset_values` | `string[]` | No | Resource record set values to add in a DNS zone. |
+| `remove_rrset_values` | `string[]` | No | Resource record set values to remove from a DNS zone. |
+| `rrset_ttl` | `number` | No | The time in seconds that DNS resolvers should cache this record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrset_ttl` | `number \| string \| null` | No | — |
+| `rrset_values` | `(string \| number)[]` | Yes | — |
+| `rrset_type` | `string \| number \| null` | No | — |
+| `rrset_name` | `string \| number \| null` | No | — |
+| `rrset_href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`dnsRecords.create`
+
+Add a DNS record. Gandi refuses it when a record with this name and type is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.create({
+	fqdn: 'example.com',
+	rrset_values: ['192.0.2.1'],
+	rrset_type: 'A',
+	rrset_name: 'www',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_ttl` | `number` | No | The time in seconds that DNS resolvers should cache this record |
+| `rrset_values` | `string[]` | Yes | A list of values for this record |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | — |
+| `rrset_name` | `string` | Yes | Name of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createForName
+
+`dnsRecords.createForName`
+
+Add a DNS record under a name. Gandi refuses it when a record with this name and type is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.createForName({
+	fqdn: 'example.com',
+	rrset_name: 'www',
+	rrset_values: ['192.0.2.1'],
+	rrset_type: 'A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `rrset_ttl` | `number` | No | The time in seconds that DNS resolvers should cache this record |
+| `rrset_values` | `string[]` | Yes | A list of values for this record |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createForType
+
+`dnsRecords.createForType`
+
+Add a DNS record with this name and type. Gandi refuses it when it is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.createForType({
+	fqdn: 'example.com',
+	rrset_name: 'www',
+	rrset_type: 'A',
+	rrset_values: ['www.example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | Type of the record |
+| `rrset_ttl` | `number` | No | The time in seconds that DNS resolvers should cache this record |
+| `rrset_values` | `string[]` | Yes | A list of values for this record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dnsRecords.delete`
+
+Delete the DNS record with one name and type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.dnsRecords.delete({ fqdn: 'example.com', rrset_name: 'www', rrset_type: 'A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | Type of the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAll
+
+`dnsRecords.deleteAll`
+
+Delete every DNS record of a domain. The site and email of the domain stop.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.dnsRecords.deleteAll({ fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteByName
+
+`dnsRecords.deleteByName`
+
+Delete all DNS records with one name, of every type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.dnsRecords.deleteByName({ fqdn: 'example.com', rrset_name: 'www' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`dnsRecords.get`
+
+Get the DNS record with one name and type.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnsRecords.get({ fqdn: 'example.com', rrset_name: 'www', rrset_type: 'A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | Type of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrset_ttl` | `number \| string \| null` | No | — |
+| `rrset_values` | `(string \| number)[]` | Yes | — |
+| `rrset_type` | `string \| number \| null` | No | — |
+| `rrset_name` | `string \| number \| null` | No | — |
+| `rrset_href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`dnsRecords.list`
+
+List the DNS records of a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnsRecords.list({ fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | No | Filter records by type |
+| `sort_by` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rrset_ttl?: number | string | null,
+  rrset_values?: (string | number)[] | null,
+  rrset_type?: string | number | null,
+  rrset_name?: string | number | null,
+  rrset_href?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByName
+
+`dnsRecords.listByName`
+
+List the DNS records with one name, such as www.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnsRecords.listByName({ fqdn: 'example.com', rrset_name: 'www' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rrset_ttl?: number | string | null,
+  rrset_values?: (string | number)[] | null,
+  rrset_type?: string | number | null,
+  rrset_name?: string | number | null,
+  rrset_href?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`dnsRecords.listTypes`
+
+List the DNS record types LiveDNS knows.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnsRecords.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## replace
+
+`dnsRecords.replace`
+
+Set all values of one DNS record. The old values are gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.replace({
+	fqdn: 'example.com',
+	rrset_name: 'www',
+	rrset_type: 'A',
+	rrset_values: ['www.example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `rrset_type` | `A \| AAAA \| ALIAS \| CAA \| CDS \| CNAME \| DNAME \| DS \| HTTPS \| KEY \| LOC \| MX \| NAPTR \| NS \| OPENPGPKEY \| PTR \| RP \| SOA \| SPF \| SRV \| SSHFP \| SVCB \| TLSA \| TXT \| WKS` | Yes | Type of the record |
+| `rrset_ttl` | `number` | No | The time in seconds that DNS resolvers should cache this record |
+| `rrset_values` | `string[]` | Yes | A list of values for this record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## replaceAll
+
+`dnsRecords.replaceAll`
+
+Replace every DNS record of a domain. Records you leave out are gone, and with them the site or email that used them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.replaceAll({
+	fqdn: 'example.com',
+	items: [{
+		rrset_name: 'www',
+		rrset_type: 'A',
+		rrset_values: ['192.0.2.1'],
+	}, {
+		rrset_name: 'www',
+		rrset_type: 'AAAA',
+		rrset_values: ['2001:db8::1', '2001:db8::2'],
+	}, {
+		rrset_name: '@',
+		rrset_type: 'TXT',
+		rrset_values: ['"v=spf1 include:_mailcust.gandi.net ?all"'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `items` | `object[]` | Yes | — |
+| `remove_apex_ns` | `boolean` | No | The default behavior is to keep the NS records on @ if they already exist and no NS where provided in the body. Setting remove_apex_ns to true will remove the NS records in all cases. (Note that having no NS record is a valid configuration, the default ones will be used by the current nameservers) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  rrset_ttl?: number,
+  rrset_values: string[],
+  rrset_type: A | AAAA | ALIAS | CAA | CDS | CNAME | DNAME | DS | HTTPS | KEY | LOC | MX | NAPTR | NS | OPENPGPKEY | PTR | RP | SOA | SPF | SRV | SSHFP | SVCB | TLSA | TXT | WKS,
+  rrset_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## replaceByName
+
+`dnsRecords.replaceByName`
+
+Replace all DNS records with one name. Types you leave out are gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnsRecords.replaceByName({
+	fqdn: 'example.com',
+	rrset_name: 'www',
+	items: [{
+		rrset_type: 'A',
+		rrset_values: ['192.0.2.1'],
+	}, {
+		rrset_type: 'AAAA',
+		rrset_values: ['2001:db8::1', '2001:db8::2'],
+	}, {
+		rrset_type: 'TXT',
+		rrset_values: ['some-text-value'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `rrset_name` | `string \| number` | Yes | Name of the record. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  rrset_ttl?: number,
+  rrset_values: string[],
+  rrset_type: A | AAAA | ALIAS | CAA | CDS | CNAME | DNAME | DS | HTTPS | KEY | LOC | MX | NAPTR | NS | OPENPGPKEY | PTR | RP | SOA | SPF | SRV | SSHFP | SVCB | TLSA | TXT | WKS
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

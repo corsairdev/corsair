@@ -1,0 +1,687 @@
+---
+title: "Gandi API: Hosting"
+sidebarTitle: "Hosting"
+description: "Gandi API reference for Hosting: 7 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hosting.create`
+
+Buy a web hosting instance. This is not free. Set dry_run to true first to only check the order.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.hosting.create({
+	type: {
+		database: { name: 'mysql' },
+		language: { name: 'php' },
+	},
+	size: 'starter',
+	location: 'FR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `type` | `object` | Yes | The database and language to use for the Web Hosting instance. |
+| `snapshot_enabled` | `boolean` | No | If true, automatic snapshots will be enabled for this instance. Please note that a snapshot doesn't replace a proper backup. |
+| `duration` | `number` | No | The duration your instance will be created for in duration_unit. If none given the instance will be created for a month. |
+| `storage_additional_size` | `number` | No | Additional storage amount for the instance in GB |
+| `size` | `starter \| advanced \| pro \| business` | Yes | The size of the instance |
+| `vhosts` | `object[]` | No | Creates the described vhosts on the instance on creation |
+| `name` | `string` | No | The name of the instance, if none is given a name will be generated. |
+| `autorenew` | `boolean` | No | If true, the instance will automatically be renewed upon expiration, ensure you have set up a payment method linked to your prepaid or that your prepaid has enough money. |
+| `location` | `FR \| LU` | Yes | Indicates where the instance will be created. |
+| `authentication` | `object` | No | If this field is absent, instance storage cannot be accessed through sftp and the advanced control panel will be unavailable until a password is set. Username and hostname to connect to will be available in instance details once created. |
+| `domain` | `object` | No | To register a free domain name that will be linked to Web Hosting instance. |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  database: {
+    name: mysql | pgsql,
+    version?: string
+  },
+  language: {
+    name: php | python | nodejs | ruby,
+    version?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="vhosts full type">
+
+```text
+{
+  fqdn: string,
+  linked_dns_zone?: {
+    allow_alteration?: boolean,
+    allow_alteration_override?: boolean
+  },
+  with_free_ssl?: boolean,
+  https_strategy?: HTTP_only | allow_HTTP_and_HTTPS | redirect_HTTP_to_HTTPS,
+  application?: {
+    name: string,
+    parameters?: Record<string, JsonValue>
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  password: string,
+  ssh_keys?: string[],
+  keys?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="domain full type">
+
+```text
+{
+  fqdn: string,
+  extra_parameters?: Record<string, JsonValue>,
+  lang?: string,
+  admin?: {
+    brand_number?: string,
+    city?: string,
+    country: string,
+    data_obfuscated?: boolean,
+    email: string,
+    extra_parameters?: Record<string, JsonValue>,
+    fax?: string,
+    jo_announce_number?: string,
+    jo_announce_page?: string,
+    jo_declaration_date?: string,
+    jo_publication_date?: string,
+    mail_obfuscated?: boolean,
+    mobile?: string,
+    phone?: string,
+    siren?: string,
+    state?: string,
+    streetaddr: string,
+    zip?: string,
+    family: string,
+    given: string,
+    orgname?: string,
+    type: individual | company | association | publicbody,
+    lang?: en | es | fr | ja | zh-hans | zh-hant
+  },
+  bill?: {
+    brand_number?: string,
+    city?: string,
+    country: string,
+    data_obfuscated?: boolean,
+    email: string,
+    extra_parameters?: Record<string, JsonValue>,
+    fax?: string,
+    jo_announce_number?: string,
+    jo_announce_page?: string,
+    jo_declaration_date?: string,
+    jo_publication_date?: string,
+    mail_obfuscated?: boolean,
+    mobile?: string,
+    phone?: string,
+    siren?: string,
+    state?: string,
+    streetaddr: string,
+    zip?: string,
+    family: string,
+    given: string,
+    orgname?: string,
+    type: individual | company | association | publicbody,
+    lang?: en | es | fr | ja | zh-hans | zh-hant
+  },
+  owner: {
+    brand_number?: string,
+    city?: string,
+    country: string,
+    data_obfuscated?: boolean,
+    email: string,
+    extra_parameters?: Record<string, JsonValue>,
+    fax?: string,
+    jo_announce_number?: string,
+    jo_announce_page?: string,
+    jo_declaration_date?: string,
+    jo_publication_date?: string,
+    mail_obfuscated?: boolean,
+    mobile?: string,
+    phone?: string,
+    siren?: string,
+    state?: string,
+    streetaddr: string,
+    zip?: string,
+    family: string,
+    given: string,
+    orgname?: string,
+    type: individual | company | association | publicbody,
+    lang?: en | es | fr | ja | zh-hans | zh-hant
+  },
+  tech?: {
+    brand_number?: string,
+    city?: string,
+    country: string,
+    data_obfuscated?: boolean,
+    email: string,
+    extra_parameters?: Record<string, JsonValue>,
+    fax?: string,
+    jo_announce_number?: string,
+    jo_announce_page?: string,
+    jo_declaration_date?: string,
+    jo_publication_date?: string,
+    mail_obfuscated?: boolean,
+    mobile?: string,
+    phone?: string,
+    siren?: string,
+    state?: string,
+    streetaddr: string,
+    zip?: string,
+    family: string,
+    given: string,
+    orgname?: string,
+    type: individual | company | association | publicbody,
+    lang?: en | es | fr | ja | zh-hans | zh-hant
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`hosting.delete`
+
+Delete a web hosting instance with its sites, files and databases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.hosting.delete({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`hosting.get`
+
+Get one web hosting instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.hosting.get({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autorenew` | `object \| null` | No | — |
+| `available_upgrade` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `database` | `object \| null` | No | — |
+| `datacenter` | `object \| null` | No | — |
+| `storage` | `object \| null` | No | — |
+| `expire_at` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `language` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `password_updated_at` | `string \| number \| null` | No | — |
+| `sharing_space` | `object \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `snapshot_enabled` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `subscription_cancelled` | `boolean \| number \| string \| null` | No | — |
+| `access_information` | `object \| null` | No | — |
+| `compatible_applications` | `object[] \| null` | No | — |
+| `console` | `object \| null` | No | — |
+| `upgrade_to` | `object[] \| null` | No | — |
+| `vhosts` | `object[] \| null` | No | — |
+| `booster` | `object \| null` | No | — |
+| `cpu` | `number \| string \| null` | No | — |
+| `ram` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="autorenew full type">
+
+```text
+{
+  duration?: number | string | null,
+  duration_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="database full type">
+
+```text
+{
+  name?: string | number | null,
+  status?: string | number | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="datacenter full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null,
+  region?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  additional?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  base?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  total?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  name?: string | number | null,
+  status?: string | number | null,
+  version?: string | number | null,
+  single_application?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing_space full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access_information full type">
+
+```text
+{
+  admin_url?: string | number | null,
+  database?: {
+    admins?: {
+      type?: string | number | null,
+      url?: string | number | null,
+      username?: string | number | null
+    }[] | null,
+    host?: string | number | null,
+    socket?: string | number | null,
+    port?: number | string | null
+  } | null,
+  sftp?: {
+    server?: string | number | null,
+    url?: string | number | null
+  } | null,
+  user?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatible_applications full type">
+
+```text
+{
+  name?: string | number | null,
+  parameters?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="console full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="upgrade_to full type">
+
+```text
+{
+  name?: string | number | null,
+  status?: string | number | null,
+  version?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vhosts full type">
+
+```text
+{
+  fqdn?: string | number | null,
+  href?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="booster full type">
+
+```text
+{
+  current?: {
+    created_at?: string | number | null,
+    expires_at?: string | number | null,
+    status?: string | number | null,
+    size_override?: string | number | null,
+    cpu_override?: number | string | null,
+    ram_override?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null
+  } | null,
+  next?: {
+    available?: boolean | number | string | null,
+    available_at?: string | number | null,
+    cooldown_days?: number | string | null,
+    duration_days?: number | string | null,
+    default_cpu_override?: number | string | null,
+    default_ram_override?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ram full type">
+
+```text
+{
+  unit?: string | number | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`hosting.getUsage`
+
+See how much memory, storage and requests an instance uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.hosting.getUsage({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disk_size_bytes` | `number \| string \| null` | No | — |
+| `disk_used_bytes` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`hosting.list`
+
+List the web hosting instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.hosting.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string` | No | Filters the list by vhost domain name, with optional patterns.\\ The FQDN must be encoded in ASCII form (Punycode). |
+| `name` | `string` | No | Filters the list by instance name, with optional patterns. |
+| `size` | `s \| s+ \| m \| l \| xl \| xxl \| starter \| advanced \| pro \| business` | No | Filters the list by instance size. |
+| `sort_by` | `string` | No | Indicate the field used to sort the results. The field's name may start with - to reverse the order. |
+| `status` | `waiting_bill \| being_created \| active \| paused \| locked \| being_deleted` | No | Filters the list by instance status. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  autorenew?: {
+    duration?: number | string | null,
+    duration_type?: string | number | null
+  } | null,
+  available_upgrade?: boolean | number | string | null,
+  created_at?: string | number | null,
+  database?: {
+    name?: string | number | null,
+    status?: string | number | null,
+    version?: string | number | null
+  } | null,
+  datacenter?: {
+    code?: string | number | null,
+    name?: string | number | null,
+    region?: string | number | null
+  } | null,
+  storage?: {
+    additional?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    base?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    total?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null
+  } | null,
+  expire_at?: string | number | null,
+  id?: string | number | null,
+  language?: {
+    name?: string | number | null,
+    status?: string | number | null,
+    version?: string | number | null,
+    single_application?: boolean | number | string | null
+  } | null,
+  name?: string | number | null,
+  password_updated_at?: string | number | null,
+  sharing_space?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  size?: string | number | null,
+  snapshot_enabled?: boolean | number | string | null,
+  status?: string | number | null,
+  domain?: string | number | null,
+  subscription_cancelled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runAction
+
+`hosting.runAction`
+
+Restart an instance, open its emergency console or reset the database password. Sites that use the old database password stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.hosting.runAction({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', action: 'restart' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `action` | `restart \| console \| reset_database_password` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`hosting.update`
+
+Change a web hosting instance. Another size, a booster or more storage costs money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.hosting.update({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `name` | `string` | No | — |
+| `password` | `string` | No | The password for sftp, git and advanced control panel access. Hashed passwords are not accepted. |
+| `snapshot_enabled` | `boolean` | No | If true, automatic snapshots will be enabled for this instance. |
+| `size` | `s+ \| m \| l \| xxl` | No | Resize the instance (triggering a payment). Only supported for s, s+, m, l, xl, and xxl instances. |
+| `storage_additional_size` | `number` | No | Additional storage amount for the instance in GB. Note that only increases are supported. |
+| `language_id` | `string` | No | UUID of the language to upgrade to. This value can be found in the upgrade_to field of the return of a GET of this instance (which lists the available upgrades). |
+| `booster` | `boolean` | No | — |
+| `booster_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="booster_options full type">
+
+```text
+{
+  size?: s | s+ | m | l | xl | xxl | starter | advanced | pro | business | boosted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

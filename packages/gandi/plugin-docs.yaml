@@ -1,0 +1,926 @@
+displayName: Gandi
+domain: gandi.net
+description: 'Manage domains at Gandi: register, renew and transfer names, DNS records at LiveDNS, certificates,
+  mailboxes, forwards, redirects and web hosting.'
+category: cloud
+readmeAuthLine: Open the Gandi admin at admin.gandi.net, go to Account settings, create a personal access token
+  for your organization, choose what it may do and copy it. A token expires, so note its end date.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+      placeholder: From Account settings in the Gandi admin
+    environment:
+      optional: true
+      label: Environment
+      placeholder: Leave empty for your real account, or type sandbox
+  check:
+    op: organizations.getUser
+overviewNote: 'Open the Gandi admin at admin.gandi.net, go to Account settings, create a personal access token for
+  your organization, choose what it may do and copy it. A token expires, so note its end date.
+
+
+  Orders are not free: registering, renewing, restoring or transferring a name, certificates, mailbox slots and
+  hosting are charged to the prepaid account. Where Gandi offers it, dry_run checks an order without placing it.
+  DNS changes reach the live site and email, so save a copy with dnsSnapshots.create first. Most changes run in
+  the background: the answer has a message and, for a new record, a location that ends with its ID. A token belongs
+  to one organization and sees only what you allowed it. To try things without cost, make a token at admin.sandbox.gandi.net
+  and set the environment to sandbox.
+
+
+  [Gandi API reference](https://api.gandi.net/docs/)'
+examples:
+  read:
+    path: dnsRecords.list
+    title: List the DNS records of a domain
+    args:
+      fqdn: example.com
+  write:
+    path: domains.addTag
+    title: Put a tag on a domain
+    args:
+      domain: example.com
+      tag: shop
+apiExamples:
+  acme.getPrices:
+    args:
+      country: FR
+      currency: EUR
+      duration: '1'
+      grid: A
+      process: add_fqdn
+      provider: sectigo
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      validation_type: dv
+  acme.quote:
+    args:
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      provider: sectigo
+      validation_type: dv
+      grid: A
+      currency: EUR
+      process: add_fqdn
+      duration: '1'
+      country: FR
+      domains:
+      - example.com
+  acme.listSubscriptions:
+    args:
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  acme.createSubscription:
+    args:
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      name: Shop certificates
+      provider: sectigo
+      validation_type: dv
+      grid: A
+      currency: EUR
+      duration: 1
+      country: FR
+      domains:
+      - example.com
+  acme.getSubscription:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  acme.renameSubscription:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      name: Shop certificates
+  acme.deleteSubscription:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  acme.listAccounts:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  acme.getAccount:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      account_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  acme.listDomains:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  acme.updateDomains:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      grid: A
+      provider: sectigo
+      validation_type: dv
+      currency: EUR
+      country: FR
+      domains_to_add:
+      - shop.example.com
+      domains_to_delete:
+      - old.example.com
+  acme.getDomain:
+    args:
+      subscription_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      domain_id: 25
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  billing.get:
+    args: {}
+  billing.getForOrganization:
+    args:
+      sharing_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  billing.getPrices:
+    args:
+      type: domain
+      name:
+      - .com
+      processes:
+      - create
+  certificates.previewValidation:
+    args: {}
+  certificates.list:
+    args: {}
+  certificates.create:
+    args:
+      package: cert_std_1_10_0_digicert
+      cn: www.example.com
+  certificates.get:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificates.renew:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      dcv_method: dns
+  certificates.update:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      dcv_method: dns
+  certificates.revoke:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificates.listTags:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificates.addTag:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      tag: server42
+  certificates.replaceTags:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      tags:
+      - server42
+      - server55
+  certificates.updateTags:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      add:
+      - server79
+      remove:
+      - server55
+  certificates.removeTags:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificates.getText:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificates.resendValidation:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificates.setValidationMethod:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      method: email
+  certificates.getValidation:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  certificatePackages.list:
+    args: {}
+  certificatePackages.get:
+    args:
+      name: cert_std_1_0_0
+  certificatePackages.getIntermediate:
+    args:
+      type: cert_std
+  certificatePackages.getIntermediateFile:
+    args:
+      filename: GandiCert.pem
+  comments.get:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  comments.set:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      content: This domain must be renewed.
+  comments.delete:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  domains.list:
+    args: {}
+  domains.register:
+    args:
+      fqdn: example.com
+      owner:
+        city: Paris
+        given: Alice
+        family: Doe
+        zip: '75001'
+        country: FR
+        streetaddr: 5 rue neuve
+        phone: '+33.123456789'
+        state: FR-IDF
+        type: individual
+        email: alice@example.org
+  domains.get:
+    args:
+      domain: example.com
+  domains.delete:
+    args:
+      domain: example.com
+  domains.resetTransferCode:
+    args:
+      domain: example.com
+  domains.setAutorenew:
+    args:
+      domain: example.com
+      enabled: true
+  domains.getClaims:
+    args:
+      domain: example.com
+  domains.acceptClaims:
+    args:
+      domain: example.com
+  domainContacts.get:
+    args:
+      domain: example.com
+  domainContacts.update:
+    args:
+      domain: example.com
+      tech:
+        given: Alice
+        family: Doe
+        type: individual
+        email: alice@example.org
+        streetaddr: 5 rue neuve
+        zip: '75001'
+        city: Paris
+        country: FR
+        phone: '+33.123456789'
+  domainContacts.updateOwner:
+    args:
+      domain: example.com
+      country: FR
+      email: alice@example.com
+      streetaddr: 5 rue neuve
+  domains.getOrderStatus:
+    args:
+      domain: example.com
+  dnssecKeys.list:
+    args:
+      domain: example.com
+  dnssecKeys.create:
+    args:
+      domain: example.com
+      algorithm: 13
+      public_key: ZhCa3rGLofZcndFN2aVd==
+      type: zsk
+  dnssecKeys.replaceAll:
+    args:
+      domain: example.com
+      keys:
+      - algorithm: 13
+        type: zsk
+        public_key: ZhCa3rGLofZcndFN2aVd==
+      - algorithm: 13
+        type: ksk
+        public_key: SWF0mbNsQJGzhjbB2jiqTcN9JM3Igg==
+  dnssecKeys.delete:
+    args:
+      domain: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  glueRecords.list:
+    args:
+      domain: example.com
+  glueRecords.create:
+    args:
+      domain: example.com
+      ips:
+      - 203.0.113.2
+      - 203.0.113.3
+      - 2001:db8:0:0:0:0:0:00ff
+      name: ns2
+  glueRecords.get:
+    args:
+      domain: example.com
+      name: ns1
+  glueRecords.update:
+    args:
+      domain: example.com
+      name: ns1
+      ips:
+      - 203.0.113.2
+      - 203.0.113.3
+      - 2001:db8:0:0:0:0:0:00ff
+  glueRecords.delete:
+    args:
+      domain: example.com
+      name: ns1
+  nameservers.getLivednsStatus:
+    args:
+      domain: example.com
+  nameservers.useLivedns:
+    args:
+      domain: example.com
+  livednsDnssec.getStatus:
+    args:
+      domain: example.com
+  livednsDnssec.enable:
+    args:
+      domain: example.com
+  livednsDnssec.disable:
+    args:
+      domain: example.com
+  nameservers.get:
+    args:
+      domain: example.com
+  nameservers.replace:
+    args:
+      domain: example.com
+      nameservers:
+      - ns1.example.net
+      - ns2.example.net
+  domains.getRenewal:
+    args:
+      domain: example.com
+  domains.renew:
+    args:
+      domain: example.com
+  domains.getRestore:
+    args:
+      domain: example.com
+  domains.restore:
+    args:
+      domain: example.com
+  domains.listTags:
+    args:
+      domain: example.com
+  domains.addTag:
+    args:
+      domain: example.com
+      tag: to renew
+  domains.replaceTags:
+    args:
+      domain: example.com
+      tags:
+      - to renew
+      - tag 2
+  domains.updateTags:
+    args:
+      domain: example.com
+      add:
+      - premium
+      - need website
+      remove:
+      - to renew
+  domains.removeTags:
+    args:
+      domain: example.com
+  domains.setTransferLock:
+    args:
+      domain: example.com
+      clientTransferProhibited: true
+  webRedirects.list:
+    args:
+      domain: example.com
+  webRedirects.create:
+    args:
+      domain: example.com
+      protocol: https
+      type: http301
+      url: http://www.example.org/
+      host: www.example.net
+      override: true
+  webRedirects.get:
+    args:
+      domain: example.com
+      host: www.example.com
+  webRedirects.update:
+    args:
+      domain: example.com
+      host: www.example.com
+      url: https://example.org/page
+  webRedirects.delete:
+    args:
+      domain: example.com
+      host: www.example.com
+  domains.resendReachabilityEmail:
+    args:
+      domain: example.com
+  domainTransfers.answerOutgoing:
+    args:
+      domain: example.com
+      authinfo: xyz5500
+      accept: true
+  domains.checkAvailability:
+    args:
+      name: Example
+  tlds.list:
+    args: {}
+  tlds.get:
+    args:
+      name: Example
+  domainTransfers.start:
+    args:
+      fqdn: example.com
+      owner:
+        city: Paris
+        given: Alice
+        family: Doe
+        zip: '75001'
+        country: FR
+        streetaddr: 5 rue neuve
+        phone: '+33.123456789'
+        state: FR-IDF
+        type: individual
+        email: alice@example.org
+  domainTransfers.get:
+    args:
+      domain: example.com
+  domainTransfers.restart:
+    args:
+      domain: example.com
+  domainTransfers.check:
+    args:
+      domain: example.com
+  domainTransfers.resendApproval:
+    args:
+      domain: example.com
+      email: alice@example.net
+  domainTransfers.setCode:
+    args:
+      domain: example.com
+      authinfo: .example!authinfo02
+  domainOwner.getChange:
+    args:
+      domain: example.com
+  domainOwner.change:
+    args:
+      domain: example.com
+      owner:
+        city: Paris
+        given: Alice
+        family: Doe
+        zip: '75001'
+        country: FR
+        streetaddr: 5 rue neuve
+        data_obfuscated: true
+        mail_obfuscated: true
+        phone: '+33.123456789'
+        state: FR-IDF
+        type: individual
+        email: alice@example.org
+  domainOwner.resendApproval:
+    args:
+      domain: example.com
+      email: alice@example.org
+  linkedZones.listDomains:
+    args: {}
+  linkedZones.getDomain:
+    args:
+      domain: example.com
+  linkedZones.unlinkDomains:
+    args:
+      domains:
+      - hello-world.org
+      - example.com
+  linkedZones.listTasks:
+    args: {}
+  linkedZones.getTask:
+    args:
+      task_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  linkedZones.list:
+    args: {}
+  linkedZones.create:
+    args:
+      name: Dead Zone
+  linkedZones.get:
+    args:
+      zone_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  linkedZones.deploy:
+    args:
+      zone_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      deploy: true
+  linkedZones.update:
+    args:
+      zone_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      name: Shop zone
+  linkedZones.delete:
+    args:
+      zone_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  linkedZones.linkDomains:
+    args:
+      zone_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      domains:
+      - hello-world.org
+      - example.com
+  dnsZones.list:
+    args: {}
+  dnsZones.create:
+    args:
+      fqdn: example.org
+  dnsZones.get:
+    args:
+      fqdn: example.com
+  dnsZones.setAutomaticSnapshots:
+    args:
+      fqdn: example.com
+      automatic_snapshots: true
+  dnsRecords.list:
+    args:
+      fqdn: example.com
+  dnsRecords.create:
+    args:
+      fqdn: example.com
+      rrset_values:
+      - 192.0.2.1
+      rrset_type: A
+      rrset_name: www
+  dnsRecords.replaceAll:
+    args:
+      fqdn: example.com
+      items:
+      - rrset_name: www
+        rrset_type: A
+        rrset_values:
+        - 192.0.2.1
+      - rrset_name: www
+        rrset_type: AAAA
+        rrset_values:
+        - 2001:db8::1
+        - 2001:db8::2
+      - rrset_name: '@'
+        rrset_type: TXT
+        rrset_values:
+        - '"v=spf1 include:_mailcust.gandi.net ?all"'
+  dnsRecords.deleteAll:
+    args:
+      fqdn: example.com
+  dnsRecords.listByName:
+    args:
+      fqdn: example.com
+      rrset_name: www
+  dnsRecords.createForName:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_values:
+      - 192.0.2.1
+      rrset_type: A
+  dnsRecords.replaceByName:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      items:
+      - rrset_type: A
+        rrset_values:
+        - 192.0.2.1
+      - rrset_type: AAAA
+        rrset_values:
+        - 2001:db8::1
+        - 2001:db8::2
+      - rrset_type: TXT
+        rrset_values:
+        - some-text-value
+  dnsRecords.deleteByName:
+    args:
+      fqdn: example.com
+      rrset_name: www
+  dnsRecords.get:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_type: A
+  dnsRecords.createForType:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_type: A
+      rrset_values:
+      - www.example.org
+  dnsRecords.replace:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_type: A
+      rrset_values:
+      - www.example.org
+  dnsRecords.changeValues:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_type: A
+      add_rrset_values:
+      - 192.0.2.11
+      remove_rrset_values:
+      - 192.0.2.10
+  dnsRecords.delete:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_type: A
+  dnsZones.getNameservers:
+    args:
+      fqdn: example.com
+  zoneKeys.list:
+    args:
+      fqdn: example.com
+  zoneKeys.create:
+    args:
+      fqdn: example.com
+      flags: 256
+  zoneKeys.get:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  zoneKeys.restore:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  zoneKeys.delete:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  secondaryServers.list:
+    args:
+      fqdn: example.com
+  secondaryServers.add:
+    args:
+      fqdn: example.com
+      ip: 192.0.2.10
+  secondaryServers.remove:
+    args:
+      fqdn: example.com
+      ip: 192.0.2.10
+  tsigKeys.listForDomain:
+    args:
+      fqdn: example.com
+  tsigKeys.attach:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  tsigKeys.detach:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  dnsSnapshots.list:
+    args:
+      fqdn: example.com
+  dnsSnapshots.create:
+    args:
+      fqdn: example.com
+  dnsSnapshots.get:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  dnsSnapshots.rename:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      name: Snapshot by SRE on 2022-02-06
+  dnsSnapshots.delete:
+    args:
+      fqdn: example.com
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  dnsRecords.addVerification:
+    args:
+      fqdn: example.com
+      rrset_name: www
+      rrset_type: TXT
+      rrset_values:
+      - '"b7cebcf661243ff8f6bf5a29c7f97ba00847edaf6e48a3eac90213ac4ee0c9c9"'
+  tsigKeys.list:
+    args: {}
+  tsigKeys.create:
+    args: {}
+  tsigKeys.get:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  dnsZones.getDefaultNameservers:
+    args:
+      fqdn: example.com
+  dnsRecords.listTypes:
+    args: {}
+  mailDomains.list:
+    args: {}
+  mailDomains.get:
+    args:
+      domain: example.com
+  mailDomains.validate:
+    args:
+      domain: example.com
+      records_to_validate:
+      - dkim
+      - spf
+      - txt
+  mailForwards.list:
+    args: {}
+  mailForwards.create:
+    args:
+      source: alice@gandi.net
+      destinations:
+      - sam@example.org
+  mailForwards.update:
+    args:
+      source: info@example.com
+      destinations:
+      - sam@example.org
+  mailForwards.delete:
+    args:
+      source: info@example.com
+  mailboxes.list:
+    args: {}
+  mailboxes.create:
+    args:
+      config_name: standard
+      email: hello@domain.com
+      password: fds678fdsDdsç!è
+  mailboxes.get:
+    args:
+      email: alice@example.com
+  mailboxes.update:
+    args:
+      email: alice@example.com
+      antispam: true
+  mailboxes.delete:
+    args:
+      email: alice@example.com
+  mailboxes.renew:
+    args:
+      email: alice@example.com
+      duration: 1
+  mailSlots.listProducts:
+    args: {}
+  mailSlots.buy:
+    args:
+      config_name: standard
+      duration_month: 1
+      quantity: 2
+  mailSlots.getUsage:
+    args: {}
+  mailSlots.list:
+    args: {}
+  mailSlots.get:
+    args:
+      slot_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  organizations.getUser:
+    args: {}
+  organizations.list:
+    args: {}
+  organizations.create:
+    args:
+      name: Poppy Red LLC
+      type: company
+      orgname: Poppy Red LLC
+      email: jd@example.net
+      firstname: John
+      lastname: Do
+      phone: '+33.612345678'
+      streetaddr: 42 Rue du Soleil Levant
+      city: La Rochelle
+  organizations.get:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  organizations.update:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      phone: '+33.123456789'
+  organizations.delete:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  customers.list:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  customers.create:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      type: company
+      firstname: John
+      lastname: Do
+      email: jd@example.net
+      streetaddr: 21 jump street
+      city: Nieul-sur-mer
+      country: FR
+      phone: '+33.612345678'
+  customers.get:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  customers.update:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      phone: '+33.123456789'
+  customers.delete:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  customers.release:
+    args:
+      org_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      customer_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  hostingApps.list:
+    args: {}
+  hostingApps.get:
+    args:
+      application_name: wordpress
+  hosting.list:
+    args: {}
+  hosting.create:
+    args:
+      type:
+        database:
+          name: mysql
+        language:
+          name: php
+      size: starter
+      location: FR
+  hosting.get:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  hosting.update:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      name: shop
+  hosting.delete:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  hosting.runAction:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      action: restart
+  hosting.getUsage:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  hostingSites.list:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  hostingSites.create:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      fqdn: example.com
+  hostingSites.get:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      vhost_fqdn: www.example.com
+  hostingSites.update:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      vhost_fqdn: www.example.com
+      https_strategy: redirect_HTTP_to_HTTPS
+  hostingSites.delete:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      vhost_fqdn: www.example.com
+  hostingSites.clearCache:
+    args:
+      instance_id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      vhost_fqdn: www.example.com
+  domainTemplates.list:
+    args: {}
+  domainTemplates.create:
+    args:
+      name: test
+      payload:
+        domain:nameservers:
+          addresses: []
+          service: livedns
+        dns:records:
+          records:
+          - type: A
+            name: '@'
+            values:
+            - 203.0.113.1
+          - type: MX
+            name: '@'
+            ttl: 10800
+            values:
+            - 10 spool.mail.gandi.net.
+            - 50 fb.mail.gandi.net.
+  domainTemplates.get:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  domainTemplates.apply:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      object_id: ba1167be-2f76-11e9-9dfb-00163ec4cb00
+  domainTemplates.update:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+      name: Shop domains
+  domainTemplates.delete:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9
+  domainTemplates.getRun:
+    args:
+      id: 5a53edc7-b514-416a-98c2-2d477a288eb9

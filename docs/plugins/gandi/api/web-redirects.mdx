@@ -1,0 +1,197 @@
+---
+title: "Gandi API: Web Redirects"
+sidebarTitle: "Web Redirects"
+description: "Gandi API reference for Web Redirects: 5 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webRedirects.create`
+
+Send visitors of an address to another page. This also makes a DNS record. With override it replaces the record that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.webRedirects.create({
+	domain: 'example.com',
+	protocol: 'https',
+	type: 'http301',
+	url: 'http://www.example.org/',
+	host: 'www.example.net',
+	override: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `protocol` | `http \| https \| httpsonly` | Yes | — |
+| `type` | `cloak \| http301 \| http302` | Yes | Type of redirection |
+| `url` | `string` | Yes | Target URL |
+| `host` | `string` | Yes | Source hostname (including the domain name) |
+| `override` | `boolean` | Yes | When you create a redirection on a domain a DNS record is created if it does not exist. When the record already exists and this parameter is set to true it will overwrite the record. Otherwise it will trigger an error. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`webRedirects.delete`
+
+Delete a web redirect. Visitors of that address no longer get to the target.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.webRedirects.delete({ domain: 'example.com', host: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `host` | `string \| number` | Yes | Host name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`webRedirects.get`
+
+Get one web redirect.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.webRedirects.get({ domain: 'example.com', host: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `host` | `string \| number` | Yes | Host name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `cert_status` | `string \| number \| null` | No | — |
+| `cert_uuid` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `host` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webRedirects.list`
+
+List the web redirects of a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.webRedirects.list({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  protocol?: string | number | null,
+  type?: string | number | null,
+  url?: string | number | null,
+  cert_status?: string | number | null,
+  cert_uuid?: string | number | null,
+  created_at?: string | number | null,
+  host?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webRedirects.update`
+
+Change where a web redirect goes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.webRedirects.update({ domain: 'example.com', host: 'www.example.com', url: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `host` | `string \| number` | Yes | Host name |
+| `override` | `boolean` | No | If true, a DNS record will be created. When the value is false and no matching DNS record exists, it will trigger an error. |
+| `protocol` | `http \| https \| httpsonly` | No | — |
+| `type` | `cloak \| http301 \| http302` | No | Type of redirection |
+| `url` | `string` | No | Target URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

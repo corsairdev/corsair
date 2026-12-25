@@ -1,0 +1,195 @@
+---
+title: "Gandi API: Dns Snapshots"
+sidebarTitle: "Dns Snapshots"
+description: "Gandi API reference for Dns Snapshots: 5 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dnsSnapshots.create`
+
+Save a copy of a zone as it is now. Do this before a big change.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.dnsSnapshots.create({ fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `name` | `string` | No | Optional name for the snapshot. When not specified, the name will be today's date with an incremental number added to it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dnsSnapshots.delete`
+
+Delete a saved copy of a zone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.dnsSnapshots.delete({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Snapshot identifier |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`dnsSnapshots.get`
+
+Get a saved copy of a zone with its records.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnsSnapshots.get({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Snapshot identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `automatic` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `zone_data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="zone_data full type">
+
+```text
+{
+  rrset_ttl?: number | string | null,
+  rrset_values?: (string | number)[] | null,
+  rrset_type?: string | number | null,
+  rrset_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dnsSnapshots.list`
+
+List the saved copies of a zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnsSnapshots.list({ fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+| `automatic` | `boolean` | No | Only list automatic/non-automatic snapshots |
+| `sort_by` | `date_created \| -date_created` | No | Allow sorting result by creation date or reverse creation date |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  automatic?: boolean | number | string | null,
+  created_at?: string | number | null,
+  href?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rename
+
+`dnsSnapshots.rename`
+
+Change the name of a saved copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.dnsSnapshots.rename({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9', name: 'Snapshot by SRE on 2022-02-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Snapshot identifier |
+| `name` | `string` | Yes | New snapshot name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

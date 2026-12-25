@@ -1,0 +1,287 @@
+---
+title: "Gandi API: Mail Slots"
+sidebarTitle: "Mail Slots"
+description: "Gandi API reference for Mail Slots: 5 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buy
+
+`mailSlots.buy`
+
+Buy slots for new mailboxes. This is not free.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.mailSlots.buy({ config_name: 'standard', duration_month: 1, quantity: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `config_name` | `standard \| premium` | Yes | standard has 10 GB, premium 50 GB |
+| `duration_month` | `1 \| 12` | Yes | The duration of the subscription 1 or 12 month(s). |
+| `quantity` | `number` | Yes | The quantity of slots to purchase. |
+| `autorenew` | `boolean` | No | true to enable the autorenewal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`mailSlots.get`
+
+Get one mailbox slot.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailSlots.get({ slot_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slot_id` | `string \| number` | Yes | Identifier of the slot, an uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autorenew` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `last_paid_duration` | `number \| string \| null` | No | — |
+| `refundable` | `boolean \| number \| string \| null` | No | — |
+| `webhosting_pack` | `boolean \| number \| string \| null` | No | — |
+| `refund_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="autorenew full type">
+
+```text
+{
+  duration_month?: number | string | null,
+  sharing_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  uuid?: string | number | null,
+  label?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refund_info full type">
+
+```text
+{
+  currency?: string | number | null,
+  price?: number | string | null,
+  refund_expires_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`mailSlots.getUsage`
+
+See how many mailboxes you have used and how many are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailSlots.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  config_name?: string | number | null,
+  monthly?: {
+    available?: number | string | null,
+    used?: number | string | null,
+    total?: number | string | null
+  } | null,
+  annually?: {
+    available?: number | string | null,
+    used?: number | string | null,
+    total?: number | string | null
+  } | null,
+  quota?: string | number | null,
+  label?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`mailSlots.list`
+
+List the mailbox slots you have bought.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailSlots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhosting_pack` | `boolean` | No | Filter the list by slot linked to a webhosting pack |
+| `refundable` | `true \| false` | No | Filter the list by slots that are refundable |
+| `config_name` | `string` | No | Filter the list by configuration name |
+| `last_paid_duration` | `1 \| 12` | No | Filters the list by last paid duration |
+| `expires_at_gte` | `string` | No | Slot expiration date. |
+| `expires_at_lte` | `string` | No | Slot expiration date. |
+| `sort_by` | `refund_expires_at \| -refund_expires_at` | No | Used to specify how you want the results sorted. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  autorenew?: {
+    duration_month?: number | string | null,
+    sharing_id?: string | number | null
+  } | null,
+  config?: {
+    uuid?: string | number | null,
+    label?: string | number | null,
+    name?: string | number | null
+  } | null,
+  uuid?: string | number | null,
+  expires_at?: string | number | null,
+  last_paid_duration?: number | string | null,
+  refundable?: boolean | number | string | null,
+  webhosting_pack?: boolean | number | string | null,
+  refund_info?: {
+    currency?: string | number | null,
+    price?: number | string | null,
+    refund_expires_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProducts
+
+`mailSlots.listProducts`
+
+List the mailbox products you can buy.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailSlots.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  taxes?: {
+    name?: string | number | null,
+    name_label?: string | number | null,
+    rate?: number | string | null,
+    type?: string | number | null
+  }[] | null,
+  prices?: {
+    currency?: string | number | null,
+    duration_unit?: string | number | null,
+    max_duration?: number | string | null,
+    min_duration?: number | string | null,
+    normal_price_after_taxes?: number | string | null,
+    normal_price_before_taxes?: number | string | null,
+    price_after_taxes?: number | string | null,
+    price_before_taxes?: number | string | null
+  }[] | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  config_name?: string | number | null,
+  config?: {
+    label?: string | number | null,
+    name?: string | number | null,
+    uuid?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

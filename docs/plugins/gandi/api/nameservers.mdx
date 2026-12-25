@@ -1,0 +1,133 @@
+---
+title: "Gandi API: Nameservers"
+sidebarTitle: "Nameservers"
+description: "Gandi API reference for Nameservers: 4 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`nameservers.get`
+
+Get the nameservers of a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.nameservers.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## getLivednsStatus
+
+`nameservers.getLivednsStatus`
+
+See whether a domain uses Gandi's LiveDNS.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.nameservers.getLivednsStatus({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current` | `string \| number \| null` | No | — |
+| `dnssec_available` | `boolean \| number \| string \| null` | No | — |
+| `livednssec_available` | `boolean \| number \| string \| null` | No | — |
+| `nameservers` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## replace
+
+`nameservers.replace`
+
+Change the nameservers of a domain. The list replaces the old one. The site and email of the domain stop if the new servers don't have its records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.nameservers.replace({
+	domain: 'example.com',
+	nameservers: ['ns1.example.net', 'ns2.example.net'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `nameservers` | `string[]` | Yes | List of FQDNs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## useLivedns
+
+`nameservers.useLivedns`
+
+Move a domain to Gandi's LiveDNS nameservers. Records at another DNS provider no longer count. From classic Gandi DNS the records are copied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.nameservers.useLivedns({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

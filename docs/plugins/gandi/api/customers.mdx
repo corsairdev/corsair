@@ -1,0 +1,263 @@
+---
+title: "Gandi API: Customers"
+sidebarTitle: "Customers"
+description: "Gandi API reference for Customers: 6 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Add a customer to a reseller organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.customers.create({
+	org_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	type: 'company',
+	firstname: 'John',
+	lastname: 'Do',
+	email: 'jd@example.net',
+	streetaddr: '21 jump street',
+	city: 'Nieul-sur-mer',
+	country: 'FR',
+	phone: '+33.612345678',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| number` | Yes | Organization ID. |
+| `type` | `individual \| company \| association \| publicbody` | Yes | Type of the customer organization. |
+| `firstname` | `string` | Yes | First name. |
+| `lastname` | `string` | Yes | Last name. |
+| `orgname` | `string` | No | Organization legal name. |
+| `email` | `string` | Yes | — |
+| `streetaddr` | `string` | Yes | Street address. |
+| `streetaddr2` | `string` | No | Apt. number, suite, building, etc. |
+| `zip` | `string` | No | Postal (zip) code, see also https://en.wikipedia.org/wiki/List_of_postal_codes. |
+| `city` | `string` | Yes | — |
+| `country` | `string` | Yes | Country code. |
+| `state` | `string` | No | State/Province/Region. |
+| `phone` | `string` | Yes | — |
+| `fax` | `string` | No | — |
+| `reference` | `string` | No | Optional text to display on the invoice, such as your own customer reference info. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer. Gandi refuses this when the customer owns a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.customers.delete({ org_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| number` | Yes | Organization ID. |
+| `id` | `string \| number` | Yes | Customer ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customers.get`
+
+Get one customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.customers.get({ org_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| number` | Yes | Organization ID. |
+| `id` | `string \| number` | Yes | Customer ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `firstname` | `string \| number \| null` | No | — |
+| `lastname` | `string \| number \| null` | No | — |
+| `orgname` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `streetaddr` | `string \| number \| null` | No | — |
+| `streetaddr2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List the customers of a reseller organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.customers.list({ org_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| number` | Yes | Organization ID. |
+| `permission` | `string` | No | Filters the list by the permission the authenticated user has on that organization and products in it. |
+| `name` | `string` | No | Filters the list by name, with optional patterns. |
+| `sort_by` | `name \| type \| id` | No | Used to specify how you want the results sorted. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  firstname?: string | number | null,
+  lastname?: string | number | null,
+  orgname?: string | number | null,
+  email?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## release
+
+`customers.release`
+
+Release a customer from your reseller organization. You no longer manage that customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.customers.release({ org_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', customer_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| number` | Yes | Organization ID. |
+| `customer_id` | `string \| number` | Yes | Customer ID, from customers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Change the details of a customer. With sync_contact_email the new email can also become the owner email of the customer's domains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.customers.update({ org_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', id: '5a53edc7-b514-416a-98c2-2d477a288eb9', phone: '+33.123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| number` | Yes | Organization ID. |
+| `id` | `string \| number` | Yes | Customer ID. |
+| `email` | `string` | No | The email address of the customer. |
+| `sync_contact_email` | `never \| match \| always` | No | If the customer owns domains, the update of the email can automatically propagate the update of the email of the owners of domains. By default, the change is not propagated. If 'match' is chosen, the domains' owners that have the same email are updated, if 'always' is chosen, then the email is always updated. |
+| `firstname` | `string` | No | The first name of the customer; clients with type 'individual' cannot update their firstname. |
+| `lastname` | `string` | No | The last name of the customer; clients with type 'individual' cannot update their lastname. |
+| `phone` | `string` | No | phone number of the customer. |
+| `streetaddr` | `string` | No | the street address of the customer. |
+| `streetaddr2` | `string` | No | additional street address info of the customer. |
+| `city` | `string` | No | the city name of the address. |
+| `zip` | `string` | No | zip (postal) code of the address. |
+| `state` | `string` | No | Country subdivisions (ISO 3166-2) of the address. |
+| `country` | `string` | No | country (ISO 3166-1 alpha-2) code of the address. |
+| `fax` | `string` | No | fax number. |
+| `lang` | `en \| es \| fr \| ja \| zh-hans \| zh-hant` | No | language code of the organization for emails. |
+| `siren` | `string` | No | The siren number of the organization. |
+| `vat_number` | `string` | No | The VAT number of the organization. |
+| `reference` | `string` | No | reference field written on every invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

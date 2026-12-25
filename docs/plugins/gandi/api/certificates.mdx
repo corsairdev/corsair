@@ -1,0 +1,756 @@
+---
+title: "Gandi API: Certificates"
+sidebarTitle: "Certificates"
+description: "Gandi API reference for Certificates: 16 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`certificates.addTag`
+
+Put a tag on a certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.certificates.addTag({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9', tag: 'server42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `tag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`certificates.create`
+
+Order a certificate. It is not always free. Give cn or csr. Every certificate is valid for one year, whatever duration says.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.create({ package: 'cert_std_1_10_0_digicert', cn: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `altnames` | `string[]` | No | Alt Name list, when the certificate package permits it |
+| `apex_only` | `boolean` | No | Whether it's a certificate with apex or both apex and www (Digicert only) |
+| `cn` | `string` | No | Common Name |
+| `csr` | `string` | No | Certificate Signing Request |
+| `dcv_method` | `email \| dns \| file \| http \| https` | No | The certificate validation method |
+| `duration` | `number` | No | — |
+| `package` | `string` | Yes | Certificate package name as returned in the package list route. |
+| `resellee_id` | `string` | No | Customer id that will own the certificate. (See customer API] This useful for pro and business certificates where a validation will be made on the company name |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`certificates.get`
+
+Get one certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.certificates.get({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altnames` | `(string \| number)[] \| null` | No | — |
+| `altnames_unicode` | `(string \| number)[] \| null` | No | — |
+| `assumed_name` | `string \| number \| null` | No | — |
+| `business_category` | `string \| number \| null` | No | — |
+| `card_pay_trustlogo` | `boolean \| number \| string \| null` | No | — |
+| `cert` | `string \| number \| null` | No | — |
+| `cn` | `string \| number \| null` | No | — |
+| `cn_unicode` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `csr` | `string \| number \| null` | No | — |
+| `dates` | `object \| null` | No | — |
+| `dcv_method` | `string \| number \| null` | No | — |
+| `error_msg` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `ida` | `object \| null` | No | — |
+| `intermediate` | `string \| number \| null` | No | — |
+| `joi` | `object \| null` | No | — |
+| `middleman` | `object \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `package` | `object \| null` | No | — |
+| `reissuable` | `boolean \| number \| string \| null` | No | — |
+| `renewable` | `boolean \| number \| string \| null` | No | — |
+| `sha_version` | `number \| string \| null` | No | — |
+| `sharing_id` | `string \| number \| null` | No | — |
+| `software` | `number \| string \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `state_detail` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `step_nb` | `number \| string \| null` | No | — |
+| `stored` | `boolean \| number \| string \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `trustlogo` | `boolean \| number \| string \| null` | No | — |
+| `trustlogo_token` | `Record<string, JsonValue> \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `provider` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: string | number | null,
+  email?: string | number | null,
+  family?: string | number | null,
+  given?: string | number | null,
+  orgname?: string | number | null,
+  state?: string | number | null,
+  streetaddr?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  created_at?: string | number | null,
+  ends_at?: string | number | null,
+  started_at?: string | number | null,
+  subscription_ends_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ida full type">
+
+```text
+{
+  email?: string | number | null,
+  fax?: string | number | null,
+  tel?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="joi full type">
+
+```text
+{
+  country?: string | number | null,
+  locality?: string | number | null,
+  state?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="middleman full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: string | number | null,
+  email?: string | number | null,
+  family?: string | number | null,
+  given?: string | number | null,
+  orgname?: string | number | null,
+  state?: string | number | null,
+  streetaddr?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="package full type">
+
+```text
+{
+  href?: string | number | null,
+  max_domains?: number | string | null,
+  name?: string | number | null,
+  name_label?: string | number | null,
+  type?: string | number | null,
+  type_label?: string | number | null,
+  wildcard?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getText
+
+`certificates.getText`
+
+Get the certificate itself as PEM text. The private key is not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.certificates.getText({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getValidation
+
+`certificates.getValidation`
+
+See which DNS record, file or email proves the ownership for one certificate. It does not change your certificates.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.certificates.getValidation({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `csr` | `string` | No | Certificate Signing Request |
+| `dcv_method` | `email \| dns \| file \| http \| https` | No | The certificate validation method |
+| `package` | `string` | No | Certificate package name as returned in the package list route. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dcv_method` | `string \| number \| null` | No | — |
+| `fqdns` | `(string \| number)[]` | Yes | — |
+| `altnames` | `(string \| number)[]` | Yes | — |
+| `dns_records` | `(string \| number)[] \| null` | No | — |
+| `md5` | `string \| number \| null` | No | — |
+| `messages` | `(string \| number)[] \| null` | No | — |
+| `raw_messages` | `(string \| number)[][] \| null` | No | — |
+| `sha256` | `string \| number \| null` | No | — |
+| `unique_value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`certificates.list`
+
+List certificates with status and end date.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.certificates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cn` | `string` | No | Filters the list by CN, with optional patterns. |
+| `cn__eq` | `string` | No | Filters the list by CN with an exact match (for wildcards) |
+| `covered_cn` | `string` | No | Filters the list by certificates valid for a given CN. |
+| `package` | `string` | No | Name of the certificate package. |
+| `sort_by` | `created_at \| -created_at \| updated_at \| -updated_at \| started_at \| -started_at \| ends_at \| -ends_at \| subscription_ends_at \| -subscription_ends_at` | No | Used to specify how you want the results sorted. |
+| `status` | `pending \| valid \| revoked \| replaced \| replaced_rev \| expired` | No | — |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  altnames?: (string | number)[] | null,
+  altnames_unicode?: (string | number)[] | null,
+  assumed_name?: string | number | null,
+  business_category?: string | number | null,
+  card_pay_trustlogo?: boolean | number | string | null,
+  cert?: string | number | null,
+  cn?: string | number | null,
+  cn_unicode?: string | number | null,
+  contact?: {
+    city?: string | number | null,
+    country?: string | number | null,
+    email?: string | number | null,
+    family?: string | number | null,
+    given?: string | number | null,
+    orgname?: string | number | null,
+    state?: string | number | null,
+    streetaddr?: string | number | null,
+    zip?: string | number | null
+  } | null,
+  csr?: string | number | null,
+  dates?: {
+    created_at?: string | number | null,
+    ends_at?: string | number | null,
+    started_at?: string | number | null,
+    subscription_ends_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  dcv_method?: string | number | null,
+  error_msg?: string | number | null,
+  href?: string | number | null,
+  ida?: {
+    email?: string | number | null,
+    fax?: string | number | null,
+    tel?: string | number | null
+  } | null,
+  intermediate?: string | number | null,
+  joi?: {
+    country?: string | number | null,
+    locality?: string | number | null,
+    state?: string | number | null
+  } | null,
+  middleman?: {
+    city?: string | number | null,
+    country?: string | number | null,
+    email?: string | number | null,
+    family?: string | number | null,
+    given?: string | number | null,
+    orgname?: string | number | null,
+    state?: string | number | null,
+    streetaddr?: string | number | null,
+    zip?: string | number | null
+  } | null,
+  owner?: string | number | null,
+  package?: {
+    href?: string | number | null,
+    max_domains?: number | string | null,
+    name?: string | number | null,
+    name_label?: string | number | null,
+    type?: string | number | null,
+    type_label?: string | number | null,
+    wildcard?: boolean | number | string | null
+  } | null,
+  reissuable?: boolean | number | string | null,
+  renewable?: boolean | number | string | null,
+  sha_version?: number | string | null,
+  sharing_id?: string | number | null,
+  software?: number | string | null,
+  state?: string | number | null,
+  state_detail?: string | number | null,
+  status?: string | number | null,
+  step_nb?: number | string | null,
+  stored?: boolean | number | string | null,
+  tags?: (string | number)[] | null,
+  trustlogo?: boolean | number | string | null,
+  trustlogo_token?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  provider?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`certificates.listTags`
+
+List the tags of a certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.certificates.listTags({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## previewValidation
+
+`certificates.previewValidation`
+
+See which DNS record, file or email proves that you own a domain, before you order a certificate. It does not change your certificates.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.certificates.previewValidation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altnames` | `string[]` | No | Alt Name list, when the certificate package permits it |
+| `csr` | `string` | No | Certificate Signing Request |
+| `dcv_method` | `email \| dns \| file \| http \| https` | No | The certificate validation method |
+| `package` | `string` | No | Certificate package name as returned in the package list route. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dcv_method` | `string \| number \| null` | No | — |
+| `fqdns` | `(string \| number)[]` | Yes | — |
+| `altnames` | `(string \| number)[]` | Yes | — |
+| `dns_records` | `(string \| number)[] \| null` | No | — |
+| `md5` | `string \| number \| null` | No | — |
+| `messages` | `(string \| number)[] \| null` | No | — |
+| `raw_messages` | `(string \| number)[][] \| null` | No | — |
+| `sha256` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeTags
+
+`certificates.removeTags`
+
+Remove all tags of a certificate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.removeTags({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## renew
+
+`certificates.renew`
+
+Renew a certificate. This costs money for a paid package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.renew({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9', dcv_method: 'dns' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `csr` | `string` | No | — |
+| `dcv_method` | `email \| dns \| file \| http \| https` | No | — |
+| `duration` | `number` | No | — |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## replaceTags
+
+`certificates.replaceTags`
+
+Replace all tags of a certificate. Tags you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.replaceTags({
+	id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	tags: ['server42', 'server55'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## resendValidation
+
+`certificates.resendValidation`
+
+Send the validation email of a certificate again. This works only when the validation method is email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.resendValidation({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## revoke
+
+`certificates.revoke`
+
+Revoke a certificate. Browsers stop trusting it, so sites that use it show a warning.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.certificates.revoke({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setValidationMethod
+
+`certificates.setValidationMethod`
+
+Change how the ownership of the domain is checked for a pending certificate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.setValidationMethod({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9', method: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+| `method` | `email \| dns \| file \| http \| https` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`certificates.update`
+
+Issue a certificate again with another CSR or other names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.certificates.update({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9', dcv_method: 'dns' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+| `altnames` | `string[]` | No | — |
+| `csr` | `string` | No | — |
+| `dcv_method` | `email \| dns \| file \| http \| https` | No | — |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateTags
+
+`certificates.updateTags`
+
+Add and remove tags of a certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.certificates.updateTags({
+	id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	add: ['server79'],
+	remove: ['server55'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Certificate ID |
+| `add` | `string[]` | Yes | — |
+| `remove` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

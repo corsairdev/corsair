@@ -1,0 +1,172 @@
+---
+title: "Gandi API: Dnssec Keys"
+sidebarTitle: "Dnssec Keys"
+description: "Gandi API reference for Dnssec Keys: 4 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dnssecKeys.create`
+
+Add a DNSSEC key at the registry. A key that does not match the zone makes the domain unreachable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnssecKeys.create({
+	domain: 'example.com',
+	algorithm: 13,
+	public_key: 'ZhCa3rGLofZcndFN2aVd==',
+	type: 'zsk',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `algorithm` | `number` | Yes | Algorithm |
+| `public_key` | `string` | Yes | Public Key |
+| `type` | `none \| zsk \| ksk` | Yes | Key Type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dnssecKeys.delete`
+
+Remove one DNSSEC key at the registry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.dnssecKeys.delete({ domain: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`dnssecKeys.list`
+
+List the DNSSEC keys that the registry has for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.dnssecKeys.list({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  algorithm?: number | string | null,
+  digest?: string | number | null,
+  digest_type?: number | string | null,
+  id?: number | string | null,
+  keytag?: number | string | null,
+  public_key?: string | number | null,
+  type?: string | number | null,
+  href?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceAll
+
+`dnssecKeys.replaceAll`
+
+Replace all DNSSEC keys at the registry. Keys you leave out are removed, and a wrong key makes the domain unreachable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.dnssecKeys.replaceAll({
+	domain: 'example.com',
+	keys: [{ algorithm: 13, type: 'zsk', public_key: 'ZhCa3rGLofZcndFN2aVd==' }, { algorithm: 13, type: 'ksk', public_key: 'SWF0mbNsQJGzhjbB2jiqTcN9JM3Igg==' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  algorithm: number,
+  public_key: string,
+  type: none | zsk | ksk
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

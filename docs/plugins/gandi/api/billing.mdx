@@ -1,0 +1,234 @@
+---
+title: "Gandi API: Billing"
+sidebarTitle: "Billing"
+description: "Gandi API reference for Billing: 3 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`billing.get`
+
+See the prepaid balance and what is still to be paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.billing.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annual_balance` | `number \| string \| null` | No | — |
+| `grid` | `string \| number \| null` | No | — |
+| `outstanding_amount` | `number \| string \| null` | No | — |
+| `prepaid` | `object \| null` | No | — |
+| `prepaid_monthly_invoice` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prepaid full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  warning_threshold?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForOrganization
+
+`billing.getForOrganization`
+
+See the prepaid balance of one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.billing.getForOrganization({ sharing_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string \| number` | Yes | target organization id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annual_balance` | `number \| string \| null` | No | — |
+| `grid` | `string \| number \| null` | No | — |
+| `outstanding_amount` | `number \| string \| null` | No | — |
+| `prepaid` | `object \| null` | No | — |
+| `prepaid_monthly_invoice` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prepaid full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  warning_threshold?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrices
+
+`billing.getPrices`
+
+Look up prices of domains, certificates, mailboxes, hosting and other products.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.billing.getPrices({
+	type: 'domain',
+	name: ['.com'],
+	processes: ['create'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `cloud \| domain \| domain_option \| issued-cert \| mailboxv2 \| openstack \| phone_advisory \| simple-hosting \| tmch` | Yes | — |
+| `active_phase` | `boolean` | No | active phase |
+| `country` | `string` | No | country |
+| `currency` | `string` | No | currency |
+| `discounts` | `string[]` | No | — |
+| `duration_unit` | `string` | No | duration unit |
+| `extension` | `string` | No | extension |
+| `features` | `boolean` | No | features |
+| `grid` | `string` | No | grid |
+| `lang` | `string` | No | lang |
+| `max_duration` | `number` | No | max duration |
+| `name` | `string[]` | Yes | — |
+| `prices_at` | `string` | No | pricing date |
+| `processes` | `string[]` | Yes | — |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| number \| null` | No | — |
+| `grid` | `string \| number \| null` | No | — |
+| `taxes` | `object[]` | Yes | — |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taxes full type">
+
+```text
+{
+  name?: string | number | null,
+  name_label?: string | number | null,
+  rate?: number | string | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  name?: string | number | null,
+  phases?: {
+    ends_at?: string | number | null,
+    starts_at?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  process?: string | number | null,
+  status?: string | number | null,
+  taxes?: {
+    name?: string | number | null,
+    name_label?: string | number | null,
+    rate?: number | string | null,
+    type?: string | number | null
+  }[] | null,
+  prices?: {
+    discount?: boolean | number | string | null,
+    duration_unit?: string | number | null,
+    features?: {
+      name?: string | number | null,
+      name_label?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null,
+      value_label?: string | number | null
+    }[] | null,
+    max_duration?: number | string | null,
+    min_duration?: number | string | null,
+    normal_price_after_taxes?: number | string | null,
+    normal_price_before_taxes?: number | string | null,
+    options?: {
+      addresses?: string | number | null,
+      addresses_label?: string | number | null,
+      commitment?: boolean | number | string | null,
+      cores?: number | string | null,
+      duration_change?: string | number | null,
+      duration_change_label?: string | number | null,
+      extension?: string | number | null,
+      force_registration_display?: boolean | number | string | null,
+      memory?: number | string | null,
+      name_label?: string | number | null,
+      offer?: string | number | null,
+      offer_label?: string | number | null,
+      phase?: string | number | null,
+      sgc?: boolean | number | string | null,
+      sgc_label?: string | number | null,
+      size?: string | number | null,
+      size_label?: string | number | null,
+      trial?: boolean | number | string | null,
+      value?: string | number | null,
+      warranty?: string | number | null,
+      warranty_label?: string | number | null
+    } | null,
+    price_after_taxes?: number | string | null,
+    price_before_taxes?: number | string | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

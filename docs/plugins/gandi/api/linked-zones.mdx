@@ -1,0 +1,576 @@
+---
+title: "Gandi API: Linked Zones"
+sidebarTitle: "Linked Zones"
+description: "Gandi API reference for Linked Zones: 12 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`linkedZones.create`
+
+Create a linked zone. It has no effect until domains are linked and it is deployed.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.linkedZones.create({ name: 'Dead Zone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_list` | `object[]` | No | — |
+| `record_text` | `string` | No | A text representation of the DNS zone file described in the RFC 1035. |
+| `default_records` | `boolean` | No | — |
+| `name` | `string` | Yes | Name of a zone. |
+
+<AccordionGroup>
+<Accordion title="record_list full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | ALIAS | CAA | CDS | CNAME | DNAME | DS | HTTPS | KEY | LOC | MX | NAPTR | NS | OPENPGPKEY | PTR | RP | SOA | SPF | SRV | SSHFP | SVCB | TLSA | TXT | WKS,
+  ttl: number,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`linkedZones.delete`
+
+Delete a linked zone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.linkedZones.delete({ zone_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `string \| number` | Yes | The identifier of the zone resource. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deploy
+
+`linkedZones.deploy`
+
+Put a linked zone live on all its domains, or take it down.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.linkedZones.deploy({ zone_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', deploy: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `string \| number` | Yes | The identifier of the zone resource. |
+| `deploy` | `boolean` | Yes | Deploy or deactivate the specified zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`linkedZones.get`
+
+Get one linked zone with its records.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.linkedZones.get({ zone_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `string \| number` | Yes | The identifier of the zone resource. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `default_records` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `domain_count` | `number \| string \| null` | No | — |
+| `domains` | `(string \| number)[] \| null` | No | — |
+| `sharing_space` | `object \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `record_text` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharing_space full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  ttl?: number | string | null,
+  values?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomain
+
+`linkedZones.getDomain`
+
+See which linked zone a domain uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.linkedZones.getDomain({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `deployed` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `zone` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="zone full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`linkedZones.getTask`
+
+Get one job of a linked zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.linkedZones.getTask({ task_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number` | Yes | The identifier of the task resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `zone_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `ending_at` | `string \| number \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  succeeded?: (string | number)[] | null,
+  errored?: {
+    domain?: string | number | null,
+    message?: string | number | null,
+    type?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkDomains
+
+`linkedZones.linkDomains`
+
+Make domains use the records of a linked zone. The answer lists what worked and what did not.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.linkedZones.linkDomains({
+	zone_id: '5a53edc7-b514-416a-98c2-2d477a288eb9',
+	domains: ['hello-world.org', 'example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `string \| number` | Yes | The identifier of the zone resource. |
+| `domains` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `(string \| number)[]` | Yes | — |
+| `errored` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errored full type">
+
+```text
+{
+  domain?: string | number | null,
+  message?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`linkedZones.list`
+
+List the linked zones: one set of DNS records for many domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.linkedZones.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  default_records?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  domain_count?: number | string | null,
+  domains?: (string | number)[] | null,
+  sharing_space?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  records?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    ttl?: number | string | null,
+    values?: (string | number)[] | null
+  }[] | null,
+  record_text?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDomains
+
+`linkedZones.listDomains`
+
+List the domains that share a linked zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.linkedZones.listDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+| `name` | `string` | No | To search for a domain pattern. This parameter can be used more than once. You can also use special characters ? and for pattern matching filters. ? represents a single character search and means at least one character. For example, fo?.com will find foo.com but not foobar.com and fo.com will find foo.com and foobar.com. |
+| `zone_id` | `string` | No | The identifier of the zone resource. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  deployed?: boolean | number | string | null,
+  name?: string | number | null,
+  owner?: string | number | null,
+  zone?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    status?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTasks
+
+`linkedZones.listTasks`
+
+List the jobs that put linked zones live or take them down.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.linkedZones.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  zone_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  ending_at?: string | number | null,
+  result?: {
+    succeeded?: (string | number)[] | null,
+    errored?: {
+      domain?: string | number | null,
+      message?: string | number | null,
+      type?: string | number | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkDomains
+
+`linkedZones.unlinkDomains`
+
+Take domains out of their linked zone. The answer lists what worked and what did not.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.linkedZones.unlinkDomains({
+	domains: ['hello-world.org', 'example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `(string \| number)[]` | Yes | — |
+| `errored` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errored full type">
+
+```text
+{
+  domain?: string | number | null,
+  message?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`linkedZones.update`
+
+Change a linked zone. This changes the DNS records of all its domains. A record list replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.linkedZones.update({ zone_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', name: 'Shop zone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `string \| number` | Yes | The identifier of the zone resource. |
+| `name` | `string` | No | Name of a zone. |
+| `default_records` | `boolean` | No | Apply default values for DNS settings. This default records are applied when a new zone is created. |
+| `record_text` | `string` | No | A text representation of the DNS zone file described in the RFC 1035. |
+| `record_list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="record_list full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | ALIAS | CAA | CDS | CNAME | DNAME | DS | HTTPS | KEY | LOC | MX | NAPTR | NS | OPENPGPKEY | PTR | RP | SOA | SPF | SRV | SSHFP | SVCB | TLSA | TXT | WKS,
+  ttl: number,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

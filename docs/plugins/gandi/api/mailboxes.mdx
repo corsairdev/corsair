@@ -1,0 +1,336 @@
+---
+title: "Gandi API: Mailboxes"
+sidebarTitle: "Mailboxes"
+description: "Gandi API reference for Mailboxes: 6 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailboxes.create`
+
+Create a mailbox. It needs a free slot: see mailSlots.getUsage. The person needs the password you set here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.mailboxes.create({ config_name: 'standard', email: 'hello@domain.com', password: 'fds678fdsDdsç!è' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `config_name` | `string` | Yes | Specify the config of the product (standard/premium/business). |
+| `duration_month` | `1 \| 12` | No | The duration of the subscription 1 or 12 month(s). |
+| `email` | `string` | Yes | — |
+| `password` | `string` | Yes | Password of the mailbox. |
+| `aliases` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`mailboxes.delete`
+
+Delete a mailbox with all its email for good. Its slot becomes free again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.mailboxes.delete({ email: 'alice@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | The email address |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`mailboxes.get`
+
+Get one mailbox: size, aliases, auto-reply and end date.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailboxes.get({ email: 'alice@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | The email address |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number \| null` | No | — |
+| `local_part` | `string \| number \| null` | No | — |
+| `domain_part` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `internal_domain` | `boolean \| number \| string \| null` | No | — |
+| `antispam` | `boolean \| number \| string \| null` | No | — |
+| `autorenew` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `data_access` | `boolean \| number \| string \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `last_paid_duration` | `number \| string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `quota` | `number \| string \| null` | No | — |
+| `quota_used` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `issues` | `JsonValue[] \| null` | No | — |
+| `responder` | `object \| null` | No | — |
+| `aliases` | `(string \| number)[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="autorenew full type">
+
+```text
+{
+  duration?: number | string | null,
+  duration_type?: string | number | null,
+  sharing_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  quota_kb?: number | string | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="responder full type">
+
+```text
+{
+  message?: string | number | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mailboxes.list`
+
+List the mailboxes with size used and end date.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.mailboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search by login, complete email or domain name. |
+| `domain_part` | `string` | No | Filter by exact fqdn |
+| `local_part` | `string` | No | Filter by exact login |
+| `address` | `string` | No | Filter by exact login |
+| `sort_by` | `id \| -id \| local_part \| -local_part \| config_name \| -config_name \| expire_at \| -expire_at \| quota \| -quota \| autorenew \| -autorenew` | No | Result sorting field. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  local_part?: string | number | null,
+  domain_part?: string | number | null,
+  address?: string | number | null,
+  internal_domain?: boolean | number | string | null,
+  antispam?: boolean | number | string | null,
+  autorenew?: {
+    duration?: number | string | null,
+    duration_type?: string | number | null,
+    sharing_id?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  data_access?: boolean | number | string | null,
+  expires_at?: string | number | null,
+  last_paid_duration?: number | string | null,
+  config?: {
+    uuid?: string | number | null,
+    name?: string | number | null,
+    quota_kb?: number | string | null,
+    label?: string | number | null
+  } | null,
+  quota?: number | string | null,
+  quota_used?: number | string | null,
+  updated_at?: string | number | null,
+  issues?: (string | number)[] | null,
+  responder?: {
+    message?: string | number | null,
+    starts_at?: string | number | null,
+    ends_at?: string | number | null
+  } | null,
+  owner?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renew
+
+`mailboxes.renew`
+
+Renew a mailbox. This is not free. Set dry_run to true first to only check the order.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.mailboxes.renew({ email: 'alice@example.com', duration: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | The email address |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `duration` | `1 \| 12` | Yes | Month duration |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`mailboxes.update`
+
+Change a mailbox: size, password, aliases, spam filter, automatic renewal or auto-reply. An auto-reply answers everybody who writes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.mailboxes.update({ email: 'alice@example.com', antispam: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | The email address |
+| `config_name` | `standard \| premium` | No | You can change the offer of your mailbox updating your config_name it can be standard (10GB) or premium (50 GB). |
+| `password` | `string` | No | New password: 8 to 200 characters with an upper-case letter, 3 numbers and a special character. The old one stops working |
+| `aliases` | `string[]` | No | Other names before the @ of this mailbox, such as info. Give the whole list from mailboxes.get with your change, since Gandi does not say what happens to names left out |
+| `autorenew` | `object` | No | — |
+| `responder` | `object` | No | — |
+| `antispam` | `boolean` | No | Enable or disable antispam. |
+
+<AccordionGroup>
+<Accordion title="autorenew full type">
+
+```text
+{
+  activated: boolean,
+  duration: 1 | 12
+}
+```
+</Accordion>
+
+<Accordion title="responder full type">
+
+```text
+{
+  activated: boolean,
+  message?: string,
+  starts_at?: string,
+  ends_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

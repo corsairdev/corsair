@@ -1,0 +1,510 @@
+---
+title: "Gandi API: Domain Templates"
+sidebarTitle: "Domain Templates"
+description: "Gandi API reference for Domain Templates: 7 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`domainTemplates.apply`
+
+Apply a template to a domain. It can replace the DNS records, nameservers and redirects of the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domainTemplates.apply({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9', object_id: 'ba1167be-2f76-11e9-9dfb-00163ec4cb00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Template ID. |
+| `object_id` | `string` | Yes | The ID of the object to which the template applies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+| `target_id` | `string \| number \| null` | No | — |
+| `target_type` | `string \| number \| null` | No | — |
+| `dispatch_href` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  domain:nameservers?: {
+    addresses?: (string | number)[] | null,
+    service?: string | number | null
+  } | null,
+  dns:records?: {
+    default?: boolean | number | string | null,
+    records?: {
+      name?: string | number | null,
+      ttl?: number | string | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null
+    }[] | null
+  } | null,
+  domain:mailboxes?: {
+    values?: {
+      login?: string | number | null
+    }[] | null
+  } | null,
+  domain:webredirs?: {
+    values?: {
+      host?: string | number | null,
+      override?: boolean | number | string | null,
+      protocol?: string | number | null,
+      type?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`domainTemplates.create`
+
+Create a template. It has no effect until you apply it.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.domainTemplates.create({
+	name: 'test',
+	payload: {
+		'domain:nameservers': {
+			addresses: [],
+			service: 'livedns',
+		},
+		'dns:records': {
+			records: [{
+				type: 'A',
+				name: '@',
+				values: ['203.0.113.1'],
+			}, {
+				type: 'MX',
+				name: '@',
+				ttl: 10800,
+				values: ['10 spool.mail.gandi.net.', '50 fb.mail.gandi.net.'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `name` | `string` | Yes | Template's name. Please note that this name must be unique within an organization. |
+| `description` | `string` | No | Template description. |
+| `payload` | `object` | Yes | The payload is the actual "recipe" of your template. Each property, or namespace, is optional. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  domain:nameservers?: {
+    addresses: string[],
+    service: custom | livedns
+  },
+  dns:records?: {
+    default?: boolean,
+    records?: {
+      name: string,
+      ttl?: number,
+      type: A | AAAA | ALIAS | CAA | CDS | CNAME | DNAME | DS | HTTPS | KEY | LOC | MX | NAPTR | NS | OPENPGPKEY | PTR | RP | SOA | SPF | SRV | SSHFP | SVCB | TLSA | TXT | WKS,
+      values: string[]
+    }[]
+  },
+  domain:mailboxes?: {
+    values: {
+      login: string
+    }[]
+  },
+  domain:webredirs?: {
+    values: {
+      host?: string,
+      override?: boolean,
+      protocol?: http | https | httpsonly,
+      type: cloak | http301 | http302,
+      url: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`domainTemplates.delete`
+
+Delete a template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.domainTemplates.delete({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Template ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`domainTemplates.get`
+
+Get one template.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domainTemplates.get({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| number \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `namespaces` | `(string \| number)[] \| null` | No | — |
+| `orgname` | `string \| number \| null` | No | — |
+| `sharing_space` | `object \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+| `variables` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharing_space full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  reseller?: boolean | number | string | null,
+  sharing_space?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  domain:nameservers?: {
+    addresses?: (string | number)[] | null,
+    service?: string | number | null
+  } | null,
+  dns:records?: {
+    default?: boolean | number | string | null,
+    records?: {
+      name?: string | number | null,
+      ttl?: number | string | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null
+    }[] | null
+  } | null,
+  domain:mailboxes?: {
+    values?: {
+      login?: string | number | null
+    }[] | null
+  } | null,
+  domain:webredirs?: {
+    values?: {
+      host?: string | number | null,
+      override?: boolean | number | string | null,
+      protocol?: string | number | null,
+      type?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`domainTemplates.getRun`
+
+See how far a template is on a domain. A state of 20 or more is the end: 20 is done, 30 is an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domainTemplates.getRun({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Dispatch ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attempt` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `task_updated_at` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `payload` | `object \| null` | No | — |
+| `sharing_id` | `string \| number \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `state_msg` | `string \| number \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `target_id` | `string \| number \| null` | No | — |
+| `task_history` | `object[] \| null` | No | — |
+| `task_status` | `Record<string, JsonValue> \| null` | No | — |
+| `template_id` | `string \| number \| null` | No | — |
+| `template_name` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  domain:nameservers?: {
+    addresses?: (string | number)[] | null,
+    service?: string | number | null
+  } | null,
+  dns:records?: {
+    default?: boolean | number | string | null,
+    records?: {
+      name?: string | number | null,
+      ttl?: number | string | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null
+    }[] | null
+  } | null,
+  domain:mailboxes?: {
+    values?: {
+      login?: string | number | null
+    }[] | null
+  } | null,
+  domain:webredirs?: {
+    values?: {
+      host?: string | number | null,
+      override?: boolean | number | string | null,
+      protocol?: string | number | null,
+      type?: string | number | null,
+      url?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task_history full type">
+
+```text
+{
+  namespace?: string | number | null,
+  date?: string | number | null,
+  message?: string | number | null,
+  status?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domainTemplates.list`
+
+List the templates: sets of DNS records, nameservers, mailboxes and redirects for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domainTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | number | null,
+  editable?: boolean | number | string | null,
+  href?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  namespaces?: (string | number)[] | null,
+  orgname?: string | number | null,
+  sharing_space?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    reseller?: boolean | number | string | null,
+    sharing_space?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`domainTemplates.update`
+
+Change a template. payload replaces the whole old payload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domainTemplates.update({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9', name: 'Shop domains' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Template ID. |
+| `name` | `string` | No | Template's name. Please note that this name must be unique within an organization. |
+| `description` | `string` | No | Template description. |
+| `payload` | `object` | No | The payload is the actual "recipe" of your template. Each property, or namespace, is optional. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  domain:nameservers?: {
+    addresses: string[],
+    service: custom | livedns
+  },
+  dns:records?: {
+    default?: boolean,
+    records?: {
+      name: string,
+      ttl?: number,
+      type: A | AAAA | ALIAS | CAA | CDS | CNAME | DNAME | DS | HTTPS | KEY | LOC | MX | NAPTR | NS | OPENPGPKEY | PTR | RP | SOA | SPF | SRV | SSHFP | SVCB | TLSA | TXT | WKS,
+      values: string[]
+    }[]
+  },
+  domain:mailboxes?: {
+    values: {
+      login: string
+    }[]
+  },
+  domain:webredirs?: {
+    values: {
+      host?: string,
+      override?: boolean,
+      protocol?: http | https | httpsonly,
+      type: cloak | http301 | http302,
+      url: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

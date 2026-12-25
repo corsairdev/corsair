@@ -1,0 +1,349 @@
+---
+title: "Gandi API: Hosting Sites"
+sidebarTitle: "Hosting Sites"
+description: "Gandi API reference for Hosting Sites: 6 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearCache
+
+`hostingSites.clearCache`
+
+Empty the cache of a site. Pages load slower until it fills again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.hostingSites.clearCache({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', vhost_fqdn: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `vhost_fqdn` | `string \| number` | Yes | fqdn of a vhost. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`hostingSites.create`
+
+Add a site to a web hosting instance. It can change the DNS records of the domain and install an application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.hostingSites.create({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `fqdn` | `string` | Yes | fqdn of the vhost. |
+| `linked_dns_zone` | `object` | No | — |
+| `application` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_dns_zone full type">
+
+```text
+{
+  allow_alteration: boolean,
+  allow_alteration_override?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  name: string,
+  parameters?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `linked_dns_zone` | `object \| null` | No | — |
+| `https_strategy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_dns_zone full type">
+
+```text
+{
+  allow_alteration?: boolean | number | string | null,
+  last_checked_status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`hostingSites.delete`
+
+Delete a site of an instance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.hostingSites.delete({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', vhost_fqdn: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `vhost_fqdn` | `string \| number` | Yes | fqdn of a vhost. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`hostingSites.get`
+
+Get one site of an instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.hostingSites.get({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', vhost_fqdn: 'www.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `vhost_fqdn` | `string \| number` | Yes | fqdn of a vhost. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `is_a_test_vhost` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `https_strategy` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `linked_dns_zone` | `object \| null` | No | — |
+| `tls_validated_at` | `string \| number \| null` | No | — |
+| `deployment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  name?: string | number | null,
+  parameters?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_dns_zone full type">
+
+```text
+{
+  allow_alteration?: boolean | number | string | null,
+  last_checked_at?: string | number | null,
+  last_checked_status?: string | number | null,
+  cname?: string | number | null,
+  key?: string | number | null,
+  ipv4?: string | number | null,
+  ipv6?: string | number | null,
+  txt?: string | number | null,
+  domain?: string | number | null,
+  is_root?: boolean | number | string | null,
+  is_alterable?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployment full type">
+
+```text
+{
+  sftp?: {
+    directory?: string | number | null,
+    document_root?: string | number | null,
+    server?: string | number | null,
+    url?: string | number | null
+  } | null,
+  git?: {
+    deploy_command?: string | number | null,
+    remote_command?: string | number | null,
+    url?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hostingSites.list`
+
+List the sites of a web hosting instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.hostingSites.list({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `fqdn` | `string` | No | Filters the list by vhost domain name, with optional patterns.\\ The FQDN must be encoded in ASCII form (Punycode). |
+| `sort_by` | `string` | No | Indicate the field used to sort the results. The field's name may start with - to reverse the order. |
+| `status` | `being_created \| running \| being_deleted \| locked \| waiting_ownership \| ownership_validated \| validation_failed` | No | Filters the list by vhost status. |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fqdn?: string | number | null,
+  application?: {
+    name?: string | number | null,
+    parameters?: Record<string, JsonValue> | null
+  } | null,
+  is_a_test_vhost?: boolean | number | string | null,
+  created_at?: string | number | null,
+  https_strategy?: string | number | null,
+  status?: string | number | null,
+  linked_dns_zone?: {
+    allow_alteration?: boolean | number | string | null,
+    last_checked_at?: string | number | null,
+    last_checked_status?: string | number | null
+  } | null,
+  tls_validated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`hostingSites.update`
+
+Change a site: application, HTTPS or DNS records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.hostingSites.update({ instance_id: '5a53edc7-b514-416a-98c2-2d477a288eb9', vhost_fqdn: 'www.example.com', https_strategy: 'redirect_HTTP_to_HTTPS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| number` | Yes | UUID of an instance. |
+| `vhost_fqdn` | `string \| number` | Yes | fqdn of a vhost. |
+| `application` | `object` | No | — |
+| `https_strategy` | `HTTP_only \| allow_HTTP_and_HTTPS \| redirect_HTTP_to_HTTPS` | No | Describes the strategy used regarding secure connection to your vhost (HTTP/HTTPS). This field is only present if you have a certificate. |
+| `linked_dns_zone` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  name: string,
+  parameters?: Record<string, JsonValue>
+}
+```
+</Accordion>
+
+<Accordion title="linked_dns_zone full type">
+
+```text
+{
+  allow_alteration: boolean,
+  allow_alteration_override?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `linked_dns_zone` | `object \| null` | No | — |
+| `https_strategy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_dns_zone full type">
+
+```text
+{
+  allow_alteration?: boolean | number | string | null,
+  last_checked_status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

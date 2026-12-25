@@ -1,0 +1,1184 @@
+---
+title: "Gandi API: Domains"
+sidebarTitle: "Domains"
+description: "Gandi API reference for Domains: 21 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptClaims
+
+`domains.acceptClaims`
+
+Accept the trademark notice of an ordered domain. The buyer must have read domains.getClaims, because this is a legal statement.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.acceptClaims({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## addTag
+
+`domains.addTag`
+
+Put a tag on a domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.domains.addTag({ domain: 'example.com', tag: 'to renew' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `tag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## checkAvailability
+
+`domains.checkAvailability`
+
+See whether a domain name is free and what it costs.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.checkAvailability({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | No | language code |
+| `grid` | `string` | No | request price for a specific rate |
+| `currency` | `string` | No | request price for a specific ISO currency code |
+| `max_duration` | `number` | No | set a limit on the duration range for returned prices |
+| `duration_unit` | `string` | No | define the unit for max_duration |
+| `country` | `string` | No | ISO country code for which taxes are to be applied |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+| `extension` | `string` | No | query a specific extension for product options |
+| `name` | `string` | Yes | domain name to query |
+| `processes` | `string[]` | No | list of at least 1 process for which pricing is to be made |
+| `period` | `string` | No | specific registration period to query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grid` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `taxes` | `object[]` | Yes | — |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="taxes full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  name?: string | number | null,
+  status?: string | number | null,
+  process?: string | number | null,
+  prices?: {
+    duration_unit?: string | number | null,
+    min_duration?: number | string | null,
+    max_duration?: number | string | null,
+    type?: string | number | null,
+    price_before_taxes?: number | string | null,
+    price_after_taxes?: number | string | null,
+    discount?: boolean | number | string | null,
+    normal_price_before_taxes?: number | string | null,
+    normal_price_after_taxes?: number | string | null,
+    options?: {
+      period?: string | number | null
+    } | null
+  }[] | null,
+  periods?: {
+    name?: string | number | null,
+    starts_at?: string | number | null,
+    ends_at?: string | number | null
+  }[] | null,
+  taxes?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    rate?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Delete a domain name. You lose the name, its site and its email. Gandi allows this only for some domains.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.domains.delete({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get one domain: dates, status, nameservers, contacts and services. The transfer code stays out.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dates` | `object \| null` | No | — |
+| `fqdn` | `string \| number \| null` | No | — |
+| `fqdn_unicode` | `string \| number \| null` | No | — |
+| `sharing_id` | `string \| number \| null` | No | — |
+| `status` | `(string \| number)[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `tld` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `authinfo` | `string \| number \| null` | No | — |
+| `autorenew` | `object \| null` | No | — |
+| `can_tld_lock` | `boolean \| number \| string \| null` | No | — |
+| `contacts` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `nameservers` | `(string \| number)[] \| null` | No | — |
+| `reachability` | `string \| number \| null` | No | — |
+| `services` | `(string \| number)[] \| null` | No | — |
+| `sharing_space` | `object \| null` | No | — |
+| `trustee_roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dates full type">
+
+```text
+{
+  created_at?: string | number | null,
+  deletes_at?: string | number | null,
+  hold_begins_at?: string | number | null,
+  hold_ends_at?: string | number | null,
+  pending_delete_ends_at?: string | number | null,
+  registry_created_at?: string | number | null,
+  registry_ends_at?: string | number | null,
+  renew_begins_at?: string | number | null,
+  restore_ends_at?: string | number | null,
+  updated_at?: string | number | null,
+  authinfo_expires_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autorenew full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  dates?: (string | number)[] | null,
+  duration?: number | string | null,
+  org_id?: string | number | null,
+  href?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  owner?: {
+    brand_number?: string | number | null,
+    city?: string | number | null,
+    country?: string | number | null,
+    data_obfuscated?: boolean | number | string | null,
+    email?: string | number | null,
+    extra_parameters?: Record<string, JsonValue> | null,
+    fax?: string | number | null,
+    jo_announce_number?: string | number | null,
+    jo_announce_page?: string | number | null,
+    jo_declaration_date?: string | number | null,
+    jo_publication_date?: string | number | null,
+    mail_obfuscated?: boolean | number | string | null,
+    mobile?: string | number | null,
+    phone?: string | number | null,
+    siren?: string | number | null,
+    state?: string | number | null,
+    streetaddr?: string | number | null,
+    zip?: string | number | null,
+    reachability?: string | number | null,
+    sharing_id?: string | number | null,
+    family?: string | number | null,
+    given?: string | number | null,
+    orgname?: string | number | null,
+    type?: string | number | null
+  } | null,
+  admin?: {
+    brand_number?: string | number | null,
+    city?: string | number | null,
+    country?: string | number | null,
+    data_obfuscated?: boolean | number | string | null,
+    email?: string | number | null,
+    extra_parameters?: Record<string, JsonValue> | null,
+    fax?: string | number | null,
+    jo_announce_number?: string | number | null,
+    jo_announce_page?: string | number | null,
+    jo_declaration_date?: string | number | null,
+    jo_publication_date?: string | number | null,
+    mail_obfuscated?: boolean | number | string | null,
+    mobile?: string | number | null,
+    phone?: string | number | null,
+    siren?: string | number | null,
+    state?: string | number | null,
+    streetaddr?: string | number | null,
+    zip?: string | number | null,
+    reachability?: string | number | null,
+    sharing_id?: string | number | null,
+    family?: string | number | null,
+    given?: string | number | null,
+    orgname?: string | number | null,
+    type?: string | number | null,
+    same_as_owner?: boolean | number | string | null
+  } | null,
+  tech?: {
+    brand_number?: string | number | null,
+    city?: string | number | null,
+    country?: string | number | null,
+    data_obfuscated?: boolean | number | string | null,
+    email?: string | number | null,
+    extra_parameters?: Record<string, JsonValue> | null,
+    fax?: string | number | null,
+    jo_announce_number?: string | number | null,
+    jo_announce_page?: string | number | null,
+    jo_declaration_date?: string | number | null,
+    jo_publication_date?: string | number | null,
+    mail_obfuscated?: boolean | number | string | null,
+    mobile?: string | number | null,
+    phone?: string | number | null,
+    siren?: string | number | null,
+    state?: string | number | null,
+    streetaddr?: string | number | null,
+    zip?: string | number | null,
+    reachability?: string | number | null,
+    sharing_id?: string | number | null,
+    family?: string | number | null,
+    given?: string | number | null,
+    orgname?: string | number | null,
+    type?: string | number | null,
+    same_as_owner?: boolean | number | string | null
+  } | null,
+  bill?: {
+    brand_number?: string | number | null,
+    city?: string | number | null,
+    country?: string | number | null,
+    data_obfuscated?: boolean | number | string | null,
+    email?: string | number | null,
+    extra_parameters?: Record<string, JsonValue> | null,
+    fax?: string | number | null,
+    jo_announce_number?: string | number | null,
+    jo_announce_page?: string | number | null,
+    jo_declaration_date?: string | number | null,
+    jo_publication_date?: string | number | null,
+    mail_obfuscated?: boolean | number | string | null,
+    mobile?: string | number | null,
+    phone?: string | number | null,
+    siren?: string | number | null,
+    state?: string | number | null,
+    streetaddr?: string | number | null,
+    zip?: string | number | null,
+    reachability?: string | number | null,
+    sharing_id?: string | number | null,
+    family?: string | number | null,
+    given?: string | number | null,
+    orgname?: string | number | null,
+    type?: string | number | null,
+    same_as_owner?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing_space full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  reseller?: boolean | number | string | null,
+  sharing_space?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trustee_roles full type">
+
+```text
+{
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  allow_transferout?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClaims
+
+`domains.getClaims`
+
+See trademark claims on a domain name.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.getClaims({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number \| null` | No | — |
+| `fqdn_alabel` | `string \| number \| null` | No | — |
+| `fqdn_ulabel` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `notice_id` | `string \| number \| null` | No | — |
+| `claims` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="claims full type">
+
+```text
+{
+  mark_name?: string | number | null,
+  jurisdiction_country?: string | number | null,
+  goods_and_services?: string | number | null,
+  contacts?: {
+    name?: string | number | null,
+    org?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    sp?: string | number | null,
+    pc?: string | number | null,
+    cc?: string | number | null,
+    phone?: string | number | null,
+    fax?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  holders?: {
+    name?: string | number | null,
+    org?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    sp?: string | number | null,
+    pc?: string | number | null,
+    cc?: string | number | null,
+    phone?: string | number | null,
+    fax?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  jurisdiction_classes?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderStatus
+
+`domains.getOrderStatus`
+
+See how far the order of a new domain is. step is DONE when the domain is registered.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.getOrderStatus({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `step` | `string \| number \| null` | No | — |
+| `step_nb` | `number \| string \| null` | No | — |
+| `errortype` | `string \| number \| null` | No | — |
+| `errortype_label` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getRenewal
+
+`domains.getRenewal`
+
+See whether and for how long a domain can be renewed.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.getRenewal({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begins_at` | `string \| number \| null` | No | — |
+| `durations` | `(number \| string)[] \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `in_renew_period` | `boolean \| number \| string \| null` | No | — |
+| `maximum` | `number \| string \| null` | No | — |
+| `minimum` | `number \| string \| null` | No | — |
+| `prohibited` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getRestore
+
+`domains.getRestore`
+
+See whether an expired domain can be restored.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.getRestore({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contracts` | `object[] \| null` | No | — |
+| `restorable` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contracts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  href?: string | number | null,
+  registry_contract_href?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List your domains with their end dates and nameservers.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string` | No | Filters the list by domain name, with optional patterns. |
+| `sort_by` | `string` | No | Used to specify how you want the results sorted. |
+| `tld` | `string` | No | Used to filter by just the extension. |
+| `resellee_id` | `string` | No | Filter the list by resellee_id, from the Organization API |
+| `nameserver` | `abc \| livedns \| other` | No | Used to filter the type of nameservers |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Rows on a page |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dates?: {
+    created_at?: string | number | null,
+    deletes_at?: string | number | null,
+    hold_begins_at?: string | number | null,
+    hold_ends_at?: string | number | null,
+    pending_delete_ends_at?: string | number | null,
+    registry_created_at?: string | number | null,
+    registry_ends_at?: string | number | null,
+    renew_begins_at?: string | number | null,
+    restore_ends_at?: string | number | null,
+    updated_at?: string | number | null,
+    authinfo_expires_at?: string | number | null
+  } | null,
+  fqdn?: string | number | null,
+  fqdn_unicode?: string | number | null,
+  sharing_id?: string | number | null,
+  status?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  tld?: string | number | null,
+  href?: string | number | null,
+  autorenew?: boolean | number | string | null,
+  domain_owner?: string | number | null,
+  orga_owner?: string | number | null,
+  owner?: string | number | null,
+  id?: string | number | null,
+  nameserver?: {
+    current?: string | number | null,
+    hosts?: (string | number)[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`domains.listTags`
+
+List the tags of a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.domains.listTags({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## register
+
+`domains.register`
+
+Buy a domain name. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.domains.register({
+	fqdn: 'example.com',
+	owner: {
+		city: 'Paris',
+		given: 'Alice',
+		family: 'Doe',
+		zip: '75001',
+		country: 'FR',
+		streetaddr: '5 rue neuve',
+		phone: '+33.123456789',
+		state: 'FR-IDF',
+		type: 'individual',
+		email: 'alice@example.org',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `admin` | `object` | No | — |
+| `bill` | `object` | No | — |
+| `currency` | `EUR \| USD \| GBP \| TWD \| CNY` | No | — |
+| `duration` | `number` | No | — |
+| `enforce_premium` | `boolean` | No | Must be set to true if the domain is a premium domain. |
+| `extra_parameters` | `Record<string, JsonValue>` | No | Extra parameters needed for some extensions. See this list for possible values. |
+| `fqdn` | `string` | Yes | — |
+| `nameservers_ips` | `Record<string, (string \| string)[]>` | No | Only for glue records: the IP addresses of each nameserver under this domain |
+| `owner` | `object` | Yes | — |
+| `price` | `number` | No | — |
+| `resellee_id` | `string` | No | — |
+| `tech` | `object` | No | — |
+| `template_id` | `string` | No | Template applied when the process is done. It must be a template ID as you can retrieve it using the Template API. |
+| `mailbox_optin` | `boolean` | No | This parameter enables you to add two mailboxes offered for the first year when purchasing or transferring in a domain. |
+| `claims` | `string` | No | The value of the notice_id returned by the claims route. Warning Make sure your customer did read the notice information about the trademark owner |
+| `lang` | `string` | No | ISO-639-2 language code of the domain, required for some IDN domains. |
+| `smd` | `string` | No | Contents of a Signed Mark Data file (used for newgtld sunrises, tld_period must be sunrise) |
+| `tld_period` | `sunrise \| landrush \| eap1 \| eap2 \| eap3 \| eap4 \| eap5 \| eap6 \| eap7 \| eap8 \| eap9 \| golive` | No | Learn more about new GTLD and Early Access Periods. |
+| `nameservers` | `string[]` | No | List of nameservers. Gandi's LiveDNS nameservers are used if omitted. |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+<AccordionGroup>
+<Accordion title="admin full type">
+
+```text
+{
+  brand_number?: string,
+  city?: string,
+  country: string,
+  data_obfuscated?: boolean,
+  email: string,
+  extra_parameters?: Record<string, JsonValue>,
+  fax?: string,
+  jo_announce_number?: string,
+  jo_announce_page?: string,
+  jo_declaration_date?: string,
+  jo_publication_date?: string,
+  mail_obfuscated?: boolean,
+  mobile?: string,
+  phone?: string,
+  siren?: string,
+  state?: string,
+  streetaddr: string,
+  zip?: string,
+  family: string,
+  given: string,
+  orgname?: string,
+  type: individual | company | association | publicbody,
+  lang?: en | es | fr | ja | zh-hans | zh-hant
+}
+```
+</Accordion>
+
+<Accordion title="bill full type">
+
+```text
+{
+  brand_number?: string,
+  city?: string,
+  country: string,
+  data_obfuscated?: boolean,
+  email: string,
+  extra_parameters?: Record<string, JsonValue>,
+  fax?: string,
+  jo_announce_number?: string,
+  jo_announce_page?: string,
+  jo_declaration_date?: string,
+  jo_publication_date?: string,
+  mail_obfuscated?: boolean,
+  mobile?: string,
+  phone?: string,
+  siren?: string,
+  state?: string,
+  streetaddr: string,
+  zip?: string,
+  family: string,
+  given: string,
+  orgname?: string,
+  type: individual | company | association | publicbody,
+  lang?: en | es | fr | ja | zh-hans | zh-hant
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  brand_number?: string,
+  city?: string,
+  country: string,
+  data_obfuscated?: boolean,
+  email: string,
+  extra_parameters?: Record<string, JsonValue>,
+  fax?: string,
+  jo_announce_number?: string,
+  jo_announce_page?: string,
+  jo_declaration_date?: string,
+  jo_publication_date?: string,
+  mail_obfuscated?: boolean,
+  mobile?: string,
+  phone?: string,
+  siren?: string,
+  state?: string,
+  streetaddr: string,
+  zip?: string,
+  family: string,
+  given: string,
+  orgname?: string,
+  type: individual | company | association | publicbody,
+  lang?: en | es | fr | ja | zh-hans | zh-hant
+}
+```
+</Accordion>
+
+<Accordion title="tech full type">
+
+```text
+{
+  brand_number?: string,
+  city?: string,
+  country: string,
+  data_obfuscated?: boolean,
+  email: string,
+  extra_parameters?: Record<string, JsonValue>,
+  fax?: string,
+  jo_announce_number?: string,
+  jo_announce_page?: string,
+  jo_declaration_date?: string,
+  jo_publication_date?: string,
+  mail_obfuscated?: boolean,
+  mobile?: string,
+  phone?: string,
+  siren?: string,
+  state?: string,
+  streetaddr: string,
+  zip?: string,
+  family: string,
+  given: string,
+  orgname?: string,
+  type: individual | company | association | publicbody,
+  lang?: en | es | fr | ja | zh-hans | zh-hant
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeTags
+
+`domains.removeTags`
+
+Remove all tags of a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.removeTags({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## renew
+
+`domains.renew`
+
+Renew a domain. This is not free: Gandi charges the prepaid account. Set dry_run to true first to only check the order.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.domains.renew({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+| `duration` | `number` | No | The duration (in years) of the renewal. |
+| `dry_run` | `boolean` | No | If true, Gandi only checks the values and does not do it. The answer then has status and errors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## replaceTags
+
+`domains.replaceTags`
+
+Replace all tags of a domain. Tags you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.replaceTags({
+	domain: 'example.com',
+	tags: ['to renew', 'tag 2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## resendReachabilityEmail
+
+`domains.resendReachabilityEmail`
+
+Send the email again that proves the owner of a domain can be reached.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.resendReachabilityEmail({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## resetTransferCode
+
+`domains.resetTransferCode`
+
+Make a new transfer code for a domain. The old code stops working. Some registries refuse this. This plugin does not show the new code: find it in the Gandi admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.resetTransferCode({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## restore
+
+`domains.restore`
+
+Buy back an expired domain. This is not free, and it often costs more than a renewal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gandi.api.domains.restore({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setAutorenew
+
+`domains.setAutorenew`
+
+Switch automatic renewal on or off. On, Gandi charges for each renewal. Off, the domain expires at its end date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.setAutorenew({ domain: 'example.com', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `enabled` | `boolean` | Yes | — |
+| `duration` | `number` | No | — |
+| `org_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setTransferLock
+
+`domains.setTransferLock`
+
+Lock or unlock a domain against transfers. An unlocked domain can be moved away from Gandi with its transfer code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.domains.setTransferLock({ domain: 'example.com', clientTransferProhibited: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `clientTransferProhibited` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## updateTags
+
+`domains.updateTags`
+
+Add and remove tags of a domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.domains.updateTags({
+	domain: 'example.com',
+	add: ['premium', 'need website'],
+	remove: ['to renew'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | Domain name. |
+| `add` | `string[]` | Yes | — |
+| `remove` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

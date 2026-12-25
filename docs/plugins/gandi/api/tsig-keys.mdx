@@ -1,0 +1,228 @@
+---
+title: "Gandi API: Tsig Keys"
+sidebarTitle: "Tsig Keys"
+description: "Gandi API reference for Tsig Keys: 6 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`tsigKeys.attach`
+
+Let a TSIG key copy a zone. Who has the secret can read all its records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.tsigKeys.attach({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | TSIG identifier |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`tsigKeys.create`
+
+Create a TSIG key that a secondary DNS server signs with. Gandi makes the secret.
+
+**Risk:** `write`
+
+```ts
+await corsair.gandi.api.tsigKeys.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. This organization owns the result and pays for it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## detach
+
+`tsigKeys.detach`
+
+Take a TSIG key off a zone. Servers that sign with it no longer get the zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.tsigKeys.detach({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | TSIG identifier |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. The organization that owns the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tsigKeys.get`
+
+Get one TSIG key. Its secret shows as [set].
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.tsigKeys.get({ id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `key_name` | `string \| number \| null` | No | — |
+| `href` | `string \| number \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `config_samples` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config_samples full type">
+
+```text
+{
+  bind?: string | number | null,
+  knot?: string | number | null,
+  nsd?: string | number | null,
+  powerdns?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tsigKeys.list`
+
+List the TSIG keys for zone copies. Their secrets show as [set].
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.tsigKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing_id` | `string` | No | Organization ID, from organizations.list. Give it for records of another organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  key_name?: string | number | null,
+  href?: string | number | null,
+  secret?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForDomain
+
+`tsigKeys.listForDomain`
+
+List the TSIG keys a zone uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.tsigKeys.listForDomain({ fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  key_name?: string | number | null,
+  href?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
