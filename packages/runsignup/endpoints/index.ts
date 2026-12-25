@@ -218,7 +218,7 @@ export const endpoints = {
 	users: {
 		listMyRaces: operation('users.listMyRaces'),
 		listTimers: operation('users.listTimers'),
-		get: operation('users.get'),
+		getMe: operation('users.getMe'),
 	},
 	fundraisers: { list: operation('fundraisers.list') },
 	volunteers: {

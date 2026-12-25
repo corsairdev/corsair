@@ -555,7 +555,7 @@ export const routes = {
 		fixed: { request_format: 'json' },
 		riskLevel: 'destructive',
 		description:
-			'Change the name, visibility or settings of a result set. RunSignup does not say what happens to fields you leave out, so send all that resultSets.list shows.',
+			'Change the name, visibility or settings of a result set. RunSignup does not say what happens to fields you leave out, so send the settings resultSets.list shows, without results, results_headers and the counts.',
 	},
 	'results.enablePlacements': {
 		method: 'POST',
@@ -907,14 +907,6 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'List the timer accounts of the person who signed in.',
 	},
-	'users.get': {
-		method: 'GET',
-		path: '/user/{user_id}',
-		query: ['include_secondary_users'],
-		nonbinary: true,
-		riskLevel: 'read',
-		description: 'Get one user.',
-	},
 	'corrals.delete': {
 		method: 'POST',
 		path: '/v2/corrals/delete-corrals.json',
@@ -1030,7 +1022,7 @@ export const routes = {
 	'races.getTheme': {
 		method: 'GET',
 		path: '/v2/race-theme/race-theme.json',
-		query: ['checkin_api_key', 'X-CHECKIN-API-SECRET', 'race_id'],
+		query: ['race_id'],
 		riskLevel: 'read',
 		description: 'Get the colors and images of a race page.',
 	},
@@ -1173,5 +1165,14 @@ export const routes = {
 		query: ['race_id', 'event_id'],
 		riskLevel: 'read',
 		description: 'Get the result settings of a virtual event.',
+	},
+	'users.getMe': {
+		method: 'GET',
+		path: '/user',
+		query: ['include_secondary_users'],
+		nonbinary: true,
+		riskLevel: 'read',
+		description:
+			'Get the person who signed in, with their address, date of birth and phone number.',
 	},
 } as const satisfies Record<string, Route>;

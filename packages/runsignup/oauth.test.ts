@@ -168,7 +168,10 @@ it.each(['managed', 'oauth_2'] as const)(
 		const plugin = runsignup({ authType, callerToken: 'caller' });
 		const build = (ctx: object) =>
 			plugin.keyBuilder!({ ...account, authType, ...ctx } as never, 'endpoint');
-		expect(JSON.parse(await build({}))).toEqual({ token: 'granted' });
+		expect(JSON.parse(await build({}))).toEqual({
+			token: 'granted',
+			lane: 'default',
+		});
 		await expect(build({ keys: undefined })).rejects.toThrow();
 		await expect(build({ authType: 'api_key' })).rejects.toThrow();
 	},

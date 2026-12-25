@@ -360,7 +360,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'teams.list': ['race_id'],
 	'teams.listTypes': ['race_id'],
 	'teams.replaceTypes': ['race_id'],
-	'users.get': ['user_id'],
 };
 const LISTS: readonly Id[] = [
 	'participants.findCurrentRegistrations',

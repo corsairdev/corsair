@@ -97,7 +97,7 @@ pnpm add @corsair-dev/runsignup
 | `resultSets.replaceSplits` | `runsignup.api.resultSets.replaceSplits` | `destructive` | Set the splits of a result set. They replace all splits it had. Give split_id for the ones that stay. |
 | `resultSets.saveFields` | `runsignup.api.resultSets.saveFields` | `write` | Add custom fields to a result set, or rename them by custom_field_id. Their type cannot change later. |
 | `resultSets.show` | `runsignup.api.resultSets.show` | `destructive` | Make a result set public. |
-| `resultSets.update` | `runsignup.api.resultSets.update` | `destructive` | Change the name, visibility or settings of a result set. RunSignup does not say what happens to fields you leave out, so send all that resultSets.list shows. |
+| `resultSets.update` | `runsignup.api.resultSets.update` | `destructive` | Change the name, visibility or settings of a result set. RunSignup does not say what happens to fields you leave out, so send the settings resultSets.list shows, without results, results_headers and the counts. |
 | `teams.assignBibs` | `runsignup.api.teams.assignBibs` | `write` | Give teams their bib numbers. |
 | `teams.list` | `runsignup.api.teams.list` | `read` | List the teams and groups of an event. |
 | `teams.listCorporate` | `runsignup.api.teams.listCorporate` | `read` | List the corporate teams of a race year. |
@@ -105,7 +105,7 @@ pnpm add @corsair-dev/runsignup
 | `teams.listTypes` | `runsignup.api.teams.listTypes` | `read` | List the team types of a race year. |
 | `teams.replaceTypes` | `runsignup.api.teams.replaceTypes` | `destructive` | Set the team types of a race year. Types that are not in the request are deleted. Give team_type_id for the ones that stay. |
 | `teams.save` | `runsignup.api.teams.save` | `destructive` | Add teams, edit them by team_id, or delete those in deleted_team_ids. Fields you leave out of a team are cleared, so send the whole team. |
-| `users.get` | `runsignup.api.users.get` | `read` | Get one user. |
+| `users.getMe` | `runsignup.api.users.getMe` | `read` | Get the person who signed in, with their address, date of birth and phone number. |
 | `users.listMyRaces` | `runsignup.api.users.listMyRaces` | `read` | List the races the person who signed in is registered for. |
 | `users.listTimers` | `runsignup.api.users.listTimers` | `read` | List the timer accounts of the person who signed in. |
 | `virtualRaces.addActivities` | `runsignup.api.virtualRaces.addActivities` | `destructive` | Log activities for a participant of a virtual event. They count in the results. A second call logs them again. |

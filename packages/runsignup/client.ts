@@ -69,10 +69,12 @@ async function queued<T>(account: string, work: () => Promise<T>) {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const account: {
 		token: string;
+		/** Whose calls wait for each other. It stays the same when the token is renewed. */
+		lane?: string;
 		callerToken?: string;
 		callerSecret?: string;
 	} = JSON.parse(resolved);
-	const { token, callerToken, callerSecret } = account;
+	const { token, lane = token, callerToken, callerSecret } = account;
 	const route: Route = routes[id];
 	const target: Target = {
 		base: 'https://api.runsignup.com/rest',
@@ -88,5 +90,5 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		},
 		secrets: [token, callerToken ?? '', callerSecret ?? ''],
 	};
-	return queued(token, () => run(id, route, target, args, problem));
+	return queued(lane, () => run(id, route, target, args, problem));
 }

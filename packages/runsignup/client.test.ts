@@ -121,6 +121,69 @@ it('never has more than two calls on the way', async () => {
 	]);
 });
 
+it('counts calls with a renewed token in the same line', async () => {
+	const { send } = await import('./client');
+	let busy = 0;
+	let most = 0;
+	mock.mockImplementation(async () => {
+		most = Math.max(most, ++busy);
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		busy--;
+		return Response.json({ timers: [] });
+	});
+	await Promise.all(
+		['old', 'old', 'new', 'new'].map((token) =>
+			send(JSON.stringify({ token, lane: 'default' }), 'users.listTimers', {}),
+		),
+	);
+	expect(most).toBe(2);
+});
+
+it('takes a refusal that comes only as a list of details for a refusal', async () => {
+	// A client of its own, because its token is renewed here.
+	const { api } = (await connect({ permissions: { mode: 'open' } })).runsignup;
+	mock.mockImplementation(async (address) =>
+		String(address).includes('refresh-token')
+			? Response.json({ access_token: 'next', expires_in: 60 })
+			: Response.json({ details: [{ code: 'auth_failure', message: 'a' }] }),
+	);
+	await expect(
+		api.resultSets.hide({
+			race_id: 1,
+			event_id: 2,
+			individual_result_set_id: 3,
+		}),
+	).rejects.toMatchObject({ status: 401 });
+});
+
+it('takes every gender and kind of pace', async () => {
+	const api = await ready;
+	for (const gender of ['F', 'M', 'X']) {
+		answer({ participants: [] });
+		await api.participants.save({
+			race_id: 1,
+			event_id: 2,
+			restrict_potential_dup: 'T',
+			participants: [
+				{ user: { first_name: 'Sam', last_name: 'Example', gender } },
+			],
+		});
+	}
+	for (const pace_type of ['T', 't', 'M', 'K', 'N'] as const) {
+		answer({ individual_result_set_id: 1 });
+		await api.resultSets.create({
+			race_id: 1,
+			event_id: 2,
+			individual_result_set_name: 'Live',
+			public_results: 'F',
+			disable_notifications: 'T',
+			alt_event_ids: [],
+			pace_type,
+		});
+	}
+	expect(mock).toHaveBeenCalledTimes(8);
+});
+
 // The calls are wrong on purpose, so the typed inputs are left aside.
 type Loose = Record<string, Record<string, (args: object) => Promise<object>>>;
 const set = { race_id: 1, event_id: 2, individual_result_set_id: 3 };

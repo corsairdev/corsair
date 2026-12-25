@@ -126,12 +126,13 @@ export function runsignup<const T extends RunsignupPluginOptions>(
 				!ctx.keys
 			)
 				throw new AuthMissingError('runsignup', options.authType);
-			const callerToken =
-				(await storedValue(() => ctx.keys?.get_caller_token?.())) ??
-				(fallback ? options.callerToken : undefined);
-			const callerSecret =
-				(await storedValue(() => ctx.keys?.get_caller_secret?.())) ??
-				(fallback ? options.callerSecret : undefined);
+			const saved = {
+				callerToken: await storedValue(() => ctx.keys?.get_caller_token?.()),
+				callerSecret: await storedValue(() => ctx.keys?.get_caller_secret?.()),
+			};
+			// The two belong to one registration, so the options count only when nothing is saved.
+			const { callerToken, callerSecret } =
+				fallback && !saved.callerToken && !saved.callerSecret ? options : saved;
 			for (const value of [callerToken, callerSecret])
 				if (value && /[^!-~]/.test(value))
 					throw new AuthMissingError('runsignup', 'caller_token');
@@ -140,7 +141,7 @@ export function runsignup<const T extends RunsignupPluginOptions>(
 			const pack = (token: string) => {
 				if (!token || /[^!-~]/.test(token))
 					throw new AuthMissingError('runsignup', 'access_token');
-				return JSON.stringify({ token, ...caller });
+				return JSON.stringify({ token, lane: ctx.tenantId, ...caller });
 			};
 			const token =
 				ctx.authType === 'managed'

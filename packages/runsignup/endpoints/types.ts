@@ -772,7 +772,7 @@ export const runsignupEndpointInputSchemas = {
 								.nullable()
 								.optional(),
 							dob: z.string().nullable().optional(),
-							gender: z.enum(['T', 'F']).nullable().optional(),
+							gender: z.string().nullable().optional(),
 							phone: z.string().nullable().optional(),
 						})
 						.nullable()
@@ -1231,9 +1231,20 @@ export const runsignupEndpointInputSchemas = {
 		result_questions_contact_email: open.optional(),
 		result_questions_url: open.optional(),
 		preliminary_results: z.enum(['T', 'F']).optional(),
-		pace_type: z.enum(['T', 'F']).optional(),
+		pace_type: z
+			.enum(['T', 't', 'M', 'K', 'N'])
+			.optional()
+			.describe(
+				'T is time per mile, t time per km, M miles an hour, K km an hour, N none.',
+			),
 		team_column_display_type: z.number().optional(),
-		alt_event_ids: z.array(id).min(1).optional(),
+		alt_event_ids: z
+			.array(id)
+			.min(0)
+			.optional()
+			.describe(
+				'Other events of the race these results are for. An empty list means none.',
+			),
 		hide_splits_in_results: z.enum(['T', 'F']).optional(),
 		hide_event_names: z.enum(['T', 'F']).optional(),
 		disable_notifications: z
@@ -1426,9 +1437,20 @@ export const runsignupEndpointInputSchemas = {
 		result_questions_contact_email: open.optional(),
 		result_questions_url: open.optional(),
 		preliminary_results: z.enum(['T', 'F']).optional(),
-		pace_type: z.enum(['T', 'F']).optional(),
+		pace_type: z
+			.enum(['T', 't', 'M', 'K', 'N'])
+			.optional()
+			.describe(
+				'T is time per mile, t time per km, M miles an hour, K km an hour, N none.',
+			),
 		team_column_display_type: z.number().optional(),
-		alt_event_ids: z.array(id).min(1).optional(),
+		alt_event_ids: z
+			.array(id)
+			.min(0)
+			.optional()
+			.describe(
+				'Other events of the race these results are for. An empty list means none.',
+			),
 		hide_splits_in_results: z.enum(['T', 'F']).optional(),
 		hide_event_names: z.enum(['T', 'F']).optional(),
 		disable_notifications: z
@@ -1498,7 +1520,7 @@ export const runsignupEndpointInputSchemas = {
 					split_name: z.string().nullable().optional(),
 					split_distance: z.number().nullable().optional(),
 					split_distance_units: z.string().nullable().optional(),
-					pace_type: z.enum(['T', 'F']).nullable().optional(),
+					pace_type: z.enum(['T', 't', 'M', 'K', 'N']).nullable().optional(),
 					approx_percent_time_complete: z.number().nullable().optional(),
 					include_split_place: z.enum(['T', 'F']).nullable().optional(),
 				}),
@@ -1794,17 +1816,6 @@ export const runsignupEndpointInputSchemas = {
 	}),
 	'users.listMyRaces': z.strictObject({}),
 	'users.listTimers': z.strictObject({}),
-	'users.get': z.strictObject({
-		user_id: segment.describe(
-			'ID of user unless using OAuth 2.0. For OAuth, do not include a user ID.',
-		),
-		include_secondary_users: z
-			.enum(['T', 'F'])
-			.optional()
-			.describe(
-				'Should secondary users of this account be returned? Default: F.',
-			),
-	}),
 	'corrals.delete': z.strictObject({
 		race_id: id.describe('Race ID.'),
 		race_event_days_id: id.describe('Race event days ID.'),
@@ -2051,14 +2062,7 @@ export const runsignupEndpointInputSchemas = {
 				'Opaque cursor token from the previous page (only use this when included in the next_url of a previous response).',
 			),
 	}),
-	'races.getTheme': z.strictObject({
-		checkin_api_key: z.string().optional().describe('Checkin API key.'),
-		'X-CHECKIN-API-SECRET': z
-			.string()
-			.optional()
-			.describe('Checkin API secret.'),
-		race_id: id.describe('Race ID.'),
-	}),
+	'races.getTheme': z.strictObject({ race_id: id.describe('Race ID.') }),
 	'resultSets.listUpdated': z.strictObject({
 		modified_since_timestamp: z
 			.number()
@@ -2347,6 +2351,14 @@ export const runsignupEndpointInputSchemas = {
 	'virtualRaces.getSettings': z.strictObject({
 		race_id: id.describe('ID of race.'),
 		event_id: id.describe('ID of event.'),
+	}),
+	'users.getMe': z.strictObject({
+		include_secondary_users: z
+			.enum(['T', 'F'])
+			.optional()
+			.describe(
+				'Should secondary users of this account be returned? Default: F.',
+			),
 	}),
 };
 
@@ -3149,7 +3161,6 @@ export const runsignupEndpointOutputSchemas = {
 	}),
 	'users.listMyRaces': reply,
 	'users.listTimers': reply,
-	'users.get': reply,
 	'corrals.delete': z.looseObject({ success: flag }),
 	'corrals.save': z.looseObject({ race_corral_ids: z.array(text) }),
 	'divisions.delete': z.looseObject({
@@ -3489,4 +3500,5 @@ export const runsignupEndpointOutputSchemas = {
 			alternate_event_ids: z.array(text).nullish(),
 		}),
 	}),
+	'users.getMe': reply,
 };

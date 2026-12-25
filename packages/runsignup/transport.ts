@@ -109,7 +109,9 @@ function parse(text: string) {
 function refused(route: Route, data: unknown) {
 	const { error, errors, success, ok } = Object(data);
 	return (
-		Boolean(Object(data).exception) ||
+		Boolean(
+			Object(data).exception || Object(Object(Object(data).details)[0]).code,
+		) ||
 		success === 'F' ||
 		success === false ||
 		ok === false ||
