@@ -1,0 +1,506 @@
+displayName: Atera
+domain: atera.com
+description: 'Run IT support with Atera: tickets, comments and work hours, monitored agents and devices, alerts,
+  customers, contacts, contracts, products, invoices and custom fields.'
+category: support
+readmeAuthLine: In Atera, open Admin > Data management > API as an admin and choose New token. Give it the permissions
+  you need for each domain, allow all IP addresses or those of your server, and copy the token, which is shown only
+  once.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+  check:
+    op: account.get
+overviewNote: 'In Atera, open Admin > Data management > API as an admin and choose New token. Give it the permissions
+  you need for each domain, allow all IP addresses or those of your server, and copy the token, which is shown only
+  once.
+
+
+  The API needs a paid Atera plan. A token has its own Read, Write and Delete permission for each domain, works
+  for a year at most and cannot be edited, so make a new one to change it. Legacy API keys, which went in the X-API-KEY
+  header, stop working on January 26, 2027 and do not work here.
+
+
+  customers.list and contacts.list give the ids that tickets need. tickets.listStatuses lists the statuses of your
+  account: use its names instead of guessing. To follow changes, use tickets.listModified, or FromLastModifiedDate
+  on contacts and customers. Custom fields are read and set by name: customValues.listFields lists them.
+
+
+  Lists take page, from 1, and itemsInPage, up to 50. totalPages in the reply says how many there are. The IT Department
+  product calls a customer a site and a contact an end user.
+
+
+  Atera webhooks are set up in ticket automation rules, and Atera does not document a signature for them, so this
+  plugin has no events.
+
+
+  [Atera API reference](https://api.atera.com/devportal)'
+examples:
+  read:
+    path: tickets.list
+    title: List open tickets of a customer
+    args:
+      customerId: 312
+      ticketStatus: Open
+      itemsInPage: 50
+  write:
+    path: tickets.addInternalNote
+    title: Add a note to a ticket
+    args:
+      ticketId: 8841
+      CommentText: Replaced the power supply.
+      TechnicianEmail: tech@example.com
+apiExamples:
+  account.get:
+    args: {}
+  agents.list:
+    args: {}
+  agents.listForCustomer:
+    args:
+      customerId: 312
+  agents.get:
+    args:
+      agentId: 77
+  agents.delete:
+    args:
+      agentId: 77
+  agents.listForMachine:
+    args:
+      machineName: FRONTDESK-01
+  agents.setRelations:
+    args:
+      agentId: 77
+      CustomerId: 312
+  agents.listInstalledPatches:
+    args:
+      deviceGuid: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  agents.listAvailablePatches:
+    args:
+      deviceGuid: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  agents.listInstalledSoftware:
+    args:
+      deviceGuid: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  alerts.list:
+    args: {}
+  alerts.create:
+    args:
+      DeviceGuid: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      Title: Backup failed
+      Severity: Warning
+      AlertCategoryID: General
+  alerts.get:
+    args:
+      alertId: 4410
+  alerts.resolve:
+    args:
+      alertId: 4410
+  alerts.delete:
+    args:
+      alertId: 4410
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      invoiceNumber: 1042
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      Email: ann@example.com
+      CustomerID: 312
+      Firstname: Ann
+      Lastname: Example
+  contacts.get:
+    args:
+      contactId: 5520
+  contacts.update:
+    args:
+      contactId: 5520
+      JobTitle: Office manager
+  contacts.setAccess:
+    args:
+      contactId: 5520
+      Archived: true
+  contacts.delete:
+    args:
+      contactId: 5520
+  contracts.list:
+    args: {}
+  contracts.create:
+    args:
+      ContractName: Support by the hour
+      CustomerID: 312
+      ContractType: Hourly
+      SLAId: 3
+      Active: true
+      HourlyContract:
+        HourlyRateID: 14
+        BillingPeriod: Monthly
+  contracts.get:
+    args:
+      contractId: 19
+  contracts.update:
+    args:
+      contractId: 19
+      EndDate: '2027-12-31T00:00:00Z'
+  contracts.listForCustomer:
+    args:
+      customerId: 312
+  customers.list:
+    args: {}
+  customers.create:
+    args:
+      CustomerName: Harbour Dental
+  customers.get:
+    args:
+      customerId: 312
+  customers.update:
+    args:
+      customerId: 312
+      Phone: '+14155550100'
+  customers.delete:
+    args:
+      customerId: 312
+  customers.createFolder:
+    args:
+      Name: Front desk
+      CustomerId: 312
+  customers.addAttachment:
+    args:
+      CustomerId: 312
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  customValues.get:
+    args:
+      customValueId: 51
+  customValues.getForTicket:
+    args:
+      ticketId: 8841
+      fieldName: Asset tag
+  customValues.setForTicket:
+    args:
+      ticketId: 8841
+      fieldName: Asset tag
+  customValues.listForTicket:
+    args:
+      ticketId: 8841
+  customValues.getForCustomer:
+    args:
+      customerId: 312
+      fieldName: Asset tag
+  customValues.setForCustomer:
+    args:
+      customerId: 312
+      fieldName: Asset tag
+  customValues.listForCustomer:
+    args:
+      customerId: 312
+  customValues.getForContact:
+    args:
+      contactId: 5520
+      fieldName: Asset tag
+  customValues.setForContact:
+    args:
+      contactId: 5520
+      fieldName: Asset tag
+  customValues.listForContact:
+    args:
+      contactId: 5520
+  customValues.getForContract:
+    args:
+      contractId: 19
+      fieldName: Asset tag
+  customValues.setForContract:
+    args:
+      contractId: 19
+      fieldName: Asset tag
+  customValues.listForContract:
+    args:
+      contractId: 19
+  customValues.getForSla:
+    args:
+      slaId: 3
+      fieldName: Asset tag
+  customValues.setForSla:
+    args:
+      slaId: 3
+      fieldName: Asset tag
+  customValues.listForSla:
+    args:
+      slaId: 3
+  customValues.getForAgent:
+    args:
+      agentId: 77
+      fieldName: Asset tag
+  customValues.setForAgent:
+    args:
+      agentId: 77
+      fieldName: Asset tag
+  customValues.listForAgent:
+    args:
+      agentId: 77
+  customValues.getForSnmpDevice:
+    args:
+      snmpDeviceId: 903
+      fieldName: Asset tag
+  customValues.setForSnmpDevice:
+    args:
+      snmpDeviceId: 903
+      fieldName: Asset tag
+  customValues.listForSnmpDevice:
+    args:
+      snmpDeviceId: 903
+  customValues.getForTcpDevice:
+    args:
+      tcpDeviceId: 903
+      fieldName: Asset tag
+  customValues.setForTcpDevice:
+    args:
+      tcpDeviceId: 903
+      fieldName: Asset tag
+  customValues.listForTcpDevice:
+    args:
+      tcpDeviceId: 903
+  customValues.getForHttpDevice:
+    args:
+      httpDeviceId: 903
+      fieldName: Asset tag
+  customValues.setForHttpDevice:
+    args:
+      httpDeviceId: 903
+      fieldName: Asset tag
+  customValues.listForHttpDevice:
+    args:
+      httpDeviceId: 903
+  customValues.getForGenericDevice:
+    args:
+      genericDeviceId: 903
+      fieldName: Asset tag
+  customValues.setForGenericDevice:
+    args:
+      genericDeviceId: 903
+      fieldName: Asset tag
+  customValues.listForGenericDevice:
+    args:
+      genericDeviceId: 903
+  customValues.listFields:
+    args: {}
+  departments.list:
+    args: {}
+  departments.create:
+    args:
+      Name: example
+  departments.get:
+    args:
+      departmentId: 6
+  departments.update:
+    args:
+      departmentId: 6
+      Name: Finance
+  departments.delete:
+    args:
+      departmentId: 6
+  devices.listGeneric:
+    args: {}
+  devices.getGeneric:
+    args:
+      deviceId: 903
+  devices.deleteGeneric:
+    args:
+      deviceId: 903
+  devices.createGeneric:
+    args:
+      Name: example
+      CustomerID: 312
+      MonitoringAgentID: 25
+      Hostname: 192.168.1.20
+  devices.listTcp:
+    args: {}
+  devices.getTcp:
+    args:
+      deviceId: 903
+  devices.deleteTcp:
+    args:
+      deviceId: 903
+  devices.createTcp:
+    args:
+      Name: example
+      CustomerID: 312
+      MonitoringAgentID: 25
+      Hostname: 192.168.1.20
+      Ports:
+      - PortNum: 25
+        Monitored: true
+  devices.listHttp:
+    args: {}
+  devices.getHttp:
+    args:
+      deviceId: 903
+  devices.deleteHttp:
+    args:
+      deviceId: 903
+  devices.createHttp:
+    args:
+      Name: example
+      CustomerID: 312
+      MonitoringAgentID: 25
+      URL: https://example.com
+      Pattern: Welcome
+  devices.listSnmp:
+    args: {}
+  devices.getSnmp:
+    args:
+      deviceId: 903
+  devices.deleteSnmp:
+    args:
+      deviceId: 903
+  devices.getSnmpByGuid:
+    args:
+      deviceGuid: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  devices.createSnmp:
+    args:
+      Name: example
+      CustomerID: 312
+      MonitoringAgentID: 25
+      Hostname: 192.168.1.20
+      Community: public
+  devices.createSnmpV3:
+    args:
+      Name: example
+      CustomerID: 312
+      MonitoringAgentID: 25
+      Hostname: 192.168.1.20
+  knowledgeBase.list:
+    args: {}
+  products.list:
+    args: {}
+  products.create:
+    args:
+      Description: Laptop charger
+      Amount: 45
+  products.get:
+    args:
+      productId: 14
+  products.update:
+    args:
+      productId: 14
+      Amount: 49
+  products.delete:
+    args:
+      productId: 14
+  expenses.list:
+    args: {}
+  expenses.create:
+    args:
+      Description: Travel
+      Amount: 30
+  expenses.get:
+    args:
+      expenseId: 15
+  expenses.update:
+    args:
+      expenseId: 15
+      Amount: 35
+  expenses.delete:
+    args:
+      expenseId: 15
+  robin.getConfiguration:
+    args: {}
+  tickets.list:
+    args: {}
+  tickets.create:
+    args:
+      TicketTitle: Printer does not print
+      Description: The printer at the front desk shows error 50.
+      EndUserID: 5520
+      TicketPriority: Medium
+  tickets.listWithoutComments:
+    args: {}
+  tickets.listResolved:
+    args: {}
+  tickets.listModified:
+    args: {}
+  tickets.get:
+    args:
+      ticketId: 8841
+  tickets.update:
+    args:
+      ticketId: 8841
+      TicketStatus: Pending
+  tickets.delete:
+    args:
+      ticketId: 8841
+  tickets.listComments:
+    args:
+      ticketId: 8841
+  tickets.reply:
+    args:
+      ticketId: 8841
+      CommentText: We replaced the power supply. Does it work now?
+      TechnicianEmail: tech@example.com
+  tickets.addInternalNote:
+    args:
+      ticketId: 8841
+      CommentText: Replaced the power supply.
+      TechnicianEmail: tech@example.com
+  tickets.addContactComment:
+    args:
+      ticketId: 8841
+      CommentText: It works, thank you.
+      EnduserId: 5520
+  tickets.listTags:
+    args:
+      ticketId: 8841
+  tickets.listAttachments:
+    args:
+      ticketId: 8841
+  tickets.getBillableDuration:
+    args:
+      ticketId: 8841
+  tickets.listBillableDurations:
+    args:
+      ticketIds:
+      - 8841
+      - 8842
+  tickets.getNonBillableDuration:
+    args:
+      ticketId: 8841
+  tickets.getWorkHours:
+    args:
+      ticketId: 8841
+  tickets.addWorkHours:
+    args:
+      ticketId: 8841
+      StartWorkHour: '2027-01-15T09:00:00Z'
+      EndWorkHour: '2027-01-15T10:30:00Z'
+      Billiable: true
+      OnCustomerSite: false
+      TechnicianEmail: tech@example.com
+  tickets.summarizeSiteDurations:
+    args:
+      ticketIds:
+      - 8841
+      - 8842
+  tickets.listWorkHours:
+    args:
+      ticketId: 8841
+  tickets.addRelation:
+    args:
+      ticketId: 8841
+      RelatedTicketId: 8842
+      RelationType: Child
+  tickets.removeRelation:
+    args:
+      ticketId: 8841
+      relationType: Parent
+  tickets.listStatuses:
+    args: {}
+  tickets.listStatusBehaviors:
+    args: {}
+  workHours.list:
+    args: {}

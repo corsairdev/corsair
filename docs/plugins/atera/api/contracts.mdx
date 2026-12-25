@@ -1,0 +1,830 @@
+---
+title: "Atera API: Contracts"
+sidebarTitle: "Contracts"
+description: "Atera API reference for Contracts: 5 `atera.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Atera API reference](/plugins/atera/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contracts.create`
+
+Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.contracts.create({
+	ContractName: 'Support by the hour',
+	CustomerID: 312,
+	ContractType: 'Hourly',
+	SLAId: 3,
+	Active: true,
+	HourlyContract: { HourlyRateID: 14, BillingPeriod: 'Monthly' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContractName` | `string \| null` | Yes | — |
+| `SLAId` | `string \| number` | No | — |
+| `CustomerID` | `string \| number` | Yes | — |
+| `Default` | `boolean` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Active` | `boolean` | No | — |
+| `Taxable` | `boolean` | No | — |
+| `TaxId` | `string \| number \| null` | No | — |
+| `ContractType` | `RetainerFlatFee \| BlockHours \| Hourly \| RemoteMonitoring \| BlockMoney \| ProjectOneTimeFee \| ProjectHourlyRate \| OnlineBackup` | Yes | — |
+| `Notes` | `string \| null` | No | — |
+| `RetainerFlatFeeContract` | `object` | No | — |
+| `HourlyContract` | `object` | No | — |
+| `BlockHoursContract` | `object` | No | — |
+| `BlockMoneyContract` | `object` | No | — |
+| `RemoteMonitoringContract` | `object` | No | — |
+| `OnlineBackupContract` | `object` | No | — |
+| `ProjectOneTimeFeeContract` | `object` | No | — |
+| `ProjectHourlyRateContract` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="RetainerFlatFeeContract full type">
+
+```text
+{
+  RateID?: string | number,
+  Quantity?: number | null,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+}
+```
+</Accordion>
+
+<Accordion title="HourlyContract full type">
+
+```text
+{
+  HourlyRateID?: string | number,
+  AdditionalRateIDs?: (string | number)[] | null,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+}
+```
+</Accordion>
+
+<Accordion title="BlockHoursContract full type">
+
+```text
+{
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  HoursIncluded?: number | null,
+  CommitRollover?: boolean,
+  HourlyRateID?: string | number,
+  OverageRateID?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="BlockMoneyContract full type">
+
+```text
+{
+  ContractAmountRateID?: string | number,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  CommitRollover?: boolean,
+  HourlyRateID?: string | number,
+  OverageRateID?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="RemoteMonitoringContract full type">
+
+```text
+{
+  CountBy?: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  PerDeviceRateID?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="OnlineBackupContract full type">
+
+```text
+{
+  CountBy?: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  PerGBRateID?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="ProjectOneTimeFeeContract full type">
+
+```text
+{
+  TotalAmountRateId?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="ProjectHourlyRateContract full type">
+
+```text
+{
+  TotalAmountRateId?: string | number,
+  AdditionalRateIDs?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## get
+
+`contracts.get`
+
+Get one contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.contracts.get({ contractId: 19 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomerID` | `string \| number \| null` | No | — |
+| `CustomerName` | `string \| number \| null` | No | — |
+| `ContractID` | `string \| number \| null` | No | — |
+| `ContractName` | `string \| number \| null` | No | — |
+| `ContractType` | `string \| number \| null` | No | — |
+| `Active` | `boolean \| number \| string \| null` | No | — |
+| `Default` | `boolean \| number \| string \| null` | No | — |
+| `Taxable` | `boolean \| number \| string \| null` | No | — |
+| `StartDate` | `string \| number \| null` | No | — |
+| `EndDate` | `string \| number \| null` | No | — |
+| `RetainerFlatFeeContract` | `object \| null` | No | — |
+| `HourlyContract` | `object \| null` | No | — |
+| `BlockHoursContract` | `object \| null` | No | — |
+| `BlockMoneyContract` | `object \| null` | No | — |
+| `RemoteMonitoringContract` | `object \| null` | No | — |
+| `OnlineBackupContract` | `object \| null` | No | — |
+| `ProjectOneTimeFeeContract` | `object \| null` | No | — |
+| `ProjectHourlyRateContract` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="RetainerFlatFeeContract full type">
+
+```text
+{
+  BillingPeriod?: string | number | null,
+  Quantity?: number | string | null,
+  Rate?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="HourlyContract full type">
+
+```text
+{
+  PrimaryRate?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  AdditionalRates?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  }[] | null,
+  BillingPeriod?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="BlockHoursContract full type">
+
+```text
+{
+  HoursIncluded?: number | string | null,
+  PricePerHour?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  OverageRate?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  CommitRollover?: boolean | number | string | null,
+  BillingPeriod?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="BlockMoneyContract full type">
+
+```text
+{
+  Amount?: number | string | null,
+  ContractAmount?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  PrimaryRate?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  AdditionalRates?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  }[] | null,
+  CommitRollover?: boolean | number | string | null,
+  BillingPeriod?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RemoteMonitoringContract full type">
+
+```text
+{
+  RatePerDevice?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  CountBy?: string | number | null,
+  BillingPeriod?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="OnlineBackupContract full type">
+
+```text
+{
+  RatePerGB?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  CountBy?: string | number | null,
+  BillingPeriod?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ProjectOneTimeFeeContract full type">
+
+```text
+{
+  TotalAmount?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ProjectHourlyRateContract full type">
+
+```text
+{
+  PrimaryRate?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  } | null,
+  AdditionalRates?: {
+    RateID?: string | number | null,
+    Amount?: number | string | null,
+    Description?: string | number | null,
+    SKU?: string | number | null,
+    Category?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contracts.list`
+
+List contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.contracts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  ContractID?: string | number | null,
+  ContractName?: string | number | null,
+  ContractType?: string | number | null,
+  Active?: boolean | number | string | null,
+  Default?: boolean | number | string | null,
+  Taxable?: boolean | number | string | null,
+  StartDate?: string | number | null,
+  EndDate?: string | number | null,
+  RetainerFlatFeeContract?: {
+    BillingPeriod?: string | number | null,
+    Quantity?: number | string | null,
+    Rate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null
+  } | null,
+  HourlyContract?: {
+    PrimaryRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    AdditionalRates?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    }[] | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  BlockHoursContract?: {
+    HoursIncluded?: number | string | null,
+    PricePerHour?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    OverageRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    CommitRollover?: boolean | number | string | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  BlockMoneyContract?: {
+    Amount?: number | string | null,
+    ContractAmount?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    PrimaryRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    AdditionalRates?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    }[] | null,
+    CommitRollover?: boolean | number | string | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  RemoteMonitoringContract?: {
+    RatePerDevice?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    CountBy?: string | number | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  OnlineBackupContract?: {
+    RatePerGB?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    CountBy?: string | number | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  ProjectOneTimeFeeContract?: {
+    TotalAmount?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null
+  } | null,
+  ProjectHourlyRateContract?: {
+    PrimaryRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    AdditionalRates?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForCustomer
+
+`contracts.listForCustomer`
+
+List the contracts of a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.contracts.listForCustomer({ customerId: 312 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | Required - System customer ID |
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  ContractID?: string | number | null,
+  ContractName?: string | number | null,
+  ContractType?: string | number | null,
+  Active?: boolean | number | string | null,
+  Default?: boolean | number | string | null,
+  Taxable?: boolean | number | string | null,
+  StartDate?: string | number | null,
+  EndDate?: string | number | null,
+  RetainerFlatFeeContract?: {
+    BillingPeriod?: string | number | null,
+    Quantity?: number | string | null,
+    Rate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null
+  } | null,
+  HourlyContract?: {
+    PrimaryRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    AdditionalRates?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    }[] | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  BlockHoursContract?: {
+    HoursIncluded?: number | string | null,
+    PricePerHour?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    OverageRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    CommitRollover?: boolean | number | string | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  BlockMoneyContract?: {
+    Amount?: number | string | null,
+    ContractAmount?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    PrimaryRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    AdditionalRates?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    }[] | null,
+    CommitRollover?: boolean | number | string | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  RemoteMonitoringContract?: {
+    RatePerDevice?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    CountBy?: string | number | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  OnlineBackupContract?: {
+    RatePerGB?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    CountBy?: string | number | null,
+    BillingPeriod?: string | number | null
+  } | null,
+  ProjectOneTimeFeeContract?: {
+    TotalAmount?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null
+  } | null,
+  ProjectHourlyRateContract?: {
+    PrimaryRate?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    } | null,
+    AdditionalRates?: {
+      RateID?: string | number | null,
+      Amount?: number | string | null,
+      Description?: string | number | null,
+      SKU?: string | number | null,
+      Category?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contracts.update`
+
+Change a contract. It changes how the customer is billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.contracts.update({ contractId: 19, EndDate: '2027-12-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `string \| number` | Yes | Required. System contract ID |
+| `ContractName` | `string \| null` | No | — |
+| `Default` | `boolean \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `Taxable` | `boolean \| null` | No | — |
+| `TaxId` | `string \| number \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `RetainerFlatFeeContract` | `object` | No | — |
+| `HourlyContract` | `object` | No | — |
+| `BlockHoursContract` | `object` | No | — |
+| `BlockMoneyContract` | `object` | No | — |
+| `RemoteMonitoringContract` | `object` | No | — |
+| `OnlineBackupContract` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="RetainerFlatFeeContract full type">
+
+```text
+{
+  Quantity?: number | null,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+}
+```
+</Accordion>
+
+<Accordion title="HourlyContract full type">
+
+```text
+{
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+}
+```
+</Accordion>
+
+<Accordion title="BlockHoursContract full type">
+
+```text
+{
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  HoursIncluded?: number | null,
+  CommitRollover?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="BlockMoneyContract full type">
+
+```text
+{
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  CommitRollover?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="RemoteMonitoringContract full type">
+
+```text
+{
+  CountBy?: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+}
+```
+</Accordion>
+
+<Accordion title="OnlineBackupContract full type">
+
+```text
+{
+  CountBy?: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
+  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

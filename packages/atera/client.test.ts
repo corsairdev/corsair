@@ -1,0 +1,143 @@
+import { createCorsair } from 'corsair/core';
+import { atera } from './index';
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const { tickets, customers, contacts, devices, account } = createCorsair({
+	plugins: [atera({ key: 'fixture-token', permissions: { mode: 'open' } })],
+}).atera.api;
+const reply = (body: unknown, status = 200) =>
+	mock.mockResolvedValueOnce(
+		new Response(JSON.stringify(body), {
+			status,
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	);
+const body = (call = 0) => JSON.parse(String(mock.mock.calls[call]![1]?.body));
+
+test('says what to do about a wrong token and a missing permission', async () => {
+	// Atera answers a wrong token with 401 and nothing else.
+	mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	const wrong = account.get({});
+	await expect(wrong).rejects.toMatchObject({ status: 401 });
+	await expect(wrong).rejects.toThrow('make an API token in Atera');
+	mock.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(account.get({})).rejects.toThrow('lacks the permission');
+});
+
+test('names the fields of a refusal, not what is said about them', async () => {
+	reply({ title: 'Ann', status: 400, errors: { Email: ['Ann'] } }, 400);
+	const failed = contacts.create({ Email: 'x', CustomerID: 1 });
+	await expect(failed).rejects.toThrow('Check Email.');
+	await expect(failed).rejects.not.toThrow('Ann');
+});
+
+test('says in every comment who can see it', async () => {
+	for (let i = 0; i < 3; i++) reply({ ActionID: 1 }, 201);
+	const by = { ticketId: 8841, CommentText: 'Done.', TechnicianId: 21 };
+	await tickets.addInternalNote(by);
+	await tickets.reply(by);
+	await tickets.addContactComment({
+		ticketId: 8841,
+		CommentText: 'Thanks',
+		EnduserId: 5520,
+	});
+	expect([body(0), body(1), body(2)]).toEqual([
+		{
+			CommentText: 'Done.',
+			TechnicianCommentDetails: { TechnicianId: 21, IsInternal: true },
+		},
+		{
+			CommentText: 'Done.',
+			TechnicianCommentDetails: { TechnicianId: 21, IsInternal: false },
+		},
+		{ CommentText: 'Thanks', EnduserCommentDetails: { EnduserId: 5520 } },
+	]);
+	const visible = { ...by, IsInternal: false };
+	await expect(tickets.addInternalNote(visible)).rejects.toThrow(
+		'no field IsInternal',
+	);
+});
+
+test('sends an attachment with its name and content', async () => {
+	reply({ ActionID: 1 }, 201);
+	const file = {
+		base64: 'aGk=',
+		filename: 'plan.txt',
+		contentType: 'text/plain',
+	};
+	await customers.addAttachment({ CustomerId: 312, file });
+	expect(body()).toEqual({
+		CustomerId: 312,
+		Name: 'plan.txt',
+		ContentBase64: 'aGk=',
+	});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://api.atera.com/api/v3/customers/attachments',
+	);
+	expect(mock.mock.calls[0]![1]?.method).toBe('POST');
+	await expect(
+		customers.addAttachment({
+			CustomerId: 312,
+			file: { ...file, filename: 'plan' },
+		}),
+	).rejects.toThrow('extension');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+test('leaves the community name out of every SNMP device', async () => {
+	const device = { DeviceID: 903, Hostname: 'switch', Community: 'private' };
+	const shown = { DeviceID: 903, Hostname: 'switch' };
+	reply({ items: [device], page: 1 });
+	reply(device);
+	reply(device);
+	expect(await devices.listSnmp({})).toEqual({ items: [shown], page: 1 });
+	expect(await devices.getSnmp({ deviceId: 903 })).toEqual(shown);
+	expect(
+		await devices.getSnmpByGuid({
+			deviceGuid: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+		}),
+	).toEqual(shown);
+});
+
+test('refuses what Atera would take the wrong way, before anything is sent', async () => {
+	const text = { TicketTitle: 'Printer', Description: 'Error 50' };
+	await expect(tickets.create(text)).rejects.toThrow('EndUserID');
+	// -1 hands a ticket to Autopilot, which answers the contact.
+	await expect(
+		tickets.update({ ticketId: 1, TechnicianContactID: -1 }),
+	).rejects.toThrow('Autopilot');
+	await expect(
+		tickets.update({ ticketId: 1, TechnicianContactID: '-1' }),
+	).rejects.toThrow('Autopilot');
+	await expect(tickets.update({ ticketId: 1 })).rejects.toThrow(
+		'at least one value',
+	);
+	await expect(
+		tickets.listBillableDurations({ ticketIds: [] }),
+	).rejects.toThrow('ticketIds');
+	const archived = { contactId: 1, Archived: true };
+	await expect(contacts.update(archived)).rejects.toThrow('no field Archived');
+	await expect(
+		customers.list({ FromLastModifiedDate: '2027-01-15T08:30:00Z' }),
+	).rejects.toThrow('FromLastModifiedDate');
+	const work = {
+		ticketId: 1,
+		TechnicianEmail: 'tech@example.com',
+		Billiable: true,
+		OnCustomerSite: false,
+	};
+	await expect(
+		tickets.addWorkHours({
+			...work,
+			StartWorkHour: '2027-01-15T10:00:00Z',
+			EndWorkHour: '2027-01-15T09:00:00Z',
+		}),
+	).rejects.toThrow('EndWorkHour');
+	expect(mock).not.toHaveBeenCalled();
+});
