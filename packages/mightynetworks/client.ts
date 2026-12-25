@@ -75,7 +75,7 @@ const hints: [RegExp, string][] = [
 		'The Network is out of Mighty Credits. A host adds them on the Your Credits page',
 	],
 ];
-const hint = (value: unknown) =>
+const hint = (value: Unchecked) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];

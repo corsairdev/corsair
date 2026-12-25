@@ -147,6 +147,11 @@ const describe = (event: Event) =>
 	about[event] + ' Read the record with its ID for the details.';
 const id = z.union([z.number(), z.string()]);
 const record = z.looseObject({ id: id.nullish() }).nullish();
+// One date of a repeating event.
+const when = {
+	instance_index: id.nullish(),
+	starts_at: z.string().nullish(),
+};
 // A switch of plans carries two of these.
 const subscription = z
 	.looseObject({
@@ -174,14 +179,14 @@ const payload = z.looseObject({
 		status: z.string().nullish(),
 		reason: z.string().nullish(),
 		progress_percent: z.number().nullish(),
-		instance_index: z.union([z.string(), z.number()]).nullish(),
-		starts_at: z.string().nullish(),
+		...when,
 		member: record,
 		creator: record,
 		space: record,
 		course: record,
 		lesson: record,
 		event: record,
+		event_instance: z.looseObject(when).nullish(),
 		tag: record,
 		badge: record,
 		plan: record,
@@ -218,7 +223,7 @@ const response = z.object({
 	instanceIndex: z
 		.string()
 		.optional()
-		.describe('Which date of a repeating event was canceled.'),
+		.describe('Which date of a repeating event was canceled or replied to.'),
 	instanceStartsAt: z.string().optional(),
 });
 const typeOf = (_: Headers, body: Unchecked) =>
@@ -230,6 +235,8 @@ const dataOf = (_: Headers, body: Unchecked) => {
 	const p = event.payload;
 	const plan = p.new_subscription;
 	const calendar = event.event_type === 'EventInstanceCanceledHook';
+	// A reply to a repeating event holds its date in a record of its own.
+	const date = calendar ? p : p.event_instance;
 	return {
 		eventId: event.event_id,
 		type: event.event_type,
@@ -264,8 +271,8 @@ const dataOf = (_: Headers, body: Unchecked) => {
 		// A report's reason is what a member typed, so only the fixed words pass.
 		reason: reasons.includes(p.reason ?? '') ? p.reason : undefined,
 		progressPercent: p.progress_percent ?? undefined,
-		instanceIndex: calendar ? p.instance_index?.toString() : undefined,
-		instanceStartsAt: calendar ? (p.starts_at ?? undefined) : undefined,
+		instanceIndex: date?.instance_index?.toString(),
+		instanceStartsAt: date?.starts_at ?? undefined,
 	};
 };
 // Mighty sends the key the host chose as a Bearer token, over https.

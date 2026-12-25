@@ -303,31 +303,6 @@ const outPollResponse = z.looseObject({
 	comments_enabled: z.boolean().nullish(),
 	last_activity_at: z.string().nullish(),
 });
-const inPollRequest = z.strictObject({
-	space_id: identifier.describe(
-		'The ID of the space where the poll will be created',
-	),
-	title: z.string().describe('The poll question/title'),
-	description: z
-		.string()
-		.optional()
-		.describe('Additional details or context for the poll'),
-	poll_type: z
-		.enum(['multiple_choice', 'hot_cold', 'percentage', 'question'])
-		.describe(
-			"The type of poll: 'multiple_choice' (list), 'hot_cold' (continuous slider), 'percentage' (percentage allocation), or 'question' (open-ended text response)",
-		),
-	choices: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'Array of choice text strings (required for multiple_choice, hot_cold, and percentage polls)',
-		),
-	notify: z
-		.boolean()
-		.optional()
-		.describe('Whether to notify Network members about the new poll'),
-});
 const outEventResponse = z.looseObject({
 	id: reference.nullish(),
 	created_at: z.string().nullish(),
@@ -743,76 +718,6 @@ const inCustomFieldAnswerLocationRequest = z.strictObject({
 	label: z.string().describe("The place's display name"),
 	latitude: z.number().describe("The place's latitude"),
 	longitude: z.number().describe("The place's longitude"),
-});
-const inCustomFieldAnswerRequest = z.strictObject({
-	text: z
-		.string()
-		.optional()
-		.describe('The text response for text-based profile fields'),
-	number: z
-		.number()
-		.int()
-		.optional()
-		.describe('The whole-number response for number profile fields'),
-	boolean_value: z
-		.boolean()
-		.optional()
-		.describe('The Yes/No response for Yes/No profile fields'),
-	date: day
-		.optional()
-		.describe('The date response for date profile fields, as YYYY-MM-DD'),
-	start_date: day
-		.optional()
-		.describe(
-			'The start of the range for date range profile fields, as YYYY-MM-DD. Sent together with end_date',
-		),
-	end_date: day
-		.optional()
-		.describe(
-			'The end of the range for date range profile fields, as YYYY-MM-DD. Sent together with start_date',
-		),
-	month: z
-		.number()
-		.int()
-		.optional()
-		.describe('The month response for recurring date profile fields'),
-	day: z
-		.number()
-		.int()
-		.optional()
-		.describe('The day response for recurring date profile fields'),
-	url: z
-		.string()
-		.optional()
-		.describe('The web address response for URL profile fields'),
-	phone_number: z
-		.string()
-		.optional()
-		.describe(
-			'The phone number response for phone number profile fields, in E.164 form',
-		),
-	latitude: z
-		.number()
-		.optional()
-		.describe(
-			'Latitude of the place, for location profile fields. Sent together with text and longitude',
-		),
-	longitude: z
-		.number()
-		.optional()
-		.describe(
-			'Longitude of the place, for location profile fields. Sent together with text and latitude',
-		),
-	locations: z
-		.array(inCustomFieldAnswerLocationRequest)
-		.optional()
-		.describe(
-			'Every place picked, for multi location profile fields. Replaces the stored places; an empty array clears them',
-		),
-	segment_ids: z
-		.array(identifier)
-		.optional()
-		.describe('Array of segment IDs for dropdown profile fields'),
 });
 const outCustomFieldAnswerLocationResponse = z.looseObject({
 	label: z.string().nullish(),
