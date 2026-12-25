@@ -241,7 +241,7 @@ const inspectionsSetAnswersInput = z.strictObject({
 		}),
 });
 const inspectionsCloneInput = z.strictObject({
-	inspection_id: segment.describe('Required. Inspection ID to copy from'),
+	inspection_id: segment.describe('Inspection ID to copy from'),
 	body: z.strictObject({}).default({}),
 });
 const inspectionsCompleteInput = z.strictObject({
@@ -446,21 +446,21 @@ const actionsListInput = z.strictObject({
 		page_size: size
 			.optional()
 			.describe(
-				"Optional. Number of actions to be returned in a single request. Maximum 100. Non-positive values are ignored. The presence of `next_page_token` in the response indicates that more results might be available. For example: '20'.",
+				"Number of actions to be returned in a single request. Maximum 100. Non-positive values are ignored. The presence of `next_page_token` in the response indicates that more results might be available. For example: '20'.",
 			),
 		page_token: next
 			.optional()
 			.describe(
-				"Optional. If present, then retrieve the next batch of results from the preceding call to this method. `page_token` must be the value of `next_page_token` from the previous response. The values of other method parameters should be identical to those in the previous call. For example: 'ODFBMzQ3MDYtNzQxNy00RDZGLThDNjE1MEFDMkM4MTQ3NDQ='.",
+				"If present, then retrieve the next batch of results from the preceding call to this method. `page_token` must be the value of `next_page_token` from the previous response. The values of other method parameters should be identical to those in the previous call. For example: 'ODFBMzQ3MDYtNzQxNy00RDZGLThDNjE1MEFDMkM4MTQ3NDQ='.",
 			),
 		sort_field: z
 			.enum(['PRIORITY', 'DATE_DUE', 'CREATED_AT', 'MODIFIED_AT'])
 			.optional()
-			.describe('Optional. Which field to use for sorting.'),
+			.describe('Which field to use for sorting.'),
 		sort_direction: z
 			.enum(['ASC', 'DESC'])
 			.optional()
-			.describe('Optional. Direction for sorting.'),
+			.describe('Direction for sorting.'),
 		task_filters: z
 			.array(
 				z.strictObject({
@@ -482,7 +482,7 @@ const actionsListInput = z.strictObject({
 			)
 			.optional()
 			.describe(
-				'Optional. The array of filters to apply in your request. You can apply multiple filters in a single request.',
+				'The array of filters to apply in your request. You can apply multiple filters in a single request.',
 			),
 		include_custom_field_values: z
 			.boolean()
@@ -500,7 +500,7 @@ const actionsCreateInput = z.strictObject({
 			.min(1)
 			.max(255)
 			.describe(
-				'Required. Title of the action Title is limited to only 255 characters max.',
+				'Title of the action Title is limited to only 255 characters max.',
 			),
 		description: z
 			.string()
@@ -554,7 +554,7 @@ const actionsCreateInput = z.strictObject({
 		suppress_create_notifications: z
 			.literal(true)
 			.describe(
-				'Optional. If true, no notifications are sent for the creation of this action (for example, the notification to assignees). Defaults to false. This only applies to the creation of the action. Due date reminders and notifications for later updates to the action are not affected.',
+				'If true, no notifications are sent for the creation of this action (for example, the notification to assignees). Defaults to false. This only applies to the creation of the action. Due date reminders and notifications for later updates to the action are not affected.',
 			),
 	}),
 });
@@ -565,7 +565,7 @@ const actionsCreateAndNotifyInput = z.strictObject({
 			.min(1)
 			.max(255)
 			.describe(
-				'Required. Title of the action Title is limited to only 255 characters max.',
+				'Title of the action Title is limited to only 255 characters max.',
 			),
 		description: z
 			.string()
@@ -619,35 +619,33 @@ const actionsCreateAndNotifyInput = z.strictObject({
 		suppress_create_notifications: z
 			.literal(false)
 			.describe(
-				'Optional. If true, no notifications are sent for the creation of this action (for example, the notification to assignees). Defaults to false. This only applies to the creation of the action. Due date reminders and notifications for later updates to the action are not affected.',
+				'If true, no notifications are sent for the creation of this action (for example, the notification to assignees). Defaults to false. This only applies to the creation of the action. Due date reminders and notifications for later updates to the action are not affected.',
 			),
 	}),
 });
 const actionsSetTitleInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		title: z
 			.string()
 			.min(1)
 			.max(255)
 			.describe(
-				'Required. The new title for the task. The title must be between 0 and 255 characters.',
+				'The new title for the task. The title must be between 0 and 255 characters.',
 			),
 	}),
 });
 const actionsSetDescriptionInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		description: z
 			.string()
 			.max(30000)
-			.describe('Required. The new description for the task.'),
+			.describe('The new description for the task.'),
 	}),
 });
 const actionsSetStatusInput = z.strictObject({
-	task_id: segment.describe(
-		"Required. The ID of the action or issue you're updating.",
-	),
+	task_id: segment.describe("The ID of the action or issue you're updating."),
 	body: z.strictObject({
 		status_id: z
 			.string()
@@ -656,49 +654,47 @@ const actionsSetStatusInput = z.strictObject({
 				'To do 17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e, in progress 20ce0cb1-387a-47d4-8c34-bc6fd3be0e27, complete 7223d809-553e-4714-a038-62dc98f3fbf3, cannot do 06308884-41c2-4ee0-9da7-5676647d3d75.',
 			)
 			.describe(
-				'Required. The ID of the status you\'re updating the action or issue to. An issue can be in an "Open" or "Resolved" status, where each status is represented by hardcoded UUID values. Issue statuses: - Open: `547ed646-5e34-4732-bb54-a199d304368a`. - Resolved: `450484b1-56cd-4784-9b49-a3cf97d0c0ad`.',
+				'The ID of the status you\'re updating the action or issue to. An issue can be in an "Open" or "Resolved" status, where each status is represented by hardcoded UUID values. Issue statuses: - Open: `547ed646-5e34-4732-bb54-a199d304368a`. - Resolved: `450484b1-56cd-4784-9b49-a3cf97d0c0ad`.',
 			),
 	}),
 });
 const actionsSetPriorityInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
-		priority_id: identifier.describe(
-			'Required. The new priority UUID for the task.',
-		),
+		priority_id: identifier.describe('The new priority UUID for the task.'),
 	}),
 });
 const actionsSetDueDateInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated'),
+	task_id: segment.describe('The UUID of the task being updated'),
 	body: z.strictObject({
 		due_at: moment.describe(
-			'Optional. Date/time this task is due. If this is empty, "due at" will be unset.',
+			'Date/time this task is due. If this is empty, "due at" will be unset.',
 		),
 	}),
 });
 const actionsSetAssigneesInput = z.strictObject({
 	task_id: segment.describe(
-		'Required. The unique identifier for the task to be updated.',
+		'The unique identifier for the task to be updated.',
 	),
 	body: z.strictObject({
 		assignees: z
 			.array(person)
-			.describe('Required. The assignees to be assigned to the task.'),
+			.describe('The assignees to be assigned to the task.'),
 	}),
 });
 const actionsSetSiteInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		site_id: uuidValue.describe(
-			'Optional. The new site UUID for the task. If this is empty, the site will be unset. Use the `GetFolders` endpoint to get the available sites.',
+			'The new site UUID for the task. If this is empty, the site will be unset. Use the `GetFolders` endpoint to get the available sites.',
 		),
 	}),
 });
 const actionsSetAssetInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		asset_id: uuidValue.describe(
-			'Optional. The new asset UUID for the task. If this is empty, the asset will be unset.',
+			'The new asset UUID for the task. If this is empty, the asset will be unset.',
 		),
 	}),
 });
@@ -724,11 +720,11 @@ const actionsListTypesInput = z.strictObject({
 		),
 });
 const actionsCreateLinkInput = z.strictObject({
-	task_id: segment.describe('Required. The unique identifier for the action'),
+	task_id: segment.describe('The unique identifier for the action'),
 	body: z.strictObject({}).default({}),
 });
 const actionsDeleteLinkInput = z.strictObject({
-	task_id: segment.describe('Required. The unique identifier for the action'),
+	task_id: segment.describe('The unique identifier for the action'),
 });
 const actionsDeleteManyInput = z.strictObject({
 	body: z.strictObject({
@@ -740,12 +736,12 @@ const issuesListInput = z.strictObject({
 		page_size: size
 			.optional()
 			.describe(
-				'Optional. Number of issues to be returned in a single request. This must be a value between 1 and 100, any values outside of this range will be ignored. The presence of `next_page_token` in the response indicates that more results might be available.',
+				'Number of issues to be returned in a single request. This must be a value between 1 and 100, any values outside of this range will be ignored. The presence of `next_page_token` in the response indicates that more results might be available.',
 			),
 		page_token: next
 			.optional()
 			.describe(
-				"Optional. If present, then retrieve the next batch of results from the preceding call to this method. `page_token` must be the value of `next_page_token` from the previous response. The values of other method parameters should be identical to those in the previous call. For example: 'ODFBMzQ3MDYtNzQxNy00RDZGLThDNjE1MEFDMkM4MTQ3NDQ='",
+				"If present, then retrieve the next batch of results from the preceding call to this method. `page_token` must be the value of `next_page_token` from the previous response. The values of other method parameters should be identical to those in the previous call. For example: 'ODFBMzQ3MDYtNzQxNy00RDZGLThDNjE1MEFDMkM4MTQ3NDQ='",
 			),
 		sort_field: z
 			.enum([
@@ -756,11 +752,11 @@ const issuesListInput = z.strictObject({
 				'OCCURRED_AT',
 			])
 			.optional()
-			.describe('Optional. Which field to use for sorting.'),
+			.describe('Which field to use for sorting.'),
 		sort_direction: z
 			.enum(['ASC', 'DESC'])
 			.optional()
-			.describe('Optional. Direction for sorting.'),
+			.describe('Direction for sorting.'),
 		filters: z
 			.array(
 				z.strictObject({
@@ -781,13 +777,13 @@ const issuesListInput = z.strictObject({
 			)
 			.optional()
 			.describe(
-				'Optional. An array of filters can be provided in the request to filter the issues.',
+				'An array of filters can be provided in the request to filter the issues.',
 			),
 	}),
 });
 const issuesGetInput = z.strictObject({
 	id: segment.describe(
-		'Required. The unique ID of the incident to retrieve. Can either be a uuid or a org level unique incident id. Example: IS-4352',
+		'The unique ID of the incident to retrieve. Can either be a uuid or a org level unique incident id. Example: IS-4352',
 	),
 });
 const issuesGetAnswersInput = z.strictObject({
@@ -815,21 +811,21 @@ const issuesCreateInput = z.strictObject({
 			.min(1)
 			.max(255)
 			.describe(
-				'Required. Title of the incident Title is limited to only 255 characters max',
+				'Title of the incident Title is limited to only 255 characters max',
 			),
 		category_id: identifier.describe(
-			"Required. ID of the incident's category If not set, this incident will be stored with the default category(None)",
+			"ID of the incident's category If not set, this incident will be stored with the default category(None)",
 		),
 		site_id: identifier
 			.optional()
 			.describe(
-				'Optional. ID of the site to associate with the incident. If not provided, no site will be associated with the incident.',
+				'ID of the site to associate with the incident. If not provided, no site will be associated with the incident.',
 			),
 		description: z
 			.string()
 			.max(500)
 			.optional()
-			.describe('Optional. Description of the issue (maximum 500 characters).'),
+			.describe('Description of the issue (maximum 500 characters).'),
 		questions_and_answers: z
 			.array(
 				z.strictObject({
@@ -846,41 +842,39 @@ const issuesCreateInput = z.strictObject({
 			.describe('Answers to the questions of the category.')
 			.optional()
 			.describe(
-				'Optional. An array of all, if any, custom questions that have been answered for this issue.',
+				'An array of all, if any, custom questions that have been answered for this issue.',
 			),
 		occurred_at: moment
 			.optional()
-			.describe('Optional. Date and time this incident occurred at'),
+			.describe('Date and time this incident occurred at'),
 		asset_id: identifier
 			.optional()
-			.describe('Optional. The ID of the asset associated with this incident.'),
+			.describe('The ID of the asset associated with this incident.'),
 	}),
 });
 const issuesSetTitleInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		title: z
 			.string()
 			.min(1)
 			.max(255)
 			.describe(
-				'Required. The new title for the task. The title must be between 0 and 255 characters.',
+				'The new title for the task. The title must be between 0 and 255 characters.',
 			),
 	}),
 });
 const issuesSetDescriptionInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		description: z
 			.string()
 			.max(500)
-			.describe('Required. The new description for the task.'),
+			.describe('The new description for the task.'),
 	}),
 });
 const issuesSetStatusInput = z.strictObject({
-	task_id: segment.describe(
-		"Required. The ID of the action or issue you're updating.",
-	),
+	task_id: segment.describe("The ID of the action or issue you're updating."),
 	body: z.strictObject({
 		status_id: z
 			.enum([
@@ -891,63 +885,61 @@ const issuesSetStatusInput = z.strictObject({
 				'Open 547ed646-5e34-4732-bb54-a199d304368a, resolved 450484b1-56cd-4784-9b49-a3cf97d0c0ad.',
 			)
 			.describe(
-				'Required. The ID of the status you\'re updating the action or issue to. An issue can be in an "Open" or "Resolved" status, where each status is represented by hardcoded UUID values. Issue statuses: - Open: `547ed646-5e34-4732-bb54-a199d304368a`. - Resolved: `450484b1-56cd-4784-9b49-a3cf97d0c0ad`.',
+				'The ID of the status you\'re updating the action or issue to. An issue can be in an "Open" or "Resolved" status, where each status is represented by hardcoded UUID values. Issue statuses: - Open: `547ed646-5e34-4732-bb54-a199d304368a`. - Resolved: `450484b1-56cd-4784-9b49-a3cf97d0c0ad`.',
 			),
 	}),
 });
 const issuesSetPriorityInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
-		priority_id: identifier.describe(
-			'Required. The new priority UUID for the task.',
-		),
+		priority_id: identifier.describe('The new priority UUID for the task.'),
 	}),
 });
 const issuesSetDueDateInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated'),
+	task_id: segment.describe('The UUID of the task being updated'),
 	body: z.strictObject({
 		due_at: moment.describe(
-			'Optional. Date/time this task is due. If this is empty, "due at" will be unset.',
+			'Date/time this task is due. If this is empty, "due at" will be unset.',
 		),
 	}),
 });
 const issuesSetCategoryInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the issue being updated.'),
+	task_id: segment.describe('The UUID of the issue being updated.'),
 	body: z.strictObject({
 		category_id: identifier.describe(
-			'Required. The new category UUID for the issue. Call the `GetCategories` endpoint to get the available categories.',
+			'The new category UUID for the issue. Call the `GetCategories` endpoint to get the available categories.',
 		),
 	}),
 });
 const issuesSetSiteInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		site_id: uuidValue.describe(
-			'Optional. The new site UUID for the task. If this is empty, the site will be unset. Use the `GetFolders` endpoint to get the available sites.',
+			'The new site UUID for the task. If this is empty, the site will be unset. Use the `GetFolders` endpoint to get the available sites.',
 		),
 	}),
 });
 const issuesAddAssigneeInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		collaborators: z
 			.array(person)
 			.length(1)
-			.describe('Required. The collaborators to be added to the task.'),
+			.describe('The collaborators to be added to the task.'),
 	}),
 });
 const issuesRemoveAssigneeInput = z.strictObject({
-	task_id: segment.describe('Required. The UUID of the task being updated.'),
+	task_id: segment.describe('The UUID of the task being updated.'),
 	body: z.strictObject({
 		collaborators: z
 			.array(person)
 			.length(1)
-			.describe('Required. The collaborators to be removed from the task.'),
+			.describe('The collaborators to be removed from the task.'),
 	}),
 });
 const issuesCreateReportLinkInput = z.strictObject({
 	task_id: segment.describe(
-		'Required. The unique identifier of the issue to create a shareable link for.',
+		'The unique identifier of the issue to create a shareable link for.',
 	),
 	body: z.strictObject({}).default({}),
 });
@@ -959,19 +951,16 @@ const issuesDeleteManyInput = z.strictObject({
 const timelineListInput = z.strictObject({
 	body: z.strictObject({
 		task_id: identifier.describe(
-			'Required. The UUID of the task whose timeline will be retrieved.',
+			'The UUID of the task whose timeline will be retrieved.',
 		),
 	}),
 });
 const timelineAddCommentInput = z.strictObject({
 	body: z.strictObject({
 		task_id: identifier.describe(
-			'Required. The UUID for the task the comment is being added to.',
+			'The UUID for the task the comment is being added to.',
 		),
-		comment: z
-			.string()
-			.min(1)
-			.describe('Required. The content of the comment.'),
+		comment: z.string().min(1).describe('The content of the comment.'),
 	}),
 });
 const assetsListInput = z.strictObject({
@@ -979,17 +968,17 @@ const assetsListInput = z.strictObject({
 		page_token: next
 			.optional()
 			.describe(
-				'OPTIONAL. The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list assets request.',
+				'The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list assets request.',
 			),
 		page_size: size
 			.optional()
 			.describe(
-				'OPTIONAL. The number of assets to return. By default, each request returns 50 assets. You can specify a page_size value between 1 to 100.',
+				'The number of assets to return. By default, each request returns 50 assets. You can specify a page_size value between 1 to 100.',
 			),
 		search: z
 			.string()
 			.optional()
-			.describe('OPTIONAL. The key words to search for in your request.'),
+			.describe('The key words to search for in your request.'),
 		asset_filters: z
 			.array(
 				z.strictObject({
@@ -1004,7 +993,7 @@ const assetsListInput = z.strictObject({
 			.max(20)
 			.optional()
 			.describe(
-				'OPTIONAL. The array of asset filters to apply in your request. You can apply multiple filters in a single request.',
+				'The array of asset filters to apply in your request. You can apply multiple filters in a single request.',
 			),
 		order_by: z
 			.strictObject({
@@ -1017,7 +1006,7 @@ const assetsListInput = z.strictObject({
 			})
 			.optional()
 			.describe(
-				'OPTIONAL. The sorting order for the assets in the response. By default, assets are sorted by creation date from the most recent to the least recent.',
+				'The sorting order for the assets in the response. By default, assets are sorted by creation date from the most recent to the least recent.',
 			),
 	}),
 });
@@ -1050,9 +1039,7 @@ const assetsCreateInput = z.strictObject({
 		type_id: identifier.describe('Global unique identifier of the asset type.'),
 		parent_id: identifier
 			.optional()
-			.describe(
-				'OPTIONAL. Unique ID of the parent asset to attach this asset to.',
-			),
+			.describe('Unique ID of the parent asset to attach this asset to.'),
 	}),
 });
 const assetsSetFieldsInput = z.strictObject({
@@ -1069,7 +1056,7 @@ const assetsMoveInput = z.strictObject({
 	id: segment.describe('Identifier of the asset to move.'),
 	body: z.strictObject({
 		new_parent_id: identifier.describe(
-			'OPTIONAL. Identifier of the new parent asset. Omit to detach the asset (and its subtree) to become a root.',
+			'Identifier of the new parent asset. Omit to detach the asset (and its subtree) to become a root.',
 		),
 	}),
 });
@@ -1093,24 +1080,24 @@ const assetsListTypesInput = z.strictObject({
 			.string()
 			.optional()
 			.describe(
-				'OPTIONAL. The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list asset types request.',
+				'The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list asset types request.',
 			),
 		page_size: z
 			.number()
 			.int()
 			.optional()
 			.describe(
-				'OPTIONAL. The number of asset types to return. By default, each request returns 50 asset types. You can specify a page_size value between 1 to 100.',
+				'The number of asset types to return. By default, each request returns 50 asset types. You can specify a page_size value between 1 to 100.',
 			),
 		search: z
 			.string()
 			.optional()
-			.describe('OPTIONAL. The key words to search for in your request.'),
+			.describe('The key words to search for in your request.'),
 		type_filters: z
 			.array(inTypeFilter)
 			.optional()
 			.describe(
-				'OPTIONAL. The array of asset type filters to apply in your request. You can apply multiple filters in a single request.',
+				'The array of asset type filters to apply in your request. You can apply multiple filters in a single request.',
 			),
 	}),
 });
@@ -1119,7 +1106,7 @@ const assetsListFieldsInput = z.strictObject({
 		search: z
 			.string()
 			.optional()
-			.describe('Optional. Filter asset fields by this search term.'),
+			.describe('Filter asset fields by this search term.'),
 	}),
 });
 const maintenanceListInput = z.strictObject({
@@ -1127,12 +1114,12 @@ const maintenanceListInput = z.strictObject({
 		page_token: next
 			.optional()
 			.describe(
-				'OPTIONAL. The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list assets maintenance details request.',
+				'The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list assets maintenance details request.',
 			),
 		page_size: size
 			.optional()
 			.describe(
-				'OPTIONAL. The number of assets to return. By default, each request returns 50 assets maintenance details. You can specify a page_size value between 1 to 100.',
+				'The number of assets to return. By default, each request returns 50 assets maintenance details. You can specify a page_size value between 1 to 100.',
 			),
 		filter: z
 			.strictObject({
@@ -1154,12 +1141,12 @@ const maintenanceListInput = z.strictObject({
 			})
 			.optional()
 			.describe(
-				'OPTIONAL. The array of filters to apply in your request. You can apply multiple filters in a single request.',
+				'The array of filters to apply in your request. You can apply multiple filters in a single request.',
 			),
 		search: z
 			.string()
 			.optional()
-			.describe('OPTIONAL. The key words to search for in your request'),
+			.describe('The key words to search for in your request'),
 	}),
 });
 const maintenanceListProgramsInput = z.strictObject({
@@ -1167,12 +1154,12 @@ const maintenanceListProgramsInput = z.strictObject({
 		page_token: next
 			.optional()
 			.describe(
-				'OPTIONAL. The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list maintenance programs request.',
+				'The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list maintenance programs request.',
 			),
 		page_size: size
 			.optional()
 			.describe(
-				'OPTIONAL. The number of assets to return. By default, each request returns 50 program details. You can specify a page_size value between 1 to 100.',
+				'The number of assets to return. By default, each request returns 50 program details. You can specify a page_size value between 1 to 100.',
 			),
 	}),
 });
@@ -1185,12 +1172,12 @@ const maintenanceListHistoryInput = z.strictObject({
 		page_token: next
 			.optional()
 			.describe(
-				'OPTIONAL. The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list asset service history request.',
+				'The value of next_page_token from a previous response. If specified, the API will return the next batch of results following the previous list asset service history request.',
 			),
 		page_size: size
 			.optional()
 			.describe(
-				'OPTIONAL. The number of asset service history to return. By default, each request returns 50 assets service history. You can specify a page_size value between 1 to 100.',
+				'The number of asset service history to return. By default, each request returns 50 assets service history. You can specify a page_size value between 1 to 100.',
 			),
 	}),
 });
@@ -1403,7 +1390,7 @@ const usersListInput = z.strictObject({
 	}),
 });
 const usersGetAttributesInput = z.strictObject({
-	user_id: segment.describe('Required. The user UUID'),
+	user_id: segment.describe('The user UUID'),
 });
 const usersSaveInput = z.strictObject({
 	body: z.strictObject({
@@ -1459,7 +1446,7 @@ const permissionSetsListInput = z.strictObject({
 });
 const permissionSetsAssignInput = z.strictObject({
 	body: z.strictObject({
-		id: identifier.describe('Optional. The ID of the permission set.'),
+		id: identifier.describe('The ID of the permission set.'),
 		user_ids: ids.describe('The IDs of the users to assign.'),
 	}),
 });
@@ -1513,29 +1500,29 @@ const sitesListInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'Required. This determines the max number of folders returned in the response.',
+			'This determines the max number of folders returned in the response.',
 		),
 	page_token: z
 		.string()
 		.optional()
 		.describe(
-			'Optional. base64 encoded. If this field is present, the list of folders returned will start from the row after this token.',
+			'Base64 encoded. If this field is present, the list of folders returned will start from the row after this token.',
 		),
 	only_leaf_nodes: z
 		.boolean()
 		.optional()
 		.describe(
-			'Optional. When true, GetFolders will only return leaf node folders. leaf nodes are folders that do not have children Defaults to false.',
+			'When true, GetFolders will only return leaf node folders. leaf nodes are folders that do not have children Defaults to false.',
 		),
 	with_ancestors: z
 		.boolean()
 		.optional()
 		.describe(
-			'Optional. When true, folders will be returned with a list of their ancestors as well. Defaults to false',
+			'When true, folders will be returned with a list of their ancestors as well. Defaults to false',
 		),
 });
 const sitesGetInput = z.strictObject({
-	id: segment.describe('Required. The folder identifier to retrieve info for'),
+	id: segment.describe('The folder identifier to retrieve info for'),
 	with_ancestors: z
 		.boolean()
 		.optional()
@@ -1550,9 +1537,7 @@ const sitesGetInput = z.strictObject({
 		),
 });
 const sitesListUsersInput = z.strictObject({
-	id: segment.describe(
-		'Required. The folder identifier we want to get the users for',
-	),
+	id: segment.describe('The folder identifier we want to get the users for'),
 });
 const sitesCreateInput = z.strictObject({
 	body: z.strictObject({
@@ -1560,36 +1545,30 @@ const sitesCreateInput = z.strictObject({
 			.string()
 			.min(1)
 			.max(250)
-			.describe(
-				'Required. Non-empty folder name. Limited to maximum 250 characters.',
-			),
+			.describe('Non-empty folder name. Limited to maximum 250 characters.'),
 		parent_id: identifier
 			.optional()
 			.describe(
-				'Optional. Parent folder UUID. If unspecified, will be created as a root folder',
+				'Parent folder UUID. If unspecified, will be created as a root folder',
 			),
 		meta_label: z
 			.enum(['location', 'area', 'region', 'state', 'country'])
 			.describe(
-				'Required. Must be one of: "location", "area", "region", "state", or "country". Note that these meta labels may not match custom site hierarchy labels used by the organization.',
+				'Must be one of: "location", "area", "region", "state", or "country". Note that these meta labels may not match custom site hierarchy labels used by the organization.',
 			),
 	}),
 });
 const sitesRenameInput = z.strictObject({
-	id: segment.describe(
-		'Required. The folder identifier of the folder to be updated.',
-	),
+	id: segment.describe('The folder identifier of the folder to be updated.'),
 	body: z.strictObject({
 		name: z.strictObject({ val: z.string().min(1).max(250) }),
 	}),
 });
 const sitesMoveInput = z.strictObject({
 	body: z.strictObject({
-		ids: ids.describe(
-			'Required. An array of folder IDs to move under the new parent.',
-		),
+		ids: ids.describe('An array of folder IDs to move under the new parent.'),
 		parent_id: identifier.describe(
-			'Optional. New parent folder ID. If unspecified, the folder will be moved as a root folder',
+			'New parent folder ID. If unspecified, the folder will be moved as a root folder',
 		),
 	}),
 });
@@ -1598,7 +1577,7 @@ const sitesSearchInput = z.strictObject({
 		query: z
 			.string()
 			.describe(
-				'Optional. The search value to query folders with when provided. When not provided, either all of the organisations folders or users folders will be returned in a paginated way',
+				'The search value to query folders with when provided. When not provided, either all of the organisations folders or users folders will be returned in a paginated way',
 			),
 		filters: z
 			.array(
@@ -1611,7 +1590,7 @@ const sitesSearchInput = z.strictObject({
 			.max(50)
 			.optional()
 			.describe(
-				"Optional. Filters to apply when getting folders. Used for only returning folders that match the filter setting. i.e. only returning meta_label 'location'. Maximum of 1000 filters allowed.",
+				"Filters to apply when getting folders. Used for only returning folders that match the filter setting. i.e. only returning meta_label 'location'. Maximum of 1000 filters allowed.",
 			),
 		only_leaf_nodes: z
 			.boolean()
@@ -1645,21 +1624,16 @@ const sitesAddUsersInput = z.strictObject({
 	}),
 });
 const sitesRemoveUsersInput = z.strictObject({
-	id: segment.describe(
-		'Required. The folder identifier we want to remove users from',
-	),
+	id: segment.describe('The folder identifier we want to remove users from'),
 	user_ids: ids.describe(
 		'List of UserIDs for users with an association type of "MEMBER" to be disassociated with the given folder',
 	),
 });
 const sitesDeleteInput = z.strictObject({
-	folder_ids: ids.describe('Required. Folder ids of the folders to be deleted'),
+	folder_ids: ids.describe('Folder ids of the folders to be deleted'),
 });
 const investigationsListInput = z.strictObject({
-	search: z
-		.string()
-		.optional()
-		.describe('optional. a string to match results against'),
+	search: z.string().optional().describe('A string to match results against'),
 	filters_investigation_ids_values: z
 		.array(z.string())
 		.min(1)
@@ -1680,7 +1654,7 @@ const investigationsListInput = z.strictObject({
 		.enum(['MatchBehaviourPartial', 'MatchBehaviourExact'])
 		.optional()
 		.describe(
-			'Optional. The matching behaviour of this term - MatchBehaviourPartial: Partially match the term - MatchBehaviourExact: Exactly match the term. The default is MatchBehaviourUnknown.',
+			'The matching behaviour of this term - MatchBehaviourPartial: Partially match the term - MatchBehaviourExact: Exactly match the term. The default is MatchBehaviourUnknown.',
 		),
 	filters_description_term: z
 		.string()
@@ -1690,27 +1664,27 @@ const investigationsListInput = z.strictObject({
 		.enum(['MatchBehaviourPartial', 'MatchBehaviourExact'])
 		.optional()
 		.describe(
-			'Optional. The matching behaviour of this term - MatchBehaviourPartial: Partially match the term - MatchBehaviourExact: Exactly match the term. The default is MatchBehaviourUnknown.',
+			'The matching behaviour of this term - MatchBehaviourPartial: Partially match the term - MatchBehaviourExact: Exactly match the term. The default is MatchBehaviourUnknown.',
 		),
 	filters_created_at_from: moment
 		.optional()
 		.describe(
-			'Optional. The start point for the filter. if not specified, the from component of the range will not apply',
+			'The start point for the filter. if not specified, the from component of the range will not apply',
 		),
 	filters_created_at_to: moment
 		.optional()
 		.describe(
-			'Optional. The end point for the filter. if not specified, the to component of the range will not apply',
+			'The end point for the filter. if not specified, the to component of the range will not apply',
 		),
 	filters_modified_at_from: moment
 		.optional()
 		.describe(
-			'Optional. The start point for the filter. if not specified, the from component of the range will not apply',
+			'The start point for the filter. if not specified, the from component of the range will not apply',
 		),
 	filters_modified_at_to: moment
 		.optional()
 		.describe(
-			'Optional. The end point for the filter. if not specified, the to component of the range will not apply',
+			'The end point for the filter. if not specified, the to component of the range will not apply',
 		),
 	filters_created_by_values: z
 		.array(z.string())
@@ -1752,22 +1726,19 @@ const investigationsListInput = z.strictObject({
 			'InvestigationsSortFieldCategoryName',
 		])
 		.optional()
-		.describe('optional. The default is InvestigationsSortFieldUnknown.'),
+		.describe('The default is InvestigationsSortFieldUnknown.'),
 	sort_order: z
 		.enum(['InvestigationsSortOrderAsc', 'InvestigationsSortOrderDesc'])
 		.optional()
 		.describe(
-			'optional. the order to sort results - InvestigationsSortOrderAsc: ascending sort order - InvestigationsSortOrderDesc: descending sort order. The default is InvestigationsSortOrderUnknown.',
+			'The order to sort results - InvestigationsSortOrderAsc: ascending sort order - InvestigationsSortOrderDesc: descending sort order. The default is InvestigationsSortOrderUnknown.',
 		),
-	page_size: z
-		.number()
-		.int()
-		.describe('required. The number of results to return'),
+	page_size: z.number().int().describe('The number of results to return'),
 	page_token: z
 		.string()
 		.optional()
 		.describe(
-			'optional. next page token from a previous response to continue fetching further results',
+			'Next page token from a previous response to continue fetching further results',
 		),
 });
 const investigationsGetInput = z.strictObject({
@@ -1789,15 +1760,12 @@ const investigationsListActionsInput = z.strictObject({
 		.describe(
 			'optional (if investigation_id is set). Investigation sequence ID to fetch',
 		),
-	page_size: z
-		.number()
-		.int()
-		.describe('required. The number of results to return'),
+	page_size: z.number().int().describe('The number of results to return'),
 	page_token: z
 		.string()
 		.optional()
 		.describe(
-			'optional. next page token from a previous response to continue fetching further results',
+			'Next page token from a previous response to continue fetching further results',
 		),
 	list_mode: z
 		.enum([
@@ -1806,7 +1774,7 @@ const investigationsListActionsInput = z.strictObject({
 		])
 		.optional()
 		.describe(
-			'optional. the mode to use for linked actions listing. - InvestigationLinkListModeAll: all links mode. default. - InvestigationLinkListModeDirectOnly: direct links only mode.',
+			'The mode to use for linked actions listing. - InvestigationLinkListModeAll: all links mode. default. - InvestigationLinkListModeDirectOnly: direct links only mode.',
 		),
 });
 const investigationsListIssuesInput = z.strictObject({
@@ -1818,15 +1786,12 @@ const investigationsListIssuesInput = z.strictObject({
 		.describe(
 			'optional (if investigation_id is set). Investigation sequence ID to fetch',
 		),
-	page_size: z
-		.number()
-		.int()
-		.describe('required. The number of results to return'),
+	page_size: z.number().int().describe('The number of results to return'),
 	page_token: z
 		.string()
 		.optional()
 		.describe(
-			'optional. next page token from a previous response to continue fetching further results',
+			'Next page token from a previous response to continue fetching further results',
 		),
 	list_mode: z
 		.enum([
@@ -1835,7 +1800,7 @@ const investigationsListIssuesInput = z.strictObject({
 		])
 		.optional()
 		.describe(
-			'optional. the mode to use for linked actions listing. - InvestigationLinkListModeAll: all links mode. default. - InvestigationLinkListModeDirectOnly: direct links only mode.',
+			'The mode to use for linked actions listing. - InvestigationLinkListModeAll: all links mode. default. - InvestigationLinkListModeDirectOnly: direct links only mode.',
 		),
 });
 const investigationsListCategoriesInput = z.strictObject({});
@@ -1849,9 +1814,7 @@ const investigationsCreateInput = z.strictObject({
 	}),
 });
 const investigationsDeleteInput = z.strictObject({
-	investigation_id: segment.describe(
-		'required. the ID of the investigation to delete',
-	),
+	investigation_id: segment.describe('The ID of the investigation to delete'),
 });
 const companiesListInput = z.strictObject({
 	body: z.strictObject({
@@ -1883,9 +1846,7 @@ const companiesListInput = z.strictObject({
 	}),
 });
 const companiesGetInput = z.strictObject({
-	company_id: identifier.describe(
-		'Required. The ID of the contractor company.',
-	),
+	company_id: identifier.describe('The ID of the contractor company.'),
 });
 const documentsSearchInput = z.strictObject({
 	body: z.strictObject({
@@ -1927,18 +1888,18 @@ const headsUpsListInput = z.strictObject({
 		page_size: size
 			.optional()
 			.describe(
-				"Optional. Number of HeadsUps to be returned in a single request. Maximum 100. Non-positive values are ignored. The presence of `next_page_token` in the response indicates that more results might be available. For example: '20'",
+				"Number of HeadsUps to be returned in a single request. Maximum 100. Non-positive values are ignored. The presence of `next_page_token` in the response indicates that more results might be available. For example: '20'",
 			),
 		page_token: next
 			.optional()
 			.describe(
-				"Optional. If present, then retrieve the next batch of results from the preceding call to this method. `page_token` must be the value of `next_page_token` from the previous response. The values of other method parameters should be identical to those in the previous call. For example: 'ODFBMzQ3MDYtNzQxNy00RDZGLThDNjE1MEFDMkM4MTQ3NDQ='",
+				"If present, then retrieve the next batch of results from the preceding call to this method. `page_token` must be the value of `next_page_token` from the previous response. The values of other method parameters should be identical to those in the previous call. For example: 'ODFBMzQ3MDYtNzQxNy00RDZGLThDNjE1MEFDMkM4MTQ3NDQ='",
 			),
 		search_value: z
 			.string()
 			.optional()
 			.describe(
-				'Optional. Search value that will Search on Title & any other relevant field.',
+				'Search value that will Search on Title & any other relevant field.',
 			),
 	}),
 });
@@ -1948,7 +1909,7 @@ const headsUpsListUsersInput = z.strictObject({
 		page_size: size
 			.optional()
 			.describe(
-				'Optional. Number of HeadsUps to be returned in a single request. Maximum 100. Non-positive values are ignored.',
+				'Number of HeadsUps to be returned in a single request. Maximum 100. Non-positive values are ignored.',
 			),
 		offset: z
 			.number()
