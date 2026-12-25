@@ -4,6 +4,7 @@ import { fathomanalytics } from './index';
 
 const origin = 'https://api.usefathom.com/v1';
 const options = JSON.stringify({ key: 'long-token' });
+// Mock replies have different shapes, so no single stricter body type fits them all.
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {

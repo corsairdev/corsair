@@ -141,9 +141,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(fathomanalyticsEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -337,9 +339,9 @@ const LISTS: readonly Id[] = [
 	'events.list',
 	'milestones.list',
 ];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'sites.create',
-	'reports.traffic',
-	'reports.events',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'sites.create': 'creates a site that nobody else can see',
+	'reports.traffic': 'asks for the traffic of one site',
+	'reports.events': 'asks for an event by its name',
+};
