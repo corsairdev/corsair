@@ -153,6 +153,31 @@ it('keeps the status and the wait of an error whose text breaks off', async () =
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).not.toContain('private');
 });
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"success":"false"}',
+			'"Failed"',
+			'{"status":"error","message":"private"}',
+		];
+		words.push('{}', '[]');
+		// Without a job, a message says why. A save that failed says error.
+		const told = c.id === 'pages.save' ? ['Not saved', '"error"'] : [];
+		for (const body of words.filter(
+			(one) => !told.some((x) => one.includes(x)),
+		)) {
+			mock().mockResolvedValueOnce(new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
 it.each<[string, Json, string]>([
 	['items.scan', { q: 'a', count: 100 }, 'count'],
 	['items.search', { q: 'a', rows: 1000, page: 11 }, 'page'],
@@ -166,6 +191,16 @@ it.each<[string, Json, string]>([
 	],
 	['items.updateMetadata', { identifier: 'a', remove: ['a/b'] }, 'remove.0'],
 	['items.updateMetadata', { identifier: 'a', remove: [] }, 'remove'],
+	[
+		'items.updateMetadata',
+		{ identifier: 'a', set: { title: 'b' }, remove: ['title'] },
+		'remove. Names a field that set writes',
+	],
+	[
+		'files.updateMetadata',
+		{ identifier: 'a', name: 'b', set: { title: 'b' }, remove: ['title'] },
+		'remove. Names a field that set writes',
+	],
 	[
 		'files.updateMetadata',
 		{ identifier: 'a', name: '../b', set: { title: 'b' } },
@@ -334,6 +369,31 @@ it.each<[string, Json, number, string]>([
 	],
 	['reviews.delete', { success: false }, 400, 'may be nothing to change'],
 	[
+		'items.getMetadata',
+		{ error: "Couldn't locate item 'xfetch'" },
+		404,
+		'no item with this identifier',
+	],
+	[
+		'items.search',
+		{ error: '[UNSUPPORTED_SORT] Cannot sort with specified field (private)' },
+		400,
+		'A field in sort does not exist',
+	],
+	[
+		'items.search',
+		{ error: 'something new' },
+		400,
+		'refused without a known reason.',
+	],
+	[
+		'tasks.getLog',
+		{ success: false, error: 'No such task private' },
+		404,
+		'Not found',
+	],
+	['tasks.getLog', { success: false }, 400, 'refused without a known reason.'],
+	[
 		'pages.save',
 		{ status: 'error', status_ext: 'error:blocked-url', message: 'private' },
 		400,
@@ -391,6 +451,14 @@ it('says when saving a page started no job', async () => {
 	expect(await call('pages.save', { url })).toMatchObject({
 		note: expect.stringContaining('No job was started'),
 	});
+});
+it('gives no key for a next part that does not exist', async () => {
+	const c = cases.find(({ id }) => id === 'wayback.listCaptures')!;
+	mock().mockImplementation(async () => Response.json(c.response));
+	expect(await call(c.id, c.args)).toHaveProperty('resumeKey');
+	expect(await call(c.id, { ...c.args, latest: true })).not.toHaveProperty(
+		'resumeKey',
+	);
 });
 it('fills in the values the Archive would choose badly', async () => {
 	const spy = mock().mockImplementation(async () => Response.json({}));

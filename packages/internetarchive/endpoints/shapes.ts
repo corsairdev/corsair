@@ -141,14 +141,15 @@ function found(value: Unchecked): Unchecked {
 	return { total, start, items, ...(total === 0 ? { note: NOTHING } : {}) };
 }
 /** Rows below a row of names. An empty row and a key follow when there is more. */
-function captures(value: Unchecked): Unchecked {
+function captures(value: Unchecked, { latest }: Fields): Unchecked {
 	if (!Array.isArray(value)) return value;
 	const [names, ...rows] = value;
 	if (!names) return { captures: [], note: NOTHING };
 	const end = rows.findIndex((row) => Array.isArray(row) && !row.length);
 	const list = end < 0 ? rows : rows.slice(0, end);
 	if (!Array.isArray(names) || !list.every(Array.isArray)) return null;
-	const resumeKey = end < 0 ? undefined : rows[end + 1]?.[0];
+	// The newest captures have no next part, although the Archive sends a key for one.
+	const resumeKey = end < 0 || latest ? undefined : rows[end + 1]?.[0];
 	return {
 		captures: list.map((row) =>
 			Object.fromEntries(names.map((name, i) => [name, row[i]])),
@@ -180,24 +181,25 @@ const withoutAccessKey = (value: Unchecked) => without(value, 'accesskey');
 /** A page that was saved a short time ago starts no job. */
 function started(value: Unchecked): Unchecked {
 	if (!isRecord(value) || value.job_id) return value;
+	// Without a job and a message nobody said what happened. The schema refuses null.
+	if (typeof value.message !== 'string' || !value.message) return null;
 	return {
 		...value,
 		note: 'No job was started, so pages.getSave has nothing to read. message says why. Look for the capture with wayback.findClosest before you save the page again.',
 	};
 }
 /** Turns the reply into what the operation returns. */
-export const outputsToReturn: { [K in Id]?: (value: Unchecked) => Unchecked } =
-	{
-		'items.search': found,
-		'items.count': found,
-		'lists.listItems': found,
-		'items.scan': (value) =>
-			isRecord(value) && value.total === 0
-				? { ...value, note: NOTHING }
-				: value,
-		'wayback.listCaptures': captures,
-		'lists.listForItem': withoutPeople,
-		'pages.save': started,
-		'account.get': withoutAccessKey,
-		'account.checkUploads': withoutAccessKey,
-	};
+export const outputsToReturn: {
+	[K in Id]?: (value: Unchecked, given: Fields) => Unchecked;
+} = {
+	'items.search': found,
+	'items.count': found,
+	'lists.listItems': found,
+	'items.scan': (value) =>
+		isRecord(value) && value.total === 0 ? { ...value, note: NOTHING } : value,
+	'wayback.listCaptures': captures,
+	'lists.listForItem': withoutPeople,
+	'pages.save': started,
+	'account.get': withoutAccessKey,
+	'account.checkUploads': withoutAccessKey,
+};

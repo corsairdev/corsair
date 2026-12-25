@@ -17,6 +17,8 @@ export type Route = {
 	accept?: string;
 	/** An empty record means that there is no such item. */
 	emptyIsMissing?: true;
+	/** A reply with the status error means that nothing was started. */
+	saysError?: true;
 };
 
 export const routes = {
@@ -51,7 +53,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read everything about one item: its description, files, reviews, size and pending changes. This can be long. For the description alone use items.getMetadata, for files alone files.list.',
+			'Read everything about one item: its description, files, reviews, size and pending changes. This can be long. uploader is the email address of the account that uploaded it, so repeat it only when asked. For the description alone use items.getMetadata, for files alone files.list.',
 		emptyIsMissing: true,
 	},
 	'items.getMetadata': {
@@ -259,7 +261,7 @@ export const routes = {
 		query: ['url', 'timestamp'],
 		riskLevel: 'read',
 		description:
-			'Find the capture of a web page that is nearest to a time. An empty archived_snapshots means that none was found.',
+			'Find the capture of a web page that is nearest to a time. Give a full time and check the timestamp that comes back: 2015 alone can return a capture of 2016. An empty archived_snapshots means that none was found.',
 	},
 	'wayback.listCaptures': {
 		method: 'GET',
@@ -285,8 +287,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. The reply has a job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again. Limits: 7 a minute, and 10 a day for one address.',
+			'Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. When a job starts, the reply has its job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again: the reply then has no job_id, and a note that says so. Limits: 7 a minute, and 5 a day for one address.',
 		host: 'https://web.archive.org',
+		saysError: true,
 		auth: true,
 	},
 	'pages.getSave': {

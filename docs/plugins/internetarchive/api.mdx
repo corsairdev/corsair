@@ -199,7 +199,7 @@ Change the public description of one file in your own item, such as its title or
 
 ```ts
 await corsair.internetarchive.api.files.updateMetadata({
-	identifier: 'example_item',
+	identifier: 'example-item-that-does-not-exist',
 	name: 'image/01.jpg',
 	set: {
 		title: 'New title',
@@ -238,7 +238,7 @@ await corsair.internetarchive.api.files.updateMetadata({
 
 `files.upload`
 
-Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show.
+Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show. A large file can take longer than a call may last: then look with files.list before you send it again.
 
 **Risk:** `destructive`
 
@@ -288,6 +288,7 @@ string | {
 | `name` | `string` | Yes | — |
 | `details_url` | `string` | Yes | — |
 | `download_url` | `string` | Yes | — |
+| `http_status` | `number` | Yes | What the Archive answered. It sends no text with a finished upload. |
 
 
 
@@ -375,7 +376,7 @@ await corsair.internetarchive.api.items.count({ q: 'collection:prelinger' });
 
 `items.create`
 
-Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. Refused when the identifier is not free. The page can take some minutes to appear.
+Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. The identifier is checked just before the upload, and nothing is sent when it is not free. The page can take some minutes to appear. A large file can take longer than a call may last: then look with files.list before you send it again.
 
 **Risk:** `destructive`
 
@@ -434,6 +435,7 @@ string | {
 | `name` | `string` | Yes | — |
 | `details_url` | `string` | Yes | — |
 | `download_url` | `string` | Yes | — |
+| `http_status` | `number` | Yes | What the Archive answered. It sends no text with a finished upload. |
 
 
 
@@ -448,7 +450,7 @@ Delete your own item with all its files. There is no way back. To take it offlin
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.items.delete({ identifier: 'example_item' });
+await corsair.internetarchive.api.items.delete({ identifier: 'example-item-that-does-not-exist' });
 ```
 
 **Input**
@@ -491,7 +493,7 @@ Make the other formats of your own item again, such as searchable text, thumbnai
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.items.derive({ identifier: 'example_item', remove_derived: '*.jpg' });
+await corsair.internetarchive.api.items.derive({ identifier: 'example-item-that-does-not-exist', remove_derived: '*.jpg' });
 ```
 
 **Input**
@@ -499,7 +501,7 @@ await corsair.internetarchive.api.items.derive({ identifier: 'example_item', rem
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
-| `remove_derived` | `string` | No | First delete made files with this name or pattern, such as *.jpg. Uploaded originals stay. |
+| `remove_derived` | `string` | No | First delete made files with this name or pattern, such as *.jpg. * deletes every made file at once. Uploaded originals stay. |
 
 
 
@@ -530,7 +532,7 @@ await corsair.internetarchive.api.items.derive({ identifier: 'example_item', rem
 
 `items.get`
 
-Read everything about one item: its description, files, reviews, size and pending changes. This can be long. For the description alone use items.getMetadata, for files alone files.list.
+Read everything about one item: its description, files, reviews, size and pending changes. This can be long. uploader is the email address of the account that uploaded it, so repeat it only when asked. For the description alone use items.getMetadata, for files alone files.list.
 
 **Risk:** `read`
 
@@ -651,7 +653,7 @@ Take your own item offline. Nobody can open it, you included, and search and met
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.items.hide({ identifier: 'example_item', comment: 'my mistake' });
+await corsair.internetarchive.api.items.hide({ identifier: 'example-item-that-does-not-exist', comment: 'my mistake' });
 ```
 
 **Input**
@@ -695,7 +697,7 @@ Give your own item another identifier. Its address changes, so old links stop wo
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.items.rename({ identifier: 'example_item', new_identifier: 'better_name' });
+await corsair.internetarchive.api.items.rename({ identifier: 'example-item-that-does-not-exist', new_identifier: 'better_name' });
 ```
 
 **Input**
@@ -847,7 +849,7 @@ Make a hidden item public again.
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.items.unhide({ identifier: 'example_item', comment: 'checked' });
+await corsair.internetarchive.api.items.unhide({ identifier: 'example-item-that-does-not-exist', comment: 'checked' });
 ```
 
 **Input**
@@ -892,7 +894,7 @@ Change the public description of your own item. Fields you name are replaced or 
 
 ```ts
 await corsair.internetarchive.api.items.updateMetadata({
-	identifier: 'example_item',
+	identifier: 'example-item-that-does-not-exist',
 	set: {
 		title: 'New title',
 		subject: ['cats', 'dogs'],
@@ -937,10 +939,10 @@ Put an item on a public list of a collection, or change its notes there. Notes t
 
 ```ts
 await corsair.internetarchive.api.lists.addItem({
-	identifier: 'isbn_9780920303122',
-	parent: 'library_of_atlantis',
+	identifier: 'example-item-that-does-not-exist',
+	parent: 'example-item-that-does-not-exist',
 	list: 'holdings',
-	notes: { isbn: '9781453262825' },
+	notes: { isbn: 'example' },
 });
 ```
 
@@ -1070,7 +1072,7 @@ Take an item off a public list of a collection. The item stays.
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.lists.removeItem({ identifier: 'isbn_9780920303122', parent: 'library_of_atlantis', list: 'holdings' });
+await corsair.internetarchive.api.lists.removeItem({ identifier: 'example-item-that-does-not-exist', parent: 'example-item-that-does-not-exist', list: 'holdings' });
 ```
 
 **Input**
@@ -1274,17 +1276,12 @@ await corsair.internetarchive.api.pages.listSaves({
 
 `pages.save`
 
-Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. The reply has a job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again. Limits: 7 a minute, and 10 a day for one address.
+Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. When a job starts, the reply has its job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again: the reply then has no job_id, and a note that says so. Limits: 7 a minute, and 5 a day for one address.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.pages.save({
-	url: 'http://brewster.kahle.org/',
-	capture_outlinks: true,
-	capture_all: true,
-	js_behavior_timeout: 0,
-});
+await corsair.internetarchive.api.pages.save({ url: 'https://example.com/' });
 ```
 
 **Input**
@@ -1328,7 +1325,7 @@ Delete your own review of an item.
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.reviews.delete({ identifier: 'xfetch' });
+await corsair.internetarchive.api.reviews.delete({ identifier: 'example-item-that-does-not-exist' });
 ```
 
 **Input**
@@ -1465,7 +1462,7 @@ Publish your review of an item under your screen name. A review you wrote before
 
 ```ts
 await corsair.internetarchive.api.reviews.save({
-	identifier: 'xfetch',
+	identifier: 'example-item-that-does-not-exist',
 	title: 'A review title',
 	body: 'A review body',
 	stars: 1,
@@ -1657,7 +1654,7 @@ Run a failed task on your own item again. Only for a task with status error.
 **Risk:** `destructive`
 
 ```ts
-await corsair.internetarchive.api.tasks.rerun({ task_id: 1234 });
+await corsair.internetarchive.api.tasks.rerun({ task_id: 999999999999 });
 ```
 
 **Input**
@@ -1945,7 +1942,7 @@ Record<string, {
 
 `wayback.findClosest`
 
-Find the capture of a web page that is nearest to a time. An empty archived_snapshots means that none was found.
+Find the capture of a web page that is nearest to a time. Give a full time and check the timestamp that comes back: 2015 alone can return a capture of 2016. An empty archived_snapshots means that none was found.
 
 **Risk:** `read`
 
@@ -1958,7 +1955,7 @@ await corsair.internetarchive.api.wayback.findClosest({ url: 'example.com', time
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | Address of a page or a site, such as example.com/about. |
-| `timestamp` | `string` | No | YYYYMMDDhhmmss in UTC, or its first part, such as 2015. The newest capture when left out. |
+| `timestamp` | `string` | No | YYYYMMDDhhmmss in UTC, or its first part. 20150701000000 is the middle of 2015. The newest capture when left out. |
 
 
 

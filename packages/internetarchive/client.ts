@@ -22,8 +22,8 @@ export function retryAfter(headers: Headers) {
 }
 
 const moved = 'The Archive pointed to an address that this does not follow';
-const unexplained =
-	'The Archive refused without a known reason. There may be nothing to change';
+const unexplained = 'The Archive refused without a known reason';
+const unchanged = unexplained + '. There may be nothing to change';
 const reasons: Record<number, string> = {
 	301: moved,
 	302: moved,
@@ -49,6 +49,12 @@ const hints: [RegExp, number, string][] = [
 		/no changes/i,
 		400,
 		'Nothing changed: the item already has these values, or a field to remove is not there',
+	],
+	[/couldn't locate item/i, 404, 'There is no item with this identifier'],
+	[
+		/unsupported_sort|not a valid search field/i,
+		400,
+		'A field in sort does not exist or cannot be sorted by',
 	],
 	[
 		/couldn't get part/i,
@@ -111,10 +117,24 @@ function saysNo(value: Unchecked, route: Route) {
 	if ('success' in value && value.success === false) return true;
 	if ('error' in value && typeof value.error === 'string' && value.error)
 		return true;
-	// Asking for the state of a capture that failed is answered with its error.
+	// Save Page Now says so when it starts nothing. Asking for the state of a capture
+	// that failed is answered with its error, which is what was asked for.
 	return (
-		route.riskLevel !== 'read' && 'status' in value && value.status === 'error'
+		Boolean(route.saysError) && 'status' in value && value.status === 'error'
 	);
+}
+
+function refusedText(text: string) {
+	try {
+		const value: Unchecked = JSON.parse(text);
+		return (
+			value !== null &&
+			typeof value === 'object' &&
+			('error' in value || ('success' in value && value.success === false))
+		);
+	} catch {
+		return false;
+	}
 }
 
 export function refuse(
@@ -149,7 +169,11 @@ export function refuse(
 			'. ' +
 			(state ??
 				known?.[2] ??
-				(status === 200 ? unexplained : undefined) ??
+				(status === 200
+					? route.riskLevel === 'read'
+						? unexplained
+						: unchanged
+					: undefined) ??
 				reasons[real] ??
 				(real >= 500 ? 'Service unavailable' : 'Request refused')) +
 			shortCode(value, text) +
@@ -309,7 +333,8 @@ export async function send(
 	let value: Unchecked = null;
 	let malformed = false;
 	try {
-		if (route.accept && response.ok) value = text;
+		// A refusal is JSON, also where the answer itself is a text.
+		if (route.accept && response.ok && !refusedText(text)) value = text;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;

@@ -28,20 +28,36 @@ overviewNote: 'Search, reading, downloads and the Wayback Machine work without k
 
 
   `wayback.findClosest` finds the capture nearest to a time, and `wayback.listCaptures` lists them all. Both give links for a person to open: the Wayback Machine blocks programs
-  that read the saved pages themselves. `pages.save` makes a new one: ask `pages.getSave` with the `job_id` until the status is no longer pending.
+  that read the saved pages themselves. `pages.save` makes a new one: when the reply has a `job_id`, ask `pages.getSave` with it until the status is no longer pending.
 
 
   The Archive runs most changes as tasks in a queue. A change to metadata shows at once, while files can take minutes. `tasks.list` shows what is still open.
 
 
-  The Archive is a free library. Its [terms](https://archive.org/about/terms) give access for scholarship and research, and each item has its own rights: check `licenseurl`
-  and `rights` before reuse. Its [guide for bots](https://archive.org/developers/bots.html) asks to wait between calls and to honor a 429 answer. The plugin names itself in
-  every request.'
+  Look at what comes back from `wayback.findClosest`: a year alone, such as `2015`, can return a capture of 2016.
+
+
+  The Archive is a free library. Its [terms](https://archive.org/about/terms) give access for scholarship and research, and ask you not to collect or store personal data about
+  anyone. Reviews, uploader addresses and usernames are such data. Each item has its own rights: check `licenseurl` and `rights` before reuse. Its [guide for bots](https://archive.org/developers/bots.html)
+  asks to wait between calls and to honor a 429 answer. The plugin names itself in every request.'
 examples:
+  write:
+    path: pages.save
+    title: Save a web page to the Wayback Machine as it is now
+    args:
+      url: https://example.com/
   read:
-    path: account.get
-    title: Read the account the keys belong to
-    args: {}
+    path: items.search
+    title: 'Search all items of the Internet Archive: books, films, music, software, images and collections'
+    args:
+      q: nasa AND mediatype:image
+      fl:
+      - identifier
+      - title
+      sort:
+      - downloads desc
+      rows: 2
+      page: 1
 apiExamples:
   items.search:
     args:
@@ -53,6 +69,9 @@ apiExamples:
       - downloads desc
       rows: 2
       page: 1
+  pages.save:
+    args:
+      url: https://example.com/
   items.count:
     args:
       q: collection:prelinger
@@ -74,7 +93,7 @@ apiExamples:
       identifier: xfetch
   items.updateMetadata:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
       set:
         title: New title
         subject:
@@ -91,7 +110,7 @@ apiExamples:
       count: 2
   files.updateMetadata:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
       name: image/01.jpg
       set:
         title: New title
@@ -104,23 +123,23 @@ apiExamples:
         title: Old title
   items.derive:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
       remove_derived: '*.jpg'
   items.hide:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
       comment: my mistake
   items.unhide:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
       comment: checked
   items.rename:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
       new_identifier: better_name
   items.delete:
     args:
-      identifier: example_item
+      identifier: example-item-that-does-not-exist
   reviews.list:
     args:
       identifier: xfetch
@@ -129,13 +148,13 @@ apiExamples:
       identifier: xfetch
   reviews.save:
     args:
-      identifier: xfetch
+      identifier: example-item-that-does-not-exist
       title: A review title
       body: A review body
       stars: 1
   reviews.delete:
     args:
-      identifier: xfetch
+      identifier: example-item-that-does-not-exist
   lists.listForItem:
     args:
       identifier: isbn_9780920303122
@@ -147,15 +166,15 @@ apiExamples:
       page: 1
   lists.addItem:
     args:
-      identifier: isbn_9780920303122
-      parent: library_of_atlantis
+      identifier: example-item-that-does-not-exist
+      parent: example-item-that-does-not-exist
       list: holdings
       notes:
-        isbn: '9781453262825'
+        isbn: example
   lists.removeItem:
     args:
-      identifier: isbn_9780920303122
-      parent: library_of_atlantis
+      identifier: example-item-that-does-not-exist
+      parent: example-item-that-does-not-exist
       list: holdings
   views.getTotals:
     args:
@@ -193,12 +212,6 @@ apiExamples:
       - statuscode:200
       collapse:
       - digest
-  pages.save:
-    args:
-      url: http://brewster.kahle.org/
-      capture_outlinks: true
-      capture_all: true
-      js_behavior_timeout: 0
   pages.getSave:
     args:
       job_id: ac58789b-f3ca-48d0-9ea6-1d1225e98695
@@ -225,7 +238,7 @@ apiExamples:
       task_log: 1230802773
   tasks.rerun:
     args:
-      task_id: 1234
+      task_id: 999999999999
   tasks.getLimits:
     args:
       cmd: modify_xml.php

@@ -29,6 +29,11 @@ const receipt = z.strictObject({
 	name: z.string(),
 	details_url: z.string(),
 	download_url: z.string(),
+	http_status: z
+		.number()
+		.describe(
+			'What the Archive answered. It sends no text with a finished upload.',
+		),
 });
 const inputs = {
 	'files.download': z.strictObject(target),
@@ -122,13 +127,13 @@ export const fileRoutes: Record<Id, Route> = {
 		'PUT',
 		'/{identifier}/{name}',
 		'destructive',
-		'Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. Refused when the identifier is not free. The page can take some minutes to appear.',
+		'Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. The identifier is checked just before the upload, and nothing is sent when it is not free. The page can take some minutes to appear. A large file can take longer than a call may last: then look with files.list before you send it again.',
 	),
 	'files.upload': route(
 		'PUT',
 		'/{identifier}/{name}',
 		'destructive',
-		'Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show.',
+		'Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show. A large file can take longer than a call may last: then look with files.list before you send it again.',
 	),
 	'files.delete': route(
 		'DELETE',
@@ -184,6 +189,13 @@ async function transfer(
 	}
 	// A refusal keeps its status and its wait, even when its text can't be read.
 	if (!bytes && !ok) bytes = Buffer.alloc(0);
+	if (!bytes && route.riskLevel !== 'read')
+		throw new Error(
+			'Internet Archive accepted ' +
+				id +
+				', but its reply is too long to be the documented one.' +
+				warning,
+		);
 	if (!bytes)
 		throw new Error(
 			'Internet Archive ' +
@@ -192,6 +204,19 @@ async function transfer(
 				url.href,
 		);
 	return { ...answer, bytes, route };
+}
+
+/** A finished upload or deletion is answered without a text. Anything else can be a refusal. */
+function blank(id: Id, said: string) {
+	if (!said.trim()) return;
+	const code = /<Code>(\w{1,60})<\/Code>/.exec(said)?.[1];
+	throw new Error(
+		'Internet Archive answered ' +
+			id +
+			' in a way it does not document' +
+			(code ? ' (' + code + ')' : '') +
+			'. Check the outcome before retrying.',
+	);
 }
 
 type Endpoint<K extends Id> = CorsairEndpoint<
@@ -273,11 +298,13 @@ async function put(
 			said.toString('utf8'),
 			response.headers,
 		);
+	blank(id, said.toString('utf8'));
 	return {
 		identifier: input.identifier,
 		name: input.name,
 		details_url: 'https://archive.org/details/' + input.identifier,
 		download_url: 'https://archive.org/download/' + path,
+		http_status: response.status,
 	};
 }
 
@@ -359,12 +386,7 @@ export const remove: Endpoint<'files.delete'> = async (ctx, args) => {
 	const said = bytes.toString('utf8');
 	if (!response.ok)
 		throw refuse(id, route, response.status, null, said, response.headers);
-	if (said.trim())
-		throw new Error(
-			'Internet Archive answered ' +
-				id +
-				' in a way it does not document. Check the outcome before retrying.',
-		);
+	blank(id, said);
 	return null;
 };
 

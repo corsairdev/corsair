@@ -95,13 +95,17 @@ export function internetarchive<const T extends InternetarchivePluginOptions>(
 			>,
 			source,
 		) => {
-			// Options are for a single-tenant setup. A stored value always wins.
+			// Options are for a single-tenant setup. A saved account always wins.
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const saved = {
+				key: await stored(() => ctx.keys?.get_api_key?.()),
+				/*SAVED*/
+			};
+			// Saved values and options are never mixed: options count only when nothing is saved.
+			const inline = fallback && Object.values(saved).every((value) => !value);
+			const { key /*NAMES*/ } = inline ? options : saved;
 			// Reading public items needs no key. An operation that does need it says so.
 			return key ?? '';
 		},

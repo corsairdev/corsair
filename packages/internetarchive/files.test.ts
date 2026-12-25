@@ -148,6 +148,7 @@ describe('items.create', () => {
 			...target,
 			details_url: 'https://archive.org/details/new-item',
 			download_url: 'https://archive.org/download/' + path,
+			http_status: 200,
 		});
 		const first = at(spy, 0);
 		expect(first.url).toBe(
@@ -229,6 +230,44 @@ describe('files.upload and files.delete', () => {
 		expect(at(spy, 0).headers.get('x-archive-auto-make-bucket')).toBeNull();
 		expect(at(spy, 1).headers.get('x-archive-keep-old-version')).toBe('0');
 		expect(at(spy, 1).headers.get('x-archive-queue-derive')).toBe('0');
+	});
+	it('takes only a blank answer for a finished upload or deletion', async () => {
+		const long = () =>
+			new ReadableStream({
+				pull: (s) => s.enqueue(new Uint8Array(26 * 1024 * 1024)),
+			});
+		const runs = [
+			() => endpoints.files.upload(ctx(), { ...target, file }),
+			() =>
+				endpoints.files.delete(ctx(), { ...target, keep_old_version: true }),
+			() => endpoints.items.create(ctx(), item),
+		];
+		for (const said of [
+			...[
+				'Failed',
+				'false',
+				'{"success":false,"error":"private"}',
+				'<html>',
+				'{}',
+			],
+			'<Error><Code>AccessDenied</Code><Message>private</Message></Error>',
+			long,
+		])
+			for (const [i, run] of runs.entries()) {
+				const spy = mock();
+				if (i === 2) spy.mockResolvedValueOnce(available());
+				spy.mockResolvedValueOnce(
+					new Response(typeof said === 'string' ? said : said()),
+				);
+				const error: Error = await run().then(
+					() => {
+						throw new Error('taken for done');
+					},
+					(e: Error) => e,
+				);
+				expect(error.message).toContain('Check the outcome before retrying');
+				expect(error.message).not.toContain('private');
+			}
 	});
 	it('deletes one file', async () => {
 		const spy = mock().mockImplementation(

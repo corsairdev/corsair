@@ -39,6 +39,19 @@ const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 	);
 };
 
+// What is wrong, in our own words. Values and the messages about them stay out.
+const reason = (issue?: z.core.$ZodIssue) => {
+	if (issue?.code === 'custom' && issue.message !== 'Invalid input')
+		return ' ' + issue.message + '.';
+	if (issue?.code !== 'unrecognized_keys') return '';
+	const names = issue.keys.filter((name) =>
+		/^[A-Za-z][A-Za-z_]{1,40}$/.test(name),
+	);
+	return names.length
+		? ' It does not take ' + names.slice(0, 5).join(', ') + '.'
+		: '';
+};
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<InternetarchiveContext, Input<K>, Output<K>> {
@@ -50,7 +63,8 @@ function operation<K extends Id>(
 					id +
 					' input at ' +
 					place(inputs[id], input.error.issues[0]) +
-					'.',
+					'.' +
+					reason(input.error.issues[0]),
 			);
 		// Every input schema is an object. The client reads the fields its route names.
 		const given = input.data as Fields;
@@ -60,7 +74,7 @@ function operation<K extends Id>(
 			inputsToSend[id]?.(given) ?? given,
 			bodies[id]?.(given),
 		);
-		const raw = outputsToReturn[id]?.(reply) ?? reply;
+		const raw = outputsToReturn[id] ? outputsToReturn[id](reply, given) : reply;
 		const output = outputs[id].safeParse(raw);
 		// Fields can be missing from a record, but a read that returns none has failed.
 		const empty =

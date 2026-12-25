@@ -12,11 +12,13 @@ Every upload, edit, review and saved page is public at once. Try things out in `
 
 `items.search` finds up to 10,000 results a query. Use `items.scan` with its cursor for more. Both search the description of items. The text inside a book is in its `_djvu.txt` file, which `files.download` reads up to 50 MB.
 
-`wayback.findClosest` finds the capture nearest to a time, and `wayback.listCaptures` lists them all. Both give links for a person to open: the Wayback Machine blocks programs that read the saved pages themselves. `pages.save` makes a new one: ask `pages.getSave` with the `job_id` until the status is no longer pending.
+`wayback.findClosest` finds the capture nearest to a time, and `wayback.listCaptures` lists them all. Both give links for a person to open: the Wayback Machine blocks programs that read the saved pages themselves. `pages.save` makes a new one: when the reply has a `job_id`, ask `pages.getSave` with it until the status is no longer pending.
 
 The Archive runs most changes as tasks in a queue. A change to metadata shows at once, while files can take minutes. `tasks.list` shows what is still open.
 
-The Archive is a free library. Its [terms](https://archive.org/about/terms) give access for scholarship and research, and each item has its own rights: check `licenseurl` and `rights` before reuse. Its [guide for bots](https://archive.org/developers/bots.html) asks to wait between calls and to honor a 429 answer. The plugin names itself in every request.
+Look at what comes back from `wayback.findClosest`: a year alone, such as `2015`, can return a capture of 2016.
+
+The Archive is a free library. Its [terms](https://archive.org/about/terms) give access for scholarship and research, and ask you not to collect or store personal data about anyone. Reviews, uploader addresses and usernames are such data. Each item has its own rights: check `licenseurl` and `rights` before reuse. Its [guide for bots](https://archive.org/developers/bots.html) asks to wait between calls and to honor a 429 answer. The plugin names itself in every request.
 
 **What you get:**
 
@@ -106,19 +108,25 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**Read the account the keys belong to**
+**Search all items of the Internet Archive: books, films, music, software, images and collections**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.internetarchive.api.account.get({});
+await tenant.internetarchive.api.items.search({
+	q: 'nasa AND mediatype:image',
+	fl: ['identifier', 'title'],
+	sort: ['downloads desc'],
+	rows: 2,
+	page: 1,
+});
 ```
 
 
-**`files.delete`**
+**Save a web page to the Wayback Machine as it is now**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.internetarchive.api.files.delete({ identifier: 'your-unique-identifier', name: 'appendix.pdf', keep_old_version: true });
+await tenant.internetarchive.api.pages.save({ url: 'https://example.com/' });
 ```
 
 

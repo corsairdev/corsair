@@ -64,8 +64,11 @@ const changes = {
 			'Values these fields must have now. When one differs, nothing changes. Guards against someone else editing at the same time.',
 		),
 };
-const hasChange = (v: { set?: object; remove?: string[] }) =>
-	Boolean(v.set ?? v.remove);
+type Change = { set?: object; remove?: string[] };
+const hasChange = (v: Change) => Boolean(v.set ?? v.remove);
+const once = (v: Change) =>
+	!v.remove?.some((name) => Object.hasOwn(v.set ?? {}, name));
+const twice = { path: ['remove'], message: 'Names a field that set writes' };
 const captureUrl = z
 	.string()
 	.min(1)
@@ -282,7 +285,8 @@ export const internetarchiveEndpointInputSchemas = {
 			remove: changes.remove,
 			if_current: changes.if_current,
 		})
-		.refine(hasChange, { path: ['set'], message: 'Give set or remove' }),
+		.refine(hasChange, { path: ['set'], message: 'Give set or remove' })
+		.refine(once, twice),
 	'files.list': z.strictObject({
 		identifier: identifier,
 		start: z.number().int().min(0).optional(),
@@ -296,7 +300,8 @@ export const internetarchiveEndpointInputSchemas = {
 			remove: changes.remove,
 			if_current: changes.if_current,
 		})
-		.refine(hasChange, { path: ['set'], message: 'Give set or remove' }),
+		.refine(hasChange, { path: ['set'], message: 'Give set or remove' })
+		.refine(once, twice),
 	'items.derive': z.strictObject({
 		identifier: identifier,
 		remove_derived: z
@@ -304,7 +309,7 @@ export const internetarchiveEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'First delete made files with this name or pattern, such as *.jpg. Uploaded originals stay.',
+				'First delete made files with this name or pattern, such as *.jpg. * deletes every made file at once. Uploaded originals stay.',
 			),
 	}),
 	'items.hide': z.strictObject({
@@ -410,7 +415,7 @@ export const internetarchiveEndpointInputSchemas = {
 	'wayback.findClosest': z.strictObject({
 		url: captureUrl,
 		timestamp: stamp.describe(
-			'YYYYMMDDhhmmss in UTC, or its first part, such as 2015. The newest capture when left out.',
+			'YYYYMMDDhhmmss in UTC, or its first part. 20150701000000 is the middle of 2015. The newest capture when left out.',
 		),
 	}),
 	'wayback.listCaptures': z
