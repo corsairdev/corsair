@@ -150,6 +150,10 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// Their favicons are 32 px.
+	langflow: 'https://media.brand.dev/c204b826-e06d-44d2-ac77-278eee9c761e.png',
+	smallestai:
+		'https://media.brand.dev/ac05df47-aa8c-46ec-bcb1-3e1bd2324b7b.png',
 	// Use Buttondown’s larger mark and Quo’s current app icon.
 	buttondown: 'https://static-assets.buttondown.com/images/icons/icon@192.png',
 	quo: 'https://cdn.quo.com/favicon/android-chrome-512x512.png',
@@ -299,6 +303,9 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://cdn.prod.website-files.com/65d658559223871198e78bca/6995e1929b75bc0cd4eecdfa_griptape%20favicon2.png',
 	postman:
 		'https://www.postman.com/_mk-www-next/icons/android-chrome-512x512.png',
+	// The same marks at full size; twenty-icons serves both at 16px.
+	bento: 'https://avatars.githubusercontent.com/u/60121866?s=256&v=4',
+	hyros: 'https://framerusercontent.com/images/DlxHK42ayCXARS1UirIvroYFDEg.png',
 	// The 2026 mark at full size; twenty-icons still serves the old one at 32px.
 	calltrackingmetrics:
 		'https://www.ctm.com/wp-content/uploads/2026/01/ctm-favicon-2026.png',

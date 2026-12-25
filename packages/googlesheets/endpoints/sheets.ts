@@ -44,6 +44,13 @@ function sheetNameFromRange(
 	return fallback;
 }
 
+// Google makes a sheetId unique within its spreadsheet only (every first tab is 0), so a
+// sheet record is keyed by both.
+export const sheetRecordId = (
+	spreadsheetId: string,
+	sheetId: number | string,
+) => `${spreadsheetId}:${sheetId}`;
+
 export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 	ctx,
 	input,
@@ -405,13 +412,16 @@ export const createSheet: GoogleSheetsEndpoints['sheetsCreateSheet'] = async (
 			const reply = result.replies[0];
 			const sheetProperties = reply.addSheet?.properties;
 			if (sheetProperties?.sheetId !== undefined) {
-				await ctx.db.sheets.upsertByEntityId(String(sheetProperties.sheetId), {
-					sheetId: String(sheetProperties.sheetId),
-					spreadsheetId: input.spreadsheetId,
-					title: sheetProperties.title || input.title || 'Sheet1',
-					index: sheetProperties.index,
-					createdAt: new Date(),
-				});
+				await ctx.db.sheets.upsertByEntityId(
+					sheetRecordId(input.spreadsheetId, sheetProperties.sheetId),
+					{
+						sheetId: String(sheetProperties.sheetId),
+						spreadsheetId: input.spreadsheetId,
+						title: sheetProperties.title || input.title || 'Sheet1',
+						index: sheetProperties.index,
+						createdAt: new Date(),
+					},
+				);
 			}
 		} catch (error) {
 			console.warn('Failed to save sheet to database:', error);
@@ -448,6 +458,10 @@ export const deleteSheet: GoogleSheetsEndpoints['sheetsDeleteSheet'] = async (
 
 	if (ctx.db.sheets) {
 		try {
+			await ctx.db.sheets.deleteByEntityId(
+				sheetRecordId(input.spreadsheetId, input.sheetId),
+			);
+			// Records saved before the key named the spreadsheet.
 			await ctx.db.sheets.deleteByEntityId(String(input.sheetId));
 		} catch (error) {
 			console.warn('Failed to delete sheet from database:', error);

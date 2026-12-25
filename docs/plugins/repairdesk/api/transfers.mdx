@@ -1,0 +1,253 @@
+---
+title: "RepairDesk API: Transfers"
+sidebarTitle: "Transfers"
+description: "RepairDesk API reference for Transfers: 4 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transfers.get`
+
+Get one stock transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.transfers.get({ transfer_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_by_name?: string | number | null,
+  received_by_name?: string | number | null,
+  sender_notes?: string | number | null,
+  receiver_notes?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    product_type?: number | string | null,
+    name?: string | number | null,
+    item_no?: string | number | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    manufacturer_name?: string | number | null,
+    device_name?: string | number | null,
+    required_qty?: number | string | null,
+    shipped_qty?: number | string | null,
+    received_qty?: number | string | null,
+    remaining_qty?: number | string | null,
+    retail_price?: string | number | null,
+    original_retail_price?: string | number | null,
+    tax?: string | number | null,
+    discount?: string | number | null,
+    tax_class?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    is_serialized?: boolean | number | string | null,
+    status?: string | number | null,
+    notes?: string | number | null
+  }[] | null,
+  status?: string | number | null,
+  id?: string | number | null,
+  order_id?: string | number | null,
+  direction?: string | number | null,
+  from_store_id?: string | number | null,
+  from_store_name?: string | number | null,
+  to_store_id?: string | number | null,
+  to_store_name?: string | number | null,
+  transaction_date?: string | number | null,
+  shipped_date?: string | number | null,
+  tracking_no?: string | number | null,
+  shipping_cost?: string | number | null,
+  inter_billing_enabled?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`transfers.getTotals`
+
+Get the totals of the transfers that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.transfers.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | No | Partial match on the transfer id. |
+| `status` | `string` | No | Status name (see GET .../inventory-transfers/statuses), exact match. |
+| `direction` | `in \| out` | No | out: sent by the user's store; in: received by it. Both when omitted. |
+| `transaction_dates` | `string[]` | No | Transaction date range, YYYY-MM-DD, from then to, at most 366 days: transaction_dates[]=2025-10-01&transaction_dates[]=2025-10-31. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_products?: number | string | null,
+  total_quantity?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transfers.list`
+
+List stock transfers between stores.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.transfers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| order_id \| date` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `order_id` | `string \| number` | No | Partial match on the transfer id. |
+| `status` | `string` | No | Status name (see GET .../inventory-transfers/statuses), exact match. |
+| `direction` | `in \| out` | No | out: sent by the user's store; in: received by it. Both when omitted. |
+| `transaction_dates` | `string[]` | No | Transaction date range, YYYY-MM-DD, from then to, at most 366 days: transaction_dates[]=2025-10-01&transaction_dates[]=2025-10-31. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    status?: string | number | null,
+    direction?: string | number | null,
+    from_store_id?: string | number | null,
+    from_store_name?: string | number | null,
+    to_store_id?: string | number | null,
+    to_store_name?: string | number | null,
+    transaction_date?: string | number | null,
+    shipped_date?: string | number | null,
+    tracking_no?: string | number | null,
+    shipping_cost?: string | number | null,
+    inter_billing_enabled?: boolean | number | string | null,
+    item_names?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`transfers.listStatuses`
+
+List transfer statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.transfers.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_default?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

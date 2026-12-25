@@ -4797,7 +4797,7 @@
     {
       "path": "zammad.api.knowledgeBase.search",
       "shortPath": "knowledgeBase.search",
-      "description": "Search answers and categories. The id of a hit is that of its translation.",
+      "description": "Search answers and categories, 100 at a time. The id of a hit is that of its translation.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -4831,9 +4831,16 @@
             "description": "Only this kind"
           },
           {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Starts at 1. Stop after a page shorter than limit, because Zammad fails on one after the end"
+          },
+          {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "100 without it, 100 at most. Zammad looks at 99 times as many hits of each kind, so a small limit can miss some"
           }
         ]
       },
@@ -5715,7 +5722,7 @@
     {
       "path": "zammad.api.notifications.list",
       "shortPath": "notifications.list",
-      "description": "List the notifications of the user of this token.",
+      "description": "List the newest 200 notifications of the user of this token. This list does not go further back.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -7434,7 +7441,7 @@
     {
       "path": "zammad.api.overviews.getTickets",
       "shortPath": "overviews.getTickets",
-      "description": "Get the tickets in one overview of the user of this token.",
+      "description": "Get the tickets in one overview of the user of this token, 2000 at most unless an administrator changed that. index.count is the number of all of them. There are no pages: read the others with tickets.filter and the condition of the overview, which is in assets.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -9033,7 +9040,7 @@
     {
       "path": "zammad.api.search.all",
       "shortPath": "search.all",
-      "description": "Search tickets, users, organizations and answers at once. The records are in assets, by kind and id.",
+      "description": "Search tickets, users, organizations and answers at once. Gives 10 of each kind when limit is left out. The records are in assets, by kind and id.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -9048,7 +9055,13 @@
             "key": "limit",
             "optional": true,
             "type": "number",
-            "description": "10 without it"
+            "description": "How many of each kind. 10 without it, 100 at most"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip this many of each kind, to read on"
           }
         ]
       },
@@ -10311,11 +10324,18 @@
     {
       "path": "zammad.api.tags.listAll",
       "shortPath": "tags.listAll",
-      "description": "List every tag of the account and how often it is used.",
+      "description": "List the tags of the account by name and how often each is used. Gives 5000 when limit is left out.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "5000 without it. There are no pages, so ask for more when you get as many as this"
+          }
+        ]
       },
       "output": {
         "kind": "inline",
@@ -10382,7 +10402,7 @@
     {
       "path": "zammad.api.tags.search",
       "shortPath": "tags.search",
-      "description": "Find tags that contain a text.",
+      "description": "Find tags that contain a text, by name. Gives 10 when limit is left out, so 10 tags may not be all of them.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -10392,6 +10412,12 @@
             "optional": false,
             "type": "string",
             "description": "Part of the tag"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "10 without it. There are no pages, so ask for more when you get as many as this"
           }
         ]
       },
@@ -12039,12 +12065,14 @@
           {
             "key": "page",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Starts at 1"
           },
           {
             "key": "per_page",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "50 without it, 200 at most. A shorter page is the last one"
           },
           {
             "key": "sort_by",
@@ -12300,7 +12328,7 @@
     {
       "path": "zammad.api.tickets.getStats",
       "shortPath": "tickets.getStats",
-      "description": "Get how many tickets a customer or an organization had, by month, with their newest ones.",
+      "description": "Get how many tickets a customer or an organization had, by month, with the ids of the newest 100 open and 100 closed ones. tickets.filter finds the others.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -12354,7 +12382,7 @@
     {
       "path": "zammad.api.tickets.listByCustomer",
       "shortPath": "tickets.listByCustomer",
-      "description": "Get the ids of the newest open and closed tickets of a customer, up to 15 of each.",
+      "description": "Get the ids of the newest open and closed tickets of a customer, up to 15 of each. tickets.filter finds the others.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -13521,7 +13549,7 @@
             "key": "limit",
             "optional": true,
             "type": "number",
-            "description": "Only the last ones"
+            "description": "Only the last ones. All of them without it"
           }
         ]
       },
@@ -13552,7 +13580,7 @@
             "key": "limit",
             "optional": true,
             "type": "number",
-            "description": "Only the last ones"
+            "description": "Only the last ones. All of them without it"
           }
         ]
       },
@@ -13583,7 +13611,7 @@
             "key": "limit",
             "optional": true,
             "type": "number",
-            "description": "Only the last ones"
+            "description": "Only the last ones. All of them without it"
           }
         ]
       },
@@ -13614,7 +13642,7 @@
             "key": "limit",
             "optional": true,
             "type": "number",
-            "description": "Only the last ones"
+            "description": "Only the last ones. All of them without it"
           }
         ]
       },

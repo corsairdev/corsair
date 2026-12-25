@@ -1,0 +1,2112 @@
+{
+  "id": "internetarchive",
+  "displayName": "Internet Archive",
+  "description": "Search the Internet Archive, read items and archived web pages, save pages to the Wayback Machine, and upload and edit your own items.",
+  "npmPackageName": "@corsair-dev/internetarchive",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 45,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://archive.org/developers/",
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "needed_for": "uploads, edits, reviews, tasks and saving pages",
+        "label": "S3 access key and secret key",
+        "placeholder": "access:secret",
+        "example": "AbCd1234EfGh5678:IjKl9012MnOp3456"
+      }
+    },
+    "without_key": "ready",
+    "needs_key": [
+      "items.updateMetadata",
+      "files.updateMetadata",
+      "items.derive",
+      "items.hide",
+      "items.unhide",
+      "items.rename",
+      "items.delete",
+      "reviews.getMine",
+      "reviews.save",
+      "reviews.delete",
+      "lists.addItem",
+      "lists.removeItem",
+      "pages.*",
+      "account.*",
+      "tasks.*",
+      "items.create",
+      "files.upload",
+      "files.delete"
+    ],
+    "check": {
+      "op": "account.get",
+      "refused": {
+        "says": "authorized\":false"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "internetarchive.api.account.checkUploads",
+      "shortPath": "account.checkUploads",
+      "description": "Check whether the Archive takes uploads and deletions now. over_limit 1 means they would be turned away as busy. detail may change its shape.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucket",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item to upload to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "over_limit",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the account the keys belong to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authorized",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "screenname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "itemname",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay. After an unclear answer, look with files.list first: a new file that someone uploaded under this name since then would be deleted too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file inside the item, such as report.pdf or scans/page-1.jpg."
+          },
+          {
+            "key": "keep_old_version",
+            "optional": false,
+            "type": "boolean",
+            "description": "true keeps a copy that everyone can still open under history/files. false removes the file for good."
+          },
+          {
+            "key": "with_related",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also deletes every file made from this one, and the original it was made from."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "internetarchive.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download one file of an item, up to 50 MB. files.list has the names. The full text of a scanned book is in the file that ends in _djvu.txt. Files of a restricted item, such as a book to borrow, are refused. For a larger file, give the person https://archive.org/download/identifier/name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file inside the item, such as report.pdf or scans/page-1.jpg."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.files.list",
+      "shortPath": "files.list",
+      "description": "List the files of an item with format, size and checksums. files.download takes the name. Without start and count it returns every file, which can be thousands.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, source?: string | null, format?: string | null, size?: number | string | null, length?: number | string | null, mtime?: number | string | null, md5?: string | null, original?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.files.updateMetadata",
+      "shortPath": "files.updateMetadata",
+      "description": "Change the public description of one file in your own item, such as its title or track. The file itself stays the same.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file inside the item."
+          },
+          {
+            "key": "set",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "Fields to write, each with a text or a list. The whole old value of a field is replaced, so give a list in full."
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of fields to delete."
+          },
+          {
+            "key": "if_current",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "Values these fields must have now. When one differs, nothing changes. Guards against someone else editing at the same time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "tasks.list with this ID shows when it is done."
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show. A large file can take longer than a call may last: then look with files.list before you send it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file inside the item, such as report.pdf or scans/page-1.jpg."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "keep_old_version",
+            "optional": true,
+            "type": "boolean",
+            "description": "A file with this name is replaced. true, also when left out, keeps the old one in public under history/files."
+          },
+          {
+            "key": "derive",
+            "optional": true,
+            "type": "boolean",
+            "description": "false skips making other formats. true when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "details_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "http_status",
+            "optional": false,
+            "type": "number",
+            "description": "What the Archive answered. It sends no text with a finished upload."
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.checkIdentifier",
+      "shortPath": "items.checkIdentifier",
+      "description": "Check whether an identifier is free for a new item. code is available, not_available or invalid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.count",
+      "shortPath": "items.count",
+      "description": "Count the items that match a search, without reading them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words, or fields as title:(moon landing) AND mediatype:movies AND year:[1960 TO 1970]. AND, OR and NOT are in capitals. Useful fields: title, creator, subject, collection, mediatype, year, language, uploader."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ identifier?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.create",
+      "shortPath": "items.create",
+      "description": "Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. The identifier is checked just before the upload, and nothing is sent when it is not free. The page can take some minutes to appear. A large file can take longer than a call may last: then look with files.list before you send it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "New and unique, 5 to 100 letters, digits, dots, dashes and underscores. It becomes the address of the item."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file inside the item, such as report.pdf or scans/page-1.jpg."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mediatype",
+            "optional": false,
+            "type": "texts | movies | audio | image | software | data"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "opensource (texts), opensource_movies, opensource_audio, opensource_image, opensource_media (data) or open_source_software. test_collection is for trying out: its items are removed after about 30 days."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "More fields, such as creator, date, description, subject (a list), language or licenseurl."
+          },
+          {
+            "key": "derive",
+            "optional": true,
+            "type": "boolean",
+            "description": "false skips making other formats, such as searchable text. true when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "details_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "http_status",
+            "optional": false,
+            "type": "number",
+            "description": "What the Archive answered. It sends no text with a finished upload."
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.delete",
+      "shortPath": "items.delete",
+      "description": "Delete your own item with all its files. There is no way back. To take it offline and keep it, use items.hide.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, log?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.derive",
+      "shortPath": "items.derive",
+      "description": "Make the other formats of your own item again, such as searchable text, thumbnails or smaller videos. It can run for a long time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "remove_derived",
+            "optional": true,
+            "type": "string",
+            "description": "First delete made files with this name or pattern, such as *.jpg. * deletes every made file at once. Uploaded originals stay."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, log?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.get",
+      "shortPath": "items.get",
+      "description": "Read everything about one item: its description, files, reviews, size and pending changes. This can be long. uploader is the email address of the account that uploaded it, so repeat it only when asked. For the description alone use items.getMetadata, for files alone files.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name: string, source?: string | null, format?: string | null, size?: number | string | null, length?: number | string | null, mtime?: number | string | null, md5?: string | null, original?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "files_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "item_size",
+            "optional": true,
+            "type": "number | null",
+            "description": "In bytes."
+          },
+          {
+            "key": "item_last_updated",
+            "optional": true,
+            "type": "number | null",
+            "description": "In seconds since 1970."
+          },
+          {
+            "key": "is_dark",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The item is hidden."
+          },
+          {
+            "key": "reviews",
+            "optional": true,
+            "type": "{ reviewtitle?: string | null, reviewbody?: string | null, reviewer?: string | null, reviewdate?: string | null, createdate?: string | null, stars?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.getMetadata",
+      "shortPath": "items.getMetadata",
+      "description": "Read the description of an item: title, creator, date, subjects, collections, language and licence. uploader is the email address of the account that uploaded it, so repeat it only when asked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.hide",
+      "shortPath": "items.hide",
+      "description": "Take your own item offline. Nobody can open it, you included, and search and metadata no longer show it. items.unhide brings it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string",
+            "description": "The reason. It is stored with the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, log?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.rename",
+      "shortPath": "items.rename",
+      "description": "Give your own item another identifier. Its address changes, so old links stop working, and some features can break because file names keep the old one. The Archive advises to create a new item and delete the old one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "new_identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Must be free: see items.checkIdentifier."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, log?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.scan",
+      "shortPath": "items.scan",
+      "description": "Read a long list of matching items, 1,000 or more at a time and past result 10,000. Pass the cursor of a reply to get the next part, with the same query. The last part has no cursor. total counts what is left from that cursor on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words, or fields as title:(moon landing) AND mediatype:movies AND year:[1960 TO 1970]. AND, OR and NOT are in capitals. Useful fields: title, creator, subject, collection, mediatype, year, language, uploader."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sorts",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as \"date asc\". When identifier is one of them, it comes last."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "1,000 when left out. The Archive answers smaller counts with wrong results."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ identifier?: string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.search",
+      "shortPath": "items.search",
+      "description": "Search all items of the Internet Archive: books, films, music, software, images and collections. It searches titles and descriptions, not the text inside books. Results end at 10,000. Use items.scan for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words, or fields as title:(moon landing) AND mediatype:movies AND year:[1960 TO 1970]. AND, OR and NOT are in capitals. Useful fields: title, creator, subject, collection, mediatype, year, language, uploader."
+          },
+          {
+            "key": "fl",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to return. identifier, title, creator, date, mediatype and downloads when left out."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as \"downloads desc\" or \"date asc\"."
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 50 when left out."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "From 1. Pages end at result 10,000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ identifier?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.unhide",
+      "shortPath": "items.unhide",
+      "description": "Make a hidden item public again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string",
+            "description": "The reason. It is stored with the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, log?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.items.updateMetadata",
+      "shortPath": "items.updateMetadata",
+      "description": "Change the public description of your own item. Fields you name are replaced or deleted, all others stay. Everyone sees the change at once. Changing collection moves the item, and noindex hides it from search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "set",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "Fields to write, each with a text or a list. The whole old value of a field is replaced, so give a list in full."
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of fields to delete."
+          },
+          {
+            "key": "if_current",
+            "optional": true,
+            "type": "Record<string, string | string[]>",
+            "description": "Values these fields must have now. When one differs, nothing changes. Guards against someone else editing at the same time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "tasks.list with this ID shows when it is done."
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.lists.addItem",
+      "shortPath": "lists.addItem",
+      "description": "Put an item on a public list of a collection, or change its notes there. Notes that were there are replaced. The Archive gives write access to a list on request only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string",
+            "description": "The collection that keeps the list."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "JsonValue"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "tasks.list with this ID shows when it is done."
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.lists.listForItem",
+      "shortPath": "lists.listForItem",
+      "description": "List the lists an item is on, such as favorites and library holdings. result is ordered by list name and then by the item that keeps the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, Record<string, { sys_last_changed?: string | null, notes?: JsonValue }>>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.lists.listItems",
+      "shortPath": "lists.listItems",
+      "description": "List the items on a list, such as the holdings of a library. Results end at 10,000.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string",
+            "description": "The item that keeps the list, such as fav-username."
+          },
+          {
+            "key": "list",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the list, such as holdings. Every list of the parent when left out."
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 50 when left out."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "From 1. Pages end at result 10,000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ identifier?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.lists.removeItem",
+      "shortPath": "lists.removeItem",
+      "description": "Take an item off a public list of a collection. The item stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string",
+            "description": "The collection that keeps the list."
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "tasks.list with this ID shows when it is done."
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.pages.getLimits",
+      "shortPath": "pages.getLimits",
+      "description": "Read how many saves your account can start now and how many are running. The answer can be some seconds old.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "processing",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.pages.getSave",
+      "shortPath": "pages.getSave",
+      "description": "Read whether a page was saved. It is saved when status is success: the copy is at https://web.archive.org/web/timestamp/original_url. pending means ask again in some seconds. error means nothing was saved, and status_ext says why.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "pending, success or error."
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "original_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_ext",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why it failed, such as error:blocked-url."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_sec",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.pages.getServiceStatus",
+      "shortPath": "pages.getServiceStatus",
+      "description": "Read whether Save Page Now is working or overloaded. status is ok when all is well.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.pages.listOutlinkSaves",
+      "shortPath": "pages.listOutlinkSaves",
+      "description": "Read the outcome for the linked pages of a save that had capture_outlinks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: string, job_id?: string | null, original_url?: string | null, timestamp?: string | null, status_ext?: string | null, message?: string | null, duration_sec?: number | null }[]"
+      }
+    },
+    {
+      "path": "internetarchive.api.pages.listSaves",
+      "shortPath": "pages.listSaves",
+      "description": "Read the outcome of several saves at once.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: string, job_id?: string | null, original_url?: string | null, timestamp?: string | null, status_ext?: string | null, message?: string | null, duration_sec?: number | null }[]"
+      }
+    },
+    {
+      "path": "internetarchive.api.pages.save",
+      "shortPath": "pages.save",
+      "description": "Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. When a job starts, the reply has its job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again: the reply then has no job_id, and a note that says so. Limits: 7 a minute, and 5 a day for one address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Full public address, without a user name."
+          },
+          {
+            "key": "capture_all",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also saves a page that answers with an error."
+          },
+          {
+            "key": "capture_outlinks",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also saves up to 100 pages that this one links to."
+          },
+          {
+            "key": "capture_screenshot",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also saves a picture of the whole page."
+          },
+          {
+            "key": "skip_first_archive",
+            "optional": true,
+            "type": "boolean",
+            "description": "true skips checking whether this is the first capture, which is faster."
+          },
+          {
+            "key": "force_get",
+            "optional": true,
+            "type": "boolean",
+            "description": "true fetches without a browser. For files that are not web pages."
+          },
+          {
+            "key": "delay_wb_availability",
+            "optional": true,
+            "type": "boolean",
+            "description": "true shows the capture after about 12 hours."
+          },
+          {
+            "key": "outlinks_availability",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns when each linked page was last saved."
+          },
+          {
+            "key": "if_not_archived_within",
+            "optional": true,
+            "type": "string",
+            "description": "Only save when the last capture is older, such as 3d 5h or 120 for seconds. 1 hour when left out."
+          },
+          {
+            "key": "js_behavior_timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds to scroll and wait. 5 when left out, 0 for none."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.reviews.delete",
+      "shortPath": "reviews.delete",
+      "description": "Delete your own review of an item.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, log?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.reviews.getMine",
+      "shortPath": "reviews.getMine",
+      "description": "Read your own review of an item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ reviewtitle?: string | null, reviewbody?: string | null, reviewer?: string | null, reviewdate?: string | null, createdate?: string | null, stars?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "List the public reviews of an item. 0 stars means that the reviewer gave none.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ reviewtitle?: string | null, reviewbody?: string | null, reviewer?: string | null, reviewdate?: string | null, createdate?: string | null, stars?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.reviews.save",
+      "shortPath": "reviews.save",
+      "description": "Publish your review of an item under your screen name. A review you wrote before is overwritten. User items and collections take no reviews.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stars",
+            "optional": false,
+            "type": "number",
+            "description": "1 to 5, or 0 for no rating."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ task_id: number | string, review_updated?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.tasks.getLimits",
+      "shortPath": "tasks.getLimits",
+      "description": "Read how many tasks of one kind your account may have open, and how many it has.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cmd",
+            "optional": false,
+            "type": "modify_xml.php | derive.php | archive.php | delete.php | make_dark.php | make_undark.php | rename.php | bup.php | fixer.php",
+            "description": "modify_xml.php is a metadata change, archive.php an upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ cmd?: string | null, tasks_limit?: number | null, tasks_inflight?: number | null, tasks_blocked_by_offline?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.tasks.getLog",
+      "shortPath": "tasks.getLog",
+      "description": "Read the log of a task on your own item, as text. A task that has not started has none.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_log",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID of the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "internetarchive.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List the running, waiting and finished work on items, such as uploads and edits. summary counts what is open, catalog lists it, and history lists what is finished. Pass the cursor of a reply to get the next part, with the same other fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(summary | catalog | history)[]",
+            "description": "summary when left out. history needs identifier or task_id."
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "* stands for any text, but not with history."
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "submitter",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the account."
+          },
+          {
+            "key": "cmd",
+            "optional": true,
+            "type": "string",
+            "description": "Such as derive.php or modify_xml.php."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | running | error | paused"
+          },
+          {
+            "key": "submitted_after",
+            "optional": true,
+            "type": "string",
+            "description": "This UTC day or later, as YYYY-MM-DD."
+          },
+          {
+            "key": "submitted_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before the start of this UTC day, as YYYY-MM-DD."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "50 when left out."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "{ summary?: Record<string, number> | null, catalog?: { task_id?: number | string | null, identifier?: string | null, cmd?: string | null, submittime?: string | null, status?: string | null }[] | null, history?: { task_id?: number | string | null, identifier?: string | null, cmd?: string | null, submittime?: string | null, status?: string | null }[] | null, cursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.tasks.rerun",
+      "shortPath": "tasks.rerun",
+      "description": "Run a failed task on your own item again. Only for a task with status error.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.views.getCollectionRegions",
+      "shortPath": "views.getCollectionRegions",
+      "description": "Read from which countries and regions the views of all items of a collection came in a period. A long period of a large collection gives a very long reply. An empty counts_geo is also the answer to a name that does not exist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "First day, as YYYY-MM-DD."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "The day after the last one, as YYYY-MM-DD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "counts_geo",
+            "optional": false,
+            "type": "{ country?: string | null, state?: string | null, geo_country?: string | null, sum_count_value?: number | null, ua_kind?: string | null }[]"
+          },
+          {
+            "key": "referers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.views.getContributorRegions",
+      "shortPath": "views.getContributorRegions",
+      "description": "Read from which countries and regions the views of all items of a contributor, such as a library came in a period. A long period of a large collection gives a very long reply. An empty counts_geo is also the answer to a name that does not exist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contributor",
+            "optional": false,
+            "type": "string",
+            "description": "Name as in the contributor field of the items."
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "First day, as YYYY-MM-DD."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "The day after the last one, as YYYY-MM-DD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "counts_geo",
+            "optional": false,
+            "type": "{ country?: string | null, state?: string | null, geo_country?: string | null, sum_count_value?: number | null, ua_kind?: string | null }[]"
+          },
+          {
+            "key": "referers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.views.getDaily",
+      "shortPath": "views.getDaily",
+      "description": "Read views per day since 2017, split into people, robots and unknown. Each number in per_day belongs to the day at the same place in days. The reply is long: return only what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifiers",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "Record<string, { all_time?: number | null, last_30day?: number | null, last_7day?: number | null, have_data?: boolean | null, detail?: { non_robot?: { per_day?: number[] | null, sum_per_day_data?: number | null, previous_days_total?: number | null } | null, robot?: { per_day?: number[] | null, sum_per_day_data?: number | null, previous_days_total?: number | null } | null, unrecognized?: { per_day?: number[] | null, sum_per_day_data?: number | null, previous_days_total?: number | null } | null, pre2017?: { per_day?: number[] | null, sum_per_day_data?: number | null, previous_days_total?: number | null } | null, pre_20170101_total?: number | null } | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.views.getItemRegions",
+      "shortPath": "views.getItemRegions",
+      "description": "Read from which countries and regions the views of an item came in a period. The reply also has the pages that linked to it. An empty counts_geo is also the answer to a name that does not exist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the item: the last part of its archive.org/details address."
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "First day, as YYYY-MM-DD."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "The day after the last one, as YYYY-MM-DD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "counts_geo",
+            "optional": false,
+            "type": "{ country?: string | null, state?: string | null, geo_country?: string | null, sum_count_value?: number | null, ua_kind?: string | null }[]"
+          },
+          {
+            "key": "referers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.views.getTotals",
+      "shortPath": "views.getTotals",
+      "description": "Read how often items or collections were viewed: in all, in the last 30 days and in the last 7. A collection counts the views of all its items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifiers",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { all_time?: number | null, last_30day?: number | null, last_7day?: number | null, have_data?: boolean | null }>"
+      }
+    },
+    {
+      "path": "internetarchive.api.wayback.findClosest",
+      "shortPath": "wayback.findClosest",
+      "description": "Find the capture of a web page that is nearest to a time. Give a full time and check the timestamp that comes back: 2015 alone can return a capture of 2016. An empty archived_snapshots means that none was found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of a page or a site, such as example.com/about."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string",
+            "description": "YYYYMMDDhhmmss in UTC, or its first part. 20150701000000 is the middle of 2015. The newest capture when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived_snapshots",
+            "optional": false,
+            "type": "{ closest?: { available?: boolean | null, url?: string | null, timestamp?: string | null, status?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "internetarchive.api.wayback.listCaptures",
+      "shortPath": "wayback.listCaptures",
+      "description": "List the captures of a page or a whole site in the Wayback Machine, oldest first, with time, status and checksum. A person can open one at https://web.archive.org/web/timestamp/original. The Archive does not let programs read the page itself. Two captures with the same digest have the same content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of a page or a site, such as example.com/about."
+          },
+          {
+            "key": "matchType",
+            "optional": true,
+            "type": "exact | prefix | host | domain",
+            "description": "exact when left out. prefix: every page below the address. host: the whole host. domain: its subdomains too."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "First time, YYYYMMDDhhmmss in UTC or its first part, such as 2010."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Last time, included."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string[]",
+            "description": "field:pattern, such as statuscode:200, or !statuscode:200 for the rest."
+          },
+          {
+            "key": "collapse",
+            "optional": true,
+            "type": "string[]",
+            "description": "Skips neighbours that are alike: timestamp:8 keeps one a day, digest one for each change, urlkey one for each page."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 when left out. When there is more, the reply has a resumeKey."
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns the newest captures, not the oldest. There is no next part then."
+          },
+          {
+            "key": "resumeKey",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "captures",
+            "optional": false,
+            "type": "{ timestamp: string, original: string, mimetype?: string | null, statuscode?: string | null, digest?: string | null, length?: string | null }[]"
+          },
+          {
+            "key": "resumeKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

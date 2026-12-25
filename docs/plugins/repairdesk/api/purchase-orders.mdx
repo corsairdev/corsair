@@ -1,0 +1,813 @@
+---
+title: "RepairDesk API: Purchase Orders"
+sidebarTitle: "Purchase Orders"
+description: "RepairDesk API reference for Purchase Orders: 12 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`purchaseOrders.create`
+
+Create a purchase order with a supplier. It counts as an order in the books of the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.create({
+	supplier_id: 12,
+	items: [{
+		product_id: 501,
+		quantity: 2,
+		price: 100,
+		tax_class: 2,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_id` | `string \| number` | Yes | — |
+| `items` | `object[]` | Yes | Each product once. |
+| `order_date` | `string` | No | YYYY-MM-DD or YYYY-MM-DD HH:mm:ss, store time. Defaults to now. |
+| `due_date` | `string` | No | Same format. Defaults to the order date plus the payment terms in Purchase Order settings. Can't be before the order date. |
+| `status` | `string` | No | Waiting (default), Pending, In Progress, In RMA, Cancelled, or one of the business's own statuses (up to 20 characters). Received and Partially Received come from receiving stock (GRN). |
+| `tax_inclusive` | `0 \| 1` | No | Whether item prices include tax. Defaults to the supplier's purchase order tax setting; otherwise each product's own setting applies to its cost price when no price is sent. |
+| `shipping` | `number` | No | — |
+| `discount` | `number` | No | — |
+| `notes` | `string` | No | HTML is cleaned before saving. |
+| `tracking` | `string` | No | Up to 255 characters. |
+| `shipping_via` | `string` | No | Up to 255 characters. |
+| `dest_address` | `string` | No | Delivery address. Up to 255 characters. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product_id: string | number,
+  quantity: number,
+  price?: number,
+  tax_class?: number,
+  tax_class_2?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  order_date?: string | number | null,
+  due_date?: string | number | null,
+  status?: string | number | null,
+  vendor?: number | string | null,
+  vendor_name?: string | number | null,
+  creator_name?: string | number | null,
+  ticket_id?: string | number | null,
+  notes?: string | number | null,
+  tracking?: string | number | null,
+  shipping_via?: string | number | null,
+  dest_address?: string | number | null,
+  subtotal?: string | number | null,
+  total_tax?: string | number | null,
+  shipping?: string | number | null,
+  discount?: string | number | null,
+  total?: string | number | null,
+  tax_inclusive?: number | string | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    received_qty?: number | string | null,
+    price?: string | number | null,
+    tax_class?: number | string | null,
+    tax?: string | number | null,
+    tax_class_2?: number | string | null,
+    tax_2?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStatus
+
+`purchaseOrders.createStatus`
+
+Add a purchase order status for the whole business.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.createStatus({ status_name: 'Awaiting supplier' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_name` | `string` | Yes | — |
+| `color` | `string` | No | Hex colour |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status_id?: string | number | null,
+  status_name?: string | number | null,
+  color?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`purchaseOrders.delete`
+
+Delete a purchase order with its lines for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.delete({ po_id: 42690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `po_id` | `string \| number` | Yes | Purchase order ID (id from the listing, not the PO number). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteStatus
+
+`purchaseOrders.deleteStatus`
+
+Delete a purchase order status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.deleteStatus({ status_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | Status ID (status_id from the listing). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`purchaseOrders.get`
+
+Get one purchase order.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.get({ po_id: 42690 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `po_id` | `string \| number` | Yes | Purchase order ID (id from the listing, not the PO number). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  order_date?: string | number | null,
+  due_date?: string | number | null,
+  status?: string | number | null,
+  vendor?: number | string | null,
+  vendor_name?: string | number | null,
+  creator_name?: string | number | null,
+  ticket_id?: string | number | null,
+  notes?: string | number | null,
+  tracking?: string | number | null,
+  shipping_via?: string | number | null,
+  dest_address?: string | number | null,
+  subtotal?: string | number | null,
+  total_tax?: string | number | null,
+  shipping?: string | number | null,
+  discount?: string | number | null,
+  total?: string | number | null,
+  tax_inclusive?: number | string | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    received_qty?: number | string | null,
+    price?: string | number | null,
+    tax_class?: number | string | null,
+    tax?: string | number | null,
+    tax_class_2?: number | string | null,
+    tax_2?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`purchaseOrders.getTotals`
+
+Get the totals of the purchase orders that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | No | Partial match on the PO number. |
+| `status` | `string[]` | No | PO status name(s), e.g. Pending, Received. Repeat for several: status[]=Pending&status[]=Received. |
+| `payment_status` | `paid \| partial paid \| unpaid` | No | Payment status. |
+| `supplier` | `number` | No | Supplier ID. |
+| `manufacturer` | `number` | No | Manufacturer ID of the ordered items. |
+| `product_name` | `string` | No | Partial match on an ordered item name. |
+| `product_id` | `string \| number` | No | Only POs containing this product ID. |
+| `order_dates` | `string[]` | No | Order date range: two dates, YYYY-MM-DD, from then to: order_dates[]=2025-10-01&order_dates[]=2025-10-31. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_values?: string | number | null,
+  total_dues?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`purchaseOrders.list`
+
+List or filter purchase orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `pagesize` | `number` | No | Rows per page, at most 1000. |
+| `sort_column` | `id \| order_id \| order_date \| status \| total \| amount_paid \| due_amount \| vendor_name \| creator_name` | No | Field to sort by. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `order_id` | `string \| number` | No | Partial match on the PO number. |
+| `status` | `string[]` | No | PO status name(s), e.g. Pending, Received. Repeat for several: status[]=Pending&status[]=Received. |
+| `payment_status` | `paid \| partial paid \| unpaid` | No | Payment status. |
+| `supplier` | `number` | No | Supplier ID. |
+| `manufacturer` | `number` | No | Manufacturer ID of the ordered items. |
+| `product_name` | `string` | No | Partial match on an ordered item name. |
+| `product_id` | `string \| number` | No | Only POs containing this product ID. |
+| `order_dates` | `string[]` | No | Order date range: two dates, YYYY-MM-DD, from then to: order_dates[]=2025-10-01&order_dates[]=2025-10-31. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  lastPage?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  records?: {
+    id?: string | number | null,
+    order_id?: string | number | null,
+    order_date?: string | number | null,
+    status?: string | number | null,
+    payment_status?: string | number | null,
+    total?: string | number | null,
+    amount_paid?: string | number | null,
+    due_amount?: string | number | null,
+    vendor?: number | string | null,
+    vendor_name?: string | number | null,
+    creator_name?: string | number | null,
+    notes?: string | number | null,
+    tracking?: string | number | null,
+    quantity?: string | number | null,
+    received_qty?: string | number | null,
+    pending_qty?: string | number | null,
+    product_names?: (string | number)[] | null,
+    grn_ids?: (string | number)[] | null,
+    pb_order_id?: (string | number)[] | null,
+    is_purchase_bill?: number | string | null,
+    is_marketplace?: number | string | null,
+    is_current_store?: number | string | null,
+    store_name?: string | number | null,
+    is_qbo?: number | string | null,
+    qbo_id?: string | number | null,
+    is_xero?: number | string | null,
+    xero_id?: string | number | null,
+    special_parts?: {
+      id?: string | number | null,
+      cid?: number | string | null,
+      ticket_id?: string | number | null,
+      ticket_order_id?: string | number | null,
+      invoice_id?: string | number | null,
+      invoice_order_id?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOpenForSupplier
+
+`purchaseOrders.listOpenForSupplier`
+
+List the open purchase orders of a supplier.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.listOpenForSupplier({ supplier_id: 138 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_id` | `string \| number` | Yes | Supplier ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  date?: string | number | null,
+  supplier?: string | number | null,
+  created_by?: string | number | null,
+  ticket?: {
+    id?: string | number | null,
+    order_id?: string | number | null
+  } | null,
+  payment_status?: string | number | null,
+  po_status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`purchaseOrders.listStatuses`
+
+List purchase order statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `pagesize` | `number` | No | Rows per page, at most 1000. |
+| `sort_column` | `status_id \| status_name \| color` | No | Field to sort the business's own statuses by. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `search` | `string` | No | Partial match on the status name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  lastPage?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  records?: {
+    status_id?: string | number | null,
+    status_name?: string | number | null,
+    color?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setItems
+
+`purchaseOrders.setItems`
+
+Set all lines of a purchase order. Send the id of a line to keep it; lines you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.setItems({
+	po_id: 42690,
+	items: [{ id: 31, quantity: 5 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `po_id` | `string \| number` | Yes | Purchase order ID (id from the listing, not the PO number). |
+| `items` | `object[]` | Yes | The whole list of line items. Lines left out are removed. A new line can't repeat a product already on the order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number,
+  product_id?: string | number,
+  quantity: number,
+  price?: number,
+  tax_class?: number,
+  tax_class_2?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  order_date?: string | number | null,
+  due_date?: string | number | null,
+  status?: string | number | null,
+  vendor?: number | string | null,
+  vendor_name?: string | number | null,
+  creator_name?: string | number | null,
+  ticket_id?: string | number | null,
+  notes?: string | number | null,
+  tracking?: string | number | null,
+  shipping_via?: string | number | null,
+  dest_address?: string | number | null,
+  subtotal?: string | number | null,
+  total_tax?: string | number | null,
+  shipping?: string | number | null,
+  discount?: string | number | null,
+  total?: string | number | null,
+  tax_inclusive?: number | string | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    received_qty?: number | string | null,
+    price?: string | number | null,
+    tax_class?: number | string | null,
+    tax?: string | number | null,
+    tax_class_2?: number | string | null,
+    tax_2?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`purchaseOrders.update`
+
+Change a purchase order. Only what you send changes. status Cancelled cancels the order, and a new supplier_id sets the tax of the order again and can remove a second tax from its lines. For its lines use purchaseOrders.setItems.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.update({ po_id: 42690, notes: 'Deliver to the back door' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `po_id` | `string \| number` | Yes | Purchase order ID (id from the listing, not the PO number). |
+| `supplier_id` | `string \| number` | No | Can't change once stock receiving has started. A new supplier sets the order's tax class and tax_inclusive from its purchase order tax setting (new lines use them). Existing lines keep their tax, but lose a second tax if the new supplier has single tax. |
+| `order_date` | `string` | No | YYYY-MM-DD, YYYY-MM-DD HH:mm or YYYY-MM-DD HH:mm:ss, store time. |
+| `due_date` | `string` | No | Same format. Can't be before the order date. |
+| `status` | `string` | No | Waiting, Pending, In Progress, In RMA, Cancelled, or one of the business's own statuses (up to 20 characters). Received, Partially Received and Voided return 400, unless it is the order's current status sent back unchanged. Can't change once stock receiving has started. |
+| `tax_inclusive` | `0 \| 1` | No | Whether new prices sent in this request include tax. Saved as the order's setting (see tax_inclusive in the response). |
+| `shipping` | `number` | No | — |
+| `discount` | `number` | No | — |
+| `notes` | `string` | No | HTML is cleaned before saving. |
+| `tracking` | `string` | No | Up to 255 characters. |
+| `shipping_via` | `string` | No | Up to 255 characters. |
+| `dest_address` | `string` | No | Delivery address. Up to 255 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  order_date?: string | number | null,
+  due_date?: string | number | null,
+  status?: string | number | null,
+  vendor?: number | string | null,
+  vendor_name?: string | number | null,
+  creator_name?: string | number | null,
+  ticket_id?: string | number | null,
+  notes?: string | number | null,
+  tracking?: string | number | null,
+  shipping_via?: string | number | null,
+  dest_address?: string | number | null,
+  subtotal?: string | number | null,
+  total_tax?: string | number | null,
+  shipping?: string | number | null,
+  discount?: string | number | null,
+  total?: string | number | null,
+  tax_inclusive?: number | string | null,
+  items?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    received_qty?: number | string | null,
+    price?: string | number | null,
+    tax_class?: number | string | null,
+    tax?: string | number | null,
+    tax_class_2?: number | string | null,
+    tax_2?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`purchaseOrders.updateStatus`
+
+Change the name or color of a purchase order status.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.purchaseOrders.updateStatus({ status_id: 12, status_name: 'Ordered' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | Status ID (status_id from the listing). |
+| `status_name` | `string` | No | — |
+| `color` | `string` | No | Hex colour |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

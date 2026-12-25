@@ -1,0 +1,4795 @@
+{
+  "id": "retool",
+  "displayName": "Retool",
+  "description": "Manage users, groups, permissions, apps, folders, resources, environments, workflows, source control and usage of a Retool organization.",
+  "npmPackageName": "@corsair-dev/retool",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 128,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docs.retool.com/org-users/concepts/retool-api",
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Retool address",
+        "placeholder": "https://acme.retool.com",
+        "example": "https://acme.retool.com"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API access token",
+        "placeholder": "retool_…"
+      }
+    },
+    "check": {
+      "op": "users.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "retool.api.accessRequests.decide",
+      "shortPath": "accessRequests.decide",
+      "description": "Approve or deny a request to join. Approving lets the person into the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessRequestId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: APPROVED | DENIED }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, status?: string | null, legacy_id?: number | string | null, requesting_email?: string | null, updated_by_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.accessRequests.get",
+      "shortPath": "accessRequests.get",
+      "description": "Read one request to join.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessRequestId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, status?: string | null, legacy_id?: number | string | null, requesting_email?: string | null, updated_by_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.accessRequests.list",
+      "shortPath": "accessRequests.list",
+      "description": "List requests to join the organization. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | APPROVED | DENIED",
+            "description": "The status of the access request"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, status?: string | null, legacy_id?: number | string | null, requesting_email?: string | null, updated_by_id?: number | string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.accessTokens.get",
+      "shortPath": "accessTokens.get",
+      "description": "Read the name and scopes of one API token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessTokenId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, label?: string | null, description?: string | null, last4?: string | null, owner_legacy_id?: number | string | null, scopes?: string[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.accessTokens.list",
+      "shortPath": "accessTokens.list",
+      "description": "List API tokens with name, scopes and last 4 characters. The tokens themselves are never shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, label?: string | null, description?: string | null, last4?: string | null, owner_legacy_id?: number | string | null, scopes?: string[] | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.apps.clone",
+      "shortPath": "apps.clone",
+      "description": "Copy an app into a folder. People who can use the folder can open the copy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ app_id: string, new_app_name: string, folder_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, app_type?: string | null, published_app_identifier?: string | null, published_app_url?: string | null, folder_id?: number | string | null, protected?: boolean | null, synced?: boolean | null, shortlink?: string | null, is_module?: boolean | null, is_mobile_app?: boolean | null, created_at?: string | null, updated_at?: string | null, release_version?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.apps.delete",
+      "shortPath": "apps.delete",
+      "description": "Delete an app. To be able to restore it, use apps.trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The app ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.apps.get",
+      "shortPath": "apps.get",
+      "description": "Read one app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The app ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, app_type?: string | null, published_app_identifier?: string | null, published_app_url?: string | null, folder_id?: number | string | null, protected?: boolean | null, synced?: boolean | null, shortlink?: string | null, is_module?: boolean | null, is_mobile_app?: boolean | null, created_at?: string | null, updated_at?: string | null, release_version?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.apps.list",
+      "shortPath": "apps.list",
+      "description": "List apps with folder, address and live release. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "using_resource",
+            "optional": true,
+            "type": "string",
+            "description": "Filter only for apps that use this resource, specified by the resource's UUID. Available on Retool versions 3.176.0+."
+          },
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string",
+            "description": "Filter apps whose name contains this value (case-insensitive)."
+          },
+          {
+            "key": "exclude_trashed",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, omits apps in the Trash, including apps inside trashed folders and personal trash folders. Defaults to false. Available on Retool versions 4.63.0+."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, app_type?: string | null, published_app_identifier?: string | null, published_app_url?: string | null, folder_id?: number | string | null, protected?: boolean | null, synced?: boolean | null, shortlink?: string | null, is_module?: boolean | null, is_mobile_app?: boolean | null, created_at?: string | null, updated_at?: string | null, release_version?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.apps.trash",
+      "shortPath": "apps.trash",
+      "description": "Move an app to the Trash. Nobody can use it, and its public links and shortlinks are removed. An admin can restore the app in Retool.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The app ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.dataSecurity.getPolicy",
+      "shortPath": "dataSecurity.getPolicy",
+      "description": "Read one data security policy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the data security policy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, status?: string | null, grants_unrestricted_access?: boolean | null, assigned_group_ids?: (number | string)[] | null, exempt_group_ids?: (number | string)[] | null, resource_configurations?: { resource_configuration_id?: number | string | null, resource_id?: number | string | null, environment_name?: string | null }[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.dataSecurity.listPolicies",
+      "shortPath": "dataSecurity.listPolicies",
+      "description": "List data security policies with status and groups. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, status?: string | null, grants_unrestricted_access?: boolean | null, assigned_group_ids?: (number | string)[] | null, exempt_group_ids?: (number | string)[] | null, resource_configurations?: { resource_configuration_id?: number | string | null, resource_id?: number | string | null, environment_name?: string | null }[] | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.dataSecurity.listPolicyUsers",
+      "shortPath": "dataSecurity.listPolicyUsers",
+      "description": "List the users a policy applies to. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the data security policy."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, first_name?: string | null, last_name?: string | null, active?: boolean | null, via_group_ids?: (number | string)[] | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.environments.create",
+      "shortPath": "environments.create",
+      "description": "Create an environment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, color: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.environments.delete",
+      "shortPath": "environments.delete",
+      "description": "Delete an environment. Production cannot be deleted. Retool does not say what happens to its connection settings and variable values, so read resourceConfigurations.list and variables.list first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.environments.get",
+      "shortPath": "environments.get",
+      "description": "Read one environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "List environments, such as staging and production.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.environments.update",
+      "shortPath": "environments.update",
+      "description": "Change the name, description or color of an environment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environmentId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, color?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, folder_type: app | workflow | resource | agent, parent_folder_id?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, parent_folder_id?: number | string | null, is_system_folder?: boolean | null, folder_type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete a folder. With recursive true, everything inside it goes too, which Retool supports for app folders only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the folder"
+          },
+          {
+            "key": "recursive",
+            "optional": false,
+            "type": "boolean",
+            "description": "true also deletes everything inside. Retool supports that for app folders only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Read one folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the folder"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, parent_folder_id?: number | string | null, is_system_folder?: boolean | null, folder_type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List the folders for apps, workflows, resources and agents. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string",
+            "description": "Filter folders whose name contains this value (case-insensitive)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, parent_folder_id?: number | string | null, is_system_folder?: boolean | null, folder_type?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.folders.move",
+      "shortPath": "folders.move",
+      "description": "Move a folder into another one. Who can open its contents can change with the new place.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the folder"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parent_folder_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, parent_folder_id?: number | string | null, is_system_folder?: boolean | null, folder_type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.folders.rename",
+      "shortPath": "folders.rename",
+      "description": "Give a folder another name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the folder"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, parent_folder_id?: number | string | null, is_system_folder?: boolean | null, folder_type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.addInvites",
+      "shortPath": "groups.addInvites",
+      "description": "Add invited people to a group, which they join when they accept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userInviteIds: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.addMembers",
+      "shortPath": "groups.addMembers",
+      "description": "Add users to a group. For users who are already in it, only is_group_admin changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ members: { id: string, is_group_admin: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a permission group. Its members get the access you set for every app, resource, workflow and shared query, present and future. All four levels are asked for, because Retool names no default. Every switch you leave out is sent as false.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, members?: { id: string, is_group_admin: boolean }[], universal_app_access: none | use | edit | own, universal_resource_access: none | use | edit | own, universal_workflow_access: none | use | edit | own, universal_query_library_access: none | use | edit, user_list_access: boolean, audit_log_access: boolean, unpublished_release_access: boolean, usage_analytics_access: boolean, theme_access: boolean, account_details_access: boolean, landing_page_app_id?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a permission group. Its members lose the access that came from it. They can also see more: a data security policy that limits them through this group no longer does. And workflows that run as the group lose the user they run as, so their runs can fail. Read dataSecurity.listPolicies and workflows.list first and say what is affected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read one permission group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "excludeDisabledUsers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to exclude disabled users from the members list in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List the permission groups with their members and what they can reach. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string",
+            "description": "Filter groups whose name contains this value (case-insensitive)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.removeInvite",
+      "shortPath": "groups.removeInvite",
+      "description": "Take an invited person out of a group. The invite stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "userInviteId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Remove a user from a group. They lose the access that came from it. A data security policy that limits them through this group no longer does, so they can also see more: read dataSecurity.listPolicies first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Change the name of a group or what all its members can reach. Fields you leave out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, universal_app_access?: none | use | edit | own, universal_resource_access?: none | use | edit | own, universal_workflow_access?: none | use | edit | own, universal_query_library_access?: none | use | edit, user_list_access?: boolean, audit_log_access?: boolean, unpublished_release_access?: boolean, usage_analytics_access?: boolean, theme_access?: boolean, account_details_access?: boolean, landing_page_app_id?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, members?: { id?: number | string | null, email?: string | null, is_group_admin?: boolean | null }[] | null, universal_app_access?: string | null, universal_resource_access?: string | null, universal_workflow_access?: string | null, universal_query_library_access?: string | null, user_invites?: { id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[] | null, user_list_access?: boolean | null, audit_log_access?: boolean | null, unpublished_release_access?: boolean | null, usage_analytics_access?: boolean | null, theme_access?: boolean | null, account_details_access?: boolean | null, landing_page_app_id?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.manifests.delete",
+      "shortPath": "manifests.delete",
+      "description": "Push a branch to Git that deletes a release manifest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "manifestName",
+            "optional": false,
+            "type": "number | string",
+            "description": "Identifier for the manifest of interest"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ commit_message?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ commit_sha?: string | null, url?: string | null, branch_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.manifests.get",
+      "shortPath": "manifests.get",
+      "description": "Read one release manifest.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "manifestName",
+            "optional": false,
+            "type": "number | string",
+            "description": "Identifier for the manifest of interest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ manifest?: { name?: string | null, apps?: { uuid?: number | string | null, release?: string | null }[] | null, workflows?: { uuid?: number | string | null, release?: string | null }[] | null, apps-v2?: { uuid?: number | string | null, release?: string | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.manifests.list",
+      "shortPath": "manifests.list",
+      "description": "List the release manifests in the Git repository. A manifest says which release of each app an instance uses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ manifests?: { name?: string | null, apps?: { uuid?: number | string | null, release?: string | null }[] | null, workflows?: { uuid?: number | string | null, release?: string | null }[] | null, apps-v2?: { uuid?: number | string | null, release?: string | null }[] | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.manifests.removeElement",
+      "shortPath": "manifests.removeElement",
+      "description": "Push a branch to Git that takes one app or workflow out of a manifest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementUuid",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid to specify an element of interest within the release manifest."
+          },
+          {
+            "key": "manifestName",
+            "optional": false,
+            "type": "number | string",
+            "description": "Identifier for the manifest of interest"
+          },
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "CLASSIC_APP | APP | WORKFLOW",
+            "description": "The type of element."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ commit_message?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ commit_sha?: string | null, url?: string | null, branch_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.manifests.replace",
+      "shortPath": "manifests.replace",
+      "description": "Push a branch to Git that creates a release manifest or replaces all of it: an app or workflow you do not name is no longer in it. Read manifests.get first. It counts after someone merges the branch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "manifestName",
+            "optional": false,
+            "type": "number | string",
+            "description": "Identifier for the manifest of interest"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ manifest: { apps?: { uuid: string, release: latest | string }[], workflows?: { uuid: string, release: latest | string }[], apps-v2?: { uuid: string, release: latest | string }[] }, commit_message?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ commit_sha?: string | null, url?: string | null, branch_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.manifests.setRelease",
+      "shortPath": "manifests.setRelease",
+      "description": "Push a branch to Git that sets the release of one app or workflow in a manifest. It counts after someone merges the branch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementUuid",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid to specify an element of interest within the release manifest."
+          },
+          {
+            "key": "manifestName",
+            "optional": false,
+            "type": "number | string",
+            "description": "Identifier for the manifest of interest"
+          },
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "CLASSIC_APP | APP | WORKFLOW",
+            "description": "The type of element."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ release: latest | string, commit_message?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ commit_sha?: string | null, url?: string | null, branch_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.organization.getIpAllowlist",
+      "shortPath": "organization.getIpAllowlist",
+      "description": "Read the addresses that Retool Cloud connects from, by region, for a firewall.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ipAddresses?: { us-west-2?: string | null, eu-central-1?: string | null, ap-southeast-1?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.organization.getSettings",
+      "shortPath": "organization.getSettings",
+      "description": "Read the advanced settings of the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, request_access_enabled?: boolean | null, ai_support_bot_disabled?: boolean | null, retool_forms_disabled?: boolean | null, release_management_enabled?: boolean | null, cache_queries_per_user?: boolean | null, apply_preloaded_css_to_homepage?: boolean | null, preloaded_css?: string | null, preloaded_javascript?: string | null, javascript_links?: string[] | null, workflow_run_retention_period_mins?: number | string | null, app_owners_permissions_management?: boolean | null, two_factor_auth_required?: boolean | null, two_factor_auth_type?: string | null, disable_new_login_ip_notification_email?: boolean | null, hide_environment_toggle?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.organization.logoutEveryone",
+      "shortPath": "organization.logoutEveryone",
+      "description": "End every session of every user, yours included. Everyone has to sign in again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.organization.updateSettings",
+      "shortPath": "organization.updateSettings",
+      "description": "Change settings for everyone in the organization, such as whether two-factor sign-in is required. Fields you leave out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ request_access_enabled?: boolean, ai_support_bot_disabled?: boolean, retool_forms_disabled?: boolean, app_owners_permissions_management?: boolean, two_factor_auth_required?: boolean, disable_new_login_ip_notification_email?: boolean, hide_environment_toggle?: boolean, workflow_run_retention_period_mins?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, request_access_enabled?: boolean | null, ai_support_bot_disabled?: boolean | null, retool_forms_disabled?: boolean | null, release_management_enabled?: boolean | null, cache_queries_per_user?: boolean | null, apply_preloaded_css_to_homepage?: boolean | null, preloaded_css?: string | null, preloaded_javascript?: string | null, javascript_links?: string[] | null, workflow_run_retention_period_mins?: number | string | null, app_owners_permissions_management?: boolean | null, two_factor_auth_required?: boolean | null, two_factor_auth_type?: string | null, disable_new_login_ip_notification_email?: boolean | null, hide_environment_toggle?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.permissions.getAccessList",
+      "shortPath": "permissions.getAccessList",
+      "description": "Read which users and groups can reach one app, folder, resource, workflow or agent, and why.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Object ID. Apps can be accessed by numeric id or UUID. Folders can be accessed by numeric id. Resources use the API resource id/name."
+          },
+          {
+            "key": "objectType",
+            "optional": false,
+            "type": "app | folder | resource | workflow | agent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ group?: { subject?: { id?: number | string | null, type?: string | null } | null, sources?: { direct?: boolean | null, universal?: boolean | null, groups?: { id?: number | string | null, type?: string | null }[] | null, inherited?: { id?: number | string | null, type?: string | null } | null } | null, accessLevel?: string | null }[] | null, user?: { subject?: { id?: number | string | null, type?: string | null } | null, sources?: { direct?: boolean | null, universal?: boolean | null, groups?: { id?: number | string | null, type?: string | null }[] | null, inherited?: { id?: number | string | null, type?: string | null } | null } | null, accessLevel?: string | null }[] | null, userInvite?: { subject?: { id?: number | string | null, type?: string | null } | null, sources?: { direct?: boolean | null, universal?: boolean | null, groups?: { id?: number | string | null, type?: string | null }[] | null, inherited?: { id?: number | string | null, type?: string | null } | null } | null, accessLevel?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.permissions.grant",
+      "shortPath": "permissions.grant",
+      "description": "Give a group or user access to one object. A level that is there already is replaced, also by a lower one. For a folder it also covers everything directly inside it, where it replaces levels too, but not its subfolders.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: { type: group, id: number } | { type: user, id: string }, object: { type: folder | app | resource | resource_configuration, id: string } | { type: screen, id: string, appId: string }, access_level: own | edit | use }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, id?: number | string | null, access_level?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.permissions.listObjects",
+      "shortPath": "permissions.listObjects",
+      "description": "List what one group or user can reach. include_inherited_access adds what comes from folders and groups: without it the list can miss access the person has. has_more true means that the list is cut, and this call has no way to read on: say so, and use permissions.getAccessList for a single object.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: { type: group, id: number } | { type: user, id: string }, object_type: folder | app | resource | resource_configuration, include_inherited_access?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, id?: number | string | null, access_level?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.permissions.revoke",
+      "shortPath": "permissions.revoke",
+      "description": "Take away the access of a group or user to one object. For a folder it also covers everything directly inside it, but not its subfolders. Access from another group stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: { type: group, id: number } | { type: user, id: string }, object: { type: folder | app | resource | resource_configuration, id: string } | { type: screen, id: string, appId: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, id?: number | string | null, access_level?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.releases.create",
+      "shortPath": "releases.create",
+      "description": "Create a release of an app or workflow. It pushes a branch to Git, or for a new kind of app a tag. It does not change the version people use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementUuid",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid of the element."
+          },
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "CLASSIC_APP | APP | WORKFLOW",
+            "description": "The type of element."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ release_version: string, release_description?: string, commit_message?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ commit_sha?: string | null, url?: string | null, branch_name?: string | null } | { commit_sha?: string | null, release_version?: string | null, external_tag_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.releases.list",
+      "shortPath": "releases.list",
+      "description": "List the releases of one app or workflow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementUuid",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid of the element."
+          },
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "CLASSIC_APP | APP | WORKFLOW",
+            "description": "The type of element."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ release_version?: string | null, release_description?: string | null, created_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resourceConfigurations.create",
+      "shortPath": "resourceConfigurations.create",
+      "description": "Add the connection settings of a resource for one more environment, with its credentials.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ resource_id: string, environment_id: string, options: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, resource?: { id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, environment?: { id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, options?: { base_url?: string | null, server_url?: string | null, region?: string | null, database_options?: { host?: JsonValue | null, port?: JsonValue | null, name?: JsonValue | null, schema?: JsonValue | null, warehouse?: JsonValue | null } | null, authentication_options?: { authentication_type?: string | null } | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resourceConfigurations.delete",
+      "shortPath": "resourceConfigurations.delete",
+      "description": "Delete the connection settings of a resource for one environment. Apps can no longer use the resource there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The resource configuration id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.resourceConfigurations.get",
+      "shortPath": "resourceConfigurations.get",
+      "description": "Read the connection settings of a resource in one environment. Credentials, headers and user names are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The resource configuration id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, resource?: { id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, environment?: { id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, options?: { base_url?: string | null, server_url?: string | null, region?: string | null, database_options?: { host?: JsonValue | null, port?: JsonValue | null, name?: JsonValue | null, schema?: JsonValue | null, warehouse?: JsonValue | null } | null, authentication_options?: { authentication_type?: string | null } | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resourceConfigurations.list",
+      "shortPath": "resourceConfigurations.list",
+      "description": "List the connection settings of resources for each environment. Credentials, headers and user names are left out. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_type",
+            "optional": true,
+            "type": "airflow | alloydb | anthropic | asana | athena | awsBedrock | azureAI | azureBlob | basecamp | bigid | bigquery | cassandra | circleci | clickhouse | closeio | cockroachdb | cosmosdb | couchdb | customAIProvider | databricks | databricksLakebase | datadog | datastore | dbServer | denodo | dynamodb | elasticsearch | firebase | front | gcs | github | googleAnalytics | googleCalendar | googleDocs | googleGemini | googleMaps | googleSearchConsole | googleSlides | googleVertexAI | googleapi | googlesheets | graphql | grpc | hubspot | jdbc | jira | kafka | lambda | launchdarkly | mcp | microsoftTeams | mongodb | motherduck | mssql | mysql | notion | onesignal | openAI | openAIProvider | openapi | oracledb | postgresql | presto | redis | redshift | restapi | rethinkdb | retoolAI | retoolDb | retoolEmail | retoolFast | retoolSdk | retoolStorage | s3 | salesforce | saphana | sendgrid | serviceNow | shell | slack | slackopenapi | smtp | snowflake | snowflakepostgres | sns | sqs | stripe | tavily | twilio | vertica | gmail | googleDrive | microsoftGraph",
+            "description": "The type of resource."
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "The uuid or name for the resource."
+          },
+          {
+            "key": "environment_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, resource?: { id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, environment?: { id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, options?: { base_url?: string | null, server_url?: string | null, region?: string | null, database_options?: { host?: JsonValue | null, port?: JsonValue | null, name?: JsonValue | null, schema?: JsonValue | null, warehouse?: JsonValue | null } | null, authentication_options?: { authentication_type?: string | null } | null } | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resourceConfigurations.listImpactedUsers",
+      "shortPath": "resourceConfigurations.listImpactedUsers",
+      "description": "List the users whose data on this resource is limited by data security policies. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The resource configuration id."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, first_name?: string | null, last_name?: string | null, active?: boolean | null, policies?: { id?: number | string | null, name?: string | null, status?: string | null, grants_unrestricted_access?: boolean | null, via_group_ids?: (number | string)[] | null, url?: string | null }[] | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resourceConfigurations.replaceOptions",
+      "shortPath": "resourceConfigurations.replaceOptions",
+      "description": "Replace all connection settings of a resource in one environment. Reading shows only part of them, so give every setting again, with the credentials. What is missing is gone, and apps can stop working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The resource configuration id."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ options: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, resource?: { id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, environment?: { id?: number | string | null, name?: string | null, description?: string | null, color?: string | null, default?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, options?: { base_url?: string | null, server_url?: string | null, region?: string | null, database_options?: { host?: JsonValue | null, port?: JsonValue | null, name?: JsonValue | null, schema?: JsonValue | null, warehouse?: JsonValue | null } | null, authentication_options?: { authentication_type?: string | null } | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resources.create",
+      "shortPath": "resources.create",
+      "description": "Connect a database or an API, with its credentials. Groups with access to all resources can query it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: string, display_name: string, folder_id?: string | null, options: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resources.delete",
+      "shortPath": "resources.delete",
+      "description": "Delete a resource. Apps and workflows that use it stop working. deleteUnderlyingDB true also deletes the database behind it, with its data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid or name for the resource."
+          },
+          {
+            "key": "deleteUnderlyingDB",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether to delete the underlying retool database when deleting the resource."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.resources.get",
+      "shortPath": "resources.get",
+      "description": "Read one resource, without its connection settings. resourceConfigurations.list has those.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid or name for the resource."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resources.list",
+      "shortPath": "resources.list",
+      "description": "List the databases and APIs that apps connect to. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_type",
+            "optional": true,
+            "type": "airflow | alloydb | anthropic | asana | athena | awsBedrock | azureAI | azureBlob | basecamp | bigid | bigquery | cassandra | circleci | clickhouse | closeio | cockroachdb | cosmosdb | couchdb | customAIProvider | databricks | databricksLakebase | datadog | datastore | dbServer | denodo | dynamodb | elasticsearch | firebase | front | gcs | github | googleAnalytics | googleCalendar | googleDocs | googleGemini | googleMaps | googleSearchConsole | googleSlides | googleVertexAI | googleapi | googlesheets | graphql | grpc | hubspot | jdbc | jira | kafka | lambda | launchdarkly | mcp | microsoftTeams | mongodb | motherduck | mssql | mysql | notion | onesignal | openAI | openAIProvider | openapi | oracledb | postgresql | presto | redis | redshift | restapi | rethinkdb | retoolAI | retoolDb | retoolEmail | retoolFast | retoolSdk | retoolStorage | s3 | salesforce | saphana | sendgrid | serviceNow | shell | slack | slackopenapi | smtp | snowflake | snowflakepostgres | sns | sqs | stripe | tavily | twilio | vertica | gmail | googleDrive | microsoftGraph",
+            "description": "The type of resource."
+          },
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string",
+            "description": "Filter resources whose name contains this value (case-insensitive). The name is the technical identifier used in TypeScript bindings, not the display name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.resources.rename",
+      "shortPath": "resources.rename",
+      "description": "Give a resource another display name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The uuid or name for the resource."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ display_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, type?: string | null, display_name?: string | null, folder_id?: number | string | null, protected?: boolean | null, data_access_enforced?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.roles.create",
+      "shortPath": "roles.create",
+      "description": "Create a role. It gives nobody access until roles.grant assigns it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, object_scopes: string[], organization_scopes: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_default_role",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_legacy_role",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "object_scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "organization_scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "added_dependent_scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.roles.delete",
+      "shortPath": "roles.delete",
+      "description": "Delete a role with all its grants, at once: everyone who has it loses that access. This cannot be undone. Default roles cannot be deleted. roles.listGrants shows who has it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the role"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.roles.grant",
+      "shortPath": "roles.grant",
+      "description": "Give a role to a group, user or invited person. Without object_type and object_id it counts for the whole organization, all present and future objects included.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ role_id: string, subject_type: group | user | userInvite, subject_id: number | string, object_type?: app | resource | workflow | agent | folder | appFolder | workflowFolder | agentFolder | resourceFolder | universalFolder | package | screen, object_id?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List roles with their scopes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, organization_id?: number | string | null, name?: string | null, description?: string | null, is_default_role?: boolean | null, is_legacy_role?: boolean | null, object_scopes?: string[] | null, organization_scopes?: string[] | null, added_dependent_scopes?: string[] | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.roles.listGrants",
+      "shortPath": "roles.listGrants",
+      "description": "List who has which role, and on what. A grant without object_type counts for the whole organization. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return grants of this role."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return grants given directly to this user. Set `include_group_grants` to also return the grants of their groups. Grants identify a user by their numeric ID in `subject_id`, not this ID. An unknown user returns 404."
+          },
+          {
+            "key": "include_group_grants",
+            "optional": true,
+            "type": "boolean",
+            "description": "With `user_id`, also return grants given to the user's groups. Archived groups are skipped."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return grants given to this group. An unknown group returns no grants."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, role_id?: number | string | null, organization_id?: number | string | null, subject_type?: string | null, subject_id?: number | string | null, object_type?: string | null, object_id?: number | string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.roles.revokeFromSubject",
+      "shortPath": "roles.revokeFromSubject",
+      "description": "Take a role away from a group, user or invited person. To end one grant, use roles.revokeGrant. Without an object, Retool removes every grant of this role for the subject, on all objects, so that needs allGrants true. With an object, its guide says that only the grant on that object ends, while its reference says that grants on objects are deleted as well: read roles.listGrants before and after.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ role_id: string, subject_type: group | user | userInvite, subject_id: number | string, object_type?: app | resource | workflow | agent | folder | appFolder | workflowFolder | agentFolder | resourceFolder | universalFolder | package | screen, object_id?: number | string, allGrants?: true }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.roles.revokeGrant",
+      "shortPath": "roles.revokeGrant",
+      "description": "Take one role grant away, by its ID from roles.listGrants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleGrantId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the role grant"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.roles.update",
+      "shortPath": "roles.update",
+      "description": "Change a role. Everyone who has it gets or loses that access at once. A list of scopes replaces the old list. Default roles cannot be changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the role"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, object_scopes?: string[], organization_scopes?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_default_role",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_legacy_role",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "object_scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "organization_scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "added_dependent_scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.createBranch",
+      "shortPath": "sourceControl.createBranch",
+      "description": "Create a Retool branch, empty or with one app, query, workflow or agent.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ branch_name: string, element_id?: string, element_type?: PAGE | PLAYGROUND_QUERY | WORKFLOW | PROCESS | AGENT, shared?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ branch_id?: number | string | null, branch_name?: string | null, shared?: boolean | null, element?: { element_id?: number | string | null, element_type?: string | null, element_name?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.deploy",
+      "shortPath": "sourceControl.deploy",
+      "description": "Deploy the latest changes from Git to this Retool instance. Users get the new apps. It runs in the background: sourceControl.getDeployment shows the outcome. When the reply has no ID, take the newest of sourceControl.listDeployments, and do not deploy again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, status?: string | null, commit_sha?: string | null, triggered_by?: string | null, created_at?: string | null, completed_at?: string | null, app_deployment_details?: { element_uuid?: number | string | null, name?: string | null, status?: string | null, error?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.getDeployment",
+      "shortPath": "sourceControl.getDeployment",
+      "description": "Read the status of one deployment. PARTIAL_SUCCESS means that some apps failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The deployment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, status?: string | null, commit_sha?: string | null, triggered_by?: string | null, created_at?: string | null, completed_at?: string | null, app_deployment_details?: { element_uuid?: number | string | null, name?: string | null, status?: string | null, error?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.getSettings",
+      "shortPath": "sourceControl.getSettings",
+      "description": "Read the source control settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ auto_branch_naming_enabled?: boolean | null, custom_pull_request_template_enabled?: boolean | null, custom_pull_request_template?: string | null, version_control_locked?: boolean | null, force_uuid_mapping?: boolean | null, auto_cleanup_branches_enabled?: boolean | null, multi_instance_releases_enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.listDeployments",
+      "shortPath": "sourceControl.listDeployments",
+      "description": "List deployments with their status, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deployments?: { id?: number | string | null, status?: string | null, commit_sha?: string | null, triggered_by?: string | null, created_at?: string | null, completed_at?: string | null, app_deployment_details?: { element_uuid?: number | string | null, name?: string | null, status?: string | null, error?: string | null }[] | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.replaceSettings",
+      "shortPath": "sourceControl.replaceSettings",
+      "description": "Replace all source control settings. Read sourceControl.getSettings first and give every one back: Retool overwrites what is there, and sets what is missing to its default, which can let it delete branches by itself. All six switches are asked for.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ settings: { auto_branch_naming_enabled: boolean, custom_pull_request_template_enabled: boolean, version_control_locked: boolean, force_uuid_mapping: boolean, auto_cleanup_branches_enabled: boolean, multi_instance_releases_enabled: boolean, custom_pull_request_template?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ auto_branch_naming_enabled?: boolean | null, custom_pull_request_template_enabled?: boolean | null, custom_pull_request_template?: string | null, version_control_locked?: boolean | null, force_uuid_mapping?: boolean | null, auto_cleanup_branches_enabled?: boolean | null, multi_instance_releases_enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.resetBranch",
+      "shortPath": "sourceControl.resetBranch",
+      "description": "Throw away the changes that are only on a Retool app branch, and load the branch from Git again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ branch_name: string, remote_branch_name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ branch_name?: string | null, remote_branch_name?: string | null, status?: string | null, updated_apps?: { app_uuid?: number | string | null, app_name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.testConnection",
+      "shortPath": "sourceControl.testConnection",
+      "description": "Check whether Retool can reach the Git provider. data.success has the answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success?: boolean | null, message?: string | null } | { success?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.sourceControl.testDeploy",
+      "shortPath": "sourceControl.testDeploy",
+      "description": "Try a commit without making permanent changes, to see whether it can be deployed. data has the answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ deploy_params: { commit_sha: string, is_full_sync?: boolean, branch_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success?: boolean | null, message?: string | null } | { success?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.spaces.copyElements",
+      "shortPath": "spaces.copyElements",
+      "description": "Copy apps, queries, resources and workflows to another space, with everything they depend on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination_space_id: string, resource_ids?: string[], query_library_query_ids?: string[], app_ids?: string[], workflow_ids?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resource_ids?: (number | string)[] | null, query_library_query_ids?: (number | string)[] | null, app_ids?: (number | string)[] | null, workflow_ids?: (number | string)[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.spaces.create",
+      "shortPath": "spaces.create",
+      "description": "Create a space with its own users, apps and address. Retool sends its creator an invite unless create_admin_user is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, domain: string, options?: { copy_sso_settings?: boolean, copy_branding_and_themes_settings?: boolean, users_to_copy_as_admins?: string[], create_admin_user?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, domain?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.spaces.delete",
+      "shortPath": "spaces.delete",
+      "description": "Delete a space with its apps, users and settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the space to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.spaces.get",
+      "shortPath": "spaces.get",
+      "description": "Read one space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, domain?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.spaces.list",
+      "shortPath": "spaces.list",
+      "description": "List the child spaces of this space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, domain?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.spaces.update",
+      "shortPath": "spaces.update",
+      "description": "Change the name and the address of a space. Links with the old address stop working. Give both values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, domain?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.themes.delete",
+      "shortPath": "themes.delete",
+      "description": "Delete an app theme. Retool does not say what apps that use it look like afterwards.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.themes.get",
+      "shortPath": "themes.get",
+      "description": "Read one app theme.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, theme?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.themes.list",
+      "shortPath": "themes.list",
+      "description": "List app themes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, name?: string | null, theme?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.getApp",
+      "shortPath": "usage.getApp",
+      "description": "Read the views and saves of one app in a period, by user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          },
+          {
+            "key": "app_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the app to retrieve usage data for"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ overall_summary?: { org_id?: number | string | null, app_name?: string | null, count_app_saves?: number | string | null, count_app_views?: number | string | null, host?: string | null }[] | null, weekly_summary?: { org_id?: number | string | null, weekly_data?: { week?: string | null, count_app_saves?: number | string | null, count_app_views?: number | string | null }[] | null }[] | null, viewer_summary?: { email?: string | null, count?: number | string | null, user_id?: number | string | null, org_id?: number | string | null, host?: string | null }[] | null, editor_summary?: { email?: string | null, count?: number | string | null, user_id?: number | string | null, org_id?: number | string | null, host?: string | null }[] | null }"
+          },
+          {
+            "key": "total_viewers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_editors",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.getSummary",
+      "shortPath": "usage.getSummary",
+      "description": "Read saves, views and active users of a period, and their growth. A self-hosted Retool needs USAGE_API_TOKEN set for this.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ count_current_page_saves?: number | string | null, count_current_page_views?: number | string | null, count_current_users?: number | string | null, count_T30_users?: number | string | null, percent_growth_page_saves?: number | string | null, percent_growth_page_views?: number | string | null, percent_growth_users?: number | string | null, percent_growth_T30_users?: number | string | null, daily_T30_usage?: { day?: string | null, maa?: number | string | null, mau?: number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.getUser",
+      "shortPath": "usage.getUser",
+      "description": "Read which apps one user viewed and saved in a period. A self-hosted Retool needs USAGE_API_TOKEN set for this.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email of the user to retrieve usage data for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ overall_summary?: { org_id?: number | string | null, user_id?: number | string | null, host?: string | null, count_app_saves?: number | string | null, count_app_views?: number | string | null }[] | null, weekly_summary?: { org_id?: number | string | null, weekly_data?: { week?: string | null, count_app_saves?: number | string | null, count_app_views?: number | string | null }[] | null }[] | null, viewer_summary?: { app_name?: string | null, org_id?: number | string | null, host?: string | null, count?: number | string | null }[] | null, editor_summary?: { app_name?: string | null, org_id?: number | string | null, host?: string | null, count?: number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.listAiCredits",
+      "shortPath": "usage.listAiCredits",
+      "description": "List the Retool AI credits used per day, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part, with the same limit. Without limit it returns 50.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. Defaults to 50. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ day?: string | null, org_id?: number | string | null, surface_area?: string | null, model?: string | null, provider_name?: string | null, user_id?: number | string | null, user_email?: string | null, app_id?: number | string | null, app_name?: string | null, credits?: number | string | null, credits_pool_source?: string | null, additional_ai_credits_pool_id?: number | string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.listAiTokens",
+      "shortPath": "usage.listAiTokens",
+      "description": "List the AI tokens used per day with your own provider keys, by model and user. A self-hosted Retool needs USAGE_API_TOKEN set for this. Pass next_token of the reply for the next part, with the same limit. Without limit it returns 50.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. Defaults to 50. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ day?: string | null, org_id?: number | string | null, surface_area?: string | null, model?: string | null, provider_name?: string | null, input_tokens?: number | string | null, output_tokens?: number | string | null, cache_read_tokens?: number | string | null, cache_write_tokens?: number | string | null, user_id?: number | string | null, user_email?: string | null, app_id?: number | string | null, app_name?: string | null, resource_id?: number | string | null, resource_display_name?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.listApps",
+      "shortPath": "usage.listApps",
+      "description": "List how often each app was viewed and saved in a period, with the number of editors and viewers. A self-hosted Retool needs USAGE_API_TOKEN set for this.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app_name?: string | null, host?: string | null, count_app_views?: number | string | null, count_app_saves?: number | string | null, count_viewers?: number | string | null, count_editors?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.listOrganizations",
+      "shortPath": "usage.listOrganizations",
+      "description": "List the organizations whose usage this token can read. A self-hosted Retool needs USAGE_API_TOKEN set for this.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ org_id?: number | string | null, host?: string | null, last_active?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.usage.listUsers",
+      "shortPath": "usage.listUsers",
+      "description": "List what each user viewed and edited in a period, with email and last activity. A self-hosted Retool needs USAGE_API_TOKEN set for this.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these organizations."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range. If not specified, then minimum(start_date + 30 days, today - 1) is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ org_id?: number | string | null, user_id?: number | string | null, email?: string | null, host?: string | null, count_app_views?: number | string | null, count_app_saves?: number | string | null, count_unique_apps?: number | string | null, last_active?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userAttributes.create",
+      "shortPath": "userAttributes.create",
+      "description": "Create an attribute for users.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, label: string, dataType: string | json | number, defaultValue?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, label?: string | null, data_type?: string | null, default_value?: string | null, intercom_attribute_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userAttributes.delete",
+      "shortPath": "userAttributes.delete",
+      "description": "Delete an attribute. With update_existing_users true, its value is also removed from every user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the user attribute."
+          },
+          {
+            "key": "update_existing_users",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether to update existing users with the deleted attribute."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.userAttributes.list",
+      "shortPath": "userAttributes.list",
+      "description": "List the attributes that users can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, label?: string | null, data_type?: string | null, default_value?: string | null, intercom_attribute_name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userInvites.create",
+      "shortPath": "userInvites.create",
+      "description": "Invite someone. The reply has their sign-up link, which works for 7 days for anyone who has it. Give it to that person only. It is not shown again. Retool does not say whether it also emails the person. The person takes a seat, internalUser unless seatType says another, which can cost money.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, defaultGroupIds?: number[], seatType?: builder | internalUser | externalUser, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, invite_link?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userInvites.delete",
+      "shortPath": "userInvites.delete",
+      "description": "Delete an invite.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userInviteId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.userInvites.deleteAttribute",
+      "shortPath": "userInvites.deleteAttribute",
+      "description": "Remove one attribute from an invite.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userInviteId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "attributeName",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metadata?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userInvites.get",
+      "shortPath": "userInvites.get",
+      "description": "Read one invite.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userInviteId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userInvites.list",
+      "shortPath": "userInvites.list",
+      "description": "List invites with who they are for and when they expire.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, invited_by?: string | null, invited_email?: string | null, expires_at?: string | null, claimed_by?: string | null, claimed_at?: string | null, user_type?: string | null, seat_type?: string | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userInvites.setAttribute",
+      "shortPath": "userInvites.setAttribute",
+      "description": "Set one attribute that the person gets when they accept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userInviteId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, value: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metadata?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create a user, who can sign in at once and takes a seat, which can cost money. Without seat_type it is the default seat type that the organization has set for people who join by themselves.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, first_name: string, last_name: string, active?: boolean, metadata?: Record<string, JsonValue>, user_type?: default | mobile | embed, seat_type?: builder | internalUser | externalUser }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, active?: boolean | null, created_at?: string | null, last_active?: string | null, first_name?: string | null, last_name?: string | null, metadata?: Record<string, JsonValue> | null, is_admin?: boolean | null, user_type?: string | null, seat_type?: string | null, two_factor_auth_enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.deleteAttribute",
+      "shortPath": "users.deleteAttribute",
+      "description": "Remove the value of one attribute from a user. When the attribute has a default value, the user gets that one again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          },
+          {
+            "key": "attributeName",
+            "optional": false,
+            "type": "number | string",
+            "description": "The name of the user attribute to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metadata?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.disable",
+      "shortPath": "users.disable",
+      "description": "Disable a user, who can no longer sign in. The user is not deleted: users.setAccess turns the account on again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.users.get",
+      "shortPath": "users.get",
+      "description": "Read one user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          },
+          {
+            "key": "includeGroups",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include a list of groups for which this user is a member."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, active?: boolean | null, created_at?: string | null, last_active?: string | null, first_name?: string | null, last_name?: string | null, metadata?: Record<string, JsonValue> | null, is_admin?: boolean | null, user_type?: string | null, seat_type?: string | null, two_factor_auth_enabled?: boolean | null, groups?: { legacy_id?: number | string | null, id?: number | string | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the users of the organization with email, seat, last activity and whether they are active. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter users by email address."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter users by first name."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter users by last name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, active?: boolean | null, created_at?: string | null, last_active?: string | null, first_name?: string | null, last_name?: string | null, metadata?: Record<string, JsonValue> | null, is_admin?: boolean | null, user_type?: string | null, seat_type?: string | null, two_factor_auth_enabled?: boolean | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.logout",
+      "shortPath": "users.logout",
+      "description": "End every Retool session of a user. They can sign in again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sso_logout: false }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ sso_logout?: boolean | null, sso_logout_url?: string | null, warning?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.resetTwoFactor",
+      "shortPath": "users.resetTwoFactor",
+      "description": "Turn off every two-factor method of a user. Until they set one up again, only the password or single sign-on protects the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.users.setAccess",
+      "shortPath": "users.setAccess",
+      "description": "Turn a user on or off, or change the seat. A user who is off can no longer sign in. Turning one on again can take a paid seat.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ active?: boolean, seat_type?: builder | internalUser | externalUser }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, active?: boolean | null, created_at?: string | null, last_active?: string | null, first_name?: string | null, last_name?: string | null, metadata?: Record<string, JsonValue> | null, is_admin?: boolean | null, user_type?: string | null, seat_type?: string | null, two_factor_auth_enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.setAttribute",
+      "shortPath": "users.setAttribute",
+      "description": "Set one attribute of a user. Apps can use attributes to decide what someone sees. The attribute has to exist: see userAttributes.list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, value: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metadata?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.users.update",
+      "shortPath": "users.update",
+      "description": "Change the name or the metadata of a user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The unique identifier for the user."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, legacy_id?: number | string | null, email?: string | null, active?: boolean | null, created_at?: string | null, last_active?: string | null, first_name?: string | null, last_name?: string | null, metadata?: Record<string, JsonValue> | null, is_admin?: boolean | null, user_type?: string | null, seat_type?: string | null, two_factor_auth_enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userTasks.cancel",
+      "shortPath": "userTasks.cancel",
+      "description": "Cancel a task in the name of a user. Nobody can complete it any more.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the user task."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, output?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_task?: { id?: number | string | null, workflow_id?: number | string | null, workflow_name?: string | null, workflow_run_id?: number | string | null, task_name?: string | null, status?: string | null, context?: Record<string, JsonValue> | null, created_at?: string | null, completed_at?: string | null, task_url?: string[] | null, assignees?: { type?: string | null, id?: number | string | null, name?: string | null }[] | null, workflow_release?: string | null, expires_at?: string | null, output?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userTasks.list",
+      "shortPath": "userTasks.list",
+      "description": "List tasks that workflows wait for people to do. Pass next_token of the reply for the next part, with the same limit. Without limit it returns the first part.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigned_to_users",
+            "optional": true,
+            "type": "string",
+            "description": "Filter tasks by assignment. Provide one or more user ids. If not provided, returns all accessible tasks."
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(submitted | pending | cancelled | expired)[]",
+            "description": "A comma-separated list of statuses."
+          },
+          {
+            "key": "workflow_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "A comma-separated list of workflow IDs."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of tasks to include in the response."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of the task following which the response will include subsequent tasks."
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of the task before which the response will include preceding tasks."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, workflow_id?: number | string | null, workflow_name?: string | null, workflow_run_id?: number | string | null, task_name?: string | null, status?: string | null, context?: Record<string, JsonValue> | null, created_at?: string | null, completed_at?: string | null, task_url?: string[] | null, assignees?: { type?: string | null, id?: number | string | null, name?: string | null }[] | null, workflow_release?: string | null, expires_at?: string | null, output?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userTasks.reassign",
+      "shortPath": "userTasks.reassign",
+      "description": "Give a task to other people or groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the user task."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, assignees: ({ type: group, id: number } | { type: user, id: string })[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_task?: { id?: number | string | null, workflow_id?: number | string | null, workflow_name?: string | null, workflow_run_id?: number | string | null, task_name?: string | null, status?: string | null, context?: Record<string, JsonValue> | null, created_at?: string | null, completed_at?: string | null, task_url?: string[] | null, assignees?: { type?: string | null, id?: number | string | null, name?: string | null }[] | null, workflow_release?: string | null, expires_at?: string | null, output?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.userTasks.submit",
+      "shortPath": "userTasks.submit",
+      "description": "Complete a task in the name of a user. The workflow goes on with the output you give.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the user task."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, output: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_task?: { id?: number | string | null, workflow_id?: number | string | null, workflow_name?: string | null, workflow_run_id?: number | string | null, task_name?: string | null, status?: string | null, context?: Record<string, JsonValue> | null, created_at?: string | null, completed_at?: string | null, task_url?: string[] | null, assignees?: { type?: string | null, id?: number | string | null, name?: string | null }[] | null, workflow_release?: string | null, expires_at?: string | null, output?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.variables.create",
+      "shortPath": "variables.create",
+      "description": "Create a configuration variable that apps and resources can use.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, secret: boolean, values: { environment_id: string, value: string }[], default_value?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, secret?: boolean | null, values?: { environment_id?: number | string | null, value?: string | null }[] | null, default_value?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.variables.delete",
+      "shortPath": "variables.delete",
+      "description": "Delete a configuration variable with its values. Apps that use it stop getting a value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the configuration variable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.variables.get",
+      "shortPath": "variables.get",
+      "description": "Read one configuration variable. Values of a secret one come back as ---encrypted-on-server---.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the configuration variable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, secret?: boolean | null, values?: { environment_id?: number | string | null, value?: string | null }[] | null, default_value?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.variables.list",
+      "shortPath": "variables.list",
+      "description": "List configuration variables with a value for each environment. Values of secret ones come back as ---encrypted-on-server---.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, secret?: boolean | null, values?: { environment_id?: number | string | null, value?: string | null }[] | null, default_value?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.variables.replace",
+      "shortPath": "variables.replace",
+      "description": "Replace a configuration variable with its value for every environment. Apps use the new values. Give all values again, also the secret ones, which a read does not show.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the configuration variable"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, secret: boolean, values: { environment_id: string, value: string }[], default_value?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, secret?: boolean | null, values?: { environment_id?: number | string | null, value?: string | null }[] | null, default_value?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.workflows.addTrigger",
+      "shortPath": "workflows.addTrigger",
+      "description": "Add a schedule or a webhook trigger to a workflow. It starts disabled: someone turns it on in Retool. A workflow has one webhook trigger at most.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The Workflow ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: cron | webhook, crontab?: string, timezone?: string, environment_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, type?: string | null, is_enabled?: boolean | null, crontab?: string | null, timezone?: string | null, environment_id?: number | string | null, created_by?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.workflows.delete",
+      "shortPath": "workflows.delete",
+      "description": "Delete a workflow and the results of its runs for good. It does not go to the Trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The Workflow ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "retool.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Read one workflow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The Workflow ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, crontab?: string | null, timezone?: string | null, is_enabled?: boolean | null, folder_id?: number | string | null, protected?: boolean | null, created_by?: number | string | null, created_at?: string | null, updated_at?: string | null, code_executor_memory_limit_mbs?: number | string | null, run_as_group?: { id?: number | string | null, name?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.workflows.getRun",
+      "shortPath": "workflows.getRun",
+      "description": "Read the status of one workflow run and the tasks people have in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the workflow run."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workflow_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "trigger_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trigger_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_tasks",
+            "optional": true,
+            "type": "{ id?: number | string | null, workflow_id?: number | string | null, workflow_name?: string | null, workflow_run_id?: number | string | null, task_name?: string | null, status?: string | null, context?: Record<string, JsonValue> | null, created_at?: string | null, completed_at?: string | null, task_url?: string[] | null, assignees?: { type?: string | null, id?: number | string | null, name?: string | null }[] | null, workflow_release?: string | null, expires_at?: string | null, output?: Record<string, JsonValue> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "List workflows with schedule and whether they are on. An admin sees all of them, others only what they can open. Pass next_token of the reply for the next part, with the same limit. Without limit it returns all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string",
+            "description": "Filter workflows whose name contains this value (case-insensitive)."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return workflows directly in this folder. A folder that is not a workflow folder returns no workflows."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return per page. If not provided, all items are returned. When provided, enables pagination and the response will include next_token for retrieving subsequent pages. Valid range: 1-100."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string",
+            "description": "From the reply before, with the same other fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, crontab?: string | null, timezone?: string | null, is_enabled?: boolean | null, folder_id?: number | string | null, protected?: boolean | null, created_by?: number | string | null, created_at?: string | null, updated_at?: string | null, code_executor_memory_limit_mbs?: number | string | null, run_as_group?: { id?: number | string | null, name?: string | null } | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "retool.api.workflows.update",
+      "shortPath": "workflows.update",
+      "description": "Change the memory limit of a workflow, or the group it runs as, which decides what its runs can reach. null clears a value. A new group counts at once when the workflow has no published release, otherwise once this version is published. You have to belong to the group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The Workflow ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code_executor_memory_limit_mbs?: number | null, run_as_group_id?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, description?: string | null, crontab?: string | null, timezone?: string | null, is_enabled?: boolean | null, folder_id?: number | string | null, protected?: boolean | null, created_by?: number | string | null, created_at?: string | null, updated_at?: string | null, code_executor_memory_limit_mbs?: number | string | null, run_as_group?: { id?: number | string | null, name?: string | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
