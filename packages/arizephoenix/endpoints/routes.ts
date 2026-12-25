@@ -296,6 +296,7 @@ export const routes = {
 		query: ['version_id'],
 		reply: 'file',
 		accept: 'text/plain',
+		blank: true,
 		riskLevel: 'read',
 		description: 'Gives the examples of a dataset as a JSONL file.',
 	},
@@ -305,6 +306,7 @@ export const routes = {
 		query: ['version_id'],
 		reply: 'file',
 		accept: 'text/plain',
+		blank: true,
 		riskLevel: 'read',
 		description:
 			'Gives the examples of a dataset as a JSONL file for fine-tuning at OpenAI.',

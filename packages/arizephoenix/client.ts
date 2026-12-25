@@ -154,7 +154,7 @@ function columns(examples: Loose[]) {
 		span_ids: all('span_id', null),
 	};
 }
-/** The verdicts that a version of a prompt has no tool for. Phoenix saves such an evaluator, and then every judgement fails. */
+/** The places of the verdicts that a version of a prompt has no tool for. Phoenix saves such an evaluator, and then every judgement fails. */
 // Both come from replies or arguments of any shape.
 function unanswered(version: unknown, outputs: unknown) {
 	const { tools } = Object(Object(Object(version).data).tools);
@@ -163,8 +163,9 @@ function unanswered(version: unknown, outputs: unknown) {
 		.filter(({ parameters }) => Object(Object(parameters).properties).label)
 		.map(({ name }) => name);
 	return (Array.isArray(outputs) ? outputs : [])
-		.map((output) => Object(output).name)
-		.filter((name) => !able.includes(name));
+		.map((output, place) => ({ name: Object(output).name, place: place + 1 }))
+		.filter(({ name }) => !able.includes(name))
+		.map(({ place }) => place);
 }
 const mapping = (value: unknown) =>
 	value && { path_mapping: {}, literal_mapping: {}, ...(value as Loose) };
@@ -237,11 +238,18 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			const { name } = Object(data);
 			if (typeof name !== 'string')
 				throw new Error('The dataset could not be read, so nothing was added.');
-			return call(
+			const reply = await call(
 				id,
 				{ name, action: 'append', ...columns(args.examples as Loose[]) },
 				now,
 			);
+			const { dataset_id } = Object(Object(reply).data);
+			// Somebody can rename or delete the dataset in between.
+			if (typeof dataset_id === 'string' && dataset_id !== args.dataset_id)
+				throw new Error(
+					'Somebody renamed or deleted the dataset meanwhile, so Phoenix added the examples to another one with the old name. Look at datasets.list before you try again.',
+				);
+			return reply;
 		}
 		case 'experimentRuns.create': {
 			const { example_id, ...rest } = args;
@@ -294,7 +302,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 				if (missing.length)
 					throw new Error(
-						`The prompt has no tool with a label parameter for ${missing.join(', ')}, so it could not judge. Nothing was saved. Add the tool with prompts.createVersion.`,
+						`The prompt has no tool with a label parameter for output ${missing.join(', ')}, so it could not judge. Nothing was saved. Add the tool with prompts.createVersion.`,
 					);
 			}
 			return call(id, {

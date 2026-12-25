@@ -2918,7 +2918,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				experiment_run: z
 					.looseObject({
 						dataset_example_id: text.nullish(),
-						output: text.nullish(),
+						output: open.nullish(),
 						repetition_number: count.nullish(),
 						start_time: text.nullish(),
 						end_time: text.nullish(),

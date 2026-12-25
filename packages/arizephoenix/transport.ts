@@ -19,6 +19,8 @@ export type Route = {
 	empty?: boolean;
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
+	/** A file without a line is a good answer: the dataset has no examples. */
+	blank?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
 	description: string;
@@ -311,7 +313,7 @@ export async function run(
 		// A file has a name; JSON without one can be a refusal.
 		if (type === 'application/json' && !filename(response))
 			checked(parse(bytes.toString('utf8')));
-		if (!bytes.length)
+		if (!bytes.length && !route.blank)
 			throw new Error(`Arize Phoenix ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),

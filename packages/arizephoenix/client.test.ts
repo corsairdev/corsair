@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { arizephoenixEndpointInputSchemas as inputs } from './index';
+import {
+	arizephoenixEndpointSchemas,
+	arizephoenixEndpointInputSchemas as inputs,
+} from './index';
 
 const options = JSON.stringify({
 	baseUrl: 'https://phoenix.example.org',
@@ -166,6 +169,124 @@ test('adds examples only to a dataset that exists', async () => {
 	}
 });
 
+test('says when the examples went to another dataset', async () => {
+	replies = [
+		json({ data: { id: 'RGF0YXNldDox', name: 'refunds' } }),
+		json({ data: { dataset_id: 'RGF0YXNldDoy' } }),
+	];
+	const error = await failure(
+		send(options, 'datasets.addExamples', {
+			dataset_id: 'RGF0YXNldDox',
+			examples: [{ input: { q: 1 } }],
+		}),
+	);
+	expect(error.message).toContain('to another one');
+});
+
+test('exports a dataset without examples as an empty file', async () => {
+	for (const id of [
+		'datasets.exportJsonl',
+		'datasets.exportFineTuning',
+	] as const) {
+		replies = [new Response('')];
+		expect(
+			await send(options, id, { dataset_id: 'RGF0YXNldDox' }),
+		).toMatchObject({ byteLength: 0 });
+	}
+	replies = [new Response('')];
+	expect(
+		(
+			await failure(
+				send(options, 'datasets.exportCsv', { dataset_id: 'RGF0YXNldDox' }),
+			)
+		).message,
+	).toContain('empty');
+});
+
+test('reads runs with an output of any shape', () => {
+	const { output } = arizephoenixEndpointSchemas['experimentRuns.listUnjudged'];
+	for (const value of [{ a: [1] }, ['a'], true, 1, 'a', null])
+		expect(
+			output.safeParse({ data: [{ experiment_run: { output: value } }] })
+				.success,
+		).toBe(true);
+});
+
+const path_mapping = { question: '$.attributes.input.value' };
+const mapped = { path_mapping, literal_mapping: {} };
+test.each<[Id, object, string, object]>([
+	[
+		'notes.addToSpan',
+		{ span_id: 'fc1044115595e9a5', note: 'Look here' },
+		'POST span_notes',
+		{ data: { span_id: 'fc1044115595e9a5', note: 'Look here' } },
+	],
+	[
+		'notes.addToTrace',
+		{ trace_id: 'c954', note: 'x', identifier: 'r7' },
+		'POST trace_notes',
+		{ data: { trace_id: 'c954', note: 'x', identifier: 'r7' } },
+	],
+	[
+		'notes.addToSession',
+		{ session_id: 'visitor', note: 'x' },
+		'POST session_notes',
+		{ data: { session_id: 'visitor', note: 'x' } },
+	],
+	[
+		'traces.transfer',
+		{ trace_ids: ['baf9'], to_project: 'archive' },
+		'POST traces/transfer',
+		{ trace_identifiers: ['baf9'], destination_project_identifier: 'archive' },
+	],
+	[
+		'sessions.deleteMany',
+		{ session_ids: ['b'] },
+		'POST sessions/delete',
+		{ session_identifiers: ['b'] },
+	],
+	[
+		'annotationConfigs.create',
+		{ name: 'quality', type: 'FREEFORM' },
+		'POST annotation_configs',
+		{ name: 'quality', type: 'FREEFORM' },
+	],
+	[
+		'experimentRuns.evaluate',
+		{ run_id: 'R', name: 'correctness', result: { score: 1 } },
+		'POST experiment_evaluations',
+		{ experiment_run_id: 'R', name: 'correctness', result: { score: 1 } },
+	],
+	[
+		'projectEvaluators.create',
+		{ project: 'support', name: 'live', input_mapping: { path_mapping } },
+		'POST projects/support/evaluators',
+		{ name: 'live', input_mapping: mapped },
+	],
+	[
+		'projectEvaluators.update',
+		{ project_evaluator_id: 'E', input_mapping: { path_mapping } },
+		'PATCH project_evaluators/E',
+		{ input_mapping: mapped },
+	],
+	[
+		'datasetEvaluators.create',
+		{ dataset_id: 'D', name: 'exact', input_mapping: { path_mapping } },
+		'POST datasets/D/evaluators',
+		{ name: 'exact', input_mapping: mapped },
+	],
+	[
+		'datasetEvaluators.update',
+		{ dataset_evaluator_id: 'E', description: 'n' },
+		'PATCH dataset_evaluators/E',
+		{ description: 'n' },
+	],
+])('%s sends what Phoenix expects', async (id, args, path, body) => {
+	await send(options, id, { ...args });
+	expect(paths()).toEqual([path]);
+	expect(calls[0]?.body).toEqual(body);
+});
+
 const kind = {
 	id: 'Q2F0OjE=',
 	name: 'tone',
@@ -297,6 +418,26 @@ test('makes an evaluator whose prompt can answer', async () => {
 		type: 'llm',
 		prompt: { selector: { type: 'version', prompt_version_id: 'P' } },
 		output_configs: [{ ...outputs[0], type: 'CATEGORICAL' }],
+	});
+});
+test('adds a version to a prompt with the same fields as a new one', async () => {
+	replies = [new Response('', { status: 404 })];
+	await send(options, 'prompts.create', { ...draft, model_provider: 'OPENAI' });
+	const { name: _, ...rest } = draft;
+	await send(options, 'prompts.createVersion', {
+		...rest,
+		prompt: 'answer',
+		model_provider: 'OPENAI',
+	});
+	expect(calls[2]).toMatchObject({
+		method: 'POST',
+		url: 'prompts/answer/versions',
+	});
+	expect(Object(calls[2]?.body).version).toEqual(
+		Object(calls[1]?.body).version,
+	);
+	expect(Object(calls[2]?.body).version).toMatchObject({
+		model_provider: 'OPENAI',
 	});
 });
 test.each([
