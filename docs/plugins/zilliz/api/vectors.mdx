@@ -1,0 +1,706 @@
+---
+title: "Zilliz API: Vectors"
+sidebarTitle: "Vectors"
+description: "Zilliz API reference for Vectors: 7 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vectors.get`
+
+Get rows by their primary keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.vectors.get({
+	body: {
+		collectionName: 'products',
+		id: ['1', '3'],
+		outputFields: ['color'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  id: Record<string, string | number | (string | number)[]> | JsonValue,
+  outputFields?: string[],
+  partitionNames?: string[],
+  consistencyLevel?: Strong | Eventually | "" | Bounded,
+  partitionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `scanned_remote_bytes` | `number \| string \| null` | No | — |
+| `scanned_total_bytes` | `number \| string \| null` | No | — |
+| `cache_hit_ratio` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hybridSearch
+
+`vectors.hybridSearch`
+
+Search several vector fields at once and merge the results with a rerank strategy.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.vectors.hybridSearch({
+	body: {
+		collectionName: 'products',
+		search: [{
+			data: [[0.358, -0.602, 0.184, -0.262, 0.902]],
+			annsField: 'vector',
+			limit: 10,
+		}, {
+			data: [[0.358, -0.602, 0.184, -0.262, 0.902]],
+			annsField: 'image',
+			limit: 10,
+		}],
+		rerank: {
+			strategy: 'rrf',
+			params: { k: 60 },
+		},
+		limit: 3,
+		outputFields: ['color'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionNames?: string[],
+  search: {
+    data: (number | JsonValue)[],
+    annsField?: string,
+    filter?: string,
+    groupingField?: string,
+    metricType?: L2 | IP | COSINE,
+    limit: number,
+    offset?: number,
+    params?: {
+      radius?: number,
+      range_filter?: number
+    },
+    exprParams?: Record<string, JsonValue>,
+    functionChains?: {
+      name?: string,
+      ops?: {
+        expr?: {
+          args?: JsonValue,
+          name?: JsonValue,
+          params?: JsonValue
+        },
+        inputs?: JsonValue[],
+        op?: string,
+        outputs?: JsonValue[],
+        params?: Record<string, JsonValue>
+      }[],
+      stage?: string
+    }[]
+  }[],
+  rerank?: {
+    params?: {
+      k?: number
+    },
+    strategy?: rrf | weighted
+  },
+  limit?: number,
+  groupSize?: number,
+  strictGroupSize?: boolean,
+  outputFields?: string[],
+  consistencyLevel?: Strong | Eventually | "" | Bounded,
+  functionScore?: {
+    functions?: {
+      description?: string,
+      inputFieldNames: string[],
+      name: string,
+      outputFieldNames: string[],
+      params?: Record<string, JsonValue>,
+      type: BM25 | TEXTEMBEDDING | RERANK
+    }[],
+    params?: Record<string, JsonValue>
+  },
+  offset?: number,
+  groupingField?: string,
+  functionChains?: {
+    name?: string,
+    ops?: {
+      expr?: {
+        args?: {
+          column?: JsonValue,
+          literal?: JsonValue
+        }[],
+        name?: string,
+        params?: Record<string, JsonValue>
+      },
+      inputs?: string[],
+      op?: string,
+      outputs?: string[],
+      params?: Record<string, JsonValue>
+    }[],
+    stage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `topks` | `(number \| string \| null)[] \| null` | No | — |
+| `scanned_remote_bytes` | `number \| string \| null` | No | — |
+| `scanned_total_bytes` | `number \| string \| null` | No | — |
+| `cache_hit_ratio` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  distance?: number | string | null,
+  grp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insert
+
+`vectors.insert`
+
+Add rows to a collection. It doesn't check for primary keys that exist: use vectors.upsert to replace rows.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.vectors.insert({
+	body: {
+		collectionName: 'products',
+		data: [{
+			id: 1,
+			vector: [0.358, -0.602, 0.184, -0.262, 0.902],
+			color: 'red',
+			price: 20,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  data?: Record<string, JsonValue>[],
+  partitionName?: string,
+  partialUpdate?: boolean,
+  fieldOps?: {
+    fieldName?: string,
+    op?: string,
+    path?: string
+  }[],
+  writeCondition?: {
+    field?: string,
+    onMissing?: string,
+    op?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  insertCount?: number | string | null,
+  insertIds?: (number | string | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`vectors.query`
+
+Find rows by a filter, without vectors. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.vectors.query({
+	body: {
+		collectionName: 'products',
+		filter: 'price < 50 and color == "red"',
+		outputFields: ['color', 'price'],
+		limit: 100,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  filter?: string,
+  outputFields?: string[],
+  partitionNames?: string[],
+  limit?: number,
+  offset?: number,
+  exprParams?: Record<string, JsonValue>,
+  consistencyLevel?: Strong | Session | Bounded | Eventually,
+  orderByFields?: string[],
+  groupByFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `scanned_remote_bytes` | `number \| string \| null` | No | — |
+| `scanned_total_bytes` | `number \| string \| null` | No | — |
+| `cache_hit_ratio` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  grp?: string | null,
+  count(*)?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`vectors.remove`
+
+Delete every row that matches a filter, such as `id in [1,2]`. This can't be undone. Check the match with vectors.query first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.vectors.remove({
+	body: { collectionName: 'products', filter: 'id in [1,2]' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  filter: string,
+  partitionName?: string,
+  exprParams?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleteCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`vectors.search`
+
+Find the rows whose vectors are nearest to yours, with an optional filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.vectors.search({
+	body: {
+		collectionName: 'products',
+		data: [[0.358, -0.602, 0.184, -0.262, 0.902]],
+		annsField: 'vector',
+		limit: 3,
+		filter: 'price < 50',
+		outputFields: ['color'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  data?: number[][],
+  ids?: JsonValue[],
+  annsField?: string,
+  filter?: string,
+  groupingField?: string,
+  groupSize?: number,
+  strictGroupSize?: boolean,
+  limit?: number,
+  offset?: number,
+  outputFields?: string[],
+  searchParams?: {
+    metricType?: L2 | IP | COSINE,
+    params?: {
+      radius?: number,
+      range_filter?: number
+    }
+  },
+  partitionNames?: string[],
+  consistencyLevel?: Strong | Eventually | "" | Bounded,
+  exprParams?: Record<string, JsonValue>,
+  functionScore?: {
+    functions?: {
+      description?: string,
+      inputFieldNames: string[],
+      name: string,
+      outputFieldNames: string[],
+      params?: Record<string, JsonValue>,
+      type: BM25 | TEXTEMBEDDING | RERANK
+    }[],
+    params?: Record<string, JsonValue>
+  },
+  params?: Record<string, JsonValue>,
+  functionChains?: {
+    name?: string,
+    ops?: {
+      expr?: {
+        args?: {
+          column?: JsonValue,
+          literal?: JsonValue
+        }[],
+        name?: string,
+        params?: Record<string, JsonValue>
+      },
+      inputs?: string[],
+      op?: string,
+      outputs?: string[],
+      params?: Record<string, JsonValue>
+    }[],
+    stage?: string
+  }[],
+  searchAggregation?: {
+    fields: string[],
+    size: number,
+    searchSize?: number,
+    metrics?: Record<string, {
+      op: string,
+      fieldName: string
+    }>,
+    order?: {
+      key: string,
+      direction: asc | desc
+    }[],
+    topHits?: {
+      size: number,
+      sort?: {
+        fieldName: string,
+        direction: asc | desc
+      }[]
+    },
+    subAggregation?: {
+      fields: string[],
+      size: number,
+      searchSize?: number,
+      metrics?: Record<string, {
+        op: string,
+        fieldName: string
+      }>,
+      order?: {
+        key: string,
+        direction: asc | desc
+      }[],
+      topHits?: {
+        size: number,
+        sort?: {
+          fieldName: string,
+          direction: asc | desc
+        }[]
+      },
+      subAggregation?: JsonValue
+    }
+  },
+  orderByFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `recalls` | `(number \| string \| null)[] \| null` | No | — |
+| `topks` | `(number \| string \| null)[] \| null` | No | — |
+| `scanned_remote_bytes` | `number \| string \| null` | No | — |
+| `scanned_total_bytes` | `number \| string \| null` | No | — |
+| `cache_hit_ratio` | `number \| string \| null` | No | — |
+| `aggTopks` | `(number \| string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  distance?: number | string | null,
+  grp?: string | null,
+  buckets?: {
+    count?: number | string | null,
+    hits?: Record<string, JsonValue>[] | null,
+    key?: {
+      fieldId?: string | number | null,
+      fieldName?: string | null
+    }[] | null,
+    metrics?: {
+      avg?: number | string | null,
+      max?: number | string | null,
+      min?: number | string | null,
+      n?: number | string | null,
+      total?: number | string | null
+    } | null,
+    subGroups?: Record<string, JsonValue>[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`vectors.upsert`
+
+Add rows, or replace the ones with the same primary key as a whole. With partialUpdate true, only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.vectors.upsert({
+	body: {
+		collectionName: 'products',
+		data: [{ id: 1, price: 18 }],
+		partialUpdate: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionName?: string,
+  data?: Record<string, JsonValue>[],
+  partialUpdate?: boolean,
+  fieldOps?: {
+    fieldName?: string,
+    op?: REPLACE | ARRAY_APPEND | ARRAY_REMOVE,
+    path?: string
+  }[],
+  writeCondition?: {
+    field?: string,
+    onMissing?: string,
+    op?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `scanned_remote_bytes` | `number \| string \| null` | No | — |
+| `scanned_total_bytes` | `number \| string \| null` | No | — |
+| `cache_hit_ratio` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upsertCount?: number | string | null,
+  upsertIds?: (number | string | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

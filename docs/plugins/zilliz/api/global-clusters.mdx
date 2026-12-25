@@ -1,0 +1,771 @@
+---
+title: "Zilliz API: Global Clusters"
+sidebarTitle: "Global Clusters"
+description: "Zilliz API reference for Global Clusters: 12 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSecondaries
+
+`globalClusters.addSecondaries`
+
+Add copies of a global cluster in other regions, which are billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.addSecondaries({
+	globalClusterId: 'glo-0123456789abcdef',
+	body: {
+		secondaryClusters: [{ clusterName: 'secondary-cluster-ap', regionId: 'aws-ap-southeast-1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  secondaryClusters: {
+    clusterName: string,
+    regionId: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    jobId?: string | number | null
+  }
+} | {
+  jobId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## convert
+
+`globalClusters.convert`
+
+Turn a cluster into a global one with copies in other regions, which are billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.convert({
+	body: {
+		clusterId: 'in01-xxxxxxxxxxxxxxx',
+		globalClusterName: 'my-global-cluster',
+		secondaryClusters: [{ clusterName: 'secondary-cluster-us-east', regionId: 'aws-us-east-1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clusterId: string | number,
+  globalClusterName: string,
+  secondaryClusters: {
+    clusterName: string,
+    regionId: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    jobId?: string | number | null
+  }
+} | {
+  globalClusterId: string | number,
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`globalClusters.create`
+
+Create a global cluster, billed in every region. The reply holds its admin password once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.create({
+	body: {
+		globalClusterName: 'my-global-cluster',
+		projectId: 'proj-xxxxxxxxxxxxxxx',
+		cuType: 'Performance-optimized',
+		cuSize: 4,
+		primaryCluster: { clusterName: 'my-primary-cluster', regionId: 'aws-us-west-2' },
+		secondaryClusters: [{ clusterName: 'my-secondary-cluster-1', regionId: 'aws-eu-west-1' }, { clusterName: 'my-secondary-cluster-2', regionId: 'aws-ap-southeast-1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  globalClusterName: string,
+  projectId: string | number,
+  cuType: Performance-optimized | Capacity-optimized | Tiered-storage,
+  cuSize?: number,
+  primaryCluster: {
+    clusterName: string,
+    regionId: string | number,
+    replica?: number
+  },
+  secondaryClusters: {
+    clusterName: string,
+    regionId: string | number,
+    replica?: number
+  }[],
+  autoscaling?: {
+    cu?: {
+      min?: number,
+      max?: number,
+      schedules?: {
+        cron?: string,
+        target?: number,
+        timezone?: string
+      }[]
+    },
+    replica?: {
+      min?: number,
+      max?: number,
+      schedules?: {
+        cron?: string,
+        target?: number,
+        timezone?: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    username?: string | null,
+    password?: string | null,
+    jobId?: string | number | null
+  }
+} | {
+  globalClusterId: string | number,
+  username?: string | null,
+  password?: string | null,
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## failover
+
+`globalClusters.failover`
+
+Make another region the primary one right away. Newest writes can be lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.failover({
+	globalClusterId: 'glo-0123456789abcdef',
+	body: { newPrimaryClusterId: 'in01-secondary' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  newPrimaryClusterId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    oldPrimaryClusterId?: string | number | null,
+    newPrimaryClusterId?: string | number | null,
+    jobId?: string | number | null
+  }
+} | {
+  globalClusterId: string | number,
+  oldPrimaryClusterId?: string | number | null,
+  newPrimaryClusterId?: string | number | null,
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`globalClusters.get`
+
+Get one global cluster with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.globalClusters.get({ globalClusterId: 'glo-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster to describe. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    globalClusterName?: string | null,
+    projectId?: string | number | null,
+    regionIds?: (string | null)[] | null,
+    cuType?: string | null,
+    cuSize?: number | string | null,
+    autoscaling?: {
+      cu?: {
+        min?: number | string | null,
+        max?: number | string | null,
+        schedules?: {
+          cron?: string | null,
+          target?: number | string | null,
+          timezone?: string | null
+        }[] | null
+      } | null,
+      replica?: {
+        min?: number | string | null,
+        max?: number | string | null,
+        schedules?: {
+          cron?: string | null,
+          target?: number | string | null,
+          timezone?: string | null
+        }[] | null
+      } | null
+    } | null,
+    connectAddress?: string | null,
+    createTime?: string | null,
+    clusters?: {
+      clusterId?: string | number | null,
+      clusterName?: string | null,
+      regionId?: string | number | null,
+      role?: string | null,
+      status?: string | null,
+      replica?: number | string | null
+    }[] | null
+  }
+} | {
+  globalClusterId: string | number,
+  globalClusterName?: string | null,
+  projectId?: string | number | null,
+  regionIds?: (string | null)[] | null,
+  cuType?: string | null,
+  cuSize?: number | string | null,
+  autoscaling?: {
+    cu?: {
+      min?: number | string | null,
+      max?: number | string | null,
+      schedules?: {
+        cron?: string | null,
+        target?: number | string | null,
+        timezone?: string | null
+      }[] | null
+    } | null,
+    replica?: {
+      min?: number | string | null,
+      max?: number | string | null,
+      schedules?: {
+        cron?: string | null,
+        target?: number | string | null,
+        timezone?: string | null
+      }[] | null
+    } | null
+  } | null,
+  connectAddress?: string | null,
+  createTime?: string | null,
+  clusters?: {
+    clusterId?: string | number | null,
+    clusterName?: string | null,
+    regionId?: string | number | null,
+    role?: string | null,
+    status?: string | null,
+    replica?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReplicationLag
+
+`globalClusters.getReplicationLag`
+
+See how far the other regions are behind.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.globalClusters.getReplicationLag({ globalClusterId: 'glo-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    primaryClusterId?: string | number | null,
+    primaryRegionId?: string | number | null,
+    lags?: {
+      secondaryClusterId?: string | number | null,
+      secondaryRegionId?: string | number | null,
+      lagMs?: number | string | null
+    }[] | null
+  }
+} | {
+  globalClusterId: string | number,
+  primaryClusterId?: string | number | null,
+  primaryRegionId?: string | number | null,
+  lags?: {
+    secondaryClusterId?: string | number | null,
+    secondaryRegionId?: string | number | null,
+    lagMs?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`globalClusters.list`
+
+List global clusters, which copy data between regions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.globalClusters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The number of records to include in each response. |
+| `currentPage` | `number` | No | The current page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    count?: number | string | null,
+    currentPage?: number | string | null,
+    pageSize?: number | string | null,
+    globalClusters?: {
+      globalClusterId?: string | number | null,
+      globalClusterName?: string | null,
+      projectId?: string | number | null,
+      regionIds?: (string | null)[] | null,
+      cuType?: string | null,
+      cuSize?: number | string | null,
+      connectAddress?: string | null,
+      createTime?: string | null
+    }[] | null
+  }
+} | {
+  count: number | string,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  globalClusters?: {
+    globalClusterId?: string | number | null,
+    globalClusterName?: string | null,
+    projectId?: string | number | null,
+    regionIds?: (string | null)[] | null,
+    cuType?: string | null,
+    cuSize?: number | string | null,
+    connectAddress?: string | null,
+    createTime?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRegions
+
+`globalClusters.listRegions`
+
+List the regions a global cluster can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.globalClusters.listRegions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    regionGroups?: (string | null)[][] | null
+  }
+} | {
+  regionGroups: (string | null)[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeEndpoint
+
+`globalClusters.removeEndpoint`
+
+Remove the shared endpoint of a global cluster. Clients that use it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.removeEndpoint({ globalClusterId: 'glo-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    oldGlobalClusterId?: string | number | null
+  }
+} | {
+  oldGlobalClusterId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMember
+
+`globalClusters.removeMember`
+
+Delete one member of a global cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.removeMember({ globalClusterId: 'glo-0123456789abcdef', clusterId: 'in01-0123456789abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+| `clusterId` | `string \| number` | Yes | Member cluster ID to delete. It can be either a primary or secondary member cluster ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    clusterId?: string | number | null,
+    prompt?: string | null
+  }
+} | {
+  globalClusterId: string | number,
+  clusterId?: string | number | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resize
+
+`globalClusters.resize`
+
+Change the size of a global cluster. This changes the bill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.resize({
+	globalClusterId: 'glo-0123456789abcdef',
+	body: { cuSize: 8 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cuSize?: number,
+  autoscaling?: {
+    cu?: {
+      min?: number,
+      max?: number,
+      schedules?: {
+        cron: string,
+        target: number,
+        timezone?: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    jobId?: string | number | null
+  }
+} | {
+  jobId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## switchover
+
+`globalClusters.switchover`
+
+Make another region the primary one, after it has caught up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.globalClusters.switchover({
+	globalClusterId: 'glo-0123456789abcdef',
+	body: { newPrimaryClusterId: 'in01-secondary' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalClusterId` | `string \| number` | Yes | ID of the Global Cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  newPrimaryClusterId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    globalClusterId?: string | number | null,
+    oldPrimaryClusterId?: string | number | null,
+    newPrimaryClusterId?: string | number | null,
+    jobId?: string | number | null
+  }
+} | {
+  globalClusterId: string | number,
+  oldPrimaryClusterId?: string | number | null,
+  newPrimaryClusterId?: string | number | null,
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

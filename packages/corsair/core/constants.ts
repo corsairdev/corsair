@@ -1821,6 +1821,7 @@ export const BaseProviders = [
 	'zerobounce',
 	'zettle',
 	'zigpoll',
+	'zilliz',
 	'zohoanalytics',
 	'zohobigin',
 	'zohobilling',
@@ -3664,6 +3665,7 @@ export const ProviderDisplayNames = {
 	zerobounce: 'ZeroBounce',
 	zettle: 'PayPal Point of Sale (Zettle)',
 	zigpoll: 'Zigpoll',
+	zilliz: 'Zilliz',
 	zohoanalytics: 'Zoho Analytics',
 	zohobigin: 'Zoho Bigin',
 	zohobilling: 'Zoho Billing',
@@ -5514,6 +5516,7 @@ export type AllProviders =
 	| 'zerobounce'
 	| 'zettle'
 	| 'zigpoll'
+	| 'zilliz'
 	| 'zohoanalytics'
 	| 'zohobigin'
 	| 'zohobilling'

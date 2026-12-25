@@ -1,0 +1,586 @@
+---
+title: "Zilliz API: Backups"
+sidebarTitle: "Backups"
+description: "Zilliz API reference for Backups: 9 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`backups.create`
+
+Back up a cluster or some of its collections. Backup storage is billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.backups.create({
+	clusterId: 'in01-0123456789abcde',
+	body: { backupType: 'CLUSTER' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster that needs to be backed up. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  backupType: CLUSTER | COLLECTION,
+  dbCollections?: {
+    dbName?: string,
+    collectionNames?: string[]
+  }[],
+  crossRegionCopies?: {
+    regionId?: string | number,
+    retentionDays?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  backupId?: string | number | null,
+  backupName?: string | null,
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`backups.export`
+
+Copy a backup's files to your own storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.backups.export({
+	clusterId: 'in01-0123456789abcde',
+	backupId: 'backup1_0123456789abc',
+	body: { integrationId: 'integ-xxxxxxx', directory: 'destdir/' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster that needs to be backed up. |
+| `backupId` | `string \| number` | Yes | The ID of the backup in concern. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  integrationId?: string | number,
+  directory?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`backups.get`
+
+Get one backup.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.backups.get({ clusterId: 'in01-0123456789abcde', backupId: 'backup1_0123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster that needs to be backed up. |
+| `backupId` | `string \| number` | Yes | The ID of the backup in concern. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  clusterName?: string | null,
+  regionId?: string | number | null,
+  projectId?: string | number | null,
+  backupId?: string | number | null,
+  backupName?: string | null,
+  backupType?: string | null,
+  creationMethod?: string | null,
+  status?: string | null,
+  size?: number | string | null,
+  collections?: {
+    collectionName?: string | null,
+    description?: string | null,
+    status?: string | null
+  }[] | null,
+  dbCollections?: {
+    dbName?: string | null,
+    collections?: {
+      collectionName?: string | null,
+      description?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  createTime?: string | null,
+  expireTime?: string | null,
+  restoreNewInstancePolicies?: (string | null)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPolicy
+
+`backups.getPolicy`
+
+Read the schedule of a cluster's automatic backups.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.backups.getPolicy({ clusterId: 'in01-0123456789abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster whose backup is in concern. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  status?: string | null,
+  startTime?: string | null,
+  frequency?: string | null,
+  retentionDays?: number | string | null,
+  crossRegionPolicies?: {
+    regionId?: string | number | null,
+    retentionDays?: number | string | null,
+    region?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`backups.list`
+
+List backups by project, cluster, kind and time.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.backups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | The ID of the project to which the backup belongs. |
+| `clusterId` | `string \| number` | No | The ID of the cluster to which the backup belongs. |
+| `creationMethod` | `MANUAL \| AUTO` | No | Whether the backup is created manually or automatically. |
+| `backupType` | `CLUSTER \| COLLECTION` | No | The type of resources contained in the backup file. |
+| `start` | `string` | No | The time at which Zilliz Cloud starts to make this backup. |
+| `end` | `string` | No | The time at which Zilliz Cloud finishes making this backup. |
+| `pageSize` | `number` | No | The number of records to be displayed per page. |
+| `currentPage` | `number` | No | The page number to be displayed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  backups?: {
+    backupId?: string | number | null,
+    projectId?: string | number | null,
+    backupName?: string | null,
+    backupType?: string | null,
+    creationMethod?: string | null,
+    status?: string | null,
+    size?: number | string | null,
+    expireTime?: string | null,
+    clusterId?: string | number | null,
+    clusterName?: string | null,
+    createTime?: string | null,
+    restoreNewInstancePolicies?: (string | null)[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`backups.remove`
+
+Delete a backup. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.backups.remove({ clusterId: 'in01-0123456789abcde', backupId: 'backup1_0123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster whose backup is to be deleted. |
+| `backupId` | `string \| number` | Yes | The ID of the backup to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  backupId?: string | number | null,
+  backupName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreCluster
+
+`backups.restoreCluster`
+
+Restore a backup into a new cluster, which is billed. The reply holds its admin password once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.backups.restoreCluster({
+	clusterId: 'in01-0123456789abcde',
+	backupId: 'backup1_0123456789abc',
+	body: {
+		projectId: 'proj-xxxxxxxxxxxxxxxxxxxx',
+		clusterName: 'Dedicated-12',
+		cuSize: 2,
+		collectionStatus: 'KEEP',
+		restoreVersionPolicy: 'LATEST',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster that needs to be backed up. |
+| `backupId` | `string \| number` | Yes | The ID of the backup in concern. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  clusterName: string,
+  cuSize: number,
+  collectionStatus?: KEEP | RELEASE,
+  restoreVersionPolicy?: LATEST | ORIGINAL,
+  description?: string,
+  version?: {
+    milvusVersion: string,
+    channel: GA | PUBLIC_PREVIEW | ORIGIN
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  username?: string | null,
+  password?: string | null,
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreCollections
+
+`backups.restoreCollections`
+
+Restore collections from a backup into a cluster. Name them in dbCollections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.backups.restoreCollections({
+	clusterId: 'in01-0123456789abcde',
+	backupId: 'backup1_0123456789abc',
+	body: {
+		destClusterId: 'in01-xxxxxxxxxxxxxx',
+		dbCollections: [{
+			collections: [{ collectionName: 'medium_articles', destCollectionName: 'restore_medium_articles', destCollectionStatus: 'LOADED' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster whose collection backup is in concern. |
+| `backupId` | `string \| number` | Yes | The ID of the backup in concern. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destClusterId: string | number,
+  dbCollections?: {
+    dbName?: string,
+    destDbName?: string,
+    collections?: {
+      collectionName?: string,
+      destCollectionName?: string,
+      destCollectionStatus?: LOADED | UNLOADED
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPolicy
+
+`backups.setPolicy`
+
+Set the schedule of a cluster's automatic backups, or turn them off. Send the whole schedule. Zilliz does not document what happens to parts you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.backups.setPolicy({
+	clusterId: 'in01-0123456789abcde',
+	body: {
+		frequency: '1,2,3,5',
+		startTime: '02:00-04:00',
+		retentionDays: 7,
+		enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the target cluster whose backup is in concern. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frequency?: string,
+  startTime?: string,
+  retentionDays?: number,
+  enabled: boolean,
+  crossRegionCopies?: {
+    regionId?: string | number,
+    retentionDays?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

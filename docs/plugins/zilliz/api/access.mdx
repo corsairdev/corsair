@@ -1,0 +1,460 @@
+---
+title: "Zilliz API: Access"
+sidebarTitle: "Access"
+description: "Zilliz API reference for Access: 10 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findMember
+
+`access.findMember`
+
+Find a member of the organization by email or user ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.access.findMember({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The member email address. |
+| `userId` | `string \| number` | No | The member user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | number | null,
+  name?: string | null,
+  email?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIdentity
+
+`access.getIdentity`
+
+See which account the key belongs to and its roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.access.getIdentity({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyType?: string | null,
+  orgId?: string | number | null,
+  orgName?: string | null,
+  userId?: string | number | null,
+  email?: string | null,
+  name?: string | null,
+  serviceAccountId?: string | number | null,
+  serviceAccountName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grantGroupRole
+
+`access.grantGroupRole`
+
+Give everyone in a group a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.access.grantGroupRole({ groupId: 'group-0123456789abcdef', roleId: 'r-project-reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The SCIM group ID. |
+| `roleId` | `string \| number` | Yes | The role ID. |
+| `projectId` | `string \| number` | No | Required when granting a predefined project role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+## grantMemberRole
+
+`access.grantMemberRole`
+
+Give a member a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.access.grantMemberRole({ userId: 'user-0123456789abcdef', roleId: 'r-project-reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | Organization member user ID. |
+| `roleId` | `string \| number` | Yes | ACL role ID to assign. |
+| `projectId` | `string \| number` | No | Target project ID (required for pre-defined project roles). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+## listGroupMembers
+
+`access.listGroupMembers`
+
+List the members of a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.access.listGroupMembers({ groupId: 'group-0123456789abcdef', currentPage: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The SCIM group ID. |
+| `currentPage` | `number` | Yes | The page number to return. The first page is 1. |
+| `pageSize` | `number` | Yes | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  members?: {
+    username?: string | null,
+    email?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupRoles
+
+`access.listGroupRoles`
+
+List the roles of a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.access.listGroupRoles({ groupId: 'group-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The SCIM group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgRoles?: {
+    roleId?: string | number | null,
+    roleName?: string | null,
+    roleKind?: string | null,
+    assignedBy?: string | null
+  }[] | null,
+  projectRoles?: {
+    projectId?: string | number | null,
+    roles?: {
+      roleId?: string | number | null,
+      roleName?: string | null,
+      roleKind?: string | null,
+      assignedBy?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`access.listGroups`
+
+List user groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.access.listGroups({ currentPage: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupName` | `string` | No | A substring to match against group display names. |
+| `currentPage` | `number` | Yes | The page number to return. The first page is 1. |
+| `pageSize` | `number` | Yes | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  groups?: {
+    groupId?: string | number | null,
+    groupName?: string | null,
+    memberCount?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberRoles
+
+`access.listMemberRoles`
+
+List the roles of a member.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.access.listMemberRoles({ userId: 'user-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | Organization member user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgRoles?: {
+    roleId?: string | number | null,
+    roleName?: string | null,
+    roleKind?: string | null,
+    assignedBy?: string | null
+  }[] | null,
+  projectRoles?: {
+    projectId?: string | number | null,
+    roles?: {
+      roleId?: string | number | null,
+      roleName?: string | null,
+      roleKind?: string | null,
+      assignedBy?: string | null
+    }[] | null
+  }[] | null,
+  orgRolesFromGroups?: {
+    roleId?: string | number | null,
+    roleName?: string | null,
+    roleKind?: string | null,
+    assignedBy?: string | null
+  }[] | null,
+  projectRolesFromGroups?: {
+    projectId?: string | number | null,
+    roles?: {
+      roleId?: string | number | null,
+      roleName?: string | null,
+      roleKind?: string | null,
+      assignedBy?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeGroupRole
+
+`access.revokeGroupRole`
+
+Take a role from a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.access.revokeGroupRole({ groupId: 'group-0123456789abcdef', roleId: 'r-project-reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The SCIM group ID. |
+| `roleId` | `string \| number` | Yes | The role ID. |
+| `projectId` | `string \| number` | No | Required when revoking a predefined project role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+## revokeMemberRole
+
+`access.revokeMemberRole`
+
+Take a role from a member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.access.revokeMemberRole({ userId: 'user-0123456789abcdef', roleId: 'r-project-reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | Organization member user ID. |
+| `roleId` | `string \| number` | Yes | ACL role ID to revoke. |
+| `projectId` | `string \| number` | No | Target project ID (required for pre-defined project roles). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+

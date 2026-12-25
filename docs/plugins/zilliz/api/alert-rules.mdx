@@ -1,0 +1,380 @@
+---
+title: "Zilliz API: Alert Rules"
+sidebarTitle: "Alert Rules"
+description: "Zilliz API reference for Alert Rules: 4 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertRules.create`
+
+Create an alert rule. Zilliz messages the people or channels in actions when it fires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.alertRules.create({
+	body: {
+		id: '12391290837zs09sad0d09123',
+		projectId: 'proj-b44a39b0c51cf21791a841',
+		ruleName: 'my alert name',
+		level: 'CRITICAL',
+		metricName: 'REQUEST_LATENCY_SEARCH_P99',
+		threshold: '70',
+		windowSize: '10',
+		targetClusterIds: ['in01-xxxxxxxxxxxx'],
+		enabled: true,
+		sendResolved: true,
+		actions: [{
+			type: 'EMAIL',
+			config: {
+				recipients: {
+					members: ['your-email@your-org.com'],
+					orgRoles: ['OWNER', 'MEMBER', 'BILLING_ADMIN'],
+					projectRoles: ['OWNER', 'MEMBER'],
+				},
+			},
+		}, {
+			type: 'SMS',
+			config: {
+				recipients: {
+					members: ['your-email@your-org.com'],
+					orgRoles: ['OWNER', 'MEMBER', 'BILLING_ADMIN'],
+					projectRoles: ['OWNER', 'MEMBER'],
+				},
+			},
+		}, {
+			type: 'WEBHOOK',
+			config: { url: 'https://xxxx' },
+		}, {
+			type: 'SLACK',
+			config: { webhookUrl: 'https://xxxx' },
+		}, {
+			type: 'LARK',
+			config: { webhookUrl: 'https://xxxx' },
+		}, {
+			type: 'WECOM',
+			config: { webhookUrl: 'https://xxxx' },
+		}, {
+			type: 'PAGERDUTY',
+			config: { region: 'US', apiKey: '...' },
+		}, {
+			type: 'OPSGENIE',
+			config: { region: 'US', apiKey: '...' },
+		}],
+		comparisonMethod: 'GREATER_THAN',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  ruleName?: string,
+  level: WARNING | CRITICAL,
+  metricName: string,
+  threshold?: string,
+  windowSize?: string,
+  enabled: boolean,
+  sendResolved: boolean,
+  actions: {
+    type: NOTIFY_ORG | EMAIL | SMS | PAGERDUTY | OPSGENIE | SLACK | WECOM | DINGTALK | LARK | WEBHOOK,
+    config: Record<string, JsonValue>
+  }[],
+  comparisonMethod: GREATER_THAN | LESS_THAN | GREATER_THAN_OR_EQUAL | LESS_THAN_OR_EQUAL | EQUAL,
+  targetInstanceIds?: string[],
+  metricUnit?: string,
+  repeatIntervalSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  orgId?: string | number | null,
+  projectId?: string | number | null,
+  enabled?: boolean | null,
+  sendResolved?: boolean | null,
+  level?: string | null,
+  ruleName?: string | null,
+  metricName?: string | null,
+  metricUnit?: string | null,
+  windowSize?: string | null,
+  threshold?: string | null,
+  comparisonMethod?: string | null,
+  targetInstanceIds?: (string | null)[] | null,
+  actions?: {
+    type?: string | null,
+    config?: Record<string, JsonValue> | null
+  }[] | null,
+  repeatIntervalSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alertRules.list`
+
+List alert rules of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.alertRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | The ID of the project to which the alert rules belong. |
+| `pageSize` | `number` | No | The number of items to return in each page. |
+| `currentPage` | `number` | No | The page number to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  alertRules?: {
+    id?: string | number | null,
+    orgId?: string | number | null,
+    projectId?: string | number | null,
+    enabled?: boolean | null,
+    sendResolved?: boolean | null,
+    level?: string | null,
+    ruleName?: string | null,
+    metricName?: string | null,
+    metricUnit?: string | null,
+    windowSize?: string | null,
+    threshold?: string | null,
+    comparisonMethod?: string | null,
+    targetInstanceIds?: (string | null)[] | null,
+    actions?: {
+      type?: string | null,
+      config?: Record<string, JsonValue> | null
+    }[] | null,
+    repeatIntervalSeconds?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`alertRules.remove`
+
+Delete an alert rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.alertRules.remove({ alertRuleId: 'alert-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertRuleId` | `string \| number` | Yes | The ID of the alert rule to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## replace
+
+`alertRules.replace`
+
+Replace an alert rule, including who is told. Send every field you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.alertRules.replace({
+	alertRuleId: 'alert-0123456789abcdef',
+	body: {
+		id: '12391290837zs09sad0d09123',
+		projectId: 'proj-b44a39b0c51cf21791a841',
+		ruleName: 'my alert name',
+		level: 'CRITICAL',
+		metricName: 'REQUEST_LATENCY_SEARCH_P99',
+		threshold: '70',
+		windowSize: '10',
+		targetClusterIds: ['in01-xxxxxxxxxxxx'],
+		enabled: true,
+		sendResolved: true,
+		actions: [{
+			type: 'EMAIL',
+			config: {
+				recipients: {
+					members: ['your-email@your-org.com'],
+					orgRoles: ['OWNER', 'MEMBER', 'BILLING_ADMIN'],
+					projectRoles: ['OWNER', 'MEMBER'],
+				},
+			},
+		}, {
+			type: 'SMS',
+			config: {
+				recipients: {
+					members: ['your-email@your-org.com'],
+					orgRoles: ['OWNER', 'MEMBER', 'BILLING_ADMIN'],
+					projectRoles: ['OWNER', 'MEMBER'],
+				},
+			},
+		}, {
+			type: 'WEBHOOK',
+			config: { url: 'https://xxxx' },
+		}, {
+			type: 'SLACK',
+			config: { webhookUrl: 'https://xxxx' },
+		}, {
+			type: 'LARK',
+			config: { webhookUrl: 'https://xxxx' },
+		}, {
+			type: 'WECOM',
+			config: { webhookUrl: 'https://xxxx' },
+		}, {
+			type: 'PAGERDUTY',
+			config: { region: 'US', apiKey: '...' },
+		}, {
+			type: 'OPSGENIE',
+			config: { region: 'US', apiKey: '...' },
+		}],
+		comparisonMethod: 'GREATER_THAN',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertRuleId` | `string \| number` | Yes | The ID of the alert rule to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ruleName?: string,
+  level: WARNING | CRITICAL,
+  metricName: string,
+  threshold?: string,
+  windowSize?: string,
+  enabled: boolean,
+  sendResolved: boolean,
+  actions: {
+    type: NOTIFY_ORG | EMAIL | SMS | PAGERDUTY | OPSGENIE | SLACK | WECOM | DINGTALK | LARK | WEBHOOK,
+    config: Record<string, JsonValue>
+  }[],
+  comparisonMethod: GREATER_THAN | LESS_THAN | GREATER_THAN_OR_EQUAL | LESS_THAN_OR_EQUAL | EQUAL,
+  targetInstanceIds?: string[],
+  repeatIntervalSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  orgId?: string | number | null,
+  projectId?: string | number | null,
+  enabled?: boolean | null,
+  sendResolved?: boolean | null,
+  level?: string | null,
+  ruleName?: string | null,
+  metricName?: string | null,
+  metricUnit?: string | null,
+  windowSize?: string | null,
+  threshold?: string | null,
+  comparisonMethod?: string | null,
+  targetInstanceIds?: (string | null)[] | null,
+  actions?: {
+    type?: string | null,
+    config?: Record<string, JsonValue> | null
+  }[] | null,
+  repeatIntervalSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

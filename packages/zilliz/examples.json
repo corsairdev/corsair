@@ -1,0 +1,7479 @@
+[
+  {
+    "id": "vectors.search",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup",
+        "data": [
+          [
+            0.3580376395471989, -0.6023495712049978, 0.18414012509913835,
+            -0.26286205330961354, 0.9029438446296592
+          ]
+        ],
+        "annsField": "vector",
+        "limit": 3,
+        "outputFields": ["color"],
+        "functionChains": [
+          {
+            "name": "l2",
+            "stage": "FunctionChainStageL2Rerank",
+            "ops": [
+              {
+                "op": "map",
+                "outputs": ["new_score"],
+                "expr": {
+                  "name": "num_combine",
+                  "args": [
+                    {
+                      "column": "$score"
+                    },
+                    {
+                      "literal": 2.5
+                    }
+                  ],
+                  "params": {
+                    "mode": "weighted"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "searchAggregation": {
+          "fields": ["color"],
+          "size": 10,
+          "order": [
+            {
+              "key": "_count",
+              "direction": "desc"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "vectors.search",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "color": "orange_6781",
+          "distance": 1,
+          "id": 448300048035776800
+        },
+        {
+          "color": "red_4794",
+          "distance": 0.9353201,
+          "id": 448300048035776800
+        },
+        {
+          "color": "grey_8510",
+          "distance": 0.7733054,
+          "id": 448300048035776800
+        }
+      ]
+    }
+  },
+  {
+    "id": "vectors.hybridSearch",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "search": [
+          {
+            "data": [[0.673437956701697, 0.739243747672878]],
+            "annsField": "float_vector_1",
+            "limit": 10,
+            "outputFields": ["*"]
+          },
+          {
+            "data": [[0.075384179256879, 0.9971545645073111]],
+            "annsField": "float_vector_2",
+            "limit": 10,
+            "outputFields": ["*"]
+          }
+        ],
+        "rerank": {
+          "strategy": "rrf",
+          "params": {
+            "k": 10
+          }
+        },
+        "limit": 3,
+        "outputFields": ["user_id", "word_count", "book_describe"]
+      }
+    }
+  },
+  {
+    "id": "vectors.hybridSearch",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": [
+        {
+          "book_describe": "book_105",
+          "distance": 0.09090909,
+          "id": 450519760774180800,
+          "user_id": 5,
+          "word_count": 105
+        },
+        {
+          "book_describe": "book_246",
+          "distance": 0.09090909,
+          "id": 450519760774180900,
+          "user_id": 46,
+          "word_count": 246
+        },
+        {
+          "book_describe": "book_367",
+          "distance": 0.08333333600000001,
+          "id": 450519760774181060,
+          "user_id": 67,
+          "word_count": 367
+        }
+      ]
+    }
+  },
+  {
+    "id": "vectors.query",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup",
+        "filter": "color like \"red_%\"",
+        "outputFields": ["color"],
+        "limit": 3,
+        "orderByFields": ["color:asc"]
+      }
+    }
+  },
+  {
+    "id": "vectors.query",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": [
+        {
+          "color": "red_7025",
+          "id": 1
+        },
+        {
+          "color": "red_4794",
+          "id": 4
+        },
+        {
+          "color": "red_9392",
+          "id": 6
+        }
+      ]
+    }
+  },
+  {
+    "id": "vectors.get",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup",
+        "id": [1, 3, 5],
+        "outputFields": ["color"]
+      }
+    }
+  },
+  {
+    "id": "vectors.get",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "color": "red_7025",
+          "id": 1
+        },
+        {
+          "color": "pink_9298",
+          "id": 3
+        },
+        {
+          "color": "yellow_4222",
+          "id": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "vectors.insert",
+    "args": {
+      "body": {
+        "data": [
+          {
+            "id": 0,
+            "vector": [
+              0.3580376395471989, -0.6023495712049978, 0.18414012509913835,
+              -0.26286205330961354, 0.9029438446296592
+            ],
+            "color": "pink_8682"
+          },
+          {
+            "id": 1,
+            "vector": [
+              0.19886812562848388, 0.06023560599112088, 0.6976963061752597,
+              0.2614474506242501, 0.838729485096104
+            ],
+            "color": "red_7025"
+          },
+          {
+            "id": 2,
+            "vector": [
+              0.43742130801983836, -0.5597502546264526, 0.6457887650909682,
+              0.7894058910881185, 0.20785793220625592
+            ],
+            "color": "orange_6781"
+          },
+          {
+            "id": 3,
+            "vector": [
+              0.3172005263489739, 0.9719044792798428, -0.36981146090600725,
+              -0.4860894583077995, 0.95791889146345
+            ],
+            "color": "pink_9298"
+          },
+          {
+            "id": 4,
+            "vector": [
+              0.4452349528804562, -0.8757026943054742, 0.8220779437047674,
+              0.46406290649483184, 0.30337481143159106
+            ],
+            "color": "red_4794"
+          },
+          {
+            "id": 5,
+            "vector": [
+              0.985825131989184, -0.8144651566660419, 0.6299267002202009,
+              0.1206906911183383, -0.1446277761879955
+            ],
+            "color": "yellow_4222"
+          },
+          {
+            "id": 6,
+            "vector": [
+              0.8371977790571115, -0.015764369584852833, -0.31062937026679327,
+              -0.562666951622192, -0.8984947637863987
+            ],
+            "color": "red_9392"
+          },
+          {
+            "id": 7,
+            "vector": [
+              -0.33445148015177995, -0.2567135004164067, 0.8987539745369246,
+              0.9402995886420709, 0.5378064918413052
+            ],
+            "color": "grey_8510"
+          },
+          {
+            "id": 8,
+            "vector": [
+              0.39524717779832685, 0.4000257286739164, -0.5890507376891594,
+              -0.8650502298996872, -0.6140360785406336
+            ],
+            "color": "white_9381"
+          },
+          {
+            "id": 9,
+            "vector": [
+              0.5718280481994695, 0.24070317428066512, -0.3737913482606834,
+              -0.06726932177492717, -0.6980531615588608
+            ],
+            "color": "purple_4976"
+          }
+        ],
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "vectors.insert",
+    "response": {
+      "code": 0,
+      "data": {
+        "insertCount": 10,
+        "insertIds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      }
+    }
+  },
+  {
+    "id": "vectors.upsert",
+    "args": {
+      "body": {
+        "data": [
+          {
+            "id": 0,
+            "vector": [
+              0.3580376395471989, -0.6023495712049978, 0.18414012509913835,
+              -0.26286205330961354, 0.9029438446296592
+            ],
+            "color": "pink_8682"
+          },
+          {
+            "id": 1,
+            "vector": [
+              0.19886812562848388, 0.06023560599112088, 0.6976963061752597,
+              0.2614474506242501, 0.838729485096104
+            ],
+            "color": "red_7025"
+          },
+          {
+            "id": 2,
+            "vector": [
+              0.43742130801983836, -0.5597502546264526, 0.6457887650909682,
+              0.7894058910881185, 0.20785793220625592
+            ],
+            "color": "orange_6781"
+          },
+          {
+            "id": 3,
+            "vector": [
+              0.3172005263489739, 0.9719044792798428, -0.36981146090600725,
+              -0.4860894583077995, 0.95791889146345
+            ],
+            "color": "pink_9298"
+          },
+          {
+            "id": 4,
+            "vector": [
+              0.4452349528804562, -0.8757026943054742, 0.8220779437047674,
+              0.46406290649483184, 0.30337481143159106
+            ],
+            "color": "red_4794"
+          },
+          {
+            "id": 5,
+            "vector": [
+              0.985825131989184, -0.8144651566660419, 0.6299267002202009,
+              0.1206906911183383, -0.1446277761879955
+            ],
+            "color": "yellow_4222"
+          },
+          {
+            "id": 6,
+            "vector": [
+              0.8371977790571115, -0.015764369584852833, -0.31062937026679327,
+              -0.562666951622192, -0.8984947637863987
+            ],
+            "color": "red_9392"
+          },
+          {
+            "id": 7,
+            "vector": [
+              -0.33445148015177995, -0.2567135004164067, 0.8987539745369246,
+              0.9402995886420709, 0.5378064918413052
+            ],
+            "color": "grey_8510"
+          },
+          {
+            "id": 8,
+            "vector": [
+              0.39524717779832685, 0.4000257286739164, -0.5890507376891594,
+              -0.8650502298996872, -0.6140360785406336
+            ],
+            "color": "white_9381"
+          },
+          {
+            "id": 9,
+            "vector": [
+              0.5718280481994695, 0.24070317428066512, -0.3737913482606834,
+              -0.06726932177492717, -0.6980531615588608
+            ],
+            "color": "purple_4976"
+          }
+        ],
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "vectors.upsert",
+    "args": {
+      "body": {
+        "collectionName": "product_catalog",
+        "data": [
+          {
+            "id": 1,
+            "tags": ["featured"]
+          }
+        ],
+        "partialUpdate": true,
+        "fieldOps": [
+          {
+            "fieldName": "tags",
+            "op": "ARRAY_APPEND"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "vectors.upsert",
+    "response": {
+      "code": 0,
+      "data": {
+        "upsertCount": 10,
+        "upsertIds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      }
+    }
+  },
+  {
+    "id": "vectors.remove",
+    "args": {
+      "body": {
+        "collectionName": "medium_articles",
+        "filter": "id == 4321034832910"
+      }
+    }
+  },
+  {
+    "id": "vectors.remove",
+    "args": {
+      "body": {
+        "collectionName": "medium_articles",
+        "filter": "reading_time > 15"
+      }
+    }
+  },
+  {
+    "id": "vectors.remove",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": {
+        "deleteCount": 1
+      }
+    }
+  },
+  {
+    "id": "collections.list",
+    "args": {
+      "body": {
+        "dbName": "my_database"
+      }
+    }
+  },
+  {
+    "id": "collections.list",
+    "response": {
+      "code": 0,
+      "data": ["quick_setup_new", "customized_setup_1", "customized_setup_2"]
+    }
+  },
+  {
+    "id": "collections.get",
+    "args": {
+      "body": {
+        "collectionName": "test_collection"
+      }
+    }
+  },
+  {
+    "id": "collections.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "aliases": [],
+        "autoId": false,
+        "collectionID": 448707763883002000,
+        "collectionName": "test_collection",
+        "consistencyLevel": "Bounded",
+        "description": "",
+        "enableDynamicField": true,
+        "fields": [
+          {
+            "autoId": false,
+            "description": "",
+            "id": 100,
+            "name": "id",
+            "partitionKey": false,
+            "primaryKey": true,
+            "type": "Int64"
+          },
+          {
+            "autoId": false,
+            "description": "",
+            "id": 101,
+            "name": "vector",
+            "params": [
+              {
+                "key": "dim",
+                "value": "5"
+              }
+            ],
+            "partitionKey": false,
+            "primaryKey": false,
+            "type": "FloatVector"
+          }
+        ],
+        "indexes": [
+          {
+            "fieldName": "vector",
+            "indexName": "vector",
+            "metricType": "COSINE"
+          }
+        ],
+        "load": "LoadStateLoaded",
+        "partitionsNum": 1,
+        "properties": [],
+        "shardsNum": 1
+      }
+    }
+  },
+  {
+    "id": "collections.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "aliases": [],
+        "autoId": false,
+        "collectionID": 448707763883002000,
+        "collectionName": "test_collection",
+        "consistencyLevel": "Bounded",
+        "description": "",
+        "enableDynamicField": true,
+        "fields": [
+          {
+            "autoId": false,
+            "description": "",
+            "id": 100,
+            "name": "id",
+            "partitionKey": false,
+            "primaryKey": true,
+            "type": "Int64"
+          },
+          {
+            "autoId": false,
+            "description": "",
+            "id": 101,
+            "name": "vector",
+            "params": [
+              {
+                "key": "dim",
+                "value": "5"
+              }
+            ],
+            "partitionKey": false,
+            "primaryKey": false,
+            "type": "FloatVector"
+          }
+        ],
+        "indexes": [
+          {
+            "fieldName": "vector",
+            "indexName": "vector",
+            "metricType": "COSINE"
+          }
+        ],
+        "load": "LoadStateLoaded",
+        "partitionsNum": 1,
+        "properties": []
+      }
+    }
+  },
+  {
+    "id": "collections.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "aliases": [],
+        "autoId": false,
+        "collectionID": 448707763883002000,
+        "collectionName": "test_collection",
+        "consistencyLevel": "Bounded",
+        "description": "",
+        "enableDynamicField": true,
+        "externalSource": "volume://volume-vdc/demo_lance/",
+        "externalSpec": "{\"format\":\"lance-table\"}",
+        "fields": [
+          {
+            "autoId": false,
+            "description": "",
+            "id": 100,
+            "name": "id",
+            "partitionKey": false,
+            "primaryKey": true,
+            "type": "Int64"
+          },
+          {
+            "autoId": false,
+            "description": "",
+            "id": 101,
+            "name": "vector",
+            "params": [
+              {
+                "key": "dim",
+                "value": "5"
+              }
+            ],
+            "partitionKey": false,
+            "primaryKey": false,
+            "type": "FloatVector"
+          }
+        ],
+        "indexes": [
+          {
+            "fieldName": "vector",
+            "indexName": "vector",
+            "metricType": "COSINE"
+          }
+        ],
+        "load": "LoadStateLoaded",
+        "partitionsNum": 1,
+        "properties": []
+      }
+    }
+  },
+  {
+    "id": "collections.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "collectionName": "documents_with_chunks",
+        "fields": [
+          {
+            "id": 100,
+            "name": "document_id",
+            "primaryKey": true,
+            "type": "Int64"
+          },
+          {
+            "id": 101,
+            "name": "document_vector",
+            "primaryKey": false,
+            "type": "FloatVector"
+          }
+        ],
+        "structFields": [
+          {
+            "id": 102,
+            "name": "chunks",
+            "description": "Chunk-level scalar and vector values.",
+            "type": "ArrayOfStruct",
+            "fields": [
+              {
+                "id": 103,
+                "name": "positions",
+                "type": "Int32"
+              },
+              {
+                "id": 104,
+                "name": "vectors",
+                "type": "FloatVector"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "collections.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "aliases": [],
+        "autoId": false,
+        "collectionID": 448707763883002000,
+        "collectionName": "test_collection",
+        "consistencyLevel": "Bounded",
+        "description": "",
+        "enableDynamicField": true,
+        "externalSource": "milvus://in01-xxxxxxxxxxxxxxx/default/orders",
+        "externalSpec": "{\"format\":\"milvus-table\"}",
+        "fields": [
+          {
+            "autoId": false,
+            "description": "",
+            "id": 100,
+            "name": "id",
+            "partitionKey": false,
+            "primaryKey": true,
+            "type": "Int64"
+          },
+          {
+            "autoId": false,
+            "description": "",
+            "id": 101,
+            "name": "vector",
+            "params": [
+              {
+                "key": "dim",
+                "value": "5"
+              }
+            ],
+            "partitionKey": false,
+            "primaryKey": false,
+            "type": "FloatVector"
+          }
+        ],
+        "indexes": [
+          {
+            "fieldName": "vector",
+            "indexName": "vector",
+            "metricType": "COSINE"
+          }
+        ],
+        "load": "LoadStateLoaded",
+        "partitionsNum": 1,
+        "properties": []
+      }
+    }
+  },
+  {
+    "id": "collections.exists",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.exists",
+    "response": {
+      "code": 0,
+      "data": {
+        "has": true
+      }
+    }
+  },
+  {
+    "id": "collections.getStats",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.getStats",
+    "response": {
+      "code": 0,
+      "data": {
+        "rowCount": 0
+      }
+    }
+  },
+  {
+    "id": "collections.getLoadState",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.getLoadState",
+    "response": {
+      "code": 0,
+      "data": {
+        "loadProgress": 100,
+        "loadState": "LoadStateLoaded"
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "dimension": 5
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "custom_quick_setup",
+        "dimension": 5,
+        "primaryFieldName": "my_id",
+        "idType": "VarChar",
+        "vectorFieldName": "my_vector",
+        "metric_type": "L2",
+        "autoId": true,
+        "params": {
+          "max_length": "512"
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "custom_setup",
+        "schema": {
+          "autoId": false,
+          "enableDynamicField": false,
+          "fields": [
+            {
+              "fieldName": "my_id",
+              "dataType": "Int64",
+              "isPrimary": true
+            },
+            {
+              "fieldName": "my_vector",
+              "dataType": "FloatVector",
+              "elementTypeParams": {
+                "dim": "5"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "custom_setup_indexed",
+        "schema": {
+          "autoId": false,
+          "enableDynamicField": false,
+          "fields": [
+            {
+              "fieldName": "my_id",
+              "dataType": "Int64",
+              "isPrimary": true
+            },
+            {
+              "fieldName": "my_vector",
+              "dataType": "FloatVector",
+              "elementTypeParams": {
+                "dim": "5"
+              }
+            }
+          ]
+        },
+        "indexParams": [
+          {
+            "fieldName": "my_vector",
+            "metricType": "COSINE",
+            "indexName": "my_vector",
+            "params": {
+              "index_type": "AUTOINDEX"
+            }
+          },
+          {
+            "fieldName": "my_id",
+            "indexName": "my_id",
+            "params": {
+              "index_type": "STL_SORT"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "custom_setup_indexed",
+        "schema": {
+          "autoId": false,
+          "enableDynamicField": false,
+          "fields": [
+            {
+              "fieldName": "my_id",
+              "dataType": "Int64",
+              "isPrimary": true
+            },
+            {
+              "fieldName": "my_vector",
+              "dataType": "FloatVector",
+              "elementTypeParams": {
+                "dim": "5"
+              }
+            }
+          ]
+        },
+        "indexParams": [
+          {
+            "fieldName": "my_vector",
+            "metricType": "COSINE",
+            "indexName": "my_vector",
+            "params": {
+              "index_type": "IVF_FLAT",
+              "nlist": 1024
+            }
+          },
+          {
+            "fieldName": "my_id",
+            "indexName": "my_id",
+            "params": {
+              "index_type": "STL_SORT"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "schema": {
+          "externalSource": "volume://my_volume/path/to/a/folder",
+          "externalSpec": "{\"format\": \"parquet\"}",
+          "fields": [
+            {
+              "fieldName": "product_id",
+              "dataType": "Int64",
+              "externalField": "id"
+            },
+            {
+              "fieldName": "product_name",
+              "dataType": "VarChar",
+              "elementTypeParams": {
+                "max_length": "256"
+              },
+              "externalField": "name"
+            },
+            {
+              "fieldName": "embedding",
+              "dataType": "FloatVector",
+              "elementTypeParams": {
+                "dim": "768"
+              },
+              "externalField": "vector"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "schema": {
+          "externalSource": "s3://s3.<region-id>.amazonaws.com/<bucket>/",
+          "externalSpec": "{\"format\": \"parquet\", \"extfs\": {\"access_key_id\": \"AKIA...\", \"access_key_value\": \"u4Lh...\", \"region\": \"us-west-2\", \"cloud_provider\": \"aws\", \"use_ssl\": \"true\", \"use_virtual_host\": \"true\"}}",
+          "fields": [
+            {
+              "fieldName": "product_id",
+              "dataType": "Int64",
+              "externalField": "id"
+            },
+            {
+              "fieldName": "product_name",
+              "dataType": "VarChar",
+              "elementTypeParams": {
+                "max_length": "256"
+              },
+              "externalField": "name"
+            },
+            {
+              "fieldName": "embedding",
+              "dataType": "FloatVector",
+              "elementTypeParams": {
+                "dim": "768"
+              },
+              "externalField": "vector"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "args": {
+      "body": {
+        "collectionName": "documents_with_chunks",
+        "schema": {
+          "autoId": false,
+          "fields": [
+            {
+              "fieldName": "document_id",
+              "dataType": "Int64",
+              "isPrimary": true
+            },
+            {
+              "fieldName": "document_vector",
+              "dataType": "FloatVector",
+              "elementTypeParams": {
+                "dim": 2
+              }
+            }
+          ],
+          "structFields": [
+            {
+              "fieldName": "chunks",
+              "description": "Chunk-level scalar and vector values.",
+              "typeParams": {
+                "max_capacity": 4
+              },
+              "fields": [
+                {
+                  "fieldName": "positions",
+                  "dataType": "Int32"
+                },
+                {
+                  "fieldName": "vectors",
+                  "dataType": "FloatVector",
+                  "elementTypeParams": {
+                    "dim": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "indexParams": [
+          {
+            "fieldName": "document_vector",
+            "indexName": "document_vector_idx",
+            "metricType": "L2"
+          },
+          {
+            "fieldName": "chunks[vectors]",
+            "indexName": "chunk_vectors_idx",
+            "metricType": "L2"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "collections.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.rename",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "newCollectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.rename",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.updateProperties",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "properties": {
+          "mmap.enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.updateProperties",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.removeProperties",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "propertyKeys": ["mmap.enabled"]
+      }
+    }
+  },
+  {
+    "id": "collections.removeProperties",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.addField",
+    "args": {
+      "body": {
+        "dbName": "test_db",
+        "collectionName": "test_collection",
+        "schema": {
+          "fieldName": "new_field",
+          "dataType": "VARCHAR",
+          "nullable": true,
+          "defaultValue": "default_value",
+          "elementTypeParams": {
+            "max_length": 255
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.addField",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.addStructField",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "documents",
+        "schema": {
+          "fieldName": "chunks",
+          "dataType": "ArrayOfStruct",
+          "fields": [
+            {
+              "fieldName": "text",
+              "dataType": "Array",
+              "elementDataType": "VarChar",
+              "elementTypeParams": {
+                "max_length": 1024
+              }
+            }
+          ],
+          "typeParams": {
+            "max_capacity": 100
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.updateField",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "fieldName": "my_varchar",
+        "fieldParams": {
+          "max_length": 100
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.updateField",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.removeField",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "documents",
+        "fieldName": "obsolete_field"
+      }
+    }
+  },
+  {
+    "id": "collections.removeField",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.addFunction",
+    "args": {
+      "body": {
+        "collectionName": "my_collection",
+        "function": {
+          "name": "bm25_fn",
+          "type": "BM25",
+          "inputFieldNames": ["text"],
+          "outputFieldNames": ["sparse"]
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.addFunction",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.addFunctionField",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "documents",
+        "function": {
+          "name": "bm25_fn",
+          "type": "BM25",
+          "inputFieldNames": ["text"],
+          "outputFieldNames": ["sparse"]
+        },
+        "outputField": {
+          "fieldName": "sparse",
+          "dataType": "SparseFloatVector"
+        },
+        "indexParams": {
+          "metricType": "BM25",
+          "fieldName": "sparse",
+          "indexName": "sparse_index",
+          "params": {
+            "index_type": "SPARSE_INVERTED_INDEX"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.addFunctionField",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.updateFunction",
+    "args": {
+      "body": {
+        "collectionName": "my_collection",
+        "functionName": "bm25_fn",
+        "function": {
+          "name": "bm25_fn",
+          "type": "BM25",
+          "inputFieldNames": ["text"],
+          "outputFieldNames": ["sparse"]
+        }
+      }
+    }
+  },
+  {
+    "id": "collections.updateFunction",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.removeFunction",
+    "args": {
+      "body": {
+        "collectionName": "my_collection",
+        "FunctionName": "bm25_fn"
+      }
+    }
+  },
+  {
+    "id": "collections.removeFunction",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.removeFunctionField",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "documents",
+        "functionName": "bm25_fn"
+      }
+    }
+  },
+  {
+    "id": "collections.removeFunctionField",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.load",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.load",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.release",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.release",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.refreshLoad",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "collections.refreshLoad",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.flush",
+    "args": {
+      "body": {
+        "collectionName": "test_collection"
+      }
+    }
+  },
+  {
+    "id": "collections.flush",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.compact",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "isClustering": "true"
+      }
+    }
+  },
+  {
+    "id": "collections.compact",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.truncate",
+    "args": {
+      "body": {
+        "collectionName": "my_collection"
+      }
+    }
+  },
+  {
+    "id": "collections.truncate",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.remove",
+    "args": {
+      "body": {
+        "collectionName": "my_collection"
+      }
+    }
+  },
+  {
+    "id": "collections.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "collections.analyzeText",
+    "args": {
+      "body": {
+        "text": ["Hello world"],
+        "analyzerParams": "{\"type\": \"standard\"}",
+        "withDetail": false
+      }
+    }
+  },
+  {
+    "id": "collections.analyzeText",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "tokens": ["hello", "world"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "partitions.list",
+    "args": {
+      "body": {
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "partitions.list",
+    "response": {
+      "code": 0,
+      "data": ["_default"]
+    }
+  },
+  {
+    "id": "partitions.exists",
+    "args": {
+      "body": {
+        "partitionName": "january",
+        "collectionName": "test_collection"
+      }
+    }
+  },
+  {
+    "id": "partitions.exists",
+    "response": {
+      "code": 0,
+      "data": {
+        "has": true
+      }
+    }
+  },
+  {
+    "id": "partitions.getStats",
+    "args": {
+      "body": {
+        "partitionName": "january",
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "partitions.getStats",
+    "response": {
+      "code": 0,
+      "data": {
+        "rowCount": 0
+      }
+    }
+  },
+  {
+    "id": "partitions.create",
+    "args": {
+      "body": {
+        "partitionName": "january",
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "partitions.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "partitions.load",
+    "args": {
+      "body": {
+        "collectionName": "medium_articles",
+        "partitionNames": ["partition_1", "partition_2"]
+      }
+    }
+  },
+  {
+    "id": "partitions.load",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "partitions.release",
+    "args": {
+      "body": {
+        "partitionNames": ["_default", "january"],
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "partitions.release",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "partitions.remove",
+    "args": {
+      "body": {
+        "partitionName": "january",
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "partitions.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "indexes.list",
+    "args": {
+      "body": {
+        "collectionName": "test_collection"
+      }
+    }
+  },
+  {
+    "id": "indexes.list",
+    "response": {
+      "code": 0,
+      "data": ["my_vector_index"]
+    }
+  },
+  {
+    "id": "indexes.get",
+    "args": {
+      "body": {
+        "indexName": "vector",
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "indexes.get",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "indexName": "embedding_idx",
+          "fieldName": "embedding",
+          "indexType": "IVF_FLAT",
+          "metricType": "COSINE",
+          "mmap.enabled": "false",
+          "indexoffsetcache.enabled": "false",
+          "warmup": "sync",
+          "totalRows": 10000,
+          "pendingRows": 0,
+          "indexedRows": 10000,
+          "indexState": "Finished",
+          "failReason": "",
+          "minIndexVersion": 0,
+          "maxIndexVersion": 0,
+          "indexParams": [
+            {
+              "key": "index_type",
+              "value": "IVF_FLAT"
+            },
+            {
+              "key": "metric_type",
+              "value": "L2"
+            },
+            {
+              "key": "params",
+              "value": "{\"nlist\":128}"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "indexes.get",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "indexName": "embedding_idx",
+          "fieldName": "embedding",
+          "indexType": "AUTOINDEX",
+          "metricType": "COSINE",
+          "mmap.enabled": "false",
+          "indexoffsetcache.enabled": "false",
+          "warmup": "sync",
+          "totalRows": 10000,
+          "pendingRows": 0,
+          "indexedRows": 10000,
+          "indexState": "Finished",
+          "failReason": "",
+          "minIndexVersion": 0,
+          "maxIndexVersion": 0,
+          "indexParams": [
+            {
+              "key": "index_type",
+              "value": "AUTOINDEX"
+            },
+            {
+              "key": "metric_type",
+              "value": "COSINE"
+            },
+            {
+              "key": "params",
+              "value": "{}"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "indexes.create",
+    "args": {
+      "body": {
+        "collectionName": "my_collection",
+        "indexParams": [
+          {
+            "metricType": "L2",
+            "fieldName": "my_vector",
+            "indexName": "my_vector",
+            "indexType": "AUTOINDEX"
+          },
+          {
+            "fieldName": "my_varchar",
+            "indexName": "my_varchar",
+            "indexType": "INVERTED"
+          },
+          {
+            "fieldName": "my_int",
+            "indexName": "my_int",
+            "indexType": "STL_SORT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "indexes.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "indexes.updateProperties",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "indexName": "my_vector",
+        "properties": {
+          "mmap.enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "indexes.updateProperties",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "indexes.removeProperties",
+    "args": {
+      "body": {
+        "collectionName": "test_collection",
+        "indexName": "my_vector",
+        "propertyKeys": ["nlist"]
+      }
+    }
+  },
+  {
+    "id": "indexes.removeProperties",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "indexes.remove",
+    "args": {
+      "body": {
+        "indexName": "my_vector",
+        "collectionName": "custom_setup_not_indexed"
+      }
+    }
+  },
+  {
+    "id": "indexes.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "aliases.list",
+    "args": {
+      "body": {
+        "dbName": "default"
+      }
+    }
+  },
+  {
+    "id": "aliases.list",
+    "response": {
+      "code": 0,
+      "data": ["bob"]
+    }
+  },
+  {
+    "id": "aliases.get",
+    "args": {
+      "body": {
+        "aliasName": "alice"
+      }
+    }
+  },
+  {
+    "id": "aliases.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "aliasName": "alice",
+        "collectionName": "quick_setup",
+        "dbName": "default"
+      }
+    }
+  },
+  {
+    "id": "aliases.create",
+    "args": {
+      "body": {
+        "aliasName": "bob",
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "aliases.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "aliases.update",
+    "args": {
+      "body": {
+        "aliasName": "bob",
+        "collectionName": "custom_setup_indexed"
+      }
+    }
+  },
+  {
+    "id": "aliases.update",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "aliases.remove",
+    "args": {
+      "body": {
+        "aliasName": "bob"
+      }
+    }
+  },
+  {
+    "id": "aliases.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databases.list",
+    "args": {
+      "body": {}
+    }
+  },
+  {
+    "id": "databases.list",
+    "response": {
+      "code": 0,
+      "data": ["default", "test"]
+    }
+  },
+  {
+    "id": "databases.get",
+    "args": {
+      "body": {
+        "dbName": "my_database"
+      }
+    }
+  },
+  {
+    "id": "databases.get",
+    "response": {
+      "code": 0,
+      "cost": 0,
+      "data": {
+        "dbName": "my_database",
+        "dbID": 123,
+        "properties": [
+          {
+            "key": "database.replica.number",
+            "value": "1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "databases.create",
+    "args": {
+      "body": {
+        "dbName": "my_database",
+        "properties": {
+          "database.replica.number": 3
+        }
+      }
+    }
+  },
+  {
+    "id": "databases.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databases.updateProperties",
+    "args": {
+      "body": {
+        "dbName": "my_database",
+        "properties": {
+          "database.replica.number": 2
+        }
+      }
+    }
+  },
+  {
+    "id": "databases.updateProperties",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databases.removeProperties",
+    "args": {
+      "body": {
+        "dbName": "my_database",
+        "propertyKeys": ["database.replica.number"]
+      }
+    }
+  },
+  {
+    "id": "databases.removeProperties",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databases.remove",
+    "args": {
+      "body": {
+        "dbName": "my_database"
+      }
+    }
+  },
+  {
+    "id": "databases.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "files": [
+          ["/d1782fa1-6b65-4ff3-b05a-43a436342445/1.json"],
+          [
+            "/2a12dea7-2eff-4b34-97b6-9554063fd791/1/id.npy",
+            "/2a12dea7-2eff-4b34-97b6-9554063fd791/1/vector.npy",
+            "/2a12dea7-2eff-4b34-97b6-9554063fd791/1/$meta.npy"
+          ],
+          ["/a6fb2d1c-7b1b-427c-a8a3-178944e3b66d/1.parquet"]
+        ],
+        "collectionName": "quick_setup"
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "objectUrls": [
+          [
+            "https://s3.<region>.amazonaws.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
+          ]
+        ],
+        "accessKey": "",
+        "secretKey": ""
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "volumeName": "my_volume",
+        "dataPaths": [["json-folder/1.json"]]
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "objectUrls": [
+          [
+            "https://s3.<region>.amazonaws.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
+          ]
+        ],
+        "accessKey": "",
+        "secretKey": ""
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "volumeName": "my_volume",
+        "dataPaths": [["json-folder/1.json"]]
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "objectUrls": [
+          [
+            "https://oss.<region>.aliyuncs.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
+          ]
+        ],
+        "accessKey": "",
+        "secretKey": ""
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "volumeName": "my_volume",
+        "dataPaths": [["json-folder/1.json"]]
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "objectUrls": [
+          [
+            "https://oss.<region>.aliyuncs.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
+          ]
+        ],
+        "accessKey": "",
+        "secretKey": ""
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "dbName": "default",
+        "collectionName": "medium_articles",
+        "partitionName": "",
+        "volumeName": "my_volume",
+        "dataPaths": [["json-folder/1.json"]]
+      }
+    }
+  },
+  {
+    "id": "imports.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "imports.get",
+    "args": {
+      "body": {
+        "jobId": "job-xxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "imports.get",
+    "args": {
+      "body": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxxxxx",
+        "clusterId": "inxx-xxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "imports.get",
+    "args": {
+      "body": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxxxxx",
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2"
+      }
+    }
+  },
+  {
+    "id": "imports.get",
+    "args": {
+      "body": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxxxxx",
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou"
+      }
+    }
+  },
+  {
+    "id": "imports.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "448761313698322011",
+        "collectionName": "medium_articles",
+        "fileName": "medium_articles_2020_dpr.json",
+        "fileSize": 3279917,
+        "state": "Completed",
+        "progress": 100,
+        "completeTime": "2024-04-01T06:17:55Z",
+        "reason": "",
+        "totalRows": 100000,
+        "details": [
+          {
+            "fileName": "medium_articles_2020_dpr.json",
+            "fileSize": 3279917,
+            "state": "Completed",
+            "progress": 100,
+            "completeTime": "2024-04-01T06:17:53Z",
+            "reason": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "imports.list",
+    "args": {
+      "body": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "imports.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "records": [
+          {
+            "collectionName": "test_collection",
+            "jobId": "job-xxxxxxxxxxxxxxxxxxxxx",
+            "state": "Completed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "externalCollections.refresh",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "ext_books"
+      }
+    }
+  },
+  {
+    "id": "externalCollections.refresh",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "ext_books"
+      }
+    }
+  },
+  {
+    "id": "externalCollections.refresh",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": 449503829274509300
+      }
+    }
+  },
+  {
+    "id": "externalCollections.getJob",
+    "args": {
+      "body": {
+        "jobId": 449503829274509300
+      }
+    }
+  },
+  {
+    "id": "externalCollections.getJob",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": 449503829274509300,
+        "collectionName": "ext_books",
+        "state": "RefreshInProgress",
+        "progress": 42,
+        "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
+        "startTime": 1712832000000,
+        "endTime": 0
+      }
+    }
+  },
+  {
+    "id": "externalCollections.getJob",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": 449503829274509300,
+        "collectionName": "ext_books",
+        "state": "RefreshInProgress",
+        "progress": 42,
+        "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/books\"}",
+        "startTime": 1712832000000,
+        "endTime": 0
+      }
+    }
+  },
+  {
+    "id": "externalCollections.listJobs",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "ext_books"
+      }
+    }
+  },
+  {
+    "id": "externalCollections.listJobs",
+    "response": {
+      "code": 0,
+      "data": {
+        "records": [
+          {
+            "jobId": 449503829274509300,
+            "collectionName": "ext_books",
+            "state": "RefreshCompleted",
+            "progress": 100,
+            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
+            "startTime": 1712832000000,
+            "endTime": 1712832600000
+          },
+          {
+            "jobId": 449503829274509300,
+            "collectionName": "ext_movies",
+            "state": "RefreshInProgress",
+            "progress": 42,
+            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/movies/\"}",
+            "startTime": 1712833000000,
+            "endTime": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "externalCollections.listJobs",
+    "response": {
+      "code": 0,
+      "data": {
+        "records": [
+          {
+            "jobId": 449503829274509300,
+            "collectionName": "ext_books",
+            "state": "RefreshCompleted",
+            "progress": 100,
+            "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/books\"}",
+            "startTime": 1712832000000,
+            "endTime": 1712832600000
+          },
+          {
+            "jobId": 449503829274509300,
+            "collectionName": "ext_movies",
+            "state": "RefreshInProgress",
+            "progress": 42,
+            "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/movies\"}",
+            "startTime": 1712833000000,
+            "endTime": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "snapshots.export",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "my_collection",
+        "snapshotName": "snapshot_2026_01",
+        "targetS3Path": "s3://bucket-name/export-root",
+        "externalSpec": ""
+      }
+    }
+  },
+  {
+    "id": "snapshots.export",
+    "response": {
+      "code": 0,
+      "data": {
+        "snapshotMetadataURI": "s3://bucket/snapshots/snapshot_2026_01"
+      }
+    }
+  },
+  {
+    "id": "snapshots.restore",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "targetCollectionName": "restored_collection",
+        "snapshotMetadataURI": "s3://bucket/snapshots/snapshot_2026_01",
+        "externalSpec": ""
+      }
+    }
+  },
+  {
+    "id": "snapshots.restore",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": 451799928999570200
+      }
+    }
+  },
+  {
+    "id": "snapshots.getJob",
+    "args": {
+      "body": {
+        "jobId": "451799928999570161"
+      }
+    }
+  },
+  {
+    "id": "snapshots.getJob",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": 451799928999570200,
+        "snapshotName": "snapshot_2026_01",
+        "dbName": "default",
+        "collectionName": "my_collection",
+        "state": "RestoreSnapshotCompleted",
+        "progress": 100,
+        "reason": "",
+        "startTime": "2026-01-01T00:00:00Z",
+        "timeCost": 1200
+      }
+    }
+  },
+  {
+    "id": "snapshots.listJobs",
+    "args": {
+      "body": {
+        "dbName": "default",
+        "collectionName": "my_collection"
+      }
+    }
+  },
+  {
+    "id": "snapshots.listJobs",
+    "response": {
+      "code": 0,
+      "data": {
+        "records": [
+          {
+            "jobId": 451799928999570200,
+            "snapshotName": "snapshot_2026_01",
+            "dbName": "default",
+            "collectionName": "my_collection",
+            "state": "RestoreSnapshotCompleted",
+            "progress": 100,
+            "reason": "",
+            "startTime": "2026-01-01T00:00:00Z",
+            "timeCost": 1200
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.list",
+    "args": {
+      "body": {}
+    }
+  },
+  {
+    "id": "databaseUsers.list",
+    "response": {
+      "code": 0,
+      "data": ["root"]
+    }
+  },
+  {
+    "id": "databaseUsers.list",
+    "response": {
+      "code": 0,
+      "data": ["db_admin"]
+    }
+  },
+  {
+    "id": "databaseUsers.get",
+    "args": {
+      "body": {
+        "userName": "my_user"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.get",
+    "response": {
+      "code": 0,
+      "data": ["db_admin"],
+      "description": "Read-only analyst account."
+    }
+  },
+  {
+    "id": "databaseUsers.get",
+    "response": {
+      "code": 0,
+      "data": ["public"],
+      "description": "Read-only analyst account."
+    }
+  },
+  {
+    "id": "databaseUsers.create",
+    "args": {
+      "body": {
+        "userName": "myUser",
+        "password": "P@ssw0rd",
+        "description": "Read-only analyst account."
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseUsers.setPassword",
+    "args": {
+      "body": {
+        "newPassword": "P@ssw0rd!",
+        "userName": "myUser",
+        "password": "P@ssw0rd*"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.setPassword",
+    "args": {
+      "body": {
+        "userName": "myUser",
+        "password": "P@ssw0rd*",
+        "newPassword": "P@ssw0rd!"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.setPassword",
+    "args": {
+      "body": {
+        "userName": "myUser",
+        "description": "Read-only analyst account."
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.setPassword",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseUsers.grantRole",
+    "args": {
+      "body": {
+        "roleName": "admin",
+        "userName": "milvusAdmin"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.grantRole",
+    "args": {
+      "body": {
+        "roleName": "db_admin",
+        "userName": "myUser"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.grantRole",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseUsers.revokeRole",
+    "args": {
+      "body": {
+        "roleName": "admin",
+        "userName": "milvusAdmin"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.revokeRole",
+    "args": {
+      "body": {
+        "roleName": "db_admin",
+        "userName": "myUser"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.revokeRole",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseUsers.remove",
+    "args": {
+      "body": {
+        "userName": "my_user"
+      }
+    }
+  },
+  {
+    "id": "databaseUsers.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseRoles.list",
+    "args": {
+      "body": {}
+    }
+  },
+  {
+    "id": "databaseRoles.list",
+    "response": {
+      "code": 0,
+      "data": ["admin", "public"]
+    }
+  },
+  {
+    "id": "databaseRoles.list",
+    "response": {
+      "code": 0,
+      "data": ["db_admin", "db_ro", "db_rw"]
+    }
+  },
+  {
+    "id": "databaseRoles.get",
+    "args": {
+      "body": {
+        "roleName": "root"
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.get",
+    "args": {
+      "body": {
+        "roleName": "db_admin"
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.get",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "db_name": "*",
+          "grantor": "root",
+          "object_name": "*",
+          "object_type": "Global",
+          "privilege": "ShowCollections"
+        },
+        {
+          "db_name": "*",
+          "grantor": "root",
+          "object_name": "*",
+          "object_type": "Global",
+          "privilege": "ShowCollections"
+        },
+        {
+          "db_name": "*",
+          "grantor": "root",
+          "object_name": "*",
+          "object_type": "Global",
+          "privilege": "ShowCollections"
+        }
+      ],
+      "description": "Grants read-only access to analytics collections."
+    }
+  },
+  {
+    "id": "databaseRoles.get",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "db_name": "*",
+          "grantor": "db_admin",
+          "object_name": "*",
+          "object_type": "Global",
+          "privilege": "ShowCollections"
+        },
+        {
+          "db_name": "*",
+          "grantor": "db_admin",
+          "object_name": "*",
+          "object_type": "Global",
+          "privilege": "ShowCollections"
+        },
+        {
+          "db_name": "*",
+          "grantor": "db_admin",
+          "object_name": "*",
+          "object_type": "Global",
+          "privilege": "ShowCollections"
+        }
+      ],
+      "description": "Grants read-only access to analytics collections."
+    }
+  },
+  {
+    "id": "databaseRoles.create",
+    "args": {
+      "body": {
+        "roleName": "my_role"
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseRoles.update",
+    "args": {
+      "body": {
+        "roleName": "my_role",
+        "description": "Grants read-only access to analytics collections."
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.update",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseRoles.grant",
+    "args": {
+      "body": {
+        "roleName": "my_role",
+        "privilege": "Insert",
+        "dbName": "my_database",
+        "collectionName": "my_collection"
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.grant",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseRoles.revoke",
+    "args": {
+      "body": {
+        "roleName": "my_role",
+        "privilege": "Insert",
+        "dbName": "my_database",
+        "collectionName": "my_collection"
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.revoke",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "databaseRoles.remove",
+    "args": {
+      "body": {
+        "roleName": "admin"
+      }
+    }
+  },
+  {
+    "id": "databaseRoles.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "privilegeGroups.list",
+    "args": {
+      "body": {}
+    }
+  },
+  {
+    "id": "privilegeGroups.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "privilegeGroups": [
+          {
+            "privilegeGroupName": "my_priv_group",
+            "privileges": "Insert,Search"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "privilegeGroups.create",
+    "args": {
+      "body": {
+        "privilegeGroupName": "my_priv_group",
+        "privileges": ["Insert", "Search"]
+      }
+    }
+  },
+  {
+    "id": "privilegeGroups.create",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "privilegeGroups.add",
+    "args": {
+      "body": {
+        "privilegeGroupName": "my_priv_group",
+        "privileges": ["Delete", "Upsert"]
+      }
+    }
+  },
+  {
+    "id": "privilegeGroups.add",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "privilegeGroups.removePrivileges",
+    "args": {
+      "body": {
+        "privilegeGroupName": "my_priv_group",
+        "privileges": ["Delete"]
+      }
+    }
+  },
+  {
+    "id": "privilegeGroups.removePrivileges",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "privilegeGroups.remove",
+    "args": {
+      "body": {
+        "privilegeGroupName": "my_priv_group"
+      }
+    }
+  },
+  {
+    "id": "privilegeGroups.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "projects.list",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "projectName": "Default Project",
+          "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+          "regionIds": ["aws-us-east-1"],
+          "instanceCount": 2,
+          "createTime": "2023-08-16T07:34:06Z",
+          "plan": "Enterprise",
+          "orgType": "SAAS",
+          "description": "A project for organizing clusters and resources."
+        }
+      ]
+    }
+  },
+  {
+    "id": "projects.list",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "projectName": "Default Project",
+          "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+          "regionIds": ["ali-cn-hangzhou"],
+          "instanceCount": 2,
+          "createTime": "2023-08-16T07:34:06Z",
+          "plan": "Enterprise",
+          "orgType": "SAAS",
+          "description": "\u7528\u4e8e\u7ec4\u7ec7\u96c6\u7fa4\u548c\u8d44\u6e90\u7684\u9879\u76ee\u63cf\u8ff0\u3002"
+        }
+      ]
+    }
+  },
+  {
+    "id": "projects.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-x",
+        "projectName": "My Project",
+        "regionIds": ["aws-us-east-1"],
+        "instanceCount": 2,
+        "createTime": "2023-08-16T07:34:06Z",
+        "plan": "Enterprise",
+        "orgType": "SAAS",
+        "description": "A project for organizing clusters and resources."
+      }
+    }
+  },
+  {
+    "id": "projects.create",
+    "args": {
+      "body": {
+        "projectName": "My Project",
+        "plan": "Enterprise",
+        "regionIds": ["aws-us-east-1"],
+        "description": "A project for organizing clusters and resources."
+      }
+    }
+  },
+  {
+    "id": "projects.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-x"
+      }
+    }
+  },
+  {
+    "id": "projects.update",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "projectName": "New Project Name",
+        "description": "This is a new description of the project."
+      }
+    }
+  },
+  {
+    "id": "projects.update",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "projectName": "New Project Name"
+      }
+    }
+  },
+  {
+    "id": "projects.update",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "description": "This is a new description of the project."
+      }
+    }
+  },
+  {
+    "id": "projects.update",
+    "response": {
+      "code": 0,
+      "data": "ok"
+    }
+  },
+  {
+    "id": "projects.upgradePlan",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "plan": "Enterprise"
+      }
+    }
+  },
+  {
+    "id": "projects.upgradePlan",
+    "response": {
+      "code": 0,
+      "data": "ok"
+    }
+  },
+  {
+    "id": "projects.addRegions",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionIds": ["aws-us-west-2"]
+      }
+    }
+  },
+  {
+    "id": "projects.addRegions",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionIds": ["ali-cn-hangzhou"]
+      }
+    }
+  },
+  {
+    "id": "projects.addRegions",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-x"
+      }
+    }
+  },
+  {
+    "id": "projects.removeRegion",
+    "response": {
+      "code": 0,
+      "data": ["aws-us-east-1"]
+    }
+  },
+  {
+    "id": "projects.removeRegion",
+    "response": {
+      "code": 0,
+      "data": ["ali-cn-hangzhou"]
+    }
+  },
+  {
+    "id": "projects.remove",
+    "response": {
+      "code": 0,
+      "data": "ok"
+    }
+  },
+  {
+    "id": "regions.listClouds",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "cloudId": "aws",
+          "description": "Amazon Web Services"
+        },
+        {
+          "cloudId": "gcp",
+          "description": "Google Cloud Platform"
+        },
+        {
+          "cloudId": "azure",
+          "description": "Microsoft Azure"
+        }
+      ]
+    }
+  },
+  {
+    "id": "regions.listClouds",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "cloudId": "ali",
+          "description": "Alibaba Cloud"
+        },
+        {
+          "cloudId": "tc",
+          "description": "Tencent Cloud"
+        }
+      ]
+    }
+  },
+  {
+    "id": "regions.list",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "cloudId": "aws",
+          "regionId": "aws-us-west-2",
+          "domain": "api.cloud.zilliz.com"
+        },
+        {
+          "cloudId": "gcp",
+          "regionId": "gcp-us-west1",
+          "domain": "api.cloud.zilliz.com"
+        },
+        {
+          "cloudId": "azure",
+          "regionId": "az-westus3",
+          "domain": "api.cloud.zilliz.com"
+        }
+      ]
+    }
+  },
+  {
+    "id": "regions.list",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "cloudId": "ali",
+          "regionId": "ali-cn-hangzhou",
+          "domain": "api.cloud.zilliz.com.cn"
+        },
+        {
+          "cloudId": "tc",
+          "regionId": "tc-ap-beijing",
+          "domain": "api.cloud.zilliz.com.cn"
+        }
+      ]
+    }
+  },
+  {
+    "id": "clusters.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "clusters": [
+          {
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "dedicated-3",
+            "description": "",
+            "regionId": "aws-us-west-2",
+            "plan": "Enterprise",
+            "cuType": "Performance-optimized",
+            "cuSize": 1,
+            "status": "RUNNING",
+            "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.aws-us-west-2.vectordb.zillizcloud.com:19530",
+            "privateLinkAddress": "",
+            "createTime": "2024-06-30T16:49:50Z",
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+            "deploymentOption": "Dedicated"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "clusters.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "clusters": [
+          {
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "dedicated-3",
+            "description": "",
+            "regionId": "aws-us-west-2",
+            "plan": "Enterprise",
+            "cuType": "Performance-optimized",
+            "cuSize": 1,
+            "status": "RUNNING",
+            "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.aws-us-west-2.vectordb.zillizcloud.com:19530",
+            "privateLinkAddress": "",
+            "createTime": "2024-06-30T16:49:50Z",
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+            "deploymentOption": "Dedicated",
+            "globalClusterMeta": {
+              "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+              "role": "PRIMARY"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "clusters.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "clusters": [
+          {
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "dedicated-3",
+            "description": "",
+            "regionId": "ali-cn-hangzhou",
+            "plan": "Enterprise",
+            "cuType": "Performance-optimized",
+            "cuSize": 1,
+            "status": "RUNNING",
+            "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.ali-cn-hangzhou.vectordb.zilliz.com.cn:19530",
+            "privateLinkAddress": "",
+            "createTime": "2024-06-30T16:49:50Z",
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+            "deploymentOption": "Dedicated"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "clusters.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "clusters": [
+          {
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "dedicated-3",
+            "description": "",
+            "regionId": "ali-cn-hangzhou",
+            "plan": "Enterprise",
+            "cuType": "Performance-optimized",
+            "cuSize": 1,
+            "status": "RUNNING",
+            "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.ali-cn-hangzhou.vectordb.zilliz.com.cn:19530",
+            "privateLinkAddress": "",
+            "createTime": "2024-06-30T16:49:50Z",
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+            "deploymentOption": "Dedicated",
+            "globalClusterMeta": {
+              "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+              "role": "PRIMARY"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in01-108240180a4faf8",
+        "clusterName": "dedicated-test",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "aws-us-west-2",
+        "cuType": "Performance-optimized",
+        "plan": "Enterprise",
+        "status": "RUNNING",
+        "milvusVersion": "3.0.x",
+        "connectAddress": "https://in01-108240180a4faf8.aws-us-west-2.vectordb.zillizcloud.com:19539",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-30T16:34:09Z",
+        "replica": 1,
+        "cuSize": 2,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100,
+        "deploymentOption": "Dedicated"
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in05-991240180a4faf8",
+        "clusterName": "Serverless-01",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "gcp-us-west1",
+        "cuType": "",
+        "plan": "Serverless",
+        "status": "RUNNING",
+        "connectAddress": "https://in05-991240180a4faf8.gcp-us-west1.cloud.zilliz.com",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-29T16:35:09Z",
+        "replica": 1,
+        "cuSize": 0,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in03-112340180a4faf8",
+        "clusterName": "Free-01",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "gcp-us-west1",
+        "cuType": "",
+        "plan": "Free",
+        "status": "RUNNING",
+        "connectAddress": "https://in03-112340180a4faf8.api.gcp-us-west1.zillizcloud.com",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-24T12:35:09Z",
+        "replica": 1,
+        "cuSize": 0,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in01-108240180a4faf8",
+        "clusterName": "dedicated-test",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "aws-us-west-2",
+        "cuType": "Performance-optimized",
+        "plan": "Enterprise",
+        "status": "RUNNING",
+        "connectAddress": "https://in01-108240180a4faf8.aws-us-west-2.vectordb.zillizcloud.com:19539",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-30T16:34:09Z",
+        "replica": 1,
+        "cuSize": 2,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100,
+        "deploymentOption": "Dedicated",
+        "globalClusterMeta": {
+          "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+          "role": "PRIMARY"
+        }
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in01-108240180a4faf8",
+        "clusterName": "dedicated-test",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "ali-cn-hangzhou",
+        "cuType": "Performance-optimized",
+        "plan": "Standard",
+        "status": "RUNNING",
+        "milvusVersion": "3.0.x",
+        "connectAddress": "https://in01-108240180a4faf8.ali-cn-hangzhou.vectordb.zilliz.com.cn:19539",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-30T16:34:09Z",
+        "replica": 1,
+        "cuSize": 2,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100,
+        "deploymentOption": "Dedicated"
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in05-991240180a4faf8",
+        "clusterName": "Serverless-01",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "ali-cn-hangzhou",
+        "cuType": "",
+        "plan": "Serverless",
+        "status": "RUNNING",
+        "connectAddress": "https://in05-991240180a4faf8.ali-cn-hangzhou.cloud.zilliz.com.cn",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-29T16:35:09Z",
+        "replica": 1,
+        "cuSize": 0,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in03-112340180a4faf8",
+        "clusterName": "Free-01",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "ali-cn-hangzhou",
+        "cuType": "",
+        "plan": "Free",
+        "status": "RUNNING",
+        "connectAddress": "https://in03-112340180a4faf8.ali-cn-hangzhou.zilliz.com.cn",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-24T12:35:09Z",
+        "replica": 1,
+        "cuSize": 0,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100
+      }
+    }
+  },
+  {
+    "id": "clusters.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "in01-108240180a4faf8",
+        "clusterName": "dedicated-test",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "description": "",
+        "regionId": "ali-cn-hangzhou",
+        "cuType": "Performance-optimized",
+        "plan": "Standard",
+        "status": "RUNNING",
+        "connectAddress": "https://in01-108240180a4faf8.ali-cn-hangzhou.vectordb.zilliz.com.cn:19539",
+        "privateLinkAddress": "",
+        "createTime": "2024-06-30T16:34:09Z",
+        "replica": 1,
+        "cuSize": 2,
+        "storageSize": 0,
+        "snapshotNumber": 0,
+        "createProgress": 100,
+        "deploymentOption": "Dedicated",
+        "globalClusterMeta": {
+          "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+          "role": "PRIMARY"
+        }
+      }
+    }
+  },
+  {
+    "id": "clusters.listVersions",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "regionId": "gcp-us-west1",
+          "versions": [
+            {
+              "milvusVersion": "2.6.x",
+              "channel": "GA"
+            },
+            {
+              "milvusVersion": "3.0.x",
+              "channel": "PUBLIC_PREVIEW"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "clusters.listVersions",
+    "response": {
+      "code": 0,
+      "data": [
+        {
+          "regionId": "gcp-us-west1",
+          "versions": [
+            {
+              "milvusVersion": "2.6.x",
+              "channel": "GA"
+            },
+            {
+              "milvusVersion": "2.5.x",
+              "channel": "ORIGIN"
+            },
+            {
+              "milvusVersion": "3.0.x",
+              "channel": "PUBLIC_PREVIEW"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "clusters.listVersions",
+    "response": {
+      "code": 0,
+      "data": []
+    }
+  },
+  {
+    "id": "clusters.createFree",
+    "args": {
+      "body": {
+        "clusterName": "Free-01",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "gcp-us-west1",
+        "description": "A cluster for vector search workloads."
+      }
+    }
+  },
+  {
+    "id": "clusters.createFree",
+    "args": {
+      "body": {
+        "clusterName": "Free-01",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "clusters.createFree",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "username": "db_xxxxxxxx",
+        "password": "*************",
+        "prompt": "successfully submitted, cluster is being created. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK with the admin account and the initial password you specified."
+      }
+    }
+  },
+  {
+    "id": "clusters.createServerless",
+    "args": {
+      "body": {
+        "clusterName": "Serverless-05",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "gcp-us-west1",
+        "description": "A cluster for vector search workloads."
+      }
+    }
+  },
+  {
+    "id": "clusters.createServerless",
+    "args": {
+      "body": {
+        "clusterName": "Serverless-05",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "clusters.createServerless",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "username": "db_xxxxxxxx",
+        "password": "***********",
+        "prompt": "successfully submitted, cluster is being created. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK with the admin account and the initial password you specified."
+      }
+    }
+  },
+  {
+    "id": "clusters.createDedicated",
+    "args": {
+      "body": {
+        "clusterName": "Cluster-05",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-beijing",
+        "plan": "Standard",
+        "cuType": "Performance-optimized",
+        "cuSize": 1,
+        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "clusters.createDedicated",
+    "args": {
+      "body": {
+        "clusterName": "Cluster-05",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "plan": "Standard",
+        "cuType": "Performance-optimized",
+        "cuSize": 1,
+        "description": "A cluster for vector search workloads."
+      }
+    }
+  },
+  {
+    "id": "clusters.createDedicated",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "username": "db_admin",
+        "password": "****************",
+        "prompt": "successfully submitted, cluster is being created. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK with the admin account and the initial password you specified."
+      }
+    }
+  },
+  {
+    "id": "clusters.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "clusterName": "New Cluster Name",
+        "description": "This is the new description of the cluster."
+      }
+    }
+  },
+  {
+    "id": "clusters.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "clusterName": "New Cluster Name"
+      }
+    }
+  },
+  {
+    "id": "clusters.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": "clusters.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "successfully submitted. Cluster is being upgraded, which is expected to take several minutes. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK."
+      }
+    }
+  },
+  {
+    "id": "clusters.resize",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "cuSize": 2,
+        "replica": 2
+      }
+    }
+  },
+  {
+    "id": "clusters.resize",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "autoscaling": {
+          "cu": {
+            "min": 1,
+            "max": 2
+          },
+          "replica": {
+            "min": 1,
+            "max": 2
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "clusters.resize",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "autoscaling": {
+          "cu": {
+            "schedules": [
+              {
+                "cron": "10 0 0 0 0 ?",
+                "target": 2
+              }
+            ]
+          },
+          "replica": {
+            "schedules": [
+              {
+                "cron": "10 0 0 0 0 ?",
+                "target": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "clusters.resize",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "successfully submitted. Cluster is being upgraded, which is expected to take several minutes. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK."
+      }
+    }
+  },
+  {
+    "id": "clusters.suspend",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "Successfully Submitted. The cluster will not incur any computing costs when suspended. You will only be billed for the storage costs during this time."
+      }
+    }
+  },
+  {
+    "id": "clusters.resume",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "successfully Submitted. Cluster is being resumed, which is expected to takes several minutes. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK."
+      }
+    }
+  },
+  {
+    "id": "clusters.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "The cluster has been deleted. If you consider this action to be an error, you have the option to restore the deleted cluster from the recycle bin within a 30-day period. Kindly note, this recovery feature does not apply to free clusters."
+      }
+    }
+  },
+  {
+    "id": "metrics.query",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "start": "2024-06-30T16:09:53Z",
+        "end": "2024-07-01T16:09:53Z",
+        "granularity": "PT6H",
+        "metricQueries": [
+          {
+            "name": "CU_COMPUTATION"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "metrics.query",
+    "response": {
+      "code": 0,
+      "data": {
+        "results": [
+          {
+            "name": "CU_COMPUTATION",
+            "unit": "percent",
+            "values": [
+              {
+                "timestamp": "2024-06-30T16:09:53Z",
+                "value": null
+              },
+              {
+                "timestamp": "2024-06-30T22:09:53Z",
+                "value": "1.00"
+              },
+              {
+                "timestamp": "2024-07-01T04:09:53Z",
+                "value": "1.00"
+              },
+              {
+                "timestamp": "2024-07-01T10:09:53Z",
+                "value": "1.00"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "backups": [
+          {
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+            "backupId": "backupx_xxxxxxxxxxxxxxxx",
+            "backupName": "Dedicated-01_backup1",
+            "backupType": "CLUSTER",
+            "creationMethod": "AUTO",
+            "size": 112,
+            "expireTime": "2024-08-30T16:49:50Z",
+            "clusterId": "inxx-xxxxxxxxxxxxxx",
+            "clusterName": "Dedicated-01",
+            "createTime": "2024-07-30T16:49:50Z",
+            "status": "AVAILABLE",
+            "restoreNewInstancePolicies": ["LATEST", "ORIGINAL"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "clusterName": "Dedicated-01",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+        "backupId": "backupx-xxxxxxxxxxxxxx",
+        "backupName": "Dedicated-01_backup1",
+        "backupType": "CLUSTER",
+        "creationMethod": "MANUAL",
+        "status": "AVAILABLE",
+        "size": 112,
+        "regionId": "aws-us-west-2",
+        "expireTime": "2024-08-30T16:49:50Z",
+        "collections": [
+          {
+            "collectionName": "medium_articles",
+            "description": "Sample collection",
+            "status": "LOADED"
+          }
+        ],
+        "createTime": "2024-07-30T16:49:50Z",
+        "restoreNewInstancePolicies": ["LATEST", "ORIGINAL"]
+      }
+    }
+  },
+  {
+    "id": "backups.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "clusterName": "Dedicated-01",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+        "backupId": "backupx-xxxxxxxxxxxxxx",
+        "backupName": "Dedicated-01_backup1",
+        "backupType": "CLUSTER",
+        "creationMethod": "MANUAL",
+        "status": "AVAILABLE",
+        "size": 112,
+        "regionId": "ali-cn-hangzhou",
+        "expireTime": "2024-08-30T16:49:50Z",
+        "collections": [
+          {
+            "collectionName": "medium_articles",
+            "description": "Sample collection",
+            "status": "LOADED"
+          }
+        ],
+        "createTime": "2024-07-30T16:49:50Z"
+      }
+    }
+  },
+  {
+    "id": "backups.create",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "backupType": "CLUSTER"
+      }
+    }
+  },
+  {
+    "id": "backups.create",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "backupType": "COLLECTION",
+        "dbCollections": [
+          {
+            "dbName": "my_database",
+            "collectionNames": ["collection_1", "collection_2"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.create",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "backupType": "COLLECTION",
+        "dbCollections": [
+          {
+            "dbName": "my_database",
+            "collectionNames": ["collection_1", "collection_2"]
+          }
+        ],
+        "crossRegionCopies": [
+          {
+            "regionId": "aws-us-west-2"
+          },
+          {
+            "regionId": "aws-us-east-1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.create",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "backupType": "COLLECTION",
+        "dbCollections": [
+          {
+            "dbName": "my_database",
+            "collectionNames": ["collection_1", "collection_2"]
+          }
+        ],
+        "crossRegionCopies": [
+          {
+            "regionId": "ali-cn-hangzhou"
+          },
+          {
+            "regionId": "ali-cn-shanghai"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "backupId": "backupx_xxxxxxxxxxxxxxx",
+        "backupName": "Dedicated_01",
+        "jobId": "job-xxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "backups.restoreCluster",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "backupId": "backup1_0123456789abc",
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+        "clusterName": "Dedicated-12",
+        "cuSize": 2,
+        "collectionStatus": "KEEP",
+        "restoreVersionPolicy": "LATEST"
+      }
+    }
+  },
+  {
+    "id": "backups.restoreCluster",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "username": "db_admin",
+        "password": "xxxxxxxxx",
+        "jobId": "job-xxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "backups.restoreCollections",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "backupId": "backup1_0123456789abc",
+      "body": {
+        "destClusterId": "in01-xxxxxxxxxxxxxx",
+        "dbCollections": [
+          {
+            "collections": [
+              {
+                "collectionName": "medium_articles",
+                "destCollectionName": "restore_medium_articles",
+                "destCollectionStatus": "LOADED"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.restoreCollections",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "backups.export",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "backupId": "backup1_0123456789abc",
+      "body": {
+        "integrationId": "integ-xxxxxxx",
+        "directory": "destdir/"
+      }
+    }
+  },
+  {
+    "id": "backups.export",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-0396450098cglufig6afm9"
+      }
+    }
+  },
+  {
+    "id": "backups.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "backupId": "backupx-xxxxxxxxxxxxxx",
+        "backupName": "Dedicated-01_backup1"
+      }
+    }
+  },
+  {
+    "id": "backups.getPolicy",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "status": "ENABLED",
+        "startTime": "02:00-04:00",
+        "frequency": "1,2,3,5",
+        "retentionDays": 7,
+        "crossRegionCopies": [
+          {
+            "regionId": "aws-us-west-2",
+            "retentionDays": 7,
+            "region": "us-west-2"
+          },
+          {
+            "regionId": "aws-us-east-1",
+            "retentionDays": 7,
+            "region": "us-east-1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.getPolicy",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "status": "ENABLED",
+        "startTime": "02:00-04:00",
+        "frequency": "1,2,3,5",
+        "retentionDays": 7,
+        "crossRegionCopies": [
+          {
+            "regionId": "ali-cn-hangzhou",
+            "retentionDays": 7,
+            "region": "cn-hangzhou"
+          },
+          {
+            "regionId": "ali-cn-shanghai",
+            "retentionDays": 7,
+            "region": "cn-shanghai"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.setPolicy",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "frequency": "1,2,3,5",
+        "startTime": "02:00-04:00",
+        "retentionDays": 7,
+        "enabled": true
+      }
+    }
+  },
+  {
+    "id": "backups.setPolicy",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "backups.setPolicy",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "frequency": "1,2,3,5",
+        "startTime": "02:00-04:00",
+        "retentionDays": 7,
+        "enabled": true,
+        "crossRegionCopies": [
+          {
+            "regionId": "aws-us-west-2",
+            "retentionDays": 7
+          },
+          {
+            "regionId": "aws-us-east-1",
+            "retentionDays": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.setPolicy",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "frequency": "1,2,3,5",
+        "startTime": "02:00-04:00",
+        "retentionDays": 7,
+        "enabled": true,
+        "crossRegionCopies": [
+          {
+            "regionId": "ali-cn-hangzhou",
+            "retentionDays": 7
+          },
+          {
+            "regionId": "ali-cn-shanghai",
+            "retentionDays": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "backups.setPolicy",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "status": "ENABLED"
+      }
+    }
+  },
+  {
+    "id": "jobs.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-03e1eefbd82dmo2oeb8pe2",
+        "type": "MIGRATION",
+        "status": "SUCCESSFUL",
+        "progress": "100",
+        "startTime": "2024-07-30T16:49:50Z",
+        "endTime": "2024-07-30T17:30:50Z",
+        "reason": ""
+      }
+    }
+  },
+  {
+    "id": "globalClusters.list",
+    "response": {
+      "count": 1,
+      "currentPage": 1,
+      "pageSize": 10,
+      "globalClusters": [
+        {
+          "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+          "globalClusterName": "my-global-cluster",
+          "projectId": "proj-xxxxxxxxxxxxxxx",
+          "regionIds": ["aws-us-west-2", "aws-eu-west-1"],
+          "cuType": "Performance-optimized",
+          "cuSize": 4,
+          "connectAddress": "https://glo-xxxxxxxx.global-cluster.vectordb.zillizcloud.com",
+          "createTime": "2026-06-01T12:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.list",
+    "response": {
+      "count": 1,
+      "currentPage": 1,
+      "pageSize": 10,
+      "globalClusters": [
+        {
+          "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+          "globalClusterName": "my-global-cluster",
+          "projectId": "proj-xxxxxxxxxxxxxxx",
+          "regionIds": ["ali-cn-hangzhou", "ali-cn-beijing"],
+          "cuType": "Performance-optimized",
+          "cuSize": 4,
+          "connectAddress": "https://glo-xxxxxxxx.global-cluster.vectordb.cloud.zilliz.com.cn",
+          "createTime": "2026-06-01T12:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.get",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "globalClusterName": "my-global-cluster",
+      "projectId": "proj-xxxxxxxxxxxxxxx",
+      "regionIds": ["aws-us-west-2", "aws-eu-west-1"],
+      "cuType": "Performance-optimized",
+      "cuSize": 4,
+      "connectAddress": "https://glo-xxxxxxxx.global-cluster.vectordb.zillizcloud.com",
+      "createTime": "2026-06-04T10:00:00Z",
+      "clusters": [
+        {
+          "clusterId": "in01-primary",
+          "clusterName": "primary-cluster",
+          "regionId": "aws-us-west-2",
+          "role": "PRIMARY",
+          "status": "RUNNING"
+        },
+        {
+          "clusterId": "in01-secondary",
+          "clusterName": "secondary-cluster-eu",
+          "regionId": "aws-eu-west-1",
+          "role": "SECONDARY",
+          "status": "RUNNING"
+        }
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.get",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "globalClusterName": "my-global-cluster",
+      "projectId": "proj-xxxxxxxxxxxxxxx",
+      "regionIds": ["ali-cn-hangzhou", "ali-cn-beijing"],
+      "cuType": "Performance-optimized",
+      "cuSize": 4,
+      "connectAddress": "https://glo-xxxxxxxx.global-cluster.vectordb.cloud.zilliz.com.cn",
+      "createTime": "2026-06-04T10:00:00Z",
+      "clusters": [
+        {
+          "clusterId": "in01-primary",
+          "clusterName": "primary-cluster",
+          "regionId": "ali-cn-hangzhou",
+          "role": "PRIMARY",
+          "status": "RUNNING"
+        },
+        {
+          "clusterId": "in01-secondary",
+          "clusterName": "secondary-cluster",
+          "regionId": "ali-cn-beijing",
+          "role": "SECONDARY",
+          "status": "RUNNING"
+        }
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.listRegions",
+    "response": {
+      "regionGroups": [
+        ["aws-us-west-2", "aws-us-east-1"],
+        ["aws-eu-central-1", "aws-eu-west-1"]
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.listRegions",
+    "response": {
+      "regionGroups": [
+        ["ali-cn-hangzhou", "ali-cn-beijing"],
+        ["ali-cn-shanghai", "ali-cn-shenzhen"]
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.getReplicationLag",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "primaryClusterId": "in01-primary",
+      "primaryRegionId": "aws-us-west-2",
+      "lags": [
+        {
+          "secondaryClusterId": "in01-secondary-eu",
+          "secondaryRegionId": "aws-eu-west-1",
+          "lagMs": 120
+        }
+      ]
+    }
+  },
+  {
+    "id": "globalClusters.create",
+    "args": {
+      "body": {
+        "globalClusterName": "my-global-cluster",
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "cuType": "Performance-optimized",
+        "cuSize": 4,
+        "primaryCluster": {
+          "clusterName": "my-primary-cluster",
+          "regionId": "aws-us-west-2"
+        },
+        "secondaryClusters": [
+          {
+            "clusterName": "my-secondary-cluster-1",
+            "regionId": "aws-eu-west-1"
+          },
+          {
+            "clusterName": "my-secondary-cluster-2",
+            "regionId": "aws-ap-southeast-1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "globalClusters.create",
+    "args": {
+      "body": {
+        "globalClusterName": "my-global-cluster",
+        "projectId": "proj-xxxxxxxxxxxxxxx",
+        "cuType": "Performance-optimized",
+        "cuSize": 4,
+        "primaryCluster": {
+          "clusterName": "my-primary-cluster",
+          "regionId": "ali-cn-hangzhou"
+        },
+        "secondaryClusters": [
+          {
+            "clusterName": "my-secondary-cluster-1",
+            "regionId": "ali-cn-beijing"
+          },
+          {
+            "clusterName": "my-secondary-cluster-2",
+            "regionId": "ali-cn-shanghai"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "globalClusters.create",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "username": "db_admin",
+      "password": "Passw0rd!",
+      "jobId": "job-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.convert",
+    "args": {
+      "body": {
+        "clusterId": "in01-xxxxxxxxxxxxxxx",
+        "globalClusterName": "my-global-cluster",
+        "secondaryClusters": [
+          {
+            "clusterName": "secondary-cluster-us-east",
+            "regionId": "aws-us-east-1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "globalClusters.convert",
+    "args": {
+      "body": {
+        "clusterId": "in01-xxxxxxxxxxxxxxx",
+        "globalClusterName": "my-global-cluster",
+        "secondaryClusters": [
+          {
+            "clusterName": "secondary-cluster",
+            "regionId": "ali-cn-hangzhou"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "globalClusters.convert",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "jobId": "job-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.addSecondaries",
+    "args": {
+      "globalClusterId": "glo-0123456789abcdef",
+      "body": {
+        "secondaryClusters": [
+          {
+            "clusterName": "secondary-cluster-ap",
+            "regionId": "aws-ap-southeast-1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "globalClusters.addSecondaries",
+    "response": {
+      "jobId": "job-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.resize",
+    "args": {
+      "globalClusterId": "glo-0123456789abcdef",
+      "body": {
+        "cuSize": 8
+      }
+    }
+  },
+  {
+    "id": "globalClusters.resize",
+    "args": {
+      "globalClusterId": "glo-0123456789abcdef",
+      "body": {
+        "autoscaling": {
+          "cu": {
+            "min": 4,
+            "max": 16
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "globalClusters.resize",
+    "args": {
+      "globalClusterId": "glo-0123456789abcdef",
+      "body": {
+        "autoscaling": {
+          "cu": {
+            "schedules": [
+              {
+                "cron": "0 9 * * 1-4",
+                "target": 8,
+                "timezone": "UTC"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "globalClusters.resize",
+    "response": {
+      "jobId": "job-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.switchover",
+    "args": {
+      "globalClusterId": "glo-0123456789abcdef",
+      "body": {
+        "newPrimaryClusterId": "in01-secondary"
+      }
+    }
+  },
+  {
+    "id": "globalClusters.switchover",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "oldPrimaryClusterId": "in01-primary",
+      "newPrimaryClusterId": "in01-secondary",
+      "jobId": "job-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.failover",
+    "args": {
+      "globalClusterId": "glo-0123456789abcdef",
+      "body": {
+        "newPrimaryClusterId": "in01-secondary"
+      }
+    }
+  },
+  {
+    "id": "globalClusters.failover",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "oldPrimaryClusterId": "in01-primary",
+      "newPrimaryClusterId": "in01-secondary",
+      "jobId": "job-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.removeEndpoint",
+    "response": {
+      "oldGlobalClusterId": "glo-xxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "id": "globalClusters.removeMember",
+    "response": {
+      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
+      "clusterId": "in01-xxxxxxxxxxxxxxx",
+      "prompt": "The cluster has been deleted. If you consider this action to be an error, you have the option to restore the deleted cluster from the recycle bin within a 30-day period. Kindly note, this recovery feature does not apply to free clusters."
+    }
+  },
+  {
+    "id": "onDemand.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 2,
+        "onDemandClusters": [
+          {
+            "projectId": "proj-xxxxxxxxxxxxxxx",
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "Cluster-01",
+            "regionId": "aws-us-west-2",
+            "cuSize": 8,
+            "status": "RUNNING",
+            "endpoint": "https://proj-xxxxxxxxxxxxxxx.aws-us-west-2.api.zillizcloud.com",
+            "privateLink": "",
+            "createdBy": "john.doe@zilliz.com",
+            "createTime": "2024-04-21T10:15:15Z",
+            "autoSuspend": 60,
+            "description": "A Lake-Search cluster for vector search workloads."
+          },
+          {
+            "projectId": "proj-xxxxxxxxxxxxxxx",
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "Cluster-02",
+            "regionId": "aws-us-west-2",
+            "status": "RUNNING",
+            "cuSize": 8,
+            "endpoint": "https://proj-xxxxxxxxxxxxxxx.aws-us-west-2.api.zillizcloud.com",
+            "privateLink": "",
+            "createdBy": "john.doe@zilliz.com",
+            "createTime": "2024-04-21T10:15:16Z",
+            "autoSuspend": 60,
+            "description": "A Lake-Search cluster for vector search workloads."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "onDemand.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 2,
+        "onDemandClusters": [
+          {
+            "projectId": "proj-xxxxxxxxxxxxxxx",
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "Cluster-01",
+            "regionId": "ali-cn-beijing",
+            "cuSize": 8,
+            "status": "RUNNING",
+            "endpoint": "https://proj-xxxxxxxxxxxxxxx.ali-cn-beijing.api.cloud.zilliz.com.cn",
+            "privateLink": "",
+            "createdBy": "john.doe@zilliz.com",
+            "createTime": "2024-04-21T10:15:15Z",
+            "autoSuspend": 60,
+            "description": "\u7528\u4e8e\u6309\u9700\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
+          },
+          {
+            "projectId": "proj-xxxxxxxxxxxxxxx",
+            "clusterId": "inxx-xxxxxxxxxxxxxxx",
+            "clusterName": "Cluster-02",
+            "regionId": "ali-cn-beijing",
+            "status": "RUNNING",
+            "cuSize": 8,
+            "endpoint": "https://proj-xxxxxxxxxxxxxxx.ali-cn-beijing.api.cloud.zilliz.com.cn",
+            "privateLink": "",
+            "createdBy": "john.doe@zilliz.com",
+            "createTime": "2024-04-21T10:15:16Z",
+            "autoSuspend": 60,
+            "description": "\u7528\u4e8e\u6309\u9700\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "onDemand.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxx",
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "clusterName": "Cluster-01",
+        "regionId": "aws-us-west-2",
+        "cuSize": 8,
+        "status": "RUNNING",
+        "endpoint": "https://proj-xxxxxxxxxxxxxxx.aws-us-west-2.api.zillizcloud.com",
+        "privateLink": "",
+        "createdBy": "john.doe@zilliz.com",
+        "createTime": "2024-04-21T10:15:15Z",
+        "autoSuspend": 60
+      }
+    }
+  },
+  {
+    "id": "onDemand.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxx",
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "clusterName": "Cluster-01",
+        "regionId": "ali-cn-beijing",
+        "cuSize": 8,
+        "status": "RUNNING",
+        "endpoint": "https://proj-xxxxxxxxxxxxxxx.ali-cn-beijing.api.zilliz.com.cn",
+        "privateLink": "",
+        "createdBy": "john.doe@zilliz.com",
+        "createTime": "2024-04-21T10:15:15Z",
+        "autoSuspend": 60
+      }
+    }
+  },
+  {
+    "id": "onDemand.getStatus",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-xxx",
+        "regionId": "aws-us-west-2",
+        "status": "enabled"
+      }
+    }
+  },
+  {
+    "id": "onDemand.getStatus",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-xxx",
+        "regionId": "ali-cn-hangzhou",
+        "status": "enabled"
+      }
+    }
+  },
+  {
+    "id": "onDemand.enable",
+    "args": {
+      "body": {
+        "projectId": "proj-xxx",
+        "regionId": "aws-us-west-2"
+      }
+    }
+  },
+  {
+    "id": "onDemand.enable",
+    "args": {
+      "body": {
+        "projectId": "proj-xxx",
+        "regionId": "ali-cn-hangzhou"
+      }
+    }
+  },
+  {
+    "id": "onDemand.enable",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-xxx",
+        "regionId": "ali-cn-hangzhou",
+        "status": "enabled"
+      }
+    }
+  },
+  {
+    "id": "onDemand.enable",
+    "response": {
+      "code": 0,
+      "data": {
+        "projectId": "proj-xxx",
+        "regionId": "aws-us-west-2",
+        "status": "enabled"
+      }
+    }
+  },
+  {
+    "id": "onDemand.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "clusterName": "my-on-demand",
+        "cuSize": 8,
+        "autoSuspend": 60,
+        "description": "A cluster for vector search workloads."
+      }
+    }
+  },
+  {
+    "id": "onDemand.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-beijing",
+        "clusterName": "my-on-demand",
+        "cuSize": 8,
+        "autoSuspend": 60,
+        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "onDemand.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "Successfully submitted. The Lake-Search cluster is being created. Use the Describe Lake-Search Cluster API to check its creation progress and status. Once the cluster status is RUNNING, use your API key to access the cluster."
+      }
+    }
+  },
+  {
+    "id": "onDemand.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "\u5df2\u6210\u529f\u63d0\u4ea4\uff0c\u6e56\u68c0\u7d22\u578b\u96c6\u7fa4\u6b63\u5728\u521b\u5efa\u4e2d\u3002\u60a8\u53ef\u4ee5\u4f7f\u7528 Describe Lake-Search Cluster API \u67e5\u770b\u521b\u5efa\u8fdb\u5ea6\u548c\u96c6\u7fa4\u72b6\u6001\u3002\u96c6\u7fa4\u72b6\u6001\u4e3a RUNNING \u540e\uff0c\u4f7f\u7528 API \u5bc6\u94a5\u8bbf\u95ee\u96c6\u7fa4\u3002"
+      }
+    }
+  },
+  {
+    "id": "onDemand.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "clusterName": "New Cluster Name",
+        "description": "This is the new description of the cluster.",
+        "autoSuspend": "5m"
+      }
+    }
+  },
+  {
+    "id": "onDemand.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "clusterName": "New Cluster Name"
+      }
+    }
+  },
+  {
+    "id": "onDemand.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": "onDemand.update",
+    "args": {
+      "clusterId": "in01-0123456789abcde",
+      "body": {
+        "autoSuspend": "5m"
+      }
+    }
+  },
+  {
+    "id": "onDemand.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "successfully submitted. Cluster is being upgraded, which is expected to take several minutes. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK."
+      }
+    }
+  },
+  {
+    "id": "onDemand.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "clusterId": "inxx-xxxxxxxxxxxxxxx",
+        "prompt": "The cluster has been deleted. If you consider this action to be an error, you have the option to restore the deleted cluster from the recycle bin within a 30-day period. Kindly note, this recovery feature does not apply to free clusters."
+      }
+    }
+  },
+  {
+    "id": "volumes.list",
+    "response": {
+      "code": 200,
+      "data": {
+        "count": 3,
+        "currentPage": 1,
+        "pageSize": 10,
+        "volumes": [
+          {
+            "volumeName": "my_volume_1",
+            "type": "MANAGED",
+            "description": "A volume for storing collection data."
+          },
+          {
+            "volumeName": "my_volume_2",
+            "type": "EXTERNAL",
+            "description": "A volume for storing collection data."
+          },
+          {
+            "volumeName": "my_volume_3",
+            "type": "MANAGED",
+            "description": "A volume for storing collection data."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "volumes.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume",
+        "type": "MANAGED",
+        "regionId": "aws-us-west-2",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z",
+        "description": "A volume for storing collection data."
+      }
+    }
+  },
+  {
+    "id": "volumes.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_external_volume",
+        "type": "EXTERNAL",
+        "regionId": "aws-us-west-2",
+        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "path": "data/",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z",
+        "description": "A volume for storing collection data."
+      }
+    }
+  },
+  {
+    "id": "volumes.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume",
+        "type": "MANAGED",
+        "regionId": "ali-cn-hangzhou",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z",
+        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "volumes.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_external_volume",
+        "type": "EXTERNAL",
+        "regionId": "ali-cn-hangzhou",
+        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "path": "data/",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z",
+        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "volumes.listFiles",
+    "response": {
+      "code": 0,
+      "data": {
+        "items": [
+          {
+            "name": "example.parquet",
+            "path": "samples/example.parquet",
+            "size": 1024,
+            "etag": "d41d8cd98f00b204e9800998ecf8427e",
+            "dir": false,
+            "lastUpdateMilli": 1800000000000
+          }
+        ],
+        "prefix": "samples/",
+        "truncated": false
+      }
+    }
+  },
+  {
+    "id": "volumes.getDownloadLink",
+    "args": {
+      "body": {
+        "volumeName": "incoming",
+        "relativePath": "samples/example.parquet",
+        "expireSeconds": 600
+      }
+    }
+  },
+  {
+    "id": "volumes.getDownloadLink",
+    "response": {
+      "code": 0,
+      "data": {
+        "url": "https://storage.example.invalid/object?signed=example",
+        "expiresAt": 1800000600,
+        "contentLength": 1024,
+        "etag": "example-etag",
+        "lastUpdateMilli": 1800000000000
+      }
+    }
+  },
+  {
+    "id": "volumes.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "volumeName": "my_volume",
+        "description": "A volume for storing collection data."
+      }
+    }
+  },
+  {
+    "id": "volumes.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "volumeName": "my_volume",
+        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "volumes.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "volumeName": "my_external_volume",
+        "type": "EXTERNAL",
+        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "path": "data/",
+        "description": "A volume for storing collection data."
+      }
+    }
+  },
+  {
+    "id": "volumes.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "volumeName": "my_external_volume",
+        "type": "EXTERNAL",
+        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "path": "data/",
+        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
+      }
+    }
+  },
+  {
+    "id": "volumes.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume"
+      }
+    }
+  },
+  {
+    "id": "volumes.update",
+    "args": {
+      "volumeName": "incoming",
+      "body": {
+        "description": "This is the new description of the volume."
+      }
+    }
+  },
+  {
+    "id": "volumes.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume",
+        "type": "MANAGED",
+        "regionId": "aws-us-west-2",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z"
+      }
+    }
+  },
+  {
+    "id": "volumes.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_external_volume",
+        "type": "EXTERNAL",
+        "regionId": "aws-us-west-2",
+        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "path": "data/",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z"
+      }
+    }
+  },
+  {
+    "id": "volumes.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume",
+        "type": "MANAGED",
+        "regionId": "ali-cn-hangzhou",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z"
+      }
+    }
+  },
+  {
+    "id": "volumes.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_external_volume",
+        "type": "EXTERNAL",
+        "regionId": "ali-cn-hangzhou",
+        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "path": "data/",
+        "status": "RUNNING",
+        "createTime": "2026-05-06T03:50:35Z"
+      }
+    }
+  },
+  {
+    "id": "volumes.removeFiles",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume",
+        "prefix": "samples/example.parquet",
+        "dir": false
+      }
+    }
+  },
+  {
+    "id": "volumes.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "volumeName": "my_volume"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "storageIntegrations": [
+          {
+            "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+            "name": "analytics-s3",
+            "status": "ACTIVE",
+            "message": "",
+            "regionId": "aws-us-west-2",
+            "bucketName": "my-bucket"
+          }
+        ],
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "storageIntegrations": [
+          {
+            "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+            "name": "analytics-oss",
+            "status": "ACTIVE",
+            "message": "",
+            "regionId": "ali-cn-hangzhou",
+            "bucketName": "my-oss-bucket"
+          }
+        ],
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-s3",
+        "description": "S3 bucket for external tables",
+        "status": "ACTIVE",
+        "message": "",
+        "regionId": "aws-us-west-2",
+        "bucketName": "my-bucket",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        },
+        "createTime": "2024-07-30T16:49:50Z"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-oss",
+        "description": "OSS bucket for external tables",
+        "status": "ACTIVE",
+        "message": "",
+        "regionId": "ali-cn-hangzhou",
+        "bucketName": "my-oss-bucket",
+        "externalCred": {
+          "roleArn": "acs:ram::1234567890123456:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        },
+        "createTime": "2024-07-30T16:49:50Z"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-s3",
+        "description": "S3 bucket for external tables",
+        "regionId": "aws-us-west-2",
+        "bucketName": "my-bucket",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-gcs",
+        "regionId": "gcp-us-west1",
+        "bucketName": "my-gcs-bucket",
+        "externalCred": {
+          "gcpProjectId": "my-gcp-project",
+          "serviceAccountEmail": "bucket-access@my-gcp-project.iam.gserviceaccount.com"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-azure",
+        "regionId": "az-westus3",
+        "bucketName": "my-container",
+        "externalCred": {
+          "accountName": "mystorageaccount",
+          "clientId": "00000000-0000-0000-0000-000000000000",
+          "tenantId": "11111111-1111-1111-1111-111111111111"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-s3",
+        "description": "S3 bucket for external tables",
+        "regionId": "aws-cn-northwest-1",
+        "bucketName": "my-bucket",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-oss",
+        "regionId": "ali-cn-hangzhou",
+        "bucketName": "my-oss-bucket",
+        "externalCred": {
+          "roleArn": "acs:ram::1234567890123456:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-s3"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-oss"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.validate",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "bucketName": "my-bucket",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.validate",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou",
+        "bucketName": "my-oss-bucket",
+        "externalCred": {
+          "roleArn": "acs:ram::1234567890123456:role/zilliz-bucket-role",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        }
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.validate",
+    "response": {
+      "code": 0,
+      "data": {
+        "success": true,
+        "message": ""
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.validate",
+    "response": {
+      "code": 0,
+      "data": {
+        "success": false,
+        "message": "try assume role failed"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-s3"
+      }
+    }
+  },
+  {
+    "id": "storageIntegrations.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "analytics-oss"
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "modelIntegrations": [
+          {
+            "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+            "name": "openai-prod",
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+            "provider": "openai",
+            "status": "ACTIVE",
+            "createTime": "2026-12-01T10:00:00Z",
+            "config": {
+              "apiKey": "*****"
+            }
+          }
+        ],
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "openai-prod",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "provider": "openai",
+        "status": "ACTIVE",
+        "createTime": "2026-12-01T10:00:00Z",
+        "config": {
+          "apiKey": "*****"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "openai-prod",
+        "description": "OpenAI embedding key",
+        "provider": "openai",
+        "config": {
+          "apiKey": "sk-example"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "name": "hf-prod",
+        "provider": "huggingface",
+        "config": {
+          "apiKey": "hf_example",
+          "hfProvider": "hf-inference"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "openai-prod",
+        "description": "OpenAI embedding key",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "provider": "openai",
+        "status": "ACTIVE",
+        "createTime": "2026-12-01T10:00:00Z",
+        "config": {
+          "apiKey": "*****"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.update",
+    "args": {
+      "integrationId": "integ-0123456789abcdef",
+      "body": {
+        "name": "openai-prod-v2",
+        "description": "Rotated OpenAI key",
+        "config": {
+          "apiKey": "sk-new-example"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "openai-prod-v2",
+        "description": "Rotated OpenAI key",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "provider": "openai",
+        "status": "ACTIVE",
+        "createTime": "2026-12-01T10:00:00Z",
+        "config": {
+          "apiKey": "*****"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.validate",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
+        "provider": "openai",
+        "config": {
+          "apiKey": "sk-example"
+        }
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.validate",
+    "response": {
+      "code": 0,
+      "data": {
+        "validated": true
+      }
+    }
+  },
+  {
+    "id": "modelIntegrations.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
+        "name": "openai-prod"
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "customerManagedEncryptionKeys": [
+          {
+            "integrationId": "integ-aws-xxxxxxxxxxxxxxxxxxx",
+            "regionId": "aws-us-west-2",
+            "keyIdentifier": "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012",
+            "externalCred": {
+              "roleArn": "arn:aws:iam::123456789012:role/zilliz-cmek",
+              "externalId": "zilliz-external-AbCdEf12345678"
+            },
+            "status": "AVAILABLE",
+            "message": "",
+            "createTime": "2026-12-07T02:00:00Z"
+          }
+        ],
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "customerManagedEncryptionKeys": [
+          {
+            "integrationId": "integ-gcp-xxxxxxxxxxxxxxxxxxx",
+            "regionId": "gcp-us-west1",
+            "keyIdentifier": "projects/customer-project/locations/us-west1/keyRings/prod/cryptoKeys/cmek",
+            "externalCred": {
+              "gcpProjectId": "zilliz-project",
+              "serviceAccountEmail": "cmek-example@zilliz-project.iam.gserviceaccount.com"
+            },
+            "status": "AVAILABLE",
+            "message": "",
+            "createTime": "2026-12-07T02:00:00Z"
+          }
+        ],
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "customerManagedEncryptionKeys": [
+          {
+            "integrationId": "integ-azure-xxxxxxxxxxxxxxxxxxx",
+            "regionId": "az-westus3",
+            "keyIdentifier": "https://customer-vault.vault.azure.net/keys/cmek",
+            "externalCred": {
+              "clientId": "11111111-1111-1111-1111-111111111111",
+              "tenantId": "22222222-2222-2222-2222-222222222222"
+            },
+            "status": "AVAILABLE",
+            "message": "",
+            "createTime": "2026-12-07T02:00:00Z"
+          }
+        ],
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-aws-xxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "keyIdentifier": "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-cmek",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        },
+        "status": "AVAILABLE",
+        "message": "",
+        "createTime": "2026-12-07T02:00:00Z",
+        "projectId": "proj-example",
+        "relatedClusters": []
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-gcp-xxxxxxxxxxxxxxxxxxx",
+        "regionId": "gcp-us-west1",
+        "keyIdentifier": "projects/customer-project/locations/us-west1/keyRings/prod/cryptoKeys/cmek",
+        "externalCred": {
+          "gcpProjectId": "zilliz-project",
+          "serviceAccountEmail": "cmek-example@zilliz-project.iam.gserviceaccount.com"
+        },
+        "status": "AVAILABLE",
+        "message": "",
+        "createTime": "2026-12-07T02:00:00Z",
+        "projectId": "proj-example",
+        "relatedClusters": []
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-azure-xxxxxxxxxxxxxxxxxxx",
+        "regionId": "az-westus3",
+        "keyIdentifier": "https://customer-vault.vault.azure.net/keys/cmek",
+        "externalCred": {
+          "clientId": "11111111-1111-1111-1111-111111111111",
+          "tenantId": "22222222-2222-2222-2222-222222222222"
+        },
+        "status": "AVAILABLE",
+        "message": "",
+        "createTime": "2026-12-07T02:00:00Z",
+        "projectId": "proj-example",
+        "relatedClusters": []
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-aws-xxxxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2",
+        "keyIdentifier": "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-cmek",
+          "externalId": "zilliz-external-AbCdEf12345678"
+        },
+        "status": "AVAILABLE",
+        "message": "",
+        "createTime": "2026-12-07T02:00:00Z",
+        "projectId": "proj-example",
+        "relatedClusters": [
+          {
+            "clusterId": "inxx-xxxxxxxxxxxxxx",
+            "clusterName": "my-cluster"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.create",
+    "args": {
+      "body": {
+        "projectId": "proj-example",
+        "regionId": "aws-us-west-2",
+        "keyIdentifier": "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-cmek"
+        }
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.create",
+    "args": {
+      "body": {
+        "projectId": "proj-example",
+        "regionId": "gcp-us-west1",
+        "keyIdentifier": "projects/customer-project/locations/us-west1/keyRings/prod/cryptoKeys/cmek",
+        "externalCred": {
+          "gcpProjectId": "zilliz-project",
+          "serviceAccountEmail": "cmek-example@zilliz-project.iam.gserviceaccount.com"
+        }
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.create",
+    "args": {
+      "body": {
+        "projectId": "proj-example",
+        "regionId": "az-westus3",
+        "keyIdentifier": "https://customer-vault.vault.azure.net/keys/cmek",
+        "externalCred": {
+          "clientId": "11111111-1111-1111-1111-111111111111",
+          "tenantId": "22222222-2222-2222-2222-222222222222"
+        }
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.validate",
+    "args": {
+      "body": {
+        "projectId": "proj-example",
+        "regionId": "aws-us-west-2",
+        "keyIdentifier": "arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012",
+        "externalCred": {
+          "roleArn": "arn:aws:iam::123456789012:role/zilliz-cmek"
+        }
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.validate",
+    "args": {
+      "body": {
+        "projectId": "proj-example",
+        "regionId": "gcp-us-west1",
+        "keyIdentifier": "projects/customer-project/locations/us-west1/keyRings/prod/cryptoKeys/cmek",
+        "externalCred": {
+          "gcpProjectId": "zilliz-project",
+          "serviceAccountEmail": "cmek-example@zilliz-project.iam.gserviceaccount.com"
+        }
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.validate",
+    "args": {
+      "body": {
+        "projectId": "proj-example",
+        "regionId": "az-westus3",
+        "keyIdentifier": "https://customer-vault.vault.azure.net/keys/cmek",
+        "externalCred": {
+          "clientId": "11111111-1111-1111-1111-111111111111",
+          "tenantId": "22222222-2222-2222-2222-222222222222"
+        }
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.validate",
+    "response": {
+      "code": 0,
+      "data": {
+        "success": true,
+        "message": ""
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.validate",
+    "response": {
+      "code": 0,
+      "data": {
+        "success": false,
+        "message": "Key verification failed. Check the key state, identity authorization and network access."
+      }
+    }
+  },
+  {
+    "id": "encryptionKeys.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "alertRules.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "alertRules": [
+          {
+            "id": "12391290837zs09sad0d09123",
+            "projectId": "proj-b44a39b0c51cf21791a841",
+            "ruleName": "my alert name",
+            "level": "CRITICAL|WARNING",
+            "metricName": "REQUEST_LATENCY_SEARCH_P99",
+            "threshold": "70",
+            "windowSize": "10",
+            "comparisonMethod": "GREATER_THAN",
+            "enabled": true,
+            "sendResolved": true,
+            "actions": [
+              {
+                "type": "EMAIL",
+                "config": {
+                  "recipients": {
+                    "members": ["your-email@your-org.com"],
+                    "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                    "projectRoles": ["OWNER", "MEMBER"]
+                  }
+                }
+              },
+              {
+                "type": "SMS",
+                "config": {
+                  "recipients": {
+                    "members": ["your-email@your-org.com"],
+                    "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                    "projectRoles": ["OWNER", "MEMBER"]
+                  }
+                }
+              },
+              {
+                "type": "WEBHOOK",
+                "config": {
+                  "url": "https://xxxx"
+                }
+              },
+              {
+                "type": "SLACK",
+                "config": {
+                  "webhookUrl": "https://xxxx"
+                }
+              },
+              {
+                "type": "LARK",
+                "config": {
+                  "webhookUrl": "https://xxxx"
+                }
+              },
+              {
+                "type": "WECOM",
+                "config": {
+                  "webhookUrl": "https://xxxx"
+                }
+              },
+              {
+                "type": "PAGERDUTY",
+                "config": {
+                  "region": "US",
+                  "apiKey": "..."
+                }
+              },
+              {
+                "type": "OPSGENIE",
+                "config": {
+                  "region": "US",
+                  "apiKey": "..."
+                }
+              }
+            ],
+            "targetInstanceIds": ["in01-xxxxxxxxxxxx"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "alertRules.create",
+    "args": {
+      "body": {
+        "id": "12391290837zs09sad0d09123",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "ruleName": "my alert name",
+        "level": "CRITICAL",
+        "metricName": "REQUEST_LATENCY_SEARCH_P99",
+        "threshold": "70",
+        "windowSize": "10",
+        "targetClusterIds": ["in01-xxxxxxxxxxxx"],
+        "enabled": true,
+        "sendResolved": true,
+        "actions": [
+          {
+            "type": "EMAIL",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "SMS",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "WEBHOOK",
+            "config": {
+              "url": "https://xxxx"
+            }
+          },
+          {
+            "type": "SLACK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "LARK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "WECOM",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "PAGERDUTY",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          },
+          {
+            "type": "OPSGENIE",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          }
+        ],
+        "comparisonMethod": "GREATER_THAN"
+      }
+    }
+  },
+  {
+    "id": "alertRules.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "id": "12391290837zs09sad0d09123",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "ruleName": "my alert name",
+        "level": "CRITICAL",
+        "metricName": "REQUEST_LATENCY_SEARCH_P99",
+        "threshold": "70",
+        "windowSize": "10",
+        "enabled": true,
+        "sendResolved": true,
+        "actions": [
+          {
+            "type": "EMAIL",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "SMS",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "WEBHOOK",
+            "config": {
+              "url": "https://xxxx"
+            }
+          },
+          {
+            "type": "SLACK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "LARK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "WECOM",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "PAGERDUTY",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          },
+          {
+            "type": "OPSGENIE",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          }
+        ],
+        "comparisonMethod": "GREATER_THAN",
+        "targetInstanceIds": ["in01-xxxxxxxxxxxx"]
+      }
+    }
+  },
+  {
+    "id": "alertRules.replace",
+    "args": {
+      "alertRuleId": "alert-0123456789abcdef",
+      "body": {
+        "id": "12391290837zs09sad0d09123",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "ruleName": "my alert name",
+        "level": "CRITICAL",
+        "metricName": "REQUEST_LATENCY_SEARCH_P99",
+        "threshold": "70",
+        "windowSize": "10",
+        "targetClusterIds": ["in01-xxxxxxxxxxxx"],
+        "enabled": true,
+        "sendResolved": true,
+        "actions": [
+          {
+            "type": "EMAIL",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "SMS",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "WEBHOOK",
+            "config": {
+              "url": "https://xxxx"
+            }
+          },
+          {
+            "type": "SLACK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "LARK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "WECOM",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "PAGERDUTY",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          },
+          {
+            "type": "OPSGENIE",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          }
+        ],
+        "comparisonMethod": "GREATER_THAN"
+      }
+    }
+  },
+  {
+    "id": "alertRules.replace",
+    "response": {
+      "code": 0,
+      "data": {
+        "id": "12391290837zs09sad0d09123",
+        "projectId": "proj-b44a39b0c51cf21791a841",
+        "ruleName": "my alert name",
+        "level": "CRITICAL",
+        "metricName": "REQUEST_LATENCY_SEARCH_P99",
+        "threshold": "70",
+        "windowSize": "10",
+        "enabled": true,
+        "sendResolved": true,
+        "actions": [
+          {
+            "type": "EMAIL",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "SMS",
+            "config": {
+              "recipients": {
+                "members": ["your-email@your-org.com"],
+                "orgRoles": ["OWNER", "MEMBER", "BILLING_ADMIN"],
+                "projectRoles": ["OWNER", "MEMBER"]
+              }
+            }
+          },
+          {
+            "type": "WEBHOOK",
+            "config": {
+              "url": "https://xxxx"
+            }
+          },
+          {
+            "type": "SLACK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "LARK",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "WECOM",
+            "config": {
+              "webhookUrl": "https://xxxx"
+            }
+          },
+          {
+            "type": "PAGERDUTY",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          },
+          {
+            "type": "OPSGENIE",
+            "config": {
+              "region": "US",
+              "apiKey": "..."
+            }
+          }
+        ],
+        "comparisonMethod": "GREATER_THAN",
+        "targetInstanceIds": ["in01-xxxxxxxxxxxx"]
+      }
+    }
+  },
+  {
+    "id": "alertRules.remove",
+    "response": {
+      "code": 0,
+      "data": {}
+    }
+  },
+  {
+    "id": "invoices.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "invoices": [
+          {
+            "id": "inv-12312io23810o291",
+            "orgId": "org-xxxxxx",
+            "periodStart": "2024-01-01T00:00:00Z",
+            "periodEnd": "2024-02-01T00:00:00Z",
+            "invoiceDate": "2024-02-01T00:00:00Z",
+            "dueDate": "2024-02-01T00:00:00Z",
+            "currency": "USD",
+            "status": "unpaid",
+            "usageAmount": 52400,
+            "creditsApplied": 12400,
+            "alreadyBilledAmount": 0,
+            "subtotal": 40000,
+            "tax": 5000,
+            "total": 45000,
+            "advancePayAmount": 0,
+            "amountDue": 45000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "invoices.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "id": "inv-12312io23810o291",
+        "orgId": "org-xxxxxx",
+        "periodStart": "2024-01-01T00:00:00Z",
+        "periodEnd": "2024-02-01T00:00:00Z",
+        "invoiceDate": "2024-02-01T00:00:00Z",
+        "dueDate": "2024-02-01T00:00:00Z",
+        "currency": "USD",
+        "status": "unpaid",
+        "usageAmount": 52400,
+        "creditsApplied": 12400,
+        "alreadyBilledAmount": 0,
+        "subtotal": 40000,
+        "tax": 5000,
+        "total": 45000,
+        "advancePayAmount": 0,
+        "amountDue": 45000
+      }
+    }
+  },
+  {
+    "id": "invoices.queryUsage",
+    "args": {
+      "body": {
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-02-01T00:00:00Z"
+      }
+    }
+  },
+  {
+    "id": "invoices.queryUsage",
+    "response": {
+      "code": 0,
+      "data": {
+        "results": [
+          {
+            "intervalStart": "2024-01-01T00:00:00Z",
+            "intervalEnd": "2024-01-02T00:00:00Z",
+            "total": 12345.12345678,
+            "currency": "USD",
+            "items": [
+              {
+                "costType": "compute",
+                "properties": {
+                  "projectId": "prj-12jhiu212748391",
+                  "regionId": "aws-us-west-2",
+                  "cuType": "Performance-optimized",
+                  "plan": "Standard",
+                  "clusterId": "in01-xxxxx"
+                },
+                "quantity": 55.6778,
+                "unit": "CU-hours",
+                "listPrice": {
+                  "unitPrice": 123
+                },
+                "price": {
+                  "unitPrice": 123
+                },
+                "amount": 12345.12345678
+              },
+              {
+                "costType": "storage",
+                "properties": {
+                  "projectId": "prj-12jhiu212748391",
+                  "regionId": "aws-us-west-2",
+                  "cuType": "Performance-optimized",
+                  "plan": "Standard",
+                  "clusterId": "in01-xxxxx"
+                },
+                "quantity": 55.6778,
+                "unit": "...",
+                "amount": 12345.12345678
+              },
+              {
+                "costType": "read_vcu",
+                "properties": {
+                  "projectId": "prj-12jhiu212748391",
+                  "regionId": "aws-us-west-2",
+                  "clusterId": "in01-xxxxx"
+                },
+                "quantity": 8123789132,
+                "unit": "...",
+                "amount": 12345.12345678,
+                "listPrice": {
+                  "unitPrice": 123
+                },
+                "price": {
+                  "unitPrice": 123
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "invoices.queryUsage",
+    "response": {
+      "code": 0,
+      "data": {
+        "results": [
+          {
+            "intervalStart": "2024-01-01T00:00:00Z",
+            "intervalEnd": "2024-01-02T00:00:00Z",
+            "total": 12345.12345678,
+            "currency": "USD",
+            "items": [
+              {
+                "costType": "compute",
+                "properties": {
+                  "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+                  "regionId": "ali-cn-hangzhou",
+                  "cuType": "Performance-optimized",
+                  "plan": "Standard",
+                  "clusterId": "inxx-xxxxx"
+                },
+                "quantity": 55.6778,
+                "unit": "CU-hours",
+                "listPrice": {
+                  "unitPrice": 123
+                },
+                "price": {
+                  "unitPrice": 123
+                },
+                "amount": 12345.12345678
+              },
+              {
+                "costType": "storage",
+                "properties": {
+                  "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+                  "regionId": "ali-cn-hangzhou",
+                  "cuType": "Performance-optimized",
+                  "plan": "Standard",
+                  "clusterId": "inxx-xxxxx"
+                },
+                "quantity": 55.6778,
+                "unit": "...",
+                "amount": 12345.12345678
+              },
+              {
+                "costType": "read_vcu",
+                "properties": {
+                  "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
+                  "regionId": "ali-cn-hangzhou",
+                  "clusterId": "inxx-xxxxx"
+                },
+                "quantity": 8123789132,
+                "unit": "...",
+                "amount": 12345.12345678,
+                "listPrice": {
+                  "unitPrice": 123
+                },
+                "price": {
+                  "unitPrice": 123
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.listServices",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpointServices": [
+          {
+            "regionId": "aws-us-west-2",
+            "cloudId": "aws",
+            "endpointService": "com.amazonaws.vpce.us-west-2.vpce-svc-xxxxxxxxxxxxxxxxx",
+            "whitelistRequired": false
+          }
+        ],
+        "currentPage": 1,
+        "pageSize": 10,
+        "count": 1
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.listServices",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpointServices": [
+          {
+            "regionId": "ali-cn-hangzhou",
+            "cloudId": "ali",
+            "endpointService": "com.aliyuncs.privatelink.cn-hangzhou.epsrv-xxxxxxxxxxxxxxxxx",
+            "whitelistRequired": true
+          }
+        ],
+        "currentPage": 1,
+        "pageSize": 10,
+        "count": 1
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpoints": [
+          {
+            "regionId": "aws-us-west-2",
+            "cloudId": "aws",
+            "endpointService": "com.amazonaws.vpce.us-west-2.vpce-svc-xxxxxxxxxxxxxxxxx",
+            "endpointServiceStatus": "AVAILABLE",
+            "endpointId": "vpce-xxxxxxxxxxxxxxxxx",
+            "endpointStatus": "AVAILABLE"
+          }
+        ],
+        "currentPage": 1,
+        "pageSize": 10,
+        "count": 1
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpoints": [
+          {
+            "regionId": "ali-cn-hangzhou",
+            "cloudId": "ali",
+            "endpointService": "com.aliyuncs.privatelink.cn-hangzhou.epsrv-xxxxxxxxxxxxxxxxx",
+            "endpointServiceStatus": "AVAILABLE",
+            "endpointId": "ep-xxxxxxxxxxxxxxxxx",
+            "endpointStatus": "AVAILABLE"
+          }
+        ],
+        "currentPage": 1,
+        "pageSize": 10,
+        "count": 1
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.create",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionId": "aws-us-west-2",
+        "endpointId": "vpce-xxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.create",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionId": "ali-cn-hangzhou",
+        "endpointId": "ep-xxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpointId": "vpce-xxxxxxxxxxxxxxxxx",
+        "regionId": "aws-us-west-2"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpointId": "ep-xxxxxxxxxxxxxxxxx",
+        "regionId": "ali-cn-hangzhou"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.allowAccount",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionId": "aws-us-west-2",
+        "outerUserId": "123456789012"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.allowAccount",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionId": "ali-cn-hangzhou",
+        "outerUserId": "1234567890123456"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.allowAccount",
+    "response": {
+      "code": 0,
+      "data": "success"
+    }
+  },
+  {
+    "id": "privateEndpoints.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpointId": "vpce-xxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "privateEndpoints.remove",
+    "response": {
+      "code": 0,
+      "data": {
+        "endpointId": "ep-xxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "access.getIdentity",
+    "response": {
+      "code": 0,
+      "data": {
+        "keyType": "PERSONAL",
+        "orgId": "org-xxx",
+        "orgName": "Acme Corp",
+        "userId": "user-xxx",
+        "email": "alice@acme.com",
+        "name": "Alice",
+        "serviceAccountId": null,
+        "serviceAccountName": null
+      }
+    }
+  },
+  {
+    "id": "access.findMember",
+    "response": {
+      "code": 0,
+      "data": {
+        "userId": "usr-xxxxxxxxxxxxxx",
+        "name": "Alice Wang",
+        "email": "alice@example.com"
+      }
+    }
+  },
+  {
+    "id": "access.listMemberRoles",
+    "response": {
+      "code": 0,
+      "data": {
+        "orgRoles": [],
+        "projectRoles": []
+      }
+    }
+  },
+  {
+    "id": "access.grantMemberRole",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "access.revokeMemberRole",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "access.listGroups",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 2,
+        "currentPage": 1,
+        "pageSize": 10,
+        "groups": [
+          {
+            "groupId": "g-xxxxxxxxxxxxxx",
+            "groupName": "engineering",
+            "memberCount": 12
+          },
+          {
+            "groupId": "g-yyyyyyyyyyyyyy",
+            "groupName": "data-readers",
+            "memberCount": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "access.listGroupMembers",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 12,
+        "currentPage": 1,
+        "pageSize": 10,
+        "members": [
+          {
+            "username": "Alice",
+            "email": "alice@example.com"
+          },
+          {
+            "username": "Bob",
+            "email": "bob@example.com"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "access.listGroupRoles",
+    "response": {
+      "code": 0,
+      "data": {
+        "orgRoles": [
+          {
+            "roleId": "r-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "roleName": "Public",
+            "roleKind": "pre-defined",
+            "assignedBy": "Bob Li"
+          }
+        ],
+        "projectRoles": [
+          {
+            "projectId": "proj-xxxxxxxx",
+            "roles": [
+              {
+                "roleId": "r-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+                "roleName": "Data Reader",
+                "roleKind": "custom",
+                "assignedBy": "Bob Li"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "access.grantGroupRole",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "access.revokeGroupRole",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "cloudRoles.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 2,
+        "currentPage": 1,
+        "pageSize": 10,
+        "roles": [
+          {
+            "roleId": "r-onpocppupmikjqmildbpbeouxsrwvy",
+            "roleName": "Project Admin",
+            "roleType": "project",
+            "roleKind": "pre-defined",
+            "projectId": "",
+            "description": ""
+          },
+          {
+            "roleId": "r-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "roleName": "Data Reader",
+            "roleType": "project",
+            "roleKind": "custom",
+            "projectId": "proj-xxxxxxxx",
+            "description": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "roleId": "r-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "roleName": "Data Reader",
+        "roleType": "project",
+        "roleKind": "custom",
+        "projectId": "proj-xxxxxxxx",
+        "description": "Can read serving clusters",
+        "policies": [
+          {
+            "resourceType": "serving_cluster",
+            "resources": ["*"],
+            "privileges": ["view"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.listPrincipals",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 3,
+        "currentPage": 1,
+        "pageSize": 10,
+        "principals": [
+          {
+            "principalType": "user",
+            "email": "alice@example.com",
+            "principalName": "Alice Wang",
+            "assignedBy": "Bob Li",
+            "assignedAt": "2026-06-21T00:00:00Z"
+          },
+          {
+            "principalType": "group",
+            "groupId": "g-xxxxxxxxxxxxxx",
+            "principalName": "engineering",
+            "assignedBy": "Bob Li",
+            "assignedAt": "2026-06-21T00:00:00Z"
+          },
+          {
+            "principalType": "apikey",
+            "apiKeyId": "key-xxxxxxxxxxxxxx",
+            "principalName": "Alice's key",
+            "assignedBy": "system",
+            "assignedAt": "2026-06-21T00:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.create",
+    "args": {
+      "body": {
+        "roleName": "Org Manager",
+        "description": "Can view members and manage org roles",
+        "policies": [
+          {
+            "resourceType": "org_member",
+            "privileges": ["view"]
+          },
+          {
+            "resourceType": "org_role",
+            "privileges": ["grant", "manage"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.create",
+    "args": {
+      "body": {
+        "projectId": "proj-xxxxxxxx",
+        "roleName": "Data Reader",
+        "description": "Can read serving clusters",
+        "policies": [
+          {
+            "resourceType": "serving_cluster",
+            "resources": ["*"],
+            "privileges": ["view"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "roleId": "r-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "roleName": "Org Manager",
+        "roleType": "org",
+        "roleKind": "custom",
+        "description": "Can view members and manage org roles",
+        "policies": [
+          {
+            "resourceType": "org_member",
+            "privileges": ["view"]
+          },
+          {
+            "resourceType": "org_role",
+            "privileges": ["grant", "manage"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.replace",
+    "args": {
+      "roleId": "r-project-reader",
+      "body": {
+        "roleName": "Data Reader",
+        "policies": [
+          {
+            "resourceType": "serving_cluster",
+            "resources": ["*"],
+            "privileges": ["view"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.replace",
+    "response": {
+      "code": 0,
+      "data": {
+        "roleId": "r-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "roleName": "Data Reader",
+        "roleType": "project",
+        "roleKind": "custom",
+        "projectId": "proj-xxxxxxxx",
+        "description": "Can read serving clusters",
+        "policies": [
+          {
+            "resourceType": "serving_cluster",
+            "resources": ["*"],
+            "privileges": ["view"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cloudRoles.remove",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "serviceAccounts.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "serviceAccounts": [
+          {
+            "serviceAccountId": "sa-xxxx",
+            "name": "ingestion-service",
+            "description": "Production ingestion",
+            "status": "active",
+            "projectScope": null,
+            "createdBy": "key-xxxx",
+            "creatorName": "automation-key",
+            "createTime": "2026-12-01T10:00:00Z",
+            "orgRoles": [],
+            "projectAssignments": [
+              {
+                "projectId": "proj-a",
+                "projectRoles": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "name": "ingestion-service",
+        "description": "Production ingestion",
+        "status": "active",
+        "projectScope": null,
+        "createdBy": "key-xxxx",
+        "creatorName": "automation-key",
+        "createTime": "2026-12-01T10:00:00Z",
+        "orgRoles": [],
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoles": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.create",
+    "args": {
+      "body": {
+        "name": "ingestion-service",
+        "description": "Production ingestion",
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoleIds": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.create",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "name": "ingestion-service",
+        "description": "Production ingestion",
+        "status": "active",
+        "projectScope": null,
+        "createdBy": "key-xxxx",
+        "creatorName": "automation-key",
+        "createTime": "2026-12-01T10:00:00Z",
+        "orgRoles": [],
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoles": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.createInProject",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "name": "ingestion-service",
+        "description": "Production ingestion",
+        "projectRoleIds": ["r-reader"]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.createInProject",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "name": "ingestion-service",
+        "description": "Production ingestion",
+        "status": "active",
+        "projectScope": "proj-a",
+        "createdBy": "key-xxxx",
+        "creatorName": "automation-key",
+        "createTime": "2026-12-01T10:00:00Z",
+        "orgRoles": [],
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoles": [
+              {
+                "roleId": "r-reader",
+                "roleName": "Project Reader"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.update",
+    "args": {
+      "serviceAccountId": "sa-0123456789abcdef",
+      "body": {
+        "description": "Updated description"
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.update",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "name": "ingestion-service",
+        "description": "Updated description",
+        "status": "active",
+        "projectScope": null,
+        "createdBy": "key-xxxx",
+        "creatorName": "automation-key",
+        "createTime": "2026-12-01T10:00:00Z",
+        "orgRoles": [],
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoles": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.replaceAccess",
+    "args": {
+      "serviceAccountId": "sa-0123456789abcdef",
+      "body": {
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoleIds": ["r-project-reader"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.replaceAccess",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "orgRoles": [],
+        "projectAssignments": [
+          {
+            "projectId": "proj-a",
+            "projectRoles": [
+              {
+                "roleId": "r-reader",
+                "roleName": "Project Reader"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.assignProject",
+    "args": {
+      "serviceAccountId": "sa-0123456789abcdef",
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "projectRoleIds": []
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.assignProject",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "projectId": "proj-a",
+        "projectRoles": []
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.updateProjectRoles",
+    "args": {
+      "serviceAccountId": "sa-0123456789abcdef",
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "projectRoleIds": ["r-project-reader"]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.updateProjectRoles",
+    "response": {
+      "code": 0,
+      "data": {
+        "serviceAccountId": "sa-xxxx",
+        "projectId": "proj-a",
+        "projectRoles": []
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.unassignProject",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "serviceAccounts.remove",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "serviceAccounts.listKeys",
+    "response": {
+      "code": 0,
+      "data": {
+        "count": 1,
+        "currentPage": 1,
+        "pageSize": 10,
+        "apiKeys": [
+          {
+            "apiKeyId": "key-yyyy",
+            "serviceAccountId": "sa-xxxx",
+            "name": "ingestion-key",
+            "description": "Production ingestion",
+            "expireTime": "2026-12-01T10:00:00Z",
+            "createdBy": "key-xxxx",
+            "creatorName": "automation-key",
+            "createTime": "2026-12-01T10:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.getKey",
+    "response": {
+      "code": 0,
+      "data": {
+        "apiKeyId": "key-yyyy",
+        "serviceAccountId": "sa-xxxx",
+        "name": "ingestion-key",
+        "description": "Updated description",
+        "expireTime": "2026-12-01T10:00:00Z",
+        "createdBy": "key-xxxx",
+        "creatorName": "automation-key",
+        "createTime": "2026-12-01T10:00:00Z"
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.createKey",
+    "args": {
+      "serviceAccountId": "sa-0123456789abcdef",
+      "body": {
+        "name": "ingestion-key",
+        "description": "Production ingestion",
+        "expireDays": 90
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.createKey",
+    "response": {
+      "code": 0,
+      "data": {
+        "apiKey": {
+          "apiKeyId": "key-yyyy",
+          "serviceAccountId": "sa-xxxx",
+          "name": "ingestion-key",
+          "description": "Production ingestion",
+          "expireTime": "2026-12-01T10:00:00Z",
+          "createdBy": "key-xxxx",
+          "creatorName": "automation-key",
+          "createTime": "2026-12-01T10:00:00Z"
+        },
+        "secret": "<SAVE_API_KEY_SECRET>"
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.updateKey",
+    "args": {
+      "serviceAccountId": "sa-0123456789abcdef",
+      "apiKeyId": "key-0123456789abcdef",
+      "body": {
+        "description": "Updated description"
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.updateKey",
+    "response": {
+      "code": 0,
+      "data": {
+        "apiKeyId": "key-yyyy",
+        "serviceAccountId": "sa-xxxx",
+        "name": "ingestion-key",
+        "description": "Updated description",
+        "expireTime": "2026-12-01T10:00:00Z",
+        "createdBy": "key-xxxx",
+        "creatorName": "automation-key",
+        "createTime": "2026-12-01T10:00:00Z"
+      }
+    }
+  },
+  {
+    "id": "serviceAccounts.removeKey",
+    "response": {
+      "code": 0,
+      "data": true
+    }
+  },
+  {
+    "id": "batchJobs.list",
+    "response": {
+      "code": 0,
+      "data": {
+        "total": 1,
+        "items": [
+          {
+            "jobId": "job-xxxxxxxxxxxxxxxxxx",
+            "type": "SPARK",
+            "description": "daily-vector-etl",
+            "status": "RUNNING",
+            "regionId": "aws-us-west-2",
+            "clusterId": "in01-xxxxxxxxxxxxxxx",
+            "createdAt": "2026-05-20T10:00:00Z",
+            "startedAt": "2026-05-20T10:01:00Z",
+            "finishedAt": null,
+            "durationSeconds": 300,
+            "projectId": "proj-xxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "batchJobs.get",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxx",
+        "type": "SPARK",
+        "description": "daily-vector-etl",
+        "status": "RUNNING",
+        "regionId": "aws-us-west-2",
+        "clusterId": "in01-xxxxxxxxxxxxxxx",
+        "createdAt": "2026-05-20T10:00:00Z",
+        "startedAt": "2026-05-20T10:01:00Z",
+        "finishedAt": null,
+        "durationSeconds": 300,
+        "artifact": {
+          "volumeName": "stg-xxxxxxxxxxxxxxxxxxx",
+          "path": "/jars/example-job.jar",
+          "artifactUri": "volume://my-volume/jars/example-job.jar"
+        },
+        "submittedAt": "2026-05-20T10:00:30Z",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.listLogs",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-03e1eefbd82dmo2oeb8pe2",
+        "applicationId": "spark-batch-sp-xxxxxxxxxxxxxxxx-0",
+        "entries": [
+          {
+            "timestamp": "1800000000000000000",
+            "pod": "spark-batch-sp-xxxxxxxxxxxxxxxx-driver",
+            "container": "spark-kubernetes-driver",
+            "line": "INFO SparkContext: Running Spark"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "id": "batchJobs.cancel",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxx",
+        "sparkInstanceId": "sp-xxxxxxxxxxxxxxxxxx",
+        "type": "SPARK",
+        "jobName": "daily-vector-etl",
+        "status": "CANCELED",
+        "regionId": "aws-us-west-2",
+        "clusterId": "in01-xxxxxxxxxxxxxxx",
+        "mainClass": "com.zilliz.example.Main",
+        "createdAt": "2026-05-20T10:00:00Z",
+        "startedAt": "2026-05-20T10:01:00Z",
+        "finishedAt": "2026-05-20T10:06:00Z",
+        "durationSeconds": 300,
+        "sparkApplicationName": "spark-batch-sp-xxxxxxxxxxxxxxxxxx",
+        "sparkNamespace": "spark-sp-xxxxxxxxxxxxxxxxxx",
+        "sparkHistoryUrl": "https://spark-history.example.com",
+        "sparkApplicationId": "spark-batch-sp-xxxxxxxxxxxxxxxxxx-0",
+        "sparkHistoryAppUrl": "https://spark-history.example.com/history/spark-batch-sp-xxxxxxxxxxxxxxxxxx-0/jobs/",
+        "artifact": {
+          "volumeId": "stg-xxxxxxxxxxxxxxxxxxx",
+          "path": "/jars/example-job.jar",
+          "artifactUri": "volume://my-volume/jars/example-job.jar"
+        },
+        "applicationType": "Java",
+        "arguments": ["--collection", "medium_articles"],
+        "resource": {
+          "driverCores": 2,
+          "driverMemory": "8g",
+          "executorCores": 2,
+          "executorMemory": "8g",
+          "minExecutors": 1,
+          "maxExecutors": 10
+        },
+        "sparkConf": {
+          "spark.sql.shuffle.partitions": "200"
+        },
+        "error": null,
+        "submittedAt": "2026-05-20T10:00:30Z"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.dedupeByKey",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "description": "Daily vector processing job.",
+        "regionId": "aws-us-west-2",
+        "input": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/input/data.parquet",
+          "format": "parquet"
+        },
+        "output": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/output/results",
+          "format": "parquet",
+          "writeMode": "OVERWRITE"
+        },
+        "resourceSize": "medium",
+        "timeoutSeconds": 3600,
+        "primaryKeyField": "id",
+        "keepBy": "updated_at:max"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.dedupeByKey",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxx",
+        "sparkInstanceId": "sp-xxxxxxxxxxxxxxxxxx",
+        "type": "SPARK",
+        "jobName": "daily-vector-job",
+        "status": "PENDING",
+        "regionId": "aws-us-west-2",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.dedupeByVector",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "description": "Daily vector processing job.",
+        "regionId": "aws-us-west-2",
+        "input": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/input/data.parquet",
+          "format": "parquet"
+        },
+        "output": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/output/results",
+          "format": "parquet",
+          "writeMode": "OVERWRITE"
+        },
+        "resourceSize": "medium",
+        "timeoutSeconds": 3600,
+        "primaryKeyField": "id",
+        "vectorField": "embedding",
+        "keepBy": "updated_at:max",
+        "metric": "L2",
+        "similarityThreshold": 0.1,
+        "outputMode": "DEDUPLICATED",
+        "targetDedupRate": 0.2
+      }
+    }
+  },
+  {
+    "id": "batchJobs.dedupeByVector",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxx",
+        "sparkInstanceId": "sp-xxxxxxxxxxxxxxxxxx",
+        "type": "SPARK",
+        "jobName": "daily-vector-job",
+        "status": "PENDING",
+        "regionId": "aws-us-west-2",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.cluster",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "description": "Daily vector processing job.",
+        "regionId": "aws-us-west-2",
+        "input": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/input/data.parquet",
+          "format": "parquet"
+        },
+        "output": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/output/results",
+          "format": "parquet",
+          "writeMode": "OVERWRITE"
+        },
+        "resourceSize": "medium",
+        "timeoutSeconds": 3600,
+        "primaryKeyField": "id",
+        "vectorField": "embedding",
+        "metric": "L2",
+        "numClusters": 8
+      }
+    }
+  },
+  {
+    "id": "batchJobs.cluster",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxx",
+        "sparkInstanceId": "sp-xxxxxxxxxxxxxxxxxx",
+        "type": "SPARK",
+        "jobName": "daily-vector-job",
+        "status": "PENDING",
+        "regionId": "aws-us-west-2",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.exactSearch",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "regionId": "aws-us-west-2",
+        "input": {
+          "type": "collection",
+          "clusterId": "in-example",
+          "dbName": "default",
+          "collectionName": "docs",
+          "vectorField": "embedding"
+        },
+        "output": {
+          "type": "volume",
+          "volumeName": "results",
+          "path": "ground-truth/run-01/"
+        },
+        "query": {
+          "volumeName": "queries",
+          "paths": ["evaluation/queries/"],
+          "vectorField": "embedding",
+          "metric": "COSINE",
+          "topK": 100
+        },
+        "resourceSize": "SMALL"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.findAnomalies",
+    "args": {
+      "projectId": "proj-0123456789abcdef01234",
+      "body": {
+        "description": "Daily vector processing job.",
+        "regionId": "aws-us-west-2",
+        "input": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/input/data.parquet",
+          "format": "parquet"
+        },
+        "output": {
+          "type": "VOLUME",
+          "volumeName": "volume-xxxxxxxxxxxxxxxxxxx",
+          "path": "/output/results",
+          "format": "parquet",
+          "writeMode": "OVERWRITE"
+        },
+        "resourceSize": "medium",
+        "timeoutSeconds": 3600,
+        "primaryKeyField": "id",
+        "vectorField": "embedding",
+        "outputWithFeatures": false,
+        "topK": 100
+      }
+    }
+  },
+  {
+    "id": "batchJobs.findAnomalies",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-xxxxxxxxxxxxxxxxxx",
+        "sparkInstanceId": "sp-xxxxxxxxxxxxxxxxxx",
+        "type": "SPARK",
+        "jobName": "daily-vector-job",
+        "status": "PENDING",
+        "regionId": "aws-us-west-2",
+        "projectId": "proj-xxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  },
+  {
+    "id": "batchJobs.runPyspark",
+    "response": {
+      "code": 0,
+      "data": {
+        "jobId": "job-03e1eefbd82dmo2oeb8pe2",
+        "status": "PENDING"
+      }
+    }
+  }
+]

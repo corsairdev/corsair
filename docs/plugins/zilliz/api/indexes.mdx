@@ -1,0 +1,348 @@
+---
+title: "Zilliz API: Indexes"
+sidebarTitle: "Indexes"
+description: "Zilliz API reference for Indexes: 6 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`indexes.create`
+
+Build an index on a field. It uses the cluster's compute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.indexes.create({
+	body: {
+		collectionName: 'my_collection',
+		indexParams: [{
+			metricType: 'L2',
+			fieldName: 'my_vector',
+			indexName: 'my_vector',
+			indexType: 'AUTOINDEX',
+		}, { fieldName: 'my_varchar', indexName: 'my_varchar', indexType: 'INVERTED' }, { fieldName: 'my_int', indexName: 'my_int', indexType: 'STL_SORT' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  indexParams: {
+    metricType?: L2 | IP | COSINE,
+    fieldName: string,
+    indexName?: string,
+    indexType?: string,
+    params?: {
+      M?: number,
+      efConstruction?: number,
+      nlist?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## get
+
+`indexes.get`
+
+Get one index with its type and progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.indexes.get({
+	body: { indexName: 'vector', collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  indexName: string,
+  timestamp?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  indexName?: string | null,
+  fieldName?: string | null,
+  indexType?: string | null,
+  metricType?: string | null,
+  mmap.enabled?: string | null,
+  indexoffsetcache.enabled?: string | null,
+  warmup?: string | null,
+  totalRows?: number | string | null,
+  pendingRows?: number | string | null,
+  indexedRows?: number | string | null,
+  indexState?: string | null,
+  failReason?: string | null,
+  minIndexVersion?: number | string | null,
+  maxIndexVersion?: number | string | null,
+  indexParams?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`indexes.list`
+
+List the indexes of a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.indexes.list({
+	body: { collectionName: 'test_collection' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## remove
+
+`indexes.remove`
+
+Delete an index. A vector field needs one before its collection can be loaded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.indexes.remove({
+	body: { indexName: 'my_vector', collectionName: 'custom_setup_not_indexed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  indexName: string,
+  timestamp?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeProperties
+
+`indexes.removeProperties`
+
+Set settings of an index back to their defaults.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.indexes.removeProperties({
+	body: {
+		collectionName: 'test_collection',
+		indexName: 'my_vector',
+		propertyKeys: ['nlist'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  indexName: string,
+  propertyKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## updateProperties
+
+`indexes.updateProperties`
+
+Change settings of an index, such as memory mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.indexes.updateProperties({
+	body: {
+		collectionName: 'test_collection',
+		indexName: 'my_vector',
+		properties: { 'mmap.enabled': true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  indexName: string,
+  properties?: {
+    mmap.enabled?: boolean,
+    indexoffsetcache.enabled?: boolean,
+    warmup?: sync | async | disable
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+

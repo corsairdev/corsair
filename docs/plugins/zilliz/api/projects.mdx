@@ -1,0 +1,368 @@
+---
+title: "Zilliz API: Projects"
+sidebarTitle: "Projects"
+description: "Zilliz API reference for Projects: 8 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRegions
+
+`projects.addRegions`
+
+Let a project use more cloud regions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.projects.addRegions({
+	projectId: 'proj-0123456789abcdef01234',
+	body: {
+		regionIds: ['aws-us-west-2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project to add projects to. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  regionIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[] \| JsonValue` | Yes | — |
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a project on a plan, which decides what its clusters cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.projects.create({
+	body: {
+		projectName: 'My Project',
+		plan: 'Enterprise',
+		regionIds: ['aws-us-east-1'],
+		description: 'A project for organizing clusters and resources.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectName: string,
+  description?: string,
+  plan: Standard | Enterprise | BusinessCritical,
+  regionIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `string \| JsonValue` | Yes | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.projects.get({ projectId: 'proj-0123456789abcdef01234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project to describe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  projectName?: string | null,
+  projectId?: string | number | null,
+  description?: string | null,
+  createdBy?: string | null,
+  instanceCount?: number | string | null,
+  servingInstanceCount?: number | string | null,
+  queryClusterCount?: number | string | null,
+  createTime?: string | null,
+  plan?: string | null,
+  regionIds?: (string | null)[] | null,
+  regionEndpoints?: Record<string, string> | null,
+  orgType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects with their plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  projectName?: string | null,
+  projectId?: string | number | null,
+  description?: string | null,
+  createdBy?: string | null,
+  instanceCount?: number | string | null,
+  servingInstanceCount?: number | string | null,
+  queryClusterCount?: number | string | null,
+  createTime?: string | null,
+  plan?: string | null,
+  regionIds?: (string | null)[] | null,
+  regionEndpoints?: Record<string, string> | null,
+  orgType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`projects.remove`
+
+Delete a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.projects.remove({ projectId: 'proj-0123456789abcdef01234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `string` | Yes | — |
+
+
+
+---
+
+## removeRegion
+
+`projects.removeRegion`
+
+Take a cloud region away from a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.projects.removeRegion({ projectId: 'proj-0123456789abcdef01234', regionId: 'aws-us-west-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project from which to remove the region. |
+| `regionId` | `string \| number` | Yes | The ID of the region to remove from the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project's name or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.projects.update({
+	projectId: 'proj-0123456789abcdef01234',
+	body: { projectName: 'New Project Name', description: 'This is a new description of the project.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project to update. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectName?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `string` | Yes | — |
+
+
+
+---
+
+## upgradePlan
+
+`projects.upgradePlan`
+
+Move a project to a higher plan. This raises the bill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.projects.upgradePlan({
+	projectId: 'proj-0123456789abcdef01234',
+	body: { plan: 'Enterprise' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project to upgrade. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  plan: Standard | Enterprise | BusinessCritical
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,377 @@
+---
+title: "Zilliz API: Cloud Roles"
+sidebarTitle: "Cloud Roles"
+description: "Zilliz API reference for Cloud Roles: 6 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cloudRoles.create`
+
+Create a project role from policies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.cloudRoles.create({
+	body: {
+		roleName: 'Org Manager',
+		description: 'Can view members and manage org roles',
+		policies: [{
+			resourceType: 'org_member',
+			privileges: ['view'],
+		}, {
+			resourceType: 'org_role',
+			privileges: ['grant', 'manage'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId?: string | number,
+  roleName: string,
+  description?: string,
+  policies: {
+    resourceType?: string,
+    scope?: Record<string, string>,
+    resources?: string[],
+    privileges?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  roleId?: string | number | null,
+  roleName?: string | null,
+  roleType?: string | null,
+  roleKind?: string | null,
+  projectId?: string | number | null,
+  description?: string | null,
+  policies?: {
+    resourceType?: string | null,
+    scope?: Record<string, string> | null,
+    resources?: (string | null)[] | null,
+    privileges?: (string | null)[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cloudRoles.get`
+
+Get one role with its policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.cloudRoles.get({ roleId: 'r-project-reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | The role ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  roleId?: string | number | null,
+  roleName?: string | null,
+  roleType?: string | null,
+  roleKind?: string | null,
+  projectId?: string | number | null,
+  description?: string | null,
+  policies?: {
+    resourceType?: string | null,
+    scope?: Record<string, string> | null,
+    resources?: (string | null)[] | null,
+    privileges?: (string | null)[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cloudRoles.list`
+
+List organization and project roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.cloudRoles.list({ roleType: 'org', currentPage: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleType` | `org \| project` | Yes | The role scope to filter by: `org` or `project`. |
+| `projectId` | `string \| number` | No | The project ID used to filter roles. Required when `roleType` is `project`. |
+| `currentPage` | `number` | Yes | The page number to return. The first page is 1. |
+| `pageSize` | `number` | Yes | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  roles?: {
+    roleId?: string | number | null,
+    roleName?: string | null,
+    roleType?: string | null,
+    roleKind?: string | null,
+    projectId?: string | number | null,
+    description?: string | null,
+    policies?: {
+      resourceType?: string | null,
+      scope?: Record<string, string> | null,
+      resources?: (string | null)[] | null,
+      privileges?: (string | null)[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrincipals
+
+`cloudRoles.listPrincipals`
+
+List who has a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.cloudRoles.listPrincipals({ roleId: 'r-project-reader', currentPage: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | The role ID. |
+| `projectId` | `string \| number` | No | The project boundary for a predefined project role. |
+| `currentPage` | `number` | Yes | The page number to return. The first page is 1. |
+| `pageSize` | `number` | Yes | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null,
+  principals?: {
+    principalType?: string | null,
+    principalId?: string | number | null,
+    principalName?: string | null,
+    assignedBy?: string | null,
+    assignedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`cloudRoles.remove`
+
+Delete a project role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.cloudRoles.remove({ roleId: 'r-project-reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | The role ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `boolean` | Yes | — |
+
+
+
+---
+
+## replace
+
+`cloudRoles.replace`
+
+Replace a project role's policies. Everyone who has it gains or loses them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.cloudRoles.replace({
+	roleId: 'r-project-reader',
+	body: {
+		roleName: 'Data Reader',
+		policies: [{
+			resourceType: 'serving_cluster',
+			resources: ['*'],
+			privileges: ['view'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | The role ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId?: string | number,
+  roleName?: string,
+  description?: string,
+  policies?: {
+    resourceType?: string,
+    scope?: Record<string, string>,
+    resources?: string[],
+    privileges?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  roleId?: string | number | null,
+  roleName?: string | null,
+  roleType?: string | null,
+  roleKind?: string | null,
+  projectId?: string | number | null,
+  description?: string | null,
+  policies?: {
+    resourceType?: string | null,
+    scope?: Record<string, string> | null,
+    resources?: (string | null)[] | null,
+    privileges?: (string | null)[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
