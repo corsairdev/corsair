@@ -7,7 +7,15 @@ import {
 } from 'corsair/http';
 import { z } from 'zod';
 import type { Unchecked } from '../client';
-import { reach, readBody, refuse, send, signIn, USER_AGENT } from '../client';
+import {
+	MAX_REPLY,
+	reach,
+	readBody,
+	refuse,
+	send,
+	signIn,
+	USER_AGENT,
+} from '../client';
 import type { InternetarchiveContext } from '../index';
 import type { Route } from './routes';
 import { fieldValue, fileName, identifier, metadataName } from './types';
@@ -139,7 +147,7 @@ export const fileRoutes: Record<Id, Route> = {
 		'DELETE',
 		'/{identifier}/{name}',
 		'destructive',
-		'Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay.',
+		'Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay. After an unclear answer, look with files.list first: a new file that someone uploaded under this name since then would be deleted too.',
 	),
 };
 
@@ -163,6 +171,24 @@ function check<K extends Id>(
 		);
 	// The schema chosen by this ID checked it. Indexing by it widened the type.
 	return input.data as z.output<(typeof inputs)[K]>;
+}
+
+/** The result of an operation, checked like its input. */
+function result<K extends Id>(
+	id: K,
+	value: Unchecked,
+): z.output<(typeof outputs)[K]> {
+	const output = outputs[id].safeParse(value);
+	if (!output.success)
+		throw new Error(
+			fileRoutes[id].riskLevel === 'read'
+				? 'Invalid Internet Archive ' + id + ' response.'
+				: 'Internet Archive accepted ' +
+						id +
+						', but its result was unexpected. Check the outcome before retrying.',
+		);
+	// The schema chosen by this ID checked it. Indexing by it widened the type.
+	return output.data as z.output<(typeof outputs)[K]>;
 }
 
 async function transfer(
@@ -237,9 +263,15 @@ export const download: Endpoint<'files.download'> = async (_ctx, args) => {
 	);
 	if (!response.ok)
 		throw refuse(id, route, response.status, null, '', response.headers);
-	return toFileOutput(bytes, response.headers.get('content-type'), {
-		filename: name.split('/').pop(),
-	});
+	return result(
+		id,
+		toFileOutput(bytes, response.headers.get('content-type'), {
+			filename: name.split('/').pop(),
+			// Without a host that stores files, the default leaves out the content of
+			// a file over 700 kB.
+			maxBytes: MAX_REPLY,
+		}),
+	);
 };
 
 const on = (value: boolean) => (value ? '1' : '0');
@@ -299,13 +331,13 @@ async function put(
 			response.headers,
 		);
 	blank(id, said.toString('utf8'));
-	return {
+	return result(id, {
 		identifier: input.identifier,
 		name: input.name,
 		details_url: 'https://archive.org/details/' + input.identifier,
 		download_url: 'https://archive.org/download/' + path,
 		http_status: response.status,
-	};
+	});
 }
 
 export const create: Endpoint<'items.create'> = async (ctx, args) => {
@@ -387,7 +419,7 @@ export const remove: Endpoint<'files.delete'> = async (ctx, args) => {
 	if (!response.ok)
 		throw refuse(id, route, response.status, null, said, response.headers);
 	blank(id, said);
-	return null;
+	return result(id, null);
 };
 
 export const fileSchemas = {

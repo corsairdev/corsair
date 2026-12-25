@@ -159,20 +159,19 @@ function captures(value: Unchecked, { latest }: Fields): Unchecked {
 }
 /** Who last changed a list is given as the email address of that person. */
 function withoutPeople(value: Unchecked): Unchecked {
-	if (!isRecord(value) || !isRecord(value.result)) return value;
-	const result = Object.entries(value.result).map(([list, parents]) => [
-		list,
-		isRecord(parents)
-			? Object.fromEntries(
-					Object.entries(parents).map(([parent, entry]) => [
-						parent,
-						without(entry, 'sys_changed_by'),
-					]),
-				)
-			: parents,
-	]);
-	return { ...value, result: Object.fromEntries(result) };
+	if (Array.isArray(value)) return value.map(withoutPeople);
+	if (!isRecord(value)) return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => name !== 'sys_changed_by')
+			.map(([name, inner]) => [name, withoutPeople(inner)]),
+	);
 }
+/** A whole item holds its lists too, next to the files and the reviews. */
+const withoutListPeople = (value: Unchecked): Unchecked =>
+	isRecord(value) && 'simplelists' in value
+		? { ...value, simplelists: withoutPeople(value.simplelists) }
+		: value;
 const without = (value: Unchecked, name: string): Unchecked =>
 	isRecord(value)
 		? Object.fromEntries(Object.entries(value).filter(([key]) => key !== name))
@@ -198,6 +197,7 @@ export const outputsToReturn: {
 	'items.scan': (value) =>
 		isRecord(value) && value.total === 0 ? { ...value, note: NOTHING } : value,
 	'wayback.listCaptures': captures,
+	'items.get': withoutListPeople,
 	'lists.listForItem': withoutPeople,
 	'pages.save': started,
 	'account.get': withoutAccessKey,

@@ -114,13 +114,26 @@ it('takes the reply examples in the reference', () => {
 	}
 });
 
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid Internet Archive',
-	);
+	const { message } = await refusal({ ...c, args: { ...c.args, Jane_Doe: 1 } });
+	expect(message).toContain('Invalid Internet Archive ' + c.id);
+	expect(message).toContain('a field that this operation does not take');
+	expect(message).not.toContain('Jane');
 	expect(spy).not.toHaveBeenCalled();
+});
+it('leaves out who changed a list wherever a reply holds lists', async () => {
+	const some = cases.filter((c) =>
+		JSON.stringify(c.response).includes('sys_changed_by'),
+	);
+	expect(some.map((c) => c.id)).toEqual(['items.get', 'lists.listForItem']);
+	for (const c of some) {
+		mock().mockResolvedValueOnce(reply(c.response));
+		const said = JSON.stringify(await call(c.id, c.args));
+		expect(said).toContain('sys_last_changed');
+		expect(said).not.toContain('sys_changed_by');
+	}
 });
 it('reports the status, code and wait of a throttled read', async () => {
 	const c = byRisk('read');

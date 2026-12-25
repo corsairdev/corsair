@@ -1,6 +1,7 @@
 import type { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import { endpoints } from './endpoints';
-import { metadataHeaders } from './endpoints/files';
+import { fileSchemas, metadataHeaders } from './endpoints/files';
 
 const credential = 'AKTEST:mock-access';
 // The handlers read only the credential from the bound context.
@@ -127,6 +128,22 @@ describe('files.download', () => {
 			);
 		}
 	});
+	it('returns a file over the usual inline size whole', async () => {
+		const large = Buffer.alloc(3 * 1024 * 1024, 7);
+		for (const type of ['application/pdf', 'text/plain']) {
+			mock().mockResolvedValueOnce(
+				new Response(large, { headers: { 'Content-Type': type } }),
+			);
+			const file = await endpoints.files.download(ctx(), args);
+			expect(file.contentOmitted).toBeUndefined();
+			expect(file.byteLength).toBe(large.length);
+			const content =
+				file.text === undefined
+					? Buffer.from(file.contentBase64 ?? '', 'base64')
+					: Buffer.from(file.text);
+			expect(content.equals(large)).toBe(true);
+		}
+	});
 	it('says when a file is too large', async () => {
 		const part = new Uint8Array(26 * 1024 * 1024);
 		const body = new ReadableStream({
@@ -213,6 +230,33 @@ describe('items.create', () => {
 		expect(headers.get('x-archive-meta-description')).toBe('uri(a%0Ab)');
 		expect(headers.get('x-archive-meta-notes')).toBe('uri(uri(x))');
 	});
+});
+
+it('checks the result of every file operation', async () => {
+	const runs = {
+		'files.download': () => endpoints.files.download(ctx(), target),
+		'files.upload': () => endpoints.files.upload(ctx(), { ...target, file }),
+		'files.delete': () =>
+			endpoints.files.delete(ctx(), { ...target, keep_old_version: true }),
+		'items.create': () => endpoints.items.create(ctx(), item),
+	};
+	expect(Object.keys(runs).sort()).toEqual(Object.keys(fileSchemas).sort());
+	for (const [id, run] of Object.entries(runs)) {
+		const spy = mock();
+		if (id === 'items.create') spy.mockResolvedValueOnce(available());
+		spy.mockResolvedValueOnce(new Response(''));
+		// The four schemas differ in type, and this only needs their check.
+		const { output } = fileSchemas[id as keyof typeof fileSchemas];
+		jest
+			.spyOn(output as z.ZodType, 'safeParse')
+			.mockReturnValueOnce(z.never().safeParse('private'));
+		await expect(run()).rejects.toThrow(
+			id === 'files.download'
+				? 'Invalid Internet Archive files.download response.'
+				: id +
+						', but its result was unexpected. Check the outcome before retrying.',
+		);
+	}
 });
 
 describe('files.upload and files.delete', () => {

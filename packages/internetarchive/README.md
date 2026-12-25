@@ -14,7 +14,7 @@ pnpm add @corsair-dev/internetarchive
 |-----------|--------------|------|-------------|
 | `account.checkUploads` | `internetarchive.api.account.checkUploads` | `read` | Check whether the Archive takes uploads and deletions now. over_limit 1 means they would be turned away as busy. detail may change its shape. |
 | `account.get` | `internetarchive.api.account.get` | `read` | Read the account the keys belong to. |
-| `files.delete` | `internetarchive.api.files.delete` | `destructive` | Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay. |
+| `files.delete` | `internetarchive.api.files.delete` | `destructive` | Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay. After an unclear answer, look with files.list first: a new file that someone uploaded under this name since then would be deleted too. |
 | `files.download` | `internetarchive.api.files.download` | `read` | Download one file of an item, up to 50 MB. files.list has the names. The full text of a scanned book is in the file that ends in _djvu.txt. Files of a restricted item, such as a book to borrow, are refused. For a larger file, give the person https://archive.org/download/identifier/name. |
 | `files.list` | `internetarchive.api.files.list` | `read` | List the files of an item with format, size and checksums. files.download takes the name. Without start and count it returns every file, which can be thousands. |
 | `files.updateMetadata` | `internetarchive.api.files.updateMetadata` | `destructive` | Change the public description of one file in your own item, such as its title or track. The file itself stays the same. |
