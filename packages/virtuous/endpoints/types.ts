@@ -225,7 +225,7 @@ export const virtuousEndpointInputSchemas = {
 				.optional()
 				.describe('A free-text description of the contact.'),
 			isPrivate: z
-				.boolean()
+				.literal(true)
 				.optional()
 				.describe(
 					'When true, the record is only visible to users with permission to view private records.',
@@ -617,7 +617,7 @@ export const virtuousEndpointInputSchemas = {
 						.describe('A free-text description of the contact.'),
 					website: z.string().optional().describe("The contact's website."),
 					isPrivate: z
-						.boolean()
+						.literal(true)
 						.optional()
 						.describe(
 							'When true, the record is only visible to users with permission to view private records.',

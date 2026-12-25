@@ -210,6 +210,9 @@ it('never opts anyone in, subscribes them or publishes a project from a plain wr
 		call('contacts.createTransaction', { body: { emailLists: ['News'] } }),
 	).rejects.toThrow('Invalid Virtuous');
 	await expect(
+		call('contacts.update', { contactId: 1, body: { isPrivate: false } }),
+	).rejects.toThrow('isPrivate');
+	await expect(
 		call('projects.create', { body: { name: 'x', isPublic: true } }),
 	).rejects.toThrow('Invalid Virtuous');
 });

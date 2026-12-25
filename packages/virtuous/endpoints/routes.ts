@@ -4,7 +4,7 @@ export const routes = {
 		path: '/api/v2/Organization',
 		query: [],
 		description:
-			'Returns the organizations the authenticated user belongs to, identifying each membership and organization by its public id (a GUID) instead of a sequential integer. Only enabled memberships in enabled organizations are listed. Use organizationUserId with the v2 Switch Current Organization endpoint. The integer ids from the v1 List My Organizations endpoint are not accepted by the v2 endpoints.',
+			'List the organizations this key belongs to, with their public IDs.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -13,7 +13,7 @@ export const routes = {
 		path: '/api/v2/Organization/Current',
 		query: [],
 		description:
-			"Returns the organization the authenticated user is currently working in, with the membership and organization identified by their public ids (GUIDs). Otherwise returns the same fields as the v1 Get Current Organization endpoint, plus the user's organization group assignment.",
+			'Get the organization this key works in, with its name, time zone and your access.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -49,7 +49,7 @@ export const routes = {
 		path: '/api/Contact/{contactId}',
 		query: [],
 		description:
-			"Updates only the fields you send. Fields you leave out keep their current values, and the contact identifier comes from the route. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. The organization's automations may message the contact.",
+			"Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. Returns the full updated contact, in the same shape as contacts.get. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -94,7 +94,7 @@ export const routes = {
 		path: '/api/Contact/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the contacts that match, fully or partially, the search term in the request body. The search covers names, email addresses, and other identifying details, so it is a good fit for type-ahead lookups. For structured filtering on specific fields, use the Query Contacts endpoint instead. Use skip and take to page through the results.',
+			'Find contacts by part of a name, email address or other detail. To filter by fields, use contacts.query.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -103,7 +103,7 @@ export const routes = {
 		path: '/api/Contact/Proximity',
 		query: ['skip', 'take'],
 		description:
-			"Returns the contacts whose address falls within distanceInMiles of the latitude and longitude in the request body, along with each contact's coordinates and life-to-date giving. Useful for planning visits or finding donors near an event. Use skip and take to page through the results.",
+			"Returns the contacts whose address falls within distanceInMiles of the latitude and longitude in body, along with each contact's coordinates and life-to-date giving. Useful for planning visits or finding donors near an event. Use skip and take to page through the results.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -139,7 +139,7 @@ export const routes = {
 		path: '/api/Contact',
 		query: [],
 		description:
-			"Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. The organization's automations may message the contact.",
+			"Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -271,7 +271,7 @@ export const routes = {
 		path: '/api/Contact/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the contacts that match the conditions in the request body. To see which options can be sent, use contacts.getQueryOptions. Each contact is returned in abbreviated form; use contacts.queryFull if you need full contact details. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the contacts that match the conditions in body. To see which options can be sent, use contacts.getQueryOptions. Each contact is returned in abbreviated form; use contacts.queryFull if you need full contact details. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -419,7 +419,7 @@ export const routes = {
 		path: '/api/ContactIndividual/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the individuals that match the conditions in the request body. To see which options can be sent, use individuals.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the individuals that match the conditions in body. To see which options can be sent, use individuals.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -622,7 +622,7 @@ export const routes = {
 		path: '/api/ContactNote/{noteId}',
 		query: [],
 		description:
-			"Write a whole contact note. Every field you leave out is cleared, so read it first and send each value you want to keep. The note keeps its existing link to an individual. You can't change which individual a note is linked to through this endpoint.",
+			"Write a whole contact note. Every field you leave out is cleared, so read it first and send each value you want to keep. The note keeps its existing link to an individual. You can't change which individual a note is linked to with this call.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -757,7 +757,7 @@ export const routes = {
 		path: '/api/Tag/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the tags whose name matches, fully or partially, the search term in the request body. Use skip and take to page through the results.',
+			'Returns the tags whose name matches, fully or partially, the search term in body. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -829,8 +829,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/OrganizationGroup/{organizationGroupId}/contacts/{contactId}',
 		query: [],
-		description:
-			'Adds the contact to the organization group. The request body is empty — both identifiers come from the path.',
+		description: 'Add a contact to an organization group.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -895,7 +894,7 @@ export const routes = {
 		path: '/api/Tribute/Search',
 		query: ['firstName', 'lastName', 'city', 'state', 'tributeType'],
 		description:
-			'Returns tributes matching the supplied search parameters, including name-prefix matches. This endpoint does not filter by tribute id and returns an array rather than a paginated result. Use Query Tributes with the Is operator for an exact match, including by Tribute Id.',
+			'Find tributes by the start of a name, by city, state or type. All matches come at once. To find one by ID, use tributes.query with the Is operator.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1004,7 +1003,7 @@ export const routes = {
 		path: '/api/Gift/{giftId}',
 		query: [],
 		description:
-			"Updates only the fields you send. Fields you leave out keep their current values, and the gift identifier comes from the route. Sending null or an empty value for a regular field leaves the stored value in place, so use gifts.replace to clear one. Custom fields can't be cleared here either: a `customFields` key with a null or empty value is ignored. Tributes can't be set here; use gifts.replace with the full gift model. Returns the full updated gift, in the same shape as gifts.get. The organization's automations may message the contact.",
+			"Updates only the fields you send. Fields you leave out keep their current values. Sending null or an empty value for a regular field leaves the stored value in place, so use gifts.replace to clear one. Custom fields can't be cleared here either: a `customFields` key with a null or empty value is ignored. Tributes can't be set here; use gifts.replace with the full gift model. Returns the full updated gift, in the same shape as gifts.get. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1087,7 +1086,7 @@ export const routes = {
 		path: '/api/Gift/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the gifts that match the conditions in the request body, each in abbreviated form; use gifts.queryFull if you need full gift details. To see which options can be sent, use gifts.getQueryOptions. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the gifts that match the conditions in body, each in abbreviated form; use gifts.queryFull if you need full gift details. To see which options can be sent, use gifts.getQueryOptions. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1096,7 +1095,7 @@ export const routes = {
 		path: '/api/Gift/Query/FullGift',
 		query: ['skip', 'take'],
 		description:
-			'Returns the full gift info along with the query. This can cause performance issues. We recommend using the Gift Query endpoint for quicker results. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch.',
+			'Query gifts and get every detail of each one. This is slow, so use gifts.query unless you need them. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1114,7 +1113,7 @@ export const routes = {
 		path: '/api/GiftDesignation/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns gifts broken out by designation, so a gift split across several projects is returned once per project. To see which options can be sent, use giftDesignations.getQueryOptions. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns gifts broken out by designation, so a gift split across several projects is returned once per project. To see which options can be sent, use giftDesignations.getQueryOptions. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch. If requests are timing out, you may be asking for too many items at once. The max take is 1,000. Each row includes `batchId`, the gift batch identifier (null when the gift does not belong to a batch), and `importId`, the identifier of the import that created the gift, as shown on the Imports screen (null when the gift was not created by an import).',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1186,7 +1185,7 @@ export const routes = {
 		path: '/api/GiftAsk/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the gift asks that match the conditions in the request body. To see which options can be sent, use giftAsks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the gift asks that match the conditions in body. To see which options can be sent, use giftAsks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1258,7 +1257,7 @@ export const routes = {
 		path: '/api/PlannedGift/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the planned gifts that match the conditions in the request body. To see which options can be sent, use plannedGifts.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the planned gifts that match the conditions in body. To see which options can be sent, use plannedGifts.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1330,7 +1329,7 @@ export const routes = {
 		path: '/api/v2/Pledge/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the pledges that match the conditions in the request body. To see which options can be sent, use pledges.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the pledges that match the conditions in body. To see which options can be sent, use pledges.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1366,7 +1365,7 @@ export const routes = {
 		path: '/api/Premium/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the premiums whose name or code matches, fully or partially, the search term in the request body. Use skip and take to page through the results.',
+			'Returns the premiums whose name or code matches, fully or partially, the search term in body. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1411,7 +1410,7 @@ export const routes = {
 		path: '/api/Premium/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the premiums that match the conditions in the request body. To see which options can be sent, use premiums.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the premiums that match the conditions in body. To see which options can be sent, use premiums.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1492,7 +1491,7 @@ export const routes = {
 		path: '/api/RecurringGift/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the recurring gifts that match the conditions in the request body. To see which options can be sent, use recurringGifts.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the recurring gifts that match the conditions in body. To see which options can be sent, use recurringGifts.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1609,7 +1608,7 @@ export const routes = {
 		path: '/api/Communication/Query',
 		query: ['skip', 'take'],
 		description:
-			'To see which options can be sent, use the Communication Query Options endpoint. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Query communications. communications.getQueryOptions lists what you can filter by.',
 		riskLevel: 'read',
 		empty: true,
 		noReply: true,
@@ -1665,7 +1664,7 @@ export const routes = {
 		path: '/api/Segment/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the segments whose name or code matches, fully or partially, the search term in the request body. Use skip and take to page through the results.',
+			'Returns the segments whose name or code matches, fully or partially, the search term in body. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1710,7 +1709,7 @@ export const routes = {
 		path: '/api/Project/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the projects whose name or code matches, fully or partially, the search term in the request body. Use skip and take to page through the results.',
+			'Returns the projects whose name or code matches, fully or partially, the search term in body. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2039,7 +2038,7 @@ export const routes = {
 		path: '/api/Event/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the events that match the conditions in the request body. To see which options can be sent, use events.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the events that match the conditions in body. To see which options can be sent, use events.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2112,7 +2111,7 @@ export const routes = {
 		path: '/api/EventAttendee/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the event attendees that match the conditions in the request body. To see which options can be sent, use eventAttendees.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the event attendees that match the conditions in body. To see which options can be sent, use eventAttendees.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2240,7 +2239,7 @@ export const routes = {
 		path: '/api/Grant/Query',
 		query: ['skip', 'take'],
 		description:
-			'Returns the grants that match the conditions in the request body. To see which options can be sent, use grants.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
+			'Returns the grants that match the conditions in body. To see which options can be sent, use grants.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2313,7 +2312,7 @@ export const routes = {
 		path: '/api/VolunteerOpportunity/Query',
 		query: [],
 		description:
-			'Returns the volunteer opportunities that match the conditions in the request body. To see which options can be sent, use volunteerOpportunities.getQueryOptions.',
+			'Returns the volunteer opportunities that match the conditions in body. To see which options can be sent, use volunteerOpportunities.getQueryOptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2385,7 +2384,7 @@ export const routes = {
 		path: '/api/Volunteer/Query',
 		query: [],
 		description:
-			'Returns the volunteers that match the conditions in the request body. To see which options can be sent, use volunteers.getQueryOptions.',
+			'Returns the volunteers that match the conditions in body. To see which options can be sent, use volunteers.getQueryOptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2477,7 +2476,7 @@ export const routes = {
 		path: '/api/Email/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the emails whose name or subject matches, fully or partially, the search term in the request body. Use it to find the emailId you need for emails.send. Use skip and take to page through the results.',
+			'Returns the emails whose name or subject matches, fully or partially, the search term in body. Use it to find the emailId you need for emails.send. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2495,7 +2494,7 @@ export const routes = {
 		path: '/api/EmailList/Search',
 		query: ['skip', 'take'],
 		description:
-			'Returns the email lists whose name matches, fully or partially, the search term in the request body. Use it to find the list you need for emailLists.addIndividuals. Use skip and take to page through the results.',
+			'Returns the email lists whose name matches, fully or partially, the search term in body. Use it to find the list you need for emailLists.addIndividuals. Use skip and take to page through the results.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2513,7 +2512,7 @@ export const routes = {
 		path: '/api/Search',
 		query: ['skip', 'take'],
 		description:
-			"Searches contacts, individuals, and other entities in one call and returns the matches grouped by type. Send the term in query, and use filterTypes to restrict which kinds of records are searched. Built for a global search box; for structured filtering on a single record type, use that type's query endpoint instead. Use skip and take to page through the results.",
+			'Search contacts, individuals, campaigns, projects, segments and tags at once, grouped by type. filterTypes narrows it down.',
 		riskLevel: 'read',
 		empty: true,
 		noReply: true,
@@ -2541,7 +2540,7 @@ export const routes = {
 		path: '/api/Task/{id}',
 		query: [],
 		description:
-			"Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept.",
+			"Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept. This call doesn't change the status or owner. Use Change a Task's Status to change the status.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2550,7 +2549,7 @@ export const routes = {
 		path: '/api/Task/{id}/Status',
 		query: [],
 		description:
-			'Completes, dismisses, or reopens a task, and returns the task in its resulting state. Send the new status as `status`. The value is not case sensitive and can be the status name (`NotStarted`, `InProgress`, `Blocked`, `Completed`, `Dismissed`), its display name (for example `In Progress`), its number (0 to 4), or one of the aliases `Upcoming`, `In-progress`, `Complete`, `Done`, and `Finished`. Completing or dismissing a task sets `resolutionDateTimeUtc`. Moving it back to Not Started, In Progress, or Blocked clears it.',
+			'Completes, dismisses, or reopens a task, and returns the task in its resulting state. Send the new status as `status`. The value is not case sensitive and can be the status name (`NotStarted`, `InProgress`, `Blocked`, `Completed`, `Dismissed`), its display name (for example `In Progress`), its number (0 to 4), or one of the aliases `Upcoming`, `In-progress`, `Complete`, `Done`, and `Finished`. Completing or dismissing a task sets `resolutionDateTimeUtc`. Moving it back to Not Started, In Progress, or Blocked clears it. Sending the status the task already has changes nothing and returns `200`.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -2567,7 +2566,7 @@ export const routes = {
 		path: '/api/Task/Query',
 		query: ['skip', 'take'],
 		description:
-			'To see which options can be sent, use tasks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000. To filter by status, use the `Task Status` parameter with the `Is` or `IsNot` operator. Send the status name (for example `InProgress`) or its display name (for example `In Progress`) as the value, spelled exactly; this value is case sensitive. To sort by when tasks were completed or dismissed, send `ResolutionDate` as `sortBy`.',
+			'To see which options can be sent, use tasks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000. To filter by status, use the `Task Status` parameter with the `Is` or `IsNot` operator. Send the status name (for example `InProgress`) or its display name (for example `In Progress`) as the value, spelled exactly; this value is case sensitive. To sort by when tasks were completed or dismissed, send `ResolutionDate` as `sortBy`. Results with the same sort value are ordered by task id, so paging with `skip` and `take` does not skip or repeat tasks.',
 		riskLevel: 'read',
 		empty: false,
 	},
