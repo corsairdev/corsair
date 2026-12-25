@@ -243,11 +243,12 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['{"error":"private"}', 'the answer reports an error'],
 			['{"status":"error"}', 'the answer reports an error'],
 			['{"message":"private"}', 'a shape this operation does not know'],
+			['{"status":"rejected"}', 'a shape this operation does not know'],
 		] as const) {
 			// Where a reply is documented as an open object, a message is one.
 			const schema: z.ZodType = helloassoEndpointSchemas[c.id].output;
 			if (
-				body.includes('message') &&
+				/message|rejected/.test(body) &&
 				schema.safeParse(JSON.parse(body)).success
 			)
 				continue;
@@ -278,6 +279,47 @@ it('does not take a bare false, 0 or word for a finished change', async () => {
 				'Check the outcome before retrying.',
 			);
 		}
+});
+
+it('takes an answer without the saved record for unclear, not for done', async () => {
+	const changes = wire.filter(
+		(c) =>
+			c.risk !== 'read' &&
+			c.accept === 'application/json' &&
+			![...SCALAR, ...UNCLEAR].includes(c.id),
+	);
+	for (const c of changes)
+		for (const body of ['{"status":"rejected"}', '{"message":"private"}']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error(`${c.id} took ${body} for done`),
+				(e) => e,
+			);
+			expect(error.message).toContain('Check the outcome before retrying.');
+			expect(error.message).not.toContain('private');
+		}
+});
+
+it('tells a refused change from a record whose own status is "failed"', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		for (const status of ['error', 'failed'])
+			for (const more of [{}, { request_id: 'r1' }, { id: null }]) {
+				mock.mockResolvedValueOnce(Response.json({ status, ...more }));
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					'the answer reports an error',
+				);
+			}
+		mock.mockResolvedValueOnce(Response.json({ id: 7, status: 'failed' }));
+		const words = await call(c.id, c.args).then(
+			() => 'done',
+			(e: Error) => e.message,
+		);
+		expect(words).not.toContain('the answer reports an error');
+	}
 });
 
 it('says what went wrong without repeating the reply', async () => {
@@ -403,5 +445,7 @@ const LISTS: readonly Id[] = [
 ];
 // Changes whose documented reply is a word or a number.
 const SCALAR: readonly string[] = [];
+// Changes whose reply the API reference does not show.
+const UNCLEAR: readonly string[] = [];
 // Checked in their own test file.
 const UNSENT: readonly string[] = ['files.getAnswer'];

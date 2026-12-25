@@ -98,6 +98,17 @@ function parse(text: string) {
 	}
 }
 
+/** Whether a reply is a saved record: one with an id. The id of the call itself is not one. */
+// The reply has passed no schema yet.
+const isRecord = (data: unknown) =>
+	Object.entries(Object(data)).some(
+		([name, value]) =>
+			/^id$|_id$|[a-z]I[dD]$/.test(name) &&
+			!/(request|trace|correlation)_?id$/i.test(name) &&
+			['string', 'number'].includes(typeof value) &&
+			Boolean(value),
+	);
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
@@ -105,9 +116,10 @@ function refused(route: Route, data: unknown) {
 	return (
 		success === false ||
 		ok === false ||
-		// In a read, a status can be that of the record.
+		// Beside an id, or in a read, the status is that of the record: a payment can be saved as "failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
+			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
+			!isRecord(data)) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }

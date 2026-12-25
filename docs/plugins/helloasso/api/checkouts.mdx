@@ -13,7 +13,7 @@ Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every
 
 `checkouts.create`
 
-Make a payment page for an amount and get its redirectUrl. Nobody is charged until the payer pays there. A payment counts only once checkouts.get shows its order.
+Make a payment page for an amount and get its redirectUrl. Nobody is charged until the payer pays there. A payment counts only once checkouts.get shows its order. Works with the key of an association or a partner sign-in.
 
 **Risk:** `write`
 
@@ -42,7 +42,7 @@ await corsair.helloasso.api.checkouts.create({
 | `errorUrl` | `string` | Yes | Where the payer goes after an error. https only. |
 | `returnUrl` | `string` | Yes | Where the payer goes after paying. https only. Its code is no proof of payment: use checkouts.get. |
 | `containsDonation` | `boolean` | Yes | Whether a part of it is a donation. |
-| `terms` | `object[] \| null` | No | Later payments, each with an amount in cents and a date. |
+| `terms` | `object[] \| null` | No | Later payments, each with an amount in cents and a date. At most one a month, none after the 27th, none in the month of the first payment and none more than 12 months later. |
 | `payer` | `object` | No | — |
 | `metadata` | `Record<string, JsonValue> \| null` | No | Your own values as a JSON object, up to 20,000 characters. Notifications carry them back. |
 | `paymentOptions` | `object` | No | — |
@@ -102,7 +102,7 @@ await corsair.helloasso.api.checkouts.create({
 
 `checkouts.get`
 
-Get a payment page, with its order once the payment is authorized.
+Get a payment page, with its order once the payment is authorized. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -116,7 +116,7 @@ await corsair.helloasso.api.checkouts.get({ organizationSlug: 'bordeauxchess', c
 |------|------|----------|-------------|
 | `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
 | `checkoutIntentId` | `string \| number` | Yes | The id checkouts.create returned. |
-| `withFailedRefundOperation` | `boolean` | No | Whether to return refunds that failed too. Left out, HelloAsso uses false. |
+| `withFailedRefundOperation` | `boolean` | No | Whether to return refunds that failed too. This plugin asks for them unless you say false. Left out, HelloAsso uses false. Defaults to true. |
 
 
 
@@ -261,7 +261,9 @@ await corsair.helloasso.api.checkouts.get({ organizationSlug: 'bordeauxchess', c
     updatedAt?: string | number | null,
     authorEmail?: string | number | null,
     expiresAt?: string | number | null
-  } | null
+  } | null,
+  isAnonymous?: boolean | number | string | null,
+  isAmountHidden?: boolean | number | string | null
 } | null
 ```
 </Accordion>

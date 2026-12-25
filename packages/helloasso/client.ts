@@ -11,6 +11,18 @@ type Loose = Record<string, unknown>;
 type Id = keyof typeof routes;
 type Account = { token: string } | Credentials;
 
+/** HelloAsso gives the key of an association no right for these: https://dev.helloasso.com/docs/privil%C3%A8ges-et-r%C3%B4les */
+const APP_ONLY = new Set<string>([
+	'directory.searchForms',
+	'directory.searchOrganizations',
+	'forms.createEvent',
+	'forms.listActivityTypes',
+	'forms.setState',
+	'orders.cancelFuturePayments',
+	'payments.refund',
+	'tags.get',
+]);
+
 // The body of a refusal can be anything. Its message can hold customer data, so only the code goes on.
 function problem(status: number, body: unknown, id: string): Problem {
 	const { errors } = Object(body);
@@ -25,7 +37,9 @@ function problem(status: number, body: unknown, id: string): Problem {
 		code,
 		text: id.startsWith('partner.')
 			? 'only the key of a HelloAsso partner may do this'
-			: 'this key lacks the right for this, or does not manage this association',
+			: APP_ONLY.has(id)
+				? 'HelloAsso gives the key of an association no right for this, only a partner app it approved'
+				: 'this key lacks the right for this, or does not manage this association',
 	};
 }
 

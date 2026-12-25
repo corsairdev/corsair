@@ -1,17 +1,14 @@
 import { createHash } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { Token } from './tokens';
+import { tokenStore } from './tokens';
 
 export type Credentials = {
 	clientId: string;
 	clientSecret: string;
 	environment?: string;
 };
-type Token = { value: string; until: number; refresh?: string };
-type Slot = { promise: Promise<Token>; ready?: Token };
-/** One token for each key. Calls that need it at the same time wait for the same request. */
-const slots = new Map<string, Slot>();
-
 /** The servers of an environment. */
 export function server(environment?: string) {
 	const name = environment?.trim().toLowerCase() || 'production';
@@ -24,33 +21,21 @@ export function server(environment?: string) {
 const place = (credentials: Credentials) =>
 	createHash('sha256').update(JSON.stringify(credentials)).digest('hex');
 
+const tokens = tokenStore(
+	500,
+	(error) => error instanceof ApiError && error.status === 401,
+);
+
 /**
  * A token for this key. HelloAsso allows 50 sign-ins an hour, and asks for the refresh token
  * instead of a new sign-in: https://dev.helloasso.com/docs/getting-started
  */
-export async function tokenFor(id: string, credentials: Credentials) {
-	const key = place(credentials);
-	const now = slots.get(key);
-	if (now && (!now.ready || now.ready.until > Date.now()))
-		return (await now.promise).value;
-	const slot: Slot = {
-		promise: signIn(id, credentials, now?.ready?.refresh),
-	};
-	slots.set(key, slot);
-	try {
-		slot.ready = await slot.promise;
-		return slot.ready.value;
-	} catch (error) {
-		if (slots.get(key) === slot) slots.delete(key);
-		throw error;
-	}
-}
+export const tokenFor = (id: string, credentials: Credentials) =>
+	tokens.get(place(credentials), (refresh) => signIn(id, credentials, refresh));
 
 /** Forgets a refused token, unless another call has replaced it already. */
-export function forget(credentials: Credentials, value: string) {
-	const key = place(credentials);
-	if (slots.get(key)?.ready?.value === value) slots.delete(key);
-}
+export const forget = (credentials: Credentials, value: string) =>
+	tokens.forget(place(credentials), value);
 
 function failure(
 	id: string,

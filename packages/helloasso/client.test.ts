@@ -99,6 +99,7 @@ it.each([
 			);
 		expect(asked).toEqual(kinds);
 		expect(result.status).toBe(failed);
+		expect(result.message).toMatch(failed ? /failed/ : /^no failure$/);
 	},
 );
 
@@ -251,6 +252,40 @@ it('gets an uploaded file from the server for files', async () => {
 	expect(sent(1).url).toBe('https://docs.helloasso.com/customFieldsAnswer/5');
 });
 
+it('says who may refund when HelloAsso refuses the key of an association', async () => {
+	const api = connect();
+	token();
+	answer({}, 403);
+	const error = await failure(
+		api.payments.refund({
+			paymentId: 1,
+			cancelOrder: false,
+			sendRefundMail: false,
+		}),
+	);
+	expect(error.message).toContain('only a partner app it approved');
+});
+
+it('asks for failed refunds too, unless told not to', async () => {
+	const api = connect();
+	token();
+	const failed = {
+		id: 1,
+		state: 'Authorized',
+		refundOperations: [{ id: 2, amount: 1000, status: 'Refused' }],
+		order: { id: 3, isAnonymous: true, isAmountHidden: false },
+	};
+	answer(failed);
+	expect(await api.payments.get({ paymentId: 1 })).toEqual(failed);
+	expect(sent(1).url).toContain('?withFailedRefundOperation=true');
+	answer({ id: 1 });
+	await api.checkouts.get({ organizationSlug: 'a', checkoutIntentId: 1 });
+	expect(sent(2).url).toContain('?withFailedRefundOperation=true');
+	answer({ id: 1 });
+	await api.payments.get({ paymentId: 1, withFailedRefundOperation: false });
+	expect(sent(3).url).toContain('?withFailedRefundOperation=false');
+});
+
 it('says that HelloAsso wants a code for a refund', async () => {
 	const api = connect();
 	token();
@@ -304,6 +339,47 @@ it.each([
 	[
 		'forms.setState',
 		{ organizationSlug: 'a', formType: 'Event', formSlug: 'b' },
+	],
+	[
+		'forms.setState',
+		{
+			organizationSlug: 'a',
+			formType: 'Event',
+			formSlug: 'b',
+			state: 'Deleted',
+		},
+	],
+	[
+		'forms.createEvent',
+		{ organizationSlug: 'a', formType: 'Event', title: 'b' },
+	],
+	[
+		'checkouts.create',
+		{
+			...page,
+			initialAmount: 500,
+			terms: [{ amount: 500, date: '2027-03-30T00:00:00Z' }],
+		},
+	],
+	[
+		'checkouts.create',
+		{
+			...page,
+			initialAmount: 0,
+			terms: [
+				{ amount: 500, date: '2027-03-01T00:00:00Z' },
+				{ amount: 500, date: '2027-03-20T00:00:00Z' },
+			],
+		},
+	],
+	[
+		'checkouts.create',
+		{
+			...page,
+			totalAmount: 100,
+			initialAmount: 200,
+			terms: [{ amount: -100, date: '2027-03-01T00:00:00Z' }],
+		},
 	],
 	[
 		'forms.createEvent',

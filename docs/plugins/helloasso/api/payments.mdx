@@ -13,7 +13,7 @@ Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every
 
 `payments.get`
 
-Get one payment.
+Get one payment with its refunds, also those that failed: a refund in refundOperations with the status Refused, Error, Aborted or Canceled gave no money back. The amount of a refund leaves out tip and insurance. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -26,7 +26,7 @@ await corsair.helloasso.api.payments.get({ paymentId: 15222 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `paymentId` | `string \| number` | Yes | The payment identifier. |
-| `withFailedRefundOperation` | `boolean` | No | Whether to return refunds that failed too. Left out, HelloAsso uses false. |
+| `withFailedRefundOperation` | `boolean` | No | Whether to return refunds that failed too. This plugin asks for them unless you say false. Left out, HelloAsso uses false. Defaults to true. |
 
 
 
@@ -88,7 +88,9 @@ await corsair.helloasso.api.payments.get({ paymentId: 15222 });
     updatedAt?: string | number | null,
     authorEmail?: string | number | null,
     expiresAt?: string | number | null
-  } | null
+  } | null,
+  isAnonymous?: boolean | number | string | null,
+  isAmountHidden?: boolean | number | string | null
 } | null
 ```
 </Accordion>
@@ -179,7 +181,7 @@ await corsair.helloasso.api.payments.get({ paymentId: 15222 });
 
 `payments.listByForm`
 
-List the payments of a campaign.
+List the payments of a campaign. A payment taken with Tap to Pay has N/A as name and email. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -233,7 +235,9 @@ await corsair.helloasso.api.payments.listByForm({ organizationSlug: 'bordeauxche
       updatedAt?: string | number | null,
       authorEmail?: string | number | null,
       expiresAt?: string | number | null
-    } | null
+    } | null,
+    isAnonymous?: boolean | number | string | null,
+    isAmountHidden?: boolean | number | string | null
   } | null,
   payer?: {
     email?: string | number | null,
@@ -323,7 +327,7 @@ await corsair.helloasso.api.payments.listByForm({ organizationSlug: 'bordeauxche
 
 `payments.listByOrganization`
 
-List the payments to an association.
+List the payments to an association. A payment taken with Tap to Pay has N/A as name and email. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -375,7 +379,9 @@ await corsair.helloasso.api.payments.listByOrganization({ organizationSlug: 'bor
       updatedAt?: string | number | null,
       authorEmail?: string | number | null,
       expiresAt?: string | number | null
-    } | null
+    } | null,
+    isAnonymous?: boolean | number | string | null,
+    isAmountHidden?: boolean | number | string | null
   } | null,
   payer?: {
     email?: string | number | null,
@@ -465,7 +471,7 @@ await corsair.helloasso.api.payments.listByOrganization({ organizationSlug: 'bor
 
 `payments.refund`
 
-Refund a payment. Without amount the whole payment is refunded. The refund can still fail later: payments.get shows its state. HelloAsso may ask for a confirmation code of the administrator, and then the refund has to be made in HelloAsso itself.
+Refund a payment. Without amount the whole payment is refunded. Read state in the reply: Refused, Error, Aborted or Canceled means that no money went back. A refund can also fail later. Then payments.get shows the payment as Authorized again and the failed refund in refundOperations, while its items can stay Canceled. Payments taken with Tap to Pay cannot be refunded. HelloAsso may ask for a confirmation code of the administrator, and then the refund has to be made in HelloAsso itself. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it. HelloAsso closed refunds for those keys in May 2026, so without one refund in HelloAsso itself.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -473,8 +479,9 @@ Refund a payment. Without amount the whole payment is refunded. The refund can s
 await corsair.helloasso.api.payments.refund({
 	paymentId: 15222,
 	cancelOrder: false,
-	sendRefundMail: true,
+	sendRefundMail: false,
 	comment: 'Tournoi annulé',
+	amount: 500,
 });
 ```
 

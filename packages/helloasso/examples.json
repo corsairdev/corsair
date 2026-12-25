@@ -68,18 +68,28 @@
     "id": "partner.setOrganizationNotifications",
     "input": {
       "organizationSlug": "bordeauxchess",
-      "url": "https://example.org/hook"
+      "url": "https://events.your-company.example/hook",
+      "notificationType": "Order"
     }
   },
   {
     "id": "partner.deleteOrganizationNotifications",
-    "input": { "organizationSlug": "bordeauxchess" }
+    "input": {
+      "organizationSlug": "bordeauxchess",
+      "notificationType": "Order"
+    }
   },
   {
     "id": "partner.setNotifications",
-    "input": { "url": "https://example.org/hook" }
+    "input": {
+      "url": "https://events.your-company.example/hook",
+      "notificationType": "Order"
+    }
   },
-  { "id": "partner.deleteNotifications", "input": {} },
+  {
+    "id": "partner.deleteNotifications",
+    "input": { "notificationType": "Order" }
+  },
   { "id": "items.get", "input": { "itemId": 22707 } },
   { "id": "orders.get", "input": { "orderId": 20499 } },
   { "id": "orders.getLinks", "input": { "orderId": 20499 } },
@@ -180,11 +190,13 @@
       "organizationSlug": "bordeauxchess",
       "formType": "Event",
       "title": "Tournoi de printemps",
+      "generateMembershipCards": false,
+      "generateTickets": false,
+      "remindAbandonedCart": false,
       "startDate": "2027-04-10T09:00:00+02:00",
       "endDate": "2027-04-10T18:00:00+02:00",
       "tierList": [{ "label": "Entrée", "price": 500 }],
-      "maxEntries": 80,
-      "generateTickets": true
+      "maxEntries": 80
     }
   },
   {
@@ -192,8 +204,9 @@
     "input": {
       "paymentId": 15222,
       "cancelOrder": false,
-      "sendRefundMail": true,
-      "comment": "Tournoi annulé"
+      "sendRefundMail": false,
+      "comment": "Tournoi annulé",
+      "amount": 500
     }
   },
   {
@@ -201,9 +214,625 @@
     "input": {
       "organizationSlug": "bordeauxchess",
       "formSlug": "adhesion-2025",
-      "formType": "CrowdFunding",
-      "state": "Private"
+      "formType": "Membership",
+      "state": "Draft"
     }
   },
-  { "id": "partner.setDomain", "input": { "domain": "example.org" } }
+  { "id": "partner.setDomain", "input": { "domain": "example.org" } },
+  {
+    "id": "orders.get",
+    "output": {
+      "payer": {
+        "email": "john.doe@example.com",
+        "country": "FRA",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "payments": [
+            { "id": 15222, "shareAmount": 1000 },
+            { "id": 15223, "shareAmount": 2000 },
+            { "id": 15224, "shareAmount": 2000 },
+            { "id": 15225, "shareAmount": 1000 }
+          ],
+          "name": "Adhésion football",
+          "priceCategory": "Fixed",
+          "qrCode": "MjI3MDc6NjM4NTYyMDkwMzQwODk4MzM1",
+          "id": 22707,
+          "amount": 6000,
+          "type": "Payment",
+          "state": "Processed"
+        }
+      ],
+      "payments": [
+        {
+          "items": [
+            { "id": 22707, "shareAmount": 1000, "shareItemAmount": 1000 }
+          ],
+          "cashOutState": "Transfered",
+          "paymentReceiptUrl": "https://www.helloasso-sandbox.com/associations/bordeauxchess/checkout/paiement-attestation/22707",
+          "id": 15222,
+          "amount": 1000,
+          "date": "2024-07-10T11:50:48.8859116+02:00",
+          "paymentMeans": "Card",
+          "installmentNumber": 1,
+          "state": "Authorized",
+          "meta": {
+            "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+            "updatedAt": "2024-07-10T11:50:48.9171637+02:00"
+          },
+          "refundOperations": []
+        },
+        {
+          "items": [
+            { "id": 22707, "shareAmount": 2000, "shareItemAmount": 2000 }
+          ],
+          "id": 15223,
+          "amount": 2000,
+          "date": "2024-09-25T00:00:00+02:00",
+          "paymentMeans": "Card",
+          "installmentNumber": 2,
+          "state": "Pending",
+          "meta": {
+            "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+            "updatedAt": "2024-07-10T11:50:49.1033333+02:00"
+          },
+          "refundOperations": []
+        },
+        {
+          "items": [
+            { "id": 22707, "shareAmount": 2000, "shareItemAmount": 2000 }
+          ],
+          "id": 15224,
+          "amount": 2000,
+          "date": "2024-10-25T00:00:00+02:00",
+          "paymentMeans": "Card",
+          "installmentNumber": 3,
+          "state": "Pending",
+          "meta": {
+            "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+            "updatedAt": "2024-07-10T11:50:49.11+02:00"
+          },
+          "refundOperations": []
+        },
+        {
+          "items": [
+            { "id": 22707, "shareAmount": 1000, "shareItemAmount": 1000 }
+          ],
+          "id": 15225,
+          "amount": 1000,
+          "date": "2024-11-25T00:00:00+01:00",
+          "paymentMeans": "Card",
+          "installmentNumber": 4,
+          "state": "Pending",
+          "meta": {
+            "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+            "updatedAt": "2024-07-10T11:50:49.1133333+02:00"
+          },
+          "refundOperations": []
+        }
+      ],
+      "amount": { "total": 6000, "vat": 0, "discount": 0 },
+      "id": 22707,
+      "date": "2024-07-10T11:50:49.0890389+02:00",
+      "formSlug": "default",
+      "formType": "Checkout",
+      "organizationName": "bordeauxchess",
+      "organizationSlug": "bordeauxchess",
+      "organizationType": "Association1901Rig",
+      "organizationIsUnderColucheLaw": false,
+      "checkoutIntentId": 24768,
+      "meta": {
+        "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+        "updatedAt": "2024-07-10T11:50:49.0890389+02:00"
+      },
+      "isAnonymous": false,
+      "isAmountHidden": false
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 22707,
+        "date": "2024-07-10T11:50:49.0890389+02:00",
+        "formSlug": "default",
+        "formType": "Checkout",
+        "organizationName": "bordeauxchess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Checkout",
+        "meta": {
+          "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+          "updatedAt": "2024-07-10T11:50:49.0890389+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "john.doe@example.com",
+        "country": "FRA",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "shareAmount": 1000,
+          "shareItemAmount": 1000,
+          "id": 22707,
+          "amount": 6000,
+          "type": "Payment",
+          "state": "Processed",
+          "name": "Adhésion football"
+        }
+      ],
+      "cashOutState": "Transfered",
+      "paymentReceiptUrl": "https://www.helloasso-sandbox.com/associations/bordeauxchess/checkout/paiement-attestation/22707",
+      "id": 15222,
+      "amount": 1000,
+      "date": "2024-07-10T11:50:48.8859116+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 1,
+      "state": "Authorized",
+      "meta": {
+        "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+        "updatedAt": "2024-07-10T11:50:48.9171637+02:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 20499,
+        "date": "2024-06-07T14:11:15.7442115+02:00",
+        "formSlug": "3",
+        "formType": "Donation",
+        "organizationName": "BordeauxChess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "faire un don humanitaire",
+        "meta": {
+          "createdAt": "2024-06-07T14:10:49.3535024+02:00",
+          "updatedAt": "2024-06-07T14:11:15.7462648+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "hugo+don@helloasso.org",
+        "address": "23 rue du maréchal",
+        "city": "Paris",
+        "zipCode": "75000",
+        "country": "FRA",
+        "dateOfBirth": "1984-05-15T02:00:00+02:00",
+        "firstName": "Hugo",
+        "lastName": "Dubois"
+      },
+      "items": [
+        {
+          "shareAmount": 2000,
+          "shareItemAmount": 2000,
+          "id": 20499,
+          "amount": 2000,
+          "type": "Donation",
+          "state": "Processed"
+        }
+      ],
+      "cashOutState": "Transfered",
+      "paymentReceiptUrl": "https://www.helloasso-sandbox.com/associations/bordeauxchess/formulaires/3/paiement-attestation/20499/13790",
+      "id": 13790,
+      "amount": 2000,
+      "date": "2024-06-07T14:11:15.0825381+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 1,
+      "state": "Authorized",
+      "meta": {
+        "createdAt": "2024-06-07T14:10:49.3535024+02:00",
+        "updatedAt": "2024-06-07T14:11:15.3255145+02:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 8750410,
+        "date": "2024-06-05T12:07:15.6812716+02:00",
+        "formSlug": "default",
+        "formType": "Checkout",
+        "organizationName": "BordeauxChess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901Rig",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Checkout",
+        "meta": {
+          "createdAt": "2024-06-05T12:07:02.5394824+02:00",
+          "updatedAt": "2024-06-05T12:07:15.9531525+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "hugo+josito@helloasso.org",
+        "country": "FRA",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "shareAmount": 2500,
+          "shareItemAmount": 2500,
+          "id": 8750410,
+          "amount": 10000,
+          "type": "Payment",
+          "state": "Processed",
+          "name": "Tshirt à mon effigie"
+        }
+      ],
+      "cashOutState": "MoneyIn",
+      "id": 14118377,
+      "amount": 2500,
+      "date": "2024-06-05T12:07:15.6812716+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 1,
+      "state": "Authorized",
+      "meta": {
+        "createdAt": "2024-06-05T12:07:02.5394824+02:00",
+        "updatedAt": "2024-06-06T15:56:11.6933333+02:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 8750410,
+        "date": "2024-06-05T12:07:15.6812716+02:00",
+        "formSlug": "default",
+        "formType": "Checkout",
+        "organizationName": "BordeauxChess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901Rig",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Checkout",
+        "meta": {
+          "createdAt": "2024-06-05T12:07:02.5394824+02:00",
+          "updatedAt": "2024-06-05T12:07:15.9531525+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "hugo+josito@helloasso.org",
+        "country": "FRA",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "shareAmount": 2500,
+          "shareItemAmount": 2500,
+          "id": 8750410,
+          "amount": 10000,
+          "type": "Payment",
+          "state": "Processed",
+          "name": "Tshirt à mon effigie"
+        }
+      ],
+      "cashOutState": "MoneyIn",
+      "id": 14118377,
+      "amount": 2500,
+      "date": "2024-06-05T12:07:15.6812716+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 1,
+      "state": "Contested",
+      "meta": {
+        "createdAt": "2024-06-05T12:07:02.5394824+02:00",
+        "updatedAt": "2024-06-06T15:56:11.6933333+02:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "cardExpirationDate": "2029-01-31T00:00:00Z",
+      "disputes": [],
+      "order": {
+        "id": 101464,
+        "date": "2026-11-03T16:14:10.9833519+01:00",
+        "formSlug": "default",
+        "formType": "Checkout",
+        "organizationName": "Association de foot bordeaux",
+        "organizationSlug": "association-de-foot-bordeaux",
+        "organizationType": "FondsPerenite",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Checkout",
+        "meta": {
+          "createdAt": "2026-11-03T16:13:56.7106591+01:00",
+          "updatedAt": "2026-11-03T16:14:11.07+01:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "john.doe@example.com",
+        "address": "23 rue du port",
+        "city": "Bordeaux",
+        "zipCode": "33000",
+        "country": "FRA",
+        "dateOfBirth": "2000-08-20T00:00:00+02:00",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "shareAmount": 2000,
+          "shareItemAmount": 2000,
+          "id": 113227,
+          "amount": 6000,
+          "type": "Payment",
+          "state": "Processed",
+          "name": "Adhesion de l'annee"
+        }
+      ],
+      "displayData": { "formDisplayType": "Checkout", "isTapToPay": false },
+      "id": 73686,
+      "amount": 2000,
+      "date": "2027-02-25T00:00:00+01:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 3,
+      "state": "Canceled",
+      "meta": {
+        "createdAt": "2026-11-03T16:13:56.7106591+01:00",
+        "updatedAt": "2026-11-05T15:42:11.3533333+01:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 8750410,
+        "date": "2024-06-05T12:07:15.6812716+02:00",
+        "formSlug": "default",
+        "formType": "Checkout",
+        "organizationName": "BordeauxChess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901Rig",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Checkout",
+        "meta": {
+          "createdAt": "2024-06-05T12:07:02.5394824+02:00",
+          "updatedAt": "2024-06-05T12:07:15.9531525+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "hugo+josito@helloasso.org",
+        "country": "FRA",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "shareAmount": 2500,
+          "shareItemAmount": 2500,
+          "id": 8750410,
+          "amount": 10000,
+          "type": "Payment",
+          "state": "Processed",
+          "name": "Tshirt à mon effigie"
+        }
+      ],
+      "cashOutState": "MoneyIn",
+      "id": 14118377,
+      "amount": 2500,
+      "date": "2024-06-05T12:07:15.6812716+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 2,
+      "state": "Refused",
+      "meta": {
+        "createdAt": "2024-06-05T12:07:02.5394824+02:00",
+        "updatedAt": "2024-06-06T15:56:11.6933333+02:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 20499,
+        "date": "2024-06-07T14:11:15.7442115+02:00",
+        "formSlug": "3",
+        "formType": "Donation",
+        "organizationName": "BordeauxChess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "faire un don humanitaire",
+        "meta": {
+          "createdAt": "2024-06-07T14:10:49.3535024+02:00",
+          "updatedAt": "2024-06-07T14:22:02.5756258+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "[hugo+don@helloasso.org](mailto:hugo+don@helloasso.org)",
+        "address": "23 rue du maréchal",
+        "city": "Paris",
+        "zipCode": "75000",
+        "country": "FRA",
+        "dateOfBirth": "1984-05-15T02:00:00+02:00",
+        "firstName": "Hugo",
+        "lastName": "Dubois"
+      },
+      "items": [
+        {
+          "shareAmount": 2000,
+          "shareItemAmount": 2000,
+          "id": 20499,
+          "amount": 2000,
+          "type": "Donation",
+          "state": "Canceled"
+        }
+      ],
+      "cashOutState": "Transfered",
+      "id": 13790,
+      "amount": 2000,
+      "date": "2024-06-07T14:11:15.0825381+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 1,
+      "state": "Refunded",
+      "meta": {
+        "createdAt": "2024-06-07T14:10:49.3535024+02:00",
+        "updatedAt": "2024-06-07T14:22:02.5166667+02:00"
+      },
+      "refundOperations": [
+        {
+          "id": 419,
+          "amount": 2000,
+          "amountTip": 390,
+          "status": "PROCESSED",
+          "meta": {
+            "createdAt": "2024-06-07T14:21:59.3510417+02:00",
+            "updatedAt": "2024-06-07T14:22:02.4705607+02:00"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 22707,
+        "date": "2024-07-10T11:50:49.0890389+02:00",
+        "formSlug": "default",
+        "formType": "Checkout",
+        "organizationName": "bordeauxchess",
+        "organizationSlug": "bordeauxchess",
+        "organizationType": "Association1901",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Checkout",
+        "meta": {
+          "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+          "updatedAt": "2024-07-10T11:50:49.0890389+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "john.doe@example.com",
+        "country": "FRA",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "items": [
+        {
+          "shareAmount": 1000,
+          "shareItemAmount": 1000,
+          "id": 22707,
+          "amount": 6000,
+          "type": "Payment",
+          "state": "Processed",
+          "name": "Adhésion football"
+        }
+      ],
+      "cashOutState": "Transfered",
+      "paymentReceiptUrl": "https://www.helloasso-sandbox.com/associations/bordeauxchess/checkout/paiement-attestation/22707",
+      "id": 15222,
+      "amount": 1000,
+      "date": "2024-07-10T11:50:48.8859116+02:00",
+      "paymentMeans": "Sepa",
+      "installmentNumber": 1,
+      "state": "WaitingBankValidation",
+      "meta": {
+        "createdAt": "2024-07-10T11:50:34.0898335+02:00",
+        "updatedAt": "2024-07-10T11:50:48.9171637+02:00"
+      },
+      "refundOperations": []
+    }
+  },
+  {
+    "id": "payments.get",
+    "output": {
+      "order": {
+        "id": 24037,
+        "date": "2024-07-31T15:40:35.3772861+02:00",
+        "formSlug": "adhesion-2025",
+        "formType": "Membership",
+        "organizationName": "lasercutaddict2",
+        "organizationSlug": "lasercutaddict2",
+        "organizationType": "Association1901",
+        "organizationIsUnderColucheLaw": false,
+        "formName": "Adhésion 2025",
+        "meta": {
+          "createdAt": "2024-07-31T15:40:14.4785997+02:00",
+          "updatedAt": "2024-07-31T15:43:30.3808516+02:00"
+        },
+        "isAnonymous": false,
+        "isAmountHidden": false
+      },
+      "payer": {
+        "email": "anne-fleur.ge@helloasso.org",
+        "country": "FRA",
+        "firstName": "Anne-Fleur",
+        "lastName": "Gélineau"
+      },
+      "items": [
+        {
+          "shareAmount": 1000,
+          "shareItemAmount": 1000,
+          "id": 24037,
+          "amount": 1000,
+          "type": "Membership",
+          "state": "Canceled"
+        },
+        {
+          "shareAmount": 500,
+          "shareItemAmount": 500,
+          "id": 24038,
+          "amount": 500,
+          "type": "Donation",
+          "state": "Canceled"
+        }
+      ],
+      "cashOutState": "Transfered",
+      "paymentReceiptUrl": "https://www.helloasso-sandbox.com/associations/lasercutaddict2/adhesions/adhesion-2025/paiement-attestation/24037",
+      "id": 16201,
+      "amount": 1500,
+      "date": "2024-07-31T15:40:35.0179115+02:00",
+      "paymentMeans": "Card",
+      "installmentNumber": 1,
+      "state": "Authorized",
+      "meta": {
+        "createdAt": "2024-07-31T15:40:14.4785997+02:00",
+        "updatedAt": "2024-07-31T15:43:35.25+02:00"
+      },
+      "refundOperations": [
+        {
+          "id": 492,
+          "amount": 1500,
+          "amountTip": 350,
+          "status": "Refused",
+          "meta": {
+            "createdAt": "2024-07-31T15:43:25.673653+02:00",
+            "updatedAt": "2024-07-31T15:43:35.196736+02:00"
+          }
+        }
+      ]
+    }
+  }
 ]

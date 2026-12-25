@@ -35,8 +35,21 @@ test('refuses the mark as a value, also encoded', () => {
 	).not.toThrow();
 });
 
-test('reads a long address in a moment', () => {
+test('finds the mark under many layers of encoding', () => {
+	let value = '[set]';
+	for (let layer = 0; layer < 7; layer++) {
+		value = [...value]
+			.map((char) => `%${char.charCodeAt(0).toString(16)}`)
+			.join('');
+		expect(() => refuseHidden(value)).toThrow('stands for a value');
+	}
+});
+
+test('is done with a long address in a moment', () => {
 	const started = Date.now();
-	refuseHidden(`https://example.org/${'%3'.repeat(50_000)}2`);
+	// A mark could stand under so many layers, so this is refused as well.
+	expect(() =>
+		refuseHidden(`https://example.org/${'%3'.repeat(50_000)}2`),
+	).toThrow('stands for a value');
 	expect(Date.now() - started).toBeLessThan(1000);
 });

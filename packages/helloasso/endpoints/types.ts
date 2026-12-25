@@ -28,6 +28,7 @@ const checkoutTermInput = z.strictObject({
 	amount: z
 		.number()
 		.int()
+		.min(1)
 		.describe('Term amount, all taxes included, in cents'),
 	date: instant.describe('Term date'),
 });
@@ -91,18 +92,13 @@ const contactModelInput = z.strictObject({
 		.optional()
 		.describe('Contact phone number'),
 });
-const apiUrlNotificationModelReply = z.looseObject({
-	url: text.nullish(),
-	apiNotificationType: text.nullish(),
-	signatureKey: text.nullish(),
-});
 const metaModelReply = z.looseObject({
 	createdAt: text.nullish(),
 	updatedAt: text.nullish(),
 	authorEmail: text.nullish(),
 	expiresAt: text.nullish(),
 });
-const orderLightReply = z.looseObject({
+const orderLightReplySchema = z.looseObject({
 	id: text.nullish(),
 	date: text.nullish(),
 	formSlug: text.nullish(),
@@ -113,7 +109,12 @@ const orderLightReply = z.looseObject({
 	organizationIsUnderColucheLaw: flag.nullish(),
 	checkoutIntentId: text.nullish(),
 	meta: metaModelReply.nullish(),
+	isAnonymous: flag.nullish(),
+	isAmountHidden: flag.nullish(),
 });
+export interface OrderLightReply
+	extends z.infer<typeof orderLightReplySchema> {}
+const orderLightReply: z.ZodType<OrderLightReply> = orderLightReplySchema;
 const payerReply = z.looseObject({
 	email: text.nullish(),
 	address: text.nullish(),
@@ -282,6 +283,8 @@ const orderDetailReplySchema = z.looseObject({
 	organizationIsUnderColucheLaw: flag.nullish(),
 	checkoutIntentId: text.nullish(),
 	meta: metaModelReply.nullish(),
+	isAnonymous: flag.nullish(),
+	isAmountHidden: flag.nullish(),
 });
 export interface OrderDetailReply
 	extends z.infer<typeof orderDetailReplySchema> {}
@@ -340,6 +343,8 @@ const orderReplySchema = z.looseObject({
 	organizationIsUnderColucheLaw: flag.nullish(),
 	checkoutIntentId: text.nullish(),
 	meta: metaModelReply.nullish(),
+	isAnonymous: flag.nullish(),
+	isAmountHidden: flag.nullish(),
 });
 export interface OrderReply extends z.infer<typeof orderReplySchema> {}
 const orderReply: z.ZodType<OrderReply> = orderReplySchema;
@@ -645,6 +650,11 @@ const apiClientModelReply = z.looseObject({
 	privileges: z.array(text).nullish(),
 	domain: text.nullish(),
 });
+const apiUrlNotificationModelReply = z.looseObject({
+	url: text.nullish(),
+	apiNotificationType: text.nullish(),
+	signatureKey: text.nullish(),
+});
 const partnerStatisticsModelReply = z.looseObject({
 	linkedOrganizationsCount: count.nullish(),
 	linkedOrganizationsCollectedAmount: count.nullish(),
@@ -724,11 +734,6 @@ const organizationBasicModelReply = z.looseObject({
 const synchronizableOrganizationModelReply = z.looseObject({
 	action: text.nullish(),
 	record: organizationBasicModelReply.nullish(),
-});
-const formQuickCreateModelReply = z.looseObject({
-	formSlug: text.nullish(),
-	organizationSlug: text.nullish(),
-	publicUrl: text.nullish(),
 });
 
 export const helloassoEndpointInputSchemas = {
@@ -823,9 +828,9 @@ export const helloassoEndpointInputSchemas = {
 		checkoutIntentId: segment.describe('The id checkouts.create returned.'),
 		withFailedRefundOperation: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Whether to return refunds that failed too. Left out, HelloAsso uses false.',
+				'Whether to return refunds that failed too. This plugin asks for them unless you say false. Left out, HelloAsso uses false.',
 			),
 	}),
 	'items.listByForm': z.strictObject({
@@ -1380,9 +1385,9 @@ export const helloassoEndpointInputSchemas = {
 		paymentId: segment.describe('The payment identifier.'),
 		withFailedRefundOperation: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Whether to return refunds that failed too. Left out, HelloAsso uses false.',
+				'Whether to return refunds that failed too. This plugin asks for them unless you say false. Left out, HelloAsso uses false.',
 			),
 	}),
 	'tags.get': z.strictObject({
@@ -1711,7 +1716,9 @@ export const helloassoEndpointInputSchemas = {
 				.array(checkoutTermInput)
 				.nullable()
 				.optional()
-				.describe('Later payments, each with an amount in cents and a date.'),
+				.describe(
+					'Later payments, each with an amount in cents and a date. At most one a month, none after the 27th, none in the month of the first payment and none more than 12 months later.',
+				),
 			payer: checkoutPayerInput.optional(),
 			metadata: map
 				.nullable()
@@ -1727,6 +1734,19 @@ export const helloassoEndpointInputSchemas = {
 				value.initialAmount +
 					(value.terms ?? []).reduce((sum, term) => sum + term.amount, 0),
 			'totalAmount has to be initialAmount plus all terms',
+		)
+		.refine(
+			(value) =>
+				(value.terms ?? []).every(
+					(term) => Number(term.date.slice(8, 10)) <= 27,
+				),
+			'HelloAsso takes no later payment after the 27th of a month',
+		)
+		.refine(
+			(value) =>
+				new Set((value.terms ?? []).map((term) => term.date.slice(0, 7)))
+					.size === (value.terms ?? []).length,
+			'HelloAsso takes one later payment a month',
 		),
 	'forms.createEvent': z.strictObject({
 		organizationSlug: segment.describe(
@@ -1834,11 +1854,9 @@ export const helloassoEndpointInputSchemas = {
 			.describe('The amount to raise, in cents. null means no goal.'),
 		generateMembershipCards: z
 			.boolean()
-			.optional()
 			.describe('Whether HelloAsso emails membership cards to members.'),
 		generateTickets: z
 			.boolean()
-			.optional()
 			.describe('Whether HelloAsso emails tickets to participants.'),
 		invertDescriptions: z
 			.boolean()
@@ -1860,9 +1878,7 @@ export const helloassoEndpointInputSchemas = {
 			.array(z.number().int())
 			.nullable()
 			.optional()
-			.describe(
-				'The preset amounts to be shown to the user. Maximum 3 amounts.',
-			),
+			.describe('Up to 3 amounts to propose, in cents.'),
 		personalizedMessage: z
 			.string()
 			.nullable()
@@ -1914,7 +1930,6 @@ export const helloassoEndpointInputSchemas = {
 			),
 		remindAbandonedCart: z
 			.boolean()
-			.optional()
 			.describe('Whether HelloAsso emails people who leave without paying.'),
 		displayVersion: z
 			.number()
@@ -1973,7 +1988,7 @@ export const helloassoEndpointInputSchemas = {
 			])
 			.describe('The type of the campaign.'),
 		state: z
-			.enum(['Public', 'Private', 'Draft', 'Deleted', 'Disabled'])
+			.enum(['Public', 'Private', 'Draft', 'Disabled'])
 			.describe('Public, Private, Draft or Disabled.'),
 	}),
 	'partner.setDomain': z.strictObject({
@@ -1983,9 +1998,17 @@ export const helloassoEndpointInputSchemas = {
 
 export const helloassoEndpointOutputSchemas = {
 	'files.getAnswer': FileOutputSchema,
-	'partner.setOrganizationNotifications': apiUrlNotificationModelReply,
+	'partner.setOrganizationNotifications': z.looseObject({
+		url: text.nullish(),
+		apiNotificationType: text.nullish(),
+		signatureKey: text.nullable(),
+	}),
 	'partner.deleteOrganizationNotifications': z.null(),
-	'partner.setNotifications': apiUrlNotificationModelReply,
+	'partner.setNotifications': z.looseObject({
+		url: text.nullish(),
+		apiNotificationType: text.nullish(),
+		signatureKey: text.nullable(),
+	}),
 	'partner.deleteNotifications': z.null(),
 	'items.get': z.looseObject({
 		order: orderLightReply.nullish(),
@@ -2032,6 +2055,8 @@ export const helloassoEndpointOutputSchemas = {
 		organizationIsUnderColucheLaw: flag.nullish(),
 		checkoutIntentId: text.nullish(),
 		meta: metaModelReply.nullish(),
+		isAnonymous: flag.nullish(),
+		isAmountHidden: flag.nullish(),
 	}),
 	'orders.getLinks': z.looseObject({
 		payer: payerReply.nullish(),
@@ -2048,6 +2073,8 @@ export const helloassoEndpointOutputSchemas = {
 		organizationIsUnderColucheLaw: flag.nullish(),
 		checkoutIntentId: text.nullish(),
 		meta: metaModelReply.nullish(),
+		isAnonymous: flag.nullish(),
+		isAmountHidden: flag.nullish(),
 	}),
 	'payouts.get': z.array(cashoutExportRowModelReply),
 	'checkouts.get': z.looseObject({
@@ -2142,7 +2169,11 @@ export const helloassoEndpointOutputSchemas = {
 	}),
 	'orders.cancelFuturePayments': z.null(),
 	'checkouts.create': z.looseObject({ id: text, redirectUrl: text.nullish() }),
-	'forms.createEvent': formQuickCreateModelReply,
+	'forms.createEvent': z.looseObject({
+		formSlug: text.nullable(),
+		organizationSlug: text.nullish(),
+		publicUrl: text.nullish(),
+	}),
 	'payments.refund': z.looseObject({
 		id: text,
 		amount: count.nullish(),

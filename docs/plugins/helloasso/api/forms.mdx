@@ -13,7 +13,7 @@ Part of the [HelloAsso API reference](/plugins/helloasso/api), which lists every
 
 `forms.createEvent`
 
-Create an event with its prices. Only the type Event works. The web address is made from the title and cannot change. HelloAsso does not say whether the event is public at once: look at its state in forms.list.
+Create an event with its prices. Only the type Event works. The web address is made from the title and cannot change. HelloAsso does not say whether the event is public at once: look at its state in forms.list. generateTickets, generateMembershipCards and remindAbandonedCart decide who gets emails. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.
 
 **Risk:** `destructive`
 
@@ -22,11 +22,13 @@ await corsair.helloasso.api.forms.createEvent({
 	organizationSlug: 'bordeauxchess',
 	formType: 'Event',
 	title: 'Tournoi de printemps',
+	generateMembershipCards: false,
+	generateTickets: false,
+	remindAbandonedCart: false,
 	startDate: '2027-04-10T09:00:00+02:00',
 	endDate: '2027-04-10T18:00:00+02:00',
 	tierList: [{ label: 'Entrée', price: 500 }],
 	maxEntries: 80,
-	generateTickets: true,
 });
 ```
 
@@ -60,12 +62,12 @@ await corsair.helloasso.api.forms.createEvent({
 | `displayParticipantsCount` | `boolean` | No | Indicates that the members count must be displayed on the form. |
 | `displayRemainingEntries` | `boolean` | No | Indicates that the remaining entries must be displayed on the form. |
 | `financialGoal` | `number \| null` | No | The amount to raise, in cents. null means no goal. |
-| `generateMembershipCards` | `boolean` | No | Whether HelloAsso emails membership cards to members. |
-| `generateTickets` | `boolean` | No | Whether HelloAsso emails tickets to participants. |
+| `generateMembershipCards` | `boolean` | Yes | Whether HelloAsso emails membership cards to members. |
+| `generateTickets` | `boolean` | Yes | Whether HelloAsso emails tickets to participants. |
 | `invertDescriptions` | `boolean` | No | Allows you to add the long description above the store catalog. |
 | `labelConditionsAndTermsFile` | `string \| null` | No | Label conditions and terms file |
 | `longDescription` | `string \| null` | No | The long description of the form (rich Html) |
-| `openDonationPresetAmounts` | `number[] \| null` | No | The preset amounts to be shown to the user. Maximum 3 amounts. |
+| `openDonationPresetAmounts` | `number[] \| null` | No | Up to 3 amounts to propose, in cents. |
 | `personalizedMessage` | `string \| null` | No | Personalized message for participants |
 | `projectBeneficiaries` | `string \| null` | No | The project beneficiaries of the form (rich Html) |
 | `projectExpensesDetails` | `string \| null` | No | Details of the project expenses (rich Html) |
@@ -75,7 +77,7 @@ await corsair.helloasso.api.forms.createEvent({
 | `projectTargetCountry` | `string \| null` | No | 3 letter country code |
 | `allowOrganismPayer` | `boolean` | No | Whether users are allowed to contribute to this form through an organism (only for donation and crowdfunding). |
 | `allowIndividualPayer` | `boolean` | No | Whether user are allowed to personally contribute to this form (only for donation and crowdfunding). |
-| `remindAbandonedCart` | `boolean` | No | Whether HelloAsso emails people who leave without paying. |
+| `remindAbandonedCart` | `boolean` | Yes | Whether HelloAsso emails people who leave without paying. |
 | `displayVersion` | `number \| null` | No | The form display version (only for membership and event). |
 | `maxEntries` | `number \| null` | No | How many places there are in all. null means no limit. |
 
@@ -124,7 +126,7 @@ await corsair.helloasso.api.forms.createEvent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `formSlug` | `string \| number \| null` | No | — |
+| `formSlug` | `string \| number \| null` | Yes | — |
 | `organizationSlug` | `string \| number \| null` | No | — |
 | `publicUrl` | `string \| number \| null` | No | — |
 
@@ -136,7 +138,7 @@ await corsair.helloasso.api.forms.createEvent({
 
 `forms.get`
 
-Get the public details of a campaign with its prices.
+Get the public details of a campaign with its prices. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -412,7 +414,7 @@ await corsair.helloasso.api.forms.get({ organizationSlug: 'bordeauxchess', formT
 
 `forms.getStats`
 
-Get the totals of a campaign.
+Get the totals of a campaign. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -492,7 +494,7 @@ await corsair.helloasso.api.forms.getStats({ organizationSlug: 'bordeauxchess', 
 
 `forms.list`
 
-List the campaigns of an association, newest first.
+List the campaigns of an association, newest first. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -585,7 +587,7 @@ await corsair.helloasso.api.forms.list({ organizationSlug: 'bordeauxchess' });
 
 `forms.listActivityTypes`
 
-List the activity types a type of campaign can have.
+List the activity types a type of campaign can have. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.
 
 **Risk:** `read`
 
@@ -623,7 +625,7 @@ await corsair.helloasso.api.forms.listActivityTypes({ formType: 'CrowdFunding' }
 
 `forms.listTypes`
 
-List which types of campaign an association has.
+List which types of campaign an association has. Works with the key of an association or a partner sign-in.
 
 **Risk:** `read`
 
@@ -649,7 +651,7 @@ await corsair.helloasso.api.forms.listTypes({ organizationSlug: 'bordeauxchess' 
 
 `forms.setState`
 
-Publish, hide or close a campaign: Public is found by search engines, Private works only with its link, Draft and Disabled are closed to payers.
+Publish, hide or close a campaign: Public is found by search engines, Private works only with its link, Draft and Disabled are closed to payers. Only through a partner app that HelloAsso approved for this: the key of an association has no right for it.
 
 **Risk:** `destructive`
 
@@ -657,8 +659,8 @@ Publish, hide or close a campaign: Public is found by search engines, Private wo
 await corsair.helloasso.api.forms.setState({
 	organizationSlug: 'bordeauxchess',
 	formSlug: 'adhesion-2025',
-	formType: 'CrowdFunding',
-	state: 'Private',
+	formType: 'Membership',
+	state: 'Draft',
 });
 ```
 
@@ -669,7 +671,7 @@ await corsair.helloasso.api.forms.setState({
 | `organizationSlug` | `string \| number` | Yes | The name of the association in web addresses, from organizations.listMine. |
 | `formSlug` | `string \| number` | Yes | The name of the campaign in web addresses, from forms.list. |
 | `formType` | `CrowdFunding \| Membership \| Event \| Donation \| PaymentForm \| Checkout \| Shop` | Yes | The type of the campaign. |
-| `state` | `Public \| Private \| Draft \| Deleted \| Disabled` | Yes | Public, Private, Draft or Disabled. |
+| `state` | `Public \| Private \| Draft \| Disabled` | Yes | Public, Private, Draft or Disabled. |
 
 
 

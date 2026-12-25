@@ -51,6 +51,15 @@ overviewNote: 'In HelloAsso, an administrator of the association opens Mon compt
   gives them.
 
 
+  The key of an association reads, and makes payment pages. HelloAsso gives it no right for refunds (closed for
+  such keys in May 2026), for cancelling later payments, for changing campaigns or for the directory. Those take
+  a partner app that HelloAsso approved, through the OAuth sign-in.
+
+
+  People can ask to stay unnamed: isAnonymous and isAmountHidden on an order say that the name or the amount must
+  not be shown in public.
+
+
   HelloAsso signs notifications only for partners, so events need an OAuth sign-in. Events carry ids: read the order
   or payment for the rest.
 
@@ -83,15 +92,19 @@ apiExamples:
   partner.setOrganizationNotifications:
     args:
       organizationSlug: bordeauxchess
-      url: https://example.org/hook
+      url: https://events.your-company.example/hook
+      notificationType: Order
   partner.deleteOrganizationNotifications:
     args:
       organizationSlug: bordeauxchess
+      notificationType: Order
   partner.setNotifications:
     args:
-      url: https://example.org/hook
+      url: https://events.your-company.example/hook
+      notificationType: Order
   partner.deleteNotifications:
-    args: {}
+    args:
+      notificationType: Order
   items.get:
     args:
       itemId: 22707
@@ -195,25 +208,28 @@ apiExamples:
       organizationSlug: bordeauxchess
       formType: Event
       title: Tournoi de printemps
+      generateMembershipCards: false
+      generateTickets: false
+      remindAbandonedCart: false
       startDate: '2027-04-10T09:00:00+02:00'
       endDate: '2027-04-10T18:00:00+02:00'
       tierList:
       - label: Entrée
         price: 500
       maxEntries: 80
-      generateTickets: true
   payments.refund:
     args:
       paymentId: 15222
       cancelOrder: false
-      sendRefundMail: true
+      sendRefundMail: false
       comment: Tournoi annulé
+      amount: 500
   forms.setState:
     args:
       organizationSlug: bordeauxchess
       formSlug: adhesion-2025
-      formType: CrowdFunding
-      state: Private
+      formType: Membership
+      state: Draft
   partner.setDomain:
     args:
       domain: example.org
