@@ -799,6 +799,7 @@ export const BaseProviders = [
 	'signoz',
 	'simplybook',
 	'slicktext',
+	'smoobu',
 	'strapi',
 	'surveysparrow',
 	'systemeio',
@@ -2662,6 +2663,7 @@ export const ProviderDisplayNames = {
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
 	slicktext: 'SlickText',
+	smoobu: 'Smoobu',
 	strapi: 'Strapi',
 	surveysparrow: 'SurveySparrow',
 	systemeio: 'systeme.io',
@@ -4532,6 +4534,7 @@ export type AllProviders =
 	| 'signoz'
 	| 'simplybook'
 	| 'slicktext'
+	| 'smoobu'
 	| 'strapi'
 	| 'surveysparrow'
 	| 'systemeio'
