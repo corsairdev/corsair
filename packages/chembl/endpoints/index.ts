@@ -538,9 +538,16 @@ const operations = {
 	'drugs.listIndications': operation(
 		'List the diseases that drugs treat or were tried for, with the phase reached for each.',
 		z.strictObject({
+			parent_id: chemblId
+				.optional()
+				.describe(
+					'ChEMBL ID of the drug without its salt, such as CHEMBL941 for imatinib. It covers the drug and all its salts.',
+				),
 			molecule_id: chemblId
 				.optional()
-				.describe('ChEMBL ID of the molecule, such as CHEMBL25.'),
+				.describe(
+					'Only this exact form. ChEMBL often files a drug under its salt, such as CHEMBL1642 for imatinib mesylate, so parent_id finds more.',
+				),
 			disease: words.optional().describe('Part of the name of the disease.'),
 			efo_id: words
 				.optional()
@@ -594,6 +601,7 @@ const operations = {
 		({ where: more, order_by, limit, offset, ...a }) => ({
 			path: '/drug_indication.json',
 			query: {
+				parent_molecule_chembl_id: a.parent_id,
 				molecule_chembl_id: a.molecule_id,
 				efo_term__icontains: a.disease,
 				efo_id: a.efo_id,
@@ -610,9 +618,16 @@ const operations = {
 	'drugs.listMechanisms': operation(
 		'List how drugs work: the target and whether they block or activate it.',
 		z.strictObject({
+			parent_id: chemblId
+				.optional()
+				.describe(
+					'ChEMBL ID of the drug without its salt, such as CHEMBL941 for imatinib. It covers the drug and all its salts.',
+				),
 			molecule_id: chemblId
 				.optional()
-				.describe('ChEMBL ID of the molecule, such as CHEMBL25.'),
+				.describe(
+					'Only this exact form. ChEMBL often files a drug under its salt, such as CHEMBL1642 for imatinib mesylate, so parent_id finds more.',
+				),
 			target_id: chemblId
 				.optional()
 				.describe('ChEMBL ID of the target, such as CHEMBL203.'),
@@ -666,6 +681,7 @@ const operations = {
 		({ where: more, order_by, limit, offset, ...a }) => ({
 			path: '/mechanism.json',
 			query: {
+				parent_molecule_chembl_id: a.parent_id,
 				molecule_chembl_id: a.molecule_id,
 				target_chembl_id: a.target_id,
 				action_type: a.action_type,
@@ -680,9 +696,16 @@ const operations = {
 	'drugs.listWarnings': operation(
 		'List safety warnings and withdrawals of drugs, with country, year and reason.',
 		z.strictObject({
+			parent_id: chemblId
+				.optional()
+				.describe(
+					'ChEMBL ID of the drug without its salt, such as CHEMBL941 for imatinib. It covers the drug and all its salts.',
+				),
 			molecule_id: chemblId
 				.optional()
-				.describe('ChEMBL ID of the molecule, such as CHEMBL25.'),
+				.describe(
+					'Only this exact form. ChEMBL often files a drug under its salt, such as CHEMBL1642 for imatinib mesylate, so parent_id finds more.',
+				),
 			type: words.optional().describe('Withdrawn or Black Box Warning.'),
 			class: words.optional().describe('Kind of harm, such as hepatotoxicity.'),
 			country: words.optional().describe('Country, such as United States.'),
@@ -729,6 +752,7 @@ const operations = {
 		({ where: more, order_by, limit, offset, ...a }) => ({
 			path: '/drug_warning.json',
 			query: {
+				parent_molecule_chembl_id: a.parent_id,
 				molecule_chembl_id: a.molecule_id,
 				warning_type: a.type,
 				warning_class: a.class,
@@ -1569,7 +1593,7 @@ const operations = {
 		z.strictObject({
 			document_id: chemblId
 				.optional()
-				.describe('ChEMBL ID of the paper, such as CHEMBL1134862.'),
+				.describe('ChEMBL ID of the paper, such as CHEMBL1148466.'),
 			where: where([
 				'document_1_chembl_id',
 				'document_2_chembl_id',

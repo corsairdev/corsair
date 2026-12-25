@@ -94,3 +94,18 @@ it('explains a refusal without repeating what was asked', async () => {
 	});
 	await expect(error).rejects.not.toThrow('SECRET1');
 });
+
+it('refuses a page that is not a picture', async () => {
+	for (const page of ['', '<html>Down for maintenance</html>']) {
+		reply(page);
+		await expect(
+			molecules.getImage({ molecule_id: 'CHEMBL25' }),
+		).rejects.toThrow('did not send a picture');
+	}
+});
+
+it('finds what is filed under any salt of a drug', async () => {
+	reply({ page_meta, mechanisms: [] });
+	await drugs.listMechanisms({ parent_id: 'CHEMBL941' });
+	expect(url().searchParams.get('parent_molecule_chembl_id')).toBe('CHEMBL941');
+});
