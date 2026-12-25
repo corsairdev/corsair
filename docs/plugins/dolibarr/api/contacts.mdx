@@ -1,0 +1,313 @@
+---
+title: "Dolibarr API: Contacts"
+sidebarTitle: "Contacts"
+description: "Dolibarr API reference for Contacts: 5 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Adds a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.contacts.create({ lastname: 'Lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastname` | `string` | Yes | Last name |
+| `firstname` | `string` | No | First name |
+| `socid` | `number` | No | Id of the third party, which is a customer or supplier, from thirdparties.list |
+| `civility_code` | `string` | No | Code of the title, from setup.listDictionary with civilities |
+| `poste` | `string` | No | Job title |
+| `address` | `string` | No | Street and number |
+| `zip` | `string` | No | Postcode |
+| `town` | `string` | No | Town |
+| `country_id` | `number` | No | Id of the country, from setup.listDictionary with countries |
+| `email` | `string` | No | Email address |
+| `phone_pro` | `string` | No | Phone number at work |
+| `phone_perso` | `string` | No | Phone number at home |
+| `phone_mobile` | `string` | No | Mobile number |
+| `fax` | `string` | No | Fax number |
+| `birthday` | `string` | No | Birthday |
+| `priv` | `boolean` | No | true shows the contact only to the user of the key |
+| `default_lang` | `string` | No | Language, such as en_US or de_DE |
+| `note_public` | `string` | No | Note that can stand on the document |
+| `note_private` | `string` | No | Note for colleagues only |
+| `ref_ext` | `string` | No | Reference in another system |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Deletes a contact for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.contacts.delete({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from contacts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Gives one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.contacts.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from contacts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `lastname` | `string \| number \| null` | No | — |
+| `firstname` | `string \| number \| null` | No | — |
+| `civility_code` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `socname` | `string \| number \| null` | No | — |
+| `poste` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `country_code` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone_pro` | `string \| number \| null` | No | — |
+| `phone_perso` | `string \| number \| null` | No | — |
+| `phone_mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `priv` | `boolean \| number \| string \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `default_lang` | `string \| number \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Lists the contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment |
+| `sort` | `id \| lastname \| firstname \| civility_code \| socid \| poste \| address \| zip \| town \| country_id \| email \| phone_pro \| phone_perso \| phone_mobile \| fax \| birthday \| status \| priv \| ref_ext \| default_lang \| note_public \| note_private \| date_creation \| date_modification` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+| `page` | `number` | No | Page. The first one is 0 |
+| `category` | `number` | No | Only records in this category, by id from categories.list |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | lastname | firstname | civility_code | socid | poste | address | zip | town | country_id | email | phone_pro | phone_perso | phone_mobile | fax | birthday | status | priv | ref_ext | default_lang | note_public | note_private | date_creation | date_modification,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  lastname?: string | number | null,
+  firstname?: string | number | null,
+  civility_code?: string | number | null,
+  socid?: string | number | null,
+  socname?: string | number | null,
+  poste?: string | number | null,
+  address?: string | number | null,
+  zip?: string | number | null,
+  town?: string | number | null,
+  country_id?: string | number | null,
+  country_code?: string | number | null,
+  email?: string | number | null,
+  phone_pro?: string | number | null,
+  phone_perso?: string | number | null,
+  phone_mobile?: string | number | null,
+  fax?: string | number | null,
+  birthday?: string | number | null,
+  status?: boolean | number | string | null,
+  priv?: boolean | number | string | null,
+  ref_ext?: string | number | null,
+  default_lang?: string | number | null,
+  note_public?: string | number | null,
+  note_private?: string | number | null,
+  date_creation?: string | number | null,
+  date_modification?: string | number | null,
+  array_options?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Changes a contact. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.contacts.update({ id: 7, lastname: 'Lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from contacts.list |
+| `lastname` | `string` | No | Last name |
+| `firstname` | `string \| null` | No | First name. null empties it |
+| `socid` | `number` | No | Id of the third party, which is a customer or supplier, from thirdparties.list |
+| `civility_code` | `string \| null` | No | Code of the title, from setup.listDictionary with civilities. null empties it |
+| `poste` | `string \| null` | No | Job title. null empties it |
+| `address` | `string \| null` | No | Street and number. null empties it |
+| `zip` | `string \| null` | No | Postcode. null empties it |
+| `town` | `string \| null` | No | Town. null empties it |
+| `country_id` | `number \| null` | No | Id of the country, from setup.listDictionary with countries. null empties it |
+| `email` | `string \| null` | No | Email address. null empties it |
+| `phone_pro` | `string \| null` | No | Phone number at work. null empties it |
+| `phone_perso` | `string \| null` | No | Phone number at home. null empties it |
+| `phone_mobile` | `string \| null` | No | Mobile number. null empties it |
+| `fax` | `string \| null` | No | Fax number. null empties it |
+| `birthday` | `string \| null` | No | Birthday. null empties it |
+| `priv` | `boolean` | No | true shows the contact only to the user of the key |
+| `default_lang` | `string \| null` | No | Language, such as en_US or de_DE. null empties it |
+| `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
+| `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
+| `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `lastname` | `string \| number \| null` | No | — |
+| `firstname` | `string \| number \| null` | No | — |
+| `civility_code` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `socname` | `string \| number \| null` | No | — |
+| `poste` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `country_code` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone_pro` | `string \| number \| null` | No | — |
+| `phone_perso` | `string \| number \| null` | No | — |
+| `phone_mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `priv` | `boolean \| number \| string \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `default_lang` | `string \| number \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

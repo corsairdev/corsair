@@ -1,0 +1,225 @@
+---
+title: "Dolibarr API: Documents"
+sidebarTitle: "Documents"
+description: "Dolibarr API reference for Documents: 5 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buildPdf
+
+`documents.buildPdf`
+
+Makes the PDF of a proposal, order, invoice, shipment, contract or expense report again and gives it. The earlier PDF is replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.documents.buildPdf({ record: 'proposal', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `proposal \| order \| invoice \| shipment \| contract \| expenseReport` | Yes | What to make the PDF of |
+| `id` | `number` | Yes | Id of the record |
+| `language` | `string` | No | Language, such as en_US or de_DE |
+| `template` | `string` | No | Name of the PDF template. Left out, the usual one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Deletes a file of a record for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.documents.delete({ record: 'order', id: 7, name: 'CO2612-0001.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `thirdparty \| product \| proposal \| order \| invoice \| supplierInvoice \| supplierOrder \| shipment \| contract \| intervention \| project \| task \| ticket \| expenseReport \| leave \| member` | Yes | What kind of record it is |
+| `id` | `string \| number` | Yes | Id of the record |
+| `name` | `string` | Yes | Name of the file, from documents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Gives a file of a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.documents.download({ record: 'order', id: 7, name: 'CO2612-0001.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `thirdparty \| product \| proposal \| order \| invoice \| supplierInvoice \| supplierOrder \| shipment \| contract \| intervention \| project \| task \| ticket \| expenseReport \| leave \| member` | Yes | What kind of record it is |
+| `id` | `string \| number` | Yes | Id of the record |
+| `name` | `string` | Yes | Name of the file, from documents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Lists the files on a record. Those of interventions need Dolibarr 24.0.4 or later.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.documents.list({ record: 'order', id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `thirdparty \| product \| proposal \| order \| invoice \| supplierInvoice \| supplierOrder \| shipment \| contract \| intervention \| project \| task \| ticket \| expenseReport \| leave \| member` | Yes | What kind of record it is |
+| `id` | `string \| number` | Yes | Id of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  size?: number | string | null,
+  date?: string | number | null,
+  content_type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`documents.upload`
+
+Puts a file on a record. A file with the same name is not replaced.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.documents.upload({
+	record: 'thirdparty',
+	id: 12,
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `thirdparty \| product \| proposal \| order \| invoice \| supplierInvoice \| supplierOrder \| shipment \| contract \| intervention \| project \| task \| ticket \| expenseReport \| leave \| member` | Yes | What it belongs to |
+| `id` | `number` | Yes | Id of the record |
+| `file` | `string \| object` | Yes | The file, up to 10 MB |
+| `name` | `string` | No | Name to keep it under. Left out, its own |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,360 @@
+---
+title: "Dolibarr API: Tickets"
+sidebarTitle: "Tickets"
+description: "Dolibarr API reference for Tickets: 6 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMessage
+
+`tickets.addMessage`
+
+Adds a message to a ticket. With private false the customer can read it. Your Dolibarr can email people about it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.tickets.addMessage({ id: 12, message: 'The spare part is ordered.', private: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of the ticket, from tickets.list |
+| `message` | `string` | Yes | Text. HTML, or plain text |
+| `private` | `boolean` | Yes | true shows it to colleagues only, false also to the customer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Adds a ticket. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.tickets.create({ subject: 'Printer is offline', message: 'It shows a paper jam, but there is none.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | Yes | Subject |
+| `message` | `string` | Yes | What it is about. HTML, or plain text |
+| `fk_soc` | `number` | No | Id of the third party, which is a customer or supplier, from thirdparties.list |
+| `fk_project` | `number` | No | Id of the project, from projects.list |
+| `fk_contract` | `number` | No | Id of the contract, from contracts.list |
+| `fk_user_assign` | `number` | No | Id of the user who takes care of it, from users.list |
+| `type_code` | `string` | No | Code of the type, from setup.listDictionary with ticket_types |
+| `category_code` | `string` | No | Code of the group, from setup.listDictionary with ticket_categories |
+| `severity_code` | `string` | No | Code of the severity, from setup.listDictionary with ticket_severities |
+| `origin_email` | `string` | No | Email address of the person who asked |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tickets.delete`
+
+Deletes a ticket for good. Its messages go too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.tickets.delete({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from tickets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Gives one ticket with its messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.tickets.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from tickets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `track_id` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `fk_soc` | `string \| number \| null` | No | — |
+| `fk_project` | `string \| number \| null` | No | — |
+| `fk_contract` | `string \| number \| null` | No | — |
+| `fk_user_create` | `string \| number \| null` | No | — |
+| `fk_user_assign` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `type_code` | `string \| number \| null` | No | — |
+| `type_label` | `string \| number \| null` | No | — |
+| `category_code` | `string \| number \| null` | No | — |
+| `category_label` | `string \| number \| null` | No | — |
+| `severity_code` | `string \| number \| null` | No | — |
+| `severity_label` | `string \| number \| null` | No | — |
+| `origin_email` | `string \| number \| null` | No | — |
+| `datec` | `string \| number \| null` | No | — |
+| `date_read` | `string \| number \| null` | No | — |
+| `date_close` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  fk_user_action?: string | number | null,
+  datec?: string | number | null,
+  subject?: string | number | null,
+  message?: string | number | null,
+  private?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+Lists the tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 not read, 1 read, 2 assigned, 3 in progress, 5 needs more information, 7 on hold, 8 solved, 9 cancelled |
+| `sort` | `id \| ref \| track_id \| subject \| message \| fk_soc \| fk_project \| fk_contract \| fk_user_create \| fk_user_assign \| status \| progress \| type_code \| category_code \| severity_code \| origin_email \| datec \| date_read \| date_close` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+| `page` | `number` | No | Page. The first one is 0 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | ref | track_id | subject | message | fk_soc | fk_project | fk_contract | fk_user_create | fk_user_assign | status | progress | type_code | category_code | severity_code | origin_email | datec | date_read | date_close,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  ref?: string | number | null,
+  track_id?: string | number | null,
+  subject?: string | number | null,
+  message?: string | number | null,
+  fk_soc?: string | number | null,
+  fk_project?: string | number | null,
+  fk_contract?: string | number | null,
+  fk_user_create?: string | number | null,
+  fk_user_assign?: string | number | null,
+  status?: number | string | null,
+  progress?: number | string | null,
+  type_code?: string | number | null,
+  type_label?: string | number | null,
+  category_code?: string | number | null,
+  category_label?: string | number | null,
+  severity_code?: string | number | null,
+  severity_label?: string | number | null,
+  origin_email?: string | number | null,
+  datec?: string | number | null,
+  date_read?: string | number | null,
+  date_close?: string | number | null,
+  array_options?: Record<string, JsonValue> | null,
+  messages?: {
+    id?: string | number | null,
+    fk_user_action?: string | number | null,
+    datec?: string | number | null,
+    subject?: string | number | null,
+    message?: string | number | null,
+    private?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Changes a ticket. Fields left out stay. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.tickets.update({ id: 7, subject: 'Printer is offline' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from tickets.list |
+| `subject` | `string` | No | Subject |
+| `message` | `string` | No | What it is about. HTML, or plain text |
+| `fk_soc` | `number` | No | Id of the third party, which is a customer or supplier, from thirdparties.list |
+| `fk_project` | `number \| null` | No | Id of the project, from projects.list. null empties it |
+| `fk_contract` | `number \| null` | No | Id of the contract, from contracts.list. null empties it |
+| `fk_user_assign` | `number \| null` | No | Id of the user who takes care of it, from users.list. null empties it |
+| `type_code` | `string \| null` | No | Code of the type, from setup.listDictionary with ticket_types. null empties it |
+| `category_code` | `string \| null` | No | Code of the group, from setup.listDictionary with ticket_categories. null empties it |
+| `severity_code` | `string \| null` | No | Code of the severity, from setup.listDictionary with ticket_severities. null empties it |
+| `origin_email` | `string \| null` | No | Email address of the person who asked. null empties it |
+| `status` | `number` | No | 0 not read, 1 read, 2 assigned, 3 in progress, 5 needs more information, 7 on hold, 8 solved, 9 cancelled |
+| `progress` | `number \| null` | No | How much is done in percent. null empties it |
+| `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
+| `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `track_id` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `fk_soc` | `string \| number \| null` | No | — |
+| `fk_project` | `string \| number \| null` | No | — |
+| `fk_contract` | `string \| number \| null` | No | — |
+| `fk_user_create` | `string \| number \| null` | No | — |
+| `fk_user_assign` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `type_code` | `string \| number \| null` | No | — |
+| `type_label` | `string \| number \| null` | No | — |
+| `category_code` | `string \| number \| null` | No | — |
+| `category_label` | `string \| number \| null` | No | — |
+| `severity_code` | `string \| number \| null` | No | — |
+| `severity_label` | `string \| number \| null` | No | — |
+| `origin_email` | `string \| number \| null` | No | — |
+| `datec` | `string \| number \| null` | No | — |
+| `date_read` | `string \| number \| null` | No | — |
+| `date_close` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  fk_user_action?: string | number | null,
+  datec?: string | number | null,
+  subject?: string | number | null,
+  message?: string | number | null,
+  private?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

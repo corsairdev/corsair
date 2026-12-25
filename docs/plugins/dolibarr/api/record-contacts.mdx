@@ -1,0 +1,144 @@
+---
+title: "Dolibarr API: Record Contacts"
+sidebarTitle: "Record Contacts"
+description: "Dolibarr API reference for Record Contacts: 3 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`recordContacts.add`
+
+Puts a contact or colleague on a record with a role. Someone on a project or task can see it, and emails about a record can go to them. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.recordContacts.add({
+	record: 'order',
+	id: 7,
+	contact_id: 4,
+	role: 'BILLING',
+	source: 'external',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `proposal \| order \| invoice \| supplierOrder \| intervention \| project \| task` | Yes | What kind of record it is |
+| `id` | `string \| number` | Yes | Id of the record |
+| `contact_id` | `number` | Yes | Id of the contact, from contacts.list, or of the user, from users.list |
+| `role` | `string` | Yes | Code of the role, from setup.listDictionary with contact_types |
+| `source` | `external \| internal` | Yes | external for a contact, internal for a user of your Dolibarr |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`recordContacts.list`
+
+Lists the contacts and colleagues on a proposal, order, invoice, purchase order, intervention, project or task, with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.recordContacts.list({ record: 'order', id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `proposal \| order \| invoice \| supplierOrder \| intervention \| project \| task` | Yes | What kind of record it is |
+| `id` | `string \| number` | Yes | Id of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  contact_id?: string | number | null,
+  source?: string | number | null,
+  role?: string | number | null,
+  role_label?: string | number | null,
+  lastname?: string | number | null,
+  firstname?: string | number | null,
+  email?: string | number | null,
+  socid?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`recordContacts.remove`
+
+Takes a contact or colleague with one role off a record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.recordContacts.remove({
+	record: 'order',
+	id: 7,
+	contact_id: 4,
+	role: 'BILLING',
+	source: 'external',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `proposal \| order \| invoice \| supplierOrder \| intervention \| project \| task` | Yes | What kind of record it is |
+| `id` | `string \| number` | Yes | Id of the record |
+| `contact_id` | `number` | Yes | Id of the contact or user, from recordContacts.list |
+| `role` | `string` | Yes | Code of the role, from recordContacts.list |
+| `source` | `external \| internal` | Yes | external for a contact, internal for a user of your Dolibarr |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+

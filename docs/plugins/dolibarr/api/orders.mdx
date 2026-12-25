@@ -1,0 +1,729 @@
+---
+title: "Dolibarr API: Orders"
+sidebarTitle: "Orders"
+description: "Dolibarr API reference for Orders: 14 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLine
+
+`orders.addLine`
+
+Adds a line to an order. Only a draft can get one.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.orders.addLine({
+	id: 7,
+	qty: 2,
+	subprice: 120,
+	tva_tx: 19,
+	desc: 'Office chair, black',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+| `fk_product` | `number` | No | Id of the product, from products.list. Its price and VAT are not taken over, so give them too |
+| `desc` | `string` | No | Text of the line. HTML, or plain text |
+| `qty` | `number` | Yes | Quantity |
+| `subprice` | `number` | Yes | Price of one without tax |
+| `tva_tx` | `number` | Yes | VAT rate in percent |
+| `remise_percent` | `number` | No | Discount in percent |
+| `product_type` | `number` | No | For a line without a product: 0 goods, 1 service. Left out, 0 |
+| `date_start` | `string` | No | First day or time of a service |
+| `date_end` | `string` | No | Last day or time of a service |
+| `fk_unit` | `number` | No | Id of the unit, from setup.listDictionary with units |
+| `pa_ht` | `number` | No | What one costs you, for the margin |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## close
+
+`orders.close`
+
+Marks an order as delivered. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.close({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Adds a customer order. It starts as a draft. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.create({ socid: 12, date: '2027-01-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `socid` | `number` | Yes | Id of the third party, which is a customer or supplier, from thirdparties.list |
+| `date` | `string` | Yes | Day of the order |
+| `ref_client` | `string` | No | The customer's reference |
+| `delivery_date` | `string` | No | When it should be delivered |
+| `fk_project` | `number` | No | Id of the project, from projects.list |
+| `cond_reglement_id` | `number` | No | Id of the payment terms, from setup.listDictionary with payment_terms |
+| `mode_reglement_id` | `number` | No | Id of the payment method, from setup.listDictionary with payment_types |
+| `demand_reason_id` | `number` | No | Id of how the customer came to you, from setup.listDictionary with ordering_origins |
+| `availability_id` | `number` | No | Id of the delivery time, from setup.listDictionary with availability |
+| `shipping_method_id` | `number` | No | Id of the shipping method, from setup.listDictionary with shipping_methods |
+| `warehouse_id` | `number` | No | Id of the warehouse it ships from, from warehouses.list |
+| `fk_account` | `number` | No | Id of the bank account the customer pays to, from bankAccounts.list |
+| `deposit_percent` | `number` | No | Deposit in percent |
+| `note_public` | `string` | No | Note that can stand on the document |
+| `note_private` | `string` | No | Note for colleagues only |
+| `ref_ext` | `string` | No | Reference in another system |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `lines` | `object[]` | No | Lines. More can be added later |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  fk_product?: number,
+  desc?: string,
+  qty: number,
+  subprice: number,
+  tva_tx: number,
+  remise_percent?: number,
+  product_type?: number,
+  date_start?: string,
+  date_end?: string,
+  fk_unit?: number,
+  pa_ht?: number,
+  array_options?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createFromProposal
+
+`orders.createFromProposal`
+
+Makes a draft order from a signed proposal, with its lines. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.createFromProposal({ proposalid: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposalid` | `string \| number` | Yes | Id of the proposal, from proposals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Deletes a customer order for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.orders.delete({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteLine
+
+`orders.deleteLine`
+
+Deletes a line of an order for good. Only a draft can be changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dolibarr.api.orders.deleteLine({ id: 7, lineid: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+| `lineid` | `string \| number` | Yes | Id of the line, from orders.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Gives one customer order with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.orders.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `ref_client` | `string \| number \| null` | No | — |
+| `fk_project` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `billed` | `boolean \| number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `delivery_date` | `string \| number \| null` | No | — |
+| `total_ht` | `number \| string \| null` | No | — |
+| `total_tva` | `number \| string \| null` | No | — |
+| `total_ttc` | `number \| string \| null` | No | — |
+| `multicurrency_code` | `string \| number \| null` | No | — |
+| `cond_reglement_id` | `string \| number \| null` | No | — |
+| `mode_reglement_id` | `string \| number \| null` | No | — |
+| `demand_reason_id` | `string \| number \| null` | No | — |
+| `availability_id` | `string \| number \| null` | No | — |
+| `shipping_method_id` | `string \| number \| null` | No | — |
+| `warehouse_id` | `string \| number \| null` | No | — |
+| `fk_account` | `string \| number \| null` | No | — |
+| `deposit_percent` | `number \| string \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `user_author_id` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: string | number | null,
+  fk_product?: string | number | null,
+  product_ref?: string | number | null,
+  product_label?: string | number | null,
+  label?: string | number | null,
+  desc?: string | number | null,
+  qty?: number | string | null,
+  subprice?: number | string | null,
+  tva_tx?: number | string | null,
+  remise_percent?: number | string | null,
+  total_ht?: number | string | null,
+  total_tva?: number | string | null,
+  total_ttc?: number | string | null,
+  product_type?: number | string | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  fk_unit?: string | number | null,
+  pa_ht?: number | string | null,
+  rang?: number | string | null,
+  array_options?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+Lists the customer orders. orders.get also gives the lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: -1 cancelled, 0 draft, 1 validated, 2 being shipped, 3 delivered |
+| `sort` | `id \| ref \| ref_ext \| socid \| ref_client \| fk_project \| status \| billed \| date \| delivery_date \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| cond_reglement_id \| mode_reglement_id \| demand_reason_id \| availability_id \| shipping_method_id \| warehouse_id \| fk_account \| note_public \| note_private \| date_creation \| date_modification \| user_author_id` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+| `page` | `number` | No | Page. The first one is 0 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | ref | ref_ext | socid | ref_client | fk_project | status | billed | date | delivery_date | total_ht | total_tva | total_ttc | multicurrency_code | cond_reglement_id | mode_reglement_id | demand_reason_id | availability_id | shipping_method_id | warehouse_id | fk_account | note_public | note_private | date_creation | date_modification | user_author_id,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  ref?: string | number | null,
+  ref_ext?: string | number | null,
+  socid?: string | number | null,
+  ref_client?: string | number | null,
+  fk_project?: string | number | null,
+  status?: number | string | null,
+  billed?: boolean | number | string | null,
+  date?: string | number | null,
+  delivery_date?: string | number | null,
+  total_ht?: number | string | null,
+  total_tva?: number | string | null,
+  total_ttc?: number | string | null,
+  multicurrency_code?: string | number | null,
+  cond_reglement_id?: string | number | null,
+  mode_reglement_id?: string | number | null,
+  demand_reason_id?: string | number | null,
+  availability_id?: string | number | null,
+  shipping_method_id?: string | number | null,
+  warehouse_id?: string | number | null,
+  fk_account?: string | number | null,
+  deposit_percent?: number | string | null,
+  note_public?: string | number | null,
+  note_private?: string | number | null,
+  date_creation?: string | number | null,
+  date_modification?: string | number | null,
+  user_author_id?: string | number | null,
+  array_options?: Record<string, JsonValue> | null,
+  lines?: {
+    id?: string | number | null,
+    fk_product?: string | number | null,
+    product_ref?: string | number | null,
+    product_label?: string | number | null,
+    label?: string | number | null,
+    desc?: string | number | null,
+    qty?: number | string | null,
+    subprice?: number | string | null,
+    tva_tx?: number | string | null,
+    remise_percent?: number | string | null,
+    total_ht?: number | string | null,
+    total_tva?: number | string | null,
+    total_ttc?: number | string | null,
+    product_type?: number | string | null,
+    date_start?: string | number | null,
+    date_end?: string | number | null,
+    fk_unit?: string | number | null,
+    pa_ht?: number | string | null,
+    rang?: number | string | null,
+    array_options?: Record<string, JsonValue> | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`orders.reopen`
+
+Opens a closed order again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.reopen({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setInvoiced
+
+`orders.setInvoiced`
+
+Marks an order as invoiced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.setInvoiced({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setToDraft
+
+`orders.setToDraft`
+
+Makes an order a draft again. If your Dolibarr is set up so, stock moves at this step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.setToDraft({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+| `idwarehouse` | `number` | No | Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Changes a customer order. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.orders.update({ id: 7, date: '2027-01-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+| `date` | `string` | No | Day of the order |
+| `ref_client` | `string \| null` | No | The customer's reference. null empties it |
+| `delivery_date` | `string \| null` | No | When it should be delivered. null empties it |
+| `fk_project` | `number` | No | Id of the project, from projects.list |
+| `cond_reglement_id` | `number \| null` | No | Id of the payment terms, from setup.listDictionary with payment_terms. null empties it |
+| `mode_reglement_id` | `number \| null` | No | Id of the payment method, from setup.listDictionary with payment_types. null empties it |
+| `demand_reason_id` | `number \| null` | No | Id of how the customer came to you, from setup.listDictionary with ordering_origins. null empties it |
+| `availability_id` | `number` | No | Id of the delivery time, from setup.listDictionary with availability |
+| `shipping_method_id` | `number \| null` | No | Id of the shipping method, from setup.listDictionary with shipping_methods. null empties it |
+| `warehouse_id` | `number \| null` | No | Id of the warehouse it ships from, from warehouses.list. null empties it |
+| `fk_account` | `number \| null` | No | Id of the bank account the customer pays to, from bankAccounts.list. null empties it |
+| `deposit_percent` | `number \| null` | No | Deposit in percent. null empties it |
+| `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
+| `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
+| `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `ref_client` | `string \| number \| null` | No | — |
+| `fk_project` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `billed` | `boolean \| number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `delivery_date` | `string \| number \| null` | No | — |
+| `total_ht` | `number \| string \| null` | No | — |
+| `total_tva` | `number \| string \| null` | No | — |
+| `total_ttc` | `number \| string \| null` | No | — |
+| `multicurrency_code` | `string \| number \| null` | No | — |
+| `cond_reglement_id` | `string \| number \| null` | No | — |
+| `mode_reglement_id` | `string \| number \| null` | No | — |
+| `demand_reason_id` | `string \| number \| null` | No | — |
+| `availability_id` | `string \| number \| null` | No | — |
+| `shipping_method_id` | `string \| number \| null` | No | — |
+| `warehouse_id` | `string \| number \| null` | No | — |
+| `fk_account` | `string \| number \| null` | No | — |
+| `deposit_percent` | `number \| string \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `user_author_id` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: string | number | null,
+  fk_product?: string | number | null,
+  product_ref?: string | number | null,
+  product_label?: string | number | null,
+  label?: string | number | null,
+  desc?: string | number | null,
+  qty?: number | string | null,
+  subprice?: number | string | null,
+  tva_tx?: number | string | null,
+  remise_percent?: number | string | null,
+  total_ht?: number | string | null,
+  total_tva?: number | string | null,
+  total_ttc?: number | string | null,
+  product_type?: number | string | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  fk_unit?: string | number | null,
+  pa_ht?: number | string | null,
+  rang?: number | string | null,
+  array_options?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLine
+
+`orders.updateLine`
+
+Changes a line of an order. Fields left out stay. Only a draft can be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.dolibarr.api.orders.updateLine({ id: 7, lineid: 5, desc: 'Office chair, black' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+| `lineid` | `string \| number` | Yes | Id of the line, from orders.get |
+| `desc` | `string` | No | Text of the line. HTML, or plain text |
+| `qty` | `number` | No | Quantity |
+| `subprice` | `number` | No | Price of one without tax |
+| `tva_tx` | `number` | No | VAT rate in percent |
+| `remise_percent` | `number` | No | Discount in percent |
+| `date_start` | `string \| null` | No | First day or time of a service. null empties it |
+| `date_end` | `string \| null` | No | Last day or time of a service. null empties it |
+| `fk_unit` | `number \| null` | No | Id of the unit, from setup.listDictionary with units. null empties it |
+| `pa_ht` | `number` | No | What one costs you, for the margin |
+| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## validate
+
+`orders.validate`
+
+Makes a draft order final and gives it its number. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.orders.validate({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from orders.list |
+| `idwarehouse` | `number` | No | Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ref` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
