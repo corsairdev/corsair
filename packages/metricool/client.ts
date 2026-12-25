@@ -7,7 +7,7 @@ import { run } from './transport';
 const WORDS: Record<number, string> = {
 	401: 'the access token was not accepted. Copy it again from Account Settings > API',
 	403: 'Metricool does not allow this. The API needs an Advanced or Custom plan, and the brand must belong to this user ID',
-	429: 'too many requests, or the monthly API calls of the plan are used up',
+	429: 'too many requests, or the monthly API calls of the plan are used up. account.getApiUsage shows the count',
 };
 
 // The body of a failed reply can be anything.
@@ -56,7 +56,7 @@ function drafted(post: Record<string, unknown>): Record<string, unknown> {
 	};
 }
 
-/** The address of a private calendar can carry a token. Google puts it in the path. */
+/** The address of a private calendar opens it. Google, Outlook and iCloud put the key in the path. */
 // The reply is checked by the schema of its operation afterwards.
 function calendars(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(calendars);
@@ -65,7 +65,7 @@ function calendars(value: unknown): unknown {
 		Object.entries(value).map(([name, item]) => [
 			name,
 			name === 'url' && typeof item === 'string'
-				? hidden(item.replace(/\/private-[^/]+/g, '/private-[set]'))
+				? hidden(item)
 				: calendars(item),
 		]),
 	);

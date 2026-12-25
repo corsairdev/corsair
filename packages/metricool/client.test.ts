@@ -156,7 +156,7 @@ it('repeats only names of errors, never other words of the reply', async () => {
 
 it('hides the values in the address of a calendar', async () => {
 	const url = 'https://example.org/a.ics?token=private';
-	const open = 'https://example.org/a.ics?token=[set]';
+	const open = 'https://example.org/[set]';
 	answer({ data: [{ id: 1, url }] });
 	expect(await api.calendars.list({ blogId: 5 })).toMatchObject({
 		data: [{ url: open }],
@@ -165,23 +165,16 @@ it('hides the values in the address of a calendar', async () => {
 	expect(await api.calendars.listAssigned({ blogId: 5 })).toMatchObject({
 		data: { userCalendars: [{ url: open }] },
 	});
-	const google = (secret: string) =>
-		`https://calendar.google.com/calendar/ical/ana/private-${secret}/basic.ics`;
-	answer({ data: [{ id: 1, url: google('abc') }] });
-	expect(await api.calendars.list({ blogId: 5 })).toMatchObject({
-		data: [{ url: google('[set]') }],
-	});
-	answer({
-		data: [
-			{
-				id: 1,
-				url: 'https://calendar.google.com/calendar/ical/private-ana/private-abc/basic.ics',
-			},
-		],
-	});
-	expect(JSON.stringify(await api.calendars.list({ blogId: 5 }))).not.toMatch(
-		/ana|abc/,
-	);
+	for (const path of [
+		'calendar/ical/ana/private-abc/basic.ics',
+		'owa/calendar/abc@example.org/abc/calendar.ics',
+		'published/2/abc',
+	]) {
+		answer({ data: [{ id: 1, url: `https://example.org/${path}` }] });
+		expect(await api.calendars.list({ blogId: 5 })).toMatchObject({
+			data: [{ url: open }],
+		});
+	}
 	const sent = mock.mock.calls.length;
 	const calendar = {
 		calendarType: 'ics',
@@ -242,4 +235,25 @@ it('loads a brand picture of 1 MB at most', async () => {
 	answer({ data: {} });
 	await api.brands.setPicture({ blogId: '5', picture: picture(1024) });
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('tries a read again only when Metricool names a short wait', async () => {
+	const limited = (wait?: string) =>
+		mock.mockResolvedValueOnce(
+			new Response(null, {
+				status: 429,
+				headers: wait ? { 'Retry-After': wait } : {},
+			}),
+		);
+	limited();
+	await expect(api.brands.list({})).rejects.toThrow(
+		'the monthly API calls of the plan are used up',
+	);
+	limited('86400');
+	await expect(api.brands.list({})).rejects.toThrow('(429)');
+	expect(mock).toHaveBeenCalledTimes(2);
+	limited('0');
+	answer([]);
+	await expect(api.brands.list({})).resolves.toEqual([]);
+	expect(mock).toHaveBeenCalledTimes(4);
 });

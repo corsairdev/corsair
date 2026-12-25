@@ -310,6 +310,7 @@ export async function run(
 		if (!bytes.length) throw new Error(`Metricool ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
+			maxBytes: 1 * MB,
 		});
 	}
 	const text = bytes.toString('utf8');

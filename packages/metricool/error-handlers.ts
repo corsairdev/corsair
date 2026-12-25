@@ -6,12 +6,15 @@ export const errorHandlers = {
 	RATE_LIMIT: {
 		match: (error: Error) => error instanceof ApiError && error.status === 429,
 		// Only reads are sent again, and only after a short wait. A write may have gone through.
+		// Metricool has no separate answer for a used-up month, so a 429 without
+		// a short Retry-After is not tried again.
 		handler: async (error?: Error) => {
 			if (
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(routes, error.request.url) ||
 				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
-				(error.retryAfter ?? 0) > 60_000
+				error.retryAfter === undefined ||
+				error.retryAfter > 60_000
 			)
 				return { maxRetries: 0 };
 			return {
