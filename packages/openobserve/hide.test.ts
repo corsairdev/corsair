@@ -65,6 +65,8 @@ it.each([
 	`https://hooks.slack.com/services/T0/B0/${S}`,
 	`https://api.telegram.org/bot123:${S}/sendMessage`,
 	`https://shop.test/run?code=${S}`,
+	`https://shop.test/run?%74oken=${S}`,
+	`https://shop.test/run?a%=${S}`,
 	`https://shop.test/hook/${S}`,
 	`-----BEGIN PRIVATE KEY-----\n${S}\n-----END PRIVATE KEY-----`,
 	`AccountKey=${S};EndpointSuffix=core.test`,
@@ -116,6 +118,11 @@ it.each([
 	],
 	[`tokens:\n  - ${S}\n  - b\ncity: Lyon`, `tokens:\n  ${HIDDEN}\ncity: Lyon`],
 	[`password: ab: ${S}\ncity: Lyon`, `password: ${HIDDEN}\ncity: Lyon`],
+	[
+		'server --password "none" --port 80',
+		`server --password "${HIDDEN}" --port 80`,
+	],
+	['server --password=true', `server --password=${HIDDEN}`],
 	[
 		`curl -H "X-Api-Key: ${S}" https://shop.test`,
 		`curl -H "X-Api-Key: ${HIDDEN}" https://shop.test`,
@@ -271,6 +278,29 @@ it('hides what is written out in code, and leaves its names and calls', () => {
 it('leaves the form of a secret readable, without its values', () => {
 	expect(
 		hide({
+			credentials: {
+				type: 'string',
+				word: 'made-up',
+				deep: { word: 'made-up' },
+				properties: { word: { type: 'string', default: 'made-up' } },
+			},
+		}),
+	).toEqual({
+		credentials: {
+			type: 'string',
+			word: HIDDEN,
+			deep: { word: HIDDEN },
+			properties: { word: { type: 'string', default: HIDDEN } },
+		},
+	});
+	expect(
+		hide({ api_tokens: 314159, tokens: 4096, max_tokens: '4096' }),
+	).toEqual({ api_tokens: HIDDEN, tokens: 4096, max_tokens: '4096' });
+	expect(hide({ config: '{"function":"token=madeUp1"}' })).toEqual({
+		config: `{"function":"token=${HIDDEN}"}`,
+	});
+	expect(
+		hide({
 			password: {
 				type: 'string',
 				minLength: 8,
@@ -302,6 +332,9 @@ it('names the servers of a record and of a text', () => {
 	).toEqual(['jdbc:postgresql://db.test:5432']);
 	expect(servers('uri: https://shop.test/a?b=1\nuser: bob')).toEqual([
 		'https://shop.test',
+	]);
+	expect(servers('uri: https://{{ vars.Host }}:80/{{ vars.path }}')).toEqual([
+		'https://{{ vars.host }}:80',
 	]);
 	expect(servers({ host: 'db.test', port: 5432 })).toEqual([
 		'host=db.test',

@@ -249,7 +249,7 @@ test('hides the secrets of a destination', async () => {
 				url: '',
 				previous_webhook: {
 					url: 'https://hooks.example.org/services/oldsecret',
-					headers: { 'X-Id': 'oldhead' },
+					headers: { 'X-Id': 'oldhead', render_format: 'oldhead2' },
 				},
 				metadata: { render_format: 'text', routing_key: 'routesecret' },
 			},
@@ -271,7 +271,7 @@ test('hides the secrets of a destination', async () => {
 			metadata: { render_format: 'text', routing_key: '[hidden]' },
 			previous_webhook: {
 				url: 'https://hooks.example.org/[hidden]',
-				headers: { 'X-Id': '[hidden]' },
+				headers: { 'X-Id': '[hidden]', render_format: '[hidden]' },
 			},
 		},
 	]);
@@ -511,6 +511,12 @@ const shown: [Id, Record<string, unknown>, unknown, unknown?][] = [
 	[
 		'keyValues.get',
 		{ key: 'config' },
+		`{"function":"token=${SECRET}"}`,
+		{ value: '{"function":"token=[hidden]"}' },
+	],
+	[
+		'keyValues.get',
+		{ key: 'config' },
 		`{"theme":"blue","password":"${SECRET}"}`,
 		{ value: '{"theme":"blue","password":"[hidden]"}' },
 	],
@@ -525,6 +531,28 @@ test.each(
 	if (id !== 'metrics.getUsage')
 		expect(JSON.stringify(seen)).toContain('[hidden]');
 	if (wanted) expect(seen).toMatchObject(Object(wanted));
+});
+
+test.each<[Id, Record<string, unknown>, unknown, unknown]>([
+	['keyValues.get', { key: 'api_tokens' }, 314159, { value: '[hidden]' }],
+	['keyValues.get', { key: 'tokens' }, 314159, { value: '[hidden]' }],
+	['keyValues.get', { key: 'shops' }, 314159, { value: '314159' }],
+	['keyValues.list', {}, ['password', 'theme'], ['password', 'theme']],
+	[
+		'metrics.listLabels',
+		{ match: 'up' },
+		{ status: 'success', data: ['api_key', 'shop'] },
+		{ data: ['api_key', 'shop'] },
+	],
+	[
+		'search.listFunctions',
+		{},
+		{ list: [{ name: 'abs', signature: '(numeric_expression)' }] },
+		{ list: [{ name: 'abs', signature: '(numeric_expression)' }] },
+	],
+])('%s tells names and values apart: %j', async (id, args, reply, wanted) => {
+	replies = [json(reply)];
+	expect(await send(options, id, args)).toMatchObject(Object(wanted));
 });
 
 test('hides the address of an import in its error too', async () => {

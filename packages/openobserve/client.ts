@@ -179,17 +179,8 @@ function conditionsOf(value: unknown): unknown {
 	);
 }
 
-/** Records of the customer. A field called function is text there, no code. */
-const rows = (value: unknown): unknown =>
-	Array.isArray(value)
-		? value.map((item) => {
-				const { function: text, ...row } = Object(item);
-				return {
-					...Object(hide(row)),
-					...(text !== undefined && { function: hide(text) }),
-				};
-			})
-		: value;
+/** What holds data of the customer. A field called function is text there, no code. */
+const DATA = /^(?:keyValues|metrics|traces|search|logs|functions\.test)\b/;
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
@@ -237,11 +228,11 @@ function dashboard(reply: unknown, short = false): Loose {
 }
 
 /** What a destination sends along can all be secret, and its address, too. */
-const covered = (value: unknown) =>
+const covered = (value: unknown, plain?: string) =>
 	Object.fromEntries(
 		Object.entries(Object(value)).map(([name, item]) => [
 			name,
-			name === 'render_format' ? item : HIDDEN,
+			name === plain ? item : HIDDEN,
 		]),
 	);
 const destination = (value: unknown): Loose => {
@@ -250,7 +241,7 @@ const destination = (value: unknown): Loose => {
 		...Object(hide(rest)),
 		...(url && { url: hideAddress(String(url), true) }),
 		...(headers && { headers: covered(headers) }),
-		...(metadata && { metadata: covered(metadata) }),
+		...(metadata && { metadata: covered(metadata, 'render_format') }),
 		...(previous_webhook && {
 			previous_webhook: destination(previous_webhook),
 		}),
@@ -302,13 +293,30 @@ const SETTINGS = [
 function show(id: Id, args: Loose, reply: unknown): unknown {
 	switch (id) {
 		case 'keyValues.get':
-			return { value: hide(reply, String(args.key)) };
+			// A number under a name such as tokens can be a count elsewhere, not here.
+			return {
+				value: hide(
+					reply,
+					/tokens$/i.test(String(args.key)) ? 'token' : String(args.key),
+					true,
+				),
+			};
+		// Names, which are no pairs of a name and its value.
+		case 'keyValues.list':
+			return hide(reply, 'names', true);
+		case 'metrics.listLabels':
+			return {
+				...Object(reply),
+				data: hide(Object(reply).data, 'names', true),
+			};
 		// The values of one label.
 		case 'metrics.listLabelValues':
 			return {
 				...Object(reply),
-				data: hide(Object(reply).data, String(args.label_name)),
+				data: hide(Object(reply).data, String(args.label_name), true),
 			};
+		// The functions of the server itself, each with a signature.
+		case 'search.listFunctions':
 		// These are named after metrics, and a name such as tokens_total is no secret.
 		case 'metrics.list':
 		case 'metrics.getUsage':
@@ -323,7 +331,7 @@ function show(id: Id, args: Loose, reply: unknown): unknown {
 					field,
 					values: list(values, 'values').map((item) => ({
 						...item,
-						zo_sql_key: hide(item.zo_sql_key, String(field)),
+						zo_sql_key: hide(item.zo_sql_key, String(field), true),
 					})),
 				})),
 			};
@@ -331,7 +339,7 @@ function show(id: Id, args: Loose, reply: unknown): unknown {
 		case 'search.around':
 		case 'traces.list':
 		case 'traces.get':
-			return { ...found(reply), hits: rows(Object(reply).hits) };
+			return { ...found(reply), hits: hide(Object(reply).hits, '', true) };
 		case 'alertDestinations.list':
 			return list(reply, 'destinations').map(destination);
 		case 'alertDestinations.get':
@@ -356,7 +364,7 @@ function show(id: Id, args: Loose, reply: unknown): unknown {
 				]),
 			);
 	}
-	return hide(conditionsOf(shape(id, reply)));
+	return hide(conditionsOf(shape(id, reply)), '', DATA.test(id));
 }
 
 const found = (reply: unknown) =>
