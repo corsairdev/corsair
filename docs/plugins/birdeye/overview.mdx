@@ -1,0 +1,157 @@
+---
+title: "Birdeye plugin"
+sidebarTitle: "Overview"
+description: "Manage reviews, listings, surveys, social posts, contacts, tickets and reports across your Birdeye locations."
+---
+
+Use **Birdeye** through Corsair: one client, typed API calls.
+
+Copy your API key from the Birdeye dashboard, or ask Birdeye support for one. The business number is the long number of your account, usually 15 digits. Birdeye support can tell you both.
+
+Start with `business.getTree`. It returns the ID and the long number of every location. Birdeye uses both: a field called `businessId` takes the short ID, and one called `businessNumber` takes the long number.
+
+Many operations take `businessNumber` as an option. Leave it out and the number saved with your connection is used.
+
+Dates are month first, such as 12/31/2026, unless the field says otherwise. Review IDs are longer than JavaScript numbers allow, so they come back as text. Pass them on as they are.
+
+Most lists take a start index and a page size. Birdeye doesn't return records past the first 100,000, so narrow the filter instead.
+
+Birdeye's own webhooks aren't signed, so this plugin doesn't receive them. `subscriptions.create` can still send events to an address of yours.
+
+[API reference](https://docs.birdeye.com/api/introduction.md)
+
+**What you get:**
+
+- 185 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/birdeye better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/birdeye better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/birdeye better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/birdeye better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { birdeye } from '@corsair-dev/birdeye';
+
+export const corsair = createCorsair({
+	plugins: [
+		birdeye({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Birdeye credentials for the selected tenant and account. Supply `api_key`, `business_number`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+birdeye({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'birdeye',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.birdeye.api.business.getTree({});
+```
+
+
+**`business.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.birdeye.api.business.create({
+	resellerId: 12334667201,
+	email: 'test@example.com',
+	body: {
+		businessName: 'The Business Name',
+		zip: 32323,
+		type: 'Business',
+		phone: '4032365164',
+		entityCategory: 'physical_location',
+		countryCode: 'US',
+		aggrOptions: 1,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/birdeye/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/birdeye/api">
+    Every `birdeye.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

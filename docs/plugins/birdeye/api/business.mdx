@@ -1,0 +1,904 @@
+---
+title: "Birdeye API: Business"
+sidebarTitle: "Business"
+description: "Birdeye API reference for Business: 12 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`business.create`
+
+Create a live business account under a reseller. It is not a test, and calling it twice creates two.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.business.create({
+	resellerId: 12334667201,
+	email: 'test@example.com',
+	body: {
+		businessName: 'The Business Name',
+		zip: 32323,
+		type: 'Business',
+		phone: '4032365164',
+		entityCategory: 'physical_location',
+		countryCode: 'US',
+		aggrOptions: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resellerId` | `string \| number` | Yes | Id of the Reseller. |
+| `email` | `string` | Yes | Business Email id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessName: string,
+  zip: string | number,
+  type?: string,
+  phone: string | number,
+  entityCategory?: string,
+  countryCode?: string,
+  aggrOptions?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`business.get`
+
+Get the profile of one business or location, with the features it has.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.business.get({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `alias` | `string \| null` | No | — |
+| `emailId` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `fax` | `string \| null` | No | — |
+| `websiteUrl` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `services` | `string \| null` | No | — |
+| `keywords` | `string \| null` | No | — |
+| `logoUrl` | `string \| null` | No | — |
+| `coverImageUrl` | `string \| null` | No | — |
+| `gmbCover` | `string \| null` | No | — |
+| `facebookCover` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `languages` | `(string \| null)[] \| null` | No | — |
+| `isServiceAreaProvider` | `string \| null` | No | — |
+| `serviceAreas` | `object[] \| null` | No | — |
+| `payment` | `string \| null` | No | — |
+| `hoursOfOperations` | `object[] \| null` | No | — |
+| `working24x7` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `reviewCount` | `number \| string \| null` | No | — |
+| `avgRating` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `socialProfileURLs` | `object \| null` | No | — |
+| `isSEOEnabled` | `boolean \| string \| null` | No | — |
+| `websiteURL` | `string \| null` | No | — |
+| `logoURL` | `string \| null` | No | — |
+| `coverImageURL` | `string \| null` | No | — |
+| `baseUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="serviceAreas full type">
+
+```text
+{
+  description?: string | null,
+  placeId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hoursOfOperations full type">
+
+```text
+{
+  day?: number | string | null,
+  workingHours?: {
+    startHour?: string | null,
+    endHour?: string | null
+  }[] | null,
+  isOpen?: number | string | null,
+  comment?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  subLocality?: string | null,
+  city?: string | null,
+  state?: string | null,
+  countryCode?: string | null,
+  zip?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfileURLs full type">
+
+```text
+{
+  facebookUrl?: string | null,
+  twitterUrl?: string | null,
+  linkedInUrl?: string | null,
+  googleUrl?: string | null,
+  youTubeUrl?: string | null,
+  linkedinUrl?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHierarchy
+
+`business.getHierarchy`
+
+Get a business with its parents and children, with full details of each. business.getTree is much smaller.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.business.getHierarchy({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `alias` | `JsonValue \| null` | No | — |
+| `address` | `JsonValue \| null` | No | — |
+| `phone` | `JsonValue \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `websiteUrl` | `JsonValue \| null` | No | — |
+| `child` | `object[] \| null` | No | — |
+| `parents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="child full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  alias?: JsonValue | null,
+  address?: JsonValue | null,
+  phone?: JsonValue | null,
+  status?: string | null,
+  createdOn?: string | null,
+  type?: string | null,
+  websiteUrl?: JsonValue | null,
+  child?: {
+    id?: string | number | null,
+    name?: string | null,
+    alias?: JsonValue | null,
+    address?: JsonValue | null,
+    phone?: JsonValue | null,
+    status?: string | null,
+    createdOn?: string | null,
+    type?: string | null,
+    websiteUrl?: JsonValue | null,
+    child?: {
+      id?: string | number | null,
+      name?: string | null,
+      alias?: string | null,
+      address?: {
+        address1?: JsonValue | null,
+        address2?: JsonValue | null,
+        subLocality?: JsonValue | null,
+        city?: JsonValue | null,
+        state?: JsonValue | null,
+        zip?: JsonValue | null,
+        countryCode?: JsonValue | null,
+        countryName?: JsonValue | null
+      } | null,
+      phone?: string | null,
+      status?: string | null,
+      createdOn?: string | null,
+      type?: string | null,
+      websiteUrl?: string | null,
+      child?: JsonValue[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parents full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  alias?: JsonValue | null,
+  address?: JsonValue | null,
+  phone?: JsonValue | null,
+  status?: string | null,
+  createdOn?: string | null,
+  type?: string | null,
+  websiteUrl?: JsonValue | null,
+  tags?: JsonValue | null,
+  child?: Record<string, JsonValue>[] | null,
+  parents?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTree
+
+`business.getTree`
+
+Get the hierarchy of an account with the ID and long number of every location. Use it to find the IDs other operations need.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.business.getTree({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number \| null` | No | — |
+| `businessNumber` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `hierarchy` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hierarchy full type">
+
+```text
+{
+  levelId?: string | number | null,
+  levelName?: string | null,
+  depth?: number | string | null,
+  levelValueId?: string | number | null,
+  levelValueName?: string | null,
+  children?: Record<string, JsonValue>[] | null,
+  businessIds?: (string | number | null)[] | null,
+  businessNumbers?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`business.listChildren`
+
+List every business under a reseller or enterprise account.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.business.listChildren({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Reseller/Sub-reseller/Enterprise Id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  alias?: string | null,
+  phone?: string | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    subLocality?: string | null,
+    city?: string | null,
+    state?: string | null,
+    countryCode?: string | null,
+    zip?: string | null,
+    countryName?: string | null
+  } | null,
+  status?: string | null,
+  type?: string | null,
+  createdOn?: string | null,
+  createdBy?: string | null,
+  childCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimezones
+
+`business.listTimezones`
+
+List the time zones Birdeye accepts.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.business.listTimezones({ businessNumber: 169744180007807 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timezones` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timezones full type">
+
+```text
+{
+  value?: number | string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`business.remove`
+
+Delete a business account or location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.business.remove({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## search
+
+`business.search`
+
+Find a business by part of its name or by its number.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.business.search({
+	businessNumber: 169744180007807,
+	body: {
+		pageSize: 25,
+		searchStr: 'Thurston Rosenlund',
+		sortBy: 'createdAt',
+		sortOrder: 'ASC',
+		startIndex: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  searchStr?: string,
+  sortBy?: string,
+  sortOrder?: string,
+  startIndex?: number,
+  pageSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  businessNumber?: string | number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHierarchyLevel
+
+`business.setHierarchyLevel`
+
+Place a location in the hierarchy. Send the value of every level, because the ones you send replace what is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.business.setHierarchyLevel({
+	businessId: 12345678,
+	body: { Region: 'West', City: 'Seattle' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `Record<string, string>` | Yes | Level names and values, such as &#123;"Region":"West"&#125;. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setProfileTabs
+
+`business.setProfileTabs`
+
+Set the tabs on the public profile of a business, and where each one shows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.business.setProfileTabs({
+	businessId: '12345678',
+	body: {
+		profileTabs: [{
+			tabType: 'map',
+			label: 'map location',
+			showOnProfile: 0,
+			showOnWebsite: 1,
+			showOnFacebook: 1,
+			url: 'http://www.mapurl.com',
+		}, {
+			tabType: 'Feedback',
+			label: 'Feedback',
+			showOnProfile: 0,
+			showOnWebsite: 1,
+			showOnFacebook: 1,
+			url: 'http://www.feedback.com',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  profileTabs?: {
+    tabType: string,
+    label?: string,
+    showOnProfile: number,
+    showOnWebsite: number,
+    showOnFacebook: number,
+    url?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`business.setStatus`
+
+Turn a business on or off. An inactive business stops working in Birdeye.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.business.setStatus({ businessId: 12345678, status: 'inactive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Business id whose status has to be changed. Returned by create business API |
+| `status` | `active \| inactive` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`business.update`
+
+Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.business.update({
+	businessId: 12345678,
+	body: {
+		name: 'Example',
+		emailId: 'sample',
+		phone: 'sample',
+		services: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | The Business Number |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  alias?: string,
+  isAddressHidden?: number,
+  location?: {
+    address1?: string,
+    address2?: string,
+    subLocality?: string,
+    city?: string,
+    state?: string,
+    countryCode?: string,
+    zip: string
+  },
+  emailId: string,
+  phone: string,
+  fax?: string,
+  websiteUrl?: string,
+  establishedYear?: number,
+  timezone?: string,
+  languages?: string[],
+  isServiceAreaProvider?: string,
+  serviceAreas?: {
+    description?: string
+  }[],
+  working24x7?: number,
+  hoursOfOperations?: {
+    day?: number,
+    workingHours?: {
+      startHour?: string,
+      endHour?: string
+    }[],
+    isOpen?: number,
+    comment?: string
+  }[],
+  specialHours?: {
+    specialDate?: string,
+    startHour?: string,
+    endHour?: string,
+    isOpen?: number
+  }[],
+  businessStatus?: string,
+  reopenDate?: string,
+  services: string,
+  keywords?: string,
+  products?: string,
+  appointmentLink?: string,
+  reservationLink?: string,
+  menuLink?: string,
+  orderAheadLink?: string,
+  impressum?: string,
+  payment?: string,
+  localPhoneNumber?: string,
+  tollFreePhoneNumber?: string,
+  androidAppURL?: string,
+  iosAppURL?: string,
+  logoUrl?: string,
+  gmbLogoOptOut?: number,
+  fbLogoOptOut?: number,
+  gmbCoverOptOut?: number,
+  fbCoverOptOut?: number,
+  coverImageUrl?: string,
+  gmbCover?: string,
+  facebookCover?: string,
+  coverBusinessInfoLayout?: string,
+  covidInfo?: {
+    postDescription?: string,
+    covid19SupportLink?: string,
+    virtualCareLink?: string
+  },
+  bingListing?: {
+    primaryCategoryBing?: string,
+    bingPhoneNumber?: string,
+    categories?: string,
+    bingDescription?: string
+  },
+  internalListing?: {
+    description?: string,
+    category: string,
+    subcategory: string,
+    displayCategory?: string
+  },
+  facebookListing?: {
+    category?: string,
+    facebookDescription?: string,
+    facebookPrivacyAndLegalDescription?: string,
+    facebookPhoneNumber?: string
+  },
+  gmbListing?: {
+    googleWebsiteUrl?: string,
+    googlePhoneNumber?: string,
+    googleStoreId?: string | number,
+    primaryCategoryGmb?: string,
+    additionalCategory?: string,
+    googleDescription?: string,
+    attributes?: Record<string, JsonValue>,
+    foodDelivery?: string,
+    foodTakeout?: string
+  },
+  socialProfileURLs?: {
+    facebookUrl?: string,
+    twitterUrl?: string,
+    linkedInUrl?: string,
+    googleUrl?: string,
+    youTubeUrl?: string
+  },
+  isSEOEnabled?: boolean,
+  externalReferenceId?: string | number,
+  customFields?: {
+    type?: string,
+    fieldValue?: string,
+    fieldName: string,
+    id: string | number
+  },
+  entityCategory?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `alias` | `string \| null` | No | — |
+| `emailId` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `fax` | `string \| null` | No | — |
+| `websiteUrl` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `keywords` | `string \| null` | No | — |
+| `services` | `string \| null` | No | — |
+| `logoUrl` | `string \| null` | No | — |
+| `coverImageUrl` | `string \| null` | No | — |
+| `gmbCover` | `string \| null` | No | — |
+| `facebookCover` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `languages` | `(string \| null)[] \| null` | No | — |
+| `isServiceAreaProvider` | `string \| null` | No | — |
+| `serviceAreas` | `object[] \| null` | No | — |
+| `payment` | `string \| null` | No | — |
+| `hoursOfOperations` | `object[] \| null` | No | — |
+| `working24x7` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `categoryList` | `(string \| null)[] \| null` | No | — |
+| `socialProfileURLs` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="serviceAreas full type">
+
+```text
+{
+  description?: string | null,
+  placeId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hoursOfOperations full type">
+
+```text
+{
+  day?: string | null,
+  isOpen?: number | string | null,
+  workingHours?: {
+    startHour?: string | null,
+    endHour?: string | null
+  }[] | null,
+  comment?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialProfileURLs full type">
+
+```text
+{
+  googleUrl?: string | null,
+  facebookUrl?: JsonValue | null,
+  twitterUrl?: JsonValue | null,
+  linkedinUrl?: JsonValue | null,
+  youTubeUrl?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

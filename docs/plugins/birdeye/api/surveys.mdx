@@ -1,0 +1,872 @@
+---
+title: "Birdeye API: Surveys"
+sidebarTitle: "Surveys"
+description: "Birdeye API reference for Surveys: 9 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`surveys.create`
+
+Create a survey with its pages and questions. It sends nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.birdeye.api.surveys.create({
+	businessId: 12345678,
+	body: {
+		surveyName: 'Experience Survey',
+		thankYouMessage: 'Thank you for taking the survey!',
+		surveyType: 'traditional',
+		ownerEmailId: 'testmail@gmail.com',
+		pages: [{
+			questions: [{ title: 'Text1', type: 'text' }, { title: 'Paragraph', type: 'textarea' }],
+		}, {
+			title: 'Page 2-optional',
+			questions: [{
+				title: 'Questionnumber1',
+				type: 'checkbox',
+				required: true,
+				choices: ['Choice 1', 'Choice 2', 'Choice 3'],
+			}, {
+				title: 'Q2',
+				type: 'dropdown',
+				choices: ['Dropdown 1', 'Dropdown 2', 'Dropdown 3'],
+			}, {
+				title: 'ratingQn',
+				type: 'rating',
+				minLabel: 'Strongly Disagree',
+				maxLabel: 'Strongly Agree',
+				maxValue: 10,
+			}],
+		}, {
+			questions: [{
+				title: 'P3-Q1-Radio',
+				type: 'radio',
+				choices: ['radio 1', 'radio 2', 'radio 3'],
+			}, { title: 'npsQn', type: 'nps', minLabel: 'Strongly Disagree' }],
+		}, {
+			questions: [{
+				title: 'Datetime question',
+				type: 'datetime',
+				required: true,
+				showTime: true,
+				showDate: true,
+				interval: 60,
+				minValue: '12',
+				maxValue: '36',
+			}, {
+				title: 'Please enter your contact information',
+				type: 'contact',
+				required: true,
+				contactRows: [{ required: true, title: 'First name', type: 'text' }, { required: true, title: 'Email', type: 'email' }, { required: true, title: 'Phone', type: 'phone' }],
+			}],
+		}, {
+			title: 'Page 4',
+			questions: [{
+				title: 'P4-Q1',
+				type: 'matrixrating',
+				minLabel: 'Strongly Disagree',
+				maxLabel: 'Strongly Agree',
+				maxValue: 5,
+				rows: ['Row label 1', 'Row label 2'],
+			}, {
+				title: 'P4-Q2',
+				type: 'matrixradio',
+				required: true,
+				choices: ['c1', 'c2', 'c3'],
+				rows: ['Row 1', 'Row2'],
+			}, {
+				title: 'p4-Q3',
+				type: 'matrixdropdown',
+				required: true,
+				choices: ['c1', 'c2', 'c3'],
+				rows: ['Row label 1', 'Row label 2'],
+			}, { title: 'Label type ques', type: 'label' }],
+		}, {
+			questions: [{
+				title: 'please review us on one of these sites',
+				type: 'review',
+				required: true,
+				contactUsMessage: 'ContactUs test message',
+				reviewSources: ['Google', 'Facebook', 'CitySearch'],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  surveyName?: string,
+  thankYouMessage?: string,
+  surveyType?: string,
+  ownerEmailId?: string,
+  pages?: {
+    questions: {
+      title: string,
+      type: string,
+      required?: boolean,
+      choices?: string[],
+      minLabel?: string,
+      maxLabel?: string,
+      maxValue?: number | string,
+      showTime?: boolean,
+      showDate?: boolean,
+      interval?: number,
+      minValue?: string,
+      contactRows?: {
+        required: boolean,
+        title: string,
+        type: string
+      }[],
+      rows?: string[],
+      contactUsMessage?: string,
+      reviewSources?: string[]
+    }[],
+    title?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`surveys.get`
+
+Get one survey with its pages, questions and choices.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.surveys.get({ surveyId: '123', businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number` | Yes | Id of the Survey. |
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `lang` | `string` | No | The survey locale, default is english |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number \| null` | No | — |
+| `logoUrl` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `lastModified` | `number \| string \| null` | No | — |
+| `responses` | `number \| string \| null` | No | — |
+| `questionCount` | `number \| string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `supportedLocales` | `(string \| null)[] \| null` | No | — |
+| `buttonTexts` | `object[] \| null` | No | — |
+| `businessId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | number | null,
+  order?: number | string | null,
+  showQuestionNumbers?: number | string | null,
+  visible?: boolean | null,
+  questions?: {
+    title?: string | null,
+    name?: string | null,
+    showQuestionNumbers?: number | string | null,
+    id?: string | number | null,
+    skipQuestion?: boolean | null,
+    displayQuestion?: boolean | null,
+    minimumValue?: number | string | null,
+    maximumValue?: number | string | null,
+    order?: number | string | null,
+    visible?: boolean | null,
+    isRequired?: boolean | null,
+    type?: string | null,
+    reactElementId?: string | number | null,
+    value?: (string | null)[] | null,
+    choices?: {
+      id?: string | number | null,
+      title?: string | null,
+      order?: number | string | null
+    }[] | null,
+    rows?: (string | null)[] | null,
+    skipLogic?: (string | null)[] | null,
+    displayLogic?: (string | null)[] | null,
+    maximumRateDescription?: string | null,
+    minimumRateDescription?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buttonTexts full type">
+
+```text
+{
+  id?: string | number | null,
+  locale?: string | null,
+  textKey?: string | null,
+  localeText?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageByChannel
+
+`surveys.getUsageByChannel`
+
+Get how many survey requests were sent, opened, clicked and completed, by email and text.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.surveys.getUsageByChannel({
+	body: {
+		surveyIds: [65348],
+		startDate: '2026-01-01',
+		endDate: '2026-12-31',
+		channel: 'email',
+		contactId: 1234567,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+| `timeZone` | `string` | No | Time zone of the dates, such as America/Chicago. UTC if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  surveyIds: (string | number)[],
+  startDate: string,
+  endDate: string,
+  channel?: email | sms | text,
+  contactId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `surveys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="surveys full type">
+
+```text
+{
+  surveyId?: string | number | null,
+  total?: {
+    requestSent?: number | string | null,
+    opened?: number | string | null,
+    linkClicked?: number | string | null,
+    partiallyCompleted?: number | string | null,
+    fullyCompleted?: number | string | null,
+    totalResponses?: number | string | null
+  } | null,
+  channels?: {
+    channel?: string | null,
+    metrics?: {
+      requestSent?: number | string | null,
+      opened?: number | string | null,
+      linkClicked?: number | string | null,
+      partiallyCompleted?: number | string | null,
+      fullyCompleted?: number | string | null,
+      totalResponses?: number | string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageByLocation
+
+`surveys.getUsageByLocation`
+
+Get how many survey requests each location sent and its response rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.surveys.getUsageByLocation({
+	surveyId: '8013',
+	body: { startDate: '2024-08-12 8:43:07', endDate: '2026-08-12 8:43:07' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `surveyId` | `string \| number` | Yes | Id of the Survey. |
+| `page` | `number` | No | The page number, starts with 0. |
+| `size` | `number` | No | The number of records per page. |
+| `sortOrder` | `asc \| desc` | No | Sort order for results. Results are always sorted by response count. |
+| `body` | `object` | Yes | — |
+| `timeZone` | `string` | No | Time zone of the dates, such as America/Chicago. UTC if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyName` | `string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `partial` | `number \| string \| null` | No | — |
+| `complete` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `partialPercent` | `number \| string \| null` | No | — |
+| `completePercent` | `number \| string \| null` | No | — |
+| `surveyId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  count?: number | string | null,
+  partial?: number | string | null,
+  complete?: number | string | null,
+  audience?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  responseRate?: number | string | null,
+  businessId?: string | number | null,
+  locationName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`surveys.list`
+
+List the surveys of a business.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.surveys.list({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `string` | No | Sort results by lastModified[modified], Created[created], Response Count[response]. |
+| `sortOrder` | `string` | No | Sort order ascending (0) and descending (1). |
+| `searchStr` | `string` | No | Search survey by name or business location. |
+| `businessId` | `string \| number` | Yes | Business ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  surveyId?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  created?: number | string | null,
+  lastModified?: number | string | null,
+  responses?: number | string | null,
+  questionCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResponses
+
+`surveys.listResponses`
+
+List the answers people gave to a survey. For more than a few thousand, set deepPagination to true.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.surveys.listResponses({
+	surveyId: '123',
+	businessNumber: '169744180007807',
+	body: { startDate: '07/03/2018 06:30:00', endDate: '07/23/2018 06:45:00', deepPagination: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number` | Yes | Id of the Survey. |
+| `businessNumber` | `string \| number` | Yes | The Business Number of Enterprise |
+| `page` | `number` | No | The page number, starts with 0. |
+| `size` | `number` | No | The size of the page. |
+| `sortBy` | `string` | No | The sort by parameter. |
+| `sortOrder` | `string` | No | The sort order parameter. |
+| `includeTicketId` | `boolean` | No | The field to fetch ticketIds associated with the response. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate?: string,
+  endDate?: string,
+  deepPagination?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseList` | `object[] \| null` | No | — |
+| `totalResponses` | `number \| string \| null` | No | — |
+| `pageNo` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `hasNext` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseList full type">
+
+```text
+{
+  responseId?: string | number | null,
+  requestDate?: string | null,
+  responseDate?: string | null,
+  completed?: boolean | null,
+  questionCount?: number | string | null,
+  locale?: string | null,
+  surveyId?: string | number | null,
+  surveyName?: string | null,
+  locationName?: string | null,
+  customerId?: string | number | null,
+  customerName?: string | null,
+  ticketed?: boolean | null,
+  source?: string | null,
+  ticketIds?: (string | number | null)[] | null,
+  answers?: {
+    questionTitle?: string | null,
+    questionId?: string | number | null,
+    questionType?: string | null,
+    visible?: boolean | null,
+    conditional?: boolean | null,
+    shownToCustomer?: boolean | null,
+    hidden?: boolean | null,
+    maxValue?: number | string | null,
+    minValue?: number | string | null,
+    showTime?: boolean | null,
+    showDate?: boolean | null,
+    answer?: string | null,
+    childAnswers?: {
+      questionTitle?: string | null,
+      questionId?: string | number | null,
+      questionType?: string | null,
+      visible?: boolean | null,
+      conditional?: boolean | null,
+      shownToCustomer?: boolean | null,
+      hidden?: boolean | null,
+      maxValue?: number | string | null,
+      minValue?: number | string | null,
+      showTime?: boolean | null,
+      showDate?: boolean | null,
+      answer?: string | null
+    }[] | null
+  }[] | null,
+  overallScore?: string | null,
+  customParam?: {
+    order Date?: string | null,
+    orderId?: string | number | null
+  } | null,
+  extraParams?: {
+    facilityId?: string | number | null,
+    Integration Trigger?: string | null,
+    Current balance due?: string | null,
+    Move In date?: string | null
+  } | null,
+  tags?: (string | null)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitResponse
+
+`surveys.submitResponse`
+
+Submit an answer to a survey. It counts in your results and can't be taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.surveys.submitResponse({
+	surveyId: '123',
+	businessId: '12345678',
+	body: {
+		surveyId: 535,
+		logoUrl: 'https://d2xt3xymj142xp.cloudfront.net/145301531829695/logo%2F57db1409813c70.82884191.png',
+		name: 'JetBlue Customer Satisfaction Survey',
+		status: 'new',
+		created: 1484941995000,
+		responses: 0,
+		questionCount: 4,
+		pages: [{
+			name: 'Introduction',
+			id: 2316,
+			order: 0,
+			showQuestionNumbers: 1,
+			visible: false,
+			questions: [{
+				title: 'Thank you for traveling with JetBlue Airways! We’d love to hear about your recent trip with us.  Your feedback will help us improve the way we serve you',
+				name: 'Question name',
+				showQuestionNumbers: 1,
+				id: 10315,
+				skipQuestion: false,
+				displayQuestion: false,
+				minimumValue: 0,
+				maximumValue: 0,
+				order: 0,
+				visible: true,
+				isRequired: true,
+				type: 'label',
+				reactElementId: 493,
+				value: [],
+				choices: [],
+				rows: [],
+				skipLogic: [],
+				displayLogic: [],
+			}, {
+				title: 'How was your trip today',
+				name: 'Question name',
+				showQuestionNumbers: 1,
+				id: 10314,
+				skipQuestion: false,
+				displayQuestion: false,
+				minimumValue: 0,
+				maximumValue: 0,
+				order: 1,
+				visible: true,
+				isRequired: true,
+				type: 'radio',
+				reactElementId: 840,
+				value: ['22856'],
+				choices: [{ id: 22854, title: 'Satified', order: 0 }, { id: 22856, title: 'Needs Improvement', order: 1 }, { id: 22855, title: 'Dissatiffied', order: 2 }],
+				rows: [],
+				skipLogic: [],
+				displayLogic: [],
+			}, {
+				title: 'Please rate us based on your experience',
+				name: 'Question name',
+				showQuestionNumbers: 1,
+				id: 10316,
+				skipQuestion: false,
+				displayQuestion: false,
+				maximumRateDescription: 'Excellent',
+				minimumRateDescription: 'Poor',
+				minimumValue: 1,
+				maximumValue: 10,
+				order: 2,
+				visible: true,
+				isRequired: true,
+				type: 'rating',
+				reactElementId: 101,
+				value: ['9'],
+				choices: [],
+				rows: [],
+				skipLogic: [],
+				displayLogic: [],
+			}, {
+				title: 'Thanks for your feedback! Please let us know how we can serve you better',
+				name: 'Question name',
+				showQuestionNumbers: 1,
+				id: 10317,
+				skipQuestion: false,
+				displayQuestion: false,
+				minimumValue: 0,
+				maximumValue: 0,
+				order: 3,
+				visible: true,
+				isRequired: true,
+				type: 'textarea',
+				reactElementId: 813,
+				value: ['I\'m happy with the service! Wi-Fi can be better'],
+				choices: [],
+				rows: [],
+				skipLogic: [],
+				displayLogic: [],
+			}],
+		}],
+		businessId: 145301531829695,
+		isComplete: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number` | Yes | Id of the Survey. |
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `Record<string, JsonValue>` | Yes | The survey as surveys.get returns it, with the answers filled in. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateAppearance
+
+`surveys.updateAppearance`
+
+Change the title, logo, progress bar and colors of a survey. For its emails and who can open it, use surveys.updateSettings.
+
+**Risk:** `write`
+
+```ts
+await corsair.birdeye.api.surveys.updateAppearance({
+	surveyId: '123',
+	businessId: '12345678',
+	body: {
+		surveySettings: { showProgressBar: true, progressbarPosition: 'Bottom', themeColor: '#1976d2' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number` | Yes | Survey ID |
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  surveySettings: {
+    showSurveyTitle?: boolean,
+    showQuestionNumber?: boolean,
+    showProgressBar?: boolean,
+    progressbarPosition?: Top | Bottom,
+    showLogo?: ON | OFF,
+    showTitle?: string,
+    customTitle?: string,
+    themeColor?: string,
+    themeTextColor?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number \| null` | No | — |
+| `suveySettingId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`surveys.updateSettings`
+
+Change the emails, the look and the access of a survey. enableThankyouEmail sends an email to each person who answers, and accessControl decides who in Birdeye can open or edit it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.surveys.updateSettings({
+	surveyId: '123',
+	businessId: '12345678',
+	body: {
+		surveySettings: {
+			showSurveyTitle: false,
+			showQuestionNumber: false,
+			showProgressBar: false,
+			progressbarPosition: 'Bottom',
+			showLogo: 'ON',
+			showTitle: 'CUSTOM',
+			customTitle: 'Welcome to Tennessee!',
+			themeColor: '#1976d2',
+			themeTextColor: '#ffffff',
+			subject: 'Thank you for taking the survey',
+			message: 'Hi , \nThank you for taking the time to give your inputs on the survey.',
+			signature: 'Sincerely, \nBMW_Survey \n',
+			enableThankyouEmail: true,
+		},
+		accessControl: {
+			userAccessList: [{ userEmail: 'abc@test.com', role: 'viewer' }, { userEmail: 'def@test.com', delete: true }],
+			surveyAccess: { role: 'editor' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number` | Yes | Survey ID |
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  surveySettings?: {
+    showSurveyTitle?: boolean,
+    showQuestionNumber?: boolean,
+    showProgressBar?: boolean,
+    progressbarPosition?: string,
+    showLogo?: string,
+    showTitle?: string,
+    customTitle?: string,
+    themeColor?: string,
+    themeTextColor?: string,
+    subject?: string,
+    message?: string,
+    signature?: string,
+    enableThankyouEmail?: boolean
+  },
+  accessControl?: {
+    userAccessList?: {
+      userEmail?: string,
+      role?: string,
+      delete?: boolean
+    }[],
+    surveyAccess?: {
+      role?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string \| number \| null` | No | — |
+| `suveySettingId` | `string \| number \| null` | No | — |
+
+
+
+---
+

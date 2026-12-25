@@ -1,0 +1,2918 @@
+displayName: Birdeye
+domain: birdeye.com
+description: Manage reviews, listings, surveys, social posts, contacts, tickets and reports across your Birdeye locations.
+category: marketing
+readmeAuthLine: Copy your API key from the Birdeye dashboard, or ask Birdeye support for one. The business number is the long
+  number of your account, usually 15 digits. Birdeye support can tell you both.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    business_number:
+      label: Business number
+      required: true
+      example: "169744180007807"
+  check:
+    op: business.getTree
+overviewNote: 'Copy your API key from the Birdeye dashboard, or ask Birdeye support for one. The business number is the long
+  number of your account, usually 15 digits. Birdeye support can tell you both.
+
+
+  Start with `business.getTree`. It returns the ID and the long number of every location. Birdeye uses both: a field called
+  `businessId` takes the short ID, and one called `businessNumber` takes the long number.
+
+
+  Many operations take `businessNumber` as an option. Leave it out and the number saved with your connection is used.
+
+
+  Dates are month first, such as 12/31/2026, unless the field says otherwise. Review IDs are longer than JavaScript numbers
+  allow, so they come back as text. Pass them on as they are.
+
+
+  Most lists take a start index and a page size. Birdeye doesn''t return records past the first 100,000, so narrow the filter
+  instead.
+
+
+  Birdeye''s own webhooks aren''t signed, so this plugin doesn''t receive them. `subscriptions.create` can still send events
+  to an address of yours.
+
+
+  [API reference](https://docs.birdeye.com/api/introduction.md)'
+examples:
+  read:
+    path: business.getTree
+    title: Check the connection
+    args: {}
+apiExamples:
+  business.create:
+    args:
+      resellerId: 12334667201
+      email: test@example.com
+      body:
+        businessName: The Business Name
+        zip: 32323
+        type: Business
+        phone: "4032365164"
+        entityCategory: physical_location
+        countryCode: US
+        aggrOptions: 1
+  business.search:
+    args:
+      businessNumber: 169744180007807
+      body:
+        pageSize: 25
+        searchStr: Thurston Rosenlund
+        sortBy: createdAt
+        sortOrder: ASC
+        startIndex: 0
+  business.get:
+    args:
+      businessId: 12345678
+  business.update:
+    args:
+      businessId: 12345678
+      body:
+        name: Example
+        emailId: sample
+        phone: sample
+        services: sample
+  business.remove:
+    args:
+      businessId: 12345678
+  business.setStatus:
+    args:
+      businessId: 12345678
+      status: inactive
+  business.listChildren:
+    args:
+      businessId: 12345678
+  business.setProfileTabs:
+    args:
+      businessId: "12345678"
+      body:
+        profileTabs:
+        - tabType: map
+          label: map location
+          showOnProfile: 0
+          showOnWebsite: 1
+          showOnFacebook: 1
+          url: http://www.mapurl.com
+        - tabType: Feedback
+          label: Feedback
+          showOnProfile: 0
+          showOnWebsite: 1
+          showOnFacebook: 1
+          url: http://www.feedback.com
+  business.getHierarchy:
+    args:
+      businessId: 12345678
+  business.getTree:
+    args: {}
+  business.setHierarchyLevel:
+    args:
+      businessId: 12345678
+      body:
+        Region: West
+        City: Seattle
+  business.listTimezones:
+    args:
+      businessNumber: 169744180007807
+  reports.getProfileViews:
+    args:
+      businessNumber: 169744180007807
+      body:
+        businessNumbers:
+        - 147286063579104
+        - 147286063579108
+        startDate: "2022-11-23"
+        endDate: "2023-11-23"
+        limit: 5
+        order: desc
+        sortby: location
+        startIndex: 0
+  profileCards.list:
+    args:
+      businessNumber: 169744180007807
+  profileCards.create:
+    args:
+      body:
+        clickURL: ''
+        description: custom card test
+        imagePosition: 1
+        imageURL: https://d1py4eyp5hehj0.cloudfront.net/upload/1670003/1759138378356/image12.png
+        isPinOnTop: 1
+        isVisible: 0
+        title: AKJ test
+  profileCards.update:
+    args:
+      cardId: abc123
+      body:
+        cardId: 14744
+        title: title
+        description: desc
+        imageURL: https://d1py4eyp5hehj0.cloudfront.net/upload/1475208/1737886366109/Screenshot20250109040058.png
+        imagePosition: "1"
+        isVisible: 1
+        isPinOnTop: 1
+        clickURL: https://www.google.com/
+        linkText: ''
+        type: Link type
+  profileCards.remove:
+    args:
+      cardId: abc123
+  customFields.list:
+    args:
+      body:
+        page: 0
+        size: 50
+        searchStr: colours
+        sortBy: fieldDescription
+        orderBy: asc
+  customFields.get:
+    args:
+      fieldId: "376"
+  customFields.create:
+    args:
+      body:
+        defaultValue: Green
+        dropDownOptions:
+        - Blue
+        - Green
+        - Red
+        fieldDescription: This custom field contains list of colours
+        fieldName: colours
+        filterable: false
+        type: DROPDOWN_MULTI
+  customFields.update:
+    args:
+      fieldId: "376"
+      body:
+        defaultValue: Green
+        dropDownOptions:
+        - Blue
+        - Green
+        - Red
+        fieldDescription: This custom field contains list of colours
+        filterable: false
+        isHidden: false
+  customFields.setValue:
+    args:
+      body:
+        businessNumber: 1234567890
+        fieldId: 376
+        fieldValue: Green
+  customFields.remove:
+    args:
+      fieldId: "376"
+  employees.list:
+    args:
+      businessId: 12345678
+  users.get:
+    args:
+      email: abc@test.com
+  users.create:
+    args:
+      body:
+        firstName: Rhonda
+        lastName: Spears
+        userEmailId: rhonda.spears@example.com
+        phone: "408-xxx-xxxx"
+        userRole: owner
+        sendInvite: true
+  users.update:
+    args:
+      userEmailId: abc@test.com
+      entUser: false
+      body:
+        locationsNumberAccess:
+        - "3901784402334"
+        - "3901744402337"
+  users.remove:
+    args:
+      businessId: 123
+      email: abc@test.com
+  users.sendPasswordReset:
+    args:
+      email: abc@test.com
+  reviews.list:
+    args:
+      businessId: 12345678
+      startIndex: 10
+      count: 30
+      body:
+        fromTimestamp: 1712986782000
+        toTimestamp: 1715578782000
+        updateFromDate: "04/01/2013"
+        updateToDate: "05/3/2015"
+        sources:
+        - google
+        - citysearch
+        ratings:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 0
+        searchStr: test string
+        subBusinessIds:
+        - 12345678
+        - 1232111
+        - 1231231321
+        statuses:
+        - all
+        allChild: true
+        tags:
+        - positive
+        - negative
+        fetchAssitedByDetails: true
+        messageOptions:
+          reviewFilterOptions:
+          - Updated-Reviews
+  reviews.listResponses:
+    args:
+      startIndex: 10
+      count: 30
+      body:
+        fromTimestamp: 1712986782000
+        toTimestamp: 1715578782000
+        sources:
+        - google
+        - citysearch
+        ratings:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 0
+        searchStr: test string
+        subBusinessIds:
+        - 12345678
+        - 1232111
+        - 1231231321
+        statuses:
+        - all
+        allChild: true
+        tags:
+        - positive
+        - negative
+        messageOptions:
+          reviewFilterOptions:
+          - responded
+          - non-responded
+  reviews.listArchived:
+    args:
+      body:
+        businessNumbers: []
+        startDate: 1712986782000
+        endDate: 1715578782000
+        sourceAlias:
+        - google
+        - facebook
+        deleteStartDate: 1712986782000
+        deleteEndDate: 1715578782000
+        ratings:
+        - 4
+        - 5
+        statuses:
+        - published
+        - parked
+        searchStr: great service
+  reviews.getSummary:
+    args:
+      businessId: 12345678
+  reviews.reply:
+    args:
+      businessNumber: 169744180007807
+      reviewId: "3943351204239963055"
+      body:
+        response: Thank you for your visit.
+        isPrivateResponse: false
+  reviewTags.list:
+    args:
+      businessId: "12345678"
+  reviewTags.create:
+    args:
+      businessId: "12345678"
+      body:
+        tags:
+        - positive
+        - spam
+  reviewTags.remove:
+    args:
+      businessId: "12345678"
+      tag: positive2022
+  reviewTags.assign:
+    args:
+      businessId: "12345678"
+      tag: urgent
+      body:
+        reviewIds:
+        - "3943351204239963055"
+  reviewTags.unassign:
+    args:
+      businessId: "12345678"
+      tag: urgent
+      body:
+        fromDate: "04/01/2026"
+        sources:
+        - google
+  reviewTags.unassignAll:
+    args:
+      businessId: "12345678"
+      body:
+        tags:
+        - happy
+        - good
+        - smile
+  reviewSources.list:
+    args:
+      businessId: 12345678
+  reviewSources.listAliases:
+    args:
+      businessId: "12345678"
+  reviewSources.add:
+    args:
+      businessId: 12345678
+      body:
+        sourceAlias: citysearch
+        url: http://www.citysearch.com/biz/maria-da-vittorio-san-francisco
+  reviewSources.remove:
+    args:
+      businessId: 12345678
+      aggregationId: abcdefgh
+  reviewSources.setDefaults:
+    args:
+      body:
+        businessId: 1
+        customerId:
+        - 1
+  contacts.getActivity:
+    args:
+      businessId: "12345678"
+      customerId: "12344"
+  contacts.save:
+    args:
+      body:
+        id: 115339282
+        firstName: Michael
+        lastName: Scott
+        email: michael@test.com
+        phone: (212) xxx-xxxx
+        countryCode: US
+        businessIds:
+        - 161458406365307
+        - 161072537475129
+        tags:
+        - Tag One
+        - Tag Two
+        customFields:
+        - fieldName: Company
+          type: text
+          fieldValue: Dunder Mifflin
+        - fieldName: Product
+          type: text
+          fieldValue: Paper
+        externalId: ABC123
+  contacts.saveWithConsent:
+    args:
+      body:
+        id: 115339282
+        firstName: Michael
+        lastName: Scott
+        email: michael@test.com
+        phone: (212) xxx-xxxx
+        countryCode: US
+        smsOptin: true
+        blocked: false
+        businessIds:
+        - 161458406365307
+        - 161072537475129
+        tags:
+        - Tag One
+        - Tag Two
+        customFields:
+        - fieldName: Company
+          type: text
+          fieldValue: Dunder Mifflin
+        - fieldName: Product
+          type: text
+          fieldValue: Paper
+        externalId: ABC123
+        emailPreferences:
+          marketingOptin: true
+          feedbackOptin: true
+          serviceOptin: true
+        smsPreferences:
+          marketingOptin: true
+          feedbackOptin: true
+          serviceOptin: true
+  contacts.checkIn:
+    args:
+      body:
+        name: Steve Smith
+        emailId: steves@abcd.com
+        phone: "408-xxx-xxxx"
+        smsEnabled: 1
+        additionalParams:
+          Tag Group Name 1: Tag Name 1
+          Tag Group Name 2: Tag Name 2
+          location: New York
+        employees:
+        - emailId: sshikha@abcd.com
+        externalId: ABC123
+        emailPreferences:
+          marketingOptin: true
+          feedbackOptin: true
+          serviceOptin: true
+        smsPreferences:
+          marketingOptin: true
+          feedbackOptin: true
+          serviceOptin: true
+  contacts.setPreferences:
+    args:
+      body:
+        email:
+        - student@example.org
+        accountNumber: 1
+  contacts.listOptedOut:
+    args:
+      body:
+        end: 1693657040000
+        start: 1693570640000
+        subscriptionStatus:
+        - blocked
+        - opted-out
+  contacts.remove:
+    args:
+      businessId: "12345678"
+      body:
+        id: 115339282
+        businessIds:
+        - 161322681923726
+        - 161322681923727
+  contacts.submitForm:
+    args:
+      businessId: 12345678
+      body:
+        customerComment: What all services do you offer?
+        customer:
+          name: Dummy Name
+          emailId: sam@gmail.com
+          phone: "4424242424"
+        additionalParams:
+          channel: Web
+          utm_campiagn: New Year
+  campaigns.getRequestUrl:
+    args:
+      body:
+        businessId: "100018055"
+        customerId: 39870987
+        surveyId: 6102
+        templateId: 1133204
+        checkinId: 123456
+  tickets.list:
+    args:
+      businessNumber: 169744180007807
+      detail: 3
+      startIndex: 1
+      count: 25
+      sortBy: 2
+      sortOrder: 1
+      totalCount: true
+      body:
+        assignees: []
+        businessNumbers: []
+        fromDate: 1581230064000
+        sourceAliases:
+        - ''
+        sourceTypes:
+        - phone
+        - socialmedia
+        - chat
+        - internal
+        tagNames:
+        - newReview
+        ticketStatuses:
+        - assigned
+        - new
+        ticketTypes:
+        - review
+        - survey
+        - untagged
+        toDate: 1707460464000
+  tickets.create:
+    args:
+      businessNumber: 169744180007807
+      body:
+        externalId: "3943351204239963055"
+        assignedTo: test@example.com
+        ticketType: review
+        customer:
+          emailId: test+4@yopmail.com
+          firstName: Steve
+          lastName: Smith
+          location:
+            city: Dallas
+            state: Texas
+          phone: ''
+        description: Issue with the Store service
+        sourceType: internal
+  tickets.addComment:
+    args:
+      businessNumber: 169744180007807
+      body:
+        comment: Had a chat with customer, he will visit again.
+        ticketId: "886172"
+        userEmail: steve@ymail.com
+  tickets.update:
+    args:
+      businessNumber: 169744180007807
+      body:
+        ticketUpdateMessages:
+        - ticketId: 882382
+          ticketStatus: resolved
+  surveys.list:
+    args:
+      businessId: 12345678
+  surveys.get:
+    args:
+      surveyId: "123"
+      businessId: 12345678
+  surveys.listResponses:
+    args:
+      surveyId: "123"
+      businessNumber: "169744180007807"
+      body:
+        startDate: "07/03/2018 06:30:00"
+        endDate: "07/23/2018 06:45:00"
+        deepPagination: false
+  surveys.getUsageByLocation:
+    args:
+      surveyId: "8013"
+      body:
+        startDate: "2024-08-12 8:43:07"
+        endDate: "2026-08-12 8:43:07"
+  surveys.getUsageByChannel:
+    args:
+      body:
+        surveyIds:
+        - 65348
+        startDate: "2026-01-01"
+        endDate: "2026-12-31"
+        channel: email
+        contactId: 1234567
+  surveys.create:
+    args:
+      businessId: 12345678
+      body:
+        surveyName: Experience Survey
+        thankYouMessage: Thank you for taking the survey!
+        surveyType: traditional
+        ownerEmailId: testmail@gmail.com
+        pages:
+        - questions:
+          - title: Text1
+            type: text
+          - title: Paragraph
+            type: textarea
+        - title: Page 2-optional
+          questions:
+          - title: Questionnumber1
+            type: checkbox
+            required: true
+            choices:
+            - Choice 1
+            - Choice 2
+            - Choice 3
+          - title: Q2
+            type: dropdown
+            choices:
+            - Dropdown 1
+            - Dropdown 2
+            - Dropdown 3
+          - title: ratingQn
+            type: rating
+            minLabel: Strongly Disagree
+            maxLabel: Strongly Agree
+            maxValue: 10
+        - questions:
+          - title: P3-Q1-Radio
+            type: radio
+            choices:
+            - radio 1
+            - radio 2
+            - radio 3
+          - title: npsQn
+            type: nps
+            minLabel: Strongly Disagree
+        - questions:
+          - title: Datetime question
+            type: datetime
+            required: true
+            showTime: true
+            showDate: true
+            interval: 60
+            minValue: "12"
+            maxValue: "36"
+          - title: Please enter your contact information
+            type: contact
+            required: true
+            contactRows:
+            - required: true
+              title: First name
+              type: text
+            - required: true
+              title: Email
+              type: email
+            - required: true
+              title: Phone
+              type: phone
+        - title: Page 4
+          questions:
+          - title: P4-Q1
+            type: matrixrating
+            minLabel: Strongly Disagree
+            maxLabel: Strongly Agree
+            maxValue: 5
+            rows:
+            - Row label 1
+            - Row label 2
+          - title: P4-Q2
+            type: matrixradio
+            required: true
+            choices:
+            - c1
+            - c2
+            - c3
+            rows:
+            - Row 1
+            - Row2
+          - title: p4-Q3
+            type: matrixdropdown
+            required: true
+            choices:
+            - c1
+            - c2
+            - c3
+            rows:
+            - Row label 1
+            - Row label 2
+          - title: Label type ques
+            type: label
+        - questions:
+          - title: please review us on one of these sites
+            type: review
+            required: true
+            contactUsMessage: ContactUs test message
+            reviewSources:
+            - Google
+            - Facebook
+            - CitySearch
+  surveys.updateAppearance:
+    args:
+      surveyId: "123"
+      businessId: "12345678"
+      body:
+        surveySettings:
+          showProgressBar: true
+          progressbarPosition: Bottom
+          themeColor: '#1976d2'
+  surveys.updateSettings:
+    args:
+      surveyId: "123"
+      businessId: "12345678"
+      body:
+        surveySettings:
+          showSurveyTitle: false
+          showQuestionNumber: false
+          showProgressBar: false
+          progressbarPosition: Bottom
+          showLogo: 'ON'
+          showTitle: CUSTOM
+          customTitle: Welcome to Tennessee!
+          themeColor: '#1976d2'
+          themeTextColor: '#ffffff'
+          subject: Thank you for taking the survey
+          message: "Hi , \nThank you for taking the time to give your inputs on the survey."
+          signature: "Sincerely, \nBMW_Survey \n"
+          enableThankyouEmail: true
+        accessControl:
+          userAccessList:
+          - userEmail: abc@test.com
+            role: viewer
+          - userEmail: def@test.com
+            delete: true
+          surveyAccess:
+            role: editor
+  surveys.submitResponse:
+    args:
+      surveyId: "123"
+      businessId: "12345678"
+      body:
+        surveyId: 535
+        logoUrl: https://d2xt3xymj142xp.cloudfront.net/145301531829695/logo%2F57db1409813c70.82884191.png
+        name: JetBlue Customer Satisfaction Survey
+        status: new
+        created: 1484941995000
+        responses: 0
+        questionCount: 4
+        pages:
+        - name: Introduction
+          id: 2316
+          order: 0
+          showQuestionNumbers: 1
+          visible: false
+          questions:
+          - title: Thank you for traveling with JetBlue Airways! We’d love to hear about your recent trip with us.  Your feedback
+              will help us improve the way we serve you
+            name: Question name
+            showQuestionNumbers: 1
+            id: 10315
+            skipQuestion: false
+            displayQuestion: false
+            minimumValue: 0
+            maximumValue: 0
+            order: 0
+            visible: true
+            isRequired: true
+            type: label
+            reactElementId: 493
+            value: []
+            choices: []
+            rows: []
+            skipLogic: []
+            displayLogic: []
+          - title: How was your trip today
+            name: Question name
+            showQuestionNumbers: 1
+            id: 10314
+            skipQuestion: false
+            displayQuestion: false
+            minimumValue: 0
+            maximumValue: 0
+            order: 1
+            visible: true
+            isRequired: true
+            type: radio
+            reactElementId: 840
+            value:
+            - "22856"
+            choices:
+            - id: 22854
+              title: Satified
+              order: 0
+            - id: 22856
+              title: Needs Improvement
+              order: 1
+            - id: 22855
+              title: Dissatiffied
+              order: 2
+            rows: []
+            skipLogic: []
+            displayLogic: []
+          - title: Please rate us based on your experience
+            name: Question name
+            showQuestionNumbers: 1
+            id: 10316
+            skipQuestion: false
+            displayQuestion: false
+            maximumRateDescription: Excellent
+            minimumRateDescription: Poor
+            minimumValue: 1
+            maximumValue: 10
+            order: 2
+            visible: true
+            isRequired: true
+            type: rating
+            reactElementId: 101
+            value:
+            - "9"
+            choices: []
+            rows: []
+            skipLogic: []
+            displayLogic: []
+          - title: Thanks for your feedback! Please let us know how we can serve you better
+            name: Question name
+            showQuestionNumbers: 1
+            id: 10317
+            skipQuestion: false
+            displayQuestion: false
+            minimumValue: 0
+            maximumValue: 0
+            order: 3
+            visible: true
+            isRequired: true
+            type: textarea
+            reactElementId: 813
+            value:
+            - I'm happy with the service! Wi-Fi can be better
+            choices: []
+            rows: []
+            skipLogic: []
+            displayLogic: []
+        businessId: 145301531829695
+        isComplete: 1
+  media.list:
+    args:
+      businessNumber: 169744180007807
+  media.add:
+    args:
+      businessNumber: 169744180007807
+      body:
+        media:
+        - url: https://images.pexels.com/photos/12128533/pexels-photo-12128533.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2
+          mediaCategory: TEAMS
+          description: Image of the team
+          mediaFormat: PHOTO
+        - url: https://videos.pexels.com/video/123123/pexelsvideo-12323.mp4
+          mediaCategory: ADDITIONAL
+          description: Introductory video
+          mediaFormat: VIDEO
+  media.setCategory:
+    args:
+      businessNumber: 169744180007807
+      mediaId: "62185029212"
+      body:
+        mediaCategory: INTERIOR
+  media.remove:
+    args:
+      businessNumber: 169744180007807
+      body:
+        mediaIds:
+        - "987654321123"
+        - "7654321123"
+  social.createPost:
+    args:
+      accountNumber: 169744180007807
+      body:
+        text: Check out the latest collection
+        socialSite: GOOGLEMYBUSINESS
+        subBusinessNumbers:
+        - 123456780
+        - 123456781
+        scheduleTimestamp: 1677759962528
+        media:
+        - type: IMAGE
+          mediaUrl: https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png
+        - type: IMAGE
+          mediaUrl: https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png
+        additionalMetaData:
+          callToActionType: LEARN_MORE
+          callToActionUrl: https://app.birdeye.com/
+  social.updateScheduledPost:
+    args:
+      accountNumber: 169744180007807
+      body:
+        trackingId: "4ece211b82162d1101d2d82a24876a92"
+        text: Check out the latest collection
+        socialSite: GOOGLEMYBUSINESS
+        subBusinessNumbers:
+        - 123456780
+        - 123456781
+        scheduleTimestamp: 1677759962528
+        media:
+        - type: IMAGE
+          mediaUrl: https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png
+        - type: IMAGE
+          mediaUrl: https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png
+        additionalMetaData:
+          callToActionType: LEARN_MORE
+          callToActionUrl: https://app.birdeye.com/
+  social.updatePublishedPost:
+    args:
+      accountNumber: 169744180007807
+      body:
+        trackingId: "4ece211b82162d1101d2d82a24876a92"
+        text: Check out the latest collection
+        socialSite: GOOGLEMYBUSINESS
+        subBusinessNumbers:
+        - 123456780
+        - 123456781
+  social.removePost:
+    args:
+      accountNumber: 169744180007807
+      body:
+        trackingId: "4ece211b82162d1101d2d82a24876a92"
+        subBusinessNumbers:
+        - 123456780
+        - 123456781
+  social.getPost:
+    args:
+      accountNumber: 169744180007807
+      trackingId: abcdefdhs
+  social.uploadMedia:
+    args:
+      body:
+        media_urls:
+        - https://example.com/video.mp4
+  social.getMediaUpload:
+    args:
+      batchId: e0de3eeb-1f52-45bd-9110-fb6b5cb966ad
+  social.getPerformance:
+    args:
+      body:
+        startDate: "02/03/2021"
+        endDate: "02/10/2026"
+        sourceNames:
+        - Instagram
+        - Tiktok
+        - Facebook
+        - Linkedin
+        businessNumbers: []
+        comparisonFilter:
+          startDate: "01/01/2020"
+          endDate: "01/10/2020"
+        page: 1
+        size: 50
+  subscriptions.list:
+    args: {}
+  subscriptions.create:
+    args:
+      businessId: 1234567890
+      body:
+        webhookUrl: https://webhook.site/2036c967-0174-4604-8b38-8d5493ed6d65
+        emails:
+        - test@xyz.com
+        eventName: APPOINTMENT_BOOKED
+        auth:
+          username: testUser
+          password: userpassword
+        customHeaders:
+          Authorization: Bearer ABCDBJKFJKBFK
+        retryConfig:
+          maxRetries: 3
+          initialBackoffMs: 2000
+  subscriptions.remove:
+    args:
+      subscriptionId: tyhjwvbtys56782hbjsAGH
+      businessId: 1234567890
+  competitors.listBrands:
+    args:
+      businessNumber: 169744180007807
+  competitors.listLocations:
+    args:
+      businessId: 12345678
+  competitors.listByLocation:
+    args:
+      businessId: 12345678
+  competitors.addBrand:
+    args:
+      businessNumber: 169744180007807
+      body:
+        businessName: Location_compca
+        userEmailId: ron@test.com
+        countryCode: CA
+        phone: "408-234-5272"
+        zip: "95035"
+        competitorId: 100037693
+        type: Product
+  competitors.addLocation:
+    args:
+      businessId: 12345678
+  competitors.addReviewSource:
+    args:
+      businessNumber: 169744180007807
+      compAccountId: "234567"
+      body:
+        sourceAlias: citysearch
+        url: http://www.citysearch.com/biz/maria-da-vittorio-san-francisco
+  competitors.listBrandReviews:
+    args:
+      startIndex: 10
+      count: 30
+      businessId: 12345678
+      body:
+        fromDate: "04/01/2013"
+        toDate: "05/3/2015"
+        updateFromDate: "04/01/2013"
+        updateToDate: "05/3/2015"
+        sources:
+        - google
+        - citysearch
+        ratings:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 0
+        searchStr: test string
+        subBusinessIds:
+        - 145308764185002
+        - 145308769721320
+        - 145308702026610
+        statuses:
+        - published
+        - parked
+  competitors.listReviews:
+    args:
+      body:
+        businessNumbers: []
+        fromDate: "04/01/2024"
+        toDate: "08/03/2025"
+        sources: []
+        brandIds: []
+        competitorLocationIds: []
+  competitors.getReviewMetrics:
+    args:
+      body:
+        businessNumbers: []
+        fromDate: "04/01/2024"
+        toDate: "08/03/2025"
+        sources: []
+        brandIds: []
+        competitorLocationIds: []
+  competitors.getCategoryScores:
+    args:
+      businessNumber: 169744180007807
+      body: {}
+  competitors.getThemes:
+    args:
+      businessNumber: 169744180007807
+      body:
+        sourceType: review
+        sources:
+        - google
+        - citysearch
+        startDate: "11/02/2020"
+        endDate: "01/06/2021"
+        competitors:
+        - competitorId: 530846
+          compAccountIds:
+          - 162426
+          - 144352
+        - competitorId: 720708
+          compAccountIds:
+          - 165432
+        topThm: 25
+        orderBy: occurrence
+        sentiment: -1
+  competitors.getKeywords:
+    args:
+      businessNumber: 169744180007807
+      body:
+        sourceType: review
+        sources:
+        - google
+        - citysearch
+        startDate: "11/02/2020"
+        endDate: "01/06/2021"
+        competitors:
+        - competitorId: 530846
+          compAccountIds:
+          - 162426
+          - 144352
+        - competitorId: 720708
+          compAccountIds:
+          - 165432
+        topKW: 25
+        topAd: 10
+        orderBy: ztoa
+        sentiment: -1
+  competitors.getRanking:
+    args:
+      businessId: 12345678
+      body:
+        startDate: "10/08/2019"
+        endDate: "01/15/2020"
+        reviewSites:
+        - "2"
+        - "110"
+  reports.getDashboard:
+    args:
+      businessId: "12345678"
+  reports.getRequestConversion:
+    args:
+      businessId: 12345678
+  reports.getRatingOverTime:
+    args:
+      businessId: 12345678
+      body:
+        sourceAliases:
+        - 'citysearch '
+        - google
+        businessNumbers:
+        - "943967608"
+        - "943476803"
+        days: 12
+  reports.getRatingByLocation:
+    args:
+      businessId: 12345678
+      body:
+        sourceAliases:
+        - 'citysearch '
+        - google
+        businessNumbers:
+        - "943967608"
+        - "943476803"
+        months: 12
+  reports.getCountByRating:
+    args:
+      businessId: 12345678
+      body:
+        businessNumbers:
+        - 145308764185002
+        - 145308769721320
+        sourceAlias:
+        - google
+        - citysearch
+        fromDate: "04/01/2013"
+        toDate: "05/3/2015"
+  reports.getCountByEmployee:
+    args:
+      businessId: 12345678
+      body:
+        businessNumbers:
+        - 145308764185002
+        - 145308769721320
+        sourceAlias:
+        - google
+        - citysearch
+        employees:
+        - firstName: David
+          lastName: Wood
+          phone: "4424242424"
+        fromDate: "04/01/2013"
+        toDate: "05/3/2015"
+  reports.getCategoriesByLocation:
+    args:
+      businessId: 12345678
+      body:
+        startDate: "04/01/2013"
+        endDate: "05/3/2015"
+        reviewSites:
+        - "2"
+        - "110"
+        - "1"
+        - "100"
+        - "3"
+        - "303"
+        - "6"
+        - "84"
+        - "33"
+        - "202"
+        - "25"
+        - "21"
+        - "4"
+        - "5"
+        - "63"
+        businessNumbers:
+        - "9489687712"
+        - "2136910876"
+  reports.getNpsOverTime:
+    args:
+      businessId: 12345678
+      body:
+        startDate: "10/08/2019"
+        endDate: "01/15/2020"
+        reviewSites:
+        - "2"
+        - "110"
+  reports.getNpsByLocation:
+    args:
+      businessId: 12345678
+      body:
+        startDate: "10/08/2019"
+        endDate: "01/15/2020"
+        reviewSites:
+        - "2"
+        - "110"
+        businessNumbers:
+        - "9489676910876"
+        - "9434065498803"
+  reports.getReviewsBySource:
+    args:
+      businessId: 12345678
+      body:
+        sourceAliases:
+        - 'citysearch '
+        - google
+        businessNumbers:
+        - "943967608"
+        - "943476803"
+        months: 12
+  reports.getVisitors:
+    args:
+      businessId: 12345678
+      body:
+        sourceAliases:
+        - 'citysearch '
+        - google
+        businessNumbers:
+        - "943967608"
+        - "943476803"
+        months: 12
+  reports.getUsage:
+    args:
+      businessId: 12345678
+      reportType: rating
+      startIndex: 1
+      count: "100"
+      body: {}
+  reports.getResponseRateOverTime:
+    args:
+      body:
+        reviewSites:
+        - 2
+        - 1
+        - 110
+        - 100
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        comparisonFilter:
+          startDate: "01/01/2025"
+          endDate: "01/10/2025"
+  reports.getResponseRateByLocation:
+    args:
+      body:
+        reviewSites:
+        - 2
+        - 1
+        - 110
+        - 100
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        comparisonFilter:
+          startDate: "01/01/2025"
+          endDate: "01/10/2025"
+  reports.getResponseTimeByLocation:
+    args:
+      body:
+        reviewSites:
+        - 2
+        - 1
+        - 110
+        - 100
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        comparisonFilter:
+          startDate: "01/01/2025"
+          endDate: "01/10/2025"
+  reports.getResponseTimeOverTime:
+    args:
+      body:
+        reviewSites:
+        - 2
+        - 1
+        - 110
+        - 100
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        comparisonFilter:
+          startDate: "01/01/2025"
+          endDate: "01/10/2025"
+  reports.getQrScans:
+    args:
+      body:
+        startDate: "10/21/2026"
+        endDate: "11/19/2026"
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+  reports.getListingCompleteness:
+    args:
+      body:
+        startDate: "10/21/2026"
+        endDate: "11/19/2026"
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+  reports.getAudienceGrowth:
+    args:
+      body:
+        startDate: "10/21/2026"
+        endDate: "11/19/2026"
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        socialChannels:
+        - facebook
+        - instagram
+  reports.getActiveConversations:
+    args:
+      body:
+        startDate: "10/21/2026"
+        endDate: "11/19/2026"
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+  insights.getExperienceBenchmark:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+  insights.getExperienceOverTime:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupBy: month
+  insights.getExperienceByLocation:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupByLevel: Region
+        userEmail: test@example.com
+  insights.rankByExperience:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupByLevel: Region
+        userEmail: test@example.com
+  insights.getSentimentBenchmark:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+  insights.getSentimentByLocation:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupByLevel: Region
+        userEmail: test@example.com
+  insights.rankBySentiment:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupByLevel: Region
+        userEmail: test@example.com
+  insights.getSentiment:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        ratings:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        userEmail: test@example.com
+  insights.getSentimentOverTime:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupBy: month
+  insights.getSentimentByCategory:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        userEmail: test@example.com
+  insights.getReputationBenchmark:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+  insights.getReputationOverTime:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupBy: month
+  insights.getReputationByLocation:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupByLevel: Region
+        userEmail: test@example.com
+  insights.rankByReputation:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+        hierarchyNodeData:
+        - levelId: Region
+          levelNames:
+          - Region1
+          - Region2
+        groupByLevel: Region
+        userEmail: test@example.com
+  insights.getReputationBySource:
+    args:
+      body:
+        reviewSources:
+        - Google
+        - Facebook
+        - CitySearch
+        ratings:
+        - "0"
+        - "1"
+        - "3"
+        - "4"
+        - "5"
+        businessNumbers:
+        - 172957184851864
+        - 174436684666401
+        startDate: "02/25/2025"
+        endDate: "02/01/2026"
+  googleQuestions.list:
+    args:
+      businessId: "12345678"
+      body:
+        startIndex: 0
+        pageSize: 25
+  googleQuestions.listUnanswered:
+    args:
+      businessId: "12345678"
+      body:
+        startIndex: 0
+        pageSize: 25
+  googleQuestions.listAll:
+    args:
+      body:
+        businessNumbers:
+        - 175009059995828
+        - 169028735563867
+        - 166609110899853
+        - 164873686901155
+        - 164863775654389
+        - 164847076003414
+  googleQuestions.create:
+    args:
+      businessId: "12345678"
+      body:
+        question: Enter question here
+        answer: Enter answer here
+  googleQuestions.answer:
+    args:
+      businessId: "12345678"
+      body:
+        questionId: 7812
+        answer: Enter answer here
+  googleQuestions.update:
+    args:
+      businessId: "12345678"
+      body:
+        questionId: 7812
+        question: Enter question here
+  googleQuestions.updateAnswer:
+    args:
+      businessId: "12345678"
+      body:
+        questionId: 7812
+        answerId: 7813
+        answer: We are open until 8 pm.
+  googleQuestions.remove:
+    args:
+      businessId: "12345678"
+      body:
+        questionId: 7812
+  googleQuestions.removeAnswer:
+    args:
+      businessId: "12345678"
+      body:
+        questionId: 7812
+        answerId: 7813
+  googleServices.list:
+    args:
+      businessId: 169744180007807
+      startIndex: 1
+      pageSize: 25
+      sortBy: updated
+      sortOrder: desc
+      body:
+        search: Customer Service
+  googleServices.listMapping:
+    args:
+      businessId: 169744180007807
+  googleServices.create:
+    args:
+      businessId: 169744180007807
+      body:
+        name: Customer Service
+        currencyCode: USD
+        price: 100.5
+        description: We provide 24x7 customer service
+        group: Hair Care
+        duration: 90
+  googleServices.update:
+    args:
+      businessId: 169744180007807
+      body:
+        serviceId: SERV10021056
+        name: Customer Service
+        currencyCode: USD
+        price: 100.5
+        description: We provide 24x7 customer service
+        group: Hair Care
+        duration: 90
+  googleServices.remove:
+    args:
+      businessId: 169744180007807
+      body:
+        serviceIds:
+        - SERV10021056
+        - SERV10021057
+  googleServices.setMapping:
+    args:
+      businessId: 169744180007807
+      body:
+        Marketing:
+        - SERV10021056
+        - SERV10021057
+  listings.get:
+    args:
+      businessNumber: 169744180007807
+  listings.getStatus:
+    args:
+      businessNumber: 169744180007807
+  listings.create:
+    args:
+      businessNumber: 169744180007807
+      body:
+        businessInfo:
+          name: Dieci Lifestyle Spa
+          phone: (973) 716-0007
+          websiteUrl: http://www.diecispa.org/
+          emailId: test@example.com
+          isAddressHidden: false
+          isServiceAreaProvider: false
+          mainBusinessDescription: A cozy neighborhood café serving freshly roasted coffee, artisan teas, and homemade pastries
+            in a friendly atmos
+          serviceAreas:
+          - description: Van An, Berryessa Road, San Jose, CA, USA
+          - description: Santa Clara, CA, USA
+          location:
+            address1: "90 W Mount Pleasant Ave"
+            address2: (btwn Preston Dr. &amp; N. Mitchell Ave.)
+            subLocality: Auckland CBD
+            city: Livingston
+            state: NJ
+            zip: 7039
+            countryCode: US
+        additionalInfo:
+          establishedYear: 2022
+          timezone: America/Los_Angeles
+          languages:
+          - English
+          - Hindi
+          moreHours:
+            Dinner:
+            - day: 0
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 1
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 2
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 72600
+            - day: 3
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 41400
+            - day: 4
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 41400
+            - day: 5
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 41400
+            - day: 6
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 73800
+            Delivery:
+            - day: 0
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 1
+              isOpen: 1
+              workingHours:
+              - startHour: 25200
+                endHour: 34200
+            - day: 2
+              isOpen: 1
+              workingHours:
+              - startHour: 7200
+                endHour: 34200
+            - day: 3
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 41400
+            - day: 4
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 41400
+            - day: 5
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 41400
+            - day: 6
+              isOpen: 1
+              workingHours:
+              - startHour: 3600
+                endHour: 3600
+          appleMoreHours:
+            Dining Hours:
+            - day: 0
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 1
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 2
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 3
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 4
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 5
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 6
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+          wholeWeekOperating: 0
+          hoursOfOperations:
+          - day: 0
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 1
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 2
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 3
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 4
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 5
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 6
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 64800
+          specialHours:
+          - specialDate: "12/31/2020"
+            startHour: 32400
+            endHour: 43200
+            isOpen: 0
+          - specialDate: "01/01/2021"
+            startHour: ''
+            endHour: ''
+            isOpen: 1
+          businessStatus: Open
+          reopenDate: "01/01/2021"
+          keywords: HairSalons,DaySpas,BeautySalon,BeautySalons,Salons, MassageTherapists
+          services: BeautySalon,HairSpa
+          products: LivingProofDryShampoo,KevinMurphyBlondeAngelWash
+          appointmentLink: http://www.gmail.com
+          reservationLink: http://www.gmail.com
+          menuLink: http://www.gmail.com
+          orderAheadLink: http://www.gmail.com
+          impressum: Thisissampleimpressum
+          paymentTypes:
+          - China Union Pay
+          - Bitcoin
+          - Cash Accepted
+          - MasterCard
+          - PayPal
+          - Check / Cheque
+          - Contactless Payment
+          - Debit Card
+          - Diners Club
+          - JCB
+          - Financing
+          - Visa
+          - American Express
+          - Cash Only
+          - Rupay
+          - Credit Card
+          - Discover
+          additionalPaymentTypes: Visa,MasterCard,AmericanExpress,DebitCards,Check
+          localPhoneNumber: (973)716-0102
+          tollFreePhoneNumber: ''
+          iosAppURL: http://www.gmail.com
+          androidAppURL: http://www.gmail.com
+        media:
+          logoUrl: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082646457/2816b900140211eb870e7bf4ed6bc766.png
+          coverImageUrl: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082720956/GustavKlimtExpectationTreeoflifeArboldelaVidaFulfilment.jpeg
+          gmbCover: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082807649/41cdeb014d36cb35f936152d44c4c77d.jpeg
+          facebookCover: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082871068/IJ8Sa5.jpeg
+        optOut:
+          gmbCoverOptOut: true
+          gmbLogoOptOut: true
+          fbCoverOptOut: false
+          fbLogoOptOut: false
+          gmbProfileOptOut: false
+          businessProfileOptOut: false
+        covidInfo:
+          postDescription: SampleCovidDesc
+          covid19SupportLink: http://www.covidInfo.com
+          virtualCareLink: http://www.covidInfo.com
+        bingListing:
+          primaryCategoryBing: Art Restoration Service
+          bingDescription: Sample Bing Description
+          bingCategories:
+          - Art Restoration Service
+          bingPhoneNumber: (415) 673-0868
+          bingWebsiteUrl: https://www.bing.com
+        internalListing:
+          description: ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa.
+            Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridic ipsum dolor sit amet, consectetuer
+            adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient
+            montes, nascetur ridic
+          category: Beauty
+          subCategories:
+          - Eyelash Service
+          - Nail Salons
+          displayCategory: Eyelash Service
+        facebookListing:
+          facebookDescription: This is sample facebook description
+          facebookPrivacyAndLegalDescription: This is sample privacy and legal description for the business.
+          facebookPhoneNumber: (415) 673-0868
+          categories:
+          - Science
+          - Sports
+        thirdPartyListing:
+          thirdPartyCategory: Towing Service
+          thirdPartySubCategories:
+          - Car Dealer
+          - Auto Glass Shop
+        gmbListing:
+          googleWebsiteUrl: http://www.gmail.com
+          googleStoreId: "1232133"
+          googlePhoneNumber: (973) 716-0007
+          primaryCategoryGmb: Fast Food Restaurant
+          googleDescription: This is sample description for google
+          additionalCategories:
+          - Snack bar
+          attributes:
+            Accessibility:
+            - attributeId: has_wheelchair_accessible_elevator
+              attributeName: Wheelchair accessible elevator
+              value: false
+            Crowd:
+            - attributeId: welcomes_families
+              attributeName: Family-friendly
+              value: true
+          hotelAttributes:
+            business:
+              business:
+                meetingRoomsCount:
+                  attributeId: meetingRoomsCount
+                  attributeName: Number of meeting rooms
+                  value: 20
+            policies:
+              policies:
+                checkinTime:
+                  attributeId: checkinTime
+                  attributeName: Check-In Time
+                  value: "14:00"
+                checkoutTime:
+                  attributeId: checkoutTime
+                  attributeName: Check-Out Time
+                  value: "11:00"
+            property:
+              property:
+                builtYear:
+                  attributeId: builtYear
+                  attributeName: Built Year
+                  value: 2010
+            services:
+              services:
+                frontDesk:
+                  attributeId: frontDesk
+                  attributeName: Front desk
+                  value: true
+                giftShop:
+                  attributeId: giftShop
+                  attributeName: Gift shop
+                  value: false
+                languagesSpoken:
+                  attributeId: languagesSpoken
+                  attributeName: Languages Spoken
+                  value: English,Spanish,French
+          foodDelivery: https://www.ubereats.com
+          foodTakeout: https://www.ubereats.com
+          whatsappBusinessLink: https://wa.me/9737160007
+          textMessageNumber: "973716-0007"
+        appleListing:
+          primaryCategory: health_care.dentistry.dental_clinic.dentist
+          appleWebsiteUrl: https://www.apple.com
+          additionalCategories:
+          - health_care.dentistry.dental_clinic.dentist.oral_surgeon
+          appleLocationAttributes:
+            crossbusiness.accessibility_features:
+            - attributeId: accessible_elevator
+            crossbusiness.family_kids:
+            - attributeId: kidsclub
+            - attributeId: parents_waitingarea
+          appleActionLinks:
+          - id: quicklinks.schedule_appointment
+            deepLinkUrl: https://www.google.com
+            appStoreUrl: https://apps.apple.com/your_apps_store_url
+          phoneNumber: "+1 201-819-7989"
+          appleBusinessName: This is sample business name
+          appleBusinessDescription: This is sample business description
+        socialProfileURLs:
+          googleUrl: http://www.google.com/123
+          facebookUrl: http://www.facebook.com/123
+          twitterUrl: http://www.twitter.com/123
+          youTubeUrl: http://www.youtube.com/12
+          linkedinUrl: http://www.linkedin.com/12
+          instagramUrl: http://www.instagram.com/12
+          pintrestUrl: http://www.pinterest.com/12
+          bbbUrl: http://www.bbb.org/12
+          lendingtreeUrl: http://www.lendingtree.com/12
+        healthcare:
+          doctorCategories:
+          - Allergist-Immunologist > Allergy
+          - Allergist-Immunologist > General
+          - Addiction Medicine Specialist > General
+          isProvider: true
+          practiceName: General Medicine
+          firstName: John
+          middleName: Jack
+          surName: Doe
+          npi: 1245319599
+          credentials: MD
+          educationDetails:
+          - courseName: Medical School
+            university: Sample University Name
+            year: 1998
+          hospitalAffiliationsDetails:
+          - organizationName: Sample Hospital Name
+            state: CA
+            city: San Jose
+          insuranceDetails:
+          - companyName: Sample Insurance Company
+            plan: PPO
+          conditions: Sample text
+          procedures: Sample text
+  listings.update:
+    args:
+      businessNumber: 169744180007807
+      body:
+        businessInfo:
+          name: Dieci Lifestyle Spa
+          phone: (973) 716-0007
+          websiteUrl: http://www.diecispa.org/
+          emailId: test@example.com
+          isAddressHidden: false
+          isServiceAreaProvider: false
+          mainBusinessDescription: A cozy neighborhood café serving freshly roasted coffee, artisan teas, and homemade pastries
+            in a friendly atmos
+          serviceAreas:
+          - description: Van An, Berryessa Road, San Jose, CA, USA
+          - description: Santa Clara, CA, USA
+          location:
+            address1: "90 W Mount Pleasant Ave"
+            address2: (btwn Preston Dr. &amp; N. Mitchell Ave.)
+            subLocality: Auckland CBD
+            city: Livingston
+            state: NJ
+            zip: 7039
+            countryCode: US
+        additionalInfo:
+          establishedYear: 2022
+          timezone: America/Los_Angeles
+          languages:
+          - English
+          - Hindi
+          moreHours:
+            Dinner:
+            - day: 0
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 1
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 2
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 72600
+            - day: 3
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 41400
+            - day: 4
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 41400
+            - day: 5
+              isOpen: 1
+              workingHours:
+              - startHour: 32400
+                endHour: 41400
+            - day: 6
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 73800
+            Delivery:
+            - day: 0
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 1
+              isOpen: 1
+              workingHours:
+              - startHour: 25200
+                endHour: 34200
+            - day: 2
+              isOpen: 1
+              workingHours:
+              - startHour: 7200
+                endHour: 34200
+            - day: 3
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 41400
+            - day: 4
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 41400
+            - day: 5
+              isOpen: 1
+              workingHours:
+              - startHour: 0
+                endHour: 41400
+            - day: 6
+              isOpen: 1
+              workingHours:
+              - startHour: 3600
+                endHour: 3600
+          appleMoreHours:
+            Dining Hours:
+            - day: 0
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 1
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 2
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 3
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 4
+              isOpen: 1
+              workingHours:
+              - startHour: 36000
+                endHour: 57600
+            - day: 5
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+            - day: 6
+              isOpen: 0
+              workingHours:
+              - startHour: ''
+                endHour: ''
+          wholeWeekOperating: 0
+          hoursOfOperations:
+          - day: 0
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 1
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 2
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 3
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 4
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 5
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 68400
+          - day: 6
+            isOpen: 1
+            workingHours:
+            - startHour: 32400
+              endHour: 48600
+            - startHour: 52200
+              endHour: 64800
+          specialHours:
+          - specialDate: "12/31/2020"
+            startHour: 32400
+            endHour: 43200
+            isOpen: 0
+          - specialDate: "01/01/2021"
+            startHour: ''
+            endHour: ''
+            isOpen: 1
+          businessStatus: Open
+          reopenDate: "01/01/2021"
+          keywords: HairSalons,DaySpas,BeautySalon,BeautySalons,Salons, MassageTherapists
+          services: BeautySalon,HairSpa
+          products: LivingProofDryShampoo,KevinMurphyBlondeAngelWash
+          appointmentLink: http://www.gmail.com
+          reservationLink: http://www.gmail.com
+          menuLink: http://www.gmail.com
+          orderAheadLink: http://www.gmail.com
+          impressum: Thisissampleimpressum
+          paymentTypes:
+          - China Union Pay
+          - Bitcoin
+          - Cash Accepted
+          - MasterCard
+          - PayPal
+          - Check / Cheque
+          - Contactless Payment
+          - Debit Card
+          - Diners Club
+          - JCB
+          - Financing
+          - Visa
+          - American Express
+          - Cash Only
+          - Rupay
+          - Credit Card
+          - Discover
+          additionalPaymentTypes: Visa,MasterCard,AmericanExpress,DebitCards,Check
+          localPhoneNumber: (973)716-0102
+          tollFreePhoneNumber: ''
+          iosAppURL: http://www.gmail.com
+          androidAppURL: http://www.gmail.com
+        media:
+          logoUrl: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082646457/2816b900140211eb870e7bf4ed6bc766.png
+          coverImageUrl: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082720956/GustavKlimtExpectationTreeoflifeArboldelaVidaFulfilment.jpeg
+          gmbCover: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082807649/41cdeb014d36cb35f936152d44c4c77d.jpeg
+          facebookCover: https://d1py4eyp5hehj0.cloudfront.net/upload/1334812/1718082871068/IJ8Sa5.jpeg
+        optOut:
+          gmbCoverOptOut: true
+          gmbLogoOptOut: true
+          fbCoverOptOut: false
+          fbLogoOptOut: false
+          gmbProfileOptOut: false
+          businessProfileOptOut: false
+        covidInfo:
+          postDescription: SampleCovidDesc
+          covid19SupportLink: http://www.covidInfo.com
+          virtualCareLink: http://www.covidInfo.com
+        bingListing:
+          primaryCategoryBing: Art Restoration Service
+          bingDescription: Sample Bing Description
+          bingCategories:
+          - Art Restoration Service
+          bingPhoneNumber: (415) 673-0868
+          bingWebsiteUrl: https://www.bing.com
+        internalListing:
+          description: ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa.
+            Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridic ipsum dolor sit amet, consectetuer
+            adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient
+            montes, nascetur ridic
+          category: Beauty
+          subCategories:
+          - Eyelash Service
+          - Nail Salons
+          displayCategory: Eyelash Service
+        facebookListing:
+          facebookDescription: This is sample facebook description
+          facebookPrivacyAndLegalDescription: This is sample privacy and legal description for the business.
+          facebookPhoneNumber: (415) 673-0868
+          categories:
+          - Science
+          - Sports
+        thirdPartyListing:
+          thirdPartyCategory: Towing Service
+          thirdPartySubCategories:
+          - Car Dealer
+          - Auto Glass Shop
+        gmbListing:
+          googleWebsiteUrl: http://www.gmail.com
+          googleStoreId: "1232133"
+          googlePhoneNumber: (973) 716-0007
+          primaryCategoryGmb: Fast Food Restaurant
+          googleDescription: This is sample description for google
+          additionalCategories:
+          - Snack bar
+          attributes:
+            Accessibility:
+            - attributeId: has_wheelchair_accessible_elevator
+              attributeName: Wheelchair accessible elevator
+              value: false
+            Crowd:
+            - attributeId: welcomes_families
+              attributeName: Family-friendly
+              value: true
+          hotelAttributes:
+            business:
+              business:
+                meetingRoomsCount:
+                  attributeId: meetingRoomsCount
+                  attributeName: Number of meeting rooms
+                  value: 20
+            policies:
+              policies:
+                checkinTime:
+                  attributeId: checkinTime
+                  attributeName: Check-In Time
+                  value: "14:00"
+                checkoutTime:
+                  attributeId: checkoutTime
+                  attributeName: Check-Out Time
+                  value: "11:00"
+            property:
+              property:
+                builtYear:
+                  attributeId: builtYear
+                  attributeName: Built Year
+                  value: 2010
+            services:
+              services:
+                frontDesk:
+                  attributeId: frontDesk
+                  attributeName: Front desk
+                  value: true
+                giftShop:
+                  attributeId: giftShop
+                  attributeName: Gift shop
+                  value: false
+                languagesSpoken:
+                  attributeId: languagesSpoken
+                  attributeName: Languages Spoken
+                  value: English,Spanish,French
+          foodDelivery: https://www.ubereats.com
+          foodTakeout: https://www.ubereats.com
+          whatsappBusinessLink: https://wa.me/9737160007
+          textMessageNumber: "973716-0007"
+        appleListing:
+          primaryCategory: health_care.dentistry.dental_clinic.dentist
+          appleWebsiteUrl: https://www.apple.com
+          additionalCategories:
+          - health_care.dentistry.dental_clinic.dentist.oral_surgeon
+          appleLocationAttributes:
+            crossbusiness.accessibility_features:
+            - attributeId: accessible_elevator
+            crossbusiness.family_kids:
+            - attributeId: kidsclub
+            - attributeId: parents_waitingarea
+          appleActionLinks:
+          - id: quicklinks.schedule_appointment
+            deepLinkUrl: https://www.google.com
+            appStoreUrl: https://apps.apple.com/your_apps_store_url
+          phoneNumber: "+1 201-819-7989"
+          appleBusinessName: This is sample business name
+          appleBusinessDescription: This is sample business description
+        socialProfileURLs:
+          googleUrl: http://www.google.com/123
+          facebookUrl: http://www.facebook.com/123
+          twitterUrl: http://www.twitter.com/123
+          youTubeUrl: http://www.youtube.com/12
+          linkedinUrl: http://www.linkedin.com/12
+          instagramUrl: http://www.instagram.com/12
+          pintrestUrl: http://www.pinterest.com/12
+          bbbUrl: http://www.bbb.org/12
+          lendingtreeUrl: http://www.lendingtree.com/12
+        healthcare:
+          doctorCategories:
+          - Allergist-Immunologist > Allergy
+          - Allergist-Immunologist > General
+          - Addiction Medicine Specialist > General
+          isProvider: true
+          practiceName: General Medicine
+          firstName: John
+          middleName: Jack
+          surName: Doe
+          npi: 1245319599
+          credentials: MD
+          educationDetails:
+          - courseName: Medical School
+            university: Sample University Name
+            year: 1998
+          hospitalAffiliationsDetails:
+          - organizationName: Sample Hospital Name
+            state: CA
+            city: San Jose
+          insuranceDetails:
+          - companyName: Sample Insurance Company
+            plan: PPO
+          conditions: Sample text
+          procedures: Sample text
+  listings.publish:
+    args:
+      businessId: 12345678
+      body: {}
+  listings.deactivate:
+    args:
+      businessNumber: 169744180007807
+  listings.getInsights:
+    args:
+      businessId: 12345678
+      body:
+        businessNumbers:
+        - 156387109031976
+        startDate: "2010-02-01"
+        endDate: "2022-02-01"
+        viewMode:
+        - Mobile
+        - Desktop
+  listings.getChart:
+    args:
+      reportType: google_view_search_map
+      businessId: 12345678
+      body:
+        businessNumbers:
+        - 156387109031976
+        startDate: "2010-02-01"
+        endDate: "2022-02-01"
+        groupByType: year
+        viewMode:
+        - Mobile
+        - Desktop
+  listings.getGoogleKeywords:
+    args:
+      businessNumber: 169744180007807
+      body:
+        businessNumbers:
+        - 147286063579104
+        - 147286063579108
+        selectedMonth:
+        - Oct 2023
+        - Sep 2023
+        - Nov 2023
+        limit: 25
+        startIndex: 0
+        selectedkeywords:
+        - prom
+        sortby: frequency
+        order: desc
+        keywordsSearch: prom dresses
+  listings.listCategories:
+    args:
+      businessNumber: 169744180007807
+      sourceName: BING
+      countryCode: US
+  listings.listGoogleAttributes:
+    args:
+      businessNumber: 169744180007807
+      categoryId: gcid:electrical_installation_service
+      countryCode: US
+  listings.listAppleAttributes:
+    args:
+      businessNumber: 169744180007807
+  listings.listAppleActionLinks:
+    args:
+      businessNumber: 169744180007807
+  listings.listMoreHoursTypes:
+    args:
+      businessNumber: 169744180007807
+      channel: gmb
+  listings.listHotelAttributes:
+    args: {}
+  listings.getMenus:
+    args:
+      body:
+        businessNumbers:
+        - 175009059995828
+        - 169028735563867
+        - 166609110899853
+        - 164873686901155
+        - 164863775654389
+        - 164847076003414
+  products.list:
+    args:
+      body:
+        search: Dental
+        status:
+        - DRAFT
+        - PUBLISH
+        businessNumbers: []
+  products.get:
+    args:
+      productIdentifier: "68767cb39ebf51000815ab39"
+  products.createDraft:
+    args:
+      body:
+        businessNumbers:
+        - 169744180007807
+        title: Dental implant
+        imageLink: https://example.org/implant.jpg
+        googleProductCategoryId: "491"
+        price:
+          amount: "1500.00"
+          currencyCode: USD
+  products.create:
+    args:
+      body:
+        businessNumbers:
+        - 169744180007807
+        title: Dental implant
+        imageLink: https://example.org/implant.jpg
+        googleProductCategoryId: "491"
+        price:
+          amount: "1500.00"
+          currencyCode: USD
+  products.update:
+    args:
+      productId: "68767cb39ebf51000815ab39"
+      body:
+        businessNumbers:
+        - 169744180007807
+        title: Dental implant
+        imageLink: https://example.org/implant.jpg
+        googleProductCategoryId: "491"
+        price:
+          amount: "1400.00"
+          currencyCode: USD
+        status: PUBLISH
+  products.addToListing:
+    args:
+      body:
+        productIds:
+        - "68767cb39ebf51000815ab39"
+        - "68767cb39ebf51000815ab39"
+  products.removeFromListing:
+    args:
+      body:
+        productIds:
+        - "68767cb39ebf51000815ab39"
+        - "68767cb39ebf51000815ab39"
+  products.remove:
+    args:
+      body:
+        productIds:
+        - "68767cb39ebf51000815ab39"
+        - "68767cb39ebf51000815ab39"
+  products.connectMerchant:
+    args:
+      merchantId: "1234567"
+      body: {}
+  aiSearch.getSetup:
+    args: {}
+  aiSearch.listRuns:
+    args: {}
+  aiSearch.listBrands:
+    args: {}
+  aiSearch.listCitations:
+    args:
+      body:
+        businessNumbers:
+        - 67348934989
+        - 327349434334
+        - 278237892323
+        aiModel: CHATGPT
+        theme: Dental implants
+        pageNo: 1
+        pageSize: 25
+        startDate: "03/01/2026"
+        endDate: "03/31/2026"
+        viewReportType: LOCATION_LEVEL
+  aiSearch.listBusinesses:
+    args:
+      body:
+        businessNumbers:
+        - 67348934989
+        - 327349434334
+        - 278237892323
+        aiModel: CHATGPT
+        theme: Dental implants
+        pageNo: 1
+        pageSize: 25
+        startDate: "03/01/2026"
+        endDate: "03/31/2026"
+        viewReportType: LOCATION_LEVEL
+  aiSearch.getAccuracy:
+    args:
+      pageSize: 100
+      startIndex: 1
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        aiModels:
+        - CHATGPT
+        - GEMINI
+        - PERPLEXITY
+        startDate: "2025-12-01"
+        endDate: "2025-12-31"
+  aiSearch.getSentiment:
+    args:
+      pageSize: 100
+      startIndex: 1
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        aiModels:
+        - CHATGPT
+        - GEMINI
+        - PERPLEXITY
+        startDate: "2026-03-01"
+        endDate: "2026-03-31"
+        viewReportType: LOCATION_LEVEL
+  aiSearch.getVisibility:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "01/01/2025"
+        endDate: "03/31/2025"
+        brands:
+        - Acme Downtown
+  aiSearch.getVisibilityOverTime:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "08/01/2026"
+        endDate: "08/31/2026"
+        brands:
+        - Acme Downtown
+        - Acme Uptown
+        themes:
+        - Customer Service
+        - Pricing
+  aiSearch.getVisibilityByCompetitor:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "08/01/2026"
+        endDate: "08/31/2026"
+        brands:
+        - Acme Downtown
+        - Acme Uptown
+        aiSites:
+        - ChatGPT
+        - Gemini
+        themes:
+        - Customer Service
+        - Pricing
+  aiSearch.getShareOfVoice:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "08/01/2026"
+        endDate: "08/31/2026"
+        brands:
+        - Acme Downtown
+        - Acme Uptown
+        aiSites:
+        - ChatGPT
+        - Gemini
+  aiSearch.getCitationShare:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "08/01/2026"
+        endDate: "08/31/2026"
+        brands:
+        - Acme Downtown
+        - Acme Uptown
+  aiSearch.getCitationShareOverTime:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "08/01/2026"
+        endDate: "08/31/2026"
+        brands:
+        - Acme Downtown
+        - Acme Uptown
+        themes:
+        - Customer Service
+        - Pricing
+  aiSearch.getCitationShareByCompetitor:
+    args:
+      body:
+        businessNumbers:
+        - 177337970010644
+        - 177337970029743
+        startDate: "08/01/2026"
+        endDate: "08/31/2026"
+        brands:
+        - Acme Downtown
+        - Acme Uptown
+        aiSites:
+        - ChatGPT
+        - Gemini
+        themes:
+        - Customer Service
+        - Pricing
+  integrations.addLocation:
+    args:
+      body:
+        businessNumber: 166015909542313
+        integrationGroupId: 12345
+        active: true
+        integrationProperties:
+        - propertyKey: property_key
+          propertyValue: "1234567"
