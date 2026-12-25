@@ -1016,49 +1016,6 @@ const bannerInput = z.strictObject({
 			"Image override for the banner. Falls back to the trip's own image when unset.",
 		),
 });
-const v2InstallmentInput = z.strictObject({
-	price: z
-		.number()
-		.min(1)
-		.max(1000000000)
-		.describe('Amount of the installment in major currency units, not cents'),
-	days_before_departure: z
-		.number()
-		.int()
-		.describe(
-			'Defines the date on which the installment is due in relation to the trip start date. E.g. if this setting is set to “5” and the trip starts on January 15, then the installment due date will be January 10.',
-		),
-});
-const v2PaymentPlanInput = z.strictObject({
-	allow_partial_payment: z
-		.boolean()
-		.optional()
-		.describe('Allow participants to make partial payments'),
-	enable_auto_payment: z
-		.boolean()
-		.optional()
-		.describe(
-			'Participants will automatically be auto-billed to their default payment method when each payment is due.',
-		),
-	deposit: z
-		.number()
-		.min(0)
-		.max(1000000000)
-		.optional()
-		.describe(
-			'Deposit price of the package in major currency units, not cents',
-		),
-	installments: z.array(v2InstallmentInput).optional(),
-});
-const v2BatchCustomPriceInput = z.strictObject({
-	order_id: id.describe('Order ID'),
-	option_id: id.describe('Unique ID of the option/package'),
-	price: z.number().int().describe('Price of the option/package'),
-	notification_message: z
-		.string()
-		.optional()
-		.describe('Message to be sent to the participant'),
-});
 const sectionLibraryEntryListItemReply = z.looseObject({
 	id: text.nullish(),
 	name: text.nullish(),
@@ -1082,6 +1039,8 @@ const paginationReply = z.looseObject({
 	total_count: count.nullish(),
 	page: count.nullish(),
 	per_page: count.nullish(),
+	total_pages: count.nullish(),
+	has_previous: flag.nullish(),
 	has_next: flag.nullish(),
 });
 const imagePositionObjectReply = z.looseObject({
@@ -1615,11 +1574,15 @@ const tripSummaryReply = z.looseObject({
 	updated_at: text.nullish(),
 });
 const imageReply = z.looseObject({ id: text.nullish(), url: text.nullish() });
+const installment2Reply = z.looseObject({
+	amount: count.nullish(),
+	days_before_departure: count.nullish(),
+});
 const paymentPlanReply = z.looseObject({
 	allow_auto_payment: flag.nullish(),
 	allow_partial_payment: flag.nullish(),
 	auto_adjust_late_payments: flag.nullish(),
-	installments: z.array(installmentReply).nullish(),
+	installments: z.array(installment2Reply).nullish(),
 });
 const tripOptionReply = z.looseObject({
 	id: text.nullish(),
@@ -2017,21 +1980,43 @@ const productAvailabilityReply = z.looseObject({
 	options: z.array(optionSummaryReply).nullish(),
 	departures: z.array(departureAvailabilityReply).nullish(),
 });
+const pagination2Reply = z.looseObject({
+	total_count: count.nullish(),
+	page: count.nullish(),
+	per_page: count.nullish(),
+	has_next: flag.nullish(),
+});
 const v2EsignDocumentSummaryReply = z.looseObject({
 	document_id: text.nullish(),
 	signed_at: text.nullish(),
 });
-const v2OptionReply = z.looseObject({
+const v2Survey2Reply = z.looseObject({
+	question_id: text.nullish(),
+	question: text.nullish(),
+	type: text.nullish(),
+	answers: z.array(open).nullish(),
+	files: z.array(open).nullish(),
+});
+const v2ParticipantReply = z.looseObject({
 	id: text.nullish(),
-	trip_uuid: text.nullish(),
-	name: text.nullish(),
-	description: text.nullish(),
+	email: text.nullish(),
+	first_name: text.nullish(),
+	last_name: text.nullish(),
+	cancelled: flag.nullish(),
+	survey: z.array(v2Survey2Reply).nullish(),
+});
+const v2Option2Reply = z.looseObject({
+	id: text.nullish(),
+	trip_option_id: text.nullish(),
 	price: count.nullish(),
-	price_type: text.nullish(),
-	quantity: count.nullish(),
-	days_before_departure: count.nullish(),
-	created_at: count.nullish(),
-	library_trip_option: z.looseObject({ id: text.nullish() }).nullish(),
+	name: text.nullish(),
+	type: text.nullish(),
+	active_count: count.nullish(),
+	cancelled_count: count.nullish(),
+	discounted_amount: count.nullish(),
+	deposit_amount: count.nullish(),
+	has_deposit: flag.nullish(),
+	participants: z.array(v2ParticipantReply).nullish(),
 });
 const v2DonationReply = z.looseObject({
 	id: text.nullish(),
@@ -2041,9 +2026,13 @@ const v2DonationReply = z.looseObject({
 	active_count: count.nullish(),
 	amount: count.nullish(),
 });
-const v2InstallmentReply = z.looseObject({
-	price: count.nullish(),
-	days_before_departure: count.nullish(),
+const v2Installment2Reply = z.looseObject({
+	type: text.nullish(),
+	total: count.nullish(),
+	previous_payment: count.nullish(),
+	due: count.nullish(),
+	paid: flag.nullish(),
+	date: text.nullish(),
 });
 const v2OrderReply = z.looseObject({
 	pending_amount: count.nullish(),
@@ -2077,40 +2066,15 @@ const v2OrderReply = z.looseObject({
 	cancelled_participants_count: count.nullish(),
 	created_at: text.nullish(),
 	esign_document: v2EsignDocumentSummaryReply.nullish(),
-	options: z.array(v2OptionReply).nullish(),
+	options: z.array(v2Option2Reply).nullish(),
 	donations: z.array(v2DonationReply).nullish(),
-	installments: z.array(v2InstallmentReply).nullish(),
+	installments: z.array(v2Installment2Reply).nullish(),
 });
 const v2QuestionReply = z.looseObject({
 	content: text.nullish(),
 	created_at: text.nullish(),
 });
-const v2CarbonOffsetReply = z.looseObject({
-	enabled: flag.nullish(),
-	percentage: count.nullish(),
-	paid_by_participant: flag.nullish(),
-});
-const v2TripReply = z.looseObject({
-	uuid: text.nullish(),
-	created_at: text.nullish(),
-	trip_id: text.nullish(),
-	url: text.nullish(),
-	title: text.nullish(),
-	destination: text.nullish(),
-	start_date: text.nullish(),
-	end_date: text.nullish(),
-	group_min: count.nullish(),
-	group_max: count.nullish(),
-	currency: text.nullish(),
-	participant_list_show_type: text.nullish(),
-	welcome_message: text.nullish(),
-	participant_fees: text.nullish(),
-	listing_status: text.nullish(),
-	published: count.nullish(),
-	waiting_list_enabled: flag.nullish(),
-	can_contribute: flag.nullish(),
-	carbon_offset: v2CarbonOffsetReply.nullish(),
-});
+const v2Trip2Reply = z.looseObject({ title: text.nullish() });
 const v2LeadReply = z.looseObject({
 	id: text.nullish(),
 	trip_uuid: text.nullish(),
@@ -2122,7 +2086,7 @@ const v2LeadReply = z.looseObject({
 	questions: z.array(v2QuestionReply).nullish(),
 	recent_requested_at: text.nullish(),
 	lead_type: text.nullish(),
-	trip: v2TripReply.nullish(),
+	trip: v2Trip2Reply.nullish(),
 });
 const v2PaginationReply = z.looseObject({
 	total_count: count.nullish(),
@@ -2133,9 +2097,9 @@ const v2PaginationReply = z.looseObject({
 	has_next: flag.nullish(),
 });
 const v2BuyerReply = z.looseObject({
+	id: text.nullish(),
 	email: text.nullish(),
-	first_name: text.nullish(),
-	last_name: text.nullish(),
+	full_name: text.nullish(),
 });
 const v2OrderSummaryReply = z.looseObject({
 	pending_amount: count.nullish(),
@@ -2161,6 +2125,14 @@ const v2OrderSummaryReply = z.looseObject({
 	trip_package_ids: z.array(text).nullish(),
 	buyer: v2BuyerReply.nullish(),
 });
+const v2Pagination2Reply = z.looseObject({
+	total_count: count.nullish(),
+	page: count.nullish(),
+	per_page: count.nullish(),
+	total_pages: count.nullish(),
+	has_previous: flag.nullish(),
+	has_next: flag.nullish(),
+});
 const v2SupplierReply = z.looseObject({
 	uuid: text.nullish(),
 	supplier_id: text.nullish(),
@@ -2168,35 +2140,39 @@ const v2SupplierReply = z.looseObject({
 	email: text.nullish(),
 	verified: flag.nullish(),
 });
-const v2SurveyReply = z.looseObject({
-	id: text.nullish(),
-	trip_uuid: text.nullish(),
-	question: text.nullish(),
-	question_type: text.nullish(),
-	required: flag.nullish(),
-	answer_options: z.array(text).nullish(),
-	other_option: flag.nullish(),
-	created_at: count.nullish(),
+const v2Pagination4Reply = z.looseObject({
+	total_count: count.nullish(),
+	page: count.nullish(),
+	per_page: count.nullish(),
+	total_pages: count.nullish(),
+	has_previous: flag.nullish(),
+	has_next: flag.nullish(),
 });
-const v2ParticipantReply = z.looseObject({
-	id: text.nullish(),
+const v2Trip3Reply = z.looseObject({
+	title: text.nullish(),
+	all_year: flag.nullish(),
+	recurring: flag.nullish(),
+	end_date: text.nullish(),
+	location: text.nullish(),
+	start_date: text.nullish(),
+	uuid: text.nullish(),
+	trip_id: text.nullish(),
+});
+const v2Participant2Reply = z.looseObject({
 	email: text.nullish(),
 	first_name: text.nullish(),
 	last_name: text.nullish(),
-	cancelled: flag.nullish(),
-	survey: z.array(v2SurveyReply).nullish(),
 });
-const v2PackageReply = z.looseObject({
-	id: text.nullish(),
-	trip_uuid: text.nullish(),
+const v2Package2Reply = z.looseObject({
 	name: text.nullish(),
-	deposit: count.nullish(),
 	price: count.nullish(),
-	quantity: count.nullish(),
-	description: text.nullish(),
-	days_before_departure: count.nullish(),
-	created_at: count.nullish(),
-	library_trip_option: z.looseObject({ id: text.nullish() }).nullish(),
+	deposit: count.nullish(),
+	participants: z.array(v2Participant2Reply).nullish(),
+});
+const v2Buyer2Reply = z.looseObject({
+	email: text.nullish(),
+	first_name: text.nullish(),
+	last_name: text.nullish(),
 });
 const v2TransactionReply = z.looseObject({
 	uuid: text.nullish(),
@@ -2223,12 +2199,12 @@ const v2TransactionReply = z.looseObject({
 	payment_id: text.nullish(),
 	order_id: text.nullish(),
 	rebooked_from_order_id: text.nullish(),
-	trip: v2TripReply.nullish(),
-	rebooked_from_trip: v2TripReply.nullish(),
-	participants: z.array(v2ParticipantReply).nullish(),
-	packages: z.array(v2PackageReply).nullish(),
+	trip: v2Trip3Reply.nullish(),
+	rebooked_from_trip: v2Trip3Reply.nullish(),
+	participants: z.array(v2Participant2Reply).nullish(),
+	packages: z.array(v2Package2Reply).nullish(),
 	discount_code: text.nullish(),
-	buyer: v2BuyerReply.nullish(),
+	buyer: v2Buyer2Reply.nullish(),
 	type: text.nullish(),
 	parent_uuid: text.nullish(),
 	wetravel_fee: count.nullish(),
@@ -2239,6 +2215,14 @@ const v2TransactionReply = z.looseObject({
 	updated_at: text.nullish(),
 	running_balance: count.nullish(),
 	reference: text.nullish(),
+});
+const v2Pagination5Reply = z.looseObject({
+	total_count: count.nullish(),
+	page: count.nullish(),
+	per_page: count.nullish(),
+	total_pages: count.nullish(),
+	has_previous: flag.nullish(),
+	has_next: flag.nullish(),
 });
 
 export const wetravelEndpointInputSchemas = {
@@ -2959,7 +2943,26 @@ export const wetravelEndpointInputSchemas = {
 	}),
 	'bookings.setPaymentPlan': z.strictObject({
 		order_id: segment.describe('Order id'),
-		payment_plan: v2PaymentPlanInput.describe('PaymentPlan model'),
+		payment_plan: z.strictObject({
+			installments: z
+				.array(
+					z.strictObject({
+						amount: z.number().int(),
+						type: z.enum(['deposit', 'due_at_booking', 'installment']),
+						days_before_departure: z.number().int(),
+					}),
+				)
+				.min(1)
+				.describe('Every installment of the plan'),
+			allow_partial_payment: z
+				.boolean()
+				.describe('Allow participants to make partial payments'),
+			enable_auto_payment: z
+				.boolean()
+				.describe(
+					'true charges the default payment method of the participant by itself when an installment is due',
+				),
+		}),
 		notification_message: z
 			.string()
 			.optional()
@@ -2970,7 +2973,19 @@ export const wetravelEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					order_id: id,
-					payment_plan: v2PaymentPlanInput,
+					payment_plan: z.strictObject({
+						installments: z
+							.array(
+								z.strictObject({
+									amount: z.number().int(),
+									type: z.enum(['deposit', 'due_at_booking', 'installment']),
+									days_before_departure: z.number().int(),
+								}),
+							)
+							.min(1),
+						allow_partial_payment: z.boolean(),
+						enable_auto_payment: z.boolean(),
+					}),
 					notification_message: z.string().optional(),
 				}),
 			)
@@ -2994,7 +3009,10 @@ export const wetravelEndpointInputSchemas = {
 		before: day.optional().describe('Recent request before date'),
 		after: day.optional().describe('Recent request after date'),
 		page: z.number().int().optional().describe('Page number'),
-		per_page: z.number().int().optional().describe('Leads per page'),
+		per_page: z
+			.literal([25, 50, 100])
+			.optional()
+			.describe('Leads on a page: 25, 50 or 100'),
 	}),
 	'bookings.get': z.strictObject({
 		trip_uuid: segment.describe('Trip uuid'),
@@ -3070,15 +3088,31 @@ export const wetravelEndpointInputSchemas = {
 	}),
 	'bookings.setCustomPrice': z.strictObject({
 		order_id: segment.describe('Order id'),
-		option_id: id,
-		price: z.number().int().describe('Price of the option/package'),
+		option_id: id.describe(
+			'Id of the option: options[].id in bookings.get, not trip_option_id',
+		),
+		price: z
+			.number()
+			.int()
+			.describe(
+				'New price of the option. WeTravel does not say which unit it has: use the unit of the prices in bookings.get',
+			),
 		notification_message: z
 			.string()
 			.optional()
 			.describe('Message to be sent to the participant'),
 	}),
 	'bookings.setCustomPrices': z.strictObject({
-		batches: z.array(v2BatchCustomPriceInput).min(1),
+		batches: z
+			.array(
+				z.strictObject({
+					order_id: id,
+					option_id: id,
+					price: z.number().int(),
+					notification_message: z.string().optional(),
+				}),
+			)
+			.min(1),
 	}),
 };
 
@@ -3462,7 +3496,7 @@ export const wetravelEndpointOutputSchemas = {
 	}),
 	'availability.list': z.looseObject({
 		availabilities: z.array(productAvailabilityReply),
-		pagination: paginationReply.nullish(),
+		pagination: pagination2Reply.nullish(),
 	}),
 	'images.upload': z.looseObject({
 		job_id: text,
@@ -3494,7 +3528,7 @@ export const wetravelEndpointOutputSchemas = {
 		questions: z.array(v2QuestionReply).nullish(),
 		recent_requested_at: text.nullish(),
 		lead_type: text.nullish(),
-		trip: v2TripReply.nullish(),
+		trip: v2Trip2Reply.nullish(),
 	}),
 	'leads.list': z.looseObject({
 		data: z.array(v2LeadReply),
@@ -3532,13 +3566,13 @@ export const wetravelEndpointOutputSchemas = {
 		cancelled_participants_count: count.nullish(),
 		created_at: text.nullish(),
 		esign_document: v2EsignDocumentSummaryReply.nullish(),
-		options: z.array(v2OptionReply).nullish(),
+		options: z.array(v2Option2Reply).nullish(),
 		donations: z.array(v2DonationReply).nullish(),
-		installments: z.array(v2InstallmentReply).nullish(),
+		installments: z.array(v2Installment2Reply).nullish(),
 	}),
 	'bookings.list': z.looseObject({
 		data: z.array(v2OrderSummaryReply),
-		pagination: v2PaginationReply.nullish(),
+		pagination: v2Pagination2Reply.nullish(),
 	}),
 	'bookings.listByBuyer': z.looseObject({
 		buyer_id: text.nullish(),
@@ -3554,7 +3588,7 @@ export const wetravelEndpointOutputSchemas = {
 	}),
 	'suppliers.list': z.looseObject({
 		data: z.array(v2SupplierReply),
-		pagination: v2PaginationReply.nullish(),
+		pagination: v2Pagination4Reply.nullish(),
 	}),
 	'transactions.get': z.looseObject({
 		uuid: text,
@@ -3581,12 +3615,12 @@ export const wetravelEndpointOutputSchemas = {
 		payment_id: text.nullish(),
 		order_id: text.nullish(),
 		rebooked_from_order_id: text.nullish(),
-		trip: v2TripReply.nullish(),
-		rebooked_from_trip: v2TripReply.nullish(),
-		participants: z.array(v2ParticipantReply).nullish(),
-		packages: z.array(v2PackageReply).nullish(),
+		trip: v2Trip3Reply.nullish(),
+		rebooked_from_trip: v2Trip3Reply.nullish(),
+		participants: z.array(v2Participant2Reply).nullish(),
+		packages: z.array(v2Package2Reply).nullish(),
 		discount_code: text.nullish(),
-		buyer: v2BuyerReply.nullish(),
+		buyer: v2Buyer2Reply.nullish(),
 		type: text.nullish(),
 		parent_uuid: text.nullish(),
 		wetravel_fee: count.nullish(),
@@ -3600,7 +3634,7 @@ export const wetravelEndpointOutputSchemas = {
 	}),
 	'transactions.list': z.looseObject({
 		data: z.array(v2TransactionReply),
-		pagination: v2PaginationReply.nullish(),
+		pagination: v2Pagination5Reply.nullish(),
 	}),
 	'bookings.setCustomPrice': v2OrderReply,
 	'bookings.setCustomPrices': z.looseObject({

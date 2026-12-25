@@ -85,17 +85,29 @@ await corsair.wetravel.api.bookings.get({ trip_uuid: '4255559840', order_id: '88
 ```text
 {
   id?: string | number | null,
-  trip_uuid?: string | number | null,
-  name?: string | number | null,
-  description?: string | number | null,
+  trip_option_id?: string | number | null,
   price?: number | string | null,
-  price_type?: string | number | null,
-  quantity?: number | string | null,
-  days_before_departure?: number | string | null,
-  created_at?: number | string | null,
-  library_trip_option?: {
-    id?: string | number | null
-  } | null
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  discounted_amount?: number | string | null,
+  deposit_amount?: number | string | null,
+  has_deposit?: boolean | number | string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    cancelled?: boolean | number | string | null,
+    survey?: {
+      question_id?: string | number | null,
+      question?: string | number | null,
+      type?: string | number | null,
+      answers?: JsonValue[] | null,
+      files?: JsonValue[] | null
+    }[] | null
+  }[] | null
 }[] | null
 ```
 </Accordion>
@@ -118,8 +130,12 @@ await corsair.wetravel.api.bookings.get({ trip_uuid: '4255559840', order_id: '88
 
 ```text
 {
-  price?: number | string | null,
-  days_before_departure?: number | string | null
+  type?: string | number | null,
+  total?: number | string | null,
+  previous_payment?: number | string | null,
+  due?: number | string | null,
+  paid?: boolean | number | string | null,
+  date?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -184,9 +200,9 @@ await corsair.wetravel.api.bookings.list({ trip_uuid: '4255559840' });
   created_at?: string | number | null,
   trip_package_ids?: (string | number)[] | null,
   buyer?: {
+    id?: string | number | null,
     email?: string | number | null,
-    first_name?: string | number | null,
-    last_name?: string | number | null
+    full_name?: string | number | null
   } | null
 }[]
 ```
@@ -246,9 +262,9 @@ await corsair.wetravel.api.bookings.listByBuyer({ trip_uuid: '4255559840', buyer
 
 ```text
 {
+  id?: string | number | null,
   email?: string | number | null,
-  first_name?: string | number | null,
-  last_name?: string | number | null
+  full_name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -293,17 +309,29 @@ await corsair.wetravel.api.bookings.listByBuyer({ trip_uuid: '4255559840', buyer
   } | null,
   options?: {
     id?: string | number | null,
-    trip_uuid?: string | number | null,
-    name?: string | number | null,
-    description?: string | number | null,
+    trip_option_id?: string | number | null,
     price?: number | string | null,
-    price_type?: string | number | null,
-    quantity?: number | string | null,
-    days_before_departure?: number | string | null,
-    created_at?: number | string | null,
-    library_trip_option?: {
-      id?: string | number | null
-    } | null
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    cancelled_count?: number | string | null,
+    discounted_amount?: number | string | null,
+    deposit_amount?: number | string | null,
+    has_deposit?: boolean | number | string | null,
+    participants?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      cancelled?: boolean | number | string | null,
+      survey?: {
+        question_id?: string | number | null,
+        question?: string | number | null,
+        type?: string | number | null,
+        answers?: JsonValue[] | null,
+        files?: JsonValue[] | null
+      }[] | null
+    }[] | null
   }[] | null,
   donations?: {
     id?: string | number | null,
@@ -314,8 +342,12 @@ await corsair.wetravel.api.bookings.listByBuyer({ trip_uuid: '4255559840', buyer
     amount?: number | string | null
   }[] | null,
   installments?: {
-    price?: number | string | null,
-    days_before_departure?: number | string | null
+    type?: string | number | null,
+    total?: number | string | null,
+    previous_payment?: number | string | null,
+    due?: number | string | null,
+    paid?: boolean | number | string | null,
+    date?: string | number | null
   }[] | null
 }[]
 ```
@@ -343,8 +375,8 @@ await corsair.wetravel.api.bookings.setCustomPrice({ order_id: '8812034', option
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `order_id` | `string \| number` | Yes | Order id |
-| `option_id` | `string \| number` | Yes | — |
-| `price` | `number` | Yes | Price of the option/package |
+| `option_id` | `string \| number` | Yes | Id of the option: options[].id in bookings.get, not trip_option_id |
+| `price` | `number` | Yes | New price of the option. WeTravel does not say which unit it has: use the unit of the prices in bookings.get |
 | `notification_message` | `string` | No | Message to be sent to the participant |
 
 
@@ -404,17 +436,29 @@ await corsair.wetravel.api.bookings.setCustomPrice({ order_id: '8812034', option
 ```text
 {
   id?: string | number | null,
-  trip_uuid?: string | number | null,
-  name?: string | number | null,
-  description?: string | number | null,
+  trip_option_id?: string | number | null,
   price?: number | string | null,
-  price_type?: string | number | null,
-  quantity?: number | string | null,
-  days_before_departure?: number | string | null,
-  created_at?: number | string | null,
-  library_trip_option?: {
-    id?: string | number | null
-  } | null
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  discounted_amount?: number | string | null,
+  deposit_amount?: number | string | null,
+  has_deposit?: boolean | number | string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    cancelled?: boolean | number | string | null,
+    survey?: {
+      question_id?: string | number | null,
+      question?: string | number | null,
+      type?: string | number | null,
+      answers?: JsonValue[] | null,
+      files?: JsonValue[] | null
+    }[] | null
+  }[] | null
 }[] | null
 ```
 </Accordion>
@@ -437,8 +481,12 @@ await corsair.wetravel.api.bookings.setCustomPrice({ order_id: '8812034', option
 
 ```text
 {
-  price?: number | string | null,
-  days_before_departure?: number | string | null
+  type?: string | number | null,
+  total?: number | string | null,
+  previous_payment?: number | string | null,
+  due?: number | string | null,
+  paid?: boolean | number | string | null,
+  date?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -539,17 +587,29 @@ await corsair.wetravel.api.bookings.setCustomPrices({
   } | null,
   options?: {
     id?: string | number | null,
-    trip_uuid?: string | number | null,
-    name?: string | number | null,
-    description?: string | number | null,
+    trip_option_id?: string | number | null,
     price?: number | string | null,
-    price_type?: string | number | null,
-    quantity?: number | string | null,
-    days_before_departure?: number | string | null,
-    created_at?: number | string | null,
-    library_trip_option?: {
-      id?: string | number | null
-    } | null
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    cancelled_count?: number | string | null,
+    discounted_amount?: number | string | null,
+    deposit_amount?: number | string | null,
+    has_deposit?: boolean | number | string | null,
+    participants?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      cancelled?: boolean | number | string | null,
+      survey?: {
+        question_id?: string | number | null,
+        question?: string | number | null,
+        type?: string | number | null,
+        answers?: JsonValue[] | null,
+        files?: JsonValue[] | null
+      }[] | null
+    }[] | null
   }[] | null,
   donations?: {
     id?: string | number | null,
@@ -560,8 +620,12 @@ await corsair.wetravel.api.bookings.setCustomPrices({
     amount?: number | string | null
   }[] | null,
   installments?: {
-    price?: number | string | null,
-    days_before_departure?: number | string | null
+    type?: string | number | null,
+    total?: number | string | null,
+    previous_payment?: number | string | null,
+    due?: number | string | null,
+    paid?: boolean | number | string | null,
+    date?: string | number | null
   }[] | null
 }[] | null
 ```
@@ -576,7 +640,7 @@ await corsair.wetravel.api.bookings.setCustomPrices({
 
 `bookings.setPaymentPlan`
 
-Change the payment plan of an order: when which amount is due, and whether it is charged by itself. Amounts are in whole currency units here, not cents: a deposit of 45 is $45.00. With notification_message, WeTravel sends the participant that message.
+Change the payment plan of an order: when which amount is due, and whether it is charged by itself. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. With notification_message, WeTravel sends the participant that message.
 
 **Risk:** `destructive`
 
@@ -584,10 +648,9 @@ Change the payment plan of an order: when which amount is due, and whether it is
 await corsair.wetravel.api.bookings.setPaymentPlan({
 	order_id: '8812034',
 	payment_plan: {
+		installments: [{ amount: 100000, type: 'installment', days_before_departure: 60 }],
 		allow_partial_payment: true,
 		enable_auto_payment: true,
-		deposit: 150,
-		installments: [{ price: 145.99, days_before_departure: 60 }],
 	},
 });
 ```
@@ -597,7 +660,7 @@ await corsair.wetravel.api.bookings.setPaymentPlan({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `order_id` | `string \| number` | Yes | Order id |
-| `payment_plan` | `object` | Yes | PaymentPlan model |
+| `payment_plan` | `object` | Yes | — |
 | `notification_message` | `string` | No | Message to be sent to the participant |
 
 <AccordionGroup>
@@ -605,13 +668,13 @@ await corsair.wetravel.api.bookings.setPaymentPlan({
 
 ```text
 {
-  allow_partial_payment?: boolean,
-  enable_auto_payment?: boolean,
-  deposit?: number,
-  installments?: {
-    price: number,
+  installments: {
+    amount: number,
+    type: deposit | due_at_booking | installment,
     days_before_departure: number
-  }[]
+  }[],
+  allow_partial_payment: boolean,
+  enable_auto_payment: boolean
 }
 ```
 </Accordion>
@@ -674,17 +737,29 @@ await corsair.wetravel.api.bookings.setPaymentPlan({
 ```text
 {
   id?: string | number | null,
-  trip_uuid?: string | number | null,
-  name?: string | number | null,
-  description?: string | number | null,
+  trip_option_id?: string | number | null,
   price?: number | string | null,
-  price_type?: string | number | null,
-  quantity?: number | string | null,
-  days_before_departure?: number | string | null,
-  created_at?: number | string | null,
-  library_trip_option?: {
-    id?: string | number | null
-  } | null
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  discounted_amount?: number | string | null,
+  deposit_amount?: number | string | null,
+  has_deposit?: boolean | number | string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    cancelled?: boolean | number | string | null,
+    survey?: {
+      question_id?: string | number | null,
+      question?: string | number | null,
+      type?: string | number | null,
+      answers?: JsonValue[] | null,
+      files?: JsonValue[] | null
+    }[] | null
+  }[] | null
 }[] | null
 ```
 </Accordion>
@@ -707,8 +782,12 @@ await corsair.wetravel.api.bookings.setPaymentPlan({
 
 ```text
 {
-  price?: number | string | null,
-  days_before_departure?: number | string | null
+  type?: string | number | null,
+  total?: number | string | null,
+  previous_payment?: number | string | null,
+  due?: number | string | null,
+  paid?: boolean | number | string | null,
+  date?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -722,7 +801,7 @@ await corsair.wetravel.api.bookings.setPaymentPlan({
 
 `bookings.setPaymentPlans`
 
-Change the payment plans of several orders. Amounts are in whole currency units here, not cents: a deposit of 45 is $45.00. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.
+Change the payment plans of several orders. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.
 
 **Risk:** `destructive`
 
@@ -730,7 +809,11 @@ Change the payment plans of several orders. Amounts are in whole currency units 
 await corsair.wetravel.api.bookings.setPaymentPlans({
 	batches: [{
 		order_id: '8812034',
-		payment_plan: {},
+		payment_plan: {
+			installments: [{ amount: 100000, type: 'installment', days_before_departure: 60 }],
+			allow_partial_payment: true,
+			enable_auto_payment: true,
+		},
 		notification_message: 'Hello, this is a notification message',
 	}],
 });
@@ -749,13 +832,13 @@ await corsair.wetravel.api.bookings.setPaymentPlans({
 {
   order_id: string | number,
   payment_plan: {
-    allow_partial_payment?: boolean,
-    enable_auto_payment?: boolean,
-    deposit?: number,
-    installments?: {
-      price: number,
+    installments: {
+      amount: number,
+      type: deposit | due_at_booking | installment,
       days_before_departure: number
-    }[]
+    }[],
+    allow_partial_payment: boolean,
+    enable_auto_payment: boolean
   },
   notification_message?: string
 }[]
@@ -815,17 +898,29 @@ await corsair.wetravel.api.bookings.setPaymentPlans({
   } | null,
   options?: {
     id?: string | number | null,
-    trip_uuid?: string | number | null,
-    name?: string | number | null,
-    description?: string | number | null,
+    trip_option_id?: string | number | null,
     price?: number | string | null,
-    price_type?: string | number | null,
-    quantity?: number | string | null,
-    days_before_departure?: number | string | null,
-    created_at?: number | string | null,
-    library_trip_option?: {
-      id?: string | number | null
-    } | null
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    cancelled_count?: number | string | null,
+    discounted_amount?: number | string | null,
+    deposit_amount?: number | string | null,
+    has_deposit?: boolean | number | string | null,
+    participants?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      cancelled?: boolean | number | string | null,
+      survey?: {
+        question_id?: string | number | null,
+        question?: string | number | null,
+        type?: string | number | null,
+        answers?: JsonValue[] | null,
+        files?: JsonValue[] | null
+      }[] | null
+    }[] | null
   }[] | null,
   donations?: {
     id?: string | number | null,
@@ -836,8 +931,12 @@ await corsair.wetravel.api.bookings.setPaymentPlans({
     amount?: number | string | null
   }[] | null,
   installments?: {
-    price?: number | string | null,
-    days_before_departure?: number | string | null
+    type?: string | number | null,
+    total?: number | string | null,
+    previous_payment?: number | string | null,
+    due?: number | string | null,
+    paid?: boolean | number | string | null,
+    date?: string | number | null
   }[] | null
 }[] | null
 ```

@@ -203,7 +203,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the payment plan of an order: when which amount is due, and whether it is charged by itself. Amounts are in whole currency units here, not cents: a deposit of 45 is $45.00. With notification_message, WeTravel sends the participant that message.',
+			'Change the payment plan of an order: when which amount is due, and whether it is charged by itself. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. With notification_message, WeTravel sends the participant that message.',
 	},
 	'bookings.setPaymentPlans': {
 		method: 'PUT',
@@ -212,7 +212,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the payment plans of several orders. Amounts are in whole currency units here, not cents: a deposit of 45 is $45.00. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
+			'Change the payment plans of several orders. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
 	},
 	'leads.get': {
 		method: 'GET',

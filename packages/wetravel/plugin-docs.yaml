@@ -26,8 +26,9 @@ overviewNote: 'In WeTravel, open your profile, go to Partner API Integration and
 
   Amounts of trips and payment links are in the smallest unit of the currency, so 4500 is $45.00. A currency without
   decimals, such as JPY, goes as it is. Prices, deposits and discounts of a trip have to be whole units, so divisible
-  by 100, while payment links take cents. The payment plan of a booking is different: bookings.setPaymentPlan and
-  bookings.setPaymentPlans take whole currency units, so 45 is $45.00.
+  by 100 unless the currency has no decimals, while payment links take cents. WeTravel does not say which unit the
+  amounts of bookings and transactions have. Before you change a price or a payment plan, read the order with bookings.get
+  and use the unit of its own amounts.
 
 
   Lists take page and per_page, and say in pagination.has_next whether there is more. bookings.list takes page only.
@@ -155,17 +156,23 @@ apiExamples:
     args:
       order_id: '8812034'
       payment_plan:
+        installments:
+        - amount: 100000
+          type: installment
+          days_before_departure: 60
         allow_partial_payment: true
         enable_auto_payment: true
-        deposit: 150
-        installments:
-        - price: 145.99
-          days_before_departure: 60
   bookings.setPaymentPlans:
     args:
       batches:
       - order_id: '8812034'
-        payment_plan: {}
+        payment_plan:
+          installments:
+          - amount: 100000
+            type: installment
+            days_before_departure: 60
+          allow_partial_payment: true
+          enable_auto_payment: true
         notification_message: Hello, this is a notification message
   leads.get:
     args:

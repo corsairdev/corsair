@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { wetravel } from './index';
+import { wetravel, wetravelEndpointOutputSchemas } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -131,6 +131,10 @@ test('does not ask for everything by accident', async () => {
 	await expect(
 		transactions.list({ filters: { trip_uuids: [] } }),
 	).rejects.toThrow('trip_uuids');
+	// WeTravel knows three sizes of a page of leads.
+	await expect(leads.list({ per_page: 10 as never })).rejects.toThrow(
+		'per_page',
+	);
 	expect(mock).not.toHaveBeenCalled();
 });
 
@@ -190,4 +194,72 @@ test('takes null to lift the limit of a discount, and no range backwards', async
 			departure_date_lte: '2027-06-01',
 		}),
 	).rejects.toThrow('is before');
+});
+
+// The shapes of the Booking API pages, such as https://developer.wetravel.com/reference/editpaymentplanbyorderid
+const installment = {
+	amount: 100000,
+	type: 'installment',
+	days_before_departure: 60,
+} as const;
+const plan = { allow_partial_payment: true, enable_auto_payment: false };
+const paid = {
+	type: 'deposit',
+	total: 5000,
+	previous_payment: 5000,
+	due: 0,
+	paid: true,
+	date: '2021-06-25T00:00:00.000Z',
+};
+
+test('sends a payment plan the way the Booking API documents it', async () => {
+	const { bookings } = app();
+	const payment_plan = { ...plan, installments: [installment] };
+	mock
+		.mockResolvedValueOnce(granted('session-token'))
+		.mockResolvedValueOnce(Response.json({ id: 1, installments: [paid] }))
+		.mockResolvedValueOnce(Response.json({ successful_count: 1 }));
+	expect(
+		await bookings.setPaymentPlan({ order_id: '8812034', payment_plan }),
+	).toEqual({ id: 1, installments: [paid] });
+	await bookings.setPaymentPlans({
+		batches: [{ order_id: '8812034', payment_plan }],
+	});
+	const sent = (call: number) =>
+		JSON.parse(String(mock.mock.calls[call]![1]?.body));
+	expect(sent(1)).toEqual({ payment_plan });
+	expect(sent(2)).toEqual({
+		batches: [{ order_id: '8812034', payment_plan }],
+	});
+});
+
+test('refuses a payment plan in the shape of a trip, or with a part left out', async () => {
+	const { bookings } = app();
+	for (const payment_plan of [
+		{ ...plan, installments: [{ price: 145.99, days_before_departure: 60 }] },
+		{ ...plan, deposit: 150, installments: [installment] },
+		{ ...plan, installments: [] },
+		// WeTravel would switch automatic payment off without a word.
+		{ allow_partial_payment: true, installments: [installment] },
+	])
+		await expect(
+			bookings.setPaymentPlan({
+				order_id: '8812034',
+				payment_plan: payment_plan as never,
+			}),
+		).rejects.toThrow('payment_plan');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('gives order, buyer and participant fields their documented types', () => {
+	const read = wetravelEndpointOutputSchemas['bookings.get'];
+	expect(read.safeParse({ id: 1, installments: [paid] }).success).toBe(true);
+	expect(
+		read.safeParse({ id: 1, installments: [{ ...paid, total: {} }] }).success,
+	).toBe(false);
+	expect(
+		wetravelEndpointOutputSchemas['bookings.list'].safeParse({
+			data: [{ buyer: { id: 1, full_name: {} } }],
+		}).success,
+	).toBe(false);
 });
