@@ -1,0 +1,2045 @@
+{
+  "id": "teamupcalendar",
+  "displayName": "Teamup Calendar",
+  "description": "Manage a Teamup calendar: find, create, change and undo events, work with sub-calendars, comments, signups, attachments and reminders, and give or take back access.",
+  "npmPackageName": "@corsair-dev/teamupcalendar",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 33,
+    "webhooks": 9,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "calendar_key"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      },
+      "calendar_key": {
+        "required": true,
+        "label": "Calendar link or key",
+        "placeholder": "https://teamup.com/ks...",
+        "example": "ksmh1v99y2u1w168qn"
+      }
+    },
+    "check": {
+      "op": "calendar.get"
+    }
+  },
+  "api": [
+    {
+      "path": "teamupcalendar.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Upload a file, from content or an https address. Give the reply to attachments of events.create or events.update within a few minutes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 25 MB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "mimetype",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.calendar.get",
+      "shortPath": "calendar.get",
+      "description": "Get the calendar: title, time zone, custom fields, sub-calendars and what this key may do.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configuration",
+            "optional": false,
+            "type": "{ general_settings?: { language?: string | number | null, control_panel_default_state?: string | number | null, about_enabled?: boolean | number | string | null, about_title?: string | number | null, event_sharing_enabled?: boolean | number | string | null, event_open_preference?: string | number | null, enabled_event_sharing_services?: { page?: boolean | number | string | null, add-to-calendar?: boolean | number | string | null, facebook?: boolean | number | string | null, twitter?: boolean | number | string | null, linkedin?: boolean | number | string | null, whatsapp?: boolean | number | string | null, xing?: boolean | number | string | null, email?: boolean | number | string | null, teamup?: boolean | number | string | null, google?: boolean | number | string | null, outlook?: boolean | number | string | null, outlook-web?: boolean | number | string | null, outlook-com?: boolean | number | string | null, apple?: boolean | number | string | null, yahoo?: boolean | number | string | null, other?: boolean | number | string | null } | null, notes?: string | number | null, about?: string | number | null, admin_email?: string | number | null, user_signup_enabled?: boolean | number | string | null, icsfeeds_enabled?: boolean | number | string | null, rssfeeds_enabled?: boolean | number | string | null, onetomany_enabled?: boolean | number | string | null, onetomany_layout?: number | string | null } | null, calendar_views?: { default_view?: string | number | null, show_scheduler_view?: boolean | number | string | null, show_timeline_view?: boolean | number | string | null, show_table_view?: boolean | number | string | null, show_day_view?: boolean | number | string | null, show_week_view?: boolean | number | string | null, show_month_view?: boolean | number | string | null, show_list_view?: boolean | number | string | null, show_tiles_view?: boolean | number | string | null, tiles_date_range?: string | number | null, tiles_group_by?: string | number | null, tiles_size?: string | number | null, tiles_source?: string | number | null, tiles_order?: string | number | null, table_cells?: string | number | null, show_agenda_view?: boolean | number | string | null, scheduler_date_range?: string | number | null, scheduler_amount_of_unit?: number | string | null, scheduler_resolution?: string | number | null, scheduler_hide_empty?: boolean | number | string | null, timeline_default_date_range?: string | number | null, timeline_default_number_of_days?: number | string | null, timeline_default_number_of_weeks?: number | string | null, timeline_default_zoom_level?: number | string | null, table_default_date_range?: string | number | null, table_default_number_of_days?: number | string | null, table_default_number_of_weeks?: number | string | null, table_default_wrap_content?: boolean | number | string | null, table_default_show_sum?: boolean | number | string | null, show_year_view?: boolean | number | string | null, show_multiday_view?: boolean | number | string | null, show_multiweek_view?: boolean | number | string | null, multiday_number_of_days?: number | string | null, week_hide_weekend?: boolean | number | string | null, multiweek_number_of_weeks?: number | string | null, list_date_range?: string | number | null, list_group_by?: string | number | null, list_show_details?: boolean | number | string | null, agenda_date_range?: string | number | null, agenda_show_details?: boolean | number | string | null, year_number_of_months?: number | string | null } | null, date_time?: { date_locale?: string | number | null, week_start?: number | string | null, scroll_start_hour?: number | string | null, default_event_duration?: number | string | string | number | null, start_date_type?: string | number | null, start_date?: string | number | null, start_date_days?: number | string | null, start_date_pattern?: string | number | null, use_24h_times?: boolean | number | string | null, tz_show?: boolean | number | string | null, time_range_start?: number | string | null, time_range_end?: number | string | null, tz_dynamic?: boolean | number | string | null, tz?: string | number | null } | null, identity?: { title?: string | number | null, header_show_logo?: boolean | number | string | null, logo_uri?: string | number | null, header_background_color?: string | number | null, header_font_color?: string | number | null, customize?: boolean | number | string | null, show_custom_logo?: boolean | number | string | null } | null, link?: { name?: string | number | null, key?: string | number | null, id?: string | number | null, app_id?: string | number | null, type?: string | number | null } | null, features?: { calendar_limit?: number | string | null, history?: number | string | null, daily_agenda?: boolean | number | string | null, passwords?: boolean | number | string | null, company_cam?: boolean | number | string | null, file_storage?: number | string | null, max_file_size?: number | string | null, refresh_param?: boolean | number | string | null, file_upload?: boolean | number | string | null, import_feed_frequency?: (number | string)[] | null, show_footer_logo?: boolean | number | string | null, custom_field_limit?: number | string | null, custom_field_option_limit?: number | string | null, max_users?: number | string | boolean | number | string | null, attachments?: boolean | number | string | null, flags?: Record<string, boolean | number | string> | null } | null, fields?: { definitions?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, type_data?: { min?: number | string | null, is_always_enabled_field?: boolean | number | string | null, maximum_length?: number | string | null } | { min?: number | string | null, shown_in_title?: boolean | number | string | string | number | null, is_always_enabled_field?: boolean | number | string | null, hide_required?: boolean | number | string | null } | { min?: number | string | null, shown_in_title?: boolean | number | string | string | number | null, default_visibility?: string | number | null, maximum_length?: number | string | null } | { min?: number | string | null, shown_in_title?: boolean | number | string | string | number | null, show_map_link?: boolean | number | string | null, default_visibility?: string | number | null, maximum_length?: number | string | null } | { min?: number | string | null, default_visibility?: string | number | null, maximum_length?: number | string | null } | { default_enabled?: boolean | number | string | null, default_deadline_enabled?: boolean | number | string | null, default_deadline_offset?: string | number | null, default_visibility?: string | number | null, default_limit?: number | string | null, confirmation_email_enabled?: boolean | number | string | null } | { default_enabled?: boolean | number | string | null, default_visibility?: string | number | null } | { options?: { id?: string | number | null, name?: string | number | null, active?: boolean | number | string | number | string | null, hidden?: boolean | number | string | string | number | null, color?: number | string | string | number | null, emoji?: string | number | null }[] | Record<string, { id?: string | number | null, name?: string | number | null, active?: boolean | number | string | number | string | null, hidden?: boolean | number | string | string | number | null, color?: number | string | string | number | null, emoji?: string | number | null }> | null, max?: number | string | null, min?: number | string | null, shown_in_title?: boolean | number | string | string | number | null, default_visibility?: string | number | null } | { prefix?: string | number | null, postfix?: string | number | null, decimals?: string | number | null, min?: number | string | null, shown_in_title?: boolean | number | string | string | number | null, default_visibility?: string | number | null, maximum_length?: number | string | null } | { min?: number | string | null, shown_in_title?: boolean | number | string | string | number | null, show_map_link?: boolean | number | string | null, default_visibility?: string | number | null, maximum_length?: number | string | null } | { min?: number | string | null, show_map_link?: boolean | number | string | null, default_visibility?: string | number | null, maximum_length?: number | string | null } | { ?: JsonValue | null } | null, active?: boolean | number | string | number | string | null, hidden?: boolean | number | string | null, creation_dt?: string | number | null, update_dt?: string | number | null }[] | null } | null, subcalendars?: { id?: string | number | null, name?: string | number | null, active?: boolean | number | string | null, color?: number | string | null, overlap?: boolean | number | string | null, type?: number | string | null, attributes?: Record<string, JsonValue> | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, readonly?: boolean | number | string | null, feed_active?: boolean | number | string | null, link_permissions?: Record<string, { share_type?: string | number | null, permission?: string | number | null, user_id?: string | number | null }> | null }[] | null, user?: { id?: string | number | null, email?: string | number | null, roles?: (string | number)[] | null, name?: string | number | null, avatar_type?: string | number | null, two_fa_active?: boolean | number | string | null, avatar_url?: string | number | null, language?: string | number | null, is_sso?: boolean | number | string | null } | null, subscription?: { organization?: string | number | null, current_license?: string | number | null, plan?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Add a comment to an event, which others with access can see.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "clientTimezone",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone in which the creation or update time shall be returned in. Defaults to the calendars timezone"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the notes and messages in the reply, html when left out"
+          },
+          {
+            "key": "inputFormat",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the text you send, html when left out"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null } | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "Delete a comment on an event.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Comment id, from comments of events.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "Change a comment on an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Comment id, from comments of events.get"
+          },
+          {
+            "key": "clientTimezone",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone in which the creation or update time shall be returned in. Defaults to the calendars timezone"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the notes and messages in the reply, html when left out"
+          },
+          {
+            "key": "inputFormat",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the text you send, html when left out"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null } | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create an event, or a recurring one with rrule. People who follow the calendar can get a notification from Teamup.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputFormat",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the text you send, html when left out"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the notes and messages in the reply, html when left out"
+          },
+          {
+            "key": "subcalendar_ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of the sub-calendars the event is in, from subcalendars.list"
+          },
+          {
+            "key": "start_dt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Start, such as 2027-01-15T10:00:00 in the time zone of the calendar, or a Unix time in seconds"
+          },
+          {
+            "key": "end_dt",
+            "optional": false,
+            "type": "string | number",
+            "description": "End, such as 2027-01-15T11:00:00, or a Unix time in seconds"
+          },
+          {
+            "key": "all_day",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for an all-day event"
+          },
+          {
+            "key": "rrule",
+            "optional": true,
+            "type": "string",
+            "description": "Rule for a recurring event, in the iCal RRULE format"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the event"
+          },
+          {
+            "key": "remote_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "This can be used to link Teamup events to events in third-party applications."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Title"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where"
+          },
+          {
+            "key": "who",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who"
+          },
+          {
+            "key": "signup_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether people can sign up"
+          },
+          {
+            "key": "signup_deadline",
+            "optional": true,
+            "type": "string | null",
+            "description": "Last moment to sign up. The start of the event when left out"
+          },
+          {
+            "key": "signup_visibility",
+            "optional": true,
+            "type": "all_users | users_with_modify_permission | null"
+          },
+          {
+            "key": "signup_limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many people can sign up. Teamup wants it when signup_enabled is true"
+          },
+          {
+            "key": "comments_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether people can comment"
+          },
+          {
+            "key": "comments_visibility",
+            "optional": true,
+            "type": "all_users | users_with_modify_permission | null"
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null",
+            "description": "Values of custom fields by their id. calendar.get lists the fields"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name: string, size: number, mimetype: string, path: string }[]",
+            "description": "Files to add, as attachments.upload returns them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, subcalendar_ids?: (string | number)[] | null, subcalendar_remote_ids?: (string | number)[] | null, start_dt?: string | number | number | string | null, end_dt?: string | number | number | string | null, all_day?: boolean | number | string | null, rrule?: string | number | null, creation_dt?: string | number | number | string | null, update_dt?: string | number | number | string | null, delete_dt?: string | number | null, tz?: string | number | null, version?: string | number | null, remote_id?: string | number | null, series_id?: string | number | null, ristart_dt?: string | number | number | string | null, rsstart_dt?: string | number | number | string | null, attachments?: { id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null, title?: string | number | null, location?: string | number | null, who?: string | number | null, readonly?: boolean | number | string | null, signup_enabled?: boolean | number | string | null, signup_deadline?: string | number | null, signup_visibility?: string | number | null, signup_limit?: number | string | null, comments_enabled?: boolean | number | string | null, comments_visibility?: string | number | null, custom?: Record<string, JsonValue> | null, comments?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null }[] | null, signups?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[] | null }"
+          },
+          {
+            "key": "undo_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Delete an event. For a recurring event, redit says which occurrences go. events.undo can bring it back for an hour.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string",
+            "description": "Version you read. The change fails when the event has another one by now"
+          },
+          {
+            "key": "redit",
+            "optional": true,
+            "type": "single | future | all",
+            "description": "For a recurring event: single is this occurrence, future is it and all later ones, all is the whole series. single when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "undo_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.exportIcs",
+      "shortPath": "events.exportIcs",
+      "description": "Get an event as an iCalendar file, for another calendar program.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event with its comments, signups, reminders and history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the notes and messages in the reply, html when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, subcalendar_ids?: (string | number)[] | null, subcalendar_remote_ids?: (string | number)[] | null, start_dt?: string | number | number | string | null, end_dt?: string | number | number | string | null, all_day?: boolean | number | string | null, rrule?: string | number | null, creation_dt?: string | number | number | string | null, update_dt?: string | number | number | string | null, delete_dt?: string | number | null, tz?: string | number | null, version?: string | number | null, remote_id?: string | number | null, series_id?: string | number | null, ristart_dt?: string | number | number | string | null, rsstart_dt?: string | number | number | string | null, attachments?: { id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null, title?: string | number | null, location?: string | number | null, who?: string | number | null, readonly?: boolean | number | string | null, signup_enabled?: boolean | number | string | null, signup_deadline?: string | number | null, signup_visibility?: string | number | null, signup_limit?: number | string | null, comments_enabled?: boolean | number | string | null, comments_visibility?: string | number | null, custom?: Record<string, JsonValue> | null, comments?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null }[] | null, signups?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[] | null, notes?: string | number | null, subcalendar_id?: string | number | null, signup_count?: number | string | null, signup_deadline_enabled?: boolean | number | string | null, duration?: number | string | null, history?: { created?: { by?: string | number | null, datetime?: string | number | null } | null, updates?: { by?: string | number | null, datetime?: string | number | null }[] | null } | null, reminders?: { id?: string | number | null, transport?: string | number | null, offset?: string | number | null, all_day?: boolean | number | string | null, time_of_day?: string | number | null, tz?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.getPageUrl",
+      "shortPath": "events.getPageUrl",
+      "description": "Get the address of the page of an event. Whoever has it can see the event without access to the calendar, and can comment and sign up where the event allows it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pointer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events in a date range, with every occurrence of recurring events. Without dates it is today only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the notes and messages in the reply, html when left out"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "The start date of the date range for which events are returned. The format is YYYY-MM-DD. If not specified, this defaults to today"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the date range for which events are returned. The format is YYYY-MM-DD. If not specified, this defaults to the startDate"
+          },
+          {
+            "key": "subcalendarId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only events of these sub-calendars"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone to be applied to the start date and end date of the returned events. If not specified, the default timezone of the calendar is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | number | null, subcalendar_ids?: (string | number)[] | null, subcalendar_remote_ids?: (string | number)[] | null, start_dt?: string | number | number | string | null, end_dt?: string | number | number | string | null, all_day?: boolean | number | string | null, rrule?: string | number | null, creation_dt?: string | number | number | string | null, update_dt?: string | number | number | string | null, delete_dt?: string | number | null, tz?: string | number | null, version?: string | number | null, remote_id?: string | number | null, series_id?: string | number | null, ristart_dt?: string | number | number | string | null, rsstart_dt?: string | number | number | string | null, attachments?: { id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null, title?: string | number | null, location?: string | number | null, who?: string | number | null, readonly?: boolean | number | string | null, signup_enabled?: boolean | number | string | null, signup_deadline?: string | number | null, signup_visibility?: string | number | null, signup_limit?: number | string | null, comments_enabled?: boolean | number | string | null, comments_visibility?: string | number | null, custom?: Record<string, JsonValue> | null, comments?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null }[] | null, signups?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[] | null, notes?: string | number | null, subcalendar_id?: string | number | null, signup_count?: number | string | null, signup_deadline_enabled?: boolean | number | string | null, duration?: number | string | null }[]"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.listChanged",
+      "shortPath": "events.listChanged",
+      "description": "List events that were created, changed or deleted since a Unix time of at most 30 days ago. Events that were created and deleted since then are left out unless mode is monitor. Use timestamp from the reply for the next call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modifiedSince",
+            "optional": false,
+            "type": "number",
+            "description": "A timestamp at most 30 days into the past. All events that were created, updated or deleted after this time will be returned."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "synchronize | monitor",
+            "description": "synchronize leaves out events that were created and deleted since then, monitor includes them. synchronize when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | number | null, subcalendar_ids?: (string | number)[] | null, subcalendar_remote_ids?: (string | number)[] | null, start_dt?: string | number | number | string | null, end_dt?: string | number | number | string | null, all_day?: boolean | number | string | null, rrule?: string | number | null, creation_dt?: string | number | number | string | null, update_dt?: string | number | number | string | null, delete_dt?: string | number | null, tz?: string | number | null, version?: string | number | null, remote_id?: string | number | null, series_id?: string | number | null, ristart_dt?: string | number | number | string | null, rsstart_dt?: string | number | number | string | null, attachments?: { id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null, title?: string | number | null, location?: string | number | null, who?: string | number | null, readonly?: boolean | number | string | null, signup_enabled?: boolean | number | string | null, signup_deadline?: string | number | null, signup_visibility?: string | number | null, signup_limit?: number | string | null, comments_enabled?: boolean | number | string | null, comments_visibility?: string | number | null, custom?: Record<string, JsonValue> | null, comments?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null }[] | null, signups?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[] | null, notes?: string | number | null, subcalendar_id?: string | number | null, signup_count?: number | string | null, signup_deadline_enabled?: boolean | number | string | null, duration?: number | string | null }[]"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.search",
+      "shortPath": "events.search",
+      "description": "Find events by words in a date range. Without dates it is today only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the notes and messages in the reply, html when left out"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "The start of the date range to list events from, in YYYY-MM-DD format. If not specified this defaults to today"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "The end of the date range to list events from (inclusive), in YYYY-MM-DD format. If not specified this defaults to the startDate"
+          },
+          {
+            "key": "subcalendarId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only events of these sub-calendars"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Query string used to search for events. See the Search Guide for supported query syntax and features."
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone to use for showing the returned events in. Defaults to the current calendars selected timezone"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The offset for paged results"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The number of events to be returned at maximum for paged results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | number | null, subcalendar_ids?: (string | number)[] | null, subcalendar_remote_ids?: (string | number)[] | null, start_dt?: string | number | number | string | null, end_dt?: string | number | number | string | null, all_day?: boolean | number | string | null, rrule?: string | number | null, creation_dt?: string | number | number | string | null, update_dt?: string | number | number | string | null, delete_dt?: string | number | null, tz?: string | number | null, version?: string | number | null, remote_id?: string | number | null, series_id?: string | number | null, ristart_dt?: string | number | number | string | null, rsstart_dt?: string | number | number | string | null, attachments?: { id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null, title?: string | number | null, location?: string | number | null, who?: string | number | null, readonly?: boolean | number | string | null, signup_enabled?: boolean | number | string | null, signup_deadline?: string | number | null, signup_visibility?: string | number | null, signup_limit?: number | string | null, comments_enabled?: boolean | number | string | null, comments_visibility?: string | number | null, custom?: Record<string, JsonValue> | null, comments?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null }[] | null, signups?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[] | null, notes?: string | number | null, subcalendar_id?: string | number | null, signup_count?: number | string | null, signup_deadline_enabled?: boolean | number | string | null, duration?: number | string | null }[]"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.undo",
+      "shortPath": "events.undo",
+      "description": "Undo a change, creation or deletion of an event from the past hour. It needs the undo_id from the reply to that change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "undoId",
+            "optional": false,
+            "type": "string | number",
+            "description": "undo_id from the reply to a change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change an event. Send the whole event: read it with events.get first. Teamup documents a default for notes (empty), rrule (empty) and all_day (false) when they are left out, so they are required here. For other values it does not say what happens. For a recurring event, redit says which occurrences change. People who follow the calendar can get a notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "inputFormat",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "Format of the text you send, html when left out"
+          },
+          {
+            "key": "subcalendar_ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of the sub-calendars the event is in, from subcalendars.list"
+          },
+          {
+            "key": "start_dt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Start, such as 2027-01-15T10:00:00 in the time zone of the calendar, or a Unix time in seconds"
+          },
+          {
+            "key": "end_dt",
+            "optional": false,
+            "type": "string | number",
+            "description": "End, such as 2027-01-15T11:00:00, or a Unix time in seconds"
+          },
+          {
+            "key": "all_day",
+            "optional": false,
+            "type": "boolean",
+            "description": "true for an all-day event, false for one with times"
+          },
+          {
+            "key": "rrule",
+            "optional": false,
+            "type": "string | null",
+            "description": "Rule for a recurring event, in the iCal RRULE format, or an empty text for no rule"
+          },
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "string | null",
+            "description": "Text of the event. An empty text clears it. Read it in the format you send, which inputFormat names"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Version you read. The change fails when the event has another one by now"
+          },
+          {
+            "key": "remote_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "This can be used to link Teamup events to events in third-party applications."
+          },
+          {
+            "key": "redit",
+            "optional": true,
+            "type": "single | future | all",
+            "description": "For a recurring event: single is this occurrence, future is it and all later ones, all is the whole series"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Title"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where"
+          },
+          {
+            "key": "who",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who"
+          },
+          {
+            "key": "signup_enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether people can sign up"
+          },
+          {
+            "key": "signup_deadline",
+            "optional": true,
+            "type": "string | null",
+            "description": "Last moment to sign up. The start of the event when left out"
+          },
+          {
+            "key": "signup_visibility",
+            "optional": true,
+            "type": "all_users | users_with_modify_permission | null"
+          },
+          {
+            "key": "signup_limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many people can sign up. Teamup wants it when signup_enabled is true"
+          },
+          {
+            "key": "comments_enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether people can comment"
+          },
+          {
+            "key": "comments_visibility",
+            "optional": true,
+            "type": "all_users | users_with_modify_permission | null"
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null",
+            "description": "Values of custom fields by their id. calendar.get lists the fields"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "({ name: string, size: number, mimetype: string, path: string } | { id: string, deleted: true } | { id: string })[] | null",
+            "description": "Files to add, as attachments.upload returns them, and files to remove as id with deleted true. Files as events.get gives them stay"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "subcalendar_remote_ids",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "creation_dt",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "update_dt",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "delete_dt",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "series_id",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "ristart_dt",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "rsstart_dt",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "readonly",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "signups",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "subcalendar_id",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "signup_count",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "signup_deadline_enabled",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "any",
+            "description": "Read only: it is not sent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, subcalendar_ids?: (string | number)[] | null, subcalendar_remote_ids?: (string | number)[] | null, start_dt?: string | number | number | string | null, end_dt?: string | number | number | string | null, all_day?: boolean | number | string | null, rrule?: string | number | null, creation_dt?: string | number | number | string | null, update_dt?: string | number | number | string | null, delete_dt?: string | number | null, tz?: string | number | null, version?: string | number | null, remote_id?: string | number | null, series_id?: string | number | null, ristart_dt?: string | number | number | string | null, rsstart_dt?: string | number | number | string | null, attachments?: { id?: string | number | null, name?: string | number | null, size?: number | string | null, mimetype?: string | number | null, upload_dt?: string | number | null, malware_detected?: string | number | null, thumbnail?: string | number | null, link?: string | number | null, preview?: string | number | null }[] | null, title?: string | number | null, location?: string | number | null, who?: string | number | null, readonly?: boolean | number | string | null, signup_enabled?: boolean | number | string | null, signup_deadline?: string | number | null, signup_visibility?: string | number | null, signup_limit?: number | string | null, comments_enabled?: boolean | number | string | null, comments_visibility?: string | number | null, custom?: Record<string, JsonValue> | null, comments?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, message?: string | number | { markdown?: string | number | null, html?: string | number | null } | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, updater?: string | number | null }[] | null, signups?: { id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[] | null }"
+          },
+          {
+            "key": "undo_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.keys.create",
+      "shortPath": "keys.create",
+      "description": "Give access to the calendar with a new link. key in the reply is the last part of that link and is not shown again, so keep it. Needs an administrator link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name is between 1 and 100 characters long and must be unique."
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "admin | modify | modify_from_same_link | add_only | read_only | modify_from_same_link_without_details | add_only_without_details | read_only_without_details | no_access | mixed",
+            "description": "If the attribute share_type is set to all_subcalendars, then this attribute defines the common permission the access key has for all sub-calendars."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets the key change settings and access"
+          },
+          {
+            "key": "share_type",
+            "optional": true,
+            "type": "all_subcalendars | selected_subcalendars",
+            "description": "A value of selected_subcalendars requires the subcalendar_permissions to be available."
+          },
+          {
+            "key": "subcalendar_permissions",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Role for each sub-calendar id, for share_type selected_subcalendars, such as modify or read_only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "{ id?: string | number | null, key?: string | number | null, name?: string | number | null, role?: string | number | null, active?: boolean | number | string | null, admin?: boolean | number | string | null, require_password?: boolean | number | string | null, user_id?: string | number | null, user_email?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, last_dt?: string | number | null, has_password?: boolean | number | string | null, share_type?: string | number | null, subcalendar_permissions?: Record<string, string | number> | null, email?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.keys.delete",
+      "shortPath": "keys.delete",
+      "description": "Take access away for good. The link stops working at once. Needs an administrator link.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access key, not the key itself"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.keys.get",
+      "shortPath": "keys.get",
+      "description": "Get one access key with its role, without the secret key itself. Needs an administrator link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access key, not the key itself"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "{ id?: string | number | null, key?: string | number | null, name?: string | number | null, role?: string | number | null, active?: boolean | number | string | null, admin?: boolean | number | string | null, require_password?: boolean | number | string | null, user_id?: string | number | null, user_email?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, last_dt?: string | number | null, has_password?: boolean | number | string | null, share_type?: string | number | null, subcalendar_permissions?: Record<string, string | number> | null, email?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.keys.list",
+      "shortPath": "keys.list",
+      "description": "List who has access to the calendar and with which role. The secret keys themselves are left out. Needs an administrator link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filterBy",
+            "optional": true,
+            "type": "string",
+            "description": "Filter records by the name of the link, user and/or group name"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Used for pagination: skip {offset} records before returning the results"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Used for pagination: specify the maximum number of records to be returned."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Filter records by type: anonymous|user|group"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ id?: string | number | null, key?: string | number | null, name?: string | number | null, role?: string | number | null, active?: boolean | number | string | null, admin?: boolean | number | string | null, require_password?: boolean | number | string | null, user_id?: string | number | null, user_email?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, last_dt?: string | number | null, has_password?: boolean | number | string | null, share_type?: string | number | null, subcalendar_permissions?: Record<string, string | number> | null, email?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.keys.update",
+      "shortPath": "keys.update",
+      "description": "Change what an access key may do, or switch it off with active false. Needs an administrator link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access key, not the key itself"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name is between 1 and 100 characters long and must be unique."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "admin | modify | modify_from_same_link | add_only | read_only | modify_from_same_link_without_details | add_only_without_details | read_only_without_details | no_access | mixed",
+            "description": "If the attribute share_type is set to all_subcalendars, then this attribute defines the common permission the access key has for all sub-calendars."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets the key change settings and access"
+          },
+          {
+            "key": "share_type",
+            "optional": true,
+            "type": "all_subcalendars | selected_subcalendars",
+            "description": "A value of selected_subcalendars requires the subcalendar_permissions to be available."
+          },
+          {
+            "key": "subcalendar_permissions",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Role for each sub-calendar id, for share_type selected_subcalendars, such as modify or read_only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": true,
+            "type": "{ id?: string | number | null, key?: string | number | null, name?: string | number | null, role?: string | number | null, active?: boolean | number | string | null, admin?: boolean | number | string | null, require_password?: boolean | number | string | null, user_id?: string | number | null, user_email?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, last_dt?: string | number | null, has_password?: boolean | number | string | null, share_type?: string | number | null, subcalendar_permissions?: Record<string, string | number> | null, email?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.reminders.getDefaults",
+      "shortPath": "reminders.getDefaults",
+      "description": "Get the default reminders of this user for one sub-calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sub-calendar id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "res_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reminders",
+            "optional": false,
+            "type": "{ id?: string | number | null, res_id?: string | number | null, transport?: string | number | null, offset?: string | number | null, all_day?: boolean | number | string | null, tz?: string | number | null, time_of_day?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.reminders.listDefaults",
+      "shortPath": "reminders.listDefaults",
+      "description": "List the default reminders of this user for all sub-calendars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, res_id?: string | number | null, transport?: string | number | null, offset?: string | number | null, all_day?: boolean | number | string | null, tz?: string | number | null, time_of_day?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.reminders.setDefaults",
+      "shortPath": "reminders.setDefaults",
+      "description": "Replace the default reminders of this user for one sub-calendar. The ones you leave out are removed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sub-calendar id"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: number, event_id?: any, res_id?: any, all_day: boolean, transport: string, offset: string, tz: string, time_of_day?: string | null }[]",
+            "description": "All default reminders of this sub-calendar. The ones you leave out are removed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "res_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "{ id?: string | number | null, res_id?: string | number | null, transport?: string | number | null, offset?: string | number | null, all_day?: boolean | number | string | null, tz?: string | number | null, time_of_day?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.reminders.setForEvent",
+      "shortPath": "reminders.setForEvent",
+      "description": "Replace the reminders of this user for one event, in place of the defaults.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: any, event_id?: any, res_id?: any, all_day?: any, transport: string, offset: string, tz: string, time_of_day?: string | null }[]",
+            "description": "All reminders of this event. They replace the ones that are there, and an empty list removes them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, transport?: string | number | null, offset?: string | number | null, all_day?: boolean | number | string | null, tz?: string | number | null, time_of_day?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.signups.create",
+      "shortPath": "signups.create",
+      "description": "Sign someone up for an event with their name and email address. Teamup can email them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "clientTimezone",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone in which the creation or update time shall be returned in. Defaults to the calendars timezone"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "remote_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.signups.delete",
+      "shortPath": "signups.delete",
+      "description": "Take someone off the list of an event.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "signupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Signup id, from signups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.signups.list",
+      "shortPath": "signups.list",
+      "description": "List who signed up for an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "clientTimezone",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone in which the creation or update time shall be returned in. Defaults to the calendars timezone"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.signups.update",
+      "shortPath": "signups.update",
+      "description": "Change the name or email address of a signup.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id"
+          },
+          {
+            "key": "signupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Signup id, from signups.list"
+          },
+          {
+            "key": "clientTimezone",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone in which the creation or update time shall be returned in. Defaults to the calendars timezone"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "remote_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, name?: string | number | null, email?: string | number | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, email_hash?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.subcalendars.create",
+      "shortPath": "subcalendars.create",
+      "description": "Create a sub-calendar. Needs an administrator link.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number",
+            "description": "Color number from 1 to 48"
+          },
+          {
+            "key": "overlap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag that indicates if overlapping events are allowed or not for this sub-calendar."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "number",
+            "description": "0 is a normal sub-calendar. 1 is filled from an iCal feed and is read-only"
+          },
+          {
+            "key": "remote_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Id of the sub-calendar in another system, if you want to link the two"
+          },
+          {
+            "key": "feed_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address of the iCal feed, for type 1"
+          },
+          {
+            "key": "polling_interval",
+            "optional": true,
+            "type": "number | null",
+            "description": "This is required when the feed-status is set to 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subcalendar",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, active?: boolean | number | string | null, color?: number | string | null, overlap?: boolean | number | string | null, type?: number | string | null, attributes?: Record<string, JsonValue> | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, readonly?: boolean | number | string | null, feed_active?: boolean | number | string | null, link_permissions?: Record<string, { share_type?: string | number | null, permission?: string | number | null, user_id?: string | number | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.subcalendars.delete",
+      "shortPath": "subcalendars.delete",
+      "description": "Delete a sub-calendar. Needs an administrator link.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sub-calendar id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teamupcalendar.api.subcalendars.get",
+      "shortPath": "subcalendars.get",
+      "description": "Get one sub-calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sub-calendar id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subcalendar",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, active?: boolean | number | string | null, color?: number | string | null, overlap?: boolean | number | string | null, type?: number | string | null, attributes?: Record<string, JsonValue> | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, readonly?: boolean | number | string | null, feed_active?: boolean | number | string | null, link_permissions?: Record<string, { share_type?: string | number | null, permission?: string | number | null, user_id?: string | number | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.subcalendars.list",
+      "shortPath": "subcalendars.list",
+      "description": "List sub-calendars with their ids, names and colors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeInactive",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, inactive sub-calendars are included in the response."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Used for pagination: skip {offset} records before returning the results"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Used for pagination: specify the maximum number of records to be returned."
+          },
+          {
+            "key": "filterBy",
+            "optional": true,
+            "type": "string",
+            "description": "Filter records by subcalendar name"
+          },
+          {
+            "key": "keyId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter subcalendars by calendar key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subcalendars",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, active?: boolean | number | string | null, color?: number | string | null, overlap?: boolean | number | string | null, type?: number | string | null, attributes?: Record<string, JsonValue> | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, readonly?: boolean | number | string | null, feed_active?: boolean | number | string | null, link_permissions?: Record<string, { share_type?: string | number | null, permission?: string | number | null, user_id?: string | number | null }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamupcalendar.api.subcalendars.update",
+      "shortPath": "subcalendars.update",
+      "description": "Change a sub-calendar. feed_url cannot be the masked address from a reply. active false hides it and its events from others. Needs an administrator link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sub-calendar id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number",
+            "description": "Color number from 1 to 48"
+          },
+          {
+            "key": "overlap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag that indicates if overlapping events are allowed or not for this sub-calendar."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "number",
+            "description": "0 is a normal sub-calendar. 1 is filled from an iCal feed and is read-only"
+          },
+          {
+            "key": "remote_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Id of the sub-calendar in another system, if you want to link the two"
+          },
+          {
+            "key": "feed_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address of the iCal feed, for type 1"
+          },
+          {
+            "key": "polling_interval",
+            "optional": true,
+            "type": "number | null",
+            "description": "This is required when the feed-status is set to 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subcalendar",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, active?: boolean | number | string | null, color?: number | string | null, overlap?: boolean | number | string | null, type?: number | string | null, attributes?: Record<string, JsonValue> | null, remote_id?: string | number | null, creation_dt?: string | number | null, update_dt?: string | number | null, readonly?: boolean | number | string | null, feed_active?: boolean | number | string | null, link_permissions?: Record<string, { share_type?: string | number | null, permission?: string | number | null, user_id?: string | number | null }> | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "teamupcalendar.webhooks.calendarEvent.changed",
+      "shortPath": "calendarEvent.changed",
+      "description": "A calendar event was changed. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event.modified"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        calendarEvent: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.calendarEvent.created",
+      "shortPath": "calendarEvent.created",
+      "description": "A calendar event was created. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event.created"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        calendarEvent: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.calendarEvent.deleted",
+      "shortPath": "calendarEvent.deleted",
+      "description": "A calendar event was deleted. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event.removed"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        calendarEvent: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.comment.changed",
+      "shortPath": "comment.changed",
+      "description": "A comment on an event was changed. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event_comment.modified"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        comment: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.comment.created",
+      "shortPath": "comment.created",
+      "description": "A comment on an event was created. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event_comment.created"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        comment: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.comment.deleted",
+      "shortPath": "comment.deleted",
+      "description": "A comment on an event was deleted. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event_comment.removed"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        comment: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.signup.changed",
+      "shortPath": "signup.changed",
+      "description": "A signup for an event was changed. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event_signup.modified"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        signup: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.signup.created",
+      "shortPath": "signup.created",
+      "description": "A signup for an event was created. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event_signup.created"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        signup: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "teamupcalendar.webhooks.signup.deleted",
+      "shortPath": "signup.deleted",
+      "description": "A signup for an event was deleted. A delivery can carry several triggers: it is named after the first one, and changes lists them all.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "event_signup.removed"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ event: event.created | event.modified | event.removed | event_signup.created | event_signup.modified | event_signup.removed | event_comment.created | event_comment.modified | event_comment.removed, deliveryId: string, calendar: string, changes: { trigger: string, eventId: string | number | null, seriesId: string | number | null, remoteId: string | number | null, subcalendarIds?: number[] | null }[] }",
+      "usageExample": "teamupcalendar({\n    webhookHooks: {\n        signup: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

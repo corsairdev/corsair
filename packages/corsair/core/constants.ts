@@ -103,6 +103,7 @@ export const BaseProviders = [
 	'apisports',
 	'apitemplate',
 	'apollo',
+	'appcues',
 	'appointo',
 	'appveyor',
 	'appwrite',
@@ -118,6 +119,7 @@ export const BaseProviders = [
 	'assemblyai',
 	'asticaai',
 	'asyncinterview',
+	'atera',
 	'athenahealth',
 	'attentive',
 	'attio',
@@ -150,6 +152,7 @@ export const BaseProviders = [
 	'basin',
 	'beaconstac',
 	'beamer',
+	'beds24',
 	'beehiiv',
 	'beeminder',
 	'benchmarkemail',
@@ -779,9 +782,12 @@ export const BaseProviders = [
 	'onfleet',
 	'ontraport',
 	'ovhcloud',
+	'ownerrez',
 	'pipefy',
+	'planday',
 	'plugandpay',
 	'productive',
+	'publer',
 	'rescuetime',
 	'rezdy',
 	'rocketchat',
@@ -794,6 +800,7 @@ export const BaseProviders = [
 	'simplybook',
 	'slicktext',
 	'strapi',
+	'surveysparrow',
 	'systemeio',
 	'tawkto',
 	'teamupcalendar',
@@ -1799,6 +1806,7 @@ export const BaseProviders = [
 	'workato',
 	'workday',
 	'workdayadaptiveplanning',
+	'workflowy',
 	'workiom',
 	'workiz',
 	'workos',
@@ -1958,6 +1966,7 @@ export const ProviderDisplayNames = {
 	apisports: 'API-Sports',
 	apitemplate: 'APITemplate',
 	apollo: 'Apollo',
+	appcues: 'Appcues',
 	appointo: 'Appointo',
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
@@ -1973,6 +1982,7 @@ export const ProviderDisplayNames = {
 	assemblyai: 'AssemblyAI',
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
+	atera: 'Atera',
 	athenahealth: 'athenahealth',
 	attentive: 'Attentive',
 	attio: 'Attio',
@@ -2005,6 +2015,7 @@ export const ProviderDisplayNames = {
 	basin: 'Basin',
 	beaconstac: 'Beaconstac',
 	beamer: 'Beamer',
+	beds24: 'Beds24',
 	beehiiv: 'beehiiv',
 	beeminder: 'Beeminder',
 	benchmarkemail: 'BenchmarkEmail',
@@ -2634,9 +2645,12 @@ export const ProviderDisplayNames = {
 	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	ownerrez: 'OwnerRez',
 	pipefy: 'Pipefy',
+	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
 	productive: 'Productive',
+	publer: 'Publer',
 	rescuetime: 'RescueTime',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
@@ -2649,6 +2663,7 @@ export const ProviderDisplayNames = {
 	simplybook: 'SimplyBook.me',
 	slicktext: 'SlickText',
 	strapi: 'Strapi',
+	surveysparrow: 'SurveySparrow',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
@@ -3654,6 +3669,7 @@ export const ProviderDisplayNames = {
 	workato: 'Workato',
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
+	workflowy: 'Workflowy',
 	workiom: 'Workiom',
 	workiz: 'Workiz',
 	workos: 'WorkOS',
@@ -3820,6 +3836,7 @@ export type AllProviders =
 	| 'apisports'
 	| 'apitemplate'
 	| 'apollo'
+	| 'appcues'
 	| 'appointo'
 	| 'appveyor'
 	| 'appwrite'
@@ -3835,6 +3852,7 @@ export type AllProviders =
 	| 'assemblyai'
 	| 'asticaai'
 	| 'asyncinterview'
+	| 'atera'
 	| 'athenahealth'
 	| 'attentive'
 	| 'attio'
@@ -3867,6 +3885,7 @@ export type AllProviders =
 	| 'basin'
 	| 'beaconstac'
 	| 'beamer'
+	| 'beds24'
 	| 'beehiiv'
 	| 'beeminder'
 	| 'benchmarkemail'
@@ -4496,9 +4515,12 @@ export type AllProviders =
 	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'ownerrez'
 	| 'pipefy'
+	| 'planday'
 	| 'plugandpay'
 	| 'productive'
+	| 'publer'
 	| 'rescuetime'
 	| 'rezdy'
 	| 'rocketchat'
@@ -4511,6 +4533,7 @@ export type AllProviders =
 	| 'simplybook'
 	| 'slicktext'
 	| 'strapi'
+	| 'surveysparrow'
 	| 'systemeio'
 	| 'tawkto'
 	| 'teamupcalendar'
@@ -5516,6 +5539,7 @@ export type AllProviders =
 	| 'workato'
 	| 'workday'
 	| 'workdayadaptiveplanning'
+	| 'workflowy'
 	| 'workiom'
 	| 'workiz'
 	| 'workos'

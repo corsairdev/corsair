@@ -1,0 +1,416 @@
+---
+title: "Planday API: Salary Allocations"
+sidebarTitle: "Salary Allocations"
+description: "Planday API reference for Salary Allocations: 6 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`salaryAllocations.get`
+
+Get how the salary of an employee is spread over the schedule. null means that none is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.salaryAllocations.get({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee. |
+| `date` | `string` | No | Return records from given date (inclusive). Use "yyyy-MM-dd" format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repeatingDayOfMonth` | `number \| string \| null` | No | — |
+| `repetitionMode` | `string \| number \| null` | No | — |
+| `departmentDistributions` | `object[]` | Yes | — |
+| `employeeId` | `string \| number \| null` | No | — |
+| `validFrom` | `string \| number \| null` | No | — |
+| `validTo` | `string \| number \| null` | No | — |
+| `costAllocation` | `string \| number \| null` | No | — |
+| `createdByEmployeeId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="departmentDistributions full type">
+
+```text
+{
+  department?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    isMember?: boolean | number | string | null
+  } | null,
+  weekDaysWeight?: {
+    none?: number | string | null,
+    monday?: number | string | null,
+    tuesday?: number | string | null,
+    wednesday?: number | string | null,
+    thursday?: number | string | null,
+    friday?: number | string | null,
+    saturday?: number | string | null,
+    sunday?: number | string | null
+  } | null,
+  departmentWeight?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`salaryAllocations.listHistory`
+
+List how the salary of an employee was spread over the schedule in the past.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.salaryAllocations.listHistory({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee. |
+| `from` | `string` | No | Return records from given date (inclusive). Use "yyyy-MM-dd" format. |
+| `to` | `string` | No | Return records till given date (inclusive). Use "yyyy-MM-dd" format. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  repeatingDayOfMonth?: number | string | null,
+  repetitionMode?: string | number | null,
+  departmentDistributions?: {
+    department?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      isMember?: boolean | number | string | null
+    } | null,
+    weekDaysWeight?: {
+      none?: number | string | null,
+      monday?: number | string | null,
+      tuesday?: number | string | null,
+      wednesday?: number | string | null,
+      thursday?: number | string | null,
+      friday?: number | string | null,
+      saturday?: number | string | null,
+      sunday?: number | string | null
+    } | null,
+    departmentWeight?: number | string | null
+  }[] | null,
+  employeeId?: string | number | null,
+  validFrom?: string | number | null,
+  validTo?: string | number | null,
+  costAllocation?: string | number | null,
+  createdByEmployeeId?: string | number | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setBusinessDays
+
+`salaryAllocations.setBusinessDays`
+
+Spread the monthly salary of an employee over chosen business days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.salaryAllocations.setBusinessDays({ employeeId: 614517, repetition: 'PortalStandard', from: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee. |
+| `repeatingSettingModel` | `object \| null` | No | Day of month in which repeating should happen |
+| `weeklyDepartmentDistributionModel` | `object[] \| null` | No | The departments the salary is allocated to, and which weekdays count as business days for each. Give each department its own weekdays: when two departments share a day, only one of them gets that day's salary. |
+| `repetition` | `PortalStandard \| PeriodSalary` | Yes | Use PeriodSalary when allocating by monthly salary, scheduled hours or business days, and PortalStandard when turning allocation off. |
+| `from` | `string` | Yes | Date from which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+| `to` | `string \| null` | No | Date by which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+
+<AccordionGroup>
+<Accordion title="repeatingSettingModel full type">
+
+```text
+{
+  dayOfMonth?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weeklyDepartmentDistributionModel full type">
+
+```text
+{
+  departmentId?: string | number | null,
+  weekDaysWeight: {
+    None?: number,
+    Monday?: number,
+    Tuesday?: number,
+    Wednesday?: number,
+    Thursday?: number,
+    Friday?: number,
+    Saturday?: number,
+    Sunday?: number
+  },
+  departmentWeight: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  repeatingDayOfMonth?: number | string | null,
+  repetitionMode?: string | number | null,
+  departmentDistributions?: {
+    department?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      is_member?: boolean | number | string | null
+    } | null,
+    week_days_weight?: {
+      none?: number | string | null,
+      monday?: number | string | null,
+      tuesday?: number | string | null,
+      wednesday?: number | string | null,
+      thursday?: number | string | null,
+      friday?: number | string | null,
+      saturday?: number | string | null,
+      sunday?: number | string | null
+    } | null,
+    department_weight?: number | string | null
+  }[] | null,
+  employeeId?: string | number | null,
+  validFrom?: string | number | null,
+  validTo?: string | number | null,
+  costAllocation?: string | number | null,
+  createdByEmployeeId?: string | number | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setMonthlySalary
+
+`salaryAllocations.setMonthlySalary`
+
+Spread the monthly salary of an employee over the hours they are scheduled for. The total stays the monthly salary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.salaryAllocations.setMonthlySalary({ employeeId: 614517, repetition: 'PortalStandard', from: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee. |
+| `repeatingSettingModel` | `object \| null` | No | Day of month in which repeating should happen |
+| `repetition` | `PortalStandard \| PeriodSalary` | Yes | Use PeriodSalary when allocating by monthly salary, scheduled hours or business days, and PortalStandard when turning allocation off. |
+| `from` | `string` | Yes | Date from which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+| `to` | `string \| null` | No | Date by which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+
+<AccordionGroup>
+<Accordion title="repeatingSettingModel full type">
+
+```text
+{
+  dayOfMonth?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  repeatingDayOfMonth?: number | string | null,
+  repetitionMode?: string | number | null,
+  employeeId?: string | number | null,
+  validFrom?: string | number | null,
+  validTo?: string | number | null,
+  costAllocation?: string | number | null,
+  createdByEmployeeId?: string | number | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setScheduledHours
+
+`salaryAllocations.setScheduledHours`
+
+Cost the scheduled hours of an employee by an hourly rate from salary and contract hours. The total can differ from the monthly salary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.salaryAllocations.setScheduledHours({ employeeId: 614517, repetition: 'PortalStandard', from: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee. |
+| `repeatingSettingModel` | `object \| null` | No | Day of month in which repeating should happen |
+| `repetition` | `PortalStandard \| PeriodSalary` | Yes | Use PeriodSalary when allocating by monthly salary, scheduled hours or business days, and PortalStandard when turning allocation off. |
+| `from` | `string` | Yes | Date from which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+| `to` | `string \| null` | No | Date by which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+
+<AccordionGroup>
+<Accordion title="repeatingSettingModel full type">
+
+```text
+{
+  dayOfMonth?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  repeatingDayOfMonth?: number | string | null,
+  repetitionMode?: string | number | null,
+  employeeId?: string | number | null,
+  validFrom?: string | number | null,
+  validTo?: string | number | null,
+  costAllocation?: string | number | null,
+  createdByEmployeeId?: string | number | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## turnOff
+
+`salaryAllocations.turnOff`
+
+Leave the salary of an employee out of the cost of the schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.salaryAllocations.turnOff({ employeeId: 614517, repetition: 'PortalStandard', from: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee. |
+| `repetition` | `PortalStandard \| PeriodSalary` | Yes | Use PeriodSalary when allocating by monthly salary, scheduled hours or business days, and PortalStandard when turning allocation off. |
+| `from` | `string` | Yes | Date from which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+| `to` | `string \| null` | No | Date by which salary allocation should be valid. Use "yyyy-MM-dd" format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeId?: string | number | null,
+  validFrom?: string | number | null,
+  validTo?: string | number | null,
+  costAllocation?: string | number | null,
+  createdByEmployeeId?: string | number | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

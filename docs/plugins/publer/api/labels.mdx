@@ -1,0 +1,181 @@
+---
+title: "Publer API: Labels"
+sidebarTitle: "Labels"
+description: "Publer API reference for Labels: 4 `publer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Publer API reference](/plugins/publer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`labels.list`
+
+List every label in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.labels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByType
+
+`labels.listByType`
+
+List the labels in use on posts, media or time slots.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.labels.listByType({ type: 'post' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `post \| medium \| timeslot` | Yes | medium means media library items. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`labels.remove`
+
+Delete a label and take it off everything it is on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.labels.remove({ id: '665f1a2b3c4d5e6f7a8b9c0d', type: 'post' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the label to delete |
+| `type` | `post \| medium \| timeslot` | Yes | Label type. Required - the request is rejected without it. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`labels.update`
+
+Rename a label or change its color. A new name also reaches the time slots and recycling rules that use the label.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.labels.update({
+	id: '665f1a2b3c4d5e6f7a8b9c0d',
+	body: { name: 'Q4 Launch 2026', color: '#2C6A4C' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the label to update |
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+
+
+
+---
+

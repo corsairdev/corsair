@@ -1,0 +1,182 @@
+---
+title: "Planday plugin"
+sidebarTitle: "Overview"
+description: "Schedule staff with Planday: employees, shifts, shift requests and swaps, availability, absence, punch clock, timesheets, pay rates, payroll, revenue and budgets."
+---
+
+Use **Planday** through Corsair: one client, typed API calls.
+
+In Planday, open Settings &gt; Integrations &gt; API Access as an administrator. Choose Create app, select the scopes you need, save, and press Authorize on its card. Then copy the Application ID and the Token from the card.
+
+departments.list, employeeGroups.list and employees.list give the ids that most operations need. A shift needs a department, an employee group and a date. shifts.createDraft makes a draft that employees do not see, and shifts.publishDrafts shows drafts to them. shifts.create makes a shift that is visible at once.
+
+Dates are written 2027-03-01, and shift times are in the time zone of the department. Lists take limit and offset, and paging in the reply gives the total. Employees come 50 at a time. Planday allows 20 calls a second and 750 a minute for each portal.
+
+An operation answers 403 when the app does not have its scope, or when the administrator who authorized it cannot see the department. Bank account, birth date and social security number come back only when you name them in special and the app has their own scopes. An OAuth sign-in through this plugin does not ask for those scopes, so with it these three can be neither read nor changed. Custom fields are named custom_ and a number: employees.getFieldDefinitions lists them.
+
+Planday has no webhooks, so this plugin has no events. Use modifiedFrom to see what changed.
+
+[Planday API reference](https://openapi.planday.com/api)
+
+**What you get:**
+
+- 164 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/planday better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/planday better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/planday better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/planday better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { planday } from '@corsair-dev/planday';
+
+export const corsair = createCorsair({
+	plugins: [
+		planday({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Planday credentials for the selected tenant and account. Supply `api_key`, `app_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+planday({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for planday. Until both are enabled, use the Application ID and Token of your own app.
+
+```ts
+planday({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In Planday, open Settings &gt; Integrations &gt; API Access, create an app and add your callback address under Redirect URLs. Select every scope that the plugin asks for, because Planday refuses a sign-in with others. Planday gives an Application ID and no client secret, so this works through Hub, which needs only the Application ID. Without Hub, use the Application ID and Token with the API key sign-in.
+
+```ts
+planday({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'planday',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List shifts of a week**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.planday.api.shifts.list({
+	departmentId: [6324],
+	from: '2027-03-01',
+	to: '2027-03-07',
+});
+```
+
+
+**Draft a shift**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.planday.api.shifts.createDraft({
+	departmentId: 6324,
+	employeeGroupId: 9663,
+	employeeId: 614517,
+	date: '2027-03-01',
+	startTime: '08:00',
+	endTime: '16:00',
+	allowConflicts: false,
+	useBreaks: true,
+});
+```
+
+
+See the full list on the [API](/plugins/planday/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/planday/api">
+    Every `planday.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
