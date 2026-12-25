@@ -43,9 +43,11 @@ const field = z
 		/^[A-Za-z0-9_.]+$/,
 		'use a field name such as openfda.brand_name.exact',
 	);
-/** People paste +AND+ from the openFDA docs, where the plus is an encoded space. */
+/** People paste +AND+ from the openFDA docs, where the plus is an encoded space. Phrases in quotes stay as they are. */
 const search = words.transform((text) =>
-	text.replace(/\+(AND|OR|NOT|TO)\+/g, ' $1 '),
+	text.replace(/"[^"]*"|\+(AND|OR|NOT|TO)\+/g, (part, operator) =>
+		operator ? ` ${operator} ` : part,
+	),
 );
 const paging = 'use skip or search_after, not both';
 
@@ -85,12 +87,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -159,12 +161,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -233,12 +235,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -307,12 +309,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -381,12 +383,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -455,12 +457,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -529,12 +531,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -603,12 +605,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -677,12 +679,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -751,12 +753,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -825,12 +827,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -899,12 +901,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -973,12 +975,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1047,12 +1049,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1121,12 +1123,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1195,12 +1197,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1269,12 +1271,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1343,12 +1345,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1417,12 +1419,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1491,12 +1493,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1565,12 +1567,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1639,12 +1641,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1713,12 +1715,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1787,12 +1789,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1861,12 +1863,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1935,12 +1937,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2009,12 +2011,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2083,12 +2085,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2157,12 +2159,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2231,12 +2233,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2305,12 +2307,12 @@ const operations = {
 					.max(25000)
 					.optional()
 					.describe(
-						'How many records to skip, up to 25000. Use search_after to go further.',
+						'How many records to skip, up to 25000. To go further, start without skip and follow search_after.',
 					),
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {

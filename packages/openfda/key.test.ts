@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { errorHandlers } from './error-handlers';
 import { openfda } from './index';
 
 const reply = { meta: {}, results: [] };
@@ -98,4 +99,21 @@ it('takes skip or search_after, not both', async () => {
 		sdk().drugEvents.search({ skip: 5, search_after: '0=1' }),
 	).rejects.toThrow('not both');
 	expect(sent).not.toHaveBeenCalled();
+});
+it('leaves phrases in quotes as they are', async () => {
+	const sent = answer(reply);
+	await sdk().drugEnforcement.search({
+		search: 'product_description:"A+AND+B"+AND+status:"Ongoing"',
+	});
+	expect(
+		new URL(String(sent.mock.calls[0]?.[0])).searchParams.get('search'),
+	).toBe('product_description:"A+AND+B" AND status:"Ongoing"');
+});
+it('does not repeat a 429 that gives no waiting time, as the day may be used up', async () => {
+	answer({ error: { code: 'OVER_RATE_LIMIT' } }, { status: 429 });
+	const error = await sdk()
+		.drugShortages.search(search)
+		.catch((e: Error) => e);
+	const { handler } = errorHandlers.RATE_LIMIT_ERROR;
+	expect(await handler(error as Error)).toEqual({ maxRetries: 0 });
 });

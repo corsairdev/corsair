@@ -8,7 +8,8 @@ export const errorHandlers = {
 		// The client calls fetch itself, so the retry happens here. Every operation is a read.
 		handler: async (error?: Error) => {
 			const wait = error instanceof ApiError ? error.retryAfter : undefined;
-			if ((wait ?? 0) > 60_000) return { maxRetries: 0 };
+			// Without a waiting time it can be the daily limit, where trying again is no use.
+			if (wait === undefined || wait > 60_000) return { maxRetries: 0 };
 			return {
 				maxRetries: 3,
 				retryStrategy: 'exponential_backoff' as const,
