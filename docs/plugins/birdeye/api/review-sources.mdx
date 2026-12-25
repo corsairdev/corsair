@@ -1,0 +1,199 @@
+---
+title: "Birdeye API: Review Sources"
+sidebarTitle: "Review Sources"
+description: "Birdeye API reference for Review Sources: 5 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`reviewSources.add`
+
+Add a review page to a location, so Birdeye starts collecting its reviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.birdeye.api.reviewSources.add({
+	businessId: 12345678,
+	body: { sourceAlias: 'citysearch', url: 'http://www.citysearch.com/biz/maria-da-vittorio-san-francisco' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceAlias: string,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sourceAlias` | `string \| null` | No | — |
+| `sourceName` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reviewSources.list`
+
+List the review pages Birdeye watches for a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviewSources.list({ businessId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  sourceAlias?: string | null,
+  sourceUrl?: string | null,
+  sourceName?: string | null,
+  status?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAliases
+
+`reviewSources.listAliases`
+
+List the short names of the review sources of a location, such as google.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviewSources.listAliases({ businessId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the business. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`reviewSources.remove`
+
+Stop collecting reviews from a page and remove it from the location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.reviewSources.remove({ businessId: 12345678, aggregationId: 'abcdefgh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the business. |
+| `aggregationId` | `string \| number` | Yes | Id of the aggregation to be deleted. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDefaults
+
+`reviewSources.setDefaults`
+
+Overwrite the review sources in the default request templates of businesses under a reseller with Google and Facebook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.reviewSources.setDefaults({
+	body: {
+		businessId: 1,
+		customerId: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessId: string | number,
+  customerId: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,970 @@
+---
+title: "Saleor API: Apps"
+sidebarTitle: "Apps"
+description: "Saleor API reference for Apps: 16 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`apps.activate`
+
+Turn an app on. Its webhooks and access work again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.apps.activate({ id: 'QXBwOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of app to activate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`apps.deactivate`
+
+Turn an app off. Its access and webhooks stop, and with a payment or tax app also what it does in checkouts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.apps.deactivate({ id: 'QXBwOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of app to deactivate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app with its tokens and webhooks. Deleting this app ends this connection. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.apps.delete({ id: 'QXBwOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an app to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFailedInstallation
+
+`apps.deleteFailedInstallation`
+
+Clear a failed app installation from the list.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.apps.deleteFailedInstallation({ id: 'QXBwSW5zdGFsbGF0aW9uOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of failed installation to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appInstallation` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appInstallation full type">
+
+```text
+{
+  id?: string | number | null,
+  appName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteToken
+
+`apps.deleteToken`
+
+Delete an access token of an app. What uses it loses access at once, this connection too when it is its own. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.apps.deleteToken({ id: 'QXBwVG9rZW46NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an auth token to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appToken` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appToken full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dismissProblems
+
+`apps.dismissProblems`
+
+Mark problems of this app as solved, by ids or keys. Needs Saleor 3.22 or newer.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.apps.dismissProblems({
+	input: {
+		byApp: {
+			keys: ['erp-sync'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input for dismissing app problems. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  byApp?: {
+    ids?: string[],
+    keys?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get an app with its permissions and webhooks. Another app than this one needs MANAGE_APPS.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.apps.get({ id: 'QXBwOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `author` | `string \| number \| null` | No | — |
+| `homepageUrl` | `string \| number \| null` | No | — |
+| `aboutApp` | `string \| number \| null` | No | — |
+| `supportUrl` | `string \| number \| null` | No | — |
+| `appUrl` | `string \| number \| null` | No | — |
+| `manifestUrl` | `string \| number \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+| `webhooks` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  targetUrl?: string | number | null,
+  customHeaders?: string | number | null,
+  subscriptionQuery?: string | number | null,
+  asyncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  syncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  app?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`apps.getCurrent`
+
+Get the app this connection signs in as, with its permissions and webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.apps.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `author` | `string \| number \| null` | No | — |
+| `homepageUrl` | `string \| number \| null` | No | — |
+| `aboutApp` | `string \| number \| null` | No | — |
+| `supportUrl` | `string \| number \| null` | No | — |
+| `appUrl` | `string \| number \| null` | No | — |
+| `manifestUrl` | `string \| number \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+| `webhooks` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  targetUrl?: string | number | null,
+  customHeaders?: string | number | null,
+  subscriptionQuery?: string | number | null,
+  asyncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  syncEvents?: {
+    eventType?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  app?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List the apps installed in the shop. Needs MANAGE_APPS.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.apps.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `sortBy` | `object` | No | The order. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  isActive?: boolean,
+  type?: LOCAL | THIRDPARTY
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NAME | CREATION_DATE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  identifier?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  isActive?: boolean | number | string | null,
+  created?: string | number | null,
+  version?: string | number | null,
+  author?: string | number | null,
+  homepageUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExtensions
+
+`apps.listExtensions`
+
+List what apps add to the Dashboard. Needs Saleor 3.22 or newer.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.apps.listExtensions({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  mountName?: string[],
+  targetName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  url?: string | number | null,
+  mountName?: string | number | null,
+  targetName?: string | number | null,
+  app?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstallations
+
+`apps.listInstallations`
+
+List app installations that are running or failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.apps.listInstallations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  appName?: string | number | null,
+  message?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProblems
+
+`apps.listProblems`
+
+List the problems an app reported. Without id, those of this app. Needs Saleor 3.22 or newer.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.apps.listProblems({ id: 'QXBwOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `problems` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="problems full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  message?: string | number | null,
+  count?: number | string | null,
+  isCritical?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reenableSyncWebhooks
+
+`apps.reenableSyncWebhooks`
+
+Let Saleor call an app again after it stopped because the app failed too often.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.apps.reenableSyncWebhooks({ appId: 'QXBwOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | The app ID to re-enable sync webhooks for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportProblem
+
+`apps.reportProblem`
+
+Report a problem of this app, which staff then sees in the Dashboard. The same key counts up one problem. Needs Saleor 3.22 or newer.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.apps.reportProblem({
+	input: { key: 'erp-sync', message: 'The ERP did not answer.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create an app problem. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  message: string,
+  key: string,
+  criticalThreshold?: number,
+  aggregationPeriod?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appProblem` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appProblem full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  message?: string | number | null,
+  count?: number | string | null,
+  isCritical?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryInstallation
+
+`apps.retryInstallation`
+
+Try a failed app installation again. The app gets access to the shop when it works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.apps.retryInstallation({ id: 'QXBwSW5zdGFsbGF0aW9uOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activateAfterInstallation` | `boolean` | No | Determine if app will be set active or not. |
+| `id` | `string` | Yes | ID of failed installation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appInstallation` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appInstallation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  appName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apps.update`
+
+Change the name or permissions of an app. permissions replaces the whole list, so an app loses what is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.apps.update({
+	id: 'QXBwOjcy',
+	input: {
+		permissions: ['MANAGE_ORDERS', 'MANAGE_PRODUCTS'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an app to update. |
+| `input` | `object` | Yes | Fields required to update an existing app. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  permissions?: (MANAGE_USERS | MANAGE_STAFF | IMPERSONATE_USER | MANAGE_APPS | MANAGE_OBSERVABILITY | MANAGE_CHECKOUTS | HANDLE_CHECKOUTS | HANDLE_TAXES | MANAGE_TAXES | MANAGE_CHANNELS | MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES | MANAGE_DISCOUNTS | MANAGE_GIFT_CARD | MANAGE_MENUS | MANAGE_ORDERS | MANAGE_ORDERS_IMPORT | MANAGE_PAGES | MANAGE_PAGE_TYPES_AND_ATTRIBUTES | HANDLE_PAYMENTS | MANAGE_PLUGINS | MANAGE_PRODUCTS | MANAGE_PRODUCT_TYPES_AND_ATTRIBUTES | MANAGE_SHIPPING | MANAGE_SETTINGS | MANAGE_TRANSLATIONS)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  identifier?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  isActive?: boolean | number | string | null,
+  created?: string | number | null,
+  version?: string | number | null,
+  author?: string | number | null,
+  homepageUrl?: string | number | null,
+  aboutApp?: string | number | null,
+  supportUrl?: string | number | null,
+  appUrl?: string | number | null,
+  manifestUrl?: string | number | null,
+  permissions?: {
+    code?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  webhooks?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    isActive?: boolean | number | string | null,
+    targetUrl?: string | number | null,
+    customHeaders?: string | number | null,
+    subscriptionQuery?: string | number | null,
+    asyncEvents?: {
+      eventType?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    syncEvents?: {
+      eventType?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    app?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
