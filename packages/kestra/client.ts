@@ -316,20 +316,46 @@ function hideSource(flow: Loose) {
 }
 
 const depth = (line: string) => line.length - line.trimStart().length;
+/** Where the name on a line starts, behind the dashes of a list. */
+const column = (line: string) => /^[\s]*(?:-\s+)*/.exec(line)?.[0].length ?? 0;
+/** The id of the task, input or trigger a line belongs to; it can stand above or below that line. */
+function idOf(lines: readonly string[], n: number) {
+	const own = column(lines[n]!);
+	const empty = (line: string) => /^\s*(?:#|$)/.test(line);
+	const opens = (line: string) => !empty(line) && depth(line) < own;
+	const belongs = (line: string) => empty(line) || column(line) >= own;
+	let first = n;
+	while (first > 0 && !opens(lines[first]!) && belongs(lines[first - 1]!))
+		first -= 1;
+	let last = n;
+	while (
+		last + 1 < lines.length &&
+		belongs(lines[last + 1]!) &&
+		!opens(lines[last + 1]!)
+	)
+		last += 1;
+	return lines
+		.slice(first, last + 1)
+		.filter(
+			(line) =>
+				column(line) === own && /^["']?id["']?\s*:/.test(line.slice(own)),
+		)
+		.map((line) => line.slice(own).trim());
+}
 /** Where each mark stands: its line, and the lines it belongs to, up to the top of the flow. */
 function placesOf(text: string) {
 	const lines = text.split(/\r?\n/);
 	const places: { mark: string; place: string }[] = [];
 	for (const [n, line] of lines.entries())
 		for (const [mark] of line.matchAll(MARK)) {
-			const above = [line.trim()];
+			const above = [line.trim(), ...idOf(lines, n)];
 			let at = line;
 			for (let i = n - 1; i >= 0; i -= 1) {
 				const one = lines[i]!;
 				if (!one.trim() || one.trim().startsWith('#')) continue;
 				const list = at.trim().startsWith('-') && !one.trim().startsWith('-');
 				if (depth(one) < depth(at) || (list && depth(one) === depth(at))) {
-					above.push(one.trim());
+					above.push(one.trim(), ...idOf(lines, i));
 					at = one;
 				}
 			}
@@ -932,7 +958,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (
 			now.disabled === true &&
 			now.draft !== true &&
-			!/^disabled\s*:\s*true\s*(?:#.*)?$/m.test(source)
+			!/(?:^|[\r\n])["']?disabled["']?[ \t]*:[ \t]*true[ \t]*(?:#[^\r\n]*)?(?=[\r\n]|$)/.test(
+				source,
+			)
 		)
 			throw new Error(
 				'The flow is switched off, and this source would switch it on, so nothing was changed. Keep the line disabled: true, or switch it on with flows.setEnabled first.',

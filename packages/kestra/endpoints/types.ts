@@ -58,6 +58,14 @@ const label = z.strictObject({
 	key: labelKey,
 	value: z.string().min(1).max(1000),
 });
+// Kestra sets labels such as system.correlationId itself, and they can be searched for.
+const labelFilter = z.strictObject({
+	key: z
+		.string()
+		.max(256)
+		.regex(/^[^\s:[\]]+$/, 'A label name without spaces, : [ ]'),
+	value: z.string().min(1).max(1000),
+});
 /** Below _flows Kestra keeps the flows themselves. */
 const filePath = z
 	.string()
@@ -178,7 +186,7 @@ export const kestraEndpointInputSchemas = {
 				.optional()
 				.describe('Only executions in one of these states'),
 			labels: z
-				.array(label)
+				.array(labelFilter)
 				.min(1)
 				.max(50)
 				.optional()
@@ -279,7 +287,11 @@ export const kestraEndpointInputSchemas = {
 				.optional()
 				.describe('Names of labels to take off'),
 		})
-		.refine((v) => v.set || v.remove, 'Give labels to set or to remove'),
+		.refine((v) => v.set || v.remove, 'Give labels to set or to remove')
+		.refine(
+			(v) => !v.set?.some(({ key }) => v.remove?.includes(key)),
+			'A label is in set and in remove',
+		),
 	'executions.pause': z.strictObject({
 		execution_id: runId.describe('Execution, from executions.search'),
 	}),
@@ -453,7 +465,7 @@ export const kestraEndpointInputSchemas = {
 				.describe('true also looks in the namespaces below it'),
 			q: z.string().min(1).optional().describe('Text in the id or namespace'),
 			labels: z
-				.array(label)
+				.array(labelFilter)
 				.min(1)
 				.max(50)
 				.optional()
@@ -2275,7 +2287,7 @@ export const kestraEndpointOutputSchemas = {
 	}),
 	'keyValues.set': z.looseObject({ message: text }).nullable(),
 	'keyValues.delete': z.looseObject({ message: text }).nullable(),
-	'outputs.get': z.looseObject({ file: text }),
+	'outputs.get': map.nullable(),
 	'outputs.listTasks': z.array(
 		z.looseObject({
 			taskId: text.nullish(),
@@ -2283,9 +2295,7 @@ export const kestraEndpointOutputSchemas = {
 			inline: flag.nullish(),
 		}),
 	),
-	'outputs.getTask': z.looseObject({
-		values: z.looseObject({ city: text.nullish(), password: text.nullish() }),
-	}),
+	'outputs.getTask': map.nullable(),
 	'secrets.list': z.looseObject({
 		readOnly: flag.nullish(),
 		results: z.array(z.looseObject({ key: text.nullish() })),

@@ -569,6 +569,7 @@ export const routes = {
 	'outputs.get': {
 		method: 'GET',
 		path: '/{tenant}/outputs/executions/{execution_id}',
+		empty: true,
 		riskLevel: 'read',
 		description: 'Gives the outputs of the flow for one execution.',
 	},
@@ -581,6 +582,7 @@ export const routes = {
 	'outputs.getTask': {
 		method: 'GET',
 		path: '/{tenant}/outputs/tasks/{execution_id}/{task_run_id}',
+		empty: true,
 		riskLevel: 'read',
 		description: 'Gives the outputs of one task of an execution.',
 	},

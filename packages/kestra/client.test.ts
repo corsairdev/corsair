@@ -1,5 +1,6 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import { kestraEndpointOutputSchemas as outputs } from './endpoints/types';
 import { kestraEndpointInputSchemas as inputs, kestra } from './index';
 
 const login = {
@@ -354,6 +355,70 @@ test('puts a secret back only on the line where it stood', async () => {
 		expect(paths()).toEqual(['GET main/flows/shop.orders/release?source=true']);
 	}
 });
+
+test('a secret of one task does not go into another one', async () => {
+	const task = (id: string, password: string) => ({
+		type: 'io.kestra.plugin.jdbc.postgresql.Query',
+		id,
+		password,
+	});
+	const lines = (id: string, password: string) =>
+		`  - type: io.kestra.plugin.jdbc.postgresql.Query\n    # login\n\n    password: "${password}"\n    sql: select 1\n    id: ${id}\n`;
+	const both = {
+		...secretFlow,
+		inputs: [],
+		triggers: [],
+		tasks: [task('first', 'dbsecret1'), task('second', 'dbsecret2')],
+		source: `id: release\nnamespace: shop.orders\ntasks:\n${lines('first', 'dbsecret1')}${lines('second', 'dbsecret2')}`,
+	};
+	replies = [json(both)];
+	const { source } = Object(await send(options, 'flows.get', FL));
+	const [one, two] = source.match(/__hidden_3_\d__/g);
+	expect(one).not.toBe(two);
+	replies = [json(both)];
+	await expect(
+		send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: source.replace(two, one),
+		}),
+	).rejects.toThrow('where flows.get showed it');
+	calls = [];
+	replies = [json(both), json({ ...both, revision: 4 })];
+	await send(options, 'flows.update', {
+		...FL,
+		revision: 3,
+		source: source.replaceAll('select 1', 'select 2'),
+	});
+	expect(calls[1]?.body).toBe(both.source.replaceAll('select 1', 'select 2'));
+});
+
+test.each(['\u2028', '\u2029'])(
+	'a line that only looks like one does not keep a flow off: %j',
+	async (end) => {
+		const off = {
+			id: 'release',
+			namespace: 'shop.orders',
+			revision: 3,
+			disabled: true,
+			tasks: [],
+			source: 'id: release\ndisabled: true\n',
+		};
+		replies = [json(off)];
+		const source = `id: release\ndescription: "x${end}disabled: true"\n`;
+		await expect(
+			send(options, 'flows.update', { ...FL, revision: 3, source }),
+		).rejects.toThrow('switch it on');
+		calls = [];
+		replies = [json(off), json({ ...off, revision: 4 })];
+		await send(options, 'flows.update', {
+			...FL,
+			revision: 3,
+			source: 'id: release\n"disabled": true # for now\n',
+		});
+		expect(calls).toHaveLength(2);
+	},
+);
 
 test('takes the lines it found from the source without its secrets', async () => {
 	const found = (id: string, line: number) => ({
@@ -1243,6 +1308,15 @@ test.each<[string, Id, Record<string, unknown>]>([
 	['no content', 'files.write', { namespace: 'shop', path: '/a' }],
 	['no labels to change', 'executions.updateLabels', { execution_id: E1 }],
 	[
+		'one label to set and to remove',
+		'executions.updateLabels',
+		{
+			execution_id: E1,
+			set: [{ key: 'team', value: 'nice' }],
+			remove: ['team'],
+		},
+	],
+	[
 		'a backfill that ends before it starts',
 		'triggers.createBackfill',
 		{ ...TR, start: '2026-12-02T00:00:00Z', end: '2026-12-01T00:00:00Z' },
@@ -1385,3 +1459,24 @@ test.each(examples)(
 		if (body.length) expect([calls.at(-1)?.body]).toEqual(body);
 	},
 );
+
+test('labels of Kestra itself can be searched for, but not set', () => {
+	const labels = [{ key: 'system.correlationId', value: 'x' }];
+	expect(
+		inputs['executions.search'].safeParse({ labels }).error,
+	).toBeUndefined();
+	expect(inputs['flows.search'].safeParse({ labels }).error).toBeUndefined();
+	expect(
+		inputs['executions.updateLabels'].safeParse({
+			execution_id: E1,
+			set: labels,
+		}).success,
+	).toBe(false);
+});
+
+test('outputs can have any names', () => {
+	expect(outputs['outputs.get'].parse({ count: 1 })).toEqual({ count: 1 });
+	expect(outputs['outputs.getTask'].parse({ rows: [1] })).toEqual({
+		rows: [1],
+	});
+});
