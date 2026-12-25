@@ -200,15 +200,14 @@ await corsair.sakari.api.workflows.create({
     id: string,
     type: standard | timeout | error,
     source: string,
-    target?: string,
-    value?: string | boolean | number
+    target?: string | null,
+    value?: string | boolean | number | null
   }[],
   properties?: {
     name: string,
     dataType: string | number | boolean | date,
-    created?: {
-    }
-  }[]
+    created?: Record<string, JsonValue> | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -2054,7 +2053,7 @@ await corsair.sakari.api.workflows.updateNode({
 
 `workflows.updateVersion`
 
-Replace all steps of a version. A version that is at work may text people by the new steps. Read it with workflows.getVersion and send everything back with your changes.
+Replace all steps of a version. A version that is at work may text people by the new steps. Read it with workflows.getVersion and give back all nodes, edges and properties of its definition with your changes.
 
 **Risk:** `destructive`
 
@@ -2087,7 +2086,7 @@ await corsair.sakari.api.workflows.updateVersion({
 | `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
 | `nodes` | `object[]` | Yes | The steps. Copy their form from workflows.getVersion |
 | `edges` | `object[]` | Yes | What leads from one step to the next |
-| `properties` | `object[]` | No | Values the workflow keeps |
+| `properties` | `object[] \| null` | No | Values the workflow keeps |
 
 <AccordionGroup>
 <Accordion title="nodes full type">
@@ -2112,8 +2111,8 @@ await corsair.sakari.api.workflows.updateVersion({
   id: string,
   type: standard | timeout | error,
   source: string,
-  target?: string,
-  value?: string | boolean | number
+  target?: string | null,
+  value?: string | boolean | number | null
 }[]
 ```
 </Accordion>
@@ -2124,9 +2123,8 @@ await corsair.sakari.api.workflows.updateVersion({
 {
   name: string,
   dataType: string | number | boolean | date,
-  created?: {
-  }
-}[]
+  created?: Record<string, JsonValue> | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>

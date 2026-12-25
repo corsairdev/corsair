@@ -55,6 +55,26 @@ test.each([
 		},
 	],
 	[
+		'dripCampaigns.update',
+		{
+			dripCampaignId: '1',
+			name: 'Welcome',
+			description: null,
+			trigger: {
+				type: 'list',
+				delay,
+				list: null,
+				group: null,
+				groups: [],
+				message: null,
+			},
+			messages: [
+				{ id: 'm1', message: 'Hi', delay, media: [], stats: null },
+				{ id: 'm2', message: 'Yo', delay, media: null },
+			],
+		},
+	],
+	[
 		'workflows.updateVersion',
 		{
 			workflowId: '1',

@@ -42,24 +42,71 @@ const edge = z.strictObject({
 	id: z.string().min(1),
 	type: z.enum(['standard', 'timeout', 'error']),
 	source: z.string().min(1),
-	target: z.string().optional(),
-	value: z.union([z.string(), z.boolean(), z.number()]).optional(),
+	target: z.string().nullish(),
+	value: z.union([z.string(), z.boolean(), z.number()]).nullish(),
 });
+/** What a reply holds beside the values that can be written. It is not sent back. */
+const asRead = z.record(z.string(), z.json()).nullish();
+const properties = z
+	.array(
+		z.strictObject({
+			name: z.string().min(1),
+			dataType: z.enum(['string', 'number', 'boolean', 'date']),
+			created: asRead,
+		}),
+	)
+	.nullish();
 const definition = z.strictObject({
 	nodes: z.array(node).min(1).max(500),
 	edges: z.array(edge).max(1000),
-	properties: z
-		.array(
-			z.strictObject({
-				name: z.string().min(1),
-				dataType: z.enum(['string', 'number', 'boolean', 'date']),
-				created: z.looseObject({}).optional(),
-			}),
-		)
-		.optional(),
+	properties,
 });
+// These take a drip campaign the way dripCampaigns.get shows it, empty places included.
 /** A list or group as it was read. Only these two are sent back. */
-const named = z.looseObject({ id: z.string(), name: z.string().optional() });
+const named = z.looseObject({ id: z.string(), name: z.string().nullish() });
+const wait = z.strictObject({
+	days: z.number().min(0),
+	hours: z.number().min(0),
+	minutes: z.number().min(0),
+});
+const dripTrigger = z.strictObject({
+	type: z.string(),
+	message: z.string().nullish(),
+	groups: z.array(named).nullish(),
+	list: named.nullish(),
+	group: named.nullish(),
+	delay: wait.describe('How long to wait after it'),
+});
+const dripMessages = z
+	.array(
+		z
+			.strictObject({
+				id: z
+					.union([z.string().min(1), z.number()])
+					.nullish()
+					.describe('Id of a message that is already there'),
+				message: z.string(),
+				media: z
+					.array(
+						z.strictObject({
+							url: z.url({ protocol: /^https$/ }),
+							type: z.string().nullish(),
+							name: z.string().nullish(),
+							filename: z.string().nullish(),
+						}),
+					)
+					.max(10)
+					.nullish(),
+				delay: wait.describe('How long to wait before it'),
+				stats: asRead,
+			})
+			.refine(
+				({ message, media }) => message !== '' || media?.length,
+				'Give each message a text or a file',
+			),
+	)
+	.min(1)
+	.max(100);
 const executions = z.looseObject({
 	id: z.union([z.string(), z.number()]).nullish(),
 	status: z.string().nullish(),
@@ -1932,51 +1979,13 @@ export const sakariEndpointInputSchemas = {
 				'Id of the account. Without it, the one from the connection is used',
 			),
 		name: z.string().min(1).describe('Name of the drip campaign'),
-		description: z.string().optional(),
-		trigger: z
-			.strictObject({
-				type: z.string(),
-				message: z.string().optional(),
-				groups: z.array(named).optional(),
-				list: named.optional(),
-				group: named.optional(),
-				delay: z
-					.strictObject({
-						days: z.number().min(0),
-						hours: z.number().min(0),
-						minutes: z.number().min(0),
-					})
-					.describe('How long to wait after it'),
-			})
-			.describe('What starts it for a contact, as dripCampaigns.get shows it'),
-		messages: z
-			.array(
-				z.strictObject({
-					id: id.optional(),
-					message: z.string().min(1),
-					media: z
-						.array(
-							z.strictObject({
-								url: z.url({ protocol: /^https$/ }),
-								type: z.string().optional(),
-								name: z.string().optional(),
-								filename: z.string().optional(),
-							}),
-						)
-						.min(1)
-						.max(10)
-						.optional(),
-					delay: z.strictObject({
-						days: z.number().min(0),
-						hours: z.number().min(0),
-						minutes: z.number().min(0),
-					}),
-					stats: z.looseObject({}).optional(),
-				}),
-			)
-			.min(1)
-			.max(100)
-			.describe('All texts, in order, as dripCampaigns.get shows them'),
+		description: z.string().nullish().optional(),
+		trigger: dripTrigger.describe(
+			'What starts it for a contact, as dripCampaigns.get shows it',
+		),
+		messages: dripMessages.describe(
+			'All texts, in order, as dripCampaigns.get shows them',
+		),
 	}),
 	'dripCampaigns.delete': z.strictObject({
 		dripCampaignId: segment.describe(
@@ -2846,16 +2855,7 @@ export const sakariEndpointInputSchemas = {
 			.array(edge)
 			.max(1000)
 			.describe('What leads from one step to the next'),
-		properties: z
-			.array(
-				z.strictObject({
-					name: z.string().min(1),
-					dataType: z.enum(['string', 'number', 'boolean', 'date']),
-					created: z.looseObject({}).optional(),
-				}),
-			)
-			.optional()
-			.describe('Values the workflow keeps'),
+		properties: properties.optional().describe('Values the workflow keeps'),
 	}),
 	'workflows.deleteVersion': z.strictObject({
 		workflowId: segment.describe('Id of the workflow, from workflows.list'),
@@ -3068,16 +3068,25 @@ export const sakariEndpointInputSchemas = {
 			.min(1)
 			.describe('Events to send'),
 	}),
-	'webhooks.unsubscribe': z.strictObject({
-		accountId: segment
-			.optional()
-			.describe(
-				'Id of the account. Without it, the one from the connection is used',
-			),
-		url: z
-			.url({ protocol: /^https?$/ })
-			.describe('The whole address, as it was given to webhooks.subscribe'),
-	}),
+	'webhooks.unsubscribe': z
+		.strictObject({
+			accountId: segment
+				.optional()
+				.describe(
+					'Id of the account. Without it, the one from the connection is used',
+				),
+			url: z
+				.url({ protocol: /^https?$/ })
+				.optional()
+				.describe('The whole address, as it was given to webhooks.subscribe'),
+			webhookId: id
+				.optional()
+				.describe('Id of the webhook, from webhooks.list'),
+		})
+		.refine(
+			({ url, webhookId }) => (url === undefined) !== (webhookId === undefined),
+			'Give webhookId or url',
+		),
 	'files.share': z.strictObject({
 		media: FileInputSchema.describe('The file'),
 	}),

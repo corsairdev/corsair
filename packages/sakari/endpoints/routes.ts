@@ -464,7 +464,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the trigger and messages of a drip campaign. Read it with dripCampaigns.get first and send everything back with your changes, with the id of each message that stays. An active one texts people with the new messages, which uses the balance.',
+			'Replace the trigger and messages of a drip campaign. Read it with dripCampaigns.get first and give back its name, description, trigger and messages with your changes, with the id of each message that stays. An active one texts people with the new messages, which uses the balance.',
 	},
 	'dripCampaigns.delete': {
 		method: 'DELETE',
@@ -800,7 +800,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace all steps of a version. A version that is at work may text people by the new steps. Read it with workflows.getVersion and send everything back with your changes.',
+			'Replace all steps of a version. A version that is at work may text people by the new steps. Read it with workflows.getVersion and give back all nodes, edges and properties of its definition with your changes.',
 	},
 	'workflows.deleteVersion': {
 		method: 'DELETE',
@@ -898,7 +898,7 @@ export const routes = {
 		query: ['limit', 'offset'],
 		riskLevel: 'read',
 		description:
-			'List the addresses Sakari sends events to. Passwords and query values in an address are hidden.',
+			'List the addresses Sakari sends events to. Only the server of each address is shown, as the rest can hold a token.',
 	},
 	'webhooks.subscribe': {
 		method: 'POST',
@@ -913,7 +913,8 @@ export const routes = {
 		path: '/v1/accounts/{accountId}/webhooks/{url}',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Stop sending events to an address.',
+		description:
+			'Stop sending events to an address. Give the id of the webhook or its whole address.',
 	},
 	'files.share': {
 		method: 'POST',

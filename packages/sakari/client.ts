@@ -207,6 +207,13 @@ const WHOLE: Partial<Record<Id, Whole>> = {
 	},
 };
 
+/** A place that was read as empty has nothing to send back. */
+const filled = (values: unknown): Loose =>
+	Object.fromEntries(
+		Object.entries(Object(values)).filter(
+			([, value]) => value != null && !(Array.isArray(value) && !value.length),
+		),
+	);
 const defined = (values: Loose): Loose =>
 	Object.fromEntries(
 		Object.entries(values).filter(([, value]) => value !== undefined),
@@ -244,31 +251,43 @@ function campaign(record: Loose, kept: Loose): Loose {
 function writable(id: Id, args: Loose): Loose {
 	const named = (value: unknown) =>
 		value && pick(Object(value), ['id', 'name']);
+	const edges = (value: unknown) => list(value).map(filled);
 	const properties = (value: unknown) =>
-		value && list(value).map((one) => pick(Object(one), ['name', 'dataType']));
+		value
+			? list(value).map((one) => pick(Object(one), ['name', 'dataType']))
+			: undefined;
 	if (id === 'dripCampaigns.update') {
 		const trigger = Object(args.trigger);
 		return {
-			...args,
-			trigger: defined({
+			...defined({ ...args, description: args.description ?? undefined }),
+			trigger: filled({
 				...trigger,
 				list: named(trigger.list),
 				group: named(trigger.group),
-				groups: trigger.groups && list(trigger.groups).map(named),
+				groups: list(trigger.groups).map(named),
 			}),
 			messages: list(args.messages).map((one) =>
-				defined({ ...Object(one), stats: undefined }),
+				filled({
+					...Object(one),
+					media: list(Object(one).media).map(filled),
+					stats: undefined,
+				}),
 			),
 		};
 	}
 	if (id === 'workflows.updateVersion')
-		return defined({ ...args, properties: properties(args.properties) });
+		return defined({
+			...args,
+			edges: edges(args.edges),
+			properties: properties(args.properties),
+		});
 	if (id === 'workflows.create' && args.definition) {
 		const definition = Object(args.definition);
 		return {
 			...args,
 			definition: defined({
 				...definition,
+				edges: edges(definition.edges),
 				properties: properties(definition.properties),
 			}),
 		};
@@ -314,6 +333,25 @@ export async function send(resolved: string, id: Id, given: Loose) {
 			);
 	}
 	if (id === 'webhooks.unsubscribe') {
+		if (args.webhookId !== undefined) {
+			const { data } = Object(
+				await call(
+					'webhooks.list',
+					routes['webhooks.list'],
+					pick(args, ['accountId']),
+				),
+			);
+			const { destination } = Object(
+				list(data).find(
+					(one) => String(Object(one).id) === String(args.webhookId),
+				),
+			);
+			if (typeof destination !== 'string' || !destination)
+				throw new Error(
+					'Sakari webhooks.unsubscribe: there is no webhook with this id, so nothing was changed. webhooks.list has the ids.',
+				);
+			args = { ...pick(args, ['accountId']), url: destination };
+		}
 		refuseHidden(args.url);
 		// The one place where a path part is an address, slashes included.
 		const address = encodeURIComponent(String(args.url));

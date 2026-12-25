@@ -2781,7 +2781,7 @@ await corsair.sakari.api.dripCampaigns.migrateToWorkflow({ dripCampaignId: 'abc1
 
 `dripCampaigns.update`
 
-Replace the trigger and messages of a drip campaign. Read it with dripCampaigns.get first and send everything back with your changes, with the id of each message that stays. An active one texts people with the new messages, which uses the balance.
+Replace the trigger and messages of a drip campaign. Read it with dripCampaigns.get first and give back its name, description, trigger and messages with your changes, with the id of each message that stays. An active one texts people with the new messages, which uses the balance.
 
 **Risk:** `destructive`
 
@@ -2809,7 +2809,7 @@ await corsair.sakari.api.dripCampaigns.update({
 | `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
 | `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
 | `name` | `string` | Yes | Name of the drip campaign |
-| `description` | `string` | No | — |
+| `description` | `string \| null` | No | — |
 | `trigger` | `object` | Yes | What starts it for a contact, as dripCampaigns.get shows it |
 | `messages` | `object[]` | Yes | All texts, in order, as dripCampaigns.get shows them |
 
@@ -2819,19 +2819,19 @@ await corsair.sakari.api.dripCampaigns.update({
 ```text
 {
   type: string,
-  message?: string,
+  message?: string | null,
   groups?: {
     id: string,
-    name?: string
-  }[],
+    name?: string | null
+  }[] | null,
   list?: {
     id: string,
-    name?: string
-  },
+    name?: string | null
+  } | null,
   group?: {
     id: string,
-    name?: string
-  },
+    name?: string | null
+  } | null,
   delay: {
     days: number,
     hours: number,
@@ -2845,21 +2845,20 @@ await corsair.sakari.api.dripCampaigns.update({
 
 ```text
 {
-  id?: string | number,
+  id?: string | number | null,
   message: string,
   media?: {
     url: string,
-    type?: string,
-    name?: string,
-    filename?: string
-  }[],
+    type?: string | null,
+    name?: string | null,
+    filename?: string | null
+  }[] | null,
   delay: {
     days: number,
     hours: number,
     minutes: number
   },
-  stats?: {
-  }
+  stats?: Record<string, JsonValue> | null
 }[]
 ```
 </Accordion>

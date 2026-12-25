@@ -216,11 +216,29 @@ it('confirms the values of automatic top-ups', async () => {
 
 describe('webhooks', () => {
 	const url = 'https://example.org/hook?token=private';
-	it('hide the query values of an address', async () => {
+	it('show only the server of an address', async () => {
 		reply(token(), ok([{ id: '1', destination: url }]));
 		expect(await send(options, 'webhooks.list', {})).toMatchObject({
-			data: [{ id: '1', destination: 'https://example.org/hook?token=[set]' }],
+			data: [{ id: '1', destination: 'https://example.org/[set]' }],
 		});
+	});
+
+	it('stop by id, with the address as it was saved', async () => {
+		reply(
+			token(),
+			ok([{ id: '1', destination: url }]),
+			new Response(null, { status: 204 }),
+		);
+		await send(options, 'webhooks.unsubscribe', { webhookId: '1' });
+		expect(calls()[2]).toMatchObject({
+			method: 'DELETE',
+			url: `v1/accounts/acc5/webhooks/${encodeURIComponent(url)}`,
+		});
+		reply(ok([{ id: '1', destination: url }]));
+		await expect(
+			send(options, 'webhooks.unsubscribe', { webhookId: '2' }),
+		).rejects.toThrow('nothing was changed');
+		expect(calls()).toHaveLength(4);
 	});
 
 	it('take the whole address only', async () => {
@@ -408,7 +426,11 @@ it('sends back only what can be written', async () => {
 			groups: [{ id: 'g1', numbers: [] }],
 			delay,
 		},
-		messages: [{ id: 'm1', message: 'Hi', delay, stats: { entered: 4 } }],
+		messages: [
+			{ id: 'm1', message: 'Hi', delay, media: null, stats: { entered: 4 } },
+			{ id: 'm2', message: 'Yo', delay, media: [], stats: null },
+		],
+		description: null,
 	});
 	expect(calls()[1]?.body).toEqual({
 		name: 'a',
@@ -418,7 +440,10 @@ it('sends back only what can be written', async () => {
 			groups: [{ id: 'g1' }],
 			delay,
 		},
-		messages: [{ id: 'm1', message: 'Hi', delay }],
+		messages: [
+			{ id: 'm1', message: 'Hi', delay },
+			{ id: 'm2', message: 'Yo', delay },
+		],
 	});
 	const steps = { nodes: [], edges: [] };
 	const value = { name: 'visits', dataType: 'number' };
