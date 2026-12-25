@@ -141,9 +141,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(pocketbaseEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -376,17 +378,21 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 // Names in a path, which can have a space or a sign in them.
 const NAMES: Partial<Record<Id, readonly string[]>> = { 'crons.run': ['id'] };
 const LISTS: readonly Id[] = ['records.list', 'collections.list', 'logs.list'];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'records.list',
-	'records.get',
-	'records.create',
-	'records.update',
-	'records.updateFiles',
-	'records.batch',
-	'files.download',
-	'accounts.create',
-	'accounts.update',
-	'collections.createView',
-	'collections.update',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'records.list': 'never gives what a visitor may see for the whole answer',
+	'records.get': 'returns the id beside the fields %s',
+	'records.create': 'reads the collection first, then creates the record',
+	'records.update': 'returns the id beside the fields %s',
+	'records.updateFiles': 'adds and removes files',
+	'records.batch':
+		'a batch leaves the collections of the server alone, also by their id',
+	'files.download': 'downloads a file with a token of its own',
+	'accounts.create':
+		'creates and changes accounts, and never repeats the password',
+	'accounts.update':
+		'creates and changes accounts, and never repeats the password',
+	'collections.createView': 'a view is made by its own operation',
+	'collections.update':
+		'other settings of a collection go beside the named ones',
+};
