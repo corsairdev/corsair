@@ -67,10 +67,14 @@ it.each([500, 503, 408])(
 		mock()
 			.mockResolvedValueOnce(started(location))
 			.mockResolvedValueOnce(new Response(null, { status: 200 }))
-			.mockResolvedValueOnce(Response.json({}, { status }));
-		await expect(
-			endpoints.files.upload(ctx, { appID: 'app1', file }),
-		).rejects.toThrow(
+			.mockResolvedValueOnce(
+				Response.json({}, { status, headers: { 'Retry-After': '4' } }),
+			);
+		const error = await endpoints.files
+			.upload(ctx, { appID: 'app1', file })
+			.catch((e) => e);
+		expect(error).toMatchObject({ status, retryAfter: 4000 });
+		expect(error.message).toMatch(
 			/may have published the file.*upload-123.*Check the outcome/,
 		);
 	},

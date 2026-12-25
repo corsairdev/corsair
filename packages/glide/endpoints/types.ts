@@ -2,10 +2,12 @@ import { z } from 'zod';
 
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
-// One path segment. encodeURIComponent handles the rest.
+// One path segment. What could lead to another route is refused, encoded or not,
+// and encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!['.', '..'].includes(String(v)) &&
+		!/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Below, z.json() and open records stand where the reference gives no fixed shape,
 // or where the keys are the customer's own.
