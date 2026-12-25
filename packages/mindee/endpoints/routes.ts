@@ -124,7 +124,8 @@ export const routes = {
 		query: ['name', 'model_type', 'page', 'per_page'],
 		own: true,
 		riskLevel: 'read',
-		description: 'List the models of the organization, with their webhooks.',
+		description:
+			'List the models of the organization, with their webhooks. Only the host of a webhook address is shown, as the rest can hold a token.',
 	},
 	'ragDocuments.list': {
 		method: 'GET',

@@ -32,6 +32,23 @@ function problem(status: number, body: unknown, id: string): Problem {
 	};
 }
 
+// A webhook address can carry a token in its path or query, so only its host is shown.
+// The reply has passed no schema yet.
+function hosts(reply: unknown) {
+	const { models } = Object(reply);
+	for (const model of Array.isArray(models) ? models : []) {
+		const { webhooks } = Object(model);
+		for (const hook of Array.isArray(webhooks) ? webhooks : []) {
+			if (typeof hook?.url !== 'string') continue;
+			const { origin, href } = URL.canParse(hook.url)
+				? new URL(hook.url)
+				: { origin: '', href: '' };
+			if (href !== `${origin}/`) hook.url = `${origin}/...`;
+		}
+	}
+	return reply;
+}
+
 const json = (value: unknown) =>
 	value === undefined ? undefined : JSON.stringify(value);
 
@@ -46,6 +63,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		run(id, routes[id], { ...target, query }, values, problem);
 	// Without this a finished job redirects to its result.
 	if (id === 'jobs.get') return call(args, { redirect: 'false' });
+	if (id === 'models.list') return hosts(await call(args));
 	if (!id.startsWith('documents.')) return call(args);
 	const {
 		webhook_ids,

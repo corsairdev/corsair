@@ -25,6 +25,6 @@ const result = await corsair.mindee.api.models.list({"model_type": "extraction",
 
 ## Good to know
 
-Works with models made on app.mindee.com, the current platform. Sending a file answers at once with a job. Ask jobs.get until it is Processed, then read the result, or let Mindee send the result to a webhook. A webhook is made on the page of the model in Mindee, where you also copy its signing secret. Save that as webhookSecret, and give the id of the webhook in webhook_ids when you send a file. Each webhook has a secret of its own, so use one webhook for each connection. Mindee sends a result again when your server does not answer with 200, so skip an inferenceId you have seen.
+Works with models made on app.mindee.com, the current platform. Sending a file answers at once with a job. Ask jobs.get until it is Processed, then read the result, or let Mindee send the result to a webhook. A webhook is made on the page of the model in Mindee, where you also copy its signing secret. With one Mindee account for everyone, give it to the plugin as webhookSecret. With an account for each of your customers, save it with the key of that customer as webhook_signature. Then give the id of the webhook in webhook_ids when you send a file. Each webhook has a secret of its own, so use one webhook for each connection. Mindee sends a result again when your server does not answer with 200, so skip an inferenceId you have seen.
 
 [Mindee API reference](https://docs.mindee.com/integrations/api-reference)

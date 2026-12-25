@@ -135,6 +135,29 @@ test('sends both sides of an identity document under one name', async () => {
 	]);
 });
 
+test('shows only the host of a webhook address', async () => {
+	const hook = (url: string) => ({ id: model_id, name: 'Orders', url });
+	const model = (webhooks: unknown[]) => ({
+		models: [{ id: model_id, name: 'A', model_type: 'ocr', webhooks }],
+		pagination: { page: 1, per_page: 50, total_items: 1, total_pages: 1 },
+	});
+	mock.mockResolvedValue(
+		json(
+			model([
+				hook('https://hooks.example.org/in/T0k3n?key=T0k3n'),
+				hook('https://hooks.example.org'),
+				hook('T0k3n'),
+			]),
+		),
+	);
+	const { models } = await app().models.list({});
+	expect(models[0]?.webhooks?.map(({ url }) => url)).toEqual([
+		'https://hooks.example.org/...',
+		'https://hooks.example.org',
+		'/...',
+	]);
+});
+
 test('asks for a job without the redirect', async () => {
 	mock.mockResolvedValue(json(job));
 	await app().jobs.get({ job_id: job.job.id });

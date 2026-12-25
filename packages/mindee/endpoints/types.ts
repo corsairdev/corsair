@@ -196,30 +196,34 @@ const singleValueFieldReply = z.looseObject({
 			count,
 			text,
 			z.array(
-				z.union([
-					flag,
-					count,
-					text,
-					z.array(
-						z.union([
-							flag,
-							count,
-							text,
-							z.array(open),
-							z.record(z.string(), open),
-						]),
-					),
-					z.record(
-						z.string(),
-						z.union([
-							flag,
-							count,
-							text,
-							z.array(open),
-							z.record(z.string(), open),
-						]),
-					),
-				]),
+				z
+					.union([
+						flag,
+						count,
+						text,
+						z.array(
+							z
+								.union([
+									flag,
+									count,
+									text,
+									z.array(open.nullable()),
+									z.record(z.string(), open),
+								])
+								.nullable(),
+						),
+						z.record(
+							z.string(),
+							z.union([
+								flag,
+								count,
+								text,
+								z.array(open.nullable()),
+								z.record(z.string(), open),
+							]),
+						),
+					])
+					.nullable(),
 			),
 			z.record(
 				z.string(),
@@ -228,13 +232,15 @@ const singleValueFieldReply = z.looseObject({
 					count,
 					text,
 					z.array(
-						z.union([
-							flag,
-							count,
-							text,
-							z.array(open),
-							z.record(z.string(), open),
-						]),
+						z
+							.union([
+								flag,
+								count,
+								text,
+								z.array(open.nullable()),
+								z.record(z.string(), open),
+							])
+							.nullable(),
 					),
 					z.record(
 						z.string(),
@@ -242,7 +248,7 @@ const singleValueFieldReply = z.looseObject({
 							flag,
 							count,
 							text,
-							z.array(open),
+							z.array(open.nullable()),
 							z.record(z.string(), open),
 						]),
 					),
@@ -261,13 +267,15 @@ const objectFieldReply = z.looseObject({
 				count,
 				text,
 				z.array(
-					z.union([
-						flag,
-						count,
-						text,
-						z.array(open),
-						z.record(z.string(), open),
-					]),
+					z
+						.union([
+							flag,
+							count,
+							text,
+							z.array(open.nullable()),
+							z.record(z.string(), open),
+						])
+						.nullable(),
 				),
 				z.record(
 					z.string(),
@@ -275,7 +283,7 @@ const objectFieldReply = z.looseObject({
 						flag,
 						count,
 						text,
-						z.array(open),
+						z.array(open.nullable()),
 						z.record(z.string(), open),
 					]),
 				),
@@ -291,30 +299,34 @@ const valueItemReply = z.looseObject({
 			count,
 			text,
 			z.array(
-				z.union([
-					flag,
-					count,
-					text,
-					z.array(
-						z.union([
-							flag,
-							count,
-							text,
-							z.array(open),
-							z.record(z.string(), open),
-						]),
-					),
-					z.record(
-						z.string(),
-						z.union([
-							flag,
-							count,
-							text,
-							z.array(open),
-							z.record(z.string(), open),
-						]),
-					),
-				]),
+				z
+					.union([
+						flag,
+						count,
+						text,
+						z.array(
+							z
+								.union([
+									flag,
+									count,
+									text,
+									z.array(open.nullable()),
+									z.record(z.string(), open),
+								])
+								.nullable(),
+						),
+						z.record(
+							z.string(),
+							z.union([
+								flag,
+								count,
+								text,
+								z.array(open.nullable()),
+								z.record(z.string(), open),
+							]),
+						),
+					])
+					.nullable(),
 			),
 			z.record(
 				z.string(),
@@ -323,13 +335,15 @@ const valueItemReply = z.looseObject({
 					count,
 					text,
 					z.array(
-						z.union([
-							flag,
-							count,
-							text,
-							z.array(open),
-							z.record(z.string(), open),
-						]),
+						z
+							.union([
+								flag,
+								count,
+								text,
+								z.array(open.nullable()),
+								z.record(z.string(), open),
+							])
+							.nullable(),
 					),
 					z.record(
 						z.string(),
@@ -337,7 +351,7 @@ const valueItemReply = z.looseObject({
 							flag,
 							count,
 							text,
-							z.array(open),
+							z.array(open.nullable()),
 							z.record(z.string(), open),
 						]),
 					),
@@ -355,13 +369,15 @@ const objectItemReply = z.looseObject({
 				count,
 				text,
 				z.array(
-					z.union([
-						flag,
-						count,
-						text,
-						z.array(open),
-						z.record(z.string(), open),
-					]),
+					z
+						.union([
+							flag,
+							count,
+							text,
+							z.array(open.nullable()),
+							z.record(z.string(), open),
+						])
+						.nullable(),
 				),
 				z.record(
 					z.string(),
@@ -369,7 +385,7 @@ const objectItemReply = z.looseObject({
 						flag,
 						count,
 						text,
-						z.array(open),
+						z.array(open.nullable()),
 						z.record(z.string(), open),
 					]),
 				),
@@ -644,7 +660,7 @@ export const mindeeEndpointInputSchemas = {
 										unique_values: z.boolean().optional(),
 										description: z.string(),
 										guidelines: z.string().nullable().optional(),
-										classification_values: z.array(open).optional(),
+										classification_values: z.array(z.string()).optional(),
 										type: z.enum([
 											'string',
 											'number',
