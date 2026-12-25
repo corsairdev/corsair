@@ -1,0 +1,170 @@
+---
+title: "Karbon API: Users"
+sidebarTitle: "Users"
+description: "Karbon API reference for Users: 3 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Add a user to the Karbon account. It gives them access and can add a paid seat. New users join through an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.users.create({
+	body: { Name: 'Rodney Muller', EmailAddress: 'rodney.muller@samplecompany.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  EmailAddress: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `EmailAddress` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user with their title, billing rate, capacity, permissions, roles and teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.users.get({ UserId: '2bYxtn94ZSdY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserId` | `string \| number` | Yes | The unique ID of the User to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `Id` | `string \| number` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `EmailAddress` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `BillableRate` | `number \| string \| null` | No | — |
+| `CapacityMinutesPerWeek` | `number \| string \| null` | No | — |
+| `Permissions` | `(string \| null)[] \| null` | No | — |
+| `Roles` | `object[] \| null` | No | — |
+| `Teams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Roles full type">
+
+```text
+{
+  Name?: string | null,
+  Key?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Teams full type">
+
+```text
+{
+  Key?: string | null,
+  Name?: string | null,
+  ParentTeamKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the people in the firm. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.users.list({ filter: 'EmailAddress eq \'marcus.okonkwo@example.com\'' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: Name, EmailAddress (eq). Example: EmailAddress eq 'marcus.okonkwo@example.com' |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | null,
+  EmailAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

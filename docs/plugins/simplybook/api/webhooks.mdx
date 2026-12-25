@@ -1,0 +1,109 @@
+---
+title: "SimplyBook.me API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "SimplyBook.me API reference for Webhooks: 3 `simplybook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SimplyBook.me API reference](/plugins/simplybook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send one kind of event to an address. Each event keeps 5 active webhooks: a sixth switches off the oldest one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplybook.api.webhooks.create({ url: 'https://example.org/page', event: 'new_booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Webhook url, must be a valid absolute URL (http/https) |
+| `event` | `cancel_booking \| change_booking \| new_booking \| new_invoice \| new_offer \| new_client \| change_client \| delete_client` | Yes | The one event this webhook gets |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| number \| null` | No | — |
+| `event` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplybook.api.webhooks.delete({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks with their address, event and whether they are active.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_active` | `boolean` | No | Filter by active status (0 or 1); when omitted, only active (1) subscriptions are returned |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  event?: string | number | null,
+  is_active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
