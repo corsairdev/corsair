@@ -782,6 +782,7 @@ export const BaseProviders = [
 	'heroku',
 	'hetzner',
 	'aiven',
+	'artic',
 	'bitrise',
 	'chembl',
 	'clinicaltrials',
@@ -2718,6 +2719,7 @@ export const ProviderDisplayNames = {
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
+	artic: 'Art Institute of Chicago',
 	bitrise: 'Bitrise',
 	chembl: 'ChEMBL',
 	clinicaltrials: 'ClinicalTrials.gov',
@@ -4661,6 +4663,7 @@ export type AllProviders =
 	| 'heroku'
 	| 'hetzner'
 	| 'aiven'
+	| 'artic'
 	| 'bitrise'
 	| 'chembl'
 	| 'clinicaltrials'
