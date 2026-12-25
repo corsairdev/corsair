@@ -349,6 +349,8 @@ export function bindEndpointsRecursively({
 					try {
 						return await value(callCtx, callArgs);
 					} catch (error) {
+						// Reading twice does no harm, so a read that failed may run again.
+						if (endpointMetaEntry?.riskLevel !== 'read') approval?.threw(error);
 						if (error instanceof Error) {
 							const retryStrategy = await handleCorsairError(
 								error,

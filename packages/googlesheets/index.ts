@@ -58,6 +58,7 @@ export type GoogleSheetsEndpoints = {
 	spreadsheetsCreate: GoogleSheetsEndpoint<'spreadsheetsCreate'>;
 	spreadsheetsDelete: GoogleSheetsEndpoint<'spreadsheetsDelete'>;
 	spreadsheetsList: GoogleSheetsEndpoint<'spreadsheetsList'>;
+	spreadsheetsBatchUpdate: GoogleSheetsEndpoint<'spreadsheetsBatchUpdate'>;
 	sheetsAppendRow: GoogleSheetsEndpoint<'sheetsAppendRow'>;
 	sheetsAppendOrUpdateRow: GoogleSheetsEndpoint<'sheetsAppendOrUpdateRow'>;
 	sheetsGetRows: GoogleSheetsEndpoint<'sheetsGetRows'>;
@@ -101,6 +102,7 @@ const googleSheetsEndpointsNested = {
 		create: SpreadsheetsEndpoints.create,
 		delete: SpreadsheetsEndpoints.delete,
 		list: SpreadsheetsEndpoints.list,
+		batchUpdate: SpreadsheetsEndpoints.batchUpdate,
 	},
 	sheets: {
 		appendRow: SheetsEndpoints.appendRow,
@@ -135,6 +137,10 @@ export const googlesheetsEndpointSchemas = {
 	'spreadsheets.list': {
 		input: GoogleSheetsEndpointInputSchemas.spreadsheetsList,
 		output: GoogleSheetsEndpointOutputSchemas.spreadsheetsList,
+	},
+	'spreadsheets.batchUpdate': {
+		input: GoogleSheetsEndpointInputSchemas.spreadsheetsBatchUpdate,
+		output: GoogleSheetsEndpointOutputSchemas.spreadsheetsBatchUpdate,
 	},
 	'sheets.appendRow': {
 		input: GoogleSheetsEndpointInputSchemas.sheetsAppendRow,
@@ -236,7 +242,13 @@ const defaultAuthType = 'oauth_2' as const;
 const googleSheetsEndpointMeta = {
 	'spreadsheets.create': {
 		riskLevel: 'write',
-		description: 'Create a new spreadsheet',
+		description:
+			'Create a new spreadsheet. Pass sheets: [{ properties: { title } }] to name its tabs; otherwise it has one tab, "Sheet1"',
+	},
+	'spreadsheets.batchUpdate': {
+		riskLevel: 'write',
+		description:
+			'Format or restructure a spreadsheet with Google Sheets batchUpdate requests, each an object with one key: repeatCell (fill, font, wrap, number format; fields must name userEnteredFormat only), updateBorders, updateDimensionProperties (column width, row height), autoResizeDimensions, updateSheetProperties (frozen rows/columns, tab color, hidden, gridlines), setBasicFilter, addConditionalFormatRule, setDataValidation (dropdowns), addBanding. Ranges take a numeric sheetId from sheets.listSheetsInSpreadsheet. Requests that delete, clear values, merge or shrink the grid are refused: use the dedicated actions',
 	},
 	'spreadsheets.delete': {
 		riskLevel: 'destructive',

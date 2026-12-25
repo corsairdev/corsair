@@ -1,0 +1,955 @@
+displayName: Dolibarr
+domain: dolibarr.org
+description: 'Run your own Dolibarr ERP and CRM: look up customers, contacts, products and stock, write proposals,
+  orders and invoices, book payments, plan projects and tasks, and follow tickets, expense reports, leave requests
+  and members.'
+category: finance
+readmeAuthLine: An administrator first switches the API on in Dolibarr under Home > Setup > Modules ("API / Web
+  services (REST server)"). Then open the user Corsair should act as, choose Modify, generate a key in the field
+  "Key for API" and save. The server address is the one you open Dolibarr at, such as https://erp.example.org. Corsair
+  has to reach it over HTTPS, from the internet unless you run Corsair yourself.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://erp.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From the page of the user, field "Key for API"
+  check:
+    op: setup.getVersion
+overviewNote: 'An administrator first switches the API on in Dolibarr under Home > Setup > Modules ("API / Web services
+  (REST server)"). Then open the user Corsair should act as, choose Modify, generate a key in the field "Key for
+  API" and save. The server address is the one you open Dolibarr at, such as https://erp.example.org. Corsair has
+  to reach it over HTTPS, from the internet unless you run Corsair yourself.
+
+
+  Made for Dolibarr 24.0.2 and later; the files of interventions can be listed from 24.0.4 on. Older versions lack
+  a part of it. Corsair sees and changes what the user of the key may, so a user of its own with fitting permissions
+  is best. Only the parts of Dolibarr whose modules are switched on answer.
+
+
+  Proposals, orders and invoices start as drafts. A draft can be changed and has a number such as (PROV12); validating
+  it gives the final number. Each change of state reads the record first: when it is in that state already nothing
+  is sent and changed is false, and from any other state than the text names it is refused. Prices are without tax
+  unless the field says otherwise, and in the main currency of your Dolibarr. A document in another currency has
+  its totals in that currency too, in the fields that start with multicurrency.
+
+
+  Dolibarr does not hold back a second call: two at the same moment can both be booked, and changes of one line
+  at the same time overwrite each other. Your Dolibarr can also be set up so that one step starts another, such
+  as an order from a signed proposal; the operations say where.
+
+
+  Records name each other by id. Replies show the fields that hold something. Dolibarr removes HTML and double quotes
+  from most texts, but keeps simple HTML in notes and descriptions.
+
+
+  Dolibarr can email people about what happens to a record, as your notifications are set up. Operations that can
+  cause such an email are marked as destructive.
+
+
+  Days are read for a server in a time zone from UTC-10 to UTC+13. A few fields give a time as text in the time
+  zone of the server, which their descriptions say.
+
+
+  The webhooks of Dolibarr are not signed, so there are no events. Setup, permissions, passwords and salaries are
+  left out on purpose.
+
+
+  [Dolibarr API reference](https://wiki.dolibarr.org/index.php?title=Module_Web_Services_API_REST_(developer))'
+examples:
+  read:
+    path: invoices.list
+    title: Find unpaid invoices that are due
+    args:
+      filter:
+      - field: status
+        op: eq
+        value: 1
+      - field: date_lim_reglement
+        op: lt
+        value: '2026-12-25'
+      sort: date_lim_reglement
+      limit: 20
+  write:
+    path: proposals.create
+    title: Draft a proposal
+    args:
+      socid: 12
+      date: '2027-01-10'
+      duree_validite: 30
+      lines:
+      - desc: Office chair
+        qty: 2
+        subprice: 120
+        tva_tx: 19
+apiExamples:
+  users.me:
+    args: {}
+  users.list:
+    args: {}
+  users.get:
+    args:
+      id: 7
+  groups.list:
+    args: {}
+  groups.get:
+    args:
+      id: 7
+  setup.getVersion:
+    args: {}
+  setup.getCompany:
+    args: {}
+  setup.listModules:
+    args: {}
+  setup.listDictionary:
+    args:
+      dictionary: countries
+  setup.listCustomFields:
+    args: {}
+  thirdparties.list:
+    args: {}
+  thirdparties.create:
+    args:
+      name: Nordlicht Design
+  thirdparties.get:
+    args:
+      id: 7
+  thirdparties.update:
+    args:
+      id: 999000007
+      name: Nordlicht Design
+  thirdparties.delete:
+    args:
+      id: 999000007
+  thirdparties.merge:
+    args:
+      id: 999000007
+      idtodelete: 999000005
+  thirdparties.listRepresentatives:
+    args:
+      id: 7
+  thirdparties.addRepresentative:
+    args:
+      id: 999000007
+      representative_id: 999000005
+  thirdparties.removeRepresentative:
+    args:
+      id: 999000007
+      representative_id: 999000005
+  thirdparties.getOutstanding:
+    args:
+      id: 7
+      kind: invoices
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      lastname: Lee
+  contacts.get:
+    args:
+      id: 7
+  contacts.update:
+    args:
+      id: 999000007
+      lastname: Lee
+  contacts.updateEmail:
+    args:
+      id: 999000007
+      email: kim@example.org
+  contacts.delete:
+    args:
+      id: 999000007
+  products.list:
+    args: {}
+  products.create:
+    args:
+      ref: CHAIR-1
+      label: Office chair
+      price: 120
+      tva_tx: 19
+      type: 0
+  products.get:
+    args:
+      id: 7
+  products.update:
+    args:
+      id: 999000007
+      ref: CHAIR-1
+  products.delete:
+    args:
+      id: 999000007
+  products.getStock:
+    args:
+      id: 7
+  products.listComponents:
+    args:
+      id: 7
+  products.addComponent:
+    args:
+      id: 999000007
+      subproduct_id: 999000004
+      qty: 2
+  products.removeComponent:
+    args:
+      id: 999000007
+      subproduct_id: 999000005
+  products.listPurchasePrices:
+    args:
+      id: 7
+  products.setPurchasePrice:
+    args:
+      id: 999000007
+      supplier_id: 999000002
+      qty: 10
+      price: 800
+      tva_tx: 19
+  products.deletePurchasePrice:
+    args:
+      id: 999000007
+      priceid: 999000005
+  warehouses.list:
+    args: {}
+  warehouses.create:
+    args:
+      label: Main store
+  warehouses.get:
+    args:
+      id: 7
+  warehouses.update:
+    args:
+      id: 999000007
+      label: Main store
+  warehouses.delete:
+    args:
+      id: 999000007
+  warehouses.listProducts:
+    args:
+      id: 7
+  stockMovements.list:
+    args: {}
+  stockMovements.create:
+    args:
+      product_id: 999000003
+      warehouse_id: 999000001
+      qty: 5
+  stockMovements.get:
+    args:
+      id: 7
+  proposals.list:
+    args: {}
+  proposals.create:
+    args:
+      socid: 999000012
+      date: '2027-01-10'
+      duree_validite: 30
+  proposals.get:
+    args:
+      id: 7
+  proposals.update:
+    args:
+      id: 999000007
+      date: '2027-01-10'
+  proposals.delete:
+    args:
+      id: 999000007
+  proposals.addLine:
+    args:
+      id: 999000007
+      qty: 2
+      subprice: 120
+      tva_tx: 19
+      desc: Office chair, black
+  proposals.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      desc: Office chair, black
+  proposals.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  proposals.validate:
+    args:
+      id: 999000007
+  proposals.setToDraft:
+    args:
+      id: 999000007
+  proposals.close:
+    args:
+      id: 999000007
+      outcome: signed
+  proposals.setInvoiced:
+    args:
+      id: 999000007
+  orders.list:
+    args: {}
+  orders.create:
+    args:
+      socid: 999000012
+      date: '2027-01-10'
+  orders.get:
+    args:
+      id: 7
+  orders.update:
+    args:
+      id: 999000007
+      date: '2027-01-10'
+  orders.delete:
+    args:
+      id: 999000007
+  orders.addLine:
+    args:
+      id: 999000007
+      qty: 2
+      subprice: 120
+      tva_tx: 19
+      desc: Office chair, black
+  orders.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      desc: Office chair, black
+  orders.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  orders.createFromProposal:
+    args:
+      proposalid: 999000005
+  orders.validate:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  orders.setToDraft:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  orders.close:
+    args:
+      id: 999000007
+  orders.reopen:
+    args:
+      id: 999000007
+  orders.setInvoiced:
+    args:
+      id: 999000007
+  invoices.list:
+    args: {}
+  invoices.create:
+    args:
+      socid: 999000012
+      date: '2027-01-10'
+  invoices.get:
+    args:
+      id: 7
+  invoices.update:
+    args:
+      id: 999000007
+      date: '2027-01-10'
+  invoices.delete:
+    args:
+      id: 999000007
+  invoices.addLine:
+    args:
+      id: 999000007
+      qty: 2
+      subprice: 120
+      tva_tx: 19
+      desc: Office chair, black
+  invoices.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      desc: Office chair, black
+  invoices.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  invoices.createFromOrder:
+    args:
+      orderid: 999000005
+  invoices.validate:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  invoices.setToDraft:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  invoices.markPaid:
+    args:
+      id: 999000007
+  invoices.markUnpaid:
+    args:
+      id: 999000007
+  invoices.listPayments:
+    args:
+      id: 7
+  invoices.addPayment:
+    args:
+      id: 999000012
+      date: '2027-01-20'
+      paymentid: 2
+      accountid: 1
+  supplierInvoices.list:
+    args: {}
+  supplierInvoices.create:
+    args:
+      socid: 999000012
+      ref_supplier: R-778
+      date: '2027-01-08'
+  supplierInvoices.get:
+    args:
+      id: 7
+  supplierInvoices.update:
+    args:
+      id: 999000007
+      ref_supplier: R-778
+  supplierInvoices.delete:
+    args:
+      id: 999000007
+  supplierInvoices.addLine:
+    args:
+      id: 999000007
+      qty: 2
+      subprice: 120
+      tva_tx: 19
+      desc: Office chair, black
+  supplierInvoices.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      desc: Office chair, black
+  supplierInvoices.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  supplierInvoices.validate:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  supplierInvoices.setToDraft:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  supplierInvoices.markPaid:
+    args:
+      id: 999000007
+  supplierInvoices.markUnpaid:
+    args:
+      id: 999000007
+  supplierInvoices.listPayments:
+    args:
+      id: 7
+  supplierInvoices.addPayment:
+    args:
+      id: 999000007
+      date: '2027-01-20'
+      paymentid: 2
+      amount: 142.8
+      accountid: 1
+  supplierOrders.list:
+    args: {}
+  supplierOrders.create:
+    args:
+      socid: 999000012
+  supplierOrders.get:
+    args:
+      id: 7
+  supplierOrders.update:
+    args:
+      id: 999000007
+      ref_supplier: AB-41
+  supplierOrders.delete:
+    args:
+      id: 999000007
+  supplierOrders.addLine:
+    args:
+      id: 999000007
+      qty: 2
+      subprice: 120
+      tva_tx: 19
+      desc: Office chair, black
+  supplierOrders.validate:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  supplierOrders.approve:
+    args:
+      id: 999000007
+      idwarehouse: 999000001
+  supplierOrders.markOrdered:
+    args:
+      id: 999000007
+      date: '2027-01-11'
+      method: 2
+  supplierOrders.receive:
+    args:
+      id: 999000007
+      line_id: 999000005
+      qty: 10
+      warehouse_id: 999000001
+  shipments.list:
+    args: {}
+  shipments.create:
+    args:
+      socid: 999000012
+      order_id: 999000003
+      lines:
+      - origin_line_id: 999000005
+        entrepot_id: 999000001
+        qty: 1
+  shipments.get:
+    args:
+      id: 7
+  shipments.update:
+    args:
+      id: 999000007
+      ref_customer: PO-118
+  shipments.delete:
+    args:
+      id: 999000007
+  shipments.validate:
+    args:
+      id: 999000007
+  shipments.close:
+    args:
+      id: 999000007
+  contracts.list:
+    args: {}
+  contracts.create:
+    args:
+      socid: 999000012
+      date_contrat: '2027-01-01T08:00:00Z'
+      commercial_signature_id: 999000001
+      commercial_suivi_id: 999000001
+  contracts.get:
+    args:
+      id: 7
+  contracts.update:
+    args:
+      id: 999000007
+      date_contrat: '2027-01-01T08:00:00Z'
+  contracts.delete:
+    args:
+      id: 999000007
+  contracts.addLine:
+    args:
+      id: 999000007
+      qty: 2
+      subprice: 120
+      tva_tx: 19
+      desc: Office chair, black
+  contracts.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      desc: Office chair, black
+  contracts.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  contracts.activateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      datestart: '2027-01-01T08:00:00Z'
+  contracts.deactivateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      datestart: '2027-06-30T16:00:00Z'
+  contracts.validate:
+    args:
+      id: 999000007
+  contracts.close:
+    args:
+      id: 999000007
+  interventions.list:
+    args: {}
+  interventions.create:
+    args:
+      socid: 999000012
+      description: Repair the printer
+  interventions.get:
+    args:
+      id: 7
+  interventions.update:
+    args:
+      id: 999000007
+      description: Repair the printer
+  interventions.delete:
+    args:
+      id: 999000007
+  interventions.addLine:
+    args:
+      id: 999000007
+      description: Changed the fuser
+      date: '2026-12-18T09:00:00Z'
+      duration: 3600
+  interventions.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      description: Changed the fuser
+  interventions.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  interventions.validate:
+    args:
+      id: 999000007
+  interventions.setToDraft:
+    args:
+      id: 999000007
+  interventions.close:
+    args:
+      id: 999000007
+  projects.list:
+    args: {}
+  projects.create:
+    args:
+      ref: auto
+      title: Office move
+  projects.get:
+    args:
+      id: 7
+  projects.update:
+    args:
+      id: 999000007
+      title: Office move
+  projects.delete:
+    args:
+      id: 999000007
+  projects.validate:
+    args:
+      id: 999000007
+  projects.listTime:
+    args: {}
+  tasks.list:
+    args: {}
+  tasks.create:
+    args:
+      ref: auto
+      label: Order desks
+      fk_project: 999000007
+  tasks.get:
+    args:
+      id: 7
+  tasks.update:
+    args:
+      id: 999000007
+      label: Order desks
+  tasks.delete:
+    args:
+      id: 999000007
+  tasks.listTime:
+    args:
+      id: 7
+  tasks.addTime:
+    args:
+      id: 999000007
+      time: '2026-12-20T09:00:00Z'
+      duration: 3600
+  tasks.updateTime:
+    args:
+      id: 999000007
+      timespent_id: 999000005
+      time: '2026-12-20T09:00:00Z'
+  tasks.deleteTime:
+    args:
+      id: 999000007
+      timespent_id: 999000005
+  recordContacts.list:
+    args:
+      record: order
+      id: 7
+  recordContacts.add:
+    args:
+      record: order
+      id: 999000007
+      contact_id: 999000004
+      role: BILLING
+      source: external
+  recordContacts.remove:
+    args:
+      record: order
+      id: 999000007
+      contact_id: 999000004
+      role: BILLING
+      source: external
+  tickets.list:
+    args: {}
+  tickets.create:
+    args:
+      subject: Printer is offline
+      message: It shows a paper jam, but there is none.
+  tickets.get:
+    args:
+      id: 7
+  tickets.update:
+    args:
+      id: 999000007
+      subject: Printer is offline
+  tickets.delete:
+    args:
+      id: 999000007
+  tickets.addMessage:
+    args:
+      id: 999000012
+      message: The spare part is ordered.
+      private: true
+  events.list:
+    args: {}
+  events.create:
+    args:
+      type_code: AC_RDV
+      datep: '2027-01-15T10:00:00Z'
+      userownerid: 2
+  events.get:
+    args:
+      id: 7
+  events.update:
+    args:
+      id: 999000007
+      type_code: AC_RDV
+  events.delete:
+    args:
+      id: 999000007
+  bankAccounts.list:
+    args: {}
+  bankAccounts.get:
+    args:
+      id: 7
+  bankAccounts.getBalance:
+    args:
+      id: 7
+  bankAccounts.listLines:
+    args:
+      id: 7
+  bankAccounts.addLine:
+    args:
+      id: 999000007
+      date: '2026-12-20'
+      type: VIR
+      label: Bank fee
+      amount: -4.9
+  bankAccounts.transfer:
+    args:
+      bankaccount_from_id: 999000001
+      bankaccount_to_id: 999000002
+      date: '2026-12-20'
+      description: Cash for the till
+      amount: 200
+  expenseReports.list:
+    args: {}
+  expenseReports.create:
+    args:
+      fk_user_author: 999000002
+      date_debut: '2026-12-01'
+      date_fin: '2026-12-20'
+  expenseReports.get:
+    args:
+      id: 7
+  expenseReports.update:
+    args:
+      id: 999000007
+      date_debut: '2026-12-01'
+  expenseReports.delete:
+    args:
+      id: 999000007
+  expenseReports.addLine:
+    args:
+      id: 999000007
+      fk_c_type_fees: 999000002
+      date: '2026-12-05'
+      qty: 1
+      value_unit: 23.8
+      vatrate: 19
+  expenseReports.updateLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+      fk_c_type_fees: 999000002
+  expenseReports.deleteLine:
+    args:
+      id: 999000007
+      lineid: 999000005
+  expenseReports.validate:
+    args:
+      id: 999000007
+  expenseReports.approve:
+    args:
+      id: 999000007
+  expenseReports.refuse:
+    args:
+      id: 999000007
+      details: The receipt is missing.
+  expenseReports.setToDraft:
+    args:
+      id: 999000007
+  expenseReports.cancel:
+    args:
+      id: 999000007
+      detail: Sent in twice.
+  expenseReports.markPaid:
+    args:
+      id: 999000007
+  leave.list:
+    args: {}
+  leave.create:
+    args:
+      fk_user: 999000002
+      fk_type: 999000003
+      date_debut: '2027-02-01'
+      date_fin: '2027-02-03'
+      fk_validator: 999000001
+  leave.get:
+    args:
+      id: 7
+  leave.update:
+    args:
+      id: 999000007
+      date_debut: '2027-02-01'
+  leave.delete:
+    args:
+      id: 999000007
+  leave.validate:
+    args:
+      id: 999000007
+  leave.approve:
+    args:
+      id: 999000007
+  leave.refuse:
+    args:
+      id: 999000007
+      detail_refuse: Too many people are away.
+  leave.cancel:
+    args:
+      id: 999000007
+  leave.reopen:
+    args:
+      id: 999000007
+  members.list:
+    args: {}
+  members.create:
+    args:
+      typeid: 999000001
+      morphy: phy
+      lastname: Lee
+  members.get:
+    args:
+      id: 7
+  members.update:
+    args:
+      id: 999000007
+      typeid: 999000001
+  members.updateLogin:
+    args:
+      id: 999000007
+      email: kim@example.org
+  members.setStatus:
+    args:
+      id: 999000007
+      state: active
+  members.delete:
+    args:
+      id: 999000007
+  members.listSubscriptions:
+    args:
+      id: 7
+  members.addSubscription:
+    args:
+      id: 999000007
+      start_date: '2027-01-01'
+      end_date: '2027-12-31'
+      amount: 30
+  members.listTypes:
+    args: {}
+  categories.list:
+    args: {}
+  categories.create:
+    args:
+      label: Key customers
+      type: customer
+  categories.get:
+    args:
+      id: 7
+  categories.update:
+    args:
+      id: 999000007
+      label: Key customers
+  categories.delete:
+    args:
+      id: 999000007
+  categories.listRecords:
+    args:
+      id: 7
+      type: customer
+  categories.listForRecord:
+    args:
+      type: customer
+      id: 7
+  categories.addRecord:
+    args:
+      id: 999000007
+      type: customer
+      object_id: 999000005
+  categories.removeRecord:
+    args:
+      id: 999000007
+      type: customer
+      object_id: 999000005
+  documents.list:
+    args:
+      record: order
+      id: 7
+  documents.delete:
+    args:
+      record: order
+      id: 999000007
+      name: CO2612-0001.pdf
+  documents.download:
+    args:
+      record: order
+      id: 7
+      name: CO2612-0001.pdf
+  documents.upload:
+    args:
+      record: thirdparty
+      id: 999000012
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  documents.buildPdf:
+    args:
+      record: proposal
+      id: 999000012
+  articles.list:
+    args: {}
+  articles.create:
+    args:
+      question: How do I clear a paper jam?
+      answer: <p>Open the front door and pull the paper out.</p>
+  articles.get:
+    args:
+      id: 7
+  articles.update:
+    args:
+      id: 999000007
+      question: How do I clear a paper jam?
+  articles.delete:
+    args:
+      id: 999000007
+  articles.validate:
+    args:
+      id: 999000007
+  articles.cancel:
+    args:
+      id: 999000007

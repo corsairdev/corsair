@@ -1,0 +1,4907 @@
+{
+  "id": "vastai",
+  "displayName": "Vast.ai",
+  "description": "Rent GPUs on Vast.ai: search offers, run and stop instances, move files, manage templates, volumes, serverless endpoints and billing, and offer your own machines.",
+  "npmPackageName": "@corsair-dev/vastai",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 93,
+    "webhooks": 12,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From cloud.vast.ai/manage-keys"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "vastai.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account of this API key: email, credit and SSH key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "key_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ssh_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.account.listIpAddresses",
+      "shortPath": "account.listIpAddresses",
+      "description": "List the IP addresses that used this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: number | string | null, user_id?: number | string | null, ip_address?: string | number | null, timestamp?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.account.update",
+      "shortPath": "account.update",
+      "description": "Change the username or the full name of the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Username of the user."
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string",
+            "description": "Full name of the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.apiKeys.delete",
+      "shortPath": "apiKeys.delete",
+      "description": "Delete an API key. Everything that signs in with it stops, and that can be this connection.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the API key to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "vastai.api.apiKeys.list",
+      "shortPath": "apiKeys.list",
+      "description": "List the API keys of the account. The keys themselves are not in the answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apikeys",
+            "optional": false,
+            "type": "{ id?: number | string | null, user_id?: number | string | null, rights?: string | number | null, team_id?: number | string | null, team_name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.benchmarks.search",
+      "shortPath": "benchmarks.search",
+      "description": "Search benchmark results of machines for AI models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "select_filters",
+            "optional": false,
+            "type": "Record<string, { eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }>",
+            "description": "Such as {\"machine_id\": {\"eq\": 54321}} or {\"num_gpus\": {\"eq\": 1}}"
+          },
+          {
+            "key": "select_cols",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contract_id?: number | string | null, id?: number | string | null, image?: string | number | null, last_update?: number | string | null, machine_id?: number | string | null, model?: string | number | null, name?: string | number | null, num_gpus?: number | string | null, score?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "vastai.api.billing.getEarnings",
+      "shortPath": "billing.getEarnings",
+      "description": "For hosts: see what your machines earned, by day and by machine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sday",
+            "optional": true,
+            "type": "number",
+            "description": "First day, counted in days since 1970-01-01"
+          },
+          {
+            "key": "eday",
+            "optional": true,
+            "type": "number",
+            "description": "Last day, counted in days since 1970-01-01"
+          },
+          {
+            "key": "machid",
+            "optional": true,
+            "type": "number",
+            "description": "Only this machine"
+          },
+          {
+            "key": "last_days",
+            "optional": true,
+            "type": "number",
+            "description": "The last days up to today"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_gpu?: number | string | null, total_stor?: number | string | null, total_bwu?: number | string | null, total_bwd?: number | string | null } | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "address1",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "address2",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "taxinfo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ balance?: number | string | null, service_fee?: number | string | null, total?: number | string | null, credit?: number | string | null } | null"
+          },
+          {
+            "key": "per_machine",
+            "optional": true,
+            "type": "{ machine_id?: number | string | null, gpu_earn?: number | string | null, sto_earn?: number | string | null, bwu_earn?: number | string | null, bwd_earn?: number | string | null }[] | null"
+          },
+          {
+            "key": "per_day",
+            "optional": true,
+            "type": "{ day?: number | string | null, gpu_earn?: number | string | null, sto_earn?: number | string | null, bwu_earn?: number | string | null, bwd_earn?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.billing.listCharges",
+      "shortPath": "billing.listCharges",
+      "description": "List what each instance, volume or endpoint cost in a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "select_filters",
+            "optional": false,
+            "type": "{ day: { gte: number, lte: number }, type?: { in: (instance | volume | serverless)[] } }",
+            "description": "Period in Unix seconds, such as {\"day\": {\"gte\": 1767225600, \"lte\": 1769903999}}. type limits it to instance, volume or serverless"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "table | tree",
+            "description": "table lists each rental. tree groups serverless rentals under their endpoint"
+          },
+          {
+            "key": "latest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sort by most recent charges first."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows on a page, 500 at most. 100 if left out"
+          },
+          {
+            "key": "after_token",
+            "optional": true,
+            "type": "string",
+            "description": "next_token of the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ start?: number | string | null, end?: number | string | null, type?: string | number | null, source?: string | number | null, description?: string | number | null, amount?: number | string | null, metadata?: { template_id?: number | string | null, label?: string | number | null, endpoint_id?: number | string | null, workergroup_id?: number | string | null } | null, items?: { start?: number | string | null, end?: number | string | null, type?: string | number | null, source?: string | number | null, description?: string | number | null, amount?: number | string | null, metadata?: Record<string, JsonValue> | null, items?: JsonValue[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.billing.listInvoices",
+      "shortPath": "billing.listInvoices",
+      "description": "List payments, transfers, refunds and payouts of a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "select_filters",
+            "optional": false,
+            "type": "{ when: { gte: number, lte: number }, service?: { eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] } }",
+            "description": "Period in Unix seconds, such as {\"when\": {\"gte\": 1767225600, \"lte\": 1769903999}}. service limits it, such as {\"in\": [\"stripe_payments\"]}"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "{ col: paid_on | amount_cents | when, dir: asc | desc }[]",
+            "description": "Such as [{\"col\": \"paid_on\", \"dir\": \"desc\"}]"
+          },
+          {
+            "key": "latest_first",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sort newest invoices first. If order_by is also set, order_by takes precedence."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows on a page. 60 if left out"
+          },
+          {
+            "key": "after_token",
+            "optional": true,
+            "type": "string",
+            "description": "next_token of the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ start?: number | string | null, end?: number | string | null, type?: string | number | null, source?: string | number | null, description?: string | number | null, amount?: number | string | null, metadata?: { invoice_id?: number | string | null, service?: string | number | null } | null, items?: JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.billing.transferCredit",
+      "shortPath": "billing.transferCredit",
+      "description": "Send credit of this account to another user. Nothing here brings it back, except from your own subaccount.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipient",
+            "optional": false,
+            "type": "string",
+            "description": "Email address or user ID of who gets the credit"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Credit to move, in dollars"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string",
+            "description": "Leave it out to send your own credit. The ID of your subaccount moves credit from it to you"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "A key of your own for this transfer. The same key within 7 days does not move the credit again, so a retry is safe"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.cloudConnections.list",
+      "shortPath": "cloudConnections.list",
+      "description": "List the cloud storage connections of the account. files.copyCloud needs their ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, cloud_type?: string | number | null, name?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "vastai.api.deployments.get",
+      "shortPath": "deployments.get",
+      "description": "Get one deployment with the state of its endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Deployment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deployment",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | number | null, tag?: string | number | null, image?: string | number | null, endpoint_id?: number | string | null, endpoint_state?: string | number | null, env?: string | number | null, s3_key?: string | number | null, file_hash?: string | number | null, search_params?: string | number | null, current_version_id?: number | string | null, last_healthy_version_id?: number | string | null, storage?: number | string | null, ttl?: number | string | null, last_client_heartbeat?: number | string | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.deployments.list",
+      "shortPath": "deployments.list",
+      "description": "List the deployments of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deployments",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | number | null, tag?: string | number | null, image?: string | number | null, endpoint_id?: number | string | null, env?: string | number | null, file_hash?: string | number | null, s3_key?: string | number | null, search_params?: string | number | null, current_version_id?: number | string | null, last_healthy_version_id?: number | string | null, storage?: number | string | null, ttl?: number | string | null, last_client_heartbeat?: number | string | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.deployments.start",
+      "shortPath": "deployments.start",
+      "description": "Start the endpoint of a deployment. Vast.ai rents workers for it, and they cost money.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Deployment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "endpoint_state",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.deployments.stop",
+      "shortPath": "deployments.stop",
+      "description": "Stop the endpoint of a deployment. It no longer answers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Deployment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "endpoint_state",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.endpoints.create",
+      "shortPath": "endpoints.create",
+      "description": "Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money. Left out, cold_mult is 3, so Vast.ai keeps about three times the capacity the load needs, or more with min_cold_load. Only max_workers limits the number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the endpoint, unique in the account"
+          },
+          {
+            "key": "min_load",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum active capacity to maintain, in load per second. 0 allows the endpoint to scale to zero active workers."
+          },
+          {
+            "key": "min_cold_load",
+            "optional": true,
+            "type": "number",
+            "description": "Floor on the load used to size the total pool of active and inactive workers, in load per second."
+          },
+          {
+            "key": "target_util",
+            "optional": true,
+            "type": "number",
+            "description": "Load per worker to aim for, up to 1. Lower keeps more spare workers. Vast.ai itself uses 0.9"
+          },
+          {
+            "key": "cold_mult",
+            "optional": true,
+            "type": "number",
+            "description": "Capacity to keep in all, active and not, as a multiple of the capacity the load needs. It is no limit on the cost: max_workers is. Vast.ai itself uses 3"
+          },
+          {
+            "key": "cold_workers",
+            "optional": false,
+            "type": "number",
+            "description": "Fewest workers to keep, active or not. They cost money without any load too. Vast.ai itself uses 5"
+          },
+          {
+            "key": "max_workers",
+            "optional": false,
+            "type": "number",
+            "description": "Most workers Vast.ai rents for this endpoint. It limits the cost. Vast.ai itself uses 20"
+          },
+          {
+            "key": "max_queue_time",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds a request may wait at a worker before new ones are held back. Vast.ai itself uses 30"
+          },
+          {
+            "key": "target_queue_time",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds of waiting above which Vast.ai adds workers. Not more than max_queue_time. Vast.ai itself uses 10"
+          },
+          {
+            "key": "inactivity_timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds without requests after which active workers stop, down to what min_load asks for. Workers for min_load go on and cost money. Once it is set, it can be changed but not taken away"
+          },
+          {
+            "key": "endpoint_state",
+            "optional": true,
+            "type": "active | suspended | stopped",
+            "description": "active answers requests. suspended and stopped pause the scaling"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.endpoints.delete",
+      "shortPath": "endpoints.delete",
+      "description": "Delete an endpoint with its workergroups and workers. Look at failed_workers: those are still there.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the endpoint group to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted_workers",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "failed_workers",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.endpoints.getLogs",
+      "shortPath": "endpoints.getLogs",
+      "description": "Read the end of the logs of an endpoint. Give id or endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "ID of the endpoint. Either id or endpoint is required."
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the endpoint. Either id or endpoint is required."
+          },
+          {
+            "key": "tail",
+            "optional": true,
+            "type": "number",
+            "description": "How many bytes from the end of each log. 10000 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ info0?: string | number | null, info1?: string | number | null, debug?: string | number | null, trace?: string | number | null } | { error_msg?: string | number | null }"
+      }
+    },
+    {
+      "path": "vastai.api.endpoints.list",
+      "shortPath": "endpoints.list",
+      "description": "List the serverless endpoints with their scaling settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: number | string | null, min_load?: number | string | null, target_util?: number | string | null, cold_mult?: number | string | null, cold_workers?: number | string | null, max_workers?: number | string | null, endpoint_name?: string | number | null, api_key?: string | number | null, user_id?: number | string | null, created_at?: string | number | null, endpoint_state?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.endpoints.listWorkers",
+      "shortPath": "endpoints.listWorkers",
+      "description": "List the workers of an endpoint with status and load.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the endpoint to monitor"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, gpu_name?: string | number | null, num_gpus?: number | string | null, perf?: number | string | null, measured_perf?: number | string | null, reliability?: number | string | null, dlperf?: number | string | null, cur_perf?: number | string | null, new_load?: number | string | null, cur_load?: number | string | null, cur_load_rolling_avg?: number | string | null, reqs_working?: number | string | null, loaded_at?: number | string | null, ready_ever?: boolean | number | string | null, started_at?: number | string | null, disk_usage?: number | string | null, status?: string | number | null, available?: boolean | number | string | null, outdated?: boolean | number | string | null, hidden?: boolean | number | string | null, contract_end_date?: number | string | null, replaces_worker_id?: number | string | null }[] | { error_msg?: string | number | null }"
+      }
+    },
+    {
+      "path": "vastai.api.endpoints.update",
+      "shortPath": "endpoints.update",
+      "description": "Change the scaling of an endpoint, or pause it. More workers cost more, fewer can slow a live service.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the endpoint group to update"
+          },
+          {
+            "key": "min_load",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum floor load in perf units/s (token/s for LLMs)"
+          },
+          {
+            "key": "target_util",
+            "optional": true,
+            "type": "number",
+            "description": "Load per worker to aim for, up to 1. Lower keeps more spare workers"
+          },
+          {
+            "key": "cold_mult",
+            "optional": true,
+            "type": "number",
+            "description": "Capacity to keep in all, active and not, as a multiple of the capacity the load needs. It is no limit on the cost: max_workers is"
+          },
+          {
+            "key": "cold_workers",
+            "optional": true,
+            "type": "number",
+            "description": "Fewest workers to keep, active or not. They cost money without any load too."
+          },
+          {
+            "key": "max_workers",
+            "optional": true,
+            "type": "number",
+            "description": "Most workers Vast.ai rents for this endpoint"
+          },
+          {
+            "key": "min_cold_load",
+            "optional": true,
+            "type": "number",
+            "description": "Floor on the load used to size the total pool of active and inactive workers, in load per second"
+          },
+          {
+            "key": "max_queue_time",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds a request may wait at a worker before new ones are held back"
+          },
+          {
+            "key": "target_queue_time",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds of waiting above which Vast.ai adds workers. Not more than max_queue_time"
+          },
+          {
+            "key": "inactivity_timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds without requests after which active workers stop, down to what min_load asks for. Workers for min_load go on and cost money. Once it is set, it can be changed but not taken away"
+          },
+          {
+            "key": "endpoint_state",
+            "optional": true,
+            "type": "active | suspended | stopped",
+            "description": "active answers requests. suspended and stopped pause the scaling"
+          },
+          {
+            "key": "endpoint_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the endpoint, unique in the account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.envVars.create",
+      "shortPath": "envVars.create",
+      "description": "Save an environment variable for the account. Vast.ai turns the name into upper case and encrypts the value, and puts it into every container you launch from then on, also on machines of other hosts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Name, such as HF_TOKEN"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Value to save. It is not shown again"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.envVars.delete",
+      "shortPath": "envVars.delete",
+      "description": "Delete an environment variable of the account.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the environment variable to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.envVars.list",
+      "shortPath": "envVars.list",
+      "description": "List the names of the account's environment variables. The values are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "secrets",
+            "optional": false,
+            "type": "Record<string, string | number>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.envVars.update",
+      "shortPath": "envVars.update",
+      "description": "Replace the value of an environment variable. The old value is gone. Containers you launch from then on get the new one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Name, such as HF_TOKEN"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Value to save. It is not shown again"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.files.cancelCloudCopy",
+      "shortPath": "files.cancelCloudCopy",
+      "description": "Stop a copy with cloud storage. It can't go on later, only start again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dst_id",
+            "optional": false,
+            "type": "number",
+            "description": "The destination instance ID of the sync operation to cancel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.files.cancelCopy",
+      "shortPath": "files.cancelCopy",
+      "description": "Stop a copy to an instance. The files can be half there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dst_id",
+            "optional": false,
+            "type": "number",
+            "description": "Instance that receives the copy"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.files.copy",
+      "shortPath": "files.copy",
+      "description": "Copy a folder from one instance to another. Files with the same name at the target can be replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "src_id",
+            "optional": false,
+            "type": "number",
+            "description": "Instance to copy from"
+          },
+          {
+            "key": "dst_id",
+            "optional": false,
+            "type": "number",
+            "description": "Instance to copy to"
+          },
+          {
+            "key": "src_path",
+            "optional": false,
+            "type": "string",
+            "description": "Folder to copy, such as /workspace/data"
+          },
+          {
+            "key": "dst_path",
+            "optional": false,
+            "type": "string",
+            "description": "Folder to copy to. Vast.ai warns against / and /root: it can break SSH access"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.files.copyCloud",
+      "shortPath": "files.copyCloud",
+      "description": "Copy files between an instance and your cloud storage. Files with the same name at the target can be replaced, and traffic can cost money.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "number",
+            "description": "Instance ID"
+          },
+          {
+            "key": "src",
+            "optional": false,
+            "type": "string",
+            "description": "Source path for the copy operation."
+          },
+          {
+            "key": "dst",
+            "optional": false,
+            "type": "string",
+            "description": "Destination path for the copy operation."
+          },
+          {
+            "key": "selected",
+            "optional": false,
+            "type": "number",
+            "description": "Cloud connection ID, from cloudConnections.list"
+          },
+          {
+            "key": "transfer",
+            "optional": false,
+            "type": "Instance To Cloud | Cloud To Instance",
+            "description": "Direction of the copy"
+          },
+          {
+            "key": "flags",
+            "optional": true,
+            "type": "(--dry-run | --size-only | --ignore-existing | --update | --delete-excluded)[]",
+            "description": "--dry-run copies nothing. --ignore-existing keeps files that are there. --update skips files that are newer at the target. --delete-excluded deletes files at the target"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.addSshKey",
+      "shortPath": "instances.addSshKey",
+      "description": "Let a public SSH key sign in to an instance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to attach the SSH key to"
+          },
+          {
+            "key": "ssh_key",
+            "optional": false,
+            "type": "string",
+            "description": "The public key, from a .pub file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.changeBid",
+      "shortPath": "instances.changeBid",
+      "description": "Change what you bid for an interruptible instance, in dollars an hour. A higher bid costs more. With a lower one the instance can be paused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Instance ID"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "number",
+            "description": "New bid in dollars an hour, 32 at most"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.create",
+      "shortPath": "instances.create",
+      "description": "Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Vast.ai takes no price limit and the reply has no price, so read dph_total of the offer just before, and instances.get after. The price counts the disk, 10 GB here and in offers.search if you give no size, so when you give disk here, give the same number as allocated_storage there. The rental ends on the end date of the offer, and the instance can be deleted 48 hours later. Give image or template_hash_id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the offer to accept (ask_id)"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string",
+            "description": "Docker image to use for the instance."
+          },
+          {
+            "key": "template_hash_id",
+            "optional": true,
+            "type": "string",
+            "description": "Content-based hash ID of a template to use as base configuration. Template values are merged with or overridden by request parameters (see precedence rules in endpoint description). When using a template, the image field is optional as the template provides it."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Custom name for the instance"
+          },
+          {
+            "key": "disk",
+            "optional": true,
+            "type": "number",
+            "description": "Disk size in GB, 10 if you leave it out. It cannot be changed later, and the price counts it, so give offers.search the same size as allocated_storage"
+          },
+          {
+            "key": "runtype",
+            "optional": true,
+            "type": "ssh | jupyter | args | ssh_proxy | ssh_direct | jupyter_proxy | jupyter_direct",
+            "description": "Launch mode for the instance. If omitted, defaults to 'ssh' unless args/args_str is provided."
+          },
+          {
+            "key": "target_state",
+            "optional": true,
+            "type": "running | stopped",
+            "description": "State to begin in. running if you leave it out"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number",
+            "description": "Only for an interruptible instance: your bid for the machine in dollars an hour. Leave it out for a fixed price"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Environment variables and ports: {\"MODEL\": \"small\", \"-p 8000:8000\": \"1\"}. With a template they are added to its own"
+          },
+          {
+            "key": "cancel_unavail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to cancel if instance cannot start immediately. Defaults to false for interruptibles. Defaults to true for on-demand with target_state='running'"
+          },
+          {
+            "key": "vm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether this is a VM instance"
+          },
+          {
+            "key": "onstart",
+            "optional": true,
+            "type": "string",
+            "description": "Commands to run when the instance starts. They come back in reads as they are, so keep tokens in account variables"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "string[]",
+            "description": "Arguments array to passed to the image entrypoint"
+          },
+          {
+            "key": "args_str",
+            "optional": true,
+            "type": "string",
+            "description": "Arguments string to pass to the entrypoint (alternative to args)"
+          },
+          {
+            "key": "use_jupyter_lab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Launch instance with jupyter lab instead of notebook"
+          },
+          {
+            "key": "jupyter_dir",
+            "optional": true,
+            "type": "string",
+            "description": "Directory to launch Jupyter from"
+          },
+          {
+            "key": "python_utf8",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set python's locale to C.UTF-8"
+          },
+          {
+            "key": "lang_utf8",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set locale to C.UTF-8"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip sanity checks when creating from an existing instance"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string",
+            "description": "User to use with docker create (breaks some images, use with caution)"
+          },
+          {
+            "key": "image_login",
+            "optional": true,
+            "type": "string",
+            "description": "Sign-in for a private image, such as -u sam -p password docker.io"
+          },
+          {
+            "key": "volume_info",
+            "optional": true,
+            "type": "{ create_new: boolean, volume_id: number, size?: number, mount_path: string }",
+            "description": "A volume to use in the instance"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "new_contract",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.destroy",
+      "shortPath": "instances.destroy",
+      "description": "End the rental and delete the instance with all its data. This can't be undone. A volume that was rented with it stays and goes on costing money until volumes.delete.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to destroy"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.get",
+      "shortPath": "instances.get",
+      "description": "Get one instance: status, SSH address, use of GPU and disk, and price per hour. instances is null when it is gone. onstart, args and image_args come back as they were saved and can hold tokens; envVars.create is the place for those.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The instance (contract) ID to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instances",
+            "optional": false,
+            "type": "{ id?: number | string | null, actual_status?: string | number | null, intended_status?: string | number | null, cur_state?: string | number | null, next_state?: string | number | null, label?: string | number | null, template_id?: number | string | null, template_hash_id?: string | number | null, template_name?: string | number | null, image_uuid?: string | number | null, image_args?: (string | number)[] | null, image_runtype?: string | number | null, extra_env?: (string | number | (string | number)[])[] | null, onstart?: string | number | null, jupyter_token?: string | number | null, status_msg?: string | number | null, local_ipaddrs?: string | number | null, ssh_host?: string | number | null, ssh_idx?: string | number | null, ssh_port?: number | string | null, machine_dir_ssh_port?: number | string | null, machine_id?: number | string | null, bundle_id?: number | string | null, start_date?: number | string | null, end_date?: number | string | null, uptime_mins?: number | string | null, duration?: number | string | null, cpu_arch?: string | number | null, cpu_cores?: number | string | null, cpu_cores_effective?: number | string | null, cpu_name?: string | number | null, cpu_ram?: number | string | null, cpu_util?: number | string | null, mem_limit?: number | string | null, mem_usage?: number | string | null, vmem_usage?: number | string | null, gpu_name?: string | number | null, gpu_arch?: string | number | null, gpu_totalram?: number | string | null, gpu_ram?: number | string | null, gpu_util?: number | string | null, gpu_temp?: number | string | null, gpu_frac?: number | string | null, gpu_lanes?: number | string | null, gpu_mem_bw?: number | string | null, bw_nvlink?: number | string | null, disk_name?: string | number | null, disk_space?: number | string | null, disk_bw?: number | string | null, disk_util?: number | string | null, disk_usage?: number | string | null, direct_port_count?: number | string | null, direct_port_start?: number | string | null, direct_port_end?: number | string | null, ports?: (number | string)[] | null, static_ip?: boolean | number | string | null, public_ipaddr?: string | number | null, geolocation?: string | number | null, verification?: string | number | null, rentable?: boolean | number | string | null, host_id?: number | string | null, hosting_type?: number | string | null, min_bid?: number | string | null, is_bid?: boolean | number | string | null, dph_base?: number | string | null, dph_total?: number | string | null, dlperf?: number | string | null, dlperf_per_dphtotal?: number | string | null, flops_per_dphtotal?: number | string | null, total_flops?: number | string | null, score?: number | string | null, reliability2?: number | string | null, os_version?: string | number | null, mobo_name?: string | number | null, pci_gen?: number | string | null, pcie_bw?: number | string | null, num_gpus?: number | string | null, logo?: string | number | null, webpage?: string | number | null, search?: Record<string, JsonValue> | null, instance?: Record<string, JsonValue> | null, storage_cost?: number | string | null, storage_total_cost?: number | string | null, vram_costperhour?: number | string | null, credit_balance?: number | string | null, credit_discount?: number | string | null, credit_discount_max?: number | string | null, client_run_time?: number | string | null, host_run_time?: number | string | null, external?: boolean | number | string | null, time_remaining?: string | number | null, time_remaining_isbid?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.getDeposit",
+      "shortPath": "instances.getDeposit",
+      "description": "See the deposit and discount of a reserved instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the instance."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "refundable_deposit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_months",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.getLogs",
+      "shortPath": "instances.getLogs",
+      "description": "Ask for the log of an instance. It is at result_url a few seconds later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to get logs from"
+          },
+          {
+            "key": "tail",
+            "optional": true,
+            "type": "number",
+            "description": "How many lines from the end"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Grep filter to apply to log entries"
+          },
+          {
+            "key": "daemon_logs",
+            "optional": true,
+            "type": "boolean",
+            "description": "True for the log of the system instead of the container"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "result_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.list",
+      "shortPath": "instances.list",
+      "description": "List your instances, 25 on a page at most, with status, SSH address and price. onstart, args and image_args come back as they were saved and can hold tokens; envVars.create is the place for those.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Instances on a page, 25 at most"
+          },
+          {
+            "key": "after_token",
+            "optional": true,
+            "type": "string",
+            "description": "next_token of the page before"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "{ col: string, dir: asc | desc }[]",
+            "description": "Such as [{\"col\": \"id\", \"dir\": \"asc\"}]"
+          },
+          {
+            "key": "select_cols",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields, such as [\"id\", \"label\", \"actual_status\"]"
+          },
+          {
+            "key": "select_filters",
+            "optional": true,
+            "type": "Record<string, { eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }>",
+            "description": "Such as {\"actual_status\": {\"eq\": \"running\"}}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "instances_found",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_instances",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label_counts",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "instances",
+            "optional": false,
+            "type": "{ id?: number | string | null, actual_status?: string | number | null, cur_state?: string | number | null, next_state?: string | number | null, intended_status?: string | number | null, label?: string | number | null, template_id?: number | string | null, template_hash_id?: string | number | null, template_name?: string | number | null, image_uuid?: string | number | null, image_args?: (string | number)[] | null, image_runtype?: string | number | null, extra_env?: (string | number | (string | number)[])[] | null, onstart?: string | number | null, jupyter_token?: string | number | null, status_msg?: string | number | null, public_ipaddr?: string | number | null, local_ipaddrs?: string | number | null, ssh_host?: string | number | null, ssh_idx?: string | number | null, ssh_port?: number | string | null, machine_dir_ssh_port?: number | string | null, machine_id?: number | string | null, start_date?: number | string | null, end_date?: number | string | null, uptime_mins?: number | string | null, duration?: number | string | null, cpu_arch?: string | number | null, cpu_cores?: number | string | null, cpu_cores_effective?: number | string | null, cpu_name?: string | number | null, cpu_ram?: number | string | null, cpu_util?: number | string | null, mem_limit?: number | string | null, mem_usage?: number | string | null, vmem_usage?: number | string | null, gpu_name?: string | number | null, gpu_arch?: string | number | null, gpu_totalram?: number | string | null, gpu_ram?: number | string | null, gpu_util?: number | string | null, gpu_temp?: number | string | null, gpu_frac?: number | string | null, gpu_lanes?: number | string | null, gpu_mem_bw?: number | string | null, bw_nvlink?: number | string | null, disk_name?: string | number | null, disk_space?: number | string | null, disk_bw?: number | string | null, disk_util?: number | string | null, disk_usage?: number | string | null, direct_port_count?: number | string | null, direct_port_start?: number | string | null, direct_port_end?: number | string | null, ports?: Record<string, { HostIp?: string | number | null, HostPort?: string | number | null }[]> | null, static_ip?: boolean | number | string | null, geolocation?: string | number | null, verification?: string | number | null, rentable?: boolean | number | string | null, host_id?: number | string | null, min_bid?: number | string | null, is_bid?: boolean | number | string | null, dph_base?: number | string | null, dph_total?: number | string | null, dlperf?: number | string | null, dlperf_per_dphtotal?: number | string | null, flops_per_dphtotal?: number | string | null, total_flops?: number | string | null, score?: number | string | null, reliability2?: number | string | null, os_version?: string | number | null, mobo_name?: string | number | null, pci_gen?: number | string | null, pcie_bw?: number | string | null, num_gpus?: number | string | null, webpage?: string | number | null, search?: Record<string, JsonValue> | null, instance?: Record<string, JsonValue> | null, storage_cost?: number | string | null, storage_total_cost?: number | string | null, vram_costperhour?: number | string | null, credit_balance?: number | string | null, credit_discount?: number | string | null, credit_discount_max?: number | string | null, client_run_time?: number | string | null, host_run_time?: number | string | null, external?: boolean | number | string | null, time_remaining?: string | number | null, time_remaining_isbid?: string | number | null, country_code?: string | number | null, volume_info?: Record<string, JsonValue>[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.listSshKeys",
+      "shortPath": "instances.listSshKeys",
+      "description": "List the SSH keys that can sign in to an instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the instance to retrieve SSH keys for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssh_keys",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.prepay",
+      "shortPath": "instances.prepay",
+      "description": "Move credit into a reserved instance for a discount on its use. This spends the credit of the account. Whoever ends the rental early pays back the discount used so far, plus a fee of 5%.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to prepay for"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Credit in dollars to pay in advance"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "timescale",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_rate",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.reboot",
+      "shortPath": "instances.reboot",
+      "description": "Stop and start the container of an instance. What runs in it is cut off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to reboot"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.recycle",
+      "shortPath": "instances.recycle",
+      "description": "Destroy the container of an instance and make a new one from a fresh image. Files inside the container are gone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to recycle"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.removeSshKey",
+      "shortPath": "instances.removeSshKey",
+      "description": "Take an SSH key off an instance. Its owner can't sign in any more.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to detach the SSH key from"
+          },
+          {
+            "key": "ssh_key_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Numeric ID of the SSH key to detach. Obtainable via show ssh-keys command"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.runCommand",
+      "shortPath": "instances.runCommand",
+      "description": "Run ls, du or rm in an instance. rm deletes files for good. The output is at result_url a few seconds later.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to execute command on"
+          },
+          {
+            "key": "command",
+            "optional": false,
+            "type": "string",
+            "description": "ls, du or rm with its options, such as ls -l /workspace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "writeable_path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.setLabel",
+      "shortPath": "instances.setLabel",
+      "description": "Give an instance a name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to modify"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "The new name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.instances.setState",
+      "shortPath": "instances.setState",
+      "description": "Start or stop an instance. A running one costs money every hour. A stopped one still pays for its disk, and its GPU can go to someone else.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the instance to modify"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "stopped | running",
+            "description": "running starts it, stopped stops it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.cancelMaintenance",
+      "shortPath": "machines.cancelMaintenance",
+      "description": "For hosts: cancel the planned maintenance of a machine.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the machine to cancel maintenance for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ctime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.cleanUp",
+      "shortPath": "machines.cleanUp",
+      "description": "For hosts: remove the expired rentals of a machine to free its disk. This can't be undone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the machine to clean up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ctime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "num_deleted",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.list",
+      "shortPath": "machines.list",
+      "description": "For hosts: list the machines you offer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machines",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.listReports",
+      "shortPath": "machines.listReports",
+      "description": "For hosts: list the problems renters reported for a machine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the machine."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ problem?: string | number | null, message?: string | number | null, created_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "vastai.api.machines.offer",
+      "shortPath": "machines.offer",
+      "description": "For hosts: put a machine up for rent, or change its offer. Renters see the prices at once. A later end_date also extends current rentals.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine",
+            "optional": false,
+            "type": "number",
+            "description": "Machine ID"
+          },
+          {
+            "key": "price_gpu",
+            "optional": false,
+            "type": "number",
+            "description": "Price for one GPU, in dollars an hour"
+          },
+          {
+            "key": "price_disk",
+            "optional": true,
+            "type": "number",
+            "description": "Price for a GB of disk, in dollars a month"
+          },
+          {
+            "key": "price_inetu",
+            "optional": true,
+            "type": "number",
+            "description": "Price for a GB of upload, in dollars"
+          },
+          {
+            "key": "price_inetd",
+            "optional": true,
+            "type": "number",
+            "description": "Price for a GB of download, in dollars"
+          },
+          {
+            "key": "price_min_bid",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest bid for one GPU, in dollars an hour"
+          },
+          {
+            "key": "min_chunk",
+            "optional": true,
+            "type": "number",
+            "description": "Fewest GPUs someone must rent together. 1 if you leave it out"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "When the offer ends, in Unix seconds"
+          },
+          {
+            "key": "credit_discount_max",
+            "optional": true,
+            "type": "number",
+            "description": "Highest discount for payment in advance, such as 0.4"
+          },
+          {
+            "key": "vol_size",
+            "optional": false,
+            "type": "number",
+            "description": "GB of disk to offer as a volume too. 0 offers none. Vast.ai offers half of the free disk if you leave it out"
+          },
+          {
+            "key": "vol_price",
+            "optional": true,
+            "type": "number",
+            "description": "Price for a GB of the volume. The same as price_disk if you leave it out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "extended",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.removeDefaultJob",
+      "shortPath": "machines.removeDefaultJob",
+      "description": "For hosts: remove the background job of a machine.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the machine to remove the default job from."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.scheduleMaintenance",
+      "shortPath": "machines.scheduleMaintenance",
+      "description": "For hosts: plan maintenance of a machine. Vast.ai notifies everyone who rents it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the machine to schedule maintenance for."
+          },
+          {
+            "key": "sdate",
+            "optional": false,
+            "type": "string",
+            "description": "Start, such as 2027-01-15T14:00:00Z"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number",
+            "description": "Length in hours"
+          },
+          {
+            "key": "maintenance_reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason for the maintenance."
+          },
+          {
+            "key": "maintenance_category",
+            "optional": true,
+            "type": "power | internet | disk | gpu | software | other",
+            "description": "Category of the maintenance."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "you_sent",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.setDefaultJob",
+      "shortPath": "machines.setDefaultJob",
+      "description": "For hosts: run your own container on a machine while nobody rents it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine",
+            "optional": false,
+            "type": "number",
+            "description": "Machine ID"
+          },
+          {
+            "key": "price_gpu",
+            "optional": false,
+            "type": "number",
+            "description": "Price for one GPU. The reference says a day, the command line tool of Vast.ai says an hour"
+          },
+          {
+            "key": "price_inetu",
+            "optional": false,
+            "type": "number",
+            "description": "Price for upload"
+          },
+          {
+            "key": "price_inetd",
+            "optional": false,
+            "type": "number",
+            "description": "Price for download"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string",
+            "description": "Docker image to use for the job."
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "string[]",
+            "description": "Arguments for the Docker image."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "you_sent",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.setMinimumBid",
+      "shortPath": "machines.setMinimumBid",
+      "description": "For hosts: set the lowest bid for a machine.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the machine."
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "number",
+            "description": "Lowest bid for one GPU, in dollars an hour"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "you_sent",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.machines.unlist",
+      "shortPath": "machines.unlist",
+      "description": "For hosts: take the offers of a machine off the market.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "machine_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the machine to unlist."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.notifications.getPreferences",
+      "shortPath": "notifications.getPreferences",
+      "description": "See which events reach the account by email or webhook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the authenticated user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "notification_preferences",
+            "optional": true,
+            "type": "Record<string, Record<string, Record<string, boolean | number | string>>> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.notifications.listTypes",
+      "shortPath": "notifications.listTypes",
+      "description": "List the events that Vast.ai can report, with their keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "notification_types",
+            "optional": false,
+            "type": "{ key?: string | number | null, slug?: string | number | null, context?: string | number | null, topic?: string | number | null, category?: string | number | null, display_name?: string | number | null, default_preferences?: Record<string, boolean | number | string> | null, mandatory_email?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.notifications.updatePreferences",
+      "shortPath": "notifications.updatePreferences",
+      "description": "Replace the notification settings of the account. Read them first and give everything back with your change: an event that is missing can stop, and webhooks false also stops the events of this plugin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the authenticated user."
+          },
+          {
+            "key": "notification_preferences",
+            "optional": false,
+            "type": "Record<client | host, Record<string, JsonValue>>",
+            "description": "The whole settings from notifications.getPreferences, with your change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "notification_preferences",
+            "optional": true,
+            "type": "Record<string, Record<string, Record<string, boolean | number | string>>> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.offers.search",
+      "shortPath": "offers.search",
+      "description": "Search GPU machines for rent, with prices. Each filter is an object, such as {\"gte\": 4}. GPU names have a space: RTX 4090. Without verified, unverified machines are in the list too. 64 offers if you give no limit; truncated says that there are more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max offers to return"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "ondemand | bid | reserved",
+            "description": "ondemand has a fixed price. bid is cheaper, but the instance pauses when someone bids more. reserved is paid in advance"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "{\"eq\": true} for machines that Vast.ai verified"
+          },
+          {
+            "key": "rentable",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Whether machine is rentable"
+          },
+          {
+            "key": "rented",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "{\"eq\": true} also shows machines you rent already"
+          },
+          {
+            "key": "gpu_name",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "GPU model, with a space: {\"eq\": \"RTX 4090\"}"
+          },
+          {
+            "key": "reliability",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Reliability of the machine, 0 to 1: {\"gte\": 0.99}"
+          },
+          {
+            "key": "num_gpus",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Number of GPUs."
+          },
+          {
+            "key": "gpu_ram",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "GPU RAM in MB."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "How long the machine must stay available from now, in seconds: {\"gte\": 86400}"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Filter by specific host machine ID"
+          },
+          {
+            "key": "dlperf_per_dphtotal",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "DLPerf per dollar per hour"
+          },
+          {
+            "key": "dph_total",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Total $/hour rental cost."
+          },
+          {
+            "key": "flops_per_dphtotal",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "TFLOPs per $/hour"
+          },
+          {
+            "key": "geolocation",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Two-letter country codes: {\"in\": [\"US\", \"CA\"]}"
+          },
+          {
+            "key": "gpu_arch",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Host machine GPU architecture (e.g. nvidia, amd)."
+          },
+          {
+            "key": "dlperf",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Deep Learning performance score"
+          },
+          {
+            "key": "cuda_max_good",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Maximum supported CUDA version"
+          },
+          {
+            "key": "inet_down",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Download bandwidth (MB/s)"
+          },
+          {
+            "key": "inet_up",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Upload bandwidth (MB/s)"
+          },
+          {
+            "key": "inet_down_cost",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Download bandwidth cost ($/GB)"
+          },
+          {
+            "key": "inet_up_cost",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Upload bandwidth cost ($/GB)"
+          },
+          {
+            "key": "driver_version",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "NVIDIA driver version in the format \"XXX.XX.XX\""
+          },
+          {
+            "key": "compute_cap",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "CUDA compute capability x 100. Use 650 for compute capability 6.5 or 700 for 7.0."
+          },
+          {
+            "key": "cpu_arch",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Host machine CPU architecture (Default is amd64)."
+          },
+          {
+            "key": "has_avx",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "CPU supports AVX instruction set"
+          },
+          {
+            "key": "cpu_cores",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Number of virtual CPUs"
+          },
+          {
+            "key": "cpu_cores_effective",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Effective vCPU count for the offer"
+          },
+          {
+            "key": "cpu_ghz",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "CPU clock speed in GHz"
+          },
+          {
+            "key": "cpu_ram",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "CPU RAM in MB"
+          },
+          {
+            "key": "datacenter",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Show only datacenter offers"
+          },
+          {
+            "key": "external",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Show external offers in addition to datacenter offers"
+          },
+          {
+            "key": "disk_bw",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Disk read bandwidth in MB/s"
+          },
+          {
+            "key": "disk_space",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Disk storage space in GB"
+          },
+          {
+            "key": "bw_nvlink",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "NVLink interconnect bandwidth in GB/s. Use when filtering for multi-GPU systems with high-speed NVLink."
+          },
+          {
+            "key": "gpu_max_power",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "GPU power limit in watts"
+          },
+          {
+            "key": "gpu_max_temp",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "GPU temperature limit in Celsius"
+          },
+          {
+            "key": "gpu_mem_bw",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "GPU memory bandwidth in GB/s"
+          },
+          {
+            "key": "gpu_total_ram",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Total GPU RAM across all GPUs in MB"
+          },
+          {
+            "key": "gpu_frac",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Fraction of the total GPU resources being offered"
+          },
+          {
+            "key": "gpu_display_active",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Whether the GPU has an attached display"
+          },
+          {
+            "key": "direct_port_count",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Number of direct ports"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Host user ID"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Offer ID"
+          },
+          {
+            "key": "min_bid",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Minimum bid price ($/hour)"
+          },
+          {
+            "key": "mobo_name",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Motherboard name"
+          },
+          {
+            "key": "pci_gen",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "PCIe generation"
+          },
+          {
+            "key": "pcie_bw",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "PCIe bandwidth (CPU to GPU)"
+          },
+          {
+            "key": "storage_cost",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Storage cost in $/GB/month"
+          },
+          {
+            "key": "static_ip",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Whether the IP address is static/stable"
+          },
+          {
+            "key": "total_flops",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Total theoretical GPU compute performance (TFLOPs) across all GPUs."
+          },
+          {
+            "key": "os_version",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Host machine Ubuntu OS version"
+          },
+          {
+            "key": "ubuntu_version",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Host machine Ubuntu OS version (alias for os_version)"
+          },
+          {
+            "key": "verification",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Machine verification status string (verified, deverified, unverified)."
+          },
+          {
+            "key": "vms_enabled",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Whether the machine is a VM instance"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "[string, asc | desc][]",
+            "description": "Sort fields, such as [[\"dph_total\", \"asc\"]] for the cheapest first"
+          },
+          {
+            "key": "allocated_storage",
+            "optional": true,
+            "type": "number",
+            "description": "Disk size in GB to count in the price, 10 if you leave it out, as in instances.create. Give both the same size"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.sshKeys.create",
+      "shortPath": "sshKeys.create",
+      "description": "Add a public SSH key to the account. Vast.ai also adds it to all current instances, so its owner can sign in to them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ssh_key",
+            "optional": false,
+            "type": "string",
+            "description": "The public key, from a .pub file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "{ id?: number | string | null, user_id?: number | string | null, public_key?: string | number | null, created_at?: string | number | null, deleted_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.sshKeys.delete",
+      "shortPath": "sshKeys.delete",
+      "description": "Delete an SSH key from the account. Instances that exist already keep it: take it off each one with instances.removeSshKey.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the SSH key to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.sshKeys.list",
+      "shortPath": "sshKeys.list",
+      "description": "List the public SSH keys of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, user_id?: number | string | null, key?: string | number | null, created_at?: string | number | null, deleted_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "vastai.api.sshKeys.update",
+      "shortPath": "sshKeys.update",
+      "description": "Replace a public SSH key of the account. Instances that exist already keep the old key: take it off each one with instances.removeSshKey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the SSH key to update"
+          },
+          {
+            "key": "ssh_key",
+            "optional": false,
+            "type": "string",
+            "description": "The public key, from a .pub file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.subaccounts.list",
+      "shortPath": "subaccounts.list",
+      "description": "List the subaccounts with their credit, what they owe and what they spent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id?: number | string | null, email?: string | number | null, credit?: number | string | null, balance?: number | string | null, total_spend?: number | string | null, parent_id?: number | string | null, key_id?: number | string | null, created_at?: string | number | null, deleted_at?: string | number | null }[]"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.team.create",
+      "shortPath": "team.create",
+      "description": "Create a team. The API key that makes this call becomes the key of the team. transfer_credit moves credit from your account to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transfer_credit",
+            "optional": true,
+            "type": "number",
+            "description": "Credit in dollars to move from your account to the team"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.team.delete",
+      "shortPath": "team.delete",
+      "description": "Delete the team with its API keys, roles, invitations and members.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pkey_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.team.inviteMember",
+      "shortPath": "team.inviteMember",
+      "description": "Email someone an invitation to the team, with a role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the user to invite"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "Name of a role, from teamRoles.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.teamMembers.list",
+      "shortPath": "teamMembers.list",
+      "description": "List the people in the team with their roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, username?: string | number | null, email?: string | number | null, fullname?: string | number | null, roles?: (string | number)[] | null }[]"
+      }
+    },
+    {
+      "path": "vastai.api.teamMembers.remove",
+      "shortPath": "teamMembers.remove",
+      "description": "Remove someone from the team. Their team API keys stop working.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "User ID of the team member to remove"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.teamRoles.create",
+      "shortPath": "teamRoles.create",
+      "description": "Create a role. Nobody has it until it is given to a member.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name for the new role"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ api: Record<string, JsonValue> }",
+            "description": "Parts of the API the role may use, such as {\"api\": {\"misc\": {}, \"instance_read\": {}}}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.teamRoles.delete",
+      "shortPath": "teamRoles.delete",
+      "description": "Delete a role of the team.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the role to remove"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.teamRoles.get",
+      "shortPath": "teamRoles.get",
+      "description": "Get one role of the team by its name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the team role"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.teamRoles.list",
+      "shortPath": "teamRoles.list",
+      "description": "List the roles of the team, without the owner role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, permissions?: (string | number)[] | null, identifier?: string | number | null, id?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "vastai.api.teamRoles.update",
+      "shortPath": "teamRoles.update",
+      "description": "Change the name and all permissions of a role. This changes what its members can do.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the role to update."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name for the role."
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ api: Record<string, JsonValue> }",
+            "description": "Parts of the API the role may use, such as {\"api\": {\"misc\": {}, \"instance_read\": {}}}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "vastai.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a template. With private false everyone can find it, with its env and start commands.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the template"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string",
+            "description": "Docker image path. Used when launching instances from this template."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Docker image tag specifying version of the image. Defaults to latest. Can also be included in the image field instead."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone"
+          },
+          {
+            "key": "onstart",
+            "optional": true,
+            "type": "string",
+            "description": "Commands to run when instance starts"
+          },
+          {
+            "key": "runtype",
+            "optional": true,
+            "type": "ssh | jupyter | args",
+            "description": "Launch mode for the instance. Defaults to args. Recommended - use ssh with ssh_direct: true for reliable SSH access."
+          },
+          {
+            "key": "ssh_direct",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable direct SSH connection"
+          },
+          {
+            "key": "jup_direct",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable direct Jupyter connection"
+          },
+          {
+            "key": "jupyter_dir",
+            "optional": true,
+            "type": "string",
+            "description": "Directory to launch Jupyter from"
+          },
+          {
+            "key": "use_jupyter_lab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use JupyterLab instead of Jupyter Notebook"
+          },
+          {
+            "key": "docker_login_repo",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the private Docker repo (i.e docker.io)"
+          },
+          {
+            "key": "docker_login_user",
+            "optional": true,
+            "type": "string",
+            "description": "Username for private Docker repo"
+          },
+          {
+            "key": "docker_login_pass",
+            "optional": true,
+            "type": "string",
+            "description": "Access token or password for private Docker repo."
+          },
+          {
+            "key": "extra_filters",
+            "optional": true,
+            "type": "Record<string, { eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }>",
+            "description": "Filters for machines, such as {\"cuda_max_good\": {\"gte\": 12.6}}"
+          },
+          {
+            "key": "recommended_disk_space",
+            "optional": true,
+            "type": "number",
+            "description": "Recommended disk space in GB. Defaults to 8GB if not specified."
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string",
+            "description": "Short description of the template"
+          },
+          {
+            "key": "readme",
+            "optional": true,
+            "type": "string",
+            "description": "Longer documentation/readme content for the template"
+          },
+          {
+            "key": "args_str",
+            "optional": true,
+            "type": "string",
+            "description": "Arguments string passed to the container entrypoint when runtype is args"
+          },
+          {
+            "key": "use_ssh",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable SSH access to instances created from this template"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string",
+            "description": "Link to Docker Hub or image documentation"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string",
+            "description": "Repository identifier (e.g., library/ubuntu)"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean",
+            "description": "True keeps the template to yourself. False lets everyone find it, with its env and start commands"
+          },
+          {
+            "key": "volume_info",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A hint for the website. It does not attach a volume"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ name?: string | number | null, id?: number | string | null, hash_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a template.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "number",
+            "description": "Numeric ID of the template to delete (not hash_id)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.templates.search",
+      "shortPath": "templates.search",
+      "description": "Search templates, your own and the public ones. A template is an image with its settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "select_filters",
+            "optional": false,
+            "type": "Record<string, { eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }>",
+            "description": "Such as {\"recommended\": {\"eq\": true}} or {\"creator_id\": {\"eq\": 123456}} for your own. The whole public list is long, so give a filter"
+          },
+          {
+            "key": "select_cols",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields, such as [\"id\", \"name\", \"hash_id\"]"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Column to order the results by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "templates_found",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | number | null, image?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Save a new version of a template. What you leave out is not in the new version, so give everything, the values in env too. The old version stays, and id and hash_id change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Numeric ID of the template version to edit. Must be the version identified by hash_id."
+          },
+          {
+            "key": "hash_id",
+            "optional": false,
+            "type": "string",
+            "description": "Current hash ID of the template version to edit."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the template"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string",
+            "description": "Docker image path"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Docker image tag. Can also be included in the image field instead."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "string",
+            "description": "Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone. A read here shows only the names, so give the values again"
+          },
+          {
+            "key": "onstart",
+            "optional": true,
+            "type": "string",
+            "description": "Commands to run when the instance starts"
+          },
+          {
+            "key": "runtype",
+            "optional": true,
+            "type": "ssh | jupyter | args",
+            "description": "Launch mode for instances created from this template"
+          },
+          {
+            "key": "ssh_direct",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable direct SSH connection"
+          },
+          {
+            "key": "use_ssh",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable SSH access to instances created from this template"
+          },
+          {
+            "key": "jup_direct",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable direct Jupyter connection"
+          },
+          {
+            "key": "jupyter_dir",
+            "optional": true,
+            "type": "string",
+            "description": "Directory to launch Jupyter from"
+          },
+          {
+            "key": "use_jupyter_lab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use JupyterLab instead of Jupyter Notebook"
+          },
+          {
+            "key": "docker_login_repo",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the private Docker repo (i.e docker.io)"
+          },
+          {
+            "key": "docker_login_user",
+            "optional": true,
+            "type": "string",
+            "description": "User for a private image"
+          },
+          {
+            "key": "docker_login_pass",
+            "optional": true,
+            "type": "string",
+            "description": "Password for a private image. The stars that a read shows keep the saved one, if the template is yours"
+          },
+          {
+            "key": "extra_filters",
+            "optional": true,
+            "type": "Record<string, { eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }>",
+            "description": "Filters for machines, such as {\"cuda_max_good\": {\"gte\": 12.6}}"
+          },
+          {
+            "key": "recommended_disk_space",
+            "optional": true,
+            "type": "number",
+            "description": "Recommended disk space in GB"
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string",
+            "description": "Short description of the template"
+          },
+          {
+            "key": "readme",
+            "optional": true,
+            "type": "string",
+            "description": "Longer documentation/readme content for the template"
+          },
+          {
+            "key": "args_str",
+            "optional": true,
+            "type": "string",
+            "description": "Arguments string passed to the container entrypoint when runtype is args"
+          },
+          {
+            "key": "href",
+            "optional": true,
+            "type": "string",
+            "description": "Link to Docker Hub or image documentation"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string",
+            "description": "Repository identifier (e.g., library/ubuntu)"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean",
+            "description": "True keeps the template to yourself. False lets everyone find it, with its env and start commands"
+          },
+          {
+            "key": "volume_info",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "A hint for the website. It does not attach a volume"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ id?: number | string | null, hash_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.volumes.create",
+      "shortPath": "volumes.create",
+      "description": "Rent a volume from volumes.searchOffers. This costs money until volumes.delete.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Offer ID, from volumes.searchOffers"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number",
+            "description": "Size in GB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "volume_name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.volumes.delete",
+      "shortPath": "volumes.delete",
+      "description": "Delete a volume with all its data.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the volume to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.volumes.list",
+      "shortPath": "volumes.list",
+      "description": "List the volumes you rent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumes",
+            "optional": false,
+            "type": "{ instances?: Record<string, JsonValue>[] | null, driver_version?: string | number | null, cuda_max_good?: number | string | null, machine_id?: number | string | null, public_ipaddr?: string | number | null, reliability2?: number | string | null, host_id?: number | string | null, cpu_name?: string | number | null, mobo_name?: string | number | null, disk_space?: number | string | null, disk_name?: string | number | null, inet_up?: number | string | null, inet_down?: number | string | null, storage_total_cost?: number | string | null, os_version?: string | number | null, verification?: string | number | null, static_ip?: boolean | number | string | null, cpu_arch?: string | number | null, start_date?: number | string | null, id?: number | string | null, status?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.volumes.searchOffers",
+      "shortPath": "volumes.searchOffers",
+      "description": "Search disk space for rent, with prices. 64 offers if you give no limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many offers to return at most"
+          },
+          {
+            "key": "disk_space",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Free space in GB: {\"gte\": 100}"
+          },
+          {
+            "key": "geolocation",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Two-letter country codes: {\"in\": [\"US\", \"CA\"]}"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "{\"eq\": true} for machines that Vast.ai verified"
+          },
+          {
+            "key": "storage_cost",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Price in dollars for a GB a month"
+          },
+          {
+            "key": "reliability",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Reliability of the machine, 0 to 1"
+          },
+          {
+            "key": "machine_id",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Machine ID, to get a disk beside a GPU offer"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "How long the offer lasts, in seconds"
+          },
+          {
+            "key": "disk_bw",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Read speed of the disk in MB/s"
+          },
+          {
+            "key": "inet_down",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Download speed"
+          },
+          {
+            "key": "inet_up",
+            "optional": true,
+            "type": "{ eq?: string | number | boolean, neq?: string | number | boolean, gt?: number, gte?: number, lt?: number, lte?: number, in?: (string | number)[], notin?: (string | number)[] }",
+            "description": "Upload speed"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "[string, asc | desc][]",
+            "description": "Sort fields, such as [[\"storage_cost\", \"asc\"]]"
+          },
+          {
+            "key": "allocated_storage",
+            "optional": true,
+            "type": "number",
+            "description": "Size in GB to count in the price"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": false,
+            "type": "{ ask_contract_id?: number | string | null, bundle_id?: number | string | null, cpu_arch?: string | number | null, cpu_ghz?: number | string | null, cpu_name?: string | number | null, cuda_max_good?: number | string | null, disk_bw?: number | string | null, disk_name?: string | number | null, disk_space?: number | string | null, driver_vers?: string | number | null, driver_version?: string | number | null, duration?: number | string | null, end_date?: number | string | null, external?: boolean | number | string | null, geolocation?: string | number | null, geolocode?: string | number | null, gpu_arch?: string | number | null, host_id?: number | string | null, id?: number | string | null, inet_down?: number | string | null, inet_up?: number | string | null, machine_id?: number | string | null, mobo_name?: string | number | null, reliability?: number | string | null, reliability2?: number | string | null, reliability_mult?: number | string | null, start_date?: number | string | null, static_ip?: boolean | number | string | null, storage_cost?: number | string | null, storage_total_cost?: number | string | null, vericode?: string | number | null, verification?: string | number | null, vms_enabled?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.volumes.unlist",
+      "shortPath": "volumes.unlist",
+      "description": "For hosts: take a volume offer off the market.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the volume listing to unlist"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a notification webhook. Its receiver gets no more events, and that can be this plugin.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the notification webhooks. Of each address only the host is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ id?: number | string | null, user_id?: number | string | null, name?: string | number | null, webhook_url?: string | number | null, event_types?: (string | number)[] | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.webhooks.sendTest",
+      "shortPath": "webhooks.sendTest",
+      "description": "Send a test event to the address of a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the name, address or events of a notification webhook. event_types replaces the old list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "New address, with https"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "The full new list of keys from notifications.listTypes, such as client:low_credit"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ id?: number | string | null, user_id?: number | string | null, name?: string | number | null, webhook_url?: string | number | null, event_types?: (string | number)[] | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+          },
+          {
+            "key": "enabled_notification_preferences",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.workergroups.create",
+      "shortPath": "workergroups.create",
+      "description": "Add a workergroup to an endpoint. Vast.ai then rents workers for it, and they cost money. Make the endpoint first with endpoints.create, which sets the limits on workers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint_id",
+            "optional": false,
+            "type": "number",
+            "description": "Endpoint ID, from endpoints.list or endpoints.create"
+          },
+          {
+            "key": "template_hash",
+            "optional": true,
+            "type": "string",
+            "description": "Hash ID of template to use for worker instances"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "number",
+            "description": "ID of template (alternative to template_hash)"
+          },
+          {
+            "key": "search_params",
+            "optional": false,
+            "type": "string",
+            "description": "Which machines the workers may use, such as gpu_name=RTX_3090 rentable=true"
+          },
+          {
+            "key": "launch_args",
+            "optional": true,
+            "type": "string",
+            "description": "More options for the workers, such as --env \"-e MODEL=small -p 8000:8000\""
+          },
+          {
+            "key": "gpu_ram",
+            "optional": true,
+            "type": "number",
+            "description": "Estimated GPU memory, in GB, that the model needs. Used to estimate worker load times; to filter offers by GPU memory, use search_params."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.workergroups.delete",
+      "shortPath": "workergroups.delete",
+      "description": "Delete a workergroup with its workers. Look at failed_workers: those are still there.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workergroup to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted_workers",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "failed_workers",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.workergroups.getLogs",
+      "shortPath": "workergroups.getLogs",
+      "description": "Read the end of the logs of a workergroup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the workergroup"
+          },
+          {
+            "key": "tail",
+            "optional": true,
+            "type": "number",
+            "description": "How many bytes from the end of each log. 10000 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ info0?: string | number | null, info1?: string | number | null, debug?: string | number | null, trace?: string | number | null } | { error_msg?: string | number | null }"
+      }
+    },
+    {
+      "path": "vastai.api.workergroups.list",
+      "shortPath": "workergroups.list",
+      "description": "List the workergroups of the endpoints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: number | string | null, min_load?: number | string | null, target_util?: number | string | null, cold_mult?: number | string | null, test_workers?: number | string | null, template_hash?: string | number | null, template_id?: number | string | null, search_query?: Record<string, JsonValue> | null, launch_args?: string | number | null, gpu_ram?: number | string | null, endpoint_name?: string | number | null, endpoint_id?: number | string | null, api_key?: string | number | null, created_at?: string | number | null, user_id?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vastai.api.workergroups.listWorkers",
+      "shortPath": "workergroups.listWorkers",
+      "description": "List the workers of a workergroup with status and load.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the workergroup to monitor"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ workers?: { id?: number | string | null, gpu_name?: string | number | null, num_gpus?: number | string | null, perf?: number | string | null, measured_perf?: number | string | null, reliability?: number | string | null, dlperf?: number | string | null, cur_perf?: number | string | null, new_load?: number | string | null, cur_load?: number | string | null, cur_load_rolling_avg?: number | string | null, reqs_working?: number | string | null, loaded_at?: number | string | null, ready_ever?: boolean | number | string | null, started_at?: number | string | null, disk_usage?: number | string | null, status?: string | number | null, available?: boolean | number | string | null, outdated?: boolean | number | string | null, hidden?: boolean | number | string | null, contract_end_date?: number | string | null, replaces_worker_id?: number | string | null }[] | null, active_update?: boolean | number | string | null } | { error_msg?: string | number | null }"
+      }
+    },
+    {
+      "path": "vastai.api.workergroups.update",
+      "shortPath": "workergroups.update",
+      "description": "Change which machines or template the workers of a workergroup use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the workergroup to update."
+          },
+          {
+            "key": "endpoint_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the endpoint the workergroup belongs to."
+          },
+          {
+            "key": "template_hash",
+            "optional": true,
+            "type": "string",
+            "description": "Template hash for the workergroup."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "number",
+            "description": "Template ID for the workergroup."
+          },
+          {
+            "key": "search_params",
+            "optional": true,
+            "type": "string",
+            "description": "Which machines the workers may use, such as gpu_name=RTX_3090 rentable=true. Added to the filters that are there"
+          },
+          {
+            "key": "launch_args",
+            "optional": true,
+            "type": "string",
+            "description": "More options for the workers, such as --env \"-e MODEL=small -p 8000:8000\". A read shows only the names of variables, so give the values again"
+          },
+          {
+            "key": "gpu_ram",
+            "optional": true,
+            "type": "number",
+            "description": "Estimated GPU memory, in GB, that the model needs. Used to estimate worker load times."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "vastai.webhooks.billing.failed",
+      "shortPath": "billing.failed",
+      "description": "A payment for the account failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "billing_failed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        billing: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.credit.low",
+      "shortPath": "credit.low",
+      "description": "The credit of the account is below the threshold.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "low_credit"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        credit: {\n            low: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.created",
+      "shortPath": "instance.created",
+      "description": "An instance was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "instance_created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.downtimePlanned",
+      "shortPath": "instance.downtimePlanned",
+      "description": "Downtime that will affect an instance is coming.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "upcoming_downtime"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            downtimePlanned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.offline",
+      "shortPath": "instance.offline",
+      "description": "The machine of an instance stopped answering.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "instance_offline"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            offline: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.online",
+      "shortPath": "instance.online",
+      "description": "The machine of an instance answers again.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "instance_online"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            online: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.outbid",
+      "shortPath": "instance.outbid",
+      "description": "An interruptible instance was paused, because someone bid more.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "outbid"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            outbid: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.started",
+      "shortPath": "instance.started",
+      "description": "An instance runs for the first time.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "instance_started"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.instance.stopped",
+      "shortPath": "instance.stopped",
+      "description": "An instance was stopped. Its disk still costs money.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "instance_stopped"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        instance: {\n            stopped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.machine.error",
+      "shortPath": "machine.error",
+      "description": "For hosts: Vast.ai found a problem on a machine.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "machine_error"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        machine: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.machine.offline",
+      "shortPath": "machine.offline",
+      "description": "For hosts: a machine stopped answering.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "machine_offline"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        machine: {\n            offline: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vastai.webhooks.maintenance.scheduled",
+      "shortPath": "maintenance.scheduled",
+      "description": "Maintenance of a machine was planned.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "maintenance_scheduled"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: low_credit | instance_created | instance_started | instance_stopped | instance_offline | instance_online | billing_failed | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled, eventId: string | null, userId: number | null, timestamp: number | null, numbers?: Record<string, number> | null, truncated?: boolean | null }",
+      "usageExample": "vastai({\n    webhookHooks: {\n        maintenance: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
