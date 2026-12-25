@@ -13,8 +13,8 @@ pnpm add @corsair-dev/cobot
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.get` | `cobot.api.account.get` | `read` | Read the user this connection acts as. adminOf holds the spaces they run: use one as space_id. |
-| `allocations.get` | `cobot.api.allocations.get` | `read` | Read one entry that takes up a resource. |
-| `allocations.list` | `cobot.api.allocations.list` | `read` | List everything that takes up the resources of a space in a period: bookings, events and visitors. |
+| `allocations.get` | `cobot.api.allocations.get` | `read` | Read one long-term allocation of a resource to a member or team. |
+| `allocations.list` | `cobot.api.allocations.list` | `read` | List the long-term allocations of resources to members and teams of a space, for a period. |
 | `articles.get` | `cobot.api.articles.get` | `read` | Read one help desk article. |
 | `articles.list` | `cobot.api.articles.list` | `read` | List the help desk articles of a space. |
 | `bookings.create` | `cobot.api.bookings.create` | `destructive` | Book a resource as an admin, for a member or for the space itself. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email. |
@@ -70,7 +70,7 @@ pnpm add @corsair-dev/cobot
 | `invoices.listPaymentMethods` | `cobot.api.invoices.listPaymentMethods` | `read` | List how an invoice can be paid. |
 | `invoices.listUpcoming` | `cobot.api.invoices.listUpcoming` | `read` | Read the invoices that Cobot will make in a period. |
 | `invoices.lock` | `cobot.api.invoices.lock` | `destructive` | Lock an invoice so that nobody can edit it. |
-| `invoices.search` | `cobot.api.invoices.search` | `read` | Search the invoices of a space. |
+| `invoices.search` | `cobot.api.invoices.search` | `read` | Search the invoices of a space. Send query, paid_status or sent_status. |
 | `invoices.sendReminder` | `cobot.api.invoices.sendReminder` | `destructive` | Email a reminder for an overdue invoice. |
 | `invoices.unlock` | `cobot.api.invoices.unlock` | `destructive` | Unlock an invoice so that it can be edited again. Cobot refuses if it has a final PDF or an e-invoice. |
 | `issues.create` | `cobot.api.issues.create` | `write` | Open a help desk issue in a space. Everyone who can see the issues of the space can read it, unless it is private. |

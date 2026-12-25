@@ -93,6 +93,7 @@ export function cobot<const T extends CobotPluginOptions>(
 				'read_payment_methods',
 				'read_products',
 				'read_published_membership_profiles',
+				'read_resource_categories',
 				'read_resources',
 				'read_revenue_accounts',
 				'read_space_billing_details',

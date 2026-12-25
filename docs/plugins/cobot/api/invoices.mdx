@@ -578,10 +578,10 @@ await corsair.cobot.api.invoices.list({
 |------|------|----------|-------------|
 | `space_id` | `string` | Yes | — |
 | `debitor_id` | `number \| string` | No | To list invoices that belong to a single debitor (membership or team), pass the id of that membership or team. |
-| `membership_id` | `number \| string` | No | Same as `filter[debitorId]`, left for backward compatibility. Will be deprecated. |
+| `membership_id` | `number \| string` | No | Same as debitor_id, left for backward compatibility. Will be deprecated. |
 | `from` | `string` | No | List invoices for all debitors whose invoice date is within the given timespan. |
 | `to` | `string` | No | List invoices for all debitors whose invoice date is within the given timespan. |
-| `date_filter_field` | `dueDate \| invoiceDate \| remindAt` | No | What field to use for filtering the invoices by date. * When using `invoiceDate` (default), invoices are filtered based on the date the invoice was generated (this respects when invoices are generated before their due date). Only unpaid invoices are included. |
+| `date_filter_field` | `dueDate \| invoiceDate \| remindAt` | No | The date that from and to look at: when the invoice was made (the default), when it is due, or when its reminder is due. remindAt gives unpaid invoices only. |
 | `paid_status` | `string[]` | No | Filter the invoices by their paid status. Can not be combined with any of the other filters. |
 | `page_size` | `number` | No | How many to return. The default is 72. |
 | `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
@@ -895,7 +895,7 @@ await corsair.cobot.api.invoices.listUpcoming({
 | `space_id` | `string` | Yes | — |
 | `from` | `string` | Yes | The start of the timespan to list previews for. Must be today or in the future. |
 | `to` | `string` | Yes | The end of the timespan to list previews for. |
-| `date_filter_field` | `dueDate \| invoiceDate` | No | What field to use for filtering the invoice previews by date. * When using `invoiceDate` (default), previews are filtered based on the date the invoice would be generated (this respects when invoices are generated before their due date). |
+| `date_filter_field` | `dueDate \| invoiceDate` | No | The date that from and to look at: when the invoice was made (the default), when it is due, or when its reminder is due. remindAt gives unpaid invoices only. |
 | `page_size` | `number` | No | How many to return. The default is 72. |
 | `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
 
@@ -1288,12 +1288,16 @@ await corsair.cobot.api.invoices.lock({ invoice_id: '99da6cb66b5e6b39007690854fd
 
 `invoices.search`
 
-Search the invoices of a space.
+Search the invoices of a space. Send query, paid_status or sent_status.
 
 **Risk:** `read`
 
 ```ts
-await corsair.cobot.api.invoices.search({ space_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+await corsair.cobot.api.invoices.search({
+	space_id: '99da6cb66b5e6b39007690854fd66df9',
+	page_size: 50,
+	paid_status: ['late'],
+});
 ```
 
 **Input**

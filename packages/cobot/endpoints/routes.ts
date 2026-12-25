@@ -251,7 +251,7 @@ export const routes = {
 		description:
 			'Work out what changing a booking and all that follow it in the series would do to times, prices and conflicts. Nothing is saved.',
 		lists: 'csv',
-		jsonapi: { type: 'bookings' },
+		jsonapi: { type: 'bookings', id: 'booking_id' },
 	},
 	'bookings.updateSeries': {
 		method: 'PATCH',
@@ -277,7 +277,7 @@ export const routes = {
 		query: ['from', 'to', 'include', 'page_size', 'page_number'],
 		riskLevel: 'read',
 		description:
-			'List everything that takes up the resources of a space in a period: bookings, events and visitors.',
+			'List the long-term allocations of resources to members and teams of a space, for a period.',
 		rename: {
 			from: 'filter[from]',
 			to: 'filter[to]',
@@ -291,7 +291,8 @@ export const routes = {
 		path: '/allocations/{allocation_id}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one entry that takes up a resource.',
+		description:
+			'Read one long-term allocation of a resource to a member or team.',
 		lists: 'csv',
 	},
 	'calendarBlockers.list': {
@@ -319,12 +320,13 @@ export const routes = {
 	'resources.list': {
 		method: 'GET',
 		path: '/spaces/{space_id}/resources',
-		query: ['usage', 'include', 'page_size', 'page_number'],
+		query: ['usage', 'fields', 'include', 'page_size', 'page_number'],
 		riskLevel: 'read',
 		description:
 			'List what can be booked in a space, such as meeting rooms and desks.',
 		rename: {
 			usage: 'filter[usage]',
+			fields: 'fields[resources]',
 			page_size: 'page[size]',
 			page_number: 'page[number]',
 		},
@@ -333,9 +335,10 @@ export const routes = {
 	'resources.get': {
 		method: 'GET',
 		path: '/resources/{resource_id}',
-		query: ['include'],
+		query: ['fields', 'include'],
 		riskLevel: 'read',
 		description: 'Read one resource with its price and rules.',
+		rename: { fields: 'fields[resources]' },
 		lists: 'csv',
 	},
 	'resources.listAvailable': {
@@ -347,6 +350,7 @@ export const routes = {
 			'ignore_booking_id',
 			'ignore_booking_times',
 			'resource_ids',
+			'fields',
 			'include',
 		],
 		riskLevel: 'read',
@@ -357,6 +361,7 @@ export const routes = {
 			ignore_booking_id: 'filter[ignoreBookingId]',
 			ignore_booking_times: 'filter[ignoreBookingTimes]',
 			resource_ids: 'filter[resourceIds]',
+			fields: 'fields[resources]',
 		},
 		lists: 'csv',
 	},
@@ -857,18 +862,23 @@ export const routes = {
 	'visitorResources.list': {
 		method: 'GET',
 		path: '/spaces/{space_id}/external_resources',
-		query: ['include', 'page_size', 'page_number'],
+		query: ['fields', 'include', 'page_size', 'page_number'],
 		riskLevel: 'read',
 		description: 'List the resources visitors can book.',
-		rename: { page_size: 'page[size]', page_number: 'page[number]' },
+		rename: {
+			fields: 'fields[externalResources]',
+			page_size: 'page[size]',
+			page_number: 'page[number]',
+		},
 		lists: 'csv',
 	},
 	'visitorResources.get': {
 		method: 'GET',
 		path: '/external_resources/{external_resource_id}',
-		query: ['include'],
+		query: ['fields', 'include'],
 		riskLevel: 'read',
 		description: 'Read one resource visitors can book.',
+		rename: { fields: 'fields[externalResources]' },
 		lists: 'csv',
 	},
 	'visitorResources.listAvailable': {
@@ -881,6 +891,7 @@ export const routes = {
 			'ignore_booking_times',
 			'ignore_external_booking_id',
 			'minimum_capacity',
+			'fields',
 			'include',
 		],
 		riskLevel: 'read',
@@ -893,6 +904,7 @@ export const routes = {
 			ignore_booking_times: 'filter[ignoreBookingTimes]',
 			ignore_external_booking_id: 'filter[ignoreExternalBookingId]',
 			minimum_capacity: 'filter[minimumCapacity]',
+			fields: 'fields[externalResources]',
 		},
 		lists: 'csv',
 	},
@@ -1030,7 +1042,8 @@ export const routes = {
 			'page_number',
 		],
 		riskLevel: 'read',
-		description: 'Search the invoices of a space.',
+		description:
+			'Search the invoices of a space. Send query, paid_status or sent_status.',
 		rename: {
 			query: 'filter[query]',
 			paid_status: 'filter[paidStatus]',
@@ -1237,12 +1250,20 @@ export const routes = {
 	'networks.listResources': {
 		method: 'GET',
 		path: '/networks/{network_id}/resources',
-		query: ['usage', 'space_ids', 'include', 'page_size', 'page_number'],
+		query: [
+			'usage',
+			'space_ids',
+			'fields',
+			'include',
+			'page_size',
+			'page_number',
+		],
 		riskLevel: 'read',
 		description: 'List the resources of a network.',
 		rename: {
 			usage: 'filter[usage]',
 			space_ids: 'filter[spaceIds]',
+			fields: 'fields[resources]',
 			page_size: 'page[size]',
 			page_number: 'page[number]',
 		},
@@ -1258,6 +1279,7 @@ export const routes = {
 			'ignore_booking_id',
 			'ignore_booking_times',
 			'resource_ids',
+			'fields',
 			'include',
 		],
 		riskLevel: 'read',
@@ -1269,6 +1291,7 @@ export const routes = {
 			ignore_booking_id: 'filter[ignoreBookingId]',
 			ignore_booking_times: 'filter[ignoreBookingTimes]',
 			resource_ids: 'filter[resourceIds]',
+			fields: 'fields[resources]',
 		},
 		lists: 'csv',
 	},

@@ -303,6 +303,22 @@ it.each<[string, Json, string]>([
 		'body.to',
 	],
 	['bookings.list', { space_id: 's1' }, 'from'],
+	['invoices.search', { space_id: 's1' }, 'query'],
+	[
+		'visitorResources.getAvailability',
+		{
+			external_resource_id: 'r1',
+			time_unit: 'day',
+			from: '2027-01-04T09:00:00Z',
+			to: '2027-01-04T17:00:00Z',
+		},
+		'from',
+	],
+	[
+		'visitorResources.getAvailability',
+		{ external_resource_id: 'r1', from: '2027-01-04', to: '2027-01-04' },
+		'from',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -381,6 +397,36 @@ it('names the fields Cobot refused', async () => {
 	const { message } = await refusal(byRisk('destructive'));
 	expect(message).toContain('Fields: from.');
 	expect(message).not.toContain('private');
+});
+it('asks for whole days with dates, and for events without tags', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ data: [] }),
+	);
+	const days = { time_unit: 'day', from: '2027-01-04', to: '2027-01-04' };
+	await call('visitorResources.listAvailable', { space_id: 's1', ...days });
+	const { args } = cases.find((c) => c.id === 'events.list')!;
+	await call('events.list', {
+		...args,
+		tags: [''],
+		resource_ids: ['r1', '', 'r2'],
+	});
+	const [first, second] = spy.mock.calls.map(
+		([url]) => new URL(String(url)).searchParams,
+	);
+	expect(first!.get('filter[from]')).toBe('2027-01-04');
+	expect(first!.get('filter[timeUnit]')).toBe('day');
+	expect(second!.get('filter[tags]')).toBe('');
+	expect(second!.get('filter[resourceIds]')).toBe('r1,,r2');
+});
+it('checks a long address list quickly', async () => {
+	const to = 'a@' + '.'.repeat(100_000) + ' ';
+	const started = Date.now();
+	await expect(
+		call('invoices.sendReminder', {
+			body: { to, subject: 'a', body: 'b', invoice_id: 'i1' },
+		}),
+	).rejects.toThrow('body.to');
+	expect(Date.now() - started).toBeLessThan(1000);
 });
 it('charges a team as well as a member', async () => {
 	const spy = mock().mockResolvedValueOnce(

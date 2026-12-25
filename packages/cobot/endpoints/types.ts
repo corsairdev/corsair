@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// z.json() stands where the reference gives no shape, or where people choose the
+// names of the fields themselves.
+
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
@@ -31,11 +34,11 @@ const moment = z
 		'Use a date that exists',
 	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
-const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const emails = z
 	.string()
 	.regex(
-		/^[^\s@*,]+@[^\s@*,]+\.[^\s@*,]+(, ?[^\s@*,]+@[^\s@*,]+\.[^\s@*,]+)*$/,
+		/^[^\s@*,]+@[^\s@*,.]+(\.[^\s@*,.]+)+(, ?[^\s@*,]+@[^\s@*,.]+(\.[^\s@*,.]+)+)*$/,
 		'Use email addresses with commas between them',
 	);
 export const key = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
@@ -1986,12 +1989,19 @@ export const cobotEndpointInputSchemas = {
 			.describe(
 				'Filter resources by their usage. Defaults to `bookable` for backward compatibility.',
 			),
+		fields: z
+			.array(z.string().regex(/^\w+$/))
+			.min(1)
+			.optional()
+			.describe(
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. Including `categories` requires the `read_resource_categories` scope. `media` sideloads additional photos into `included`.',
+				'List of related resources to sideload in the `included` array. Including `categories` requires the `read_resource_categories` scope. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 		page_size: z
 			.number()
@@ -2009,12 +2019,19 @@ export const cobotEndpointInputSchemas = {
 	}),
 	'resources.get': z.strictObject({
 		resource_id: key,
+		fields: z
+			.array(z.string().regex(/^\w+$/))
+			.min(1)
+			.optional()
+			.describe(
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass `fields[resources]` including `media` so the relationship is present.',
+				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 	}),
 	'resources.listAvailable': z.strictObject({
@@ -2041,12 +2058,19 @@ export const cobotEndpointInputSchemas = {
 			.describe(
 				'Limit returned resources to the given resource ids (comma separated).',
 			),
+		fields: z
+			.array(z.string().regex(/^\w+$/))
+			.min(1)
+			.optional()
+			.describe(
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. Including `categories` requires the `read_resource_categories` scope. `media` sideloads additional photos into `included`.',
+				'List of related resources to sideload in the `included` array. Including `categories` requires the `read_resource_categories` scope. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 	}),
 	'resources.getAvailability': z.strictObject({
@@ -2539,18 +2563,18 @@ export const cobotEndpointInputSchemas = {
 				'Return draft/published events. Only admins can request draft events.',
 			),
 		tags: z
-			.array(z.string().min(1))
+			.array(z.string())
 			.min(1)
 			.optional()
 			.describe(
-				'List of tags to filter events by. To include events with no tags pass an empty tag (alone: `filter[tags]=`, with other tags: `filter[tags]=tag1,,tag2`). When this parameter is left out, events with any or no tags are returned.',
+				'Only events with one of these tags. An empty text stands for events without any: send it alone, or between two others.',
 			),
 		resource_ids: z
-			.array(key)
+			.array(z.union([key, z.literal('')]))
 			.min(1)
 			.optional()
 			.describe(
-				'Filter events by the resources they use (list of resource ids separated by commas). To include events with no resources pass an empty resource id (alone: `filter[resourceIds]=`, with other ids: `filter[resourceIds]=r1,,r2`).',
+				'Only events that use one of these resources. An empty text stands for events without any: send it alone, or between two others.',
 			),
 		attendee_ids: z
 			.array(key)
@@ -2864,12 +2888,19 @@ export const cobotEndpointInputSchemas = {
 	}),
 	'visitorResources.list': z.strictObject({
 		space_id: key,
+		fields: z
+			.array(z.string().regex(/^\w+$/))
+			.min(1)
+			.optional()
+			.describe(
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass `fields[externalResources]` including `media` so the relationship is present.',
+				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 		page_size: z
 			.number()
@@ -2887,69 +2918,113 @@ export const cobotEndpointInputSchemas = {
 	}),
 	'visitorResources.get': z.strictObject({
 		external_resource_id: key,
-		include: z
-			.array(z.string().min(1))
+		fields: z
+			.array(z.string().regex(/^\w+$/))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass `fields[externalResources]` including `media` so the relationship is present.',
-			),
-	}),
-	'visitorResources.listAvailable': z.strictObject({
-		space_id: key,
-		time_unit: z
-			.enum(['hour', 'day'])
-			.optional()
-			.describe(
-				'Whether to check availability for hourly or daily booking. Defaults to `hour`. When `day`, `filter[from]` and `filter[to]` must be dates (yyyy-mm-dd), not date-times. The same date for from and to means a single full day.',
-			),
-		from: moment.describe(
-			"The start of the timespan to check for availability. ISO 8601 date-time when `filter[timeUnit]` is `hour` (default). ISO 8601 date (yyyy-mm-dd) when `filter[timeUnit]` is `day` (interpreted as the beginning of that day in the space's time zone).",
-		),
-		to: moment.describe(
-			"The end of the timespan to check for availability. ISO 8601 date-time when `filter[timeUnit]` is `hour` (default). ISO 8601 date (yyyy-mm-dd) when `filter[timeUnit]` is `day` (interpreted as the end of that day in the space's time zone).",
-		),
-		ignore_booking_times: z
-			.boolean()
-			.optional()
-			.describe(
-				"If set to true, returns resources as available even when the requested time is outside of the resource's booking times setting or blocked by calendar blockers. Option available only for admins of a space.",
-			),
-		ignore_external_booking_id: identifier
-			.optional()
-			.describe(
-				'Id of an external booking to not consider when determining availability. Useful for determining availbility before moving an external booking to a different time.',
-			),
-		minimum_capacity: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'If set, returns only resources where capacity is greater than or equal to requested value.',
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
 			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass `fields[externalResources]` including `media` so the relationship is present.',
+				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 	}),
-	'visitorResources.getAvailability': z.strictObject({
-		external_resource_id: key,
-		time_unit: z
-			.enum(['hour', 'day'])
-			.optional()
-			.describe(
-				'Whether to check availability for hourly or daily booking. Defaults to `hour`. When `day`, `filter[from]` and `filter[to]` must be dates (yyyy-mm-dd), not date-times. The same date for from and to means a single full day.',
-			),
-		from: moment.describe(
-			"The start of the timespan to return availability for. ISO 8601 date-time when `filter[timeUnit]` is `hour` (default). ISO 8601 date (yyyy-mm-dd) when `filter[timeUnit]` is `day` (interpreted as the beginning of that day in the space's time zone).",
+	'visitorResources.listAvailable': z
+		.strictObject({
+			space_id: key,
+			time_unit: z
+				.enum(['hour', 'day'])
+				.optional()
+				.describe(
+					'Whether to check availability for hourly or daily booking. Defaults to `hour`. When `day`, from and to must be dates (yyyy-mm-dd), not date-times. The same date for from and to means a single full day.',
+				),
+			from: z
+				.union([moment, day])
+				.describe(
+					"The start of the timespan to check for availability. ISO 8601 date-time when time_unit is `hour` (default). ISO 8601 date (yyyy-mm-dd) when time_unit is `day` (interpreted as the beginning of that day in the space's time zone).",
+				),
+			to: z
+				.union([moment, day])
+				.describe(
+					"The end of the timespan to check for availability. ISO 8601 date-time when time_unit is `hour` (default). ISO 8601 date (yyyy-mm-dd) when time_unit is `day` (interpreted as the end of that day in the space's time zone).",
+				),
+			ignore_booking_times: z
+				.boolean()
+				.optional()
+				.describe(
+					"If set to true, returns resources as available even when the requested time is outside of the resource's booking times setting or blocked by calendar blockers. Option available only for admins of a space.",
+				),
+			ignore_external_booking_id: identifier
+				.optional()
+				.describe(
+					'Id of an external booking to not consider when determining availability. Useful for determining availbility before moving an external booking to a different time.',
+				),
+			minimum_capacity: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'If set, returns only resources where capacity is greater than or equal to requested value.',
+				),
+			fields: z
+				.array(z.string().regex(/^\w+$/))
+				.min(1)
+				.optional()
+				.describe(
+					'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+				),
+			include: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe(
+					'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
+				),
+		})
+		.refine(
+			(v) =>
+				[v.from, v.to].every(
+					(t) => (t.length === 10) === (v.time_unit === 'day'),
+				),
+			{
+				path: ['from'],
+				message: 'Use dates with time_unit day, and times without it',
+			},
 		),
-		to: moment.describe(
-			"The end of the timespan to return availability for. ISO 8601 date-time when `filter[timeUnit]` is `hour` (default). ISO 8601 date (yyyy-mm-dd) when `filter[timeUnit]` is `day` (interpreted as the end of that day in the space's time zone).",
+	'visitorResources.getAvailability': z
+		.strictObject({
+			external_resource_id: key,
+			time_unit: z
+				.enum(['hour', 'day'])
+				.optional()
+				.describe(
+					'Whether to check availability for hourly or daily booking. Defaults to `hour`. When `day`, from and to must be dates (yyyy-mm-dd), not date-times. The same date for from and to means a single full day.',
+				),
+			from: z
+				.union([moment, day])
+				.describe(
+					"The start of the timespan to return availability for. ISO 8601 date-time when time_unit is `hour` (default). ISO 8601 date (yyyy-mm-dd) when time_unit is `day` (interpreted as the beginning of that day in the space's time zone).",
+				),
+			to: z
+				.union([moment, day])
+				.describe(
+					"The end of the timespan to return availability for. ISO 8601 date-time when time_unit is `hour` (default). ISO 8601 date (yyyy-mm-dd) when time_unit is `day` (interpreted as the end of that day in the space's time zone).",
+				),
+		})
+		.refine(
+			(v) =>
+				[v.from, v.to].every(
+					(t) => (t.length === 10) === (v.time_unit === 'day'),
+				),
+			{
+				path: ['from'],
+				message: 'Use dates with time_unit day, and times without it',
+			},
 		),
-	}),
 	'dropInPasses.list': z.strictObject({
 		space_id: key,
 		valid_on_from: day.describe('The start of the time range.'),
@@ -3028,7 +3103,7 @@ export const cobotEndpointInputSchemas = {
 		membership_id: identifier
 			.optional()
 			.describe(
-				'Same as `filter[debitorId]`, left for backward compatibility. Will be deprecated.',
+				'Same as debitor_id, left for backward compatibility. Will be deprecated.',
 			),
 		from: day
 			.optional()
@@ -3044,7 +3119,7 @@ export const cobotEndpointInputSchemas = {
 			.enum(['dueDate', 'invoiceDate', 'remindAt'])
 			.optional()
 			.describe(
-				'What field to use for filtering the invoices by date. * When using `invoiceDate` (default), invoices are filtered based on the date the invoice was generated (this respects when invoices are generated before their due date). Only unpaid invoices are included.',
+				'The date that from and to look at: when the invoice was made (the default), when it is due, or when its reminder is due. remindAt gives unpaid invoices only.',
 			),
 		paid_status: z
 			.array(z.string().min(1))
@@ -3067,53 +3142,61 @@ export const cobotEndpointInputSchemas = {
 			.optional()
 			.describe('The next page while currentPage is below totalPages in meta.'),
 	}),
-	'invoices.search': z.strictObject({
-		space_id: key,
-		query: z
-			.string()
-			.optional()
-			.describe(
-				'Text to search for. Optional if paid_status or sent_status is set (e.g. late for all late invoices).',
-			),
-		paid_status: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe(
-				'Default: all. late returns unpaid invoices with remind_at date in the past.',
-			),
-		sent_status: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe('Default: all.'),
-		sort_by: z
-			.enum([
-				'invoiceDate',
-				'number',
-				'paidStatus',
-				'sentStatus',
-				'company',
-				'name',
-				'totalAmount',
-			])
-			.optional()
-			.describe('One from the list, default: invoiceDate.'),
-		sort_order: z.enum(['asc', 'desc']).optional().describe('Default: desc.'),
-		page_size: z
-			.number()
-			.int()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('How many to return. The default is 72.'),
-		page_number: z
-			.number()
-			.int()
-			.min(1)
-			.optional()
-			.describe('The next page while currentPage is below totalPages in meta.'),
-	}),
+	'invoices.search': z
+		.strictObject({
+			space_id: key,
+			query: z
+				.string()
+				.optional()
+				.describe(
+					'Text to search for. Optional if paid_status or sent_status is set (e.g. late for all late invoices).',
+				),
+			paid_status: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe(
+					'Default: all. late returns unpaid invoices with remind_at date in the past.',
+				),
+			sent_status: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe('Default: all.'),
+			sort_by: z
+				.enum([
+					'invoiceDate',
+					'number',
+					'paidStatus',
+					'sentStatus',
+					'company',
+					'name',
+					'totalAmount',
+				])
+				.optional()
+				.describe('One from the list, default: invoiceDate.'),
+			sort_order: z.enum(['asc', 'desc']).optional().describe('Default: desc.'),
+			page_size: z
+				.number()
+				.int()
+				.min(1)
+				.max(200)
+				.optional()
+				.describe('How many to return. The default is 72.'),
+			page_number: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe(
+					'The next page while currentPage is below totalPages in meta.',
+				),
+		})
+		.refine(
+			(v) =>
+				[v.query, v.paid_status, v.sent_status].some((x) => x !== undefined),
+			{ path: ['query'], message: 'Send query, paid_status or sent_status' },
+		),
 	'invoices.get': z.strictObject({ invoice_id: key }),
 	'invoices.listUpcoming': z.strictObject({
 		space_id: key,
@@ -3125,7 +3208,7 @@ export const cobotEndpointInputSchemas = {
 			.enum(['dueDate', 'invoiceDate'])
 			.optional()
 			.describe(
-				'What field to use for filtering the invoice previews by date. * When using `invoiceDate` (default), previews are filtered based on the date the invoice would be generated (this respects when invoices are generated before their due date).',
+				'The date that from and to look at: when the invoice was made (the default), when it is due, or when its reminder is due. remindAt gives unpaid invoices only.',
 			),
 		page_size: z
 			.number()
@@ -3363,12 +3446,19 @@ export const cobotEndpointInputSchemas = {
 			.describe(
 				'List of space IDs to filter resources by. If omitted, returns resources for all spaces in the network.',
 			),
+		fields: z
+			.array(z.string().regex(/^\w+$/))
+			.min(1)
+			.optional()
+			.describe(
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass `fields[resources]` including `media` so the relationship is present.',
+				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 		page_size: z
 			.number()
@@ -3415,12 +3505,19 @@ export const cobotEndpointInputSchemas = {
 			.describe(
 				'Limit returned resources to the given resource ids (comma separated).',
 			),
+		fields: z
+			.array(z.string().regex(/^\w+$/))
+			.min(1)
+			.optional()
+			.describe(
+				'Return only these fields of a resource. For more photos, name media here and in include, with every other field you need.',
+			),
 		include: z
 			.array(z.string().min(1))
 			.min(1)
 			.optional()
 			.describe(
-				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass `fields[resources]` including `media` so the relationship is present.',
+				'List of related resources to sideload in the `included` array. `media` sideloads additional photos into `included`. Also pass fields with media in it so the relationship is present.',
 			),
 	}),
 };
