@@ -43,23 +43,28 @@ const field = z
 		/^[A-Za-z0-9_.]+$/,
 		'use a field name such as openfda.brand_name.exact',
 	);
-/** People paste +AND+ from the openFDA docs, where the plus is an encoded space. Phrases in quotes stay as they are. */
-const search = words.transform((text) =>
-	text.replace(/"[^"]*"|\+(AND|OR|NOT|TO)\+/g, (part, operator) =>
-		operator ? ` ${operator} ` : part,
-	),
-);
+/** Quoted phrases, or a plus between two terms. Pluses come from the openFDA docs, where they are encoded spaces. A plus that starts a term stays. */
+const phraseOrPlus = /"(?:[^"\\]|\\.)*"|(?<=[^\s+(:[{\\])\+(?=[^\s+])/g;
+const smallOperator = /(?:^|[\s(])(?:and|or|not)\s+[\w.]+:/;
+const search = words
+	.transform((text) =>
+		text.replace(phraseOrPlus, (part) => (part === '+' ? ' ' : part)),
+	)
+	.refine(
+		(text) => !smallOperator.test(text.replace(phraseOrPlus, '""')),
+		'write AND, OR and NOT in capitals',
+	);
 const paging = 'use skip or search_after, not both';
 
 const operations = {
 	'drugEvents.search': operation(
-		'Search side effect and medication error reports for medicines (FAERS). A report does not prove that the medicine caused the reaction.',
+		'Search side effect and medication error reports for medicines (FAERS). A report does not prove that the medicine caused the reaction. Conditions on patient.drug fields can be met by different medicines of one report, so check each hit. serious is 1 for yes and 2 for no. patientonsetage is in the unit of patientonsetageunit (800 decades, 801 years, 802 months, 803 weeks, 804 days, 805 hours), patientweight in kilograms, and dose units are 001 kg, 002 g, 003 mg and 004 µg.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: patient.drug.medicinalproduct, patient.reaction.reactionmeddrapt, receivedate, serious, occurcountry.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: patient.drug.medicinalproduct, patient.reaction.reactionmeddrapt, receivedate, serious, occurcountry.',
 					),
 				sort: z
 					.string()
@@ -103,7 +108,7 @@ const operations = {
 		(query) => ({ path: '/drug/event.json', query }),
 	),
 	'drugEvents.count': operation(
-		'Count side effect and medication error reports for medicines (FAERS), by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count side effect and medication error reports for medicines (FAERS), by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as patient.reaction.reactionmeddrapt.exact.',
@@ -111,16 +116,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -133,7 +138,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: openfda.brand_name, openfda.generic_name, indications_and_usage, warnings, drug_interactions, effective_time.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: openfda.brand_name, openfda.generic_name, indications_and_usage, warnings, drug_interactions, effective_time.',
 					),
 				sort: z
 					.string()
@@ -177,7 +182,7 @@ const operations = {
 		(query) => ({ path: '/drug/label.json', query }),
 	),
 	'drugLabels.count': operation(
-		'Count package inserts and labels of prescription and over-the-counter medicines, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count package inserts and labels of prescription and over-the-counter medicines, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as openfda.manufacturer_name.exact.',
@@ -185,16 +190,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -207,7 +212,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: product_ndc, brand_name, generic_name, labeler_name, route, marketing_category.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: product_ndc, brand_name, generic_name, labeler_name, route, marketing_category.',
 					),
 				sort: z
 					.string()
@@ -251,7 +256,7 @@ const operations = {
 		(query) => ({ path: '/drug/ndc.json', query }),
 	),
 	'drugNdc.count': operation(
-		'Count the National Drug Code directory: products, packages, labelers and active ingredients, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count the National Drug Code directory: products, packages, labelers and active ingredients, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as dosage_form.exact.',
@@ -259,16 +264,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -281,7 +286,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date.',
 					),
 				sort: z
 					.string()
@@ -325,7 +330,7 @@ const operations = {
 		(query) => ({ path: '/drug/enforcement.json', query }),
 	),
 	'drugEnforcement.count': operation(
-		'Count medicine recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count medicine recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as classification.exact.',
@@ -333,29 +338,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/drug/enforcement.json', query }),
 	),
 	'drugApprovals.search': operation(
-		'Search medicines approved since 1939 (Drugs@FDA), with their products and submissions.',
+		'Search most medicines approved since 1939 (Drugs@FDA), with their products and submissions.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: application_number, sponsor_name, products.brand_name, submissions.submission_status_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: application_number, sponsor_name, products.brand_name, submissions.submission_status_date.',
 					),
 				sort: z
 					.string()
@@ -399,7 +404,7 @@ const operations = {
 		(query) => ({ path: '/drug/drugsfda.json', query }),
 	),
 	'drugApprovals.count': operation(
-		'Count medicines approved since 1939 (Drugs@FDA), with their products and submissions, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count most medicines approved since 1939 (Drugs@FDA), with their products and submissions, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as sponsor_name. Text fields need .exact at the end to count whole phrases.',
@@ -407,16 +412,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -429,7 +434,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: generic_name, status, therapeutic_category, company_name, update_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: generic_name, status, therapeutic_category, company_name, update_date.',
 					),
 				sort: z
 					.string()
@@ -473,7 +478,7 @@ const operations = {
 		(query) => ({ path: '/drug/shortages.json', query }),
 	),
 	'drugShortages.count': operation(
-		'Count current, resolved and discontinued medicine shortages, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count current, resolved and discontinued medicine shortages, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as status. Text fields need .exact at the end to count whole phrases.',
@@ -481,16 +486,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -503,7 +508,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: products.brand_name, products.active_ingredients.name, patents.patent_number, approval_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: products.brand_name, products.active_ingredients.name, patents.patent_number, approval_date.',
 					),
 				sort: z
 					.string()
@@ -547,7 +552,7 @@ const operations = {
 		(query) => ({ path: '/drug/orangebook.json', query }),
 	),
 	'drugOrangeBook.count': operation(
-		'Count the Orange Book: approved products with their patents and exclusivity, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count the Orange Book: approved products with their patents and exclusivity, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as products.dosage_form.exact.',
@@ -555,29 +560,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/drug/orangebook.json', query }),
 	),
 	'deviceEvents.search': operation(
-		'Search medical device reports of injuries, deaths and malfunctions (MAUDE). A report does not prove that the device caused the event.',
+		'Search medical device reports of injuries, deaths and malfunctions (MAUDE). A report does not prove that the device caused the event. patient_age and patient_weight name their unit in the text, such as 73 YR.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: device.brand_name, device.generic_name, event_type, date_received, product_problems.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: device.brand_name, device.generic_name, event_type, date_received, product_problems.',
 					),
 				sort: z
 					.string()
@@ -621,7 +626,7 @@ const operations = {
 		(query) => ({ path: '/device/event.json', query }),
 	),
 	'deviceEvents.count': operation(
-		'Count medical device reports of injuries, deaths and malfunctions (MAUDE), by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count medical device reports of injuries, deaths and malfunctions (MAUDE), by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as event_type.exact.',
@@ -629,16 +634,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -651,7 +656,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: device_name, device_class, product_code, regulation_number.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: device_name, device_class, product_code, regulation_number.',
 					),
 				sort: z
 					.string()
@@ -695,7 +700,7 @@ const operations = {
 		(query) => ({ path: '/device/classification.json', query }),
 	),
 	'deviceClassifications.count': operation(
-		'Count device types with their class, regulation number and medical specialty, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count device types with their class, regulation number and medical specialty, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as medical_specialty_description.exact.',
@@ -703,16 +708,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -725,7 +730,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: applicant, device_name, k_number, decision_date, product_code.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: applicant, device_name, k_number, decision_date, product_code.',
 					),
 				sort: z
 					.string()
@@ -769,7 +774,7 @@ const operations = {
 		(query) => ({ path: '/device/510k.json', query }),
 	),
 	'device510k.count': operation(
-		'Count 510(k) clearances of medical devices, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count 510(k) clearances of medical devices, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as advisory_committee_description.exact.',
@@ -777,16 +782,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -799,7 +804,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date.',
 					),
 				sort: z
 					.string()
@@ -843,7 +848,7 @@ const operations = {
 		(query) => ({ path: '/device/enforcement.json', query }),
 	),
 	'deviceEnforcement.count': operation(
-		'Count device recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count device recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as classification.exact.',
@@ -851,16 +856,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -873,7 +878,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: product_code, recalling_firm, root_cause_description, recall_status, event_date_initiated.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: product_code, recalling_firm, root_cause_description, recall_status, event_date_initiated.',
 					),
 				sort: z
 					.string()
@@ -917,7 +922,7 @@ const operations = {
 		(query) => ({ path: '/device/recall.json', query }),
 	),
 	'deviceRecalls.count': operation(
-		'Count device recalls with their root cause and what the maker did, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count device recalls with their root cause and what the maker did, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as root_cause_description.exact.',
@@ -925,16 +930,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -947,7 +952,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: registration.name, registration.iso_country_code, products.product_code, proprietary_name.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: registration.name, registration.iso_country_code, products.product_code, proprietary_name.',
 					),
 				sort: z
 					.string()
@@ -991,7 +996,7 @@ const operations = {
 		(query) => ({ path: '/device/registrationlisting.json', query }),
 	),
 	'deviceRegistrations.count': operation(
-		'Count device makers, their sites and the products they list, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count device makers, their sites and the products they list, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as registration.iso_country_code. Text fields need .exact at the end to count whole phrases.',
@@ -999,29 +1004,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/device/registrationlisting.json', query }),
 	),
 	'deviceUdi.search': operation(
-		'Search the device identification database (GUDID): one record for each device model.',
+		'Search the device identification database (GUDID): one record for each device model. Sizes and storage limits have their unit next to them. The names and definitions in gmdn_terms belong to the GMDN Agency: using them in a product or to train AI needs its license.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: brand_name, company_name, identifiers.id, product_codes.code, mri_safety.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: brand_name, company_name, identifiers.id, product_codes.code, mri_safety.',
 					),
 				sort: z
 					.string()
@@ -1065,7 +1070,7 @@ const operations = {
 		(query) => ({ path: '/device/udi.json', query }),
 	),
 	'deviceUdi.count': operation(
-		'Count the device identification database (GUDID): one record for each device model, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count the device identification database (GUDID): one record for each device model, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as mri_safety.exact.',
@@ -1073,16 +1078,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1095,7 +1100,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: pma_number, applicant, trade_name, product_code, decision_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: pma_number, applicant, trade_name, product_code, decision_date.',
 					),
 				sort: z
 					.string()
@@ -1139,7 +1144,7 @@ const operations = {
 		(query) => ({ path: '/device/pma.json', query }),
 	),
 	'devicePma.count': operation(
-		'Count premarket approvals of high-risk devices, with their supplements, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count premarket approvals of high-risk devices, with their supplements, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as advisory_committee_description.exact.',
@@ -1147,29 +1152,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/device/pma.json', query }),
 	),
 	'covidSerologyTests.search': operation(
-		'Search results of COVID-19 antibody tests that were checked in a government lab.',
+		'Search results of COVID-19 antibody tests that were checked in a government lab. days_from_symptom is in days.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: manufacturer, device, igg_result, antibody_truth.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: manufacturer, device, igg_result, antibody_truth.',
 					),
 				sort: z
 					.string()
@@ -1213,7 +1218,7 @@ const operations = {
 		(query) => ({ path: '/device/covid19serology.json', query }),
 	),
 	'covidSerologyTests.count': operation(
-		'Count results of COVID-19 antibody tests that were checked in a government lab, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count results of COVID-19 antibody tests that were checked in a government lab, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as manufacturer.exact.',
@@ -1221,16 +1226,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1243,7 +1248,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date.',
 					),
 				sort: z
 					.string()
@@ -1287,7 +1292,7 @@ const operations = {
 		(query) => ({ path: '/food/enforcement.json', query }),
 	),
 	'foodEnforcement.count': operation(
-		'Count food recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count food recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as classification.exact.',
@@ -1295,29 +1300,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/food/enforcement.json', query }),
 	),
 	'foodEvents.search': operation(
-		'Search side effect and complaint reports for food, supplements and cosmetics (CAERS). A report does not prove that the product caused the reaction.',
+		'Search side effect and complaint reports for food, supplements and cosmetics (CAERS). A report does not prove that the product caused the reaction. consumer.age is in the unit of consumer.age_unit.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: products.name_brand, products.industry_name, reactions, outcomes, date_started.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: products.name_brand, products.industry_name, reactions, outcomes, date_started.',
 					),
 				sort: z
 					.string()
@@ -1361,7 +1366,7 @@ const operations = {
 		(query) => ({ path: '/food/event.json', query }),
 	),
 	'foodEvents.count': operation(
-		'Count side effect and complaint reports for food, supplements and cosmetics (CAERS), by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count side effect and complaint reports for food, supplements and cosmetics (CAERS), by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as reactions.exact.',
@@ -1369,29 +1374,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/food/event.json', query }),
 	),
 	'cosmeticEvents.search': operation(
-		'Search side effect reports for cosmetics. A report does not prove that the product caused the reaction.',
+		'Search side effect reports for cosmetics. A report does not prove that the product caused the reaction. patient.age is in the unit of patient.age_unit.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: products.product_name, reactions, outcomes, latest_received_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: products.product_name, reactions, outcomes, latest_received_date.',
 					),
 				sort: z
 					.string()
@@ -1435,7 +1440,7 @@ const operations = {
 		(query) => ({ path: '/cosmetic/event.json', query }),
 	),
 	'cosmeticEvents.count': operation(
-		'Count side effect reports for cosmetics, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count side effect reports for cosmetics, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as reactions.exact.',
@@ -1443,29 +1448,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/cosmetic/event.json', query }),
 	),
 	'animalEvents.search': operation(
-		'Search side effect reports for animal medicines and devices. A report does not prove that the product caused the reaction.',
+		'Search side effect reports for animal medicines and devices. A report does not prove that the product caused the reaction. Age, weight and duration each have their unit next to them.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: animal.species, drug.active_ingredients.name, reaction.veddra_term_name, original_receive_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: animal.species, drug.active_ingredients.name, reaction.veddra_term_name, original_receive_date.',
 					),
 				sort: z
 					.string()
@@ -1509,7 +1514,7 @@ const operations = {
 		(query) => ({ path: '/animalandveterinary/event.json', query }),
 	),
 	'animalEvents.count': operation(
-		'Count side effect reports for animal medicines and devices, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count side effect reports for animal medicines and devices, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as animal.species. Text fields need .exact at the end to count whole phrases.',
@@ -1517,16 +1522,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1539,7 +1544,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: tobacco_products, reported_health_problems, date_submitted.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: tobacco_products, reported_health_problems, date_submitted.',
 					),
 				sort: z
 					.string()
@@ -1583,7 +1588,7 @@ const operations = {
 		(query) => ({ path: '/tobacco/problem.json', query }),
 	),
 	'tobaccoProblems.count': operation(
-		'Count reports of health or product problems with tobacco and vaping products, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count reports of health or product problems with tobacco and vaping products, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as tobacco_products.exact.',
@@ -1591,16 +1596,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1613,7 +1618,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: company_name, letter_date, letter_type, application_number, text.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: company_name, letter_date, letter_type, application_number, text.',
 					),
 				sort: z
 					.string()
@@ -1657,7 +1662,7 @@ const operations = {
 		(query) => ({ path: '/transparency/crl.json', query }),
 	),
 	'completeResponseLetters.count': operation(
-		'Count letters in which FDA declined to approve a medicine as submitted, with their full text, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count letters in which FDA declined to approve a medicine as submitted, with their full text, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as letter_year. Text fields need .exact at the end to count whole phrases.',
@@ -1665,29 +1670,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/transparency/crl.json', query }),
 	),
 	'substances.search': operation(
-		'Search the substance registry: names, codes, structures and relationships of ingredients.',
+		'Search the substance registry: names, codes, structures and relationships of ingredients. A code of type SUPERSEDED was replaced by another one. molecular_weight is in grams per mole, and amounts have their unit next to them.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: names.name, unii, substance_class, codes.code.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: names.name, unii, substance_class, codes.code.',
 					),
 				sort: z
 					.string()
@@ -1731,7 +1736,7 @@ const operations = {
 		(query) => ({ path: '/other/substance.json', query }),
 	),
 	'substances.count': operation(
-		'Count the substance registry: names, codes, structures and relationships of ingredients, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count the substance registry: names, codes, structures and relationships of ingredients, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as substance_class. Text fields need .exact at the end to count whole phrases.',
@@ -1739,16 +1744,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1761,7 +1766,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: unii, substance_name.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: unii, substance_name.',
 					),
 				sort: z
 					.string()
@@ -1805,7 +1810,7 @@ const operations = {
 		(query) => ({ path: '/other/unii.json', query }),
 	),
 	'unii.count': operation(
-		'Count ingredient names with their UNII code, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count ingredient names with their UNII code, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as substance_name.exact.',
@@ -1813,16 +1818,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1835,7 +1840,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: package_ndc11, proprietary_name, marketing_category, marketing_start_date.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: package_ndc11, proprietary_name, marketing_category, marketing_start_date.',
 					),
 				sort: z
 					.string()
@@ -1879,7 +1884,7 @@ const operations = {
 		(query) => ({ path: '/other/nsde.json', query }),
 	),
 	'ndcMarketing.count': operation(
-		'Count package codes with their marketing dates and billing unit (NSDE), by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count package codes with their marketing dates and billing unit (NSDE), by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as dosage_form. Text fields need .exact at the end to count whole phrases.',
@@ -1887,16 +1892,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1909,7 +1914,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: doc_type, year, text.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: doc_type, year, text.',
 					),
 				sort: z
 					.string()
@@ -1953,7 +1958,7 @@ const operations = {
 		(query) => ({ path: '/other/historicaldocument.json', query }),
 	),
 	'historicalDocuments.count': operation(
-		'Count the text of FDA press releases and other historical documents, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count the text of FDA press releases and other historical documents, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by, such as year. Text fields need .exact at the end to count whole phrases.',
@@ -1961,16 +1966,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -1983,7 +1988,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: ad_number, channel_or_format.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: ad_number, channel_or_format.',
 					),
 				sort: z
 					.string()
@@ -2027,7 +2032,7 @@ const operations = {
 		(query) => ({ path: '/research/tobaccodigitalads.json', query }),
 	),
 	'tobaccoDigitalAds.count': operation(
-		'Count a study of how much attention digital anti-tobacco ads get, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count a study of how much attention digital anti-tobacco ads get, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as channel_or_format.exact.',
@@ -2035,16 +2040,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -2057,7 +2062,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: study_name, age_group, gender.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: study_name, age_group, gender.',
 					),
 				sort: z
 					.string()
@@ -2101,7 +2106,7 @@ const operations = {
 		(query) => ({ path: '/research/tobaccopreventionads.json', query }),
 	),
 	'tobaccoPreventionAds.count': operation(
-		'Count a study of how people rate anti-tobacco ads, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count a study of how people rate anti-tobacco ads, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as study_name.exact.',
@@ -2109,29 +2114,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/research/tobaccopreventionads.json', query }),
 	),
 	'mentholSurvey.search': operation(
-		'Search a survey on smoking, vaping and menthol, one record for each person.',
+		'Search a survey on smoking, vaping and menthol, one record for each person. current_use is the number of days in the past 30 days, and times_quit counts the past 12 months.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: age_group, current_use.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: age_group, current_use.',
 					),
 				sort: z
 					.string()
@@ -2175,7 +2180,7 @@ const operations = {
 		(query) => ({ path: '/research/tobaccoharmmenthol.json', query }),
 	),
 	'mentholSurvey.count': operation(
-		'Count a survey on smoking, vaping and menthol, one record for each person, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count a survey on smoking, vaping and menthol, one record for each person, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as relative_addiction_menthol.exact.',
@@ -2183,16 +2188,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
@@ -2205,7 +2210,7 @@ const operations = {
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: metric, traffic_referral_group.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: metric, traffic_referral_group.',
 					),
 				sort: z
 					.string()
@@ -2249,7 +2254,7 @@ const operations = {
 		(query) => ({ path: '/research/tobaccosmokefree.json', query }),
 	),
 	'smokefreeTraffic.count': operation(
-		'Count visits to the Smokefree.gov websites by where they came from, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count visits to the Smokefree.gov websites by where they came from, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as metric.exact.',
@@ -2257,29 +2262,29 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,
 		(query) => ({ path: '/research/tobaccosmokefree.json', query }),
 	),
 	'covidMirna.search': operation(
-		'Search lab measurements of microRNA and proteins in COVID-19 patients. One record is about 250 KB, so ask for one or two.',
+		'Search lab measurements of microRNA and proteins in COVID-19 patients. age is in years. One record is about 250 KB, so ask for one or two.',
 		z
 			.strictObject({
 				search: search
 					.optional()
 					.describe(
-						'Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: severity, sex, age.',
+						'Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: severity, sex, age.',
 					),
 				sort: z
 					.string()
@@ -2323,7 +2328,7 @@ const operations = {
 		(query) => ({ path: '/research/covidmirnaandproteomics.json', query }),
 	),
 	'covidMirna.count': operation(
-		'Count lab measurements of microRNA and proteins in COVID-19 patients, by the values of one field, most frequent first. A date field gives one count for each day.',
+		"Count lab measurements of microRNA and proteins in COVID-19 patients, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.",
 		z.strictObject({
 			count: field.describe(
 				'The field to count by. Add .exact to count whole phrases instead of single words, such as severity.exact.',
@@ -2331,16 +2336,16 @@ const operations = {
 			search: search
 				.optional()
 				.describe(
-					'Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT.',
+					'Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals.',
 				),
 			limit: z
 				.number()
 				.int()
 				.min(1)
-				.max(1000)
+				.max(999)
 				.optional()
 				.describe(
-					'How many values to return, up to 1000. openFDA returns 100 without it.',
+					'How many values to return, up to 999. openFDA returns the 100 most frequent without it.',
 				),
 		}),
 		counts,

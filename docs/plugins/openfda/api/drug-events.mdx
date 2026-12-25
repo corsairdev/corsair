@@ -13,7 +13,7 @@ Part of the [openFDA API reference](/plugins/openfda/api), which lists every ope
 
 `drugEvents.count`
 
-Count side effect and medication error reports for medicines (FAERS), by the values of one field, most frequent first. A date field gives one count for each day.
+Count side effect and medication error reports for medicines (FAERS), by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.
 
 **Risk:** `read`
 
@@ -26,8 +26,8 @@ await corsair.openfda.api.drugEvents.count({ count: 'patient.reaction.reactionme
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as patient.reaction.reactionmeddrapt.exact. |
-| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
-| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. |
+| `limit` | `number` | No | How many values to return, up to 999. openFDA returns the 100 most frequent without it. |
 
 
 
@@ -38,6 +38,7 @@ await corsair.openfda.api.drugEvents.count({ count: 'patient.reaction.reactionme
 | `meta` | `object \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `search_after` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="meta full type">
@@ -74,7 +75,7 @@ await corsair.openfda.api.drugEvents.count({ count: 'patient.reaction.reactionme
 
 `drugEvents.search`
 
-Search side effect and medication error reports for medicines (FAERS). A report does not prove that the medicine caused the reaction.
+Search side effect and medication error reports for medicines (FAERS). A report does not prove that the medicine caused the reaction. Conditions on patient.drug fields can be met by different medicines of one report, so check each hit. serious is 1 for yes and 2 for no. patientonsetage is in the unit of patientonsetageunit (800 decades, 801 years, 802 months, 803 weeks, 804 days, 805 hours), patientweight in kilograms, and dose units are 001 kg, 002 g, 003 mg and 004 µg.
 
 **Risk:** `read`
 
@@ -86,7 +87,7 @@ await corsair.openfda.api.drugEvents.search({ search: 'patient.drug.medicinalpro
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: patient.drug.medicinalproduct, patient.reaction.reactionmeddrapt, receivedate, serious, occurcountry. |
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: patient.drug.medicinalproduct, patient.reaction.reactionmeddrapt, receivedate, serious, occurcountry. |
 | `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
 | `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
 | `skip` | `number` | No | How many records to skip, up to 25000. To go further, start without skip and follow search_after. |
@@ -101,6 +102,7 @@ await corsair.openfda.api.drugEvents.search({ search: 'patient.drug.medicinalpro
 | `meta` | `object \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `search_after` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="meta full type">

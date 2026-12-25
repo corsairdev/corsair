@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { explain, isBadKey, isNoMatch } from './errors';
+import { explain, isBadKey, isNoMatch, noMatch } from './errors';
 
 type QueryValue = string | number | boolean | undefined;
 export type Request = {
@@ -76,7 +76,7 @@ export async function request(
 	if (!response.ok) {
 		// openFDA answers 404 when a search is fine but nothing matches it.
 		if (isNoMatch(response.status, text))
-			return { results: [], search_after: null };
+			return { results: [], search_after: null, note: noMatch };
 		// A wrong key gets a 403. A 401 is what tells Corsair that the key is at fault.
 		const status = isBadKey(text) ? 401 : response.status;
 		throw new ApiError(

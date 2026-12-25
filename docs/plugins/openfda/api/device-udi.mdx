@@ -13,7 +13,7 @@ Part of the [openFDA API reference](/plugins/openfda/api), which lists every ope
 
 `deviceUdi.count`
 
-Count the device identification database (GUDID): one record for each device model, by the values of one field, most frequent first. A date field gives one count for each day.
+Count the device identification database (GUDID): one record for each device model, by the values of one field, most frequent first. A date field gives one count for each day. Only the top values come back, so don't add them up for a total: meta.results.total of a search has it.
 
 **Risk:** `read`
 
@@ -26,8 +26,8 @@ await corsair.openfda.api.deviceUdi.count({ count: 'mri_safety.exact', limit: 3 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as mri_safety.exact. |
-| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
-| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. |
+| `limit` | `number` | No | How many values to return, up to 999. openFDA returns the 100 most frequent without it. |
 
 
 
@@ -38,6 +38,7 @@ await corsair.openfda.api.deviceUdi.count({ count: 'mri_safety.exact', limit: 3 
 | `meta` | `object \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `search_after` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="meta full type">
@@ -74,7 +75,7 @@ await corsair.openfda.api.deviceUdi.count({ count: 'mri_safety.exact', limit: 3 
 
 `deviceUdi.search`
 
-Search the device identification database (GUDID): one record for each device model.
+Search the device identification database (GUDID): one record for each device model. Sizes and storage limits have their unit next to them. The names and definitions in gmdn_terms belong to the GMDN Agency: using them in a product or to train AI needs its license.
 
 **Risk:** `read`
 
@@ -86,7 +87,7 @@ await corsair.openfda.api.deviceUdi.search({ search: 'brand_name:"pacemaker"', l
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: brand_name, company_name, identifiers.id, product_codes.code, mri_safety. |
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase" or field:[20240101 TO 20241231], and join terms with AND, OR and NOT in capitals. Terms with only a space between them match either one, so always write AND. Put a value of several words in quotes. Fields with .exact at the end mind capitals. Useful fields: brand_name, company_name, identifiers.id, product_codes.code, mri_safety. |
 | `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
 | `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
 | `skip` | `number` | No | How many records to skip, up to 25000. To go further, start without skip and follow search_after. |
@@ -101,6 +102,7 @@ await corsair.openfda.api.deviceUdi.search({ search: 'brand_name:"pacemaker"', l
 | `meta` | `object \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `search_after` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="meta full type">

@@ -17,11 +17,17 @@ export function isNoMatch(status: number, body: string) {
 	);
 }
 
+/** Goes into every empty reply, because openFDA answers a mistake in the search in the same way. */
+export const noMatch =
+	'openFDA found nothing. It gives the same answer when a field name in the search does not exist, when a value for a field with .exact has other capitals, and when skip is past the last match. Before saying that there are none, check the field with the count operation, which refuses unknown fields.';
+
 /** openFDA's own reasons, in words that say what to change. The search text itself is never repeated. */
 export function explain(status: number, body: string) {
 	const { code, message = '', details = '' } = parse(body);
 	if (code === 'API_KEY_INVALID')
 		return 'The API key is not valid. Check it, or connect without one.';
+	if (code === 'API_KEY_MISSING')
+		return 'openFDA wants a key for this call. Connect a free one from open.fda.gov, or ask for less.';
 	if (status === 429)
 		return 'The limit is reached: 240 calls a minute, and 1,000 a day for each IP address without a key or 120,000 a day with one. A free key from open.fda.gov raises the daily limit.';
 	if (/^Nothing to count/.test(message))

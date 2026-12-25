@@ -1719,8 +1719,9 @@ const meta = z
 	})
 	.nullish();
 export const search_after = z.string().nullable();
+const note = z.string().optional();
 export const records = <T extends z.ZodType>(record: T) =>
-	z.looseObject({ meta, results: record.array(), search_after });
+	z.looseObject({ meta, results: record.array(), search_after, note });
 export const counts = z.looseObject({
 	meta,
 	results: z
@@ -1731,4 +1732,5 @@ export const counts = z.looseObject({
 		})
 		.array(),
 	search_after,
+	note,
 });

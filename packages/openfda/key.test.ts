@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { errorHandlers } from './error-handlers';
+import { noMatch } from './errors';
 import { openfda } from './index';
 
 const reply = { meta: {}, results: [] };
@@ -53,13 +54,19 @@ it('reports a wrong key as a sign-in problem', async () => {
 		message: expect.stringContaining('API key is not valid'),
 	});
 });
-it('returns an empty list when nothing matches', async () => {
+it('says in an empty reply that the search itself may be wrong', async () => {
 	const error = { code: 'NOT_FOUND', message: 'No matches found!' };
 	answer({ error }, { status: 404 });
 	await expect(sdk().drugShortages.search(search)).resolves.toEqual({
 		results: [],
 		search_after: null,
+		note: noMatch,
 	});
+	await expect(
+		sdk().drugShortages.count({ count: 'status', ...search }),
+	).resolves.toMatchObject({ results: [], note: noMatch });
+	for (const reason of ['field name', 'capitals', 'skip'])
+		expect(noMatch).toContain(reason);
 });
 it.each([
 	[404, { code: 'NOT_FOUND', message: 'Nothing to count' }, 'nothing to count'],
@@ -84,14 +91,47 @@ it.each([
 	answer({ error }, { status });
 	await expect(sdk().drugShortages.search(search)).rejects.toThrow(hint);
 });
-it('reads the +AND+ of the openFDA docs as spaces', async () => {
+it.each([
+	[
+		'serious:1+AND+receivedate:[20240101+TO+20241231]',
+		'serious:1 AND receivedate:[20240101 TO 20241231]',
+	],
+	['a.b:"x"+AND+NOT+serious:1', 'a.b:"x" AND NOT serious:1'],
+	['a:1+b:2', 'a:1 b:2'],
+	['(a:1+OR+b:2)+AND+c:"d+e \\"f+g"', '(a:1 OR b:2) AND c:"d+e \\"f+g"'],
+	// A plus that starts a term means that it has to match.
+	['+a:1 +(b:2 c:3)', '+a:1 +(b:2 c:3)'],
+	['name:"salt and field:x"', 'name:"salt and field:x"'],
+])(
+	'sends %s with spaces for the pluses of the openFDA docs',
+	async (text, sentText) => {
+		const sent = answer(reply);
+		await sdk().drugEvents.search({ search: text });
+		expect(
+			new URL(String(sent.mock.calls[0]?.[0])).searchParams.get('search'),
+		).toBe(sentText);
+	},
+);
+it.each(['a:1 and b:2', 'a:1+or+b:2', 'not a:1', '(a:"x" and b.c:2)'])(
+	'refuses the small operator in %s, which openFDA reads as a word',
+	async (text) => {
+		const sent = answer(reply);
+		await expect(sdk().drugEvents.search({ search: text })).rejects.toThrow(
+			'in capitals',
+		);
+		expect(sent).not.toHaveBeenCalled();
+	},
+);
+it('counts up to 999 values, as 1,000 need a key', async () => {
 	const sent = answer(reply);
-	await sdk().drugEvents.search({
-		search: 'serious:1+AND+receivedate:[20240101+TO+20241231]',
-	});
-	expect(
-		new URL(String(sent.mock.calls[0]?.[0])).searchParams.get('search'),
-	).toBe('serious:1 AND receivedate:[20240101 TO 20241231]');
+	await expect(
+		sdk().drugShortages.count({ count: 'status', limit: 1000 }),
+	).rejects.toThrow('limit');
+	expect(sent).not.toHaveBeenCalled();
+	answer({ error: { code: 'API_KEY_MISSING' } }, { status: 403 });
+	await expect(sdk().drugShortages.search(search)).rejects.toThrow(
+		'wants a key',
+	);
 });
 it('takes skip or search_after, not both', async () => {
 	const sent = answer(reply);
