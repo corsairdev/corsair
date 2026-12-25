@@ -857,6 +857,7 @@ export const BaseProviders = [
 	'snovio',
 	'slicktext',
 	'smoobu',
+	'stirlingpdf',
 	'strapi',
 	'surveysparrow',
 	'swoogo',
@@ -2809,6 +2810,7 @@ export const ProviderDisplayNames = {
 	snovio: 'Snov.io',
 	slicktext: 'SlickText',
 	smoobu: 'Smoobu',
+	stirlingpdf: 'Stirling PDF',
 	strapi: 'Strapi',
 	surveysparrow: 'SurveySparrow',
 	swoogo: 'Swoogo',
@@ -4768,6 +4770,7 @@ export type AllProviders =
 	| 'snovio'
 	| 'slicktext'
 	| 'smoobu'
+	| 'stirlingpdf'
 	| 'strapi'
 	| 'surveysparrow'
 	| 'swoogo'
