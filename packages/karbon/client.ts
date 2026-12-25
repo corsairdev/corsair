@@ -77,8 +77,8 @@ export async function sendRaw(
 			: id === 'connectedFolders.connect'
 				? ' Check the outcome before retrying: connectedFolders.get shows which folder is connected.'
 				: ' Check the outcome before retrying.';
-	if ('readOnly' in route)
-		args = { ...args, body: withoutRead(args.body, route.readOnly) };
+	if ('fromRead' in route)
+		args = { ...args, body: fitRead(args.body, route.fromRead) };
 	let body: string | FormData | undefined =
 		args.body === undefined ? undefined : JSON.stringify(args.body);
 	if (file === 'upload') {
@@ -130,7 +130,7 @@ export async function sendRaw(
 			accepted = res.ok && route.riskLevel !== 'read';
 			if ((file === 'follow' || file === 'link') && res.ok)
 				return toFileOutput(
-					await readBytes(res),
+					await readFile(res),
 					res.headers.get('content-type'),
 					{ filename: filename(res), includeContent: true, maxBytes: MAX_FILE },
 				);
@@ -284,6 +284,8 @@ function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
 		if (url.password) url.password = HIDDEN;
+		// Anyone who has a hook address such as /hooks/catch/123/abc can post to it, so the path is hidden as well.
+		if (url.pathname.length > 1) url.pathname = '/' + HIDDEN;
 		for (const name of new Set(url.searchParams.keys()))
 			url.searchParams.set(name, HIDDEN);
 		return url.href === new URL(value).href ? value : url.href;
@@ -291,6 +293,7 @@ function maskAddress(value: string) {
 		return value;
 	}
 }
+// The vendor's JSON before a schema has read it, so its type is not known yet.
 function hideWebhookSecrets(id: string, data: unknown) {
 	if (
 		!id.startsWith('webhookSubscriptions.') ||
@@ -327,23 +330,49 @@ function filename(res: Response) {
 	} catch {}
 	return /filename="?([^";]+)"?/i.exec(header)?.[1];
 }
+// A real file comes with a name. An empty or HTML answer without one is an error page, not the file that was asked for.
+async function readFile(res: Response, start = '') {
+	const bytes = await readBytes(res);
+	const text = bytes.subarray(0, 200).toString('latin1');
+	const page =
+		/^text\/html/i.test(res.headers.get('content-type') ?? '') ||
+		/^\s*<(?:!doctype html|html)/i.test(text);
+	if (
+		((!bytes.length || page) && (start || !filename(res))) ||
+		(start && !text.startsWith(start))
+	)
+		throw new Error('Not a file');
+	return bytes;
+}
 
-// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
-type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
-function withoutRead(value: unknown, tree: ReadOnly): unknown {
-	if (Array.isArray(value))
-		return value.map((entry) => withoutRead(entry, tree));
+// How a record from a read has to change before it is sent back. 1 leaves a field out, =name saves it under the name
+// the change uses, a type turns text such as "7" into it, and * is for any name. A list applies to each entry.
+type Rules = { readonly [name: string]: 1 | string | Rules };
+// Any JSON can sit in a record, so the values stay unknown until a rule names their type.
+function fitRead(value: unknown, rules: Rules): unknown {
+	if (Array.isArray(value)) return value.map((entry) => fitRead(entry, rules));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([name]) => tree[name] !== 1)
-			.map(([name, part]) => {
-				const below = tree[name];
-				return [
+		Object.entries(value).flatMap(([name, part]): [string, unknown][] => {
+			const rule = rules[name] ?? rules['*'];
+			if (rule === undefined) return [[name, part]];
+			if (rule === 1) return [];
+			if (typeof rule === 'object') return [[name, fitRead(part, rule)]];
+			if (rule.startsWith('='))
+				return rule.slice(1) in value ? [] : [[rule.slice(1), part]];
+			return [
+				[
 					name,
-					typeof below === 'object' ? withoutRead(part, below) : part,
-				];
-			}),
+					rule === 'number' && typeof part === 'string'
+						? Number(part)
+						: rule === 'boolean' && typeof part === 'string'
+							? part === 'true'
+							: rule === 'string' && typeof part === 'number'
+								? String(part)
+								: part,
+				],
+			];
+		}),
 	);
 }
 

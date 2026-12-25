@@ -8,6 +8,9 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Any JSON: the account's own settings and values, or a part the reference names without its fields.
+// It differs per account, so a stricter type would refuse real records.
+const openValue = z.json();
 // An ID in a reply can be empty.
 const replyId = z.union([z.string(), z.number()]);
 // Karbon takes a day or a full time stamp. Days that do not exist are refused here.
@@ -25,11 +28,13 @@ const date = z
 const masked = (value: string) => {
 	try {
 		const url = new URL(value);
-		return [url.password, ...url.searchParams.values()].some(
-			(part) => decodeURIComponent(part) === '***',
+		return (
+			[url.password, ...url.pathname.split('/')].some((part) =>
+				/^(?:\*|%2A){3}$/i.test(part),
+			) || [...url.searchParams.values()].includes('***')
 		);
 	} catch {
-		return false;
+		return value.includes('***');
 	}
 };
 const hiddenPart = 'A reply hid part of this. Send the full value';
@@ -40,10 +45,12 @@ const ownIdentifier = z
 	.min(1)
 	.refine((value) => !/[\x00-\x1f\x7f]/.test(value));
 // Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
-const fromRead = z
-	.json()
+const fromRead = openValue
 	.optional()
 	.describe("From the read. It can't be changed here, so it is not sent.");
+// Some reads return a number or a yes or no as text. It is turned back before it is sent.
+const numberText = z.string().regex(/^-?\d+(\.\d+)?$/);
+const flagText = z.enum(['true', 'false']);
 export const karbonEndpointInputSchemas = {
 	'tenantSettings.get': z.strictObject({}),
 	'contacts.list': z.strictObject({
@@ -7601,6 +7608,7 @@ export const karbonEndpointOutputSchemas = {
 	}),
 	'businessCards.replace': z.null(),
 	'customFields.list': z.looseObject({
+		'@odata.nextLink': z.string().nullish(),
 		'@odata.context': z.string().nullish(),
 		'@odata.count': z.union([z.number(), z.string()]).nullish(),
 		value: z.array(
@@ -8102,6 +8110,7 @@ export const karbonEndpointOutputSchemas = {
 		'@odata.context': z.string().nullish(),
 	}),
 	'invoices.list': z.looseObject({
+		'@odata.nextLink': z.string().nullish(),
 		'@odata.context': z.string().nullish(),
 		'@odata.count': z.union([z.number(), z.string()]).nullish(),
 		value: z.array(
@@ -8265,6 +8274,7 @@ export const karbonEndpointOutputSchemas = {
 		'@odata.context': z.string().nullish(),
 	}),
 	'payments.list': z.looseObject({
+		'@odata.nextLink': z.string().nullish(),
 		'@odata.context': z.string().nullish(),
 		'@odata.count': z.union([z.number(), z.string()]).nullish(),
 		value: z.array(

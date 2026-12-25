@@ -200,7 +200,7 @@ export const routes = {
 			'Replace the details of a contact, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon can remove business cards, addresses and phone numbers you leave out of a list you send, with any client requests tied to them. A card you keep needs its BusinessCardKey, EntityType and EntityKey, or it can be removed too. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.',
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: {
+		fromRead: {
 			'@odata.context': 1,
 			'@odata.type': 1,
 			ContactKey: 1,
@@ -254,7 +254,7 @@ export const routes = {
 			'Replace the details of an organization, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon can remove business cards, addresses and phone numbers you leave out of a list you send, with any client requests tied to them. A card you keep needs its BusinessCardKey, EntityType and EntityKey, or it can be removed too. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.',
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: {
+		fromRead: {
 			Contacts: 1,
 			'@odata.context': 1,
 			'@odata.type': 1,
@@ -285,10 +285,10 @@ export const routes = {
 		path: '/v3/ClientGroups/{ClientGroupKey}',
 		query: [],
 		description:
-			'Replace the details of a client group, its members and its business card. Read it first with expand BusinessCard and send back everything you want to keep, because what you leave out may be cleared. The client team can not be sent here, and Karbon does not say whether it stays.',
+			'Replace the details of a client group, its members and its business card. Read it first with expand BusinessCard and send back everything you want to keep, because what you leave out may be cleared. Its client team, accounting details and who can see it can not be sent here, and Karbon does not say whether they stay.',
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: {
+		fromRead: {
 			ClientTeam: 1,
 			AccountingDetails: 1,
 			'@odata.context': 1,
@@ -316,7 +316,7 @@ export const routes = {
 			'Replace a business card. Read it first and send back everything you want to keep, with the AddressKey and PhoneNumberKey of each address and number: the ones you leave out are removed.',
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: { '@odata.context': 1 },
+		fromRead: { '@odata.context': 1 },
 		noReply: true,
 	},
 	'customFields.list': {
@@ -445,7 +445,7 @@ export const routes = {
 			"Replace a work item. Any field you leave out is cleared, so read it first and send everything back. workItems.update is safer for most edits. A due date or deadline that follows a filing deadline can lose that link. Karbon drops a SecondaryStatus that does not fit the work type without an error, so read the work item again. The account's automations may message the client.",
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: {
+		fromRead: {
 			WorkItemKey: 1,
 			AssigneeKey: 1,
 			AssigneeName: 1,
@@ -586,7 +586,7 @@ export const routes = {
 			"Replace the settings of a work schedule. Read it first and send everything back. How often it repeats, its start date and the work item it came from can't change. It can remove work items that no longer fit, but not invoiced ones.",
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: {
+		fromRead: {
 			'@odata.context': 1,
 			ClientKey: 1,
 			ClientType: 1,

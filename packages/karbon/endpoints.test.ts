@@ -16,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	// Fixtures hold whatever the vendor's example holds, so their type is open.
 	full?: Record<string, unknown>[];
 };
 const wire: Sample[] = JSON.parse(
@@ -64,7 +65,15 @@ it.each(wire.filter((t) => !special.includes(t.id)))(
 				: Response.json(t.response, { status: t.status }),
 		);
 		const result = await call(t.id, t.args);
-		expect(result).toEqual(t.response);
+		// A webhook address comes back without its path.
+		expect(result).toEqual(
+			JSON.parse(
+				JSON.stringify(t.response).replaceAll(
+					'https://example.com/webhook',
+					'https://example.com/***',
+				),
+			),
+		);
 		expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
 		const [url, init] = mock.mock.calls.at(-1)!;
 		expect(String(url)).toBe(t.url);
@@ -118,6 +127,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
+	// A rejection can be anything, so it stays unknown until the check that follows.
 	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
@@ -456,6 +466,7 @@ it('takes back what a read returned, nulls included', () => {
 	const pick = (id: Id, key: string) =>
 		examples.find(
 			(t) =>
+				// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 				t.id === id && !t.args && (t.response as Record<string, unknown>)[key],
 		)!.response as Record<string, unknown>;
 	for (const [read, write, keys] of [
@@ -534,7 +545,7 @@ it('never returns a signing key, nor a token in a webhook address', async () => 
 		body: { TargetUrl, WebhookType: 'Work', SigningKey: 'x'.repeat(20) },
 	});
 	expect(made).toEqual({
-		TargetUrl: 'https://user:***@example.org/hook?token=***',
+		TargetUrl: 'https://user:***@example.org/***?token=***',
 		WebhookType: 'Work',
 	});
 });
@@ -646,6 +657,66 @@ it('refuses what Karbon can not take, or would read as another record', async ()
 		"UserDefinedIdentifier='ACME%2F2026%20O''Neil'",
 	);
 });
+it('names the link to the next page in the reply of every list that takes one', async () => {
+	for (const id of [
+		'invoices.list',
+		'payments.list',
+		'customFields.list',
+	] as const) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(
+			Response.json({
+				value: [],
+				'@odata.nextLink': 'https://api.karbonhq.com/v3/x?$skip=100',
+			}),
+		);
+		const next = (
+			await app.karbon.api[
+				id === 'invoices.list'
+					? 'invoices'
+					: id === 'payments.list'
+						? 'payments'
+						: 'customFields'
+			].list({})
+		)['@odata.nextLink'];
+		// A type error here means the field left the published reply.
+		const link: string | null | undefined = next;
+		expect(link).toContain('$skip=100');
+		mock.mockRestore();
+	}
+});
+it('refuses an address with a hidden part, whatever else is in it', () => {
+	const ok = (TargetUrl: string) =>
+		schemas['webhookSubscriptions.create'].input.safeParse({
+			body: { TargetUrl, WebhookType: 'Work', SigningKey: '0123456789abcdef' },
+		}).success;
+	for (const bad of [
+		'https://hook.example/x?bad=%ZZ&token=***',
+		'https://hook.example/***',
+		'https://hook.example/x?a=100%25&token=***',
+	])
+		expect([bad, ok(bad)]).toEqual([bad, false]);
+	for (const good of [
+		'https://hook.example/hooks/abc',
+		'https://hook.example/?token=%252A%252A%252A',
+	])
+		expect([good, ok(good)]).toEqual([good, true]);
+});
+it('does not pass an error page or nothing off as a file', async () => {
+	for (const answer of [
+		new Response('<!doctype html><p>Sign in</p>', {
+			headers: { 'content-type': 'text/html' },
+		}),
+		new Response(''),
+	]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(answer);
+		await expect(
+			app.karbon.api.files.downloadByUrl({ DownloadUrl: '/v3/Files?token=a' }),
+		).rejects.toThrow();
+		mock.mockRestore();
+	}
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'tenantSettings.get')!;
@@ -676,6 +747,34 @@ it('names an unexpected field in an error, but never an address or a sentence', 
 	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
 	for (const key of ['jane@example.org', 'Call Jane Doe'])
 		expect(await said({ [key]: 1 })).not.toContain(key);
+});
+
+it('treats an undefined field as left out, everywhere', async () => {
+	for (const t of wire.filter(
+		(t) =>
+			t.risk !== 'read' &&
+			t.args.body &&
+			typeof t.args.body === 'object' &&
+			!Array.isArray(t.args.body),
+	)) {
+		const plain = schemas[t.id].input.safeParse(t.args);
+		const mock = intercept();
+		mock.mockResolvedValue(new Response('', { status: 500 }));
+		await call(t.id, {
+			...t.args,
+			nothing: undefined,
+			body: { ...(t.args.body as object), nothing: undefined },
+		}).catch(() => {});
+		expect([t.id, plain.success, mock.mock.calls.length]).toEqual([
+			t.id,
+			true,
+			1,
+		]);
+		expect(
+			String(mock.mock.calls[0]![0]) + String(mock.mock.calls[0]![1]?.body),
+		).not.toContain('nothing');
+		mock.mockRestore();
+	}
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
@@ -779,16 +878,22 @@ it.each(wire.filter((t) => t.full))(
 			await call(t.id, { ...t.args, body });
 			const sent = JSON.parse(
 				String(mock.mock.calls.at(-1)![1]?.body),
+				// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 			) as Record<string, unknown>;
-			const { readOnly = {} } = routes[t.id] as {
-				readOnly?: Record<string, unknown>;
+			const { fromRead = {} } = routes[t.id] as {
+				fromRead?: Record<string, unknown>;
 			};
-			const dropped = Object.keys(readOnly).filter(
-				(name) => readOnly[name] === 1,
-			);
-			for (const name of dropped) expect(sent).not.toHaveProperty([name]);
-			for (const name of Object.keys(body))
-				if (!(name in readOnly)) expect(sent).toHaveProperty([name]);
+			for (const name of Object.keys(body)) {
+				const rule = fromRead[name];
+				// Left out, saved under the name the change uses, or sent.
+				if (rule === 1) expect(sent).not.toHaveProperty([name]);
+				else
+					expect(sent).toHaveProperty([
+						typeof rule === 'string' && rule.startsWith('=')
+							? rule.slice(1)
+							: name,
+					]);
+			}
 			mock.mockRestore();
 		}
 	},

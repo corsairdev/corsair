@@ -23,12 +23,28 @@ function where(issue?: z.core.$ZodIssue) {
 		)
 		.join('.');
 }
+// An undefined field was left out. Sent on, it could clear a saved value, or turn a filter into every record.
+function defined<T>(value: T): T {
+	if (Array.isArray(value)) return value.map(defined) as T;
+	// Files and other objects with a class stay as they are.
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		![Object.prototype, null].includes(Object.getPrototypeOf(value))
+	)
+		return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([, part]) => part !== undefined)
+			.map(([name, part]) => [name, defined(part)]),
+	) as T;
+}
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<KarbonContext, Input<K>, Output<K>> {
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
-		const input = inputs[id].safeParse(args);
+		const input = inputs[id].safeParse(defined(args));
 		if (!input.success)
 			throw new Error(
 				'Invalid Karbon ' +
