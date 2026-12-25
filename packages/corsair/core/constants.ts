@@ -754,6 +754,7 @@ export const BaseProviders = [
 	'confluent',
 	'hotmart',
 	'krisp',
+	'memberful',
 	'meraki',
 	'ontraport',
 	'ovhcloud',
@@ -2563,6 +2564,7 @@ export const ProviderDisplayNames = {
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
 	krisp: 'Krisp',
+	memberful: 'Memberful',
 	meraki: 'Cisco Meraki',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
@@ -4379,6 +4381,7 @@ export type AllProviders =
 	| 'confluent'
 	| 'hotmart'
 	| 'krisp'
+	| 'memberful'
 	| 'meraki'
 	| 'ontraport'
 	| 'ovhcloud'
