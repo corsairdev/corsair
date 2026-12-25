@@ -908,7 +908,9 @@ export const plunkEndpointInputSchemas = {
 		id: segment.describe('Id of the email, from emails.send or activity.list.'),
 		at: z.iso
 			.datetime({ offset: true })
-			.describe('New time, such as 2099-12-29T09:00:00Z.'),
+			.describe(
+				'New time, at most 30 days ahead, as date, time and time zone: YYYY-MM-DDTHH:MM:SSZ.',
+			),
 	}),
 	'emails.cancel': z.strictObject({
 		id: segment.describe('Id of the email, from emails.send or activity.list.'),
