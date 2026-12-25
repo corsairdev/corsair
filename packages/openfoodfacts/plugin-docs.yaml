@@ -1,0 +1,50 @@
+displayName: "Open Food Facts"
+domain: openfoodfacts.org
+category: data
+description: "Look up food products by barcode, search them by brand, category, ingredient or nutrition, and read their Nutri-Score, allergens and additives."
+readmeAuthLine: "No account is needed. Add your own email address, which Open Food Facts asks of every caller."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Your email address, example: you@example.com }
+  check: { none: "Open Food Facts reads the address but never confirms it." }
+overviewNote: |
+  [Open Food Facts](https://world.openfoodfacts.org/) is a free database of food products from around the world, written by volunteers. The plugin reads its [product, search and list APIs](https://openfoodfacts.github.io/openfoodfacts-server/api/).
+
+  **Add your own email address.** Open Food Facts needs no account for reading, but it asks every caller for a contact address. The plugin sends yours in the `User-Agent` of each call, and to nobody else. Without it, calls stop with an error.
+
+  `products.get` takes a barcode. `products.search` finds products by words, tags and nutrition. Tags have IDs such as `en:organic`: use `taxonomies.findTags` or `taxonomies.suggest` to get them. In a filter, a comma means AND, a pipe means OR, and a leading minus leaves something out: `en:chocolates,-en:dark-chocolates`.
+
+  Both return a short set of fields. Ask for others with `fields`. A search goes up to 10 pages of 100 products.
+
+  Open Food Facts allows 15 product reads and 10 searches a minute for each IP address, and can block an address that goes over. Several people can share an address on a hosted service. For large jobs use its [data exports](https://world.openfoodfacts.org/data).
+
+  The data is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) and the photos under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Name Open Food Facts as the source, and share a database you build from it under the same license. The data can be wrong or old, so check allergens on the pack.
+examples:
+  read:
+    path: products.get
+    title: "Read a product by its barcode"
+    args: {"barcode": "3017620422003"}
+apiExamples:
+  products.get:
+    args: {"barcode": "3017620422003"}
+  products.search:
+    args: {"categories_tags": "en:chocolates", "nutrition_grades_tags": "a|b", "page_size": 5}
+  tags.getPanels:
+    args: {"tag_type": "additives", "tag": "e330"}
+  taxonomies.suggest:
+    args: {"list": "categories", "text": "tart", "lc": "fr", "get_synonyms": 1}
+  taxonomies.findTags:
+    args: {"list": "ingredients", "names": ["banane", "en:pineapple", "petits pois"], "lc": "fr"}
+  taxonomies.translateTags:
+    args: {"list": "ingredients", "tags": ["en:banana", "en:pineapple", "en:garden-peas"], "lc": "fr"}
+  nutrients.list:
+    args: {}
+  attributes.list:
+    args: {}
+  attributes.listWeights:
+    args: {}
+  panels.listSources:
+    args: {}
+  countries.list:
+    args: {}

@@ -1,0 +1,135 @@
+---
+title: "Open Food Facts plugin"
+sidebarTitle: "Overview"
+description: "Look up food products by barcode, search them by brand, category, ingredient or nutrition, and read their Nutri-Score, allergens and additives."
+---
+
+Use **Open Food Facts** through Corsair: one client, typed API calls.
+
+[Open Food Facts](https://world.openfoodfacts.org/) is a free database of food products from around the world, written by volunteers. The plugin reads its [product, search and list APIs](https://openfoodfacts.github.io/openfoodfacts-server/api/).
+
+**Add your own email address.** Open Food Facts needs no account for reading, but it asks every caller for a contact address. The plugin sends yours in the `User-Agent` of each call, and to nobody else. Without it, calls stop with an error.
+
+`products.get` takes a barcode. `products.search` finds products by words, tags and nutrition. Tags have IDs such as `en:organic`: use `taxonomies.findTags` or `taxonomies.suggest` to get them. In a filter, a comma means AND, a pipe means OR, and a leading minus leaves something out: `en:chocolates,-en:dark-chocolates`.
+
+Both return a short set of fields. Ask for others with `fields`. A search goes up to 10 pages of 100 products.
+
+Open Food Facts allows 15 product reads and 10 searches a minute for each IP address, and can block an address that goes over. Several people can share an address on a hosted service. For large jobs use its [data exports](https://world.openfoodfacts.org/data).
+
+The data is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) and the photos under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Name Open Food Facts as the source, and share a database you build from it under the same license. The data can be wrong or old, so check allergens on the pack.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openfoodfacts better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openfoodfacts better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openfoodfacts better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openfoodfacts better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openfoodfacts } from '@corsair-dev/openfoodfacts';
+
+export const corsair = createCorsair({
+	plugins: [
+		openfoodfacts({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Open Food Facts credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+openfoodfacts({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openfoodfacts',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read a product by its barcode**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openfoodfacts.api.products.get({ barcode: '3017620422003' });
+```
+
+
+See the full list on the [API](/plugins/openfoodfacts/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openfoodfacts/api">
+    Every `openfoodfacts.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
