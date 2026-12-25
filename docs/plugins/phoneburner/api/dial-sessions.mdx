@@ -1,0 +1,419 @@
+---
+title: "PhoneBurner API: Dial Sessions"
+sidebarTitle: "Dial Sessions"
+description: "PhoneBurner API reference for Dial Sessions: 4 `phoneburner.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PhoneBurner API reference](/plugins/phoneburner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`dialSessions.get`
+
+Read one dial session with its calls. The user_id of a call is the contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.dialSessions.get({ dialsession_id: '48213907', include_recording: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dialsession_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `include_recording` | `0 \| 1` | No | 1 adds links to the recordings. |
+| `include_transcript` | `0 \| 1` | No | 1 adds the transcripts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `dialsessions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dialsessions full type">
+
+```text
+{
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_results?: string | number | null,
+  total_pages?: string | number | null,
+  dialsessions?: {
+    dialsession_id?: number | string | null,
+    callerid?: string | number | null,
+    start_when?: string | number | null,
+    end_when?: string | number | null,
+    connected_when?: string | number | null,
+    disconnected_when?: string | number | null,
+    direction?: string | number | null,
+    call_count?: string | number | null,
+    calls?: {
+      user_id?: number | string | null,
+      call_id?: number | string | null,
+      outbound_caller_id?: number | string | null,
+      phone?: string | number | null,
+      start_when?: string | number | null,
+      end_when?: string | number | null,
+      connected?: string | number | null,
+      voicemail?: string | number | null,
+      voicemail_sent?: string | number | null,
+      email_sent?: string | number | null,
+      email_ok?: string | number | null,
+      hangup_status?: string | number | null,
+      message_id?: number | string | null,
+      note?: string | number | null,
+      disposition?: string | number | null,
+      recording_url?: string | number | null,
+      transcript_id?: number | string | null,
+      transcript?: {
+        transcript_id?: number | string | null,
+        summary?: string | number | null,
+        talk_time?: {
+          speaker?: string | number | null,
+          speaker_label?: string | number | null,
+          time?: string | number | null
+        }[] | null,
+        status?: string | number | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`dialSessions.getUsage`
+
+Read how much the member and the team dialed between two dates. Times are in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.dialSessions.getUsage({ date_start: '2026-12-01', date_end: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_start` | `string` | Yes | — |
+| `date_end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+Record<string | number, {
+  sessions?: string | number | null,
+  calls?: string | number | null,
+  connected?: string | number | null,
+  voicemail?: string | number | null,
+  emails?: string | number | null,
+  talktime?: string | number | null,
+  avg_talktime?: string | number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## launch
+
+`dialSessions.launch`
+
+Prepare a power dialer session and get the link that opens it. redirect_url signs the member in, works once and for 15 minutes: give it only to them. New contacts in the list are added and matching ones are overwritten. In power mode the dialer calls people by itself once the link is open. A launch that nobody opened yet is replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.dialSessions.launch({
+	body: {
+		contact_user_ids: [1318004417],
+		preview_mode: 1,
+		custom_data: { crm_list_id: 'list-77' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts?: {
+    first_name?: string,
+    ad_code?: string,
+    last_name?: string,
+    address1?: string,
+    address2?: string,
+    city?: string,
+    state?: string,
+    state_other?: string,
+    zip?: string,
+    country?: string,
+    company_name?: string,
+    company_title?: string,
+    description?: string,
+    notes?: string,
+    call_result?: string,
+    rating?: number,
+    category_id?: number | string,
+    tags?: string[],
+    follow_up_date?: string | null,
+    consent_date?: string,
+    external_id?: string,
+    custom_fields?: {
+      name: string,
+      type?: number,
+      value: string
+    }[],
+    phone: string,
+    phone_type?: 1 | 2 | 3 | 4 | 5,
+    email?: string,
+    lead_id?: string
+  }[],
+  contact_user_ids?: (number | string)[],
+  preview_mode?: 0 | 1,
+  custom_data?: Record<string, JsonValue>,
+  dialing_disposition_set_id?: number | string,
+  answer_disposition_set_id?: number | string,
+  on_duplicate?: update | skip,
+  allow_duplicates?: boolean,
+  duplicate_scrubbing_policy?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `dialsessions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dialsessions full type">
+
+```text
+{
+  redirect_url?: string | number | null,
+  skipped_contact_count?: string | number | null,
+  contact_limit?: string | number | null,
+  errors?: {
+    code?: string | number | null,
+    reason?: string | number | null
+  }[] | null,
+  total_results?: string | number | null,
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dialSessions.list`
+
+List the dial sessions of the member, without their calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.dialSessions.list({ page: 1, date_start: '2026-12-01', date_end: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `date_start` | `string` | No | — |
+| `date_end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `dialsessions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dialsessions full type">
+
+```text
+{
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_results?: string | number | null,
+  total_pages?: string | number | null,
+  dialsessions?: {
+    dialsession_id?: number | string | null,
+    callerid?: string | number | null,
+    start_when?: string | number | null,
+    end_when?: string | number | null,
+    connected_when?: string | number | null,
+    disconnected_when?: string | number | null,
+    direction?: string | number | null,
+    call_count?: string | number | null,
+    _link?: {
+      self?: {
+        href?: string | number | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
