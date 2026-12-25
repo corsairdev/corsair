@@ -3,6 +3,7 @@ import {
 	clientCanRunAsOrThrow,
 	listAccountSummaries,
 } from '../core/account-lookup';
+import { readProviderRequest, withChoice } from '../core/permissions';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import type {
 	WebhookSubscribeRequest,
@@ -310,6 +311,8 @@ export type OAuthTokensTunnelPayload = {
 
 export type PermissionDecisionTunnelPayload = {
 	token: string;
+	/** Which of the provider's choices the person took, when the provider asked. */
+	choice?: string;
 };
 
 export type AuthCredentialsTunnelPayload = {
@@ -631,10 +634,11 @@ export async function applyPermissionDecision(
 	corsair: unknown,
 	token: string,
 	decision: 'approved' | 'denied',
+	choice?: string,
 ): Promise<void> {
 	const ack = await handlePermissionDecisionTunnel(
 		corsair,
-		{ token },
+		{ token, choice },
 		decision,
 	);
 	if (ack.status !== 'ok') {
@@ -698,11 +702,25 @@ async function handlePermissionDecisionTunnel(
 		};
 	}
 
+	const asked = readProviderRequest(record);
+	let chosen: { provider_request: string } | undefined;
+	if (asked && decision === 'approved') {
+		try {
+			chosen = { provider_request: withChoice(asked, payload.choice) };
+		} catch (error) {
+			return {
+				status: 'failed',
+				retryable: false,
+				error: error instanceof Error ? error.message : String(error),
+			};
+		}
+	}
+
 	// Only while still pending: a second delivery that read the record earlier
 	// must not reopen an approval that has been used, or undo a denial.
 	const applied = await internal.database.db
 		.updateTable('corsair_permissions')
-		.set({ status: decision, updated_at: new Date() })
+		.set({ status: decision, updated_at: new Date(), ...chosen })
 		.where('id', '=', record.id)
 		.where('status', '=', 'pending')
 		.returning('id')

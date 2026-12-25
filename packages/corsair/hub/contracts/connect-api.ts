@@ -76,6 +76,12 @@ export type CreatePermissionSessionRequestBody = {
 	/** Required for development environment; ignored for production. */
 	deliveryUrl?: string;
 	expiresAt: string;
+	/** The provider's own approval request, in its words. Approving one sends back a `choice`. */
+	request?: {
+		message: string;
+		question: string;
+		choices: { value: string; label: string }[];
+	};
 };
 
 // Mirrors hub/packages/api/src/managed/oauth-tokens.ts ManagedOAuthTokenPayload.

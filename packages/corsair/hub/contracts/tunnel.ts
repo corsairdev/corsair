@@ -214,6 +214,8 @@ export type BrowserDeliveryPayload = {
 	accounts?: { id: string; label?: string }[];
 	/** SDK permission token to approve or deny (`deliveryMode: permission.*`). */
 	permissionToken?: string;
+	/** Which of the provider's choices the person took, when the provider asked. */
+	choice?: string;
 	/** Hub page origin for iframe postMessage replies (legacy client bridge). */
 	hubOrigin?: string;
 	/** Optional correlation id for debugging. */

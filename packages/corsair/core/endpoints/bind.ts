@@ -30,16 +30,19 @@ import type { EndpointManualConfig } from '../config/manual-connect';
 import { recordConnectRequestBestEffort } from '../connect-request/store';
 import type { CorsairErrorHandler } from '../errors';
 import { handleCorsairError } from '../errors/handler';
-import type { AccountNames } from '../permissions';
+import type { AccountNames, ProviderApprovalRequest } from '../permissions';
 import {
 	accountMode,
 	activeMode,
 	approvalTokenIsDelivered,
+	asProviderApproval,
 	assertReadonlyAllowed,
 	enforcePermission,
 	evaluatePermission,
 	hasAccountModes,
+	holdForProvider,
 	parseDurationMs,
+	providerDecision,
 	resolveAsyncApprovalMessage,
 	stricterMode,
 	stricterPolicy,
@@ -56,6 +59,7 @@ import type {
 	PermissionMode,
 	PermissionPolicy,
 } from '../plugins';
+import { NotCoveredError } from '../plugins/coverage';
 import { getPluginAuthType } from '../utils/plugin-auth';
 import { saveManagedResult } from './managed-result';
 
@@ -225,6 +229,10 @@ export function bindEndpointsRecursively({
 					throw new CorsairKekMissingError();
 				}
 
+				// Before anyone is asked to approve it: the vendor's tools can't do it.
+				const uncovered = plugin?.remoteTools?.covers(operationPath, args);
+				if (uncovered) throw new NotCoveredError(operationPath, uncovered);
+
 				// ── Permission guard ────────────────────────────────────────────────────────────────
 				// The approval this call runs on, if any. Every way the call can end
 				// below completes or settles it. One left out would not reopen the
@@ -235,6 +243,63 @@ export function bindEndpointsRecursively({
 					tenantId: tenantId ?? 'default',
 					args,
 				});
+				// A provider that asks the person itself: this call may already have
+				// its answer, or still wait for one.
+				const providerCall = {
+					pluginId,
+					endpointPath: operationPath,
+					argsJson: JSON.stringify(args),
+					tenantId: tenantId ?? 'default',
+					// Not found: the call below says why it has no account.
+					account: plugin?.providerApprovals
+						? await (
+								ctx.$getAccountId as (() => Promise<string>) | undefined
+							)?.().catch(() => undefined)
+						: undefined,
+				};
+				const askForProvider = async (held: {
+					id: string;
+					token: string;
+					expiresAt: string;
+					request: ProviderApprovalRequest;
+				}): Promise<never> => {
+					throw new PermissionRequiredError(
+						await resolveAsyncApprovalMessage({
+							permissionsOptions,
+							manual: manualConfig,
+							hub: hubConfig,
+							permissionId: held.id,
+							permissionToken: held.token,
+							plugin: pluginId,
+							endpoint: operationPath,
+							args,
+							tenantId: providerCall.tenantId,
+							expiresAt: held.expiresAt,
+							operationPath,
+							providerRequest: held.request,
+						}),
+						'pending',
+					);
+				};
+				if (plugin?.providerApprovals && database && !approval) {
+					const decision = await providerDecision(database, providerCall);
+					if (decision.state === 'approved') approval = decision.claim;
+					else if (decision.state === 'pending') {
+						await askForProvider({
+							id: decision.record.id,
+							token: decision.record.token,
+							expiresAt: decision.record.expires_at,
+							request: decision.request,
+						});
+					} else if (decision.state !== 'none') {
+						throw new PermissionRequiredError(
+							decision.state === 'denied'
+								? `Action '${operationPath}' was denied by the user. Await further instructions before proceeding.`
+								: `Action '${operationPath}' was approved once, and an identical call is already using that approval. Check that call's result before asking to run it again.`,
+							decision.state,
+						);
+					}
+				}
 				// A mode only tightens, so a caller naming one cannot relax what the
 				// server configured.
 				const callerMode = activeMode(pluginId, names);
@@ -286,6 +351,7 @@ export function bindEndpointsRecursively({
 						tenantId,
 						approvalMode: permissionsOptions?.mode,
 						approvalHeld: approval !== undefined,
+						providerApprovals: plugin?.providerApprovals,
 						logToken: !approvalTokenIsDelivered({
 							permissionsOptions,
 							manual: manualConfig,
@@ -293,6 +359,7 @@ export function bindEndpointsRecursively({
 						}),
 					});
 					if (permResult === 'blocked') {
+						await approval?.settle();
 						let msg: string;
 						if (permReason === 'denied') {
 							msg = `Action '${operationPath}' was denied by the user. Await further instructions before proceeding.`;
@@ -349,6 +416,8 @@ export function bindEndpointsRecursively({
 					try {
 						return await value(callCtx, callArgs);
 					} catch (error) {
+						// Not a failure: nothing ran, and the person is asked below.
+						if (asProviderApproval(error)) throw error;
 						// Reading twice does no harm, so a read that failed may run again.
 						if (endpointMetaEntry?.riskLevel !== 'read') approval?.threw(error);
 						if (error instanceof Error) {
@@ -523,6 +592,30 @@ export function bindEndpointsRecursively({
 				const endpointCtx: Record<string, unknown> = {
 					...ctx,
 					meteredOperationId: operationPath,
+					...(approval?.answers ? { approvalAnswers: approval.answers } : {}),
+				};
+				// The provider asked for the person's approval instead of running the
+				// call. An approval of ours that got the call this far has been used.
+				// unknown: whatever the call threw.
+				const holdIfProviderAsked = async (error: unknown) => {
+					const request = asProviderApproval(error);
+					if (!request) return;
+					await approval?.complete();
+					if (!database) {
+						throw new PermissionRequiredError(
+							`Action '${operationPath}' needs the person's approval at the provider, and there is no database to hold it in.`,
+							'policy',
+						);
+					}
+					await askForProvider({
+						...(await holdForProvider(
+							database,
+							providerCall,
+							request,
+							approval?.answers,
+						)),
+						request,
+					});
 				};
 				const ctxTenantId =
 					typeof ctx.tenantId === 'string' ? ctx.tenantId : undefined;
@@ -760,6 +853,7 @@ export function bindEndpointsRecursively({
 						await reportJob(args, res);
 						await approval?.complete();
 					} catch (error) {
+						await holdIfProviderAsked(error);
 						await approval?.settle();
 						await reportIfCharged(error);
 						// The endpoint found the stored credentials missing or revoked after
@@ -838,6 +932,7 @@ export function bindEndpointsRecursively({
 					);
 					await approval?.complete();
 				} catch (error) {
+					await holdIfProviderAsked(error);
 					await approval?.settle();
 					await reportIfCharged(error);
 					// The endpoint found the stored credentials missing or revoked after
