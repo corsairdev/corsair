@@ -12,19 +12,19 @@ pnpm add @corsair-dev/thesportsdb
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `events.get` | `thesportsdb.api.events.get` | `read` | Read one event: teams, score, time, place, round and pictures. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
+| `events.get` | `thesportsdb.api.events.get` | `read` | Read one event: teams, score, time, place, round and pictures. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
 | `events.getHighlights` | `thesportsdb.api.events.getHighlights` | `read` | Read the link to the highlights video of an event. |
 | `events.getLineup` | `thesportsdb.api.events.getLineup` | `read` | Read the line-ups of a match, with positions and substitutes. |
-| `events.listByDay` | `thesportsdb.api.events.listByDay` | `read` | List the events of a day, for one sport or league. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. For an evening in the Americas, read that day and the next one. |
+| `events.listByDay` | `thesportsdb.api.events.listByDay` | `read` | List the events of a day, for one sport or league, 1500 at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. For an evening in the Americas, read that day and the next one. |
 | `events.listHighlights` | `thesportsdb.api.events.listHighlights` | `read` | List the events of a day that have a highlights video, 50 at most. The day is in UTC. |
 | `events.listResults` | `thesportsdb.api.events.listResults` | `read` | List the result of each player or driver in an event, such as places and times of a race. |
 | `events.listStats` | `thesportsdb.api.events.listStats` | `read` | List the statistics of a match, such as shots and possession. |
 | `events.listTimeline` | `thesportsdb.api.events.listTimeline` | `read` | List what happened in a match: goals, cards and substitutions. |
 | `events.listTv` | `thesportsdb.api.events.listTv` | `read` | List the TV channels that show an event. Times are in UTC. |
-| `events.search` | `thesportsdb.api.events.search` | `read` | Search matches, races and other events by name. Returns 10 at most and has no next page, so two teams that often meet need the date in the name. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
+| `events.search` | `thesportsdb.api.events.search` | `read` | Search matches, races and other events by name. Returns 10 at most and has no next page, so two teams that often meet need the date in the name. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
 | `leagues.get` | `thesportsdb.api.leagues.get` | `read` | Read one league: country, first season, description, website, TV rights and pictures. |
 | `leagues.getTable` | `thesportsdb.api.leagues.getTable` | `read` | Read the standings of a league. Only the featured soccer leagues have a table. |
-| `leagues.list` | `thesportsdb.api.leagues.list` | `read` | List every league. |
+| `leagues.list` | `thesportsdb.api.leagues.list` | `read` | List every league, 3000 at most. |
 | `leagues.listBySport` | `thesportsdb.api.leagues.listBySport` | `read` | List the leagues of one sport. |
 | `leagues.listSeasons` | `thesportsdb.api.leagues.listSeasons` | `read` | List the seasons of a league, such as 2023-2024. |
 | `leagues.search` | `thesportsdb.api.leagues.search` | `read` | Search leagues and competitions by name. Returns 10 at most. |
@@ -41,10 +41,10 @@ pnpm add @corsair-dev/thesportsdb
 | `players.search` | `thesportsdb.api.players.search` | `read` | Search players by name. Returns 10 at most. |
 | `reference.listCountries` | `thesportsdb.api.reference.listCountries` | `read` | List the countries, with their codes. |
 | `reference.listSports` | `thesportsdb.api.reference.listSports` | `read` | List the sports, with their IDs. |
-| `schedule.listLeagueSeason` | `thesportsdb.api.schedule.listLeagueSeason` | `read` | List all events of a league in one season, 3000 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
-| `schedule.listNext` | `thesportsdb.api.schedule.listNext` | `read` | List the next events of a league, team or venue, about ten at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
-| `schedule.listPrevious` | `thesportsdb.api.schedule.listPrevious` | `read` | List the last events of a league, team or venue, about ten at most, with scores. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
-| `schedule.listTeamSeason` | `thesportsdb.api.schedule.listTeamSeason` | `read` | List all events of a team in this season, 250 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
+| `schedule.listLeagueSeason` | `thesportsdb.api.schedule.listLeagueSeason` | `read` | List all events of a league in one season, 3000 at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
+| `schedule.listNext` | `thesportsdb.api.schedule.listNext` | `read` | List the next events of a league, team or venue, about ten at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
+| `schedule.listPrevious` | `thesportsdb.api.schedule.listPrevious` | `read` | List the last events of a league, team or venue, about ten at most, with scores. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
+| `schedule.listTeamSeason` | `thesportsdb.api.schedule.listTeamSeason` | `read` | List all events of a team in this season, 250 at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. |
 | `teams.get` | `thesportsdb.api.teams.get` | `read` | Read one team: stadium, league, year of foundation, description, colours, links and pictures. |
 | `teams.listByLeague` | `thesportsdb.api.teams.listByLeague` | `read` | List the teams of a league. |
 | `teams.listEquipment` | `thesportsdb.api.teams.listEquipment` | `read` | List the kits of a team, now and in past seasons, with pictures. |

@@ -94,7 +94,7 @@ const operations = {
 		}),
 	),
 	'leagues.list': operation(
-		'List every league.',
+		'List every league, 3000 at most.',
 		z.strictObject({}),
 		listOf('all', LeagueHit),
 		() => ({ path: '/v2/json/all/leagues', list: 'all' }),
@@ -375,7 +375,7 @@ const operations = {
 		),
 	),
 	'events.search': operation(
-		'Search matches, races and other events by name. Returns 10 at most and has no next page, so two teams that often meet need the date in the name. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
+		'Search matches, races and other events by name. Returns 10 at most and has no next page, so two teams that often meet need the date in the name. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			name: name.describe(
 				'Name of the event. For a match, put _vs_ between the teams, such as Arsenal_vs_Chelsea. With competition and date it finds one match, such as fifa_world_cup_2022-12-18_argentina_vs_france.',
@@ -390,7 +390,7 @@ const operations = {
 		),
 	),
 	'events.get': operation(
-		'Read one event: teams, score, time, place, round and pictures. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
+		'Read one event: teams, score, time, place, round and pictures. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			event_id: z.coerce
 				.number()
@@ -520,7 +520,7 @@ const operations = {
 		),
 	),
 	'events.listByDay': operation(
-		'List the events of a day, for one sport or league. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. For an evening in the Americas, read that day and the next one.',
+		'List the events of a day, for one sport or league, 1500 at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. For an evening in the Americas, read that day and the next one.',
 		z.strictObject({
 			date: z.iso.date().describe('Day, such as 2024-10-12.'),
 			sport: words
@@ -578,7 +578,7 @@ const operations = {
 		),
 	),
 	'schedule.listNext': operation(
-		'List the next events of a league, team or venue, about ten at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
+		'List the next events of a league, team or venue, about ten at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			of: z.enum(['league', 'team', 'venue']).describe('Whose events.'),
 			id: z.coerce
@@ -599,7 +599,7 @@ const operations = {
 		),
 	),
 	'schedule.listPrevious': operation(
-		'List the last events of a league, team or venue, about ten at most, with scores. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
+		'List the last events of a league, team or venue, about ten at most, with scores. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			of: z.enum(['league', 'team', 'venue']).describe('Whose events.'),
 			id: z.coerce
@@ -620,7 +620,7 @@ const operations = {
 		),
 	),
 	'schedule.listTeamSeason': operation(
-		'List all events of a team in this season, 250 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
+		'List all events of a team in this season, 250 at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			team_id: z.coerce
 				.number()
@@ -640,7 +640,7 @@ const operations = {
 		),
 	),
 	'schedule.listLeagueSeason': operation(
-		'List all events of a league in one season, 3000 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
+		'List all events of a league in one season, 3000 at most. Days and times are in UTC, so a match on an evening in the Americas can be listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			league_id: z.coerce
 				.number()
