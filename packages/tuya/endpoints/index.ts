@@ -24,4 +24,8 @@ export const tuyaEndpoints = {
 	scenes: endpoints(operations.scenes),
 	automations: endpoints(operations.automations),
 	timers: endpoints(operations.timers),
+	weather: endpoints(operations.weather),
+	notifications: endpoints(operations.notifications),
+	statistics: endpoints(operations.statistics),
+	cameras: endpoints(operations.cameras),
 };
