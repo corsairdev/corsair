@@ -785,12 +785,14 @@ export const BaseProviders = [
 	'rezdy',
 	'rocketchat',
 	'runware',
+	'sakari',
 	'saleor',
 	'samcart',
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
 	'simplybook',
+	'slicktext',
 	'strapi',
 	'systemeio',
 	'tawkto',
@@ -2638,12 +2640,14 @@ export const ProviderDisplayNames = {
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
 	runware: 'Runware',
+	sakari: 'Sakari',
 	saleor: 'Saleor',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
+	slicktext: 'SlickText',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
@@ -4498,12 +4502,14 @@ export type AllProviders =
 	| 'rezdy'
 	| 'rocketchat'
 	| 'runware'
+	| 'sakari'
 	| 'saleor'
 	| 'samcart'
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'simplybook'
+	| 'slicktext'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
