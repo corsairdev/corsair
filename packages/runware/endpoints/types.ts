@@ -671,7 +671,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more(
 			'positivePrompt',
 			'negativePrompt',
@@ -763,7 +765,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more(
 			'positivePrompt',
 			'negativePrompt',
@@ -838,7 +842,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more(
 			'positivePrompt',
 			'negativePrompt',
@@ -964,7 +970,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more('positivePrompt', 'resolution', 'duration', 'settings', 'ttl')
 			.optional()
 			.describe(
@@ -1019,7 +1027,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more(
 			'positivePrompt',
 			'negativePrompt',
@@ -1098,7 +1108,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more(
 			'positivePrompt',
 			'upscaleFactor',
@@ -1143,7 +1155,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more('outputFormat', 'settings', 'ttl')
 			.optional()
 			.describe(
@@ -1216,7 +1230,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more('outputFormat', 'settings', 'ttl')
 			.optional()
 			.describe(
@@ -1265,7 +1281,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more('outputFormat', 'settings', 'ttl')
 			.optional()
 			.describe(
@@ -1299,7 +1317,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more('outputFormat', 'settings', 'ttl')
 			.optional()
 			.describe(
@@ -1344,7 +1364,9 @@ export const runwareEndpointInputSchemas = {
 			.int()
 			.min(60)
 			.optional()
-			.describe('Seconds the result stays online, 7 days without it.'),
+			.describe(
+				'Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention.',
+			),
 		options: more('positivePrompt', 'width', 'height', 'settings', 'ttl')
 			.optional()
 			.describe(
@@ -4696,7 +4718,7 @@ export const runwareEndpointOutputSchemas = {
 			z.looseObject({
 				id: id.nullish(),
 				label: text.nullish(),
-				v: z.array(count).nullish(),
+				v: z.array(count.nullable()).nullish(),
 			}),
 		),
 	}),

@@ -1,5 +1,8 @@
 import { send } from './client';
-import { runwareEndpointInputSchemas as inputs } from './endpoints/types';
+import {
+	runwareEndpointInputSchemas as inputs,
+	runwareEndpointOutputSchemas as outputs,
+} from './endpoints/types';
 
 const options = JSON.stringify({ key: 'rw_long-key' });
 const id = '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12';
@@ -148,6 +151,35 @@ test('names the task when it is not clear whether it was taken', async () => {
 		}),
 	).rejects.toThrow(`Ask appTasks.get for ${id} first.`);
 });
+test.each([
+	{},
+	{ data: [] },
+	{ data: [{ taskType: 'imageInference' }] },
+	{ data: 'x' },
+	[],
+])('names the task when the answer is %j', async (reply) => {
+	replies = {
+		[MODELS]: () => json(reply),
+		[`POST ${APPS}/apps/tagger/invoke-async`]: () => json(reply, 202),
+	};
+	for (const taskUUID of [id, undefined]) {
+		const error = await send(options, 'images.generate', {
+			model: 'a:b@1',
+			taskUUID,
+		}).catch(String);
+		expect(error).toContain(
+			`Check the outcome before retrying. Ask tasks.getResult for ${body()[0].taskUUID} first.`,
+		);
+	}
+	for (const taskId of [id, undefined]) {
+		const error = await send(options, 'appTasks.start', {
+			appId: 'tagger',
+			payload: {},
+			taskId,
+		}).catch(String);
+		expect(error).toContain(`Ask appTasks.get for ${body().taskId} first.`);
+	}
+});
 test('takes an error beside good news as a refusal', async () => {
 	replies = {
 		[MODELS]: () =>
@@ -235,6 +267,13 @@ test('stores a file as a data URI', async () => {
 	]);
 });
 
+const SERIES = {
+	metric: 'apps_request_volume',
+	unit: 'requests',
+	step_s: 300,
+	window: { from: 1, to: 2 },
+	t: [1, 2],
+};
 const PAGE = {
 	info: {
 		summary: 'Fast',
@@ -336,19 +375,37 @@ test('keeps the other values of a connector', async () => {
 		gcp: { workloadIdentityProvider: 'p' },
 		createdAt: 'now',
 	};
-	replies = { [`GET ${at}`]: () => json(now), [`PUT ${at}`]: () => json(now) };
-	await send(options, 'connectors.update', {
-		connectorName: 'main',
-		audience: 'y',
-	});
-	expect(body()).toEqual({ audience: 'y', gcp: now.gcp });
-	replies[`GET ${at}`] = () => json({ name: 'other', kind: 'gcp' });
-	await expect(
+	const read = (value: object) => () =>
+		Response.json(value, { headers: { ETag: '"v7"' } });
+	replies = { [`GET ${at}`]: read(now), [`PUT ${at}`]: () => json(now) };
+	const change = () =>
 		send(options, 'connectors.update', {
 			connectorName: 'main',
 			audience: 'y',
-		}),
-	).rejects.toThrow('Nothing was changed.');
+		});
+	await change();
+	expect(body()).toEqual({ audience: 'y', gcp: now.gcp });
+	expect(header('If-Match')).toBe('"v7"');
+	expect(header('Authorization')).toBe('Bearer rw_long-key');
+	replies[`PUT ${at}`] = () =>
+		json(
+			{
+				type: 'https://runware.ai/docs/serverless/errors#precondition-failed',
+				status: 412,
+			},
+			412,
+		);
+	await expect(change()).rejects.toThrow(
+		'failed (412 precondition-failed): someone else changed it at the same moment. Nothing was changed',
+	);
+	calls = [];
+	for (const reply of [read({ name: 'other', kind: 'gcp' }), () => json(now)]) {
+		replies[`GET ${at}`] = reply;
+		await expect(change()).rejects.toThrow(
+			'could not be read. Nothing was changed.',
+		);
+	}
+	expect(seen()).toEqual([`GET ${at}`, `GET ${at}`]);
 });
 
 test('starts work at an endpoint, with its slashes', async () => {
@@ -471,6 +528,17 @@ test('says what a key lacks', async () => {
 	);
 });
 
+test('reads a metric with buckets that have no samples', () => {
+	for (const v of [[1, 2], [1, null], [null, null], []])
+		expect(
+			outputs['metrics.getSeries'].safeParse({ ...SERIES, series: [{ v }] })
+				.data,
+		).toMatchObject({ series: [{ v }] });
+	expect(
+		outputs['metrics.getSeries'].safeParse({ ...SERIES, series: [{ v: [{}] }] })
+			.success,
+	).toBe(false);
+});
 test('needs an environment for what cannot be undone, and an id to rename a volume', () => {
 	const ok = (name: keyof typeof inputs, args: object) =>
 		inputs[name].safeParse(args).success;

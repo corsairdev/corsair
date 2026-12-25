@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { runwareEndpointOutputSchemas as outputs } from './endpoints/types';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
 
@@ -92,6 +93,8 @@ const REASONS: Record<string, string> = {
 		'older versions of apps need this volume. confirmRollbackLoss deletes it anyway',
 	'volume-removal-path-is-folder':
 		'a path is a folder. recursive removes it with its files',
+	'precondition-failed':
+		'someone else changed it at the same moment. Nothing was changed, so read it again first',
 	'task-not-cancelable': 'the task has started or ended',
 };
 
@@ -136,29 +139,45 @@ function problem(status: number, body: unknown): Problem {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key } = JSON.parse(resolved);
 	const headers = { Authorization: `Bearer ${key}` };
-	const call = (base: string, route: Route, values: Loose) =>
-		run(id, route, { base, headers, secrets: [key] }, values, problem);
+	const call = (
+		base: string,
+		route: Route,
+		values: Loose,
+		more: Partial<Target> = {},
+	) =>
+		run(id, route, { base, headers, secrets: [key], ...more }, values, problem);
 	const task = TASKS[id];
 	if (task) {
 		const { given, own } = await fill(id, args);
-		const reply = await known(own, 'tasks.getResult', () =>
-			call(
+		const reply = await known(own, 'tasks.getResult', async () => {
+			const answer = await call(
 				MODELS,
 				{ ...routes[id], body: 'json', whole: true },
 				{ body: [{ ...given, ...task }] },
-			),
-		);
+			);
+			const rows = list(Object(answer).data);
+			if (own && (!rows.length || rows.some((one) => !one.taskUUID)))
+				throw unclear(id);
+			return own ? fits(id, answer) : answer;
+		});
 		if (id === 'tasks.getResult') return result(reply, args.taskUUID);
 		return id === 'tasks.getDetails' ? masked(reply) : reply;
 	}
 	const route: Route = routes[id];
-	const ask = (values: Loose = args, changed: Partial<Route> = {}) =>
-		call(SERVERLESS, { ...route, ...changed }, values);
+	const ask = (
+		values: Loose = args,
+		changed: Partial<Route> = {},
+		more?: Partial<Target>,
+	) => call(SERVERLESS, { ...route, ...changed }, values, more);
 	/** The record as it is now, for a change that replaces all of it. */
-	const current = async () => {
+	const current = async (version?: Target['version']) => {
 		const { appId: _, ...rest } = args;
 		return Object(
-			await ask(rest, { method: 'GET', body: undefined, riskLevel: 'read' }),
+			await ask(
+				rest,
+				{ method: 'GET', body: undefined, riskLevel: 'read' },
+				{ version },
+			),
 		) as Loose;
 	};
 
@@ -191,20 +210,28 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			});
 		}
 		case 'connectors.update': {
-			const { name, kind, audience, aws, gcp } = await current();
-			if (name !== args.connectorName || !kind)
+			let etag: string | null = null;
+			const { name, kind, audience, aws, gcp } = await current((read) => {
+				etag = read;
+			});
+			if (name !== args.connectorName || !kind || !etag)
 				throw new Error(
 					`Runware ${id}: the connector could not be read. Nothing was changed.`,
 				);
-			return ask({ audience, aws, gcp, ...present(args) });
+			// Refused when someone else changed the connector after it was read.
+			return ask(
+				{ audience, aws, gcp, ...present(args) },
+				{},
+				{ headers: { ...headers, 'If-Match': etag } },
+			);
 		}
 		case 'appTasks.start': {
 			const { endpointPath, ...rest } = args;
 			const taskId = rest.taskId ?? randomUUID();
 			// The schema allows only plain characters, so the slashes are its own.
 			const path = endpointPath ? `${route.path}/${endpointPath}` : route.path;
-			return known(taskId, 'appTasks.get', () =>
-				ask({ ...rest, taskId }, { path }),
+			return known(taskId, 'appTasks.get', async () =>
+				fits(id, await ask({ ...rest, taskId }, { path })),
 			);
 		}
 		case 'volumes.removeFiles':
@@ -253,6 +280,16 @@ async function fill(
 				: { deliveryMethod: 'async' }),
 		},
 	};
+}
+
+const unclear = (id: Id) =>
+	new Error(
+		`Runware ${id}: the answer does not show whether the task was taken. Check the outcome before retrying.`,
+	);
+/** Paid work whose answer can't be read has to be looked up, so it is checked while its id is known. */
+function fits(id: Id, reply: unknown) {
+	if (!outputs[id].safeParse(reply).success) throw unclear(id);
+	return reply;
 }
 
 /** When it is not clear whether paid work was taken, the error says how to find out. */

@@ -31,6 +31,8 @@ export type Target = {
 	base: string;
 	headers: Record<string, string>;
 	query?: Record<string, string>;
+	/** Gets the version of the record that was read, for a change that depends on it. */
+	version?: (etag: string | null) => void;
 	/** Never repeated in an error. */
 	secrets: readonly string[];
 };
@@ -244,6 +246,7 @@ export async function run(
 		throw new Error(`Runware ${id}: no answer from the server.${warning}`);
 	}
 	const { status } = response;
+	target.version?.(response.headers.get('ETag'));
 	// The body has passed no schema; only its code and field names are repeated.
 	const explain = (body: unknown) => {
 		const found = problem(status, body, id);

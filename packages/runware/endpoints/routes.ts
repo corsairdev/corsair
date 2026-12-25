@@ -129,7 +129,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Get the result of a task, or how far it is. data holds results and errors holds what failed. The addresses work for 7 days.',
+			'Get the result of a task, or how far it is. data holds results and errors holds what failed. Save the files soon: the addresses work as long as the ttl of the task says.',
 	},
 	'tasks.getDetails': {
 		method: 'POST',
@@ -531,7 +531,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the limits of all environments that set none of their own.',
+			'Change the limits of all environments that set none of their own. Runware replaces all defaults at once, so do not change them from two places at the same time.',
 	},
 	'environmentDefaults.setUnauthenticatedAccess': {
 		method: 'PUT',
@@ -539,7 +539,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Choose for all environments that set nothing of their own whether new versions may open endpoints to anyone without a key, at your cost.',
+			'Choose for all environments that set nothing of their own whether new versions may open endpoints to anyone without a key, at your cost. Runware replaces all defaults at once, so do not change them from two places at the same time.',
 	},
 	'gpuTypes.list': {
 		method: 'GET',
