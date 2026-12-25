@@ -1,7 +1,8 @@
 import { createCorsair } from 'corsair/core';
+import type { Unchecked } from './client';
 import { server } from './client';
 import { endpointMeta } from './endpoints';
-import { rocketchat } from './index';
+import { rocketchat, rocketchatEndpointSchemas } from './index';
 
 const connect = (baseUrl: string) =>
 	createCorsair({
@@ -357,7 +358,7 @@ it('keeps webhook tokens and join codes out of every read', async () => {
 
 	const teamId = 't1';
 	answer({ rooms: [room] });
-	const replies: unknown[] = [
+	const replies: Unchecked[] = [
 		await api.teams.listRooms({ teamId }),
 		await api.teams.listRoomsOfUser({ teamId, userId: 'u1' }),
 		await api.teams.addRooms({ teamId, rooms: ['r1'] }),
@@ -416,6 +417,23 @@ it('needs a yes to replace a list, change someone else or show something to a vi
 	await expect(api.channels.create(inTeam)).rejects.toThrow('teamId');
 	await expect(api.groups.create(inTeam)).rejects.toThrow('teamId');
 	expect(mock).not.toHaveBeenCalled();
+	// Nothing under "me" takes the name or ID of someone else.
+	const named = { userId: 'u2', username: 'kim', user: 'kim' };
+	for (const [id, { input }] of Object.entries(rocketchatEndpointSchemas))
+		if (id.startsWith('me.'))
+			expect([id, input.safeParse(named).error?.issues]).toEqual([
+				id,
+				expect.arrayContaining([
+					expect.objectContaining({
+						code: 'unrecognized_keys',
+						keys: Object.keys(named),
+					}),
+				]),
+			]);
+	await expect(
+		api.me.resetAvatar(other as object as Record<string, never>),
+	).rejects.toThrow('userId');
+	expect(mock).not.toHaveBeenCalled();
 	answer({});
 	await api.me.resetAvatar({});
 	expect(sent().body).toBe('{}');
@@ -443,7 +461,7 @@ it('takes only values the server takes', async () => {
 		event: 'sendMessage',
 		urls: [],
 	};
-	const words = 'order,refund' as unknown as string[];
+	const words = 'order,refund' as Unchecked as string[];
 	await expect(
 		api.integrations.createOutgoing({ ...hook, triggerWords: words }),
 	).rejects.toThrow('triggerWords');
@@ -480,4 +498,43 @@ it('takes only values the server takes', async () => {
 		actions: [{ name: 'send-message', params: { sender: 'queue', msg: 'Hi' } }],
 	});
 	expect(JSON.parse(String(sent(2).body)).conditions[0].value).toBeNull();
+});
+
+it('sends messages with buttons and other blocks unchanged', async () => {
+	const text = { type: 'plain_text' as const, text: 'Approve' };
+	const button = {
+		type: 'button',
+		appId: 'approvals',
+		blockId: 'b1',
+		actionId: 'approve',
+		style: 'primary' as const,
+		value: 'order-42',
+		text,
+	};
+	const options = [{ value: 'a', text }];
+	const blocks = [
+		{ type: 'section' as const, text, accessory: button },
+		{
+			type: 'actions' as const,
+			blockId: 'b2',
+			elements: [button, { type: 'static_select', placeholder: text, options }],
+		},
+		{
+			type: 'context' as const,
+			elements: [{ type: 'mrkdwn', text: 'Order *42*' }],
+		},
+		{
+			type: 'image' as const,
+			imageUrl: 'https://example.com/a.png',
+			altText: 'Order',
+		},
+		{ type: 'divider' as const },
+	];
+	answer({ message: { _id: 'm1' }, success: true });
+	await api.messages.send({ message: { rid: 'r1', blocks } });
+	expect(JSON.parse(String(sent().body)).message.blocks).toEqual(blocks);
+	const wrong = [{ type: 'button' as 'section' }];
+	await expect(
+		api.messages.send({ message: { rid: 'r1', blocks: wrong } }),
+	).rejects.toThrow('blocks');
 });

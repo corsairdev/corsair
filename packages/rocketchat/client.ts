@@ -2,6 +2,9 @@ import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+/** A value nobody has checked yet. Its type depends on the operation, and only that operation's schema can tell. */
+export type Unchecked = unknown;
+
 export type Route = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
@@ -20,7 +23,7 @@ export type Route = {
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
+	fixed?: Readonly<Record<string, Unchecked>>;
 	/** Name of the form field that carries the file. */
 	file?: string;
 	/** Places of keys and visitor tokens in the reply. They are removed. */
@@ -28,7 +31,7 @@ export type Route = {
 };
 
 // Each operation has its own input type, checked before it reaches this client.
-export type Args = Record<string, unknown>;
+export type Args = Record<string, Unchecked>;
 
 type Auth = { key: string; userId: string; baseUrl: string };
 
@@ -106,7 +109,7 @@ async function read(response: Response) {
 }
 
 // Vendor replies are untyped until the operation's output schema checks them.
-function parse(text: string): unknown {
+function parse(text: string): Unchecked {
 	try {
 		return JSON.parse(text);
 	} catch {
@@ -114,17 +117,17 @@ function parse(text: string): unknown {
 	}
 }
 
-const isRecord = (value: unknown): value is Args =>
+const isRecord = (value: Unchecked): value is Args =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Only a short machine code reaches the caller. Vendor sentences can quote customer data.
-const word = (value: unknown) =>
+const word = (value: Unchecked) =>
 	(typeof value === 'string' || typeof value === 'number') &&
 	/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value))
 		? String(value)
 		: undefined;
 
-function errorCode(data: unknown) {
+function errorCode(data: Unchecked) {
 	if (!isRecord(data)) return undefined;
 	// The code stands in errorType, or in brackets at the end of the sentence.
 	const [, bracket] = /\[([\w-]+)\]$/.exec(String(data.error ?? '')) ?? [];
@@ -138,7 +141,7 @@ function resetAfter(response: Response) {
 }
 
 // Only the listed places are cleared, so messages and custom fields stay as they are.
-function remove(value: unknown, [name, ...rest]: string[]): void {
+function remove(value: Unchecked, [name, ...rest]: string[]): void {
 	if (name === '[]') {
 		// The reply itself is a list.
 		if (Array.isArray(value)) for (const item of value) remove(item, rest);
@@ -155,7 +158,7 @@ function remove(value: unknown, [name, ...rest]: string[]): void {
 	else if (Array.isArray(next)) for (const item of next) remove(item, rest);
 }
 
-function hideSecrets(places: readonly string[] | undefined, data: unknown) {
+function hideSecrets(places: readonly string[] | undefined, data: Unchecked) {
 	for (const place of places ?? []) remove(data, place.split('.'));
 	return data;
 }
@@ -179,35 +182,38 @@ function maskAddress(address: string) {
 	);
 }
 
-/** True when an input is an address that still carries the mark of a hidden part. */
-function hasHiddenAddress(value: unknown): boolean {
-	if (typeof value === 'string') {
-		const address = value.trim();
-		return (
-			/^https?:\/\//i.test(address) &&
-			!/\s/.test(address) &&
-			/(?:\*|%2a){3}/i.test(address)
-		);
-	}
-	if (Array.isArray(value)) return value.some(hasHiddenAddress);
-	return isRecord(value) && Object.values(value).some(hasHiddenAddress);
+// Only these fields, and what is inside them, hold addresses of the account.
+// Text that people wrote elsewhere is never changed.
+const addressFields: ReadonlySet<string> = new Set(['urls', 'url']);
+
+/** True when an address field of an input still carries the mark of a hidden part. */
+function hasHiddenAddress(value: Unchecked, inside = false): boolean {
+	if (typeof value === 'string') return inside && /(?:\*|%2a){3}/i.test(value);
+	if (Array.isArray(value))
+		return value.some((item) => hasHiddenAddress(item, inside));
+	return (
+		isRecord(value) &&
+		Object.entries(value).some(([name, item]) =>
+			hasHiddenAddress(item, inside || addressFields.has(name)),
+		)
+	);
 }
 
-function maskAddresses(on: true | undefined, data: unknown): unknown {
-	if (!on) return data;
-	if (typeof data === 'string') return maskAddress(data);
-	if (Array.isArray(data)) return data.map((item) => maskAddresses(on, item));
+function maskAddresses(data: Unchecked, inside = false): Unchecked {
+	if (typeof data === 'string') return inside ? maskAddress(data) : data;
+	if (Array.isArray(data))
+		return data.map((item) => maskAddresses(item, inside));
 	if (!isRecord(data)) return data;
 	return Object.fromEntries(
 		Object.entries(data).map(([name, value]) => [
 			name,
-			maskAddresses(on, value),
+			maskAddresses(value, inside || addressFields.has(name)),
 		]),
 	);
 }
 
 // A refusal can come with HTTP 200.
-const failed = (data: unknown) =>
+const failed = (data: Unchecked) =>
 	isRecord(data) &&
 	(data.success === false ||
 		[data.error, data.errors].some((value) =>
@@ -216,7 +222,7 @@ const failed = (data: unknown) =>
 				: Boolean(value),
 		));
 
-function segment(name: string, value: unknown) {
+function segment(name: string, value: Unchecked) {
 	const text =
 		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 	if (!text || /^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text))
@@ -224,7 +230,7 @@ function segment(name: string, value: unknown) {
 	return encodeURIComponent(text);
 }
 
-function addQuery(url: URL, name: string, value: unknown) {
+function addQuery(url: URL, name: string, value: Unchecked) {
 	if (value === undefined || value === null) return;
 	if (Array.isArray(value)) {
 		for (const item of value)
@@ -249,7 +255,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Args,
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const route: Route = routes[id];
 	if (route.mask && hasHiddenAddress(args))
 		throw new Error(
@@ -300,13 +306,11 @@ export async function send(
 			body = JSON.stringify(route.whole ? args.body : fields);
 		}
 	}
-	return maskAddresses(
-		route.mask,
-		hideSecrets(
-			route.hide,
-			await deliver(id, url, { method: route.method, headers, body }),
-		),
+	const data = hideSecrets(
+		route.hide,
+		await deliver(id, url, { method: route.method, headers, body }),
 	);
+	return route.mask ? maskAddresses(data) : data;
 }
 
 /** Sends one prepared request and turns every failure into an error a person can act on. */
@@ -318,7 +322,7 @@ export async function deliver(
 		headers: Record<string, string>;
 		body?: RequestInit['body'];
 	},
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const route: Route = routes[id];
 	const label = 'Rocket.Chat ' + id;
 	// A change can go through even when its answer is lost.
