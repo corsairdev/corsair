@@ -169,6 +169,7 @@ export const BaseProviders = [
 	'bird',
 	'bitbucket',
 	'bitly',
+	'bitrix24',
 	'bitwarden',
 	'blackbaud',
 	'blackforestlabs',
@@ -1958,6 +1959,7 @@ export const ProviderDisplayNames = {
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
 	bitly: 'Bitly',
+	bitrix24: 'Bitrix24',
 	bitwarden: 'Bitwarden',
 	blackbaud: 'Blackbaud',
 	blackforestlabs: 'Black Forest Labs',
@@ -3754,6 +3756,7 @@ export type AllProviders =
 	| 'bird'
 	| 'bitbucket'
 	| 'bitly'
+	| 'bitrix24'
 	| 'bitwarden'
 	| 'blackbaud'
 	| 'blackforestlabs'
