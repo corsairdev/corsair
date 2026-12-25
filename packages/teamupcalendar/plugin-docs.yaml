@@ -1,0 +1,193 @@
+displayName: Teamup Calendar
+domain: teamup.com
+description: 'Manage a Teamup calendar: find, create, change and undo events, work with sub-calendars, comments,
+  signups, attachments and reminders, and give or take back access.'
+category: calendar
+readmeAuthLine: Request a free API key at https://teamup.com/api-keys/request. Then open Settings > Sharing in your
+  Teamup calendar, create a link with the permission you need, and copy it.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+    calendar_key:
+      required: true
+      label: Calendar link or key
+      placeholder: https://teamup.com/ks...
+      example: ksmh1v99y2u1w168qn
+  check:
+    op: calendar.get
+overviewNote: 'Request a free API key at https://teamup.com/api-keys/request. Then open Settings > Sharing in your
+  Teamup calendar, create a link with the permission you need, and copy it.
+
+
+  The calendar key is the last part of a calendar link, such as ksmh1v99y2u1w168qn in https://teamup.com/ksmh1v99y2u1w168qn.
+  The whole link works too. It decides what this connection can see and do: a read-only link cannot change events,
+  and access keys need an administrator link.
+
+
+  Events belong to sub-calendars, whose ids subcalendars.list shows. events.list returns every occurrence of a recurring
+  event in the date range. The id of one occurrence looks like 123-rid-2051265600, and redit says whether a change
+  is for that one, for it and all later ones, or for all. Every change of an event returns an undo_id, which events.undo
+  takes for an hour. Give the version you read to make a change fail when somebody else changed the event first.
+
+
+  To receive events, open Settings > Integrations > Webhooks, add your address and copy the secret from the webhook.
+  Teamup first sends a test request and wants an answer with status 2xx. One delivery can carry several changes:
+  the event is named after the first, and changes lists all of them. Each has the id of the calendar event, which
+  events.get reads.
+
+
+  [Teamup Calendar API reference](https://apidocs.teamup.com/docs/api/e60b71a05cf57-authentication)'
+examples:
+  read:
+    path: events.list
+    title: List the events of two weeks
+    args:
+      startDate: '2027-01-15'
+      endDate: '2027-01-31'
+  write:
+    path: events.create
+    title: Create an event
+    args:
+      subcalendar_ids:
+      - 4822408
+      title: Site visit
+      start_dt: '2027-01-15T10:00:00'
+      end_dt: '2027-01-15T11:00:00'
+      who: Sam
+apiExamples:
+  calendar.get:
+    args: {}
+  attachments.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: plan.txt
+  comments.create:
+    args:
+      eventId: '180353891'
+      message: <p>Hi Mark, I need a projector for my presentation. Thanks</p>
+  comments.update:
+    args:
+      eventId: '180353891'
+      commentId: 14
+      message: <p>Hi Mark, I need a projector for my presentation. Thanks</p>
+  comments.delete:
+    args:
+      eventId: '180353891'
+      commentId: 14
+  events.list:
+    args:
+      startDate: '2027-01-15'
+      endDate: '2027-01-31'
+  events.create:
+    args:
+      subcalendar_ids:
+      - 4822408
+      start_dt: '2027-01-15T10:00:00'
+      end_dt: '2027-01-15T11:00:00'
+      title: Site visit
+  events.get:
+    args:
+      eventId: '180353891'
+  events.update:
+    args:
+      eventId: '180353891'
+      subcalendar_ids:
+      - 4822408
+      start_dt: '2027-01-15T10:00:00'
+      end_dt: '2027-01-15T11:00:00'
+      signup_enabled: false
+      comments_enabled: true
+      title: Site visit
+  events.delete:
+    args:
+      eventId: '180353891'
+  events.getPageUrl:
+    args:
+      eventId: '180353891'
+  events.undo:
+    args:
+      undoId: 6e2f1b
+  events.exportIcs:
+    args:
+      eventId: '180353891'
+  events.listChanged:
+    args:
+      modifiedSince: 1793383200
+  events.search:
+    args:
+      query: site visit
+      startDate: '2027-01-15'
+      endDate: '2027-01-31'
+  reminders.listDefaults:
+    args: {}
+  reminders.getDefaults:
+    args:
+      resId: 4822408
+  reminders.setDefaults:
+    args:
+      resId: 4822408
+      body:
+      - transport: email
+        offset: PT10M
+        all_day: false
+        tz: Europe/Amsterdam
+  reminders.setForEvent:
+    args:
+      eventId: '180353891'
+      body:
+      - transport: email
+        offset: PT10M
+        tz: Europe/Amsterdam
+  signups.list:
+    args:
+      eventId: '180353891'
+  signups.create:
+    args:
+      eventId: '180353891'
+      email: mark@example.org
+      name: Mark Doe
+  signups.update:
+    args:
+      eventId: '180353891'
+      signupId: 25
+      email: mark@example.org
+      name: Mark Doe
+  signups.delete:
+    args:
+      eventId: '180353891'
+      signupId: 25
+  keys.list:
+    args: {}
+  keys.create:
+    args:
+      name: Field crew
+      role: read_only
+  keys.get:
+    args:
+      keyId: 8812
+  keys.update:
+    args:
+      keyId: 8812
+      active: false
+  keys.delete:
+    args:
+      keyId: 8812
+  subcalendars.list:
+    args: {}
+  subcalendars.create:
+    args:
+      name: Peter's Schedule
+  subcalendars.get:
+    args:
+      resourceId: 4822408
+  subcalendars.update:
+    args:
+      resourceId: 4822408
+      name: Room 2
+  subcalendars.delete:
+    args:
+      resourceId: 4822408
