@@ -1,0 +1,301 @@
+---
+title: "Virtuous API: Project Expenses"
+sidebarTitle: "Project Expenses"
+description: "Virtuous API reference for Project Expenses: 5 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectExpenses.create`
+
+Records an expense against a project, so the cost of the work can be reported alongside the giving that funds it. Set accountingCode to the code the expense should post to in your accounting system.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.projectExpenses.create({
+	body: {
+		projectId: 1,
+		expenseAmount: 25.5,
+		expenseDate: '2026-12-01T10:00:00',
+		accountingCode: '4010',
+		expenseDescription: 'Well pump',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId?: string | number,
+  expenseAmount?: number,
+  expenseDate?: string | string,
+  accountingCode?: string,
+  expenseDescription?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `projectName` | `string \| number \| null` | No | — |
+| `projectCode` | `string \| number \| null` | No | — |
+| `parentProjectId` | `string \| number \| null` | No | — |
+| `parentProjectName` | `string \| number \| null` | No | — |
+| `parentProjectCode` | `string \| number \| null` | No | — |
+| `expenseAmount` | `number \| string \| number \| null` | No | — |
+| `expenseDate` | `string \| number \| null` | No | — |
+| `accountingCode` | `string \| number \| null` | No | — |
+| `expenseDescription` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createMany
+
+`projectExpenses.createMany`
+
+Records many project expenses in one call. Send the expenses in projectExpenses, each shaped like the body of projectExpenses.create. Use it for periodic syncs from an accounting system instead of one request per expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.projectExpenses.createMany({
+	body: {
+		projectExpenses: [{
+			projectId: 1,
+			expenseAmount: 25.5,
+			expenseDate: '2026-12-01T10:00:00',
+			accountingCode: '4010',
+			expenseDescription: 'Well pump',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectExpenses: {
+    projectId?: string | number,
+    expenseAmount?: number,
+    expenseDate?: string | string,
+    accountingCode?: string,
+    expenseDescription?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projectExpenses.get`
+
+Returns a single project expense, including its amount, date, accounting code, and the project it belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.projectExpenses.get({ projectExpenseId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectExpenseId` | `string \| number` | Yes | The project expense identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `projectName` | `string \| number \| null` | No | — |
+| `projectCode` | `string \| number \| null` | No | — |
+| `parentProjectId` | `string \| number \| null` | No | — |
+| `parentProjectName` | `string \| number \| null` | No | — |
+| `parentProjectCode` | `string \| number \| null` | No | — |
+| `expenseAmount` | `number \| string \| number \| null` | No | — |
+| `expenseDate` | `string \| number \| null` | No | — |
+| `accountingCode` | `string \| number \| null` | No | — |
+| `expenseDescription` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectExpenses.list`
+
+Returns the expenses recorded against a project. Identify the project by projectId or projectCode, and use filter to narrow the results by description or accounting code. Use skip and take to page through the results. skip defaults to 0; take defaults to 10 and is capped at 1,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.projectExpenses.list({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | The identifier of the project whose expenses should be returned. |
+| `projectCode` | `string` | No | The code of the project whose expenses should be returned. Use this instead of projectId when you only store the project code. |
+| `filter` | `string` | No | An optional text filter that matches project expenses by description or accounting code. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  projectId?: string | number | null,
+  projectName?: string | number | null,
+  projectCode?: string | number | null,
+  parentProjectId?: string | number | null,
+  parentProjectName?: string | number | null,
+  parentProjectCode?: string | number | null,
+  expenseAmount?: number | string | number | null,
+  expenseDate?: string | number | null,
+  accountingCode?: string | number | null,
+  expenseDescription?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`projectExpenses.replace`
+
+Write a whole project expense. Every field you leave out is cleared, so read it first and send each value you want to keep. The expense cannot be moved to a different project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.projectExpenses.replace({
+	projectExpenseId: 4821,
+	body: {
+		expenseAmount: 25.5,
+		expenseDate: '2026-12-01T10:00:00',
+		accountingCode: '4010',
+		expenseDescription: 'Well pump',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectExpenseId` | `string \| number` | Yes | The project expense identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expenseAmount?: number | null,
+  expenseDate?: string | string | null,
+  accountingCode?: string | null,
+  expenseDescription?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `projectName` | `string \| number \| null` | No | — |
+| `projectCode` | `string \| number \| null` | No | — |
+| `parentProjectId` | `string \| number \| null` | No | — |
+| `parentProjectName` | `string \| number \| null` | No | — |
+| `parentProjectCode` | `string \| number \| null` | No | — |
+| `expenseAmount` | `number \| string \| number \| null` | No | — |
+| `expenseDate` | `string \| number \| null` | No | — |
+| `accountingCode` | `string \| number \| null` | No | — |
+| `expenseDescription` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+

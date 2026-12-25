@@ -1,0 +1,1643 @@
+[
+  {
+    "id": "account.get",
+    "args": {},
+    "method": "GET",
+    "path": "/api/me",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 7,
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "[email protected]",
+      "isRealCustomer": true
+    },
+    "risk": "read"
+  },
+  {
+    "id": "availability.check",
+    "args": {
+      "arrivalDate": "2027-03-01",
+      "departureDate": "2027-03-04",
+      "apartments": [2, 3, 14],
+      "customerId": 7,
+      "guests": 2
+    },
+    "method": "POST",
+    "path": "/booking/checkApartmentAvailability",
+    "query": [],
+    "body": {
+      "arrivalDate": "2027-03-01",
+      "departureDate": "2027-03-04",
+      "apartments": [2, 3, 14],
+      "customerId": 7,
+      "guests": 2
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "availableApartments": [2, 3, 14],
+      "prices": {
+        "3": { "price": 36560, "currency": "IDR" },
+        "14": { "price": 4415, "currency": "IDR" }
+      },
+      "errorMessages": {
+        "2": {
+          "errorCode": 401,
+          "message": "The duration of the booking is too short.",
+          "minimumLengthOfStay": 50
+        }
+      }
+    },
+    "risk": "read"
+  },
+  {
+    "id": "bookings.list",
+    "args": {
+      "from": "2027-03-01",
+      "to": "2027-03-07",
+      "arrivalFrom": "2027-03-01",
+      "arrivalTo": "2027-03-07",
+      "departureFrom": "2027-03-01",
+      "departureTo": "2027-03-07",
+      "created_from": "2027-02-01",
+      "created_to": "2027-02-28",
+      "modifiedFrom": "2027-02-01",
+      "modifiedTo": "2027-02-28",
+      "apartmentId": 398,
+      "includeRelated": true,
+      "showCancellation": true,
+      "excludeBlocked": true,
+      "includePriceElements": true,
+      "page": 1,
+      "pageSize": 100
+    },
+    "method": "GET",
+    "path": "/api/reservations",
+    "query": [
+      ["from", "2027-03-01"],
+      ["to", "2027-03-07"],
+      ["arrivalFrom", "2027-03-01"],
+      ["arrivalTo", "2027-03-07"],
+      ["departureFrom", "2027-03-01"],
+      ["departureTo", "2027-03-07"],
+      ["created_from", "2027-02-01"],
+      ["created_to", "2027-02-28"],
+      ["modifiedFrom", "2027-02-01"],
+      ["modifiedTo", "2027-02-28"],
+      ["apartmentId", "398"],
+      ["includeRelated", "true"],
+      ["showCancellation", "true"],
+      ["excludeBlocked", "true"],
+      ["includePriceElements", "true"],
+      ["page", "1"],
+      ["pageSize", "100"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "page_count": 1,
+      "page_size": 25,
+      "total_items": 3,
+      "page": 1,
+      "bookings": [
+        {
+          "id": 291,
+          "reference-id": null,
+          "type": "reservation",
+          "arrival": "2018-01-10",
+          "departure": "2018-01-12",
+          "created-at": "2018-01-03 13:51",
+          "modified-at": "2018-01-03 13:51",
+          "apartment": { "id": 50017, "name": "Seaside apartment" },
+          "channel": { "id": 465614, "name": "Booking.com" },
+          "guest-name": "Harry Potter",
+          "email": "[email protected]",
+          "phone": "+49123456789",
+          "adults": 3,
+          "children": 2,
+          "check-in": "16:00",
+          "check-out": "10:00",
+          "notice": "",
+          "price": 150,
+          "price-paid": "Yes",
+          "prepayment": 0,
+          "prepayment-paid": "No",
+          "deposit": 0,
+          "deposit-paid": "No",
+          "language": "en",
+          "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=291",
+          "is-blocked-booking": false,
+          "guestId": 155,
+          "related": []
+        },
+        {
+          "id": 292,
+          "reference-id": "4545dS4254",
+          "type": "reservation",
+          "arrival": "2018-01-22",
+          "departure": "2018-01-25",
+          "created-at": "2018-01-03 13:51",
+          "modified-at": "2018-01-03 13:51",
+          "apartment": { "id": 50017, "name": "Seaside apartment" },
+          "channel": { "id": 465885, "name": "Airbnb" },
+          "guest-name": "Hermine Granger",
+          "email": "[email protected]",
+          "phone": "+49123456789",
+          "adults": 1,
+          "children": 0,
+          "check-in": "18:00",
+          "check-out": "",
+          "notice": "she arrives by plane and is maybe a little bit late",
+          "price": 200,
+          "price-paid": "YES",
+          "deposit": 0,
+          "deposit-paid": "No",
+          "language": "en",
+          "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=292",
+          "is-blocked-booking": false,
+          "guestId": 156,
+          "related": [{ "id": 50017, "name": "Seaside apartment" }]
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "bookings.create",
+    "args": {
+      "arrivalDate": "2027-03-01",
+      "departureDate": "2027-03-04",
+      "apartmentId": 398,
+      "channelId": 13,
+      "arrivalTime": "16:00",
+      "departureTime": "16:00",
+      "firstName": "Max",
+      "lastName": "Mustermann",
+      "email": "max@example.com",
+      "phone": "+14155550100",
+      "notice": "example",
+      "adults": 2,
+      "children": 25,
+      "language": "en",
+      "price": 450,
+      "priceStatus": 0,
+      "prepayment": 25,
+      "prepaymentStatus": 0,
+      "deposit": 25,
+      "depositStatus": 0,
+      "address": {
+        "street": "example",
+        "postalCode": "example",
+        "location": "example"
+      },
+      "country": "example",
+      "priceElements": [
+        {
+          "type": "example",
+          "name": "Example",
+          "amount": 25,
+          "quantity": 25,
+          "tax": 25,
+          "currencyCode": "example",
+          "sortOrder": 25,
+          "priceIncludedInId": 25
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/reservations",
+    "query": [],
+    "body": {
+      "arrivalDate": "2027-03-01",
+      "departureDate": "2027-03-04",
+      "apartmentId": 398,
+      "channelId": 13,
+      "arrivalTime": "16:00",
+      "departureTime": "16:00",
+      "firstName": "Max",
+      "lastName": "Mustermann",
+      "email": "max@example.com",
+      "phone": "+14155550100",
+      "notice": "example",
+      "adults": 2,
+      "children": 25,
+      "language": "en",
+      "price": 450,
+      "priceStatus": 0,
+      "prepayment": 25,
+      "prepaymentStatus": 0,
+      "deposit": 25,
+      "depositStatus": 0,
+      "address": {
+        "street": "example",
+        "postalCode": "example",
+        "location": "example"
+      },
+      "country": "example",
+      "priceElements": [
+        {
+          "type": "example",
+          "name": "Example",
+          "amount": 25,
+          "quantity": 25,
+          "tax": 25,
+          "currencyCode": "example",
+          "sortOrder": 25,
+          "priceIncludedInId": 25
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "id": 906 },
+    "risk": "destructive"
+  },
+  {
+    "id": "bookings.get",
+    "args": { "reservationId": 291, "includePriceElements": true },
+    "method": "GET",
+    "path": "/api/reservations/291",
+    "query": [["includePriceElements", "true"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 291,
+      "reference-id": null,
+      "type": "reservation",
+      "arrival": "2018-01-10",
+      "departure": "2018-01-12",
+      "created-at": "2018-01-03 13:51",
+      "modifiedAt": "2018-01-04 09:12:45",
+      "apartment": { "id": 50017, "name": "Seaside apartment" },
+      "channel": { "id": 465614, "channel_id": 14, "name": "Booking.com" },
+      "guest-name": "Harry Potter",
+      "firstname": "Harry",
+      "lastname": "Potter",
+      "email": "[email protected]",
+      "phone": "+49123456789",
+      "adults": 3,
+      "children": 2,
+      "check-in": "16:00",
+      "check-out": "10:00",
+      "notice": "",
+      "assistant-notice": "",
+      "price": 150,
+      "price-details": "",
+      "city-tax": null,
+      "price-paid": "Yes",
+      "commission-included": null,
+      "prepayment": 0,
+      "prepayment-paid": "No",
+      "deposit": 0,
+      "deposit-paid": "No",
+      "language": "en",
+      "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=291",
+      "is-blocked-booking": false,
+      "guestId": 155,
+      "related": [],
+      "priceElements": [
+        {
+          "id": 10,
+          "type": "basePrice",
+          "name": "Base price",
+          "amount": 140,
+          "quantity": null,
+          "tax": null,
+          "currencyCode": "EUR",
+          "sortOrder": 1,
+          "priceIncludedInId": null
+        },
+        {
+          "id": 11,
+          "type": "cleaningFee",
+          "name": "Cleaning fee",
+          "amount": 10,
+          "quantity": null,
+          "tax": null,
+          "currencyCode": "EUR",
+          "sortOrder": 4,
+          "priceIncludedInId": null
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "bookings.update",
+    "args": {
+      "reservationId": 291,
+      "arrivalTime": "18:00",
+      "departureTime": "16:00",
+      "guestName": "example",
+      "guestEmail": "sam@example.org",
+      "guestPhone": "+14155550100",
+      "notice": "Late arrival",
+      "assistantNotice": "example",
+      "adults": 25,
+      "children": 25,
+      "language": "en"
+    },
+    "method": "PUT",
+    "path": "/api/reservations/291",
+    "query": [],
+    "body": {
+      "arrivalTime": "18:00",
+      "departureTime": "16:00",
+      "guestName": "example",
+      "guestEmail": "sam@example.org",
+      "guestPhone": "+14155550100",
+      "notice": "Late arrival",
+      "assistantNotice": "example",
+      "adults": 25,
+      "children": 25,
+      "language": "en"
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource updated successfully",
+      "detail": ""
+    },
+    "risk": "write"
+  },
+  {
+    "id": "bookings.setPrice",
+    "args": {
+      "reservationId": 291,
+      "price": 450,
+      "priceStatus": 1,
+      "prepayment": 25,
+      "prepaymentStatus": 0,
+      "deposit": 25,
+      "depositStatus": 0
+    },
+    "method": "PUT",
+    "path": "/api/reservations/291",
+    "query": [],
+    "body": {
+      "price": 450,
+      "priceStatus": 1,
+      "prepayment": 25,
+      "prepaymentStatus": 0,
+      "deposit": 25,
+      "depositStatus": 0
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource updated successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "bookings.cancel",
+    "args": { "reservationId": 291 },
+    "method": "DELETE",
+    "path": "/api/reservations/291",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "success": true },
+    "risk": "destructive"
+  },
+  {
+    "id": "priceElements.list",
+    "args": { "reservationId": 291 },
+    "method": "GET",
+    "path": "/api/reservations/291/price-elements",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "priceElements": [
+        {
+          "id": 10,
+          "type": "basePrice",
+          "name": "Base price",
+          "amount": 40,
+          "quantity": null,
+          "tax": null,
+          "currencyCode": "EUR",
+          "sortOrder": 1,
+          "priceIncludedInId": null
+        },
+        {
+          "id": 11,
+          "type": "cleaningFee",
+          "name": "Cleaning fee",
+          "amount": 10,
+          "quantity": null,
+          "tax": null,
+          "currencyCode": "EUR",
+          "sortOrder": 4,
+          "priceIncludedInId": null
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "priceElements.create",
+    "args": {
+      "reservationId": 291,
+      "type": "",
+      "name": "example name",
+      "amount": 50,
+      "quantity": 1,
+      "tax": 5.5,
+      "currencyCode": "EUR",
+      "sortOrder": 110
+    },
+    "method": "POST",
+    "path": "/api/reservations/291/price-elements",
+    "query": [],
+    "body": {
+      "type": "",
+      "name": "example name",
+      "amount": 50,
+      "quantity": 1,
+      "tax": 5.5,
+      "currencyCode": "EUR",
+      "sortOrder": 110
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "status": 201,
+      "title": "Resource created successfully",
+      "detail": { "id": 62 }
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "priceElements.get",
+    "args": { "reservationId": 291, "priceElementId": 10 },
+    "method": "GET",
+    "path": "/api/reservations/291/price-elements/10",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 10,
+      "type": "basePrice",
+      "name": "Base price",
+      "amount": 40,
+      "quantity": null,
+      "tax": null,
+      "currencyCode": "EUR",
+      "sortOrder": 1,
+      "priceIncludedInId": null
+    },
+    "risk": "read"
+  },
+  {
+    "id": "priceElements.update",
+    "args": {
+      "reservationId": 291,
+      "priceElementId": 10,
+      "type": "",
+      "name": "example name",
+      "amount": 50,
+      "quantity": 1,
+      "tax": 5.5,
+      "currencyCode": "EUR",
+      "sortOrder": 110
+    },
+    "method": "POST",
+    "path": "/api/reservations/291/price-elements/10",
+    "query": [],
+    "body": {
+      "type": "",
+      "name": "example name",
+      "amount": 50,
+      "quantity": 1,
+      "tax": 5.5,
+      "currencyCode": "EUR",
+      "sortOrder": 110
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource updated successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "priceElements.delete",
+    "args": { "reservationId": 291, "priceElementId": 10 },
+    "method": "DELETE",
+    "path": "/api/reservations/291/price-elements/10",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource deleted successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "bookings.listPlaceholders",
+    "args": { "reservationId": 291 },
+    "method": "GET",
+    "path": "/api/reservations/291/placeholders",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "placeholders": [
+        { "key": "firstName", "value": "Michelle" },
+        { "key": "lastName", "value": "Fischer" },
+        { "key": "email", "value": "[email protected]" },
+        { "key": "bookingID", "value": 291 },
+        { "key": "channelBookingID", "value": null },
+        { "key": "arrivalTime", "value": "06:00 pm" },
+        { "key": "arrivalDate", "value": "25.05.20" },
+        { "key": "departureTime", "value": "11:00 am" },
+        { "key": "departureDate", "value": "26.05.20" },
+        { "key": "guestName", "value": "Jhon Doe" },
+        { "key": "firstGuestName", "value": "Jhon" },
+        { "key": "guestEmail", "value": "[email protected]" },
+        { "key": "guestPhone", "value": "04545451" },
+        { "key": "price", "value": "50,10" },
+        { "key": "prepayment", "value": "0,00" },
+        { "key": "rest", "value": 0 },
+        { "key": "note", "value": "" },
+        { "key": "adults", "value": 1 },
+        { "key": "children", "value": 2 },
+        { "key": "persons", "value": 3 },
+        { "key": "assistantNote", "value": "" },
+        { "key": "numberOfNights", "value": 1 },
+        { "key": "apartment", "value": "Example property" },
+        { "key": "apartmentID", "value": 7 },
+        { "key": "chekinIOGuestUrl", "value": "" },
+        {
+          "key": "onlineCheckInLink",
+          "value": "<a href=\"https://login.smoobu.com/en/online-check-in/check-in/e67df18af616399075feca8400eab4564555\" target=\"_blank\">https://login.smoobu.com/en/online-check-in/check-in/e67df18af616399075feca8400eab4564555</a>"
+        },
+        {
+          "key": "onlineCheckInLinkEN",
+          "value": "<a href=\"https://login.smoobu.com/en/online-check-in/check-in/2be8ccd700a8da9598127d45432390cc3cd0ac12\" target=\"_blank\">https://login.smoobu.com/en/online-check-in/check-in/2be8ccd700a8da9598127d45432390cc3cd0ac12</a>"
+        },
+        {
+          "key": "onlineCheckInLinkDE",
+          "value": "<a href=\"https://login.smoobu.com/de/online-check-in/check-in/0e707d07da2a02377e81bafcf4f524de82783b14\" target=\"_blank\">https://login.smoobu.com/de/online-check-in/check-in/0e707d07da2a02377e81bafcf4f524de82783b14</a>"
+        },
+        {
+          "key": "onlineCheckInLinkES",
+          "value": "<a href=\"https://login.smoobu.com/es/online-check-in/check-in/dea13adc294e1a32ee736d808e1587a8f5e9ce27\" target=\"_blank\">https://login.smoobu.com/es/online-check-in/check-in/dea13adc294e1a32ee736d808e1587a8f5e9ce27</a>"
+        },
+        {
+          "key": "onlineCheckInLinkFR",
+          "value": "<a href=\"https://login.smoobu.com/fr/online-check-in/check-in/ba2a8370176d3bd147430aadd229cbd3e68bff2d\" target=\"_blank\">https://login.smoobu.com/fr/online-check-in/check-in/ba2a8370176d3bd147430aadd229cbd3e68bff2d</a>"
+        },
+        {
+          "key": "onlineCheckInLinkNL",
+          "value": "<a href=\"https://login.smoobu.com/nl/online-check-in/check-in/ba2456a34e9472234d2d50d67aa2838b5fba7fdc\" target=\"_blank\">https://login.smoobu.com/nl/online-check-in/check-in/ba2456a34e9472234d2d50d67aa2838b5fba7fdc</a>"
+        },
+        {
+          "key": "onlineCheckInLinkIT",
+          "value": "<a href=\"https://login.smoobu.com/it/online-check-in/check-in/5d8c0623529b099d196d1ad2898f6c8bf798dadd\" target=\"_blank\">https://login.smoobu.com/it/online-check-in/check-in/5d8c0623529b099d196d1ad2898f6c8bf798dadd</a>"
+        },
+        { "key": "swiklylink", "value": "" },
+        { "key": "pin4", "value": "6580" },
+        { "key": "pin5", "value": "56580" },
+        { "key": "pin6", "value": "456580" },
+        {
+          "key": "pricePayPalLink",
+          "value": "<a href=\"https://www.paypal.me/testmd/AUD50.1\">Pay with PayPal</a>"
+        },
+        {
+          "key": "prepaymentPayPalLink",
+          "value": "<a href=\"https://www.paypal.me/testmd/AUD0\">Pay with PayPal</a>"
+        },
+        {
+          "key": "restPayPalLink",
+          "value": "<a href=\"https://www.paypal.me/testmd/AUD50.1\">Pay with PayPal</a>"
+        },
+        {
+          "key": "guestAppLink",
+          "value": "https://guest.smoobu.com?t=s3dwe3a923&b=291"
+        },
+        { "key": "apartmentNameLong", "value": "Property name long" },
+        { "key": "igloohomeLockCode", "value": "" },
+        {
+          "key": "luggageHeroUrl",
+          "value": "https://luggagehero.com/?lat=52.5007405000000&lng=13.4449256000000&location=test+property&utm_promo_code=sb2h&utm_source=smoobu"
+        },
+        {
+          "key": "nannybagUrl",
+          "value": "https://www.nannybag.com/de/luggage-storage?latitude=52.5007405000000&longitude=13.4449256000000&promo=smoobu"
+        },
+        { "key": "channel", "value": "Direct booking" },
+        {
+          "key": "offerurl",
+          "value": "<a href=\"https://booking.smoobu.com//9A7/s3dwe3a923\" target=\"_blank\">https://booking.smoobu.com//9A7/s3dwe3a923</a>"
+        },
+        { "key": "guestName", "value": "Jhon Doe" }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "rates.list",
+    "args": {
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-31",
+      "apartments": [398, 401]
+    },
+    "method": "GET",
+    "path": "/api/rates",
+    "query": [
+      ["start_date", "2027-03-01"],
+      ["end_date", "2027-03-31"],
+      ["apartments[]", "398"],
+      ["apartments[]", "401"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "398": {
+          "2019-01-15": {
+            "price": 444,
+            "min_length_of_stay": 2,
+            "available": 1
+          },
+          "2019-01-16": {
+            "price": 444,
+            "min_length_of_stay": 2,
+            "available": 1
+          },
+          "2019-01-17": {
+            "price": 444,
+            "min_length_of_stay": 2,
+            "available": 1
+          },
+          "2019-01-18": {
+            "price": 444,
+            "min_length_of_stay": 2,
+            "available": 1
+          },
+          "2019-01-19": {
+            "price": 444,
+            "min_length_of_stay": 2,
+            "available": 1
+          },
+          "2019-01-20": {
+            "price": 200,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-21": {
+            "price": 200,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-22": {
+            "price": 200,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-23": {
+            "price": 200,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-24": {
+            "price": 200,
+            "min_length_of_stay": 3,
+            "available": 1
+          },
+          "2019-01-25": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-26": {
+            "price": 444,
+            "min_length_of_stay": 2,
+            "available": 1
+          },
+          "2019-01-27": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-28": {
+            "price": 45,
+            "min_length_of_stay": 5,
+            "available": 1
+          },
+          "2019-01-29": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-30": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          }
+        },
+        "401": {
+          "2019-01-15": {
+            "price": 170,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-16": {
+            "price": 170,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-17": {
+            "price": 170,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-18": {
+            "price": 170,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-19": {
+            "price": 170,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-20": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-21": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-22": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-23": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-24": {
+            "price": 200,
+            "min_length_of_stay": 3,
+            "available": 1
+          },
+          "2019-01-25": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-26": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-27": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-28": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-29": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          },
+          "2019-01-30": {
+            "price": null,
+            "min_length_of_stay": null,
+            "available": 1
+          }
+        }
+      }
+    },
+    "risk": "read"
+  },
+  {
+    "id": "rates.update",
+    "args": {
+      "apartments": [398, 401],
+      "operations": [
+        {
+          "dates": ["2027-03-01:2027-03-05", "2027-03-08"],
+          "daily_price": 140,
+          "min_length_of_stay": 2
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/rates",
+    "query": [],
+    "body": {
+      "apartments": [398, 401],
+      "operations": [
+        {
+          "dates": ["2027-03-01:2027-03-05", "2027-03-08"],
+          "daily_price": 140,
+          "min_length_of_stay": 2
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "success": true },
+    "risk": "destructive"
+  },
+  {
+    "id": "apartments.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/apartments",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "apartments": [
+        { "id": 1, "name": "Property 1" },
+        { "id": 2, "name": "Property 2" }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "apartments.get",
+    "args": { "apartmentId": 398 },
+    "method": "GET",
+    "path": "/api/apartments/398",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "location": {
+        "street": "Wönnichstr. 68/70",
+        "zip": "10317",
+        "city": "Berlin",
+        "country": "Germany",
+        "latitude": "52.5200080000000",
+        "longitude": "13.4049540000000"
+      },
+      "timeZone": "Europe/Berlin",
+      "rooms": {
+        "maxOccupancy": 4,
+        "bedrooms": 4,
+        "bathrooms": 2,
+        "doubleBeds": 1,
+        "singleBeds": 3,
+        "sofaBeds": null,
+        "couches": null,
+        "childBeds": null,
+        "queenSizeBeds": null,
+        "kingSizeBeds": 1
+      },
+      "equipments": ["Internet", "Whirlpool", "Pool", "Heating"],
+      "currency": "EUR",
+      "price": { "minimal": "10.00", "maximal": "100.00" },
+      "type": { "id": 2, "name": "Holiday rental" }
+    },
+    "risk": "read"
+  },
+  {
+    "id": "messages.list",
+    "args": { "reservationId": 291, "page": 1, "onlyRelatedToGuest": true },
+    "method": "GET",
+    "path": "/api/reservations/291/messages",
+    "query": [["page", "1"], ["onlyRelatedToGuest", "true"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "page_count": 1,
+      "page_size": 25,
+      "total_items": 2,
+      "page": 1,
+      "messages": [
+        {
+          "id": 1,
+          "subject": "welcome",
+          "message": "Hello Kim Klaus, Thank you for booking our Apartment Property 3. You have booked the apartment for 1 person. You can email us @ smoobu. Contact us for advance information on how to get there and how to get there. Ideal to inform you about sightseeing opportunities around Apartment 3 or give you tips on where to spend a cozy evening. We are looking forward to hearing from you.",
+          "messageHtml": "<p>Hello Kim Klaus, <br />Thank you for booking our Apartment Property 3. You have booked the apartment for 1 person. You can email us @ smoobu. Contact us for advance information on how to get there and how to get there. Ideal to inform you about sightseeing opportunities around Apartment 3 or give you tips on where to spend a cozy evening. We are looking forward to hearing from you.</p>",
+          "type": 2
+        },
+        {
+          "id": 2,
+          "subject": "re-welcome",
+          "message": "",
+          "messageHtml": "<p>Please send me exact apartment location</p>",
+          "type": 1
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "messages.listThreads",
+    "args": { "page_number": 1, "page_size": 10, "apartments": [398, 401] },
+    "method": "GET",
+    "path": "/api/threads",
+    "query": [
+      ["page_number", "1"],
+      ["page_size", "10"],
+      ["apartments[]", "398"],
+      ["apartments[]", "401"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "page_number": 1,
+      "page_size": 10,
+      "page_count": 1,
+      "total_threads": 1,
+      "unread_messages": 0,
+      "threads": [
+        {
+          "booking": { "id": 1, "guest_name": "Jane" },
+          "apartment": { "id": 2, "name": "John's Cabin" },
+          "latest_message": {
+            "id": 1,
+            "subject": "re-welcome",
+            "text_content": "Please send me exact apartment location",
+            "html_content": "<p>Please send me exact apartment location</p>",
+            "created_at": "2025-09-17 09:31:48"
+          }
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "addons.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/addons",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "addons": [
+        {
+          "id": 2,
+          "name": "towel",
+          "apartments": [4, 54],
+          "amount": 2,
+          "usePercentage": true,
+          "tax": 20,
+          "calculationType": 0,
+          "optional": true,
+          "maxQuantity": 5,
+          "whereVisible": 2
+        },
+        {
+          "id": 3,
+          "name": "towel",
+          "apartments": [7],
+          "amount": 1,
+          "usePercentage": true,
+          "tax": 10,
+          "calculationType": 0,
+          "optional": false,
+          "maxQuantity": 1,
+          "whereVisible": null
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "addons.listForApartment",
+    "args": { "apartmentId": 398 },
+    "method": "GET",
+    "path": "/api/addons/398",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "addons": [
+        {
+          "id": 2,
+          "name": "towel",
+          "apartments": [4, 54],
+          "amount": 2,
+          "usePercentage": true,
+          "tax": 20,
+          "calculationType": 0,
+          "optional": true,
+          "maxQuantity": 5,
+          "whereVisible": 2
+        },
+        {
+          "id": 3,
+          "name": "towel",
+          "apartments": [7],
+          "amount": 1,
+          "usePercentage": true,
+          "tax": 10,
+          "calculationType": 0,
+          "optional": false,
+          "maxQuantity": 1,
+          "whereVisible": null
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "messages.sendToGuest",
+    "args": {
+      "reservationId": 291,
+      "subject": "Test subject",
+      "messageBody": "test"
+    },
+    "method": "POST",
+    "path": "/api/reservations/291/messages/send-message-to-guest",
+    "query": [],
+    "body": { "subject": "Test subject", "messageBody": "test" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "status": 201,
+      "title": "Resource created successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "messages.sendToHost",
+    "args": {
+      "reservationId": 291,
+      "subject": "Test subject",
+      "messageBody": "test",
+      "internal": true
+    },
+    "method": "POST",
+    "path": "/api/reservations/291/messages/send-message-to-host",
+    "query": [],
+    "body": {
+      "subject": "Test subject",
+      "messageBody": "test",
+      "internal": true
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "status": 201,
+      "title": "Resource created successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "placeholders.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/custom-placeholders",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "customPlaceholders": [
+        {
+          "id": 1,
+          "key": "exampleKey",
+          "defaultValue": "example text",
+          "type": 1,
+          "foreignId": 185
+        },
+        {
+          "id": 2,
+          "key": "globalPlaceholder",
+          "defaultValue": "example text2",
+          "type": null,
+          "foreignId": null
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "placeholders.create",
+    "args": {
+      "key": "exampleKey",
+      "defaultValue": "example text",
+      "type": 1,
+      "foreignId": 185
+    },
+    "method": "POST",
+    "path": "/api/custom-placeholders",
+    "query": [],
+    "body": {
+      "key": "exampleKey",
+      "defaultValue": "example text",
+      "type": 1,
+      "foreignId": 185
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "status": 201,
+      "title": "Resource created successfully",
+      "detail": { "id": 1 }
+    },
+    "risk": "write"
+  },
+  {
+    "id": "placeholders.get",
+    "args": { "customPlaceHolderId": 1 },
+    "method": "GET",
+    "path": "/api/custom-placeholders/1",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 1,
+      "key": "exampleKey",
+      "defaultValue": "example text",
+      "type": 1,
+      "foreignId": 185
+    },
+    "risk": "read"
+  },
+  {
+    "id": "placeholders.update",
+    "args": {
+      "customPlaceHolderId": 1,
+      "key": "newKey",
+      "defaultValue": "updated text",
+      "type": 1,
+      "foreignId": 185
+    },
+    "method": "POST",
+    "path": "/api/custom-placeholders/1",
+    "query": [],
+    "body": {
+      "key": "newKey",
+      "defaultValue": "updated text",
+      "type": 1,
+      "foreignId": 185
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource updated successfully",
+      "detail": ""
+    },
+    "risk": "write"
+  },
+  {
+    "id": "placeholders.delete",
+    "args": { "customPlaceHolderId": 1 },
+    "method": "DELETE",
+    "path": "/api/custom-placeholders/1",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource deleted successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "placeholderTranslations.list",
+    "args": { "customPlaceHolderId": 1 },
+    "method": "GET",
+    "path": "/api/custom-placeholders/1/translations",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "translations": [{ "id": 1, "locale": "de", "value": "german text" }]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "placeholderTranslations.create",
+    "args": {
+      "customPlaceHolderId": 1,
+      "locale": "de",
+      "value": "german text"
+    },
+    "method": "POST",
+    "path": "/api/custom-placeholders/1/translations",
+    "query": [],
+    "body": { "locale": "de", "value": "german text" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "status": 201,
+      "title": "Resource created successfully",
+      "detail": { "id": 1 }
+    },
+    "risk": "write"
+  },
+  {
+    "id": "placeholderTranslations.get",
+    "args": { "customPlaceHolderId": 1, "customPlaceHolderTranslationId": 3 },
+    "method": "GET",
+    "path": "/api/custom-placeholders/1/translations/3",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "id": 1, "locale": "de", "value": "german text" },
+    "risk": "read"
+  },
+  {
+    "id": "placeholderTranslations.update",
+    "args": {
+      "customPlaceHolderId": 1,
+      "customPlaceHolderTranslationId": 3,
+      "locale": "fr",
+      "value": "French text"
+    },
+    "method": "POST",
+    "path": "/api/custom-placeholders/1/translations/3",
+    "query": [],
+    "body": { "locale": "fr", "value": "French text" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource updated successfully",
+      "detail": ""
+    },
+    "risk": "write"
+  },
+  {
+    "id": "placeholderTranslations.delete",
+    "args": { "customPlaceHolderId": 1, "customPlaceHolderTranslationId": 3 },
+    "method": "DELETE",
+    "path": "/api/custom-placeholders/1/translations/3",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "status": 200,
+      "title": "Resource deleted successfully",
+      "detail": ""
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "guests.list",
+    "args": { "query": "Potter", "page": 1, "pageSize": 100 },
+    "method": "GET",
+    "path": "/api/guests",
+    "query": [["query", "Potter"], ["page", "1"], ["pageSize", "100"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "pageCount": 1,
+      "pageSize": 25,
+      "totalItems": 1,
+      "page": 1,
+      "guests": [
+        {
+          "id": 17,
+          "firstName": "Harry",
+          "lastName": "Potter",
+          "companyName": null,
+          "emails": ["[email protected]"],
+          "telephoneNumbers": ["+49123456789"],
+          "address": {
+            "street": null,
+            "postalCode": null,
+            "city": null,
+            "country": null
+          },
+          "notes": null,
+          "bookings": [
+            {
+              "id": 291,
+              "reference-id": null,
+              "type": "reservation",
+              "arrival": "2018-01-10",
+              "departure": "2018-01-12",
+              "created-at": "2018-01-03 13:51",
+              "apartment": { "id": 50017, "name": "Seaside apartment" },
+              "channel": { "id": 465614, "name": "Booking.com" },
+              "guest-name": "Harry Potter",
+              "email": "[email protected]",
+              "phone": "+49123456789",
+              "adults": 3,
+              "children": 2,
+              "check-in": "16:00",
+              "check-out": "10:00",
+              "notice": "",
+              "price": 150,
+              "price-paid": "Yes",
+              "prepayment": 0,
+              "prepayment-paid": "No",
+              "deposit": 0,
+              "deposit-paid": "No",
+              "language": "en",
+              "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=291",
+              "is-blocked-booking": false,
+              "guestId": 17
+            },
+            {
+              "id": 292,
+              "reference-id": "4545dS4254",
+              "type": "reservation",
+              "arrival": "2018-01-22",
+              "departure": "2018-01-25",
+              "created-at": "2018-01-03 13:51",
+              "apartment": { "id": 50017, "name": "Seaside apartment" },
+              "channel": { "id": 465885, "name": "Airbnb" },
+              "guest-name": "Hermine Granger",
+              "email": "[email protected]",
+              "phone": "+49123456789",
+              "adults": 1,
+              "children": 0,
+              "check-in": "18:00",
+              "check-out": "",
+              "notice": "she arrives by plane and is maybe a little bit late",
+              "price": 200,
+              "price-paid": "YES",
+              "deposit": 0,
+              "deposit-paid": "No",
+              "language": "en",
+              "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=292",
+              "is-blocked-booking": false,
+              "guestId": 17
+            }
+          ]
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "guests.get",
+    "args": { "guestId": 155 },
+    "method": "GET",
+    "path": "/api/guests/155",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 291,
+      "firstName": "Harry",
+      "lastName": "Potter",
+      "companyName": null,
+      "emails": ["[email protected]"],
+      "telephoneNumbers": ["+49123456789"],
+      "address": {
+        "street": null,
+        "postalCode": null,
+        "city": null,
+        "country": null
+      },
+      "notes": null,
+      "bookings": [
+        {
+          "id": 291,
+          "reference-id": null,
+          "type": "reservation",
+          "arrival": "2018-01-10",
+          "departure": "2018-01-12",
+          "created-at": "2018-01-03 13:51",
+          "apartment": { "id": 50017, "name": "Seaside apartment" },
+          "channel": { "id": 465614, "name": "Booking.com" },
+          "guest-name": "Harry Potter",
+          "email": "[email protected]",
+          "phone": "+49123456789",
+          "adults": 3,
+          "children": 2,
+          "check-in": "16:00",
+          "check-out": "10:00",
+          "notice": "",
+          "price": 150,
+          "price-paid": "Yes",
+          "prepayment": 0,
+          "prepayment-paid": "No",
+          "deposit": 0,
+          "deposit-paid": "No",
+          "language": "en",
+          "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=291",
+          "is-blocked-booking": false,
+          "guestId": 291
+        },
+        {
+          "id": 292,
+          "reference-id": "4545dS4254",
+          "type": "reservation",
+          "arrival": "2018-01-22",
+          "departure": "2018-01-25",
+          "created-at": "2018-01-03 13:51",
+          "apartment": { "id": 50017, "name": "Seaside apartment" },
+          "channel": { "id": 465885, "name": "Airbnb" },
+          "guest-name": "Hermine Granger",
+          "email": "[email protected]",
+          "phone": "+49123456789",
+          "adults": 1,
+          "children": 0,
+          "check-in": "18:00",
+          "check-out": "",
+          "notice": "she arrives by plane and is maybe a little bit late",
+          "price": 200,
+          "price-paid": "YES",
+          "deposit": 0,
+          "deposit-paid": "No",
+          "language": "en",
+          "guest-app-url": "https://guest.smoobu.com/?t=sf7678asd&b=292",
+          "is-blocked-booking": false,
+          "guestId": 291
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "webhooks.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/users/webhooks",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "webhooks": [
+        {
+          "id": 901,
+          "webhookUrl": "https://hooks.example.com/callback",
+          "createdAt": "2026-04-01T12:00:00Z"
+        }
+      ]
+    },
+    "risk": "read",
+    "expected": {
+      "webhooks": [
+        {
+          "id": 901,
+          "webhookUrl": "https://hooks.example.com/[set]",
+          "createdAt": "2026-04-01T12:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "id": "webhooks.create",
+    "args": { "webhookUrl": "https://hooks.example.com/callback" },
+    "method": "POST",
+    "path": "/api/users/webhooks",
+    "query": [],
+    "body": { "webhookUrl": "https://hooks.example.com/callback" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/callback",
+      "createdAt": "2026-04-01T12:00:00Z"
+    },
+    "risk": "destructive",
+    "expected": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/[set]",
+      "createdAt": "2026-04-01T12:00:00Z"
+    }
+  },
+  {
+    "id": "webhooks.get",
+    "args": { "id": 901 },
+    "method": "GET",
+    "path": "/api/users/webhooks/901",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/callback",
+      "createdAt": "2026-04-01T12:00:00Z"
+    },
+    "risk": "read",
+    "expected": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/[set]",
+      "createdAt": "2026-04-01T12:00:00Z"
+    }
+  },
+  {
+    "id": "webhooks.update",
+    "args": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/callback-new"
+    },
+    "method": "PATCH",
+    "path": "/api/users/webhooks/901",
+    "query": [],
+    "body": { "webhookUrl": "https://hooks.example.com/callback-new" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/callback-new",
+      "createdAt": "2026-04-01T12:00:00Z"
+    },
+    "risk": "destructive",
+    "expected": {
+      "id": 901,
+      "webhookUrl": "https://hooks.example.com/[set]",
+      "createdAt": "2026-04-01T12:00:00Z"
+    }
+  },
+  {
+    "id": "webhooks.delete",
+    "args": { "id": 901 },
+    "method": "DELETE",
+    "path": "/api/users/webhooks/901",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 204,
+    "response": null,
+    "risk": "destructive"
+  }
+]

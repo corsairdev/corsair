@@ -1,0 +1,528 @@
+---
+title: "Guesty API: Reservation Reports"
+sidebarTitle: "Reservation Reports"
+description: "Guesty API reference for Reservation Reports: 3 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByView
+
+`reservationReports.getByView`
+
+Read the reservations of a saved view.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservationReports.getByView({ viewId: '67b5d6155383c8aa4cfecd0d', limit: 1, timezone: 'Asia/Jerusalem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `number \| string` | Yes | The ID of the view to get the report for |
+| `limit` | `number` | No | Guesty does not say how many it returns when you leave it out. |
+| `skip` | `number` | No | The number of results to skip |
+| `timezone` | `string` | Yes | The timezone to use for the report. Select the relevant entry from [this list](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `(string \| Record<string, JsonValue>)[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `viewId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getCsvByView
+
+`reservationReports.getCsvByView`
+
+Read the reservations of a saved view as a CSV table.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservationReports.getCsvByView({ viewId: '67b5d6155383c8aa4cfecd0d', limit: 1, timezone: 'Asia/Jerusalem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `number \| string` | Yes | The ID of the view to get the report for |
+| `limit` | `number` | No | Guesty does not say how many it returns when you leave it out. |
+| `skip` | `number` | No | The number of results to skip |
+| `timezone` | `string` | Yes | The timezone to use for the report. Select the relevant entry from [this list](https://gist.github.com/diogocapela/12c6617fc87607d11fd62d2a4f42b02a) |
+
+
+
+**Output:** `string`
+
+
+---
+
+## search
+
+`reservationReports.search`
+
+Find reservations with the full report data: money, listing, guest and accounting. A filter name ends in its comparison, such as checkInDate_gte.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.reservationReports.search({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Number of records to skip |
+| `limit` | `number` | No | 25 if you leave it out, 100 at most. |
+| `sort` | `_id \| -_id \| checkIn \| -checkIn \| checkOut \| -checkOut \| createdAt \| -createdAt` | No | Sort field. Prefix with - for descending. Allowed: _id, checkIn, checkOut, createdAt |
+| `source_in` | `string` | No | Reservation source in set (comma-separated). Equivalent to the bare filter[source] shorthand. |
+| `source` | `string` | No | Reservation source — comma-separated for implicit IN, single value for implicit eq. E.g. direct,bookingCom |
+| `confirmationCode_in` | `string` | No | Confirmation code in set (comma-separated). Equivalent to the bare filter[confirmationCode] shorthand. |
+| `confirmationCode` | `string` | No | Confirmation code — comma-separated for implicit IN, single value for implicit eq. |
+| `listingId_in` | `string` | No | Listing ID in set (comma-separated). Equivalent to the bare filter[listingId] shorthand. |
+| `listingId` | `string` | No | Listing ID — comma-separated for implicit IN, single value for implicit eq. |
+| `status_nin` | `string` | No | Status not in set (comma-separated) |
+| `status_in` | `string` | No | Status in set (comma-separated). Equivalent to the bare filter[status] shorthand. |
+| `status_ne` | `string` | No | Status not equal to value |
+| `status` | `string` | No | Status — comma-separated for implicit IN, single value for implicit eq. E.g. confirmed,reserved |
+| `createdAt_lt` | `string` | No | Reservation created strictly before timestamp (ISO 8601) |
+| `createdAt_lte` | `string` | No | Reservation created on/before timestamp (ISO 8601) |
+| `createdAt_gt` | `string` | No | Reservation created strictly after timestamp (ISO 8601) |
+| `createdAt_gte` | `string` | No | Reservation created on/after timestamp (ISO 8601) |
+| `checkOutTime_lte` | `string` | No | Check-out time on/before (HH:mm, listing TZ) |
+| `checkOutTime_gte` | `string` | No | Check-out time on/after (HH:mm, listing TZ) |
+| `checkOutDate_lt` | `string` | No | Check-out date strictly before (listing TZ, YYYY-MM-DD) |
+| `checkOutDate_lte` | `string` | No | Check-out date on/before (listing TZ, YYYY-MM-DD) |
+| `checkOutDate_gt` | `string` | No | Check-out date strictly after (listing TZ, YYYY-MM-DD) |
+| `checkOutDate_gte` | `string` | No | Check-out date on/after (listing TZ, YYYY-MM-DD) |
+| `checkOut_lt` | `string` | No | Check-out strictly before datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkOut_lte` | `string` | No | Check-out on/before datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkOut_gt` | `string` | No | Check-out strictly after datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkOut_gte` | `string` | No | Check-out on/after datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkInTime_lte` | `string` | No | Check-in time on/before (HH:mm, listing TZ) |
+| `checkInTime_gte` | `string` | No | Check-in time on/after (HH:mm, listing TZ) |
+| `checkInDate_lt` | `string` | No | Check-in date strictly before (listing TZ, YYYY-MM-DD) |
+| `checkInDate_lte` | `string` | No | Check-in date on/before (listing TZ, YYYY-MM-DD) |
+| `checkInDate_gt` | `string` | No | Check-in date strictly after (listing TZ, YYYY-MM-DD) |
+| `checkInDate_gte` | `string` | No | Check-in date on/after (listing TZ, YYYY-MM-DD) |
+| `checkIn_lt` | `string` | No | Check-in strictly before datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkIn_lte` | `string` | No | Check-in on/before datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkIn_gt` | `string` | No | Check-in strictly after datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+| `checkIn_gte` | `string` | No | Check-in on/after datetime (listing TZ, YYYY-MM-DDTHH:mm:ss) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  reservationId?: number | string | null,
+  confirmationCode?: string | null,
+  status?: string | null,
+  guestId?: number | string | null,
+  checkIn?: string | null,
+  checkInDate?: string | null,
+  checkInTime?: string | null,
+  checkOut?: string | null,
+  checkOutDate?: string | null,
+  checkOutTime?: string | null,
+  source?: string | null,
+  channel?: string | null,
+  createdAt?: string | null,
+  stay?: {
+    listingId?: number | string | null,
+    parentListingId?: number | string | null,
+    ratePlanId?: number | string | null,
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null,
+    unitTypeName?: string | null
+  }[] | null,
+  pointOfSale?: string | null,
+  guestStay?: {
+    status?: string | null,
+    updatedAt?: string | null
+  } | null,
+  customFields?: {
+    fieldId?: JsonValue | null,
+    value?: JsonValue | null
+  }[] | null,
+  groupId?: number | string | null,
+  uploadedAt?: string | null,
+  money?: {
+    fareAccommodation?: number | string | null,
+    currency?: string | null,
+    hostPayout?: number | string | null,
+    balanceDue?: number | string | null,
+    totalPaymentFees?: number | string | null,
+    totalFees?: number | string | null,
+    isFullyPaid?: boolean | null,
+    fareAccommodationAdjusted?: number | string | null,
+    fareAccommodationAdjustment?: number | string | null,
+    fareAccommodationDiscount?: number | string | null,
+    fareCleaning?: number | string | null,
+    subTotalPrice?: number | string | null,
+    hostServiceFee?: number | string | null,
+    hostServiceFeeTax?: number | string | null,
+    hostServiceFeeIncTax?: number | string | null,
+    netIncomeFormula?: number | string | null,
+    netIncome?: number | string | null,
+    commissionFormula?: number | string | null,
+    commission?: number | string | null,
+    commissionTaxPercentage?: number | string | null,
+    commissionTax?: number | string | null,
+    commissionIncTax?: number | string | null,
+    ownerRevenue?: number | string | null,
+    totalTaxes?: number | string | null,
+    invoiceItems?: {
+      _id?: JsonValue | null,
+      type?: string | null,
+      title?: string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      currency?: string | null,
+      amount?: number | string | null,
+      baseAmount?: number | string | null,
+      isLocked?: boolean | null,
+      metadata?: {
+        text?: string | null,
+        taxDescription?: string | null,
+        percent?: string | null
+      } | null,
+      tags?: string[] | null,
+      isUpsellFee?: boolean | null,
+      logs?: {
+        createdAt?: string | null,
+        updatedAt?: string | null,
+        createdBy?: string | null,
+        updatedBy?: string | null
+      } | null
+    }[] | null,
+    payments?: {
+      confirmationCode?: string | null,
+      amount?: number | string | null,
+      currency?: string | null,
+      paymentMethodId?: JsonValue | null,
+      createdAt?: string | null,
+      isAuthorizationHold?: boolean | null,
+      paymentMethod?: {
+        last4?: string | null,
+        method?: string | null
+      } | null,
+      paymentProvider?: {
+        accountName?: string | null
+      } | null,
+      paymentMethodStatus?: string | null,
+      shouldBePaidAt?: string | null,
+      status?: string | null,
+      transactionType?: string | null
+    }[] | null,
+    totalPaid?: number | string | null,
+    totalGuestPayout?: number | string | null,
+    totalRefunded?: number | string | null,
+    guestFeeBase?: number | string | null,
+    guestFeeVat?: number | string | null,
+    ownerRevenueLegacy?: number | string | null,
+    coupon?: {
+      valueSaved?: number | string | null,
+      discountValue?: number | string | null,
+      code?: string | null,
+      description?: string | null
+    } | null,
+    paymentProviderIds?: JsonValue[] | null,
+    isUsingVCC?: boolean | null,
+    sourceUpdatedAt?: string | null,
+    ownerRevenueSourceUpdatedAt?: string | null
+  } | null,
+  listing?: {
+    nickname?: string | null,
+    type?: string | null,
+    timezone?: string | null,
+    isListed?: boolean | null,
+    isActive?: boolean | null,
+    picture?: {
+      large?: string | null
+    } | null,
+    bedrooms?: number | string | null,
+    bathrooms?: number | string | null,
+    beds?: number | string | null,
+    address?: {
+      full?: string | null,
+      city?: string | null,
+      zipcode?: string | null
+    } | null,
+    publishedAddress?: {
+      full?: string | null,
+      city?: string | null,
+      zipcode?: string | null
+    } | null,
+    title?: string | null,
+    tags?: string[] | null,
+    propertyType?: string | null,
+    roomType?: string | null,
+    accommodates?: number | string | null,
+    areaSquareFeet?: number | string | null,
+    cleaningInstructions?: string | null,
+    cleaningStatus?: string | null,
+    earlyCheckIn?: {
+      blockDay?: boolean | null,
+      start?: string | null
+    } | null,
+    lateCheckOut?: {
+      blockDay?: boolean | null,
+      start?: string | null
+    } | null,
+    defaultCheckInTime?: string | null,
+    defaultCheckOutTime?: string | null,
+    customFields?: {
+      fieldId?: JsonValue | null,
+      value?: JsonValue | null
+    }[] | null
+  } | null,
+  listingId?: number | string | null,
+  guest?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    fullName?: string | null,
+    phone?: string | null,
+    phones?: string[] | null,
+    email?: string | null,
+    emails?: string[] | null,
+    hometown?: string | null,
+    notes?: string | null,
+    maritalStatus?: string | null,
+    gender?: string | null,
+    pronouns?: string | null,
+    birthday?: string | null,
+    preferredLanguage?: string | null,
+    kids?: number | string | null,
+    interests?: string[] | null,
+    allergies?: string[] | null,
+    dietaryPreferences?: string[] | null,
+    goodToKnowNotes?: string | null,
+    tags?: string[] | null,
+    nationality?: string | null,
+    passportNumber?: string | null,
+    identityNumber?: string | null,
+    pictures?: {
+      thumbnail?: string | null,
+      large?: string | null,
+      regular?: string | null
+    }[] | null,
+    address?: {
+      country?: string | null,
+      city?: string | null,
+      street?: string | null,
+      zipCode?: string | null,
+      countryCode?: string | null,
+      state?: string | null,
+      fullAddress?: string | null
+    } | null
+  } | null,
+  numberOfGuests?: {
+    numberOfAdults?: number | string | null,
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfPets?: number | string | null
+  } | null,
+  numberOfNights?: number | string | null,
+  guestsCount?: number | string | null,
+  confirmationDate?: string | null,
+  cancelationDate?: string | null,
+  alterationDate?: string | null,
+  channelCreationDate?: string | null,
+  importDate?: string | null,
+  cancelationReason?: string | null,
+  cancellationNote?: string | null,
+  canceledBy?: string | null,
+  createdBy?: string | null,
+  accounting?: {
+    folioStatus?: string | null,
+    balances?: {
+      advancedDeposit?: number | string | null,
+      cash?: number | string | null,
+      accountsPayable?: number | string | null,
+      owners?: number | string | null
+    } | null,
+    analytics?: {
+      ownerRevenue?: number | string | null,
+      ownerRevenueInAccountCurrency?: number | string | null,
+      commission?: number | string | null,
+      commissionInAccountCurrency?: number | string | null,
+      cmsCharge?: number | string | null,
+      netRentalIncome?: number | string | null
+    } | null,
+    minOwnerStatementDate?: string | null,
+    recognizedChargesCount?: number | string | null,
+    syncedAt?: string | null,
+    processedBusinessModels?: {
+      versionId?: number | string | null,
+      nameAndVersion?: string | null
+    }[] | null
+  } | null,
+  groupReservation?: {
+    _id?: JsonValue | null,
+    name?: string | null,
+    confirmationCode?: string | null,
+    createdAt?: string | null,
+    booker?: {
+      fullName?: string | null,
+      pictures?: {
+        thumbnail?: string | null,
+        large?: string | null,
+        regular?: string | null
+      }[] | null
+    } | null
+  } | null,
+  guestApp?: {
+    autoComplyStatus?: string | null,
+    checkInStatus?: string | null
+  } | null,
+  account?: {
+    _id?: JsonValue | null,
+    name?: string | null
+  } | null,
+  inquiry?: {
+    _id?: JsonValue | null,
+    status?: string | null,
+    rates?: {
+      ratePlans?: {
+        ratePlan?: {
+          _id?: number | string | null,
+          name?: string | null,
+          mealPlans?: string[] | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  integration?: {
+    _id?: JsonValue | null,
+    platform?: string | null,
+    nickname?: string | null,
+    airbnb2?: {
+      cancellationData?: {
+        isSuccessful?: boolean | null,
+        details?: {
+          reason?: string | null,
+          subReason?: string | null
+        } | null
+      } | null,
+      alterationsData?: JsonValue | null,
+      cancellationPolicy?: string | null
+    } | null,
+    bookingCom?: {
+      reservationId?: number | string | null
+    } | null
+  } | null,
+  ratePlan?: {
+    name?: string | null,
+    cancellationPolicy?: string | null,
+    mealPlan?: string | null,
+    promotionData?: {
+      name?: string | null
+    } | null
+  } | null,
+  preCancelationMoney?: {
+    fareAccommodation?: number | string | null,
+    hostPayout?: number | string | null,
+    fareCleaning?: number | string | null,
+    hostServiceFee?: number | string | null
+  } | null,
+  sharedInvoice?: {
+    status?: string | null,
+    sentAt?: string | null,
+    paidAt?: string | null
+  } | null,
+  specificSource?: {
+    businessName?: string | null,
+    guestyDomain?: string | null,
+    customDomain?: string | null,
+    url?: string | null
+  } | null,
+  transportationMethods?: {
+    train?: boolean | null,
+    car?: boolean | null,
+    flight?: boolean | null,
+    other?: boolean | null,
+    publicTransport?: boolean | null,
+    flightNumber?: string | null
+  } | null,
+  reasonForVisit?: string | null,
+  plannedArrival?: string | null,
+  plannedDeparture?: string | null,
+  localTime?: {
+    checkIn?: string | null,
+    checkInWithPlannedArrival?: string | null,
+    checkOut?: string | null,
+    checkOutWithPlannedDeparture?: string | null,
+    plannedArrival?: string | null,
+    plannedDeparture?: string | null,
+    importDate?: string | null,
+    uploadDate?: string | null,
+    creationDate?: string | null,
+    channelCreationDate?: string | null,
+    confirmationDate?: string | null,
+    alterationDate?: string | null,
+    cancelationDate?: string | null,
+    bookingDate?: string | null,
+    guestsReviewCreatedAt?: string | null,
+    groupCreationDate?: string | null,
+    sharedInvoice?: {
+      sentAt?: string | null,
+      paidAt?: string | null
+    } | null,
+    guestStay?: {
+      updatedAt?: string | null
+    } | null
+  } | null,
+  uploadShortId?: number | string | null,
+  cleaningNotes?: string | null,
+  guestNotes?: string | null,
+  otherNotes?: string | null,
+  keyCode?: string | null,
+  specialRequests?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  skip?: number | string | null,
+  limit?: number | string | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

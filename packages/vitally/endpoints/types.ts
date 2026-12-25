@@ -488,9 +488,6 @@ const done = z
 const fromRead = openValue
 	.optional()
 	.describe("From the read. It can't be changed here, so it is not sent.");
-// Some reads return a number or a yes or no as text. It is turned back before it is sent.
-const numberText = z.string().regex(/^-?\d+(\.\d+)?$/);
-const flagText = z.enum(['true', 'false']);
 export const vitallyEndpointInputSchemas = {
 	'accounts.list': z.strictObject({
 		limit: z
@@ -1832,7 +1829,7 @@ export const vitallyEndpointInputSchemas = {
 	'projects.remove': z.strictObject({ id: segment.describe('Vitally ID.') }),
 	'projects.linkTask': z.strictObject({
 		projectId: segment,
-		taskId: segment,
+		taskId: ownId.describe('Vitally ID or your externalId of the task.'),
 		source: z
 			.string()
 			.min(1)
@@ -1852,7 +1849,7 @@ export const vitallyEndpointInputSchemas = {
 	}),
 	'projects.unlinkTask': z.strictObject({
 		projectId: segment,
-		taskId: segment,
+		taskId: ownId.describe('Vitally ID or your externalId of the task.'),
 		source: z
 			.string()
 			.min(1)
@@ -2305,7 +2302,7 @@ export const vitallyEndpointInputSchemas = {
 	}),
 	'customObjectRecords.linkAccount': z.strictObject({
 		customObjectId: segment,
-		recordId: segment,
+		recordId: ownId.describe('Vitally ID or your externalId of the record.'),
 		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		source: z
 			.string()
@@ -2317,7 +2314,7 @@ export const vitallyEndpointInputSchemas = {
 	}),
 	'customObjectRecords.unlinkAccount': z.strictObject({
 		customObjectId: segment,
-		recordId: segment,
+		recordId: ownId.describe('Vitally ID or your externalId of the record.'),
 		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		source: z
 			.string()
@@ -2329,7 +2326,7 @@ export const vitallyEndpointInputSchemas = {
 	}),
 	'customObjectRecords.linkOrganization': z.strictObject({
 		customObjectId: segment,
-		recordId: segment,
+		recordId: ownId.describe('Vitally ID or your externalId of the record.'),
 		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
@@ -2343,7 +2340,7 @@ export const vitallyEndpointInputSchemas = {
 	}),
 	'customObjectRecords.unlinkOrganization': z.strictObject({
 		customObjectId: segment,
-		recordId: segment,
+		recordId: ownId.describe('Vitally ID or your externalId of the record.'),
 		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),

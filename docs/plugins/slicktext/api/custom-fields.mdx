@@ -1,0 +1,222 @@
+---
+title: "SlickText API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "SlickText API reference for Custom Fields: 5 `slicktext.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SlickText API reference](/plugins/slicktext/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Add a contact field. The reply holds its internal_name.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.customFields.create({ name: 'New Custom Field Name', data_type: 'string' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | Yes | — |
+| `data_type` | `string \| boolean \| date \| number` | Yes | Only used to check values that are entered. Stored values stay as they are |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Delete a contact field with its values on every contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.slicktext.api.customFields.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the field, from customFields.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output:** `never[] \| null`
+
+
+---
+
+## get
+
+`customFields.get`
+
+Get one contact field.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.customFields.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the field, from customFields.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string \| number \| null` | No | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+List your own contact fields. custom_fields of a contact uses internal_name.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `data_type` | `string \| boolean \| date \| number` | No | — |
+| `internal_name` | `string` | No | Exact match, capitals count |
+| `limit` | `number` | No | 50 without it |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_field_id?: string | number | null,
+  _brand_id?: string | number | null,
+  name?: string | number | null,
+  internal_name?: string | number | null,
+  description?: string | number | null,
+  data_type?: string | number | null,
+  created?: string | number | null,
+  last_updated?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Change a contact field. Its internal_name stays the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.slicktext.api.customFields.update({ id: '5', name: 'New Custom Field Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the field, from customFields.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `name` | `string` | No | — |
+| `data_type` | `string \| boolean \| date \| number` | No | Only used to check values that are entered. Stored values stay as they are |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string \| number` | Yes | — |
+| `_brand_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,297 @@
+---
+title: "Matomo API: Container Versions"
+sidebarTitle: "Container Versions"
+description: "Matomo API reference for Container Versions: 8 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`containerVersions.create`
+
+Save the draft, or another version, as a new version of a container and return its id. Nothing goes live until it is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.containerVersions.create({ idSite: 1, idContainer: '6OMh6taM', name: 'v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `name` | `string` | Yes | Name of the version. |
+| `description` | `string` | No | What changed. |
+| `idContainerVersion` | `number \| string` | No | Id of the version to copy. Left out, it is the draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`containerVersions.delete`
+
+Delete a version of a container for good. Matomo refuses the draft and a published version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.containerVersions.delete({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## export
+
+`containerVersions.export`
+
+Export a version of a container with its tags, triggers and variables, as a backup or for containerVersions.import.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containerVersions.export({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | No | Id of the version. Left out, it is the draft. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## get
+
+`containerVersions.get`
+
+Get one version of a container.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containerVersions.get({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## import
+
+`containerVersions.import`
+
+Replace all tags, triggers and variables of the draft with an exported version. It is refused while the draft itself is published to live. The old draft is saved first as a version with the name you give.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.containerVersions.import({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	exportedContainerVersion: {
+		context: 'web',
+		tags: [],
+		triggers: [],
+		variables: [],
+	},
+	backupName: 'Before the import',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `exportedContainerVersion` | `object` | Yes | What containerVersions.export returned. |
+| `backupName` | `string` | Yes | Name for the version that keeps the old draft. |
+
+<AccordionGroup>
+<Accordion title="exportedContainerVersion full type">
+
+```text
+{
+  context: string,
+  tags: JsonValue[],
+  triggers: JsonValue[],
+  variables: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`containerVersions.list`
+
+List the saved versions of a container.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containerVersions.list({ idSite: 1, idContainer: '6OMh6taM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## publish
+
+`containerVersions.publish`
+
+Publish a version of a container. In the environment live, its tags run for the visitors of the website right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.containerVersions.publish({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	environment: 'live',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `environment` | `string` | Yes | The environment, such as live, staging or dev. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`containerVersions.update`
+
+Rename a version of a container and replace its description. The name is part of the published file, which Matomo writes again right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.containerVersions.update({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	name: 'v1',
+	description: 'New pixel',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `name` | `string` | Yes | Name of the version. |
+| `description` | `string` | Yes | What changed. It can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

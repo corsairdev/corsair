@@ -1,0 +1,1636 @@
+---
+title: "Guesty API: Additional Fees"
+sidebarTitle: "Additional Fees"
+description: "Guesty API reference for Additional Fees: 11 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignListings
+
+`additionalFees.assignListings`
+
+[Beta] Available only to customers with additional fees PAC (Property Assignment Component) enabled. Returns 403 when PAC is not enabled for the account; without PAC, an account-level fee applies to every listing that has useAccountAdditionalFees set to true instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.assignListings({
+	additionalFeeId: '507f1f77bcf86cd799439011',
+	body: {
+		listingIds: ['507f1f77bcf86cd799439011', '000000000000000000000001'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFeeId` | `number \| string` | Yes | Account-level additional fee ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## createForAccount
+
+`additionalFees.createForAccount`
+
+Creates an account-level additional fee. listingId is not allowed in the body and is rejected with 400 (use the listing route for listing-level fees). Which listings the fee applies to depends on whether PAC (Property Assignment Component) is enabled for the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.createForAccount({
+	body: {
+		name: 'Acme',
+		type: 'ACTIVITIES',
+		value: 1,
+		isPercentage: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+  multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  isMinMaxEnabled?: boolean,
+  isSyncToSupportedChannelsEnabled?: boolean,
+  isDeducted?: boolean,
+  isBundled?: boolean,
+  isUpsell?: boolean,
+  channelConfigurations?: {
+    channel: string,
+    type?: string,
+    isEnabled?: boolean,
+    isPercentage?: boolean,
+    targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+    multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+    value?: number,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    isMinMaxEnabled?: boolean,
+    isBundled?: boolean,
+    isOverrideConditions?: boolean,
+    conditions?: (
+      {
+        type?: feeTypesExclusion,
+        value?: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+      } | {
+        type: dateRange,
+        isRecurring: boolean,
+        value: {
+          from: string,
+          to: string
+        }[],
+        overrides: {
+          value: number
+        }
+      } | {
+        type: lengthOfStay,
+        value: {
+          from: number,
+          to: number
+        }[],
+        overrides: {
+          value: number
+        }
+      }
+    )[]
+  }[],
+  sourcesConfigurations?: {
+    _id?: number | string,
+    sources: string[],
+    isEnabled?: boolean,
+    isPercentage?: boolean,
+    targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+    multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+    value?: number,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    isMinMaxEnabled?: boolean,
+    isBundled?: boolean,
+    isOverrideConditions?: boolean,
+    conditions?: (
+      {
+        type?: feeTypesExclusion,
+        value?: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+      } | {
+        type: dateRange,
+        isRecurring: boolean,
+        value: {
+          from: string,
+          to: string
+        }[],
+        overrides: {
+          value: number
+        }
+      } | {
+        type: lengthOfStay,
+        value: {
+          from: number,
+          to: number
+        }[],
+        overrides: {
+          value: number
+        }
+      }
+    )[]
+  }[],
+  deductedConfiguration?: {
+    isApplyToAll: boolean,
+    sources: string[],
+    channels: string[]
+  },
+  conditions?: (
+    {
+      type: feeTypesExclusion,
+      value: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+    } | {
+      type: dateRange,
+      isRecurring: boolean,
+      value: {
+        from: string,
+        to: string
+      }[],
+      overrides: {
+        value: number
+      }
+    } | {
+      type: lengthOfStay,
+      value: {
+        from: number,
+        to: number
+      }[],
+      overrides: {
+        value: number
+      }
+    }
+  )[],
+  upsell?: {
+    description?: string,
+    images?: {
+      url: string,
+      fileName?: string
+    }[]
+  },
+  name: string,
+  type: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD,
+  value: number,
+  isPercentage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `targetFee` | `string \| null` | No | — |
+| `multiplier` | `string \| null` | No | — |
+| `minAmount` | `number \| string \| null` | No | — |
+| `maxAmount` | `number \| string \| null` | No | — |
+| `isMinMaxEnabled` | `boolean \| null` | No | — |
+| `isSyncToSupportedChannelsEnabled` | `boolean \| null` | No | — |
+| `isDeducted` | `boolean \| null` | No | — |
+| `isBundled` | `boolean \| null` | No | — |
+| `isUpsell` | `boolean \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+| `sourcesConfigurations` | `object[] \| null` | No | — |
+| `deductedConfiguration` | `object \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `upsell` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `isPercentage` | `boolean \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  channel?: string | null,
+  type?: string | null,
+  isEnabled?: boolean | null,
+  isPercentage?: boolean | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  value?: number | string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isBundled?: boolean | null,
+  isOverrideConditions?: boolean | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sourcesConfigurations full type">
+
+```text
+{
+  _id?: number | string | null,
+  sources?: string[] | null,
+  isEnabled?: boolean | null,
+  isPercentage?: boolean | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  value?: number | string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isBundled?: boolean | null,
+  isOverrideConditions?: boolean | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deductedConfiguration full type">
+
+```text
+{
+  isApplyToAll?: boolean | null,
+  sources?: string[] | null,
+  channels?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type?: string | null,
+    value?: string[] | null
+  } | {
+    type?: string | null,
+    isRecurring?: boolean | null,
+    value?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    overrides?: {
+      value?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    value?: {
+      from?: number | string | null,
+      to?: number | string | null
+    }[] | null,
+    overrides?: {
+      value?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="upsell full type">
+
+```text
+{
+  description?: string | null,
+  images?: {
+    url?: string | null,
+    fileName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForListing
+
+`additionalFees.createForListing`
+
+Creates an additional fee for the listing in the path; a listingId in the body is overridden by the path value. Fixed value, minAmount, and maxAmount use the listing currency. The response is the created fee, including its _id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.createForListing({
+	listingId: '507f1f77bcf86cd799439011',
+	body: {
+		name: 'Acme',
+		type: 'ACTIVITIES',
+		value: 1,
+		isPercentage: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingId?: number | string,
+  targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+  multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  isMinMaxEnabled?: boolean,
+  isSyncToSupportedChannelsEnabled?: boolean,
+  isDeducted?: boolean,
+  isBundled?: boolean,
+  isUpsell?: boolean,
+  channelConfigurations?: {
+    channel: string,
+    type?: string,
+    isEnabled?: boolean,
+    isPercentage?: boolean,
+    targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+    multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+    value?: number,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    isMinMaxEnabled?: boolean,
+    isBundled?: boolean,
+    isOverrideConditions?: boolean,
+    conditions?: (
+      {
+        type?: feeTypesExclusion,
+        value?: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+      } | {
+        type: dateRange,
+        isRecurring: boolean,
+        value: {
+          from: string,
+          to: string
+        }[],
+        overrides: {
+          value: number
+        }
+      } | {
+        type: lengthOfStay,
+        value: {
+          from: number,
+          to: number
+        }[],
+        overrides: {
+          value: number
+        }
+      }
+    )[]
+  }[],
+  sourcesConfigurations?: {
+    _id?: number | string,
+    sources: string[],
+    isEnabled?: boolean,
+    isPercentage?: boolean,
+    targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+    multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+    value?: number,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    isMinMaxEnabled?: boolean,
+    isBundled?: boolean,
+    isOverrideConditions?: boolean,
+    conditions?: (
+      {
+        type?: feeTypesExclusion,
+        value?: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+      } | {
+        type: dateRange,
+        isRecurring: boolean,
+        value: {
+          from: string,
+          to: string
+        }[],
+        overrides: {
+          value: number
+        }
+      } | {
+        type: lengthOfStay,
+        value: {
+          from: number,
+          to: number
+        }[],
+        overrides: {
+          value: number
+        }
+      }
+    )[]
+  }[],
+  deductedConfiguration?: {
+    isApplyToAll: boolean,
+    sources: string[],
+    channels: string[]
+  },
+  conditions?: (
+    {
+      type: feeTypesExclusion,
+      value: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+    } | {
+      type: dateRange,
+      isRecurring: boolean,
+      value: {
+        from: string,
+        to: string
+      }[],
+      overrides: {
+        value: number
+      }
+    } | {
+      type: lengthOfStay,
+      value: {
+        from: number,
+        to: number
+      }[],
+      overrides: {
+        value: number
+      }
+    }
+  )[],
+  upsell?: {
+    description?: string,
+    images?: {
+      url: string,
+      fileName?: string
+    }[]
+  },
+  name: string,
+  type: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD,
+  value: number,
+  isPercentage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `targetFee` | `string \| null` | No | — |
+| `multiplier` | `string \| null` | No | — |
+| `minAmount` | `number \| string \| null` | No | — |
+| `maxAmount` | `number \| string \| null` | No | — |
+| `isMinMaxEnabled` | `boolean \| null` | No | — |
+| `isSyncToSupportedChannelsEnabled` | `boolean \| null` | No | — |
+| `isDeducted` | `boolean \| null` | No | — |
+| `isBundled` | `boolean \| null` | No | — |
+| `isUpsell` | `boolean \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+| `sourcesConfigurations` | `object[] \| null` | No | — |
+| `deductedConfiguration` | `object \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `upsell` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `isPercentage` | `boolean \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  channel?: string | null,
+  type?: string | null,
+  isEnabled?: boolean | null,
+  isPercentage?: boolean | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  value?: number | string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isBundled?: boolean | null,
+  isOverrideConditions?: boolean | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sourcesConfigurations full type">
+
+```text
+{
+  _id?: number | string | null,
+  sources?: string[] | null,
+  isEnabled?: boolean | null,
+  isPercentage?: boolean | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  value?: number | string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isBundled?: boolean | null,
+  isOverrideConditions?: boolean | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deductedConfiguration full type">
+
+```text
+{
+  isApplyToAll?: boolean | null,
+  sources?: string[] | null,
+  channels?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type?: string | null,
+    value?: string[] | null
+  } | {
+    type?: string | null,
+    isRecurring?: boolean | null,
+    value?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    overrides?: {
+      value?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    value?: {
+      from?: number | string | null,
+      to?: number | string | null
+    }[] | null,
+    overrides?: {
+      value?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="upsell full type">
+
+```text
+{
+  description?: string | null,
+  images?: {
+    url?: string | null,
+    fileName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`additionalFees.delete`
+
+Deletes the additional fee and responds with the plain-text body OK. Deleting an account-level (PAC) fee closes its listing assignments; listing-level fees created from it are not deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.delete({ additionalFeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFeeId` | `number \| string` | Yes | Additional fee ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listAssignedListings
+
+`additionalFees.listAssignedListings`
+
+[Beta] Available only to customers with additional fees PAC (Property Assignment Component) enabled. Returns 403 when PAC is not enabled for the account; without PAC, an account-level fee applies to every listing that has useAccountAdditionalFees set to true instead. name is the listing title.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.additionalFees.listAssignedListings({ additionalFeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFeeId` | `number \| string` | Yes | Account-level additional fee ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: number | string | null,
+  nickname?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForAccount
+
+`additionalFees.listForAccount`
+
+Returns account-level additional fees. These apply to listings with useAccountAdditionalFees set to true, or, when PAC (Property Assignment Component) is enabled, to the listings assigned to each fee. Hidden fees and attribution fields are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.additionalFees.listForAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountPriority` | `boolean` | No | When true, the result is reduced to at most one fee per `type`. |
+| `listingIds` | `string[]` | No | Requires PAC to be enabled. Returns only account fees assigned to at least one of these listings. Use repeated or comma-separated IDs. Omit to skip filtering; with PAC enabled, an empty value also skips filtering. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listingId?: number | string | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isSyncToSupportedChannelsEnabled?: boolean | null,
+  isDeducted?: boolean | null,
+  isBundled?: boolean | null,
+  isUpsell?: boolean | null,
+  channelConfigurations?: {
+    channel?: string | null,
+    type?: string | null,
+    isEnabled?: boolean | null,
+    isPercentage?: boolean | null,
+    targetFee?: string | null,
+    multiplier?: string | null,
+    value?: number | string | null,
+    minAmount?: number | string | null,
+    maxAmount?: number | string | null,
+    isMinMaxEnabled?: boolean | null,
+    isBundled?: boolean | null,
+    isOverrideConditions?: boolean | null,
+    conditions?: (
+      {
+        type?: string | null,
+        value?: string[] | null
+      } | {
+        type?: string | null,
+        isRecurring?: boolean | null,
+        value?: {
+          from?: string | null,
+          to?: string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      } | {
+        type?: string | null,
+        value?: {
+          from?: number | string | null,
+          to?: number | string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      }
+    )[] | null
+  }[] | null,
+  sourcesConfigurations?: {
+    _id?: number | string | null,
+    sources?: string[] | null,
+    isEnabled?: boolean | null,
+    isPercentage?: boolean | null,
+    targetFee?: string | null,
+    multiplier?: string | null,
+    value?: number | string | null,
+    minAmount?: number | string | null,
+    maxAmount?: number | string | null,
+    isMinMaxEnabled?: boolean | null,
+    isBundled?: boolean | null,
+    isOverrideConditions?: boolean | null,
+    conditions?: (
+      {
+        type?: string | null,
+        value?: string[] | null
+      } | {
+        type?: string | null,
+        isRecurring?: boolean | null,
+        value?: {
+          from?: string | null,
+          to?: string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      } | {
+        type?: string | null,
+        value?: {
+          from?: number | string | null,
+          to?: number | string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      }
+    )[] | null
+  }[] | null,
+  deductedConfiguration?: {
+    isApplyToAll?: boolean | null,
+    sources?: string[] | null,
+    channels?: string[] | null
+  } | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null,
+  upsell?: {
+    description?: string | null,
+    images?: {
+      url?: string | null,
+      fileName?: string | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  type?: string | null,
+  value?: number | string | null,
+  isPercentage?: boolean | null,
+  _id?: number | string | null,
+  accountId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForListing
+
+`additionalFees.listForListing`
+
+Returns the additional fees for the listing. Without PAC, these are the listing-level fees. With PAC (Property Assignment Component) enabled, the response is the effective set for the listing: account-level fees assigned to it, plus listing-level custom fees or overrides.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.additionalFees.listForListing({ listingId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listingId?: number | string | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isSyncToSupportedChannelsEnabled?: boolean | null,
+  isDeducted?: boolean | null,
+  isBundled?: boolean | null,
+  isUpsell?: boolean | null,
+  channelConfigurations?: {
+    channel?: string | null,
+    type?: string | null,
+    isEnabled?: boolean | null,
+    isPercentage?: boolean | null,
+    targetFee?: string | null,
+    multiplier?: string | null,
+    value?: number | string | null,
+    minAmount?: number | string | null,
+    maxAmount?: number | string | null,
+    isMinMaxEnabled?: boolean | null,
+    isBundled?: boolean | null,
+    isOverrideConditions?: boolean | null,
+    conditions?: (
+      {
+        type?: string | null,
+        value?: string[] | null
+      } | {
+        type?: string | null,
+        isRecurring?: boolean | null,
+        value?: {
+          from?: string | null,
+          to?: string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      } | {
+        type?: string | null,
+        value?: {
+          from?: number | string | null,
+          to?: number | string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      }
+    )[] | null
+  }[] | null,
+  sourcesConfigurations?: {
+    _id?: number | string | null,
+    sources?: string[] | null,
+    isEnabled?: boolean | null,
+    isPercentage?: boolean | null,
+    targetFee?: string | null,
+    multiplier?: string | null,
+    value?: number | string | null,
+    minAmount?: number | string | null,
+    maxAmount?: number | string | null,
+    isMinMaxEnabled?: boolean | null,
+    isBundled?: boolean | null,
+    isOverrideConditions?: boolean | null,
+    conditions?: (
+      {
+        type?: string | null,
+        value?: string[] | null
+      } | {
+        type?: string | null,
+        isRecurring?: boolean | null,
+        value?: {
+          from?: string | null,
+          to?: string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      } | {
+        type?: string | null,
+        value?: {
+          from?: number | string | null,
+          to?: number | string | null
+        }[] | null,
+        overrides?: {
+          value?: number | string | null
+        } | null
+      }
+    )[] | null
+  }[] | null,
+  deductedConfiguration?: {
+    isApplyToAll?: boolean | null,
+    sources?: string[] | null,
+    channels?: string[] | null
+  } | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null,
+  upsell?: {
+    description?: string | null,
+    images?: {
+      url?: string | null,
+      fileName?: string | null
+    }[] | null
+  } | null,
+  name?: string | null,
+  type?: string | null,
+  value?: number | string | null,
+  isPercentage?: boolean | null,
+  _id?: number | string | null,
+  accountId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## quoteAmounts
+
+`additionalFees.quoteAmounts`
+
+Calculates additional-fee amounts for the quote and returns them as &#123; amounts &#125;. Nothing is saved; the quote and fees are not modified. Each amount uses that fee's currency: listing currency for listing-level fees, account currency for PAC / account-level fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.additionalFees.quoteAmounts({
+	quoteId: '507f1f77bcf86cd799439011',
+	body: {
+		ids: ['507f1f77bcf86cd799439011'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `number \| string` | Yes | Financials quote ID. The top-level `_id` from `POST`/`GET /quotes` is not accepted here and returns 404. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInquiryUpsells
+
+`additionalFees.setInquiryUpsells`
+
+Sets the upsell fees on the inquiry's rate-plan quotes. The call replaces, not appends to, the upsell fees each targeted quote holds: the quote ends up with exactly the fees in additionalFeeIds. A fee that was on the quote and is left out is removed, and an empty additionalFeeIds removes all upsell fees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.setInquiryUpsells({
+	inquiryId: '507f1f77bcf86cd799439011',
+	body: {
+		additionalFeeIds: ['507f1f77bcf86cd799439011', '507f1f77bcf86cd799439011'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inquiryId` | `number \| string` | Yes | Inquiry ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  additionalFeeIds: string[],
+  ratePlanIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## unassignListings
+
+`additionalFees.unassignListings`
+
+[Beta] Available only to customers with additional fees PAC (Property Assignment Component) enabled. Returns 403 when PAC is not enabled for the account; without PAC, an account-level fee applies to every listing that has useAccountAdditionalFees set to true instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.unassignListings({
+	additionalFeeId: '507f1f77bcf86cd799439011',
+	body: {
+		listingIds: ['507f1f77bcf86cd799439011', '000000000000000000000001'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFeeId` | `number \| string` | Yes | Account-level additional fee ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`additionalFees.update`
+
+Partially updates an additional fee: fields omitted from the body keep their current values. A listingId in the body is ignored, so a fee cannot be moved between listings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.additionalFees.update({
+	additionalFeeId: '507f1f77bcf86cd799439011',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFeeId` | `number \| string` | Yes | Additional fee ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingId?: number | string,
+  targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+  multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  isMinMaxEnabled?: boolean,
+  isSyncToSupportedChannelsEnabled?: boolean,
+  isDeducted?: boolean,
+  isBundled?: boolean,
+  isUpsell?: boolean,
+  channelConfigurations?: {
+    channel: string,
+    type?: string,
+    isEnabled?: boolean,
+    isPercentage?: boolean,
+    targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+    multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+    value?: number,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    isMinMaxEnabled?: boolean,
+    isBundled?: boolean,
+    isOverrideConditions?: boolean,
+    conditions?: (
+      {
+        type?: feeTypesExclusion,
+        value?: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+      } | {
+        type: dateRange,
+        isRecurring: boolean,
+        value: {
+          from: string,
+          to: string
+        }[],
+        overrides: {
+          value: number
+        }
+      } | {
+        type: lengthOfStay,
+        value: {
+          from: number,
+          to: number
+        }[],
+        overrides: {
+          value: number
+        }
+      }
+    )[]
+  }[],
+  sourcesConfigurations?: {
+    _id?: number | string,
+    sources: string[],
+    isEnabled?: boolean,
+    isPercentage?: boolean,
+    targetFee?: PAYOUT | CLEANING_FEE | ACCOMMODATION_FARE | TOTAL_PAYOUT,
+    multiplier?: PER_NIGHT | PER_GUEST | PER_GUEST_PER_NIGHT | PER_STAY | PER_PET_PER_STAY | PER_PET_PER_NIGHT,
+    value?: number,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    isMinMaxEnabled?: boolean,
+    isBundled?: boolean,
+    isOverrideConditions?: boolean,
+    conditions?: (
+      {
+        type?: feeTypesExclusion,
+        value?: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+      } | {
+        type: dateRange,
+        isRecurring: boolean,
+        value: {
+          from: string,
+          to: string
+        }[],
+        overrides: {
+          value: number
+        }
+      } | {
+        type: lengthOfStay,
+        value: {
+          from: number,
+          to: number
+        }[],
+        overrides: {
+          value: number
+        }
+      }
+    )[]
+  }[],
+  deductedConfiguration?: {
+    isApplyToAll: boolean,
+    sources: string[],
+    channels: string[]
+  },
+  conditions?: (
+    {
+      type: feeTypesExclusion,
+      value: (ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD)[]
+    } | {
+      type: dateRange,
+      isRecurring: boolean,
+      value: {
+        from: string,
+        to: string
+      }[],
+      overrides: {
+        value: number
+      }
+    } | {
+      type: lengthOfStay,
+      value: {
+        from: number,
+        to: number
+      }[],
+      overrides: {
+        value: number
+      }
+    }
+  )[],
+  upsell?: {
+    description?: string,
+    images?: {
+      url: string,
+      fileName?: string
+    }[]
+  },
+  name?: string,
+  type?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD,
+  value?: number,
+  isPercentage?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string \| null` | No | — |
+| `targetFee` | `string \| null` | No | — |
+| `multiplier` | `string \| null` | No | — |
+| `minAmount` | `number \| string \| null` | No | — |
+| `maxAmount` | `number \| string \| null` | No | — |
+| `isMinMaxEnabled` | `boolean \| null` | No | — |
+| `isSyncToSupportedChannelsEnabled` | `boolean \| null` | No | — |
+| `isDeducted` | `boolean \| null` | No | — |
+| `isBundled` | `boolean \| null` | No | — |
+| `isUpsell` | `boolean \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+| `sourcesConfigurations` | `object[] \| null` | No | — |
+| `deductedConfiguration` | `object \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `upsell` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `isPercentage` | `boolean \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  channel?: string | null,
+  type?: string | null,
+  isEnabled?: boolean | null,
+  isPercentage?: boolean | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  value?: number | string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isBundled?: boolean | null,
+  isOverrideConditions?: boolean | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sourcesConfigurations full type">
+
+```text
+{
+  _id?: number | string | null,
+  sources?: string[] | null,
+  isEnabled?: boolean | null,
+  isPercentage?: boolean | null,
+  targetFee?: string | null,
+  multiplier?: string | null,
+  value?: number | string | null,
+  minAmount?: number | string | null,
+  maxAmount?: number | string | null,
+  isMinMaxEnabled?: boolean | null,
+  isBundled?: boolean | null,
+  isOverrideConditions?: boolean | null,
+  conditions?: (
+    {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      isRecurring?: boolean | null,
+      value?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: {
+        from?: number | string | null,
+        to?: number | string | null
+      }[] | null,
+      overrides?: {
+        value?: number | string | null
+      } | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deductedConfiguration full type">
+
+```text
+{
+  isApplyToAll?: boolean | null,
+  sources?: string[] | null,
+  channels?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type?: string | null,
+    value?: string[] | null
+  } | {
+    type?: string | null,
+    isRecurring?: boolean | null,
+    value?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    overrides?: {
+      value?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    value?: {
+      from?: number | string | null,
+      to?: number | string | null
+    }[] | null,
+    overrides?: {
+      value?: number | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="upsell full type">
+
+```text
+{
+  description?: string | null,
+  images?: {
+    url?: string | null,
+    fileName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
