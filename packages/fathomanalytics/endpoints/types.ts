@@ -398,7 +398,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.max(1000)
 				.optional()
 				.describe(
-					'How many rows. With field_grouping it is 500 without it, and without field_grouping there is no limit. There are no further pages, so narrow the dates or filters when a report is full.',
+					'How many rows, at most 1000. Without it, a report with field_grouping has 500, and one without field_grouping has them all. There are no further pages, so narrow the dates or filters when a report is full.',
 				),
 			filters: z
 				.array(
@@ -531,7 +531,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.max(1000)
 				.optional()
 				.describe(
-					'How many rows. With field_grouping it is 500 without it, and without field_grouping there is no limit. There are no further pages, so narrow the dates or filters when a report is full.',
+					'How many rows, at most 1000. Without it, a report with field_grouping has 500, and one without field_grouping has them all. There are no further pages, so narrow the dates or filters when a report is full.',
 				),
 			filters: z
 				.array(
