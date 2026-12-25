@@ -13,6 +13,7 @@ afterAll(() => {
 const { api } = createCorsair({
 	plugins: [fergus({ key: 'fixture-token', permissions: { mode: 'open' } })],
 }).fergus;
+// The data differs per operation, and some tests answer in a wrong shape, so no single type fits.
 const reply = (data: unknown, status = 200) =>
 	mock.mockResolvedValueOnce(
 		Response.json({ result: 'success', data }, { status }),
@@ -226,9 +227,166 @@ test('refuses a price beside a price book line, at any depth', async () => {
 		api.quotes.updateDraft({
 			jobId: 1042,
 			quoteId: 640,
-			sections: [{ name: 'A', lineItems: [{ ...book, itemPrice: 80 }] }],
+			sections: [
+				{
+					name: 'A',
+					sectionLineItemMultiplier: 1,
+					lineItems: [{ ...book, itemPrice: 80 }],
+				},
+			],
 		}),
 	).rejects.toThrow('Leave out itemPrice');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('checks the lines and sections of a quote alike at any depth', async () => {
+	/** Puts a section inside three others. */
+	const deep = (inner: object, more: object = {}) =>
+		[1, 2, 3].reduce<object>(
+			(section, n) => ({ name: `S${n}`, ...more, sections: [section] }),
+			inner,
+		);
+	const create = (inner: object) =>
+		api.quotes.create({
+			jobId: 1042,
+			title: 'Bathroom',
+			dueDays: 30,
+			sections: [deep(inner)],
+		} as never);
+	const at = 'sections.0.sections.0.sections.0.sections.0';
+	for (const [inner, place] of [
+		[7, at],
+		[{}, `${at}.name`],
+		[{ name: 'A', colour: 'red' }, at],
+		[{ name: 'A', lineItems: [{ itemQuantity: '2' }] }, 'itemQuantity'],
+		[{ name: 'A', lineItems: [{ itemName: 5 }] }, 'itemName'],
+		[{ name: 'A', lineItems: [{ itemNmae: 'Tap' }] }, 'lineItems.0'],
+	] as const)
+		await expect(create(inner as object)).rejects.toThrow(place);
+	const update = (inner: object, more: object) =>
+		api.quotes.updateDraft({
+			jobId: 1042,
+			quoteId: 640,
+			sections: [deep(inner, more)],
+		} as never);
+	const once = { sectionLineItemMultiplier: 1 };
+	// Fergus would count a section once when its multiplier is missing.
+	await expect(update({ name: 'A' }, once)).rejects.toThrow(
+		`${at}.sectionLineItemMultiplier: Give sectionLineItemMultiplier`,
+	);
+	await expect(update({ name: 'A', ...once }, {})).rejects.toThrow(
+		'Give sectionLineItemMultiplier',
+	);
+	expect(mock).not.toHaveBeenCalled();
+	const line = { itemName: 'Tap', itemQuantity: 2, itemPrice: 80.5 };
+	reply({ id: 640 });
+	await create({ name: 'A', lineItems: [line] });
+	expect(sent().sections).toEqual([deep({ name: 'A', lineItems: [line] })]);
+	reply({ id: 640 });
+	const thrice = { name: 'A', sectionLineItemMultiplier: 3, lineItems: [line] };
+	await update(thrice, once);
+	expect(sent().sections).toEqual([deep(thrice, once)]);
+});
+
+test('takes no reply in another shape for a finished change', async () => {
+	const accept = () => api.quotes.accept({ quoteId: '640', acceptedBy: 'Ana' });
+	const done = { id: 640, versionNumber: 1, jobId: 1042 };
+	reply(done);
+	expect(await accept()).toMatchObject({ data: done });
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await accept()).toBeNull();
+	for (const body of [
+		{},
+		[],
+		true,
+		{ result: 'success' },
+		{ result: 'success', data: null },
+		{ result: 'success', data: 'private' },
+		{ result: 'success', data: {} },
+		{ result: 'success', data: { ...done, id: ['private'] } },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(body));
+		const error: Error = await accept().then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+		expect(error.message).toContain('a shape this operation does not know');
+		expect(error.message).toContain('Check the outcome before retrying.');
+		expect(error.message).not.toContain('private');
+	}
+	// Fergus names the outcome beside the data.
+	mock.mockResolvedValueOnce(Response.json({ result: 'failed', data: done }));
+	await expect(accept()).rejects.toThrow('the answer reports an error');
+	// A record without its id is no record.
+	reply({ description: 'Order the tiles' }, 201);
+	await expect(
+		api.tasks.create({ description: 'Order the tiles' }),
+	).rejects.toThrow('at data.id');
+});
+
+test('replacing a contact or a custom field says what happens to every part', async () => {
+	const contact = {
+		contactId: 733,
+		firstName: 'Ana',
+		contactItems: [
+			{ contactType: 'email' as const, contactValue: 'ana@example.com' },
+		],
+	};
+	await expect(
+		api.contacts.replace({ ...contact, isMain: false } as never),
+	).rejects.toThrow('isBilling');
+	await expect(
+		api.contacts.replace({ ...contact, isBilling: true } as never),
+	).rejects.toThrow('isMain');
+	const field = {
+		entityType: 'job' as const,
+		id: '9',
+		label: 'Colour',
+		required: true,
+	};
+	await expect(
+		api.customFields.replace({ ...field, validation: null } as never),
+	).rejects.toThrow('options');
+	await expect(
+		api.customFields.replace({ ...field, options: ['Blue'] } as never),
+	).rejects.toThrow('validation');
+	expect(mock).not.toHaveBeenCalled();
+	reply({ id: 733 });
+	await api.contacts.replace({ ...contact, isMain: false, isBilling: false });
+	expect(sent()).toMatchObject({ isMain: false, isBilling: false });
+	reply({ id: '9' });
+	await api.customFields.replace({ ...field, options: null, validation: null });
+	expect(sent()).toEqual({
+		label: 'Colour',
+		required: true,
+		options: null,
+		validation: null,
+	});
+});
+
+test('takes the start of the calendar in every form that Fergus shows', async () => {
+	for (const filterDateFrom of [
+		'2025-12-02T00:00:00+13:00',
+		'2025-12-02T00:00:00+1300',
+		'2026-02-02T00:00:00Z',
+		'2026-02-02T00:00:00',
+	]) {
+		reply([]);
+		await api.calendarEvents.list({ filterDateFrom });
+		const [address] = mock.mock.calls.at(-1)!;
+		expect(new URL(String(address)).searchParams.get('filterDateFrom')).toBe(
+			filterDateFrom,
+		);
+	}
+	mock.mockClear();
+	for (const filterDateFrom of [
+		'tomorrow',
+		'2026-02-30T00:00:00',
+		'2026-02-02',
+	])
+		await expect(api.calendarEvents.list({ filterDateFrom })).rejects.toThrow(
+			'Give a date and time',
+		);
 	expect(mock).not.toHaveBeenCalled();
 });
 

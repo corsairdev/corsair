@@ -209,7 +209,7 @@ await corsair.fergus.api.customFields.list({ entityType: 'job' });
 
 `customFields.replace`
 
-Replace the label, required flag, options and limits of a custom field. Send all of them. It works only with a personal access token.
+Replace the label, required flag, options and limits of a custom field. Send all of them: options and validation as customFields.list shows them, or null to remove them. It works only with a personal access token.
 
 **Risk:** `destructive`
 
@@ -217,8 +217,10 @@ Replace the label, required flag, options and limits of a custom field. Send all
 await corsair.fergus.api.customFields.replace({
 	entityType: 'job',
 	id: 9,
-	label: 'example',
-	required: true,
+	validation: null,
+	label: 'Colour',
+	required: false,
+	options: ['Blue', 'Red'],
 });
 ```
 
@@ -228,10 +230,10 @@ await corsair.fergus.api.customFields.replace({
 |------|------|----------|-------------|
 | `entityType` | `string \| number` | Yes | The kind of record a custom field is on: job; phase, a phase of a job; quote; invoice, a customer invoice; customer; site; supplier; enquiry; purchase_order; or supplier_invoice, an invoice or credit received from a supplier. A deleted customer, site, enquiry or purchase order counts as no record when reading or setting one record's values. |
 | `id` | `string \| number` | Yes | — |
-| `validation` | `object \| null` | No | Optional limits on a field's values. min and max bound the number for int and decimal fields, and the number of characters for string fields. regex applies to string fields only. |
+| `validation` | `object \| null` | Yes | Optional limits on a field's values. min and max bound the number for int and decimal fields, and the number of characters for string fields. regex applies to string fields only. |
 | `label` | `string` | Yes | Name shown to users. 1 to 255 characters. |
 | `required` | `boolean` | Yes | Whether Fergus AI asks for a value when the record is saved. The API doesn't enforce it. |
-| `options` | `string[] \| null` | No | The choices, in order, for enum fields. Removing a choice doesn't change values that already hold it. |
+| `options` | `string[] \| null` | Yes | The choices, in order, for enum fields. Removing a choice doesn't change values that already hold it. |
 
 <AccordionGroup>
 <Accordion title="validation full type">

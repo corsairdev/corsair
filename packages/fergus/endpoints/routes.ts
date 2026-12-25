@@ -191,7 +191,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. quotes.get does not show sectionLineItemMultiplier, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one: ask, or check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away.',
+			'Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. Every section, inner ones too, needs sectionLineItemMultiplier: quotes.get does not show it, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one. Ask the person when you do not know it, and check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away.',
 	},
 	'quotes.list': {
 		method: 'GET',
@@ -239,7 +239,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made.',
+			'Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made. The reply is null when Fergus accepts it without details.',
 	},
 	'quotes.decline': {
 		method: 'POST',
@@ -424,7 +424,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a contact. isMain and isBilling are false unless you send them. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace.',
+			'Change a contact. Say for isMain and isBilling what they are now, because Fergus takes the role away when they are missing. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace.',
 	},
 	'enquiries.list': {
 		method: 'GET',
@@ -857,7 +857,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the label, required flag, options and limits of a custom field. Send all of them. It works only with a personal access token.',
+			'Replace the label, required flag, options and limits of a custom field. Send all of them: options and validation as customFields.list shows them, or null to remove them. It works only with a personal access token.',
 	},
 	'customFields.archive': {
 		method: 'POST',

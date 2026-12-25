@@ -13,7 +13,7 @@ Part of the [Fergus API reference](/plugins/fergus/api), which lists every opera
 
 `quotes.accept`
 
-Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made.
+Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made. The reply is null when Fergus accepts it without details.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -113,7 +113,6 @@ await corsair.fergus.api.quotes.create({
     combined?: boolean,
     lineItemMultiplier?: number
   }[],
-  sectionLineItemMultiplier?: number,
   parentSectionId?: string | number,
   description?: string,
   sortOrder?: number,
@@ -131,6 +130,7 @@ await corsair.fergus.api.quotes.create({
     isCombined?: boolean,
     combinedItemName?: string
   }[],
+  sectionLineItemMultiplier?: number,
   sections?: {
     name: string,
     favouriteSectionId?: string | number | {
@@ -143,7 +143,6 @@ await corsair.fergus.api.quotes.create({
       combined?: boolean,
       lineItemMultiplier?: number
     }[],
-    sectionLineItemMultiplier?: number,
     parentSectionId?: string | number,
     description?: string,
     sortOrder?: number,
@@ -161,7 +160,8 @@ await corsair.fergus.api.quotes.create({
       isCombined?: boolean,
       combinedItemName?: string
     }[],
-    sections?: JsonValue[]
+    sectionLineItemMultiplier?: number,
+    sections?: (recursive)[]
   }[]
 }[]
 ```
@@ -1018,7 +1018,7 @@ await corsair.fergus.api.quotes.publish({ quoteId: 640 });
 
 `quotes.updateDraft`
 
-Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. quotes.get does not show sectionLineItemMultiplier, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one: ask, or check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away.
+Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. Every section, inner ones too, needs sectionLineItemMultiplier: quotes.get does not show it, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one. Ask the person when you do not know it, and check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away.
 
 **Risk:** `destructive`
 
@@ -1066,7 +1066,6 @@ await corsair.fergus.api.quotes.updateDraft({
     combined?: boolean,
     lineItemMultiplier?: number
   }[],
-  sectionLineItemMultiplier?: number,
   parentSectionId?: string | number,
   description?: string,
   sortOrder?: number,
@@ -1084,6 +1083,7 @@ await corsair.fergus.api.quotes.updateDraft({
     isCombined?: boolean,
     combinedItemName?: string
   }[],
+  sectionLineItemMultiplier: number,
   sections?: {
     name: string,
     favouriteSectionId?: string | number | {
@@ -1096,7 +1096,6 @@ await corsair.fergus.api.quotes.updateDraft({
       combined?: boolean,
       lineItemMultiplier?: number
     }[],
-    sectionLineItemMultiplier?: number,
     parentSectionId?: string | number,
     description?: string,
     sortOrder?: number,
@@ -1114,7 +1113,8 @@ await corsair.fergus.api.quotes.updateDraft({
       isCombined?: boolean,
       combinedItemName?: string
     }[],
-    sections?: JsonValue[]
+    sectionLineItemMultiplier: number,
+    sections?: (recursive)[]
   }[]
 }[]
 ```

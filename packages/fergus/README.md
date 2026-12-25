@@ -26,7 +26,7 @@ pnpm add @corsair-dev/fergus
 | `contacts.create` | `fergus.api.contacts.create` | `write` | Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it. isMain is for sites: the main contact of a customer is set with customers.replace. |
 | `contacts.get` | `fergus.api.contacts.get` | `read` | Get one contact. |
 | `contacts.list` | `fergus.api.contacts.list` | `read` | List or search the contacts of customers and sites. |
-| `contacts.replace` | `fergus.api.contacts.replace` | `destructive` | Change a contact. isMain and isBilling are false unless you send them. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace. |
+| `contacts.replace` | `fergus.api.contacts.replace` | `destructive` | Change a contact. Say for isMain and isBilling what they are now, because Fergus takes the role away when they are missing. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace. |
 | `customers.create` | `fergus.api.customers.create` | `write` | Create a customer with a main contact. |
 | `customers.delete` | `fergus.api.customers.delete` | `destructive` | Delete a customer. |
 | `customers.get` | `fergus.api.customers.get` | `read` | Get one customer. |
@@ -35,7 +35,7 @@ pnpm add @corsair-dev/fergus
 | `customFields.archive` | `fergus.api.customFields.archive` | `write` | Hide a custom field with its values. customFields.restore brings them back. It works only with a personal access token. |
 | `customFields.create` | `fergus.api.customFields.create` | `write` | Create a custom field. It works only with a personal access token. |
 | `customFields.list` | `fergus.api.customFields.list` | `read` | List the custom fields of a kind of record. It works only with a personal access token. |
-| `customFields.replace` | `fergus.api.customFields.replace` | `destructive` | Replace the label, required flag, options and limits of a custom field. Send all of them. It works only with a personal access token. |
+| `customFields.replace` | `fergus.api.customFields.replace` | `destructive` | Replace the label, required flag, options and limits of a custom field. Send all of them: options and validation as customFields.list shows them, or null to remove them. It works only with a personal access token. |
 | `customFields.restore` | `fergus.api.customFields.restore` | `write` | Bring back an archived custom field with its values. It works only with a personal access token. |
 | `customFieldValues.get` | `fergus.api.customFieldValues.get` | `read` | Get the custom field values of a record. It works only with a personal access token. |
 | `customFieldValues.getMany` | `fergus.api.customFieldValues.getMany` | `read` | Get the custom field values of up to 100 records. It works only with a personal access token. |
@@ -76,7 +76,7 @@ pnpm add @corsair-dev/fergus
 | `pricebooks.search` | `fergus.api.pricebooks.search` | `read` | Search the items of all price books, or of the suppliers you name with allSuppliers false. |
 | `pricingTiers.get` | `fergus.api.pricingTiers.get` | `read` | Get one pricing tier. |
 | `pricingTiers.list` | `fergus.api.pricingTiers.list` | `read` | List pricing tiers. |
-| `quotes.accept` | `fergus.api.quotes.accept` | `destructive` | Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made. |
+| `quotes.accept` | `fergus.api.quotes.accept` | `destructive` | Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made. The reply is null when Fergus accepts it without details. |
 | `quotes.create` | `fergus.api.quotes.create` | `write` | Make a draft quote for a job of type Quote or Estimate. quotes.publish shows it to the customer. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away. |
 | `quotes.decline` | `fergus.api.quotes.decline` | `destructive` | Decline a quote for a customer. |
 | `quotes.get` | `fergus.api.quotes.get` | `read` | Get one quote with its sections and lines. |
@@ -85,7 +85,7 @@ pnpm add @corsair-dev/fergus
 | `quotes.listForJob` | `fergus.api.quotes.listForJob` | `read` | List the quotes of a job with their lines. |
 | `quotes.markAsSent` | `fergus.api.quotes.markAsSent` | `destructive` | Mark a quote as sent, or with isSent false as not sent. |
 | `quotes.publish` | `fergus.api.quotes.publish` | `destructive` | Publish a quote. It is no longer a draft, and the customer can see it. |
-| `quotes.updateDraft` | `fergus.api.quotes.updateDraft` | `destructive` | Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. quotes.get does not show sectionLineItemMultiplier, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one: ask, or check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away. |
+| `quotes.updateDraft` | `fergus.api.quotes.updateDraft` | `destructive` | Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. Every section, inner ones too, needs sectionLineItemMultiplier: quotes.get does not show it, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one. Ask the person when you do not know it, and check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away. |
 | `quotes.void` | `fergus.api.quotes.void` | `destructive` | Void a quote. |
 | `sites.archive` | `fergus.api.sites.archive` | `write` | Archive a site. sites.restore brings it back. |
 | `sites.create` | `fergus.api.sites.create` | `write` | Create a site with a contact and an address. |

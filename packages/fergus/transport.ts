@@ -105,6 +105,9 @@ function parse(text: string) {
 function refused(route: Route, data: unknown) {
 	const { error, errors, success, ok } = Object(data);
 	return (
+		// Fergus names the outcome beside the data.
+		(typeof Object(data).result === 'string' &&
+			Object(data).result !== 'success') ||
 		success === false ||
 		ok === false ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))

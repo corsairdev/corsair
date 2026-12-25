@@ -21,131 +21,141 @@ const open = z.json();
 const instant = z.iso.datetime({ offset: true });
 const day = z.iso.date();
 
+const FRACTION = 'Give discountRate as a fraction, such as 0.1 for 10 %';
+const MULTIPLIER =
+	'Give sectionLineItemMultiplier, 1 for a section that counts once. quotes.get does not show it, so ask the person when you do not know it';
 const FROM_BOOK = [
 	'itemName',
 	'itemPrice',
 	'itemCost',
 	'salesAccountId',
 	'isLabour',
-];
-/** Fergus drops a price, cost or name beside a price book item, and the quote would carry another price than the one asked for. Sections can hold sections, at any depth. */
-// The inner sections are open JSON, so every part is looked at before it is used.
-function quoteFault(sections: unknown): string | undefined {
-	for (const section of Array.isArray(sections) ? sections : []) {
-		const { lineItems, sections: inner } = Object(section);
-		for (const line of Array.isArray(lineItems) ? lineItems : []) {
-			const item = Object(line);
-			const extra = FROM_BOOK.find((name) => item[name] !== undefined);
-			if (item.priceBookLineItemId !== undefined && extra)
-				return `Leave out ${extra}: the price book sets it for a line with priceBookLineItemId`;
-			const rate = item.discountRate;
-			if (
-				rate !== undefined &&
-				!(typeof rate === 'number' && rate >= 0 && rate <= 1)
-			)
-				return 'Give discountRate as a fraction, such as 0.1 for 10 %';
-		}
-		const fault = quoteFault(inner);
-		if (fault) return fault;
-	}
-	return undefined;
-}
-
-const upsertQuoteSectionInput = z.strictObject({
-	name: z.string(),
-	favouriteSectionId: z
-		.union([
-			id,
-			z.strictObject({
-				value: z.number(),
-				combined: z.boolean().optional(),
-				lineItemMultiplier: z
-					.number()
-					.optional()
-					.describe('How many times the lines of the favourite count.'),
-			}),
-		])
-		.optional(),
-	favouriteSectionIds: z
-		.union([
-			z.array(id),
-			z.array(
-				z.strictObject({
-					value: z.number(),
-					combined: z.boolean().optional(),
-					lineItemMultiplier: z
-						.number()
-						.optional()
-						.describe('How many times the lines of the favourite count.'),
-				}),
+] as const;
+/** One line of a quote. */
+const quoteLine = z
+	.strictObject({
+		quoteLineItemId: id.optional(),
+		priceBookLineItemId: id
+			.optional()
+			.describe(
+				'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
 			),
-		])
-		.optional(),
+		itemName: z
+			.string()
+			.optional()
+			.describe('The name of a line without a price book item.'),
+		itemQuantity: z
+			.number()
+			.optional()
+			.describe('How many. 1 when you leave it out.'),
+		itemPrice: z
+			.number()
+			.optional()
+			.describe(
+				'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
+			),
+		itemCost: z
+			.number()
+			.optional()
+			.describe(
+				'What one costs you, for a line without a price book item. 0 when you leave it out.',
+			),
+		salesAccountId: id
+			.optional()
+			.describe(
+				'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
+			),
+		discountRate: z
+			.number()
+			.min(0, FRACTION)
+			.max(1, FRACTION)
+			.optional()
+			.describe(
+				'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
+			),
+		isLabour: z
+			.boolean()
+			.optional()
+			.describe(
+				'Whether the line is labour, for a line without a price book item.',
+			),
+		sortOrder: z.number().optional(),
+		isCombined: z.boolean().optional(),
+		combinedItemName: z.string().optional(),
+	})
+	// Fergus drops a price, cost or name beside a price book item, and the quote would carry another price than the one asked for.
+	.superRefine((line, ctx) => {
+		const extra = FROM_BOOK.find((name) => line[name] !== undefined);
+		if (line.priceBookLineItemId !== undefined && extra)
+			ctx.addIssue({
+				code: 'custom',
+				message: `Leave out ${extra}: the price book sets it for a line with priceBookLineItemId`,
+			});
+	});
+const favourite = z.strictObject({
+	value: z.number(),
+	combined: z.boolean().optional(),
+	lineItemMultiplier: z
+		.number()
+		.optional()
+		.describe('How many times the lines of the favourite count.'),
+});
+const sectionFields = {
+	name: z.string(),
+	favouriteSectionId: z.union([id, favourite]).optional(),
+	favouriteSectionIds: z.union([z.array(id), z.array(favourite)]).optional(),
+	parentSectionId: id.optional(),
+	description: z.string().optional(),
+	sortOrder: z.number().optional(),
+	lineItems: z.array(quoteLine).optional(),
+};
+const newSectionFields = z.strictObject({
+	...sectionFields,
 	sectionLineItemMultiplier: z
 		.number()
 		.optional()
 		.describe(
-			'How many times the lines of this section count. 1 when you leave it out. quotes.get does not show it.',
+			'How many times the lines of this section count. 1 when you leave it out.',
 		),
-	parentSectionId: id.optional(),
-	description: z.string().optional(),
-	sortOrder: z.number().optional(),
-	lineItems: z
-		.array(
-			z.strictObject({
-				quoteLineItemId: id.optional(),
-				priceBookLineItemId: id
-					.optional()
-					.describe(
-						'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
-					),
-				itemName: z
-					.string()
-					.optional()
-					.describe('The name of a line without a price book item.'),
-				itemQuantity: z
-					.number()
-					.optional()
-					.describe('How many. 1 when you leave it out.'),
-				itemPrice: z
-					.number()
-					.optional()
-					.describe(
-						'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
-					),
-				itemCost: z
-					.number()
-					.optional()
-					.describe(
-						'What one costs you, for a line without a price book item. 0 when you leave it out.',
-					),
-				salesAccountId: id
-					.optional()
-					.describe(
-						'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
-					),
-				discountRate: z
-					.number()
-					.min(0)
-					.max(1)
-					.optional()
-					.describe(
-						'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
-					),
-				isLabour: z
-					.boolean()
-					.optional()
-					.describe(
-						'Whether the line is labour, for a line without a price book item.',
-					),
-				sortOrder: z.number().optional(),
-				isCombined: z.boolean().optional(),
-				combinedItemName: z.string().optional(),
-			}),
-		)
-		.optional(),
-	sections: z.array(open).optional(),
 });
+const savedSectionFields = z.strictObject({
+	...sectionFields,
+	sectionLineItemMultiplier: z
+		.number({ error: MULTIPLIER })
+		.describe(
+			'How many times the lines of this section count, 1 for once. quotes.get does not show it: ask the person when you do not know it.',
+		),
+});
+type NewSection = z.input<typeof newSectionFields> & {
+	sections?: NewSection[];
+};
+type SavedSection = z.input<typeof savedSectionFields> & {
+	sections?: SavedSection[];
+};
+/** A section of a new quote. It can hold sections, at any depth, and all of them are checked alike. */
+const newSection: z.ZodType<NewSection, NewSection> = newSectionFields.extend({
+	sections: z.array(z.lazy(() => newSection)).optional(),
+});
+/** A section that takes the place of a saved one. Fergus counts it once when the multiplier is missing, so it is needed here. */
+const savedSection: z.ZodType<SavedSection, SavedSection> =
+	savedSectionFields.extend({
+		sections: z.array(z.lazy(() => savedSection)).optional(),
+	});
+
+/** A record that was saved has an id. */
+const SAVED = { path: ['data', 'id'], message: 'The id is missing' };
+
+/** A moment as the calendar filter takes it: with an offset such as +13:00 or +1300, or without one for UTC. */
+const calendarTime = z
+	.string()
+	.refine(
+		(value) =>
+			z.iso
+				.datetime({ offset: true, local: true })
+				.safeParse(value.replace(/([+-]\d{2})(\d{2})$/, '$1:$2')).success,
+		'Give a date and time such as 2027-06-01T00:00:00+13:00',
+	);
+
 const contactItemPayloadInput = z.strictObject({
 	id: id.optional(),
 	contactType: z
@@ -1288,227 +1298,21 @@ export const fergusEndpointInputSchemas = {
 			.optional(),
 		sortField: z.enum(['id', 'versionNumber']).optional(),
 	}),
-	'quotes.create': z
-		.strictObject({
-			jobId: segment,
-			title: z.string().min(1),
-			description: z.string().optional(),
-			dueDays: z.number().min(7).max(180),
-			versionNumber: z.number().optional(),
-			sections: z.array(
-				z.strictObject({
-					name: z.string(),
-					favouriteSectionId: z
-						.union([
-							id,
-							z.strictObject({
-								value: z.number(),
-								combined: z.boolean().optional(),
-								lineItemMultiplier: z
-									.number()
-									.optional()
-									.describe('How many times the lines of the favourite count.'),
-							}),
-						])
-						.optional(),
-					favouriteSectionIds: z
-						.union([
-							z.array(id),
-							z.array(
-								z.strictObject({
-									value: z.number(),
-									combined: z.boolean().optional(),
-									lineItemMultiplier: z
-										.number()
-										.optional()
-										.describe(
-											'How many times the lines of the favourite count.',
-										),
-								}),
-							),
-						])
-						.optional(),
-					sectionLineItemMultiplier: z
-						.number()
-						.optional()
-						.describe(
-							'How many times the lines of this section count. 1 when you leave it out. quotes.get does not show it.',
-						),
-					parentSectionId: id.optional(),
-					description: z.string().optional(),
-					sortOrder: z.number().optional(),
-					lineItems: z
-						.array(
-							z.strictObject({
-								quoteLineItemId: id.optional(),
-								priceBookLineItemId: id
-									.optional()
-									.describe(
-										'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
-									),
-								itemName: z
-									.string()
-									.optional()
-									.describe('The name of a line without a price book item.'),
-								itemQuantity: z
-									.number()
-									.optional()
-									.describe('How many. 1 when you leave it out.'),
-								itemPrice: z
-									.number()
-									.optional()
-									.describe(
-										'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
-									),
-								itemCost: z
-									.number()
-									.optional()
-									.describe(
-										'What one costs you, for a line without a price book item. 0 when you leave it out.',
-									),
-								salesAccountId: id
-									.optional()
-									.describe(
-										'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
-									),
-								discountRate: z
-									.number()
-									.min(0)
-									.max(1)
-									.optional()
-									.describe(
-										'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
-									),
-								isLabour: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the line is labour, for a line without a price book item.',
-									),
-								sortOrder: z.number().optional(),
-								isCombined: z.boolean().optional(),
-								combinedItemName: z.string().optional(),
-							}),
-						)
-						.optional(),
-					sections: z.array(upsertQuoteSectionInput).optional(),
-				}),
-			),
-		})
-		.superRefine((value, ctx) => {
-			const message = quoteFault(value.sections);
-			if (message) ctx.addIssue({ code: 'custom', message });
-		}),
-	'quotes.updateDraft': z
-		.strictObject({
-			jobId: segment,
-			quoteId: segment,
-			title: z.string().optional(),
-			description: z.string().optional(),
-			sections: z.array(
-				z.strictObject({
-					name: z.string(),
-					favouriteSectionId: z
-						.union([
-							id,
-							z.strictObject({
-								value: z.number(),
-								combined: z.boolean().optional(),
-								lineItemMultiplier: z
-									.number()
-									.optional()
-									.describe('How many times the lines of the favourite count.'),
-							}),
-						])
-						.optional(),
-					favouriteSectionIds: z
-						.union([
-							z.array(id),
-							z.array(
-								z.strictObject({
-									value: z.number(),
-									combined: z.boolean().optional(),
-									lineItemMultiplier: z
-										.number()
-										.optional()
-										.describe(
-											'How many times the lines of the favourite count.',
-										),
-								}),
-							),
-						])
-						.optional(),
-					sectionLineItemMultiplier: z
-						.number()
-						.optional()
-						.describe(
-							'How many times the lines of this section count. 1 when you leave it out. quotes.get does not show it.',
-						),
-					parentSectionId: id.optional(),
-					description: z.string().optional(),
-					sortOrder: z.number().optional(),
-					lineItems: z
-						.array(
-							z.strictObject({
-								quoteLineItemId: id.optional(),
-								priceBookLineItemId: id
-									.optional()
-									.describe(
-										'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
-									),
-								itemName: z
-									.string()
-									.optional()
-									.describe('The name of a line without a price book item.'),
-								itemQuantity: z
-									.number()
-									.optional()
-									.describe('How many. 1 when you leave it out.'),
-								itemPrice: z
-									.number()
-									.optional()
-									.describe(
-										'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
-									),
-								itemCost: z
-									.number()
-									.optional()
-									.describe(
-										'What one costs you, for a line without a price book item. 0 when you leave it out.',
-									),
-								salesAccountId: id
-									.optional()
-									.describe(
-										'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
-									),
-								discountRate: z
-									.number()
-									.min(0)
-									.max(1)
-									.optional()
-									.describe(
-										'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
-									),
-								isLabour: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the line is labour, for a line without a price book item.',
-									),
-								sortOrder: z.number().optional(),
-								isCombined: z.boolean().optional(),
-								combinedItemName: z.string().optional(),
-							}),
-						)
-						.optional(),
-					sections: z.array(upsertQuoteSectionInput).optional(),
-				}),
-			),
-		})
-		.superRefine((value, ctx) => {
-			const message = quoteFault(value.sections);
-			if (message) ctx.addIssue({ code: 'custom', message });
-		}),
+	'quotes.create': z.strictObject({
+		jobId: segment,
+		title: z.string().min(1),
+		description: z.string().optional(),
+		dueDays: z.number().min(7).max(180),
+		versionNumber: z.number().optional(),
+		sections: z.array(newSection),
+	}),
+	'quotes.updateDraft': z.strictObject({
+		jobId: segment,
+		quoteId: segment,
+		title: z.string().optional(),
+		description: z.string().optional(),
+		sections: z.array(savedSection),
+	}),
 	'quotes.list': z.strictObject({
 		pageSize: z
 			.number()
@@ -1790,11 +1594,10 @@ export const fergusEndpointInputSchemas = {
 		company: z.string().optional(),
 		isMain: z
 			.boolean()
-			.optional()
 			.describe(
 				'Whether this is the main contact of a site. Fergus refuses true for the contact of a customer.',
 			),
-		isBilling: z.boolean().optional(),
+		isBilling: z.boolean(),
 		contactItems: z.array(contactItemPayloadInput).min(1),
 	}),
 	'enquiries.list': z.strictObject({
@@ -2058,7 +1861,7 @@ export const fergusEndpointInputSchemas = {
 		filterNonJobEventsOnly: z.boolean().optional(),
 		filterUnassignedEventsOnly: z.boolean().optional(),
 		filterActiveOnly: z.boolean().optional(),
-		filterDateFrom: instant
+		filterDateFrom: calendarTime
 			.optional()
 			.describe(
 				'The start date for filtering calendar events, in ISO 8601 format. - The time portion is discarded only the date is used. - A timezone offset (+/-HH:MM or +/-HHMM) is expected to ensure accurate timezone interpretation. - If none is provided, the value will be treated as UTC. Defaults to the current day if not provided.',
@@ -2515,7 +2318,6 @@ export const fergusEndpointInputSchemas = {
 		id: segment,
 		validation: customFieldValidationRequestInput
 			.nullable()
-			.optional()
 			.describe(
 				"Optional limits on a field's values. min and max bound the number for int and decimal fields, and the number of characters for string fields. regex applies to string fields only.",
 			),
@@ -2528,7 +2330,6 @@ export const fergusEndpointInputSchemas = {
 		options: z
 			.array(z.string())
 			.nullable()
-			.optional()
 			.describe(
 				"The choices, in order, for enum fields. Removing a choice doesn't change values that already hold it.",
 			),
@@ -2677,24 +2478,28 @@ export const fergusEndpointOutputSchemas = {
 		data: z.array(jobReply),
 		paging: paginationReply.nullish(),
 	}),
-	'jobs.create': z.looseObject({ result: text.nullish(), data: jobReply }),
+	'jobs.create': z
+		.looseObject({ result: text.nullish(), data: jobReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'jobs.get': z.looseObject({ result: text.nullish(), data: jobReply }),
-	'jobs.updateDraft': z.looseObject({ result: text.nullish(), data: jobReply }),
+	'jobs.updateDraft': z
+		.looseObject({ result: text.nullish(), data: jobReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'jobs.archive': z.null(),
-	'jobs.finalise': z.looseObject({ result: text.nullish(), data: jobReply }),
+	'jobs.finalise': z
+		.looseObject({ result: text.nullish(), data: jobReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'phases.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(jobPhaseReply),
 	}),
-	'phases.create': z.looseObject({
-		result: text.nullish(),
-		data: jobPhaseReply,
-	}),
+	'phases.create': z
+		.looseObject({ result: text.nullish(), data: jobPhaseReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'phases.get': z.looseObject({ result: text.nullish(), data: jobPhaseReply }),
-	'phases.update': z.looseObject({
-		result: text.nullish(),
-		data: jobPhaseReply,
-	}),
+	'phases.update': z
+		.looseObject({ result: text.nullish(), data: jobPhaseReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'phases.void': z.null(),
 	'phases.markReadyForInvoice': z.null(),
 	'phases.reopen': z.null(),
@@ -2877,122 +2682,126 @@ export const fergusEndpointOutputSchemas = {
 		data: z.array(quoteReply),
 		paging: paginationReply.nullish(),
 	}),
-	'quotes.create': z.looseObject({ result: text.nullish(), data: quoteReply }),
-	'quotes.updateDraft': z.looseObject({
-		result: text.nullish(),
-		data: z.looseObject({
-			id: text.nullish(),
-			versionNumber: count.nullish(),
-			jobId: text.nullish(),
-			guid: text.nullish(),
-			title: text.nullish(),
-			description: text.nullish(),
-			footerText: text.nullish(),
-			quoteDate: text.nullish(),
-			isSent: flag.nullish(),
-			isAccepted: flag.nullish(),
-			isSuperseded: flag.nullish(),
-			isLocked: flag.nullish(),
-			isDraft: flag.nullish(),
-			createdAt: text.nullish(),
-			lastModified: text.nullish(),
-			publishedAt: text.nullish(),
-			dueDate: text.nullish(),
-			declinedAt: text.nullish(),
-			voidedAt: text.nullish(),
-			acceptedAt: text.nullish(),
-			dueDays: text.nullish(),
-			acceptedBy: text.nullish(),
-			attn: text.nullish(),
-			receiverPostalAddress: text.nullish(),
-			receiverFullName: text.nullish(),
-			jobNo: count.nullish(),
-			totals: quoteTotalReply.nullish(),
-			quoteConfig: quoteConfigReply.nullish(),
-			sections: z
-				.array(
-					z.looseObject({
-						sectionId: text.nullish(),
-						name: text.nullish(),
-						sortOrder: count.nullish(),
-						parentSectionId: text.nullish(),
-						description: text.nullish(),
-						selectionMode: text.nullish(),
-						sectionConfig: z
-							.looseObject({
-								showAllLineItems: flag.nullish(),
-								showPrices: flag.nullish(),
-								showTotals: flag.nullish(),
-								showSummary: flag.nullish(),
-								showQuantities: flag.nullish(),
-							})
-							.nullish(),
-						lineItems: z
-							.array(
-								z.looseObject({
-									quoteLineItemId: text.nullish(),
-									priceBookLineItemId: text.nullish(),
-									itemName: text.nullish(),
-									itemQuantity: count.nullish(),
-									unitOfMeasureSell: open.nullish(),
-									itemPrice: count.nullish(),
-									itemRrp: count.nullish(),
-									itemCost: count.nullish(),
-									salesAccountId: text.nullish(),
-									isLabour: flag.nullish(),
-									sortOrder: count.nullish(),
-									discountRate: count.nullish(),
-									isCombined: flag.nullish(),
-									combinedItemId: text.nullish(),
-									combinedItemName: text.nullish(),
-								}),
-							)
-							.nullish(),
-						sections: z.array(quoteSectionReply).nullish(),
-					}),
-				)
-				.nullish(),
-			deposit: z
-				.looseObject({
-					optionType: text.nullish(),
-					optionValue: count.nullish(),
-					isPaid: flag.nullish(),
-					invoiceGuid: text.nullish(),
-					invoiceUrl: text.nullish(),
-				})
-				.nullish(),
-			links: z
-				.array(
-					z.looseObject({
-						href: text.nullish(),
-						rel: text.nullish(),
-						type: text.nullish(),
-					}),
-				)
-				.nullish(),
-			lineItems: z
-				.array(
-					z.looseObject({
-						quoteLineItemId: text.nullish(),
-						priceBookLineItemId: text.nullish(),
-						itemName: text.nullish(),
-						itemQuantity: count.nullish(),
-						unitOfMeasureSell: text.nullish(),
-						itemPrice: count.nullish(),
-						itemRrp: count.nullish(),
-						itemCost: count.nullish(),
-						salesAccountId: text.nullish(),
-						isLabour: flag.nullish(),
-						sortOrder: count.nullish(),
-						discountRate: count.nullish(),
-						isCombined: flag.nullish(),
-						combinedItemId: text.nullish(),
-						combinedItemName: text.nullish(),
-					}),
-				)
-				.nullish(),
-		}),
-	}),
+	'quotes.create': z
+		.looseObject({ result: text.nullish(), data: quoteReply })
+		.refine(({ data }) => data.id != null, SAVED),
+	'quotes.updateDraft': z
+		.looseObject({
+			result: text.nullish(),
+			data: z.looseObject({
+				id: text.nullish(),
+				versionNumber: count.nullish(),
+				jobId: text.nullish(),
+				guid: text.nullish(),
+				title: text.nullish(),
+				description: text.nullish(),
+				footerText: text.nullish(),
+				quoteDate: text.nullish(),
+				isSent: flag.nullish(),
+				isAccepted: flag.nullish(),
+				isSuperseded: flag.nullish(),
+				isLocked: flag.nullish(),
+				isDraft: flag.nullish(),
+				createdAt: text.nullish(),
+				lastModified: text.nullish(),
+				publishedAt: text.nullish(),
+				dueDate: text.nullish(),
+				declinedAt: text.nullish(),
+				voidedAt: text.nullish(),
+				acceptedAt: text.nullish(),
+				dueDays: text.nullish(),
+				acceptedBy: text.nullish(),
+				attn: text.nullish(),
+				receiverPostalAddress: text.nullish(),
+				receiverFullName: text.nullish(),
+				jobNo: count.nullish(),
+				totals: quoteTotalReply.nullish(),
+				quoteConfig: quoteConfigReply.nullish(),
+				sections: z
+					.array(
+						z.looseObject({
+							sectionId: text.nullish(),
+							name: text.nullish(),
+							sortOrder: count.nullish(),
+							parentSectionId: text.nullish(),
+							description: text.nullish(),
+							selectionMode: text.nullish(),
+							sectionConfig: z
+								.looseObject({
+									showAllLineItems: flag.nullish(),
+									showPrices: flag.nullish(),
+									showTotals: flag.nullish(),
+									showSummary: flag.nullish(),
+									showQuantities: flag.nullish(),
+								})
+								.nullish(),
+							lineItems: z
+								.array(
+									z.looseObject({
+										quoteLineItemId: text.nullish(),
+										priceBookLineItemId: text.nullish(),
+										itemName: text.nullish(),
+										itemQuantity: count.nullish(),
+										unitOfMeasureSell: open.nullish(),
+										itemPrice: count.nullish(),
+										itemRrp: count.nullish(),
+										itemCost: count.nullish(),
+										salesAccountId: text.nullish(),
+										isLabour: flag.nullish(),
+										sortOrder: count.nullish(),
+										discountRate: count.nullish(),
+										isCombined: flag.nullish(),
+										combinedItemId: text.nullish(),
+										combinedItemName: text.nullish(),
+									}),
+								)
+								.nullish(),
+							sections: z.array(quoteSectionReply).nullish(),
+						}),
+					)
+					.nullish(),
+				deposit: z
+					.looseObject({
+						optionType: text.nullish(),
+						optionValue: count.nullish(),
+						isPaid: flag.nullish(),
+						invoiceGuid: text.nullish(),
+						invoiceUrl: text.nullish(),
+					})
+					.nullish(),
+				links: z
+					.array(
+						z.looseObject({
+							href: text.nullish(),
+							rel: text.nullish(),
+							type: text.nullish(),
+						}),
+					)
+					.nullish(),
+				lineItems: z
+					.array(
+						z.looseObject({
+							quoteLineItemId: text.nullish(),
+							priceBookLineItemId: text.nullish(),
+							itemName: text.nullish(),
+							itemQuantity: count.nullish(),
+							unitOfMeasureSell: text.nullish(),
+							itemPrice: count.nullish(),
+							itemRrp: count.nullish(),
+							itemCost: count.nullish(),
+							salesAccountId: text.nullish(),
+							isLabour: flag.nullish(),
+							sortOrder: count.nullish(),
+							discountRate: count.nullish(),
+							isCombined: flag.nullish(),
+							combinedItemId: text.nullish(),
+							combinedItemName: text.nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+		})
+		.refine(({ data }) => data.id != null, SAVED),
 	'quotes.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(quoteReply),
@@ -3003,6 +2812,7 @@ export const fergusEndpointOutputSchemas = {
 	'quotes.markAsSent': z.null(),
 	'quotes.accept': z
 		.looseObject({ result: text.nullish(), data: acceptQuoteDataReply })
+		.refine(({ data }) => data.id != null, SAVED)
 		.nullable(),
 	'quotes.decline': z.null(),
 	'quotes.void': z.null(),
@@ -3024,52 +2834,53 @@ export const fergusEndpointOutputSchemas = {
 		data: z.array(customerReply),
 		paging: paginationReply.nullish(),
 	}),
-	'customers.create': z.looseObject({
-		result: text.nullish(),
-		data: customerReply,
-	}),
+	'customers.create': z
+		.looseObject({ result: text.nullish(), data: customerReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'customers.get': z.looseObject({
 		result: text.nullish(),
 		data: customerReply,
 	}),
-	'customers.replace': z.looseObject({
-		result: text.nullish(),
-		data: customerReply,
-	}),
+	'customers.replace': z
+		.looseObject({ result: text.nullish(), data: customerReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'customers.delete': z.null(),
 	'sites.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(siteReply),
 		paging: paginationReply.nullish(),
 	}),
-	'sites.create': z.looseObject({ result: text.nullish(), data: siteReply }),
+	'sites.create': z
+		.looseObject({ result: text.nullish(), data: siteReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'sites.get': z.looseObject({ result: text.nullish(), data: siteReply }),
-	'sites.update': z.looseObject({ result: text.nullish(), data: siteReply }),
+	'sites.update': z
+		.looseObject({ result: text.nullish(), data: siteReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'sites.archive': z.null(),
-	'sites.restore': z.looseObject({ result: text.nullish(), data: siteReply }),
+	'sites.restore': z
+		.looseObject({ result: text.nullish(), data: siteReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'contacts.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(contactReply),
 		paging: paginationReply.nullish(),
 	}),
-	'contacts.create': z.looseObject({
-		result: text.nullish(),
-		data: contactReply,
-	}),
+	'contacts.create': z
+		.looseObject({ result: text.nullish(), data: contactReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'contacts.get': z.looseObject({ result: text.nullish(), data: contactReply }),
-	'contacts.replace': z.looseObject({
-		result: text.nullish(),
-		data: contactReply,
-	}),
+	'contacts.replace': z
+		.looseObject({ result: text.nullish(), data: contactReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'enquiries.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(enquiryWithJobIdsReply),
 		paging: paginationReply.nullish(),
 	}),
-	'enquiries.create': z.looseObject({
-		result: text.nullish(),
-		data: enquiryReply,
-	}),
+	'enquiries.create': z
+		.looseObject({ result: text.nullish(), data: enquiryReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'enquiries.get': z.looseObject({
 		result: text.nullish(),
 		data: enquiryWithJobIdsReply,
@@ -3079,19 +2890,17 @@ export const fergusEndpointOutputSchemas = {
 		data: z.array(stockOnHandItemReply),
 		paging: paginationReply.nullish(),
 	}),
-	'stock.add': z.looseObject({
-		result: text.nullish(),
-		data: stockOnHandItemReply,
-	}),
+	'stock.add': z
+		.looseObject({ result: text.nullish(), data: stockOnHandItemReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'stock.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(stockOnHandItemReply),
 		paging: paginationReply.nullish(),
 	}),
-	'stock.update': z.looseObject({
-		result: text.nullish(),
-		data: stockOnHandItemReply,
-	}),
+	'stock.update': z
+		.looseObject({ result: text.nullish(), data: stockOnHandItemReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'stock.remove': z.null(),
 	'stock.listUsed': z.looseObject({
 		result: text.nullish(),
@@ -3122,12 +2931,15 @@ export const fergusEndpointOutputSchemas = {
 	}),
 	'account.get': z.looseObject({ result: text.nullish(), data: userReply }),
 	'users.get': z.looseObject({ result: text.nullish(), data: userReply }),
-	'users.update': z.looseObject({ result: text.nullish(), data: userReply }),
-	'users.setRates': z.looseObject({ result: text.nullish(), data: userReply }),
-	'users.setContactItems': z.looseObject({
-		result: text.nullish(),
-		data: userReply,
-	}),
+	'users.update': z
+		.looseObject({ result: text.nullish(), data: userReply })
+		.refine(({ data }) => data.id != null, SAVED),
+	'users.setRates': z
+		.looseObject({ result: text.nullish(), data: userReply })
+		.refine(({ data }) => data.id != null, SAVED),
+	'users.setContactItems': z
+		.looseObject({ result: text.nullish(), data: userReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'timeEntries.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(timeEntryReply),
@@ -3187,14 +2999,12 @@ export const fergusEndpointOutputSchemas = {
 		data: z.array(noteReply),
 		paging: paginationReply.nullish(),
 	}),
-	'notes.create': z.looseObject({
-		result: text.nullish(),
-		data: noteReplyReply,
-	}),
-	'notes.update': z.looseObject({
-		result: text.nullish(),
-		data: noteReplyReply,
-	}),
+	'notes.create': z
+		.looseObject({ result: text.nullish(), data: noteReplyReply })
+		.refine(({ data }) => data.id != null, SAVED),
+	'notes.update': z
+		.looseObject({ result: text.nullish(), data: noteReplyReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'account.getCompany': z.looseObject({
 		result: text.nullish(),
 		data: companyReply,
@@ -3204,47 +3014,61 @@ export const fergusEndpointOutputSchemas = {
 		data: z.array(taskReply),
 		paging: paginationReply.nullish(),
 	}),
-	'tasks.create': z.looseObject({ result: text.nullish(), data: taskReply }),
+	'tasks.create': z
+		.looseObject({ result: text.nullish(), data: taskReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'tasks.get': z.looseObject({ result: text.nullish(), data: taskReply }),
-	'tasks.update': z.looseObject({ result: text.nullish(), data: taskReply }),
-	'tasks.setAssignees': z.looseObject({
-		result: text.nullish(),
-		data: taskReply,
-	}),
+	'tasks.update': z
+		.looseObject({ result: text.nullish(), data: taskReply })
+		.refine(({ data }) => data.id != null, SAVED),
+	'tasks.setAssignees': z
+		.looseObject({ result: text.nullish(), data: taskReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'tasks.delete': z.null(),
-	'tasks.complete': z.looseObject({ result: text.nullish(), data: taskReply }),
-	'tasks.reopen': z.looseObject({ result: text.nullish(), data: taskReply }),
+	'tasks.complete': z
+		.looseObject({ result: text.nullish(), data: taskReply })
+		.refine(({ data }) => data.id != null, SAVED),
+	'tasks.reopen': z
+		.looseObject({ result: text.nullish(), data: taskReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'attachments.list': z.looseObject({
 		result: text.nullish(),
 		data: z.array(fileReply),
 		paging: paginationReply.nullish(),
 	}),
-	'attachments.upload': z.looseObject({
-		result: text.nullish(),
-		data: fileReply,
-	}),
+	'attachments.upload': z
+		.looseObject({ result: text.nullish(), data: fileReply })
+		.refine(({ data }) => data.id != null, SAVED),
 	'attachments.download': FileOutputSchema,
 	'attachments.delete': z.null(),
 	'customFields.list': z.looseObject({
 		result: text.nullish(),
 		data: customFieldDefinitionsResponseReply,
 	}),
-	'customFields.create': z.looseObject({
-		result: text.nullish(),
-		data: customFieldDefinitionResponseReply,
-	}),
-	'customFields.replace': z.looseObject({
-		result: text.nullish(),
-		data: customFieldDefinitionResponseReply,
-	}),
-	'customFields.archive': z.looseObject({
-		result: text.nullish(),
-		data: customFieldDefinitionResponseReply,
-	}),
-	'customFields.restore': z.looseObject({
-		result: text.nullish(),
-		data: customFieldDefinitionResponseReply,
-	}),
+	'customFields.create': z
+		.looseObject({
+			result: text.nullish(),
+			data: customFieldDefinitionResponseReply,
+		})
+		.refine(({ data }) => data.id != null, SAVED),
+	'customFields.replace': z
+		.looseObject({
+			result: text.nullish(),
+			data: customFieldDefinitionResponseReply,
+		})
+		.refine(({ data }) => data.id != null, SAVED),
+	'customFields.archive': z
+		.looseObject({
+			result: text.nullish(),
+			data: customFieldDefinitionResponseReply,
+		})
+		.refine(({ data }) => data.id != null, SAVED),
+	'customFields.restore': z
+		.looseObject({
+			result: text.nullish(),
+			data: customFieldDefinitionResponseReply,
+		})
+		.refine(({ data }) => data.id != null, SAVED),
 	'customFieldValues.get': z.looseObject({
 		result: text.nullish(),
 		data: customFieldValuesResponseReply,

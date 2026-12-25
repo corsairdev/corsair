@@ -64,15 +64,7 @@ function operation<K extends Id>(
 			input.data as Record<string, unknown>,
 		);
 		const output = outputs[id].safeParse(raw);
-		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, so an object that reports no error means that it is done. false, 0 or a word does not.
-		if (
-			!output.success &&
-			empty &&
-			riskLevel !== 'read' &&
-			(raw === true || typeof raw === 'object')
-		)
-			return null as Output<K>;
+		const { riskLevel }: Route = routes[id];
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
 			throw new Error(

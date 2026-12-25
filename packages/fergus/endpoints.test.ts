@@ -197,11 +197,19 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of ['', ' \n', '{}', '{"id":1}', '[]', 'true']) {
+		for (const body of ['', ' \n']) {
 			mock.mockResolvedValueOnce(new Response(body));
-			await expect(call(c.id, c.args)).resolves.toBeDefined();
+			expect(await call(c.id, c.args)).toBeNull();
 		}
 		for (const [body, words] of [
+			// Something came back, and it is not what the reference documents.
+			['{}', 'a shape this operation does not know'],
+			['[]', 'a shape this operation does not know'],
+			['true', 'a shape this operation does not know'],
+			[
+				'{"result":"success","data":{"private":1}}',
+				'a shape this operation does not know',
+			],
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
