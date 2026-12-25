@@ -277,19 +277,24 @@ export const webhookContract: PluginWebhookContract = {
 			try {
 				for (const [i, event_id] of eventIds.entries()) {
 					if (kept[i]) continue;
-					made.push(
-						z.looseObject({ data: saved }).parse(
-							await sendRaw(ctx.key, 'webhooks.create', {
-								body: {
-									name: 'Corsair',
-									event_id,
-									target_url: target,
-									type_id: 1,
-								},
-							}),
-						).data,
-					);
+					const hook = z.looseObject({ data: saved }).parse(
+						await sendRaw(ctx.key, 'webhooks.create', {
+							body: {
+								name: 'Corsair',
+								event_id,
+								target_url: target,
+								type_id: 1,
+							},
+						}),
+					).data;
+					made.push(hook);
+					if (!hook.attributes.signature_token)
+						throw new Error('Productive did not return a signing secret.');
 				}
+				// Leftovers for this address: doubles, and ones whose secret nobody knows any more.
+				for (const hook of have)
+					if (!kept.includes(hook))
+						await send(ctx.key, 'webhooks.remove', { id: hook.id });
 			} catch (e) {
 				// Working webhooks stay. Only the ones from this try go.
 				await Promise.allSettled(
@@ -299,8 +304,6 @@ export const webhookContract: PluginWebhookContract = {
 			}
 			all.push(...made);
 			const keys = all.map((hook) => hook.attributes.signature_token);
-			if (keys.some((key) => !key))
-				throw new Error('Productive did not return a signing secret.');
 			return {
 				vendorId: all.map((hook) => hook.id).join(','),
 				secret: keys.join(' '),

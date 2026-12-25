@@ -152,7 +152,7 @@ pnpm add @corsair-dev/productive
 | `invoices.list` | `productive.api.invoices.list` | `read` | List invoices by client, state, date or amount due. |
 | `invoices.remove` | `productive.api.invoices.remove` | `destructive` | Delete an invoice. |
 | `invoices.send` | `productive.api.invoices.send` | `destructive` | Email an invoice to a client. to, cc and bcc take email addresses. |
-| `invoices.update` | `productive.api.invoices.update` | `destructive` | Change an invoice. Dates, tax, currency and bank details change what the client owes and where they pay. |
+| `invoices.update` | `productive.api.invoices.update` | `destructive` | Change an invoice. Dates, tax and bank details change what the client owes and where they pay. The currency is set when the invoice is made. |
 | `jobRoles.get` | `productive.api.jobRoles.get` | `read` | Get a job role. |
 | `jobRoles.list` | `productive.api.jobRoles.list` | `read` | List job roles. |
 | `lineItems.create` | `productive.api.lineItems.create` | `destructive` | Add a line to an invoice. It changes the total. |
@@ -276,7 +276,7 @@ pnpm add @corsair-dev/productive
 | `reports.survey` | `productive.api.reports.survey` | `read` | Report on survey answers. Group and filter it to keep it small. |
 | `reports.task` | `productive.api.reports.task` | `read` | Report on tasks. Group and filter it to keep it small. |
 | `reports.time` | `productive.api.reports.time` | `read` | Report on time: worked, billable, planned and available, with cost and revenue. Group and filter it to keep it small. |
-| `reports.timeEntry` | `productive.api.reports.timeEntry` | `read` | Report on time entrys. Group and filter it to keep it small. |
+| `reports.timeEntry` | `productive.api.reports.timeEntry` | `read` | Report on time entries. Group and filter it to keep it small. |
 | `reports.timesheet` | `productive.api.reports.timesheet` | `read` | Report on timesheets. Group and filter it to keep it small. |
 | `resourceRequests.cancel` | `productive.api.resourceRequests.cancel` | `destructive` | Cancel a resource request. |
 | `resourceRequests.create` | `productive.api.resourceRequests.create` | `write` | Add a resource request. |

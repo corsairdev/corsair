@@ -1580,7 +1580,7 @@ export const routes = {
 			page_id: ['page', 'pages'],
 			person_id: ['person', 'people'],
 			project_id: ['project', 'projects'],
-			survey_id: ['survey', 'surveies'],
+			survey_id: ['survey', 'surveys'],
 			team_id: ['team', 'teams'],
 		},
 	},
@@ -2503,7 +2503,7 @@ export const routes = {
 		path: '/invoices/{id}',
 		query: [],
 		description:
-			'Change an invoice. Dates, tax, currency and bank details change what the client owes and where they pay.',
+			'Change an invoice. Dates, tax and bank details change what the client owes and where they pay. The currency is set when the invoice is made.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'invoices',
@@ -3964,7 +3964,8 @@ export const routes = {
 		method: 'GET',
 		path: '/reports/time_entry_reports',
 		query: ['filter', 'sort', 'group', 'page', 'pageSize'],
-		description: 'Report on time entrys. Group and filter it to keep it small.',
+		description:
+			'Report on time entries. Group and filter it to keep it small.',
 		riskLevel: 'read',
 		empty: false,
 		rename: { page: 'page[number]', pageSize: 'page[size]' },

@@ -410,6 +410,18 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
 });
+it('names an unexpected field in an error, but never an address or a sentence', async () => {
+	const check = wire.find((t) => t.id === 'organizationMemberships.list')!;
+	const said = (extra: object) =>
+		call(check.id, { ...check.args, ...extra }).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+	expect(await said({ pageCount: 1 })).toContain('pageCount');
+	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
+	for (const key of ['jane@example.org', 'Call Jane Doe'])
+		expect(await said({ [key]: 1 })).not.toContain(key);
+});
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
 	const reply = async (t: Sample, body: string) => {
@@ -428,7 +440,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	// Readable, but not what the reference describes.
 	for (const t of writes.filter(
 		(t) =>
-			!schemas[t.id].output.safeParse([[]]).success &&
 			![
 				'projects.remove',
 				'tasks.remove',

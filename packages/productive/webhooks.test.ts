@@ -185,6 +185,31 @@ describe('webhook setup', () => {
 			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
 		).toEqual(['100', '101']);
 	});
+	it('takes everything new down when a secret is missing, and clears leftovers without one', async () => {
+		const mock = vendor([hook(1, 1), hook(5, 24, { signature_token: null })]);
+		const made = await contract.subscribe!({ key }, req);
+		expect(
+			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
+		).toEqual(['5']);
+		expect(made.vendorId.split(',')).toHaveLength(33);
+		mock.mockRestore();
+		const other = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (_url, init) =>
+				init?.method === 'GET'
+					? Response.json({ data: [], links: {} })
+					: init?.method === 'POST'
+						? Response.json(
+								{ data: hook(100, 1, { signature_token: null }) },
+								{ status: 201 },
+							)
+						: new Response(null, { status: 204 }),
+			);
+		await expect(contract.subscribe!({ key }, req)).rejects.toThrow(
+			'signing secret',
+		);
+		expect(calls(other, 'DELETE')).toHaveLength(1);
+	});
 	it('counts webhooks that are gone as removed', async () => {
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
