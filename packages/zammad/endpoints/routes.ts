@@ -14,6 +14,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tickets?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			"Create a ticket with a first entry that only agents see. The customer can see the ticket itself. A customer_email that no user has yet adds a new user. When the user of the token may not change tickets of that group, or is a customer, Zammad makes it an entry of the customer that they can read. The account's automations may message the customer.",
@@ -22,6 +23,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tickets?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			"Create a ticket whose first entry the customer can read, also one in the name of the customer. With sender Customer and type phone or web, the standard trigger of Zammad emails them that the request was received. A customer_email that no user has yet adds a new user. The account's automations may message the customer.",
@@ -30,6 +32,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tickets?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -53,6 +56,7 @@ export const routes = {
 	'tickets.get': {
 		method: 'GET',
 		path: '/tickets/{id}?expand=true',
+		own: true,
 		riskLevel: 'read',
 		description:
 			'Get one ticket by its id, which is not its number. articles.listByTicket has the messages.',
@@ -61,6 +65,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/tickets/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			"Change the title, state, priority, owner, pending time or own fields of a ticket. Fields you leave out keep their value. The account's automations may message the customer.",
@@ -69,6 +74,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/tickets/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			"Move a ticket to another group. The agents of that group see it, and the others lose sight of it. The account's automations may message the customer.",
@@ -77,6 +83,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/tickets/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			"Give a ticket to another customer, who can then read it and gets its emails. The account's automations may message the customer.",
@@ -124,6 +131,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tickets/mass_macro',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			"Run a macro on up to 100 tickets. It does what macros.get shows, which can be an email to each customer. When one fails, none is changed. The account's automations may message the customer.",
@@ -422,6 +430,7 @@ export const routes = {
 	'users.getMe': {
 		method: 'GET',
 		path: '/users/me?expand=true',
+		own: true,
 		riskLevel: 'read',
 		description: 'Get the user this connection acts as.',
 	},
@@ -436,6 +445,7 @@ export const routes = {
 		method: 'POST',
 		path: '/users?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			'Add a customer. This sends no invitation and sets no password. They get the default role of new users.',
@@ -444,6 +454,7 @@ export const routes = {
 		method: 'POST',
 		path: '/users?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -459,6 +470,7 @@ export const routes = {
 	'users.get': {
 		method: 'GET',
 		path: '/users/{id}?expand=true',
+		own: true,
 		riskLevel: 'read',
 		description: 'Get one user.',
 	},
@@ -466,6 +478,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/users/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			'Change the name, phone number, address or other details of a user. Fields you leave out keep their value.',
@@ -474,6 +487,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/users/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Change the email address or login of a user. Password resets and ticket emails go to the new address.',
@@ -482,6 +496,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/users/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description: 'Turn a user on or off. Someone who is off cannot sign in.',
 	},
@@ -489,6 +504,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/users/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Set all roles of a user, which decide what they may do. Roles you leave out are taken away.',
@@ -497,6 +513,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/users/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Set all groups of an agent and what they may do in each. This replaces the groups set on the user, and an empty group_ids takes them all away. Groups that a role gives stay.',
@@ -505,6 +522,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/users/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Set the organization of a user, and the further ones they belong to. In an organization that shares tickets they see the tickets of the others.',
@@ -535,6 +553,7 @@ export const routes = {
 		method: 'POST',
 		path: '/organizations?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			'Add an organization. Its members do not see the tickets of each other until organizations.setSharing turns that on.',
@@ -549,6 +568,7 @@ export const routes = {
 	'organizations.get': {
 		method: 'GET',
 		path: '/organizations/{id}?expand=true',
+		own: true,
 		riskLevel: 'read',
 		description: 'Get one organization with its members.',
 	},
@@ -556,6 +576,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/organizations/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			'Change an organization. Fields you leave out keep their value.',
@@ -564,6 +585,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/organizations/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Decide whether the members see the tickets of each other, and which new users join by themselves: with domain_assignment on, everyone with an address at domain does, and sees shared tickets.',
@@ -572,14 +594,16 @@ export const routes = {
 		method: 'PUT',
 		path: '/organizations/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Set all members of an organization. People you leave out are taken out of it, and an empty list takes out everyone.',
+			'Set who has this as their main organization. People you leave out are taken out of it, and an empty list takes out all of them. People who have it as a further organization stay: users.setOrganizations changes those.',
 	},
 	'organizations.setActive': {
 		method: 'PUT',
 		path: '/organizations/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description: 'Turn an organization on or off.',
 	},
@@ -610,6 +634,7 @@ export const routes = {
 		method: 'POST',
 		path: '/groups?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'write',
 		description:
 			'Add a group. Nobody sees its tickets until users.setGroups or a role gives someone rights.',
@@ -624,6 +649,7 @@ export const routes = {
 	'groups.get': {
 		method: 'GET',
 		path: '/groups/{id}?expand=true',
+		own: true,
 		riskLevel: 'read',
 		description: 'Get one group.',
 	},
@@ -631,6 +657,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/groups/{id}?expand=true',
 		body: 'json',
+		own: true,
 		riskLevel: 'destructive',
 		description: 'Change a group. Fields you leave out keep their value.',
 	},

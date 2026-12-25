@@ -44,11 +44,7 @@ function operation<K extends Id>(
 			return call(await renew());
 		});
 		const output = outputs[id].safeParse(raw);
-		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, and the transport has already
-		// refused an error, so any other answer means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
-			return null as Output<K>;
+		const { riskLevel }: Route = routes[id];
 		if (!output.success) {
 			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(

@@ -37,16 +37,16 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 );
 const options = { baseUrl: 'https://support.example.org', key: 'fixture' };
 const plugin = zammad({ ...options, permissions: { mode: 'open' } });
-// The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).zammad
-	.api as unknown as Record<
+// The cases name operations as text, so the tree is read by name. Every operation
+// takes and gives something else: its own schemas check both.
+const api: Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
-// The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
+	Record<string, (args: never) => Promise<unknown>>
+> = createCorsair({ plugins: [plugin] }).zammad.api;
+// Wrong arguments are tried too, so nothing is known about them here.
+const call = (id: Id, args: unknown) => {
 	const [group, verb] = id.split('.');
-	return api[group!]![verb!]!(args);
+	return api[group!]![verb!]!(args as never);
 };
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -186,27 +186,21 @@ it('refuses a list reply without its list', async () => {
 	expect(mock).toHaveBeenCalledTimes(lists.length);
 });
 
-it('takes a change without an answer as done, and says when it cannot read one', async () => {
+it('takes only no answer or the documented one for a finished change', async () => {
 	const quiet = wire.filter(
 		(c) => c.risk !== 'read' && (routes[c.id] as Route).empty,
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'"done"',
-			'null',
-		]) {
+		for (const body of ['', ' \n']) {
 			mock.mockResolvedValueOnce(new Response(body));
-			await expect(call(c.id, c.args)).resolves.toBeDefined();
+			await expect(call(c.id, c.args)).resolves.toBeNull();
 		}
 		for (const [body, words] of [
+			['0', 'does not know'],
+			['false', 'does not know'],
+			['"Failed"', 'does not know'],
+			['["private"]', 'does not know'],
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
@@ -221,6 +215,18 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			expect(error.message).not.toContain('private');
 		}
 	}
+});
+
+it('takes a bare word or number for no result of a change', async () => {
+	for (const c of wire.filter(
+		(v) => v.risk !== 'read' && v.accept === 'application/json',
+	))
+		for (const body of ['0', 'false', '"Failed"']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
 });
 
 it('says what went wrong without repeating the reply', async () => {
@@ -257,7 +263,9 @@ it('takes no refusal inside a good status for a result', async () => {
 				() => new Error('no failure'),
 				(e) => e,
 			);
-			expect(error.message).toContain('the answer reports an error');
+			expect(error.message).toContain(
+				route.own ? 'does not know' : 'the answer reports an error',
+			);
 			expect(error.message).not.toContain('private');
 		}
 	}

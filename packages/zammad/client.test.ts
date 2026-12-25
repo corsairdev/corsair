@@ -1,5 +1,7 @@
+import { createCorsair } from 'corsair/core';
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import { zammad } from './index';
 
 const options = JSON.stringify({
 	baseUrl: 'https://support.example.org',
@@ -264,14 +266,10 @@ describe('a merge', () => {
 			target_ticket_number: '22001',
 		});
 	test('that failed is an error, also with a good status', async () => {
-		replies = [
-			json({ result: 'failed', message: 'private' }),
-			json({ target_ticket: {} }),
-		];
+		replies = [json({ result: 'failed', message: 'private' })];
 		expect((await failure(merge())).message).toMatch(
 			/no such ticket.*by number/,
 		);
-		expect((await failure(merge())).message).toContain('does not say');
 	});
 });
 
@@ -423,4 +421,27 @@ test('knowledge base texts and rights go where Zammad looks for them', async () 
 			permissions: { 1: 'editor' },
 		}),
 	).toEqual({ permissions_dialog: { permissions: { 1: 'editor' } } });
+});
+
+test('an own field called error or ok does not make a call fail', async () => {
+	const { api } = createCorsair({
+		plugins: [
+			zammad({
+				baseUrl: 'https://support.example.org',
+				key: 'fixture',
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).zammad;
+	const own = { error: 'E42', errors: ['a'], success: false, ok: false };
+	replies = [json({ id: 5, number: '22005', ...own }), json({ id: 3, ...own })];
+	expect(await api.tickets.get({ id: '5' })).toMatchObject(own);
+	expect(
+		await api.organizations.update({ id: '3', name: 'Example' }),
+	).toMatchObject(own);
+	// Zammad says no with a status.
+	replies = [json({ error: 'private', error_human: 'private' }, 422)];
+	expect(
+		await failure(api.organizations.update({ id: '3', name: 'Example' })),
+	).toMatchObject({ status: 422 });
 });

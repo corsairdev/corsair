@@ -3409,7 +3409,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'articles.delete': z.null(),
+	'articles.delete': z.strictObject({}).nullable(),
 	'articles.addNote': z.looseObject({
 		id: id,
 		ticket_id: id.nullish(),
@@ -3517,15 +3517,15 @@ export const zammadEndpointOutputSchemas = {
 	'articles.getAttachment': FileOutputSchema,
 	'articles.getRawEmail': FileOutputSchema,
 	'tags.list': z.looseObject({ tags: z.array(text) }),
-	'tags.add': z.null(),
-	'tags.remove': z.null(),
+	'tags.add': z.literal(true).nullable(),
+	'tags.remove': z.literal(true).nullable(),
 	'tags.search': z.array(
 		z.looseObject({ id: id.nullish(), value: text.nullish() }),
 	),
 	'tags.listAll': z.array(tagReply),
-	'tags.create': z.null(),
-	'tags.rename': z.null(),
-	'tags.delete': z.null(),
+	'tags.create': z.strictObject({}).nullable(),
+	'tags.rename': z.strictObject({}).nullable(),
+	'tags.delete': z.strictObject({}).nullable(),
 	'links.list': z.looseObject({
 		links: z.array(linkRefReply),
 		assets: open.nullish(),
@@ -3541,8 +3541,8 @@ export const zammadEndpointOutputSchemas = {
 	}),
 	'links.remove': z.array(linkReply),
 	'mentions.list': z.looseObject({ mentions: z.array(mentionReply) }),
-	'mentions.follow': z.null(),
-	'mentions.unfollow': z.null(),
+	'mentions.follow': z.literal(true).nullable(),
+	'mentions.unfollow': z.literal(true).nullable(),
 	'timeEntries.list': z.array(timeAccountingReply),
 	'timeEntries.create': z.looseObject({
 		id: id,
@@ -3577,7 +3577,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'timeEntries.delete': z.null(),
+	'timeEntries.delete': z.strictObject({}).nullable(),
 	'timeReports.byActivity': z.array(byActivityReply),
 	'timeReports.byTicket': z.array(byTicketReply),
 	'timeReports.byCustomer': z.array(byCustomerReply),
@@ -3978,7 +3978,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'users.delete': z.null(),
+	'users.delete': z.strictObject({}).nullable(),
 	'users.getHistory': z.looseObject({
 		history: z.array(
 			z.looseObject({
@@ -4107,7 +4107,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'organizations.delete': z.null(),
+	'organizations.delete': z.strictObject({}).nullable(),
 	'organizations.getHistory': z.looseObject({
 		history: z.array(
 			z.looseObject({
@@ -4188,7 +4188,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'groups.delete': z.null(),
+	'groups.delete': z.strictObject({}).nullable(),
 	'roles.list': z.array(roleReply),
 	'roles.create': z.looseObject({
 		id: id,
@@ -4285,7 +4285,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'states.delete': z.null(),
+	'states.delete': z.strictObject({}).nullable(),
 	'priorities.list': z.array(priorityReply),
 	'priorities.create': z.looseObject({
 		id: id,
@@ -4326,7 +4326,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'priorities.delete': z.null(),
+	'priorities.delete': z.strictObject({}).nullable(),
 	'overviews.listMine': z.array(
 		z.looseObject({
 			id: id.nullish(),
@@ -4411,8 +4411,8 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'overviews.delete': z.null(),
-	'overviews.reorder': z.null(),
+	'overviews.delete': z.strictObject({}).nullable(),
+	'overviews.reorder': z.strictObject({ success: z.literal(true) }).nullable(),
 	'macros.list': z.array(macroReply),
 	'macros.create': z.looseObject({
 		id: id,
@@ -4457,7 +4457,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'macros.delete': z.null(),
+	'macros.delete': z.strictObject({}).nullable(),
 	'triggers.list': z.array(triggerReply),
 	'triggers.create': z.looseObject({
 		id: id,
@@ -4514,7 +4514,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'triggers.delete': z.null(),
+	'triggers.delete': z.strictObject({}).nullable(),
 	'jobs.list': z.array(jobReply),
 	'jobs.create': z.looseObject({
 		id: id,
@@ -4580,8 +4580,8 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'jobs.delete': z.null(),
-	'jobs.run': z.null(),
+	'jobs.delete': z.strictObject({}).nullable(),
+	'jobs.run': z.strictObject({}).nullable(),
 	'slas.list': z.array(slaReply),
 	'slas.create': z.looseObject({
 		id: id,
@@ -4625,7 +4625,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'slas.delete': z.null(),
+	'slas.delete': z.strictObject({}).nullable(),
 	'calendars.list': z.array(calendarReply),
 	'calendars.create': z.looseObject({
 		id: id,
@@ -4672,7 +4672,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'calendars.delete': z.null(),
+	'calendars.delete': z.strictObject({}).nullable(),
 	'textModules.list': z.array(textModuleReply),
 	'textModules.create': z.looseObject({
 		id: id,
@@ -4717,7 +4717,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'textModules.delete': z.null(),
+	'textModules.delete': z.strictObject({}).nullable(),
 	'templates.list': z.array(templateReply),
 	'templates.create': z.looseObject({
 		id: id,
@@ -4753,7 +4753,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'templates.delete': z.null(),
+	'templates.delete': z.strictObject({}).nullable(),
 	'webhooks.list': z.array(webhookReply),
 	'webhooks.create': z.looseObject({
 		id: id,
@@ -4819,7 +4819,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'webhooks.delete': z.null(),
+	'webhooks.delete': z.strictObject({}).nullable(),
 	'webhooks.preview': z.looseObject({ ticket: open, article: open.nullish() }),
 	'reportProfiles.list': z.array(reportProfileReply),
 	'reportProfiles.create': z.looseObject({
@@ -4859,7 +4859,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'reportProfiles.delete': z.null(),
+	'reportProfiles.delete': z.strictObject({}).nullable(),
 	'workflows.list': z.array(workflowReply),
 	'workflows.create': z.looseObject({
 		id: id,
@@ -4916,7 +4916,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'workflows.delete': z.null(),
+	'workflows.delete': z.strictObject({}).nullable(),
 	'signatures.list': z.array(signatureReply),
 	'signatures.create': z.looseObject({
 		id: id,
@@ -4988,7 +4988,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'emailAddresses.delete': z.null(),
+	'emailAddresses.delete': z.strictObject({}).nullable(),
 	'objects.list': z.array(attributeReply),
 	'objects.create': z.looseObject({
 		id: id,
@@ -5053,9 +5053,9 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'objects.delete': z.null(),
-	'objects.applyChanges': z.null(),
-	'objects.discardChanges': z.null(),
+	'objects.delete': z.strictObject({}).nullable(),
+	'objects.applyChanges': z.strictObject({}).nullable(),
+	'objects.discardChanges': z.strictObject({}).nullable(),
 	'notifications.list': z.array(notificationReply),
 	'notifications.get': z.looseObject({
 		id: id,
@@ -5085,9 +5085,9 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'notifications.delete': z.null(),
-	'notifications.markAllRead': z.null(),
-	'notifications.deleteAll': z.null(),
+	'notifications.delete': z.strictObject({}).nullable(),
+	'notifications.markAllRead': z.strictObject({}).nullable(),
+	'notifications.deleteAll': z.strictObject({}).nullable(),
 	'checklists.get': z.looseObject({
 		id: id,
 		name: text.nullish(),
@@ -5110,7 +5110,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'checklists.delete': z.null(),
+	'checklists.delete': z.strictObject({}).nullable(),
 	'checklists.create': z.looseObject({ id: id, assets: open.nullish() }),
 	'checklistItems.get': z.looseObject({
 		id: id,
@@ -5134,7 +5134,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'checklistItems.delete': z.null(),
+	'checklistItems.delete': z.strictObject({}).nullable(),
 	'checklistItems.create': z.looseObject({
 		id: id,
 		text: text.nullish(),
@@ -5184,7 +5184,7 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
-	'checklistTemplates.delete': z.null(),
+	'checklistTemplates.delete': z.strictObject({}).nullable(),
 	'sharedDrafts.get': z.looseObject({
 		shared_draft_id: id.nullable(),
 		assets: open.nullish(),
@@ -5193,7 +5193,7 @@ export const zammadEndpointOutputSchemas = {
 		shared_draft_id: id,
 		assets: open.nullish(),
 	}),
-	'sharedDrafts.delete': z.null(),
+	'sharedDrafts.delete': z.strictObject({ shared_draft_id: id }).nullable(),
 	'knowledgeBase.load': map,
 	'knowledgeBase.get': map,
 	'knowledgeBase.search': z.looseObject({
@@ -5215,7 +5215,7 @@ export const zammadEndpointOutputSchemas = {
 	}),
 	'kbCategories.get': map,
 	'kbCategories.update': map,
-	'kbCategories.delete': z.null(),
+	'kbCategories.delete': z.strictObject({}).nullable(),
 	'kbCategories.create': map,
 	'kbCategories.getPermissions': z.looseObject({
 		permissions: z.array(kbPermissionReply),
@@ -5234,14 +5234,14 @@ export const zammadEndpointOutputSchemas = {
 	'kbCategories.reorderAnswers': map,
 	'kbAnswers.get': z.looseObject({ id: id, assets: open.nullish() }),
 	'kbAnswers.update': z.looseObject({ id: id, assets: open.nullish() }),
-	'kbAnswers.delete': z.null(),
+	'kbAnswers.delete': z.strictObject({}).nullable(),
 	'kbAnswers.create': z.looseObject({ id: id, assets: open.nullish() }),
-	'kbAnswers.publish': z.null(),
-	'kbAnswers.makeInternal': z.null(),
-	'kbAnswers.archive': z.null(),
-	'kbAnswers.unarchive': z.null(),
-	'kbAnswers.addAttachment': z.null(),
-	'kbAnswers.deleteAttachment': z.null(),
+	'kbAnswers.publish': z.looseObject({ id: id, assets: map }).nullable(),
+	'kbAnswers.makeInternal': z.looseObject({ id: id, assets: map }).nullable(),
+	'kbAnswers.archive': z.looseObject({ id: id, assets: map }).nullable(),
+	'kbAnswers.unarchive': z.looseObject({ id: id, assets: map }).nullable(),
+	'kbAnswers.addAttachment': map.nullable(),
+	'kbAnswers.deleteAttachment': map.nullable(),
 	'search.all': z.looseObject({
 		result: z.array(z.looseObject({ type: text.nullish(), id: id.nullish() })),
 		assets: open.nullish(),

@@ -19,6 +19,8 @@ export type Route = {
 	empty?: boolean;
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
+	// Records people add their own fields to, which can be called error too.
+	own?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
 	description: string;
@@ -99,6 +101,8 @@ function parse(text: string) {
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
+	// Zammad says no with a status, and people can name a field of theirs error or ok.
+	if (route.own) return false;
 	const { error, errors, success, ok } = Object(data);
 	return (
 		success === false ||

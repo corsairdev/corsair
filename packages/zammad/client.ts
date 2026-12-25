@@ -181,6 +181,7 @@ async function attached(id: string, files: unknown) {
 	}
 	return { attachments };
 }
+// A value of the arguments, which their schema has checked.
 const listed = (value: unknown, separator: string) =>
 	Array.isArray(value) ? value.join(separator) : undefined;
 
@@ -188,6 +189,7 @@ const listed = (value: unknown, separator: string) =>
 // passing one on would do what another operation is there for.
 const OWN =
 	/^(id|number|title|name|(updated|created)_(at|by)|article\w*|articles|customer|owner|group|groups|organization|organizations|roles|state|priority|type|note|tags|links|mentions|macro|shared_draft\w*|checklist\w*|subscribe|screen|preferences|pending_time|time_unit|\w+_(escalation_at|in_min)|escalation_at|last_\w+_at|last_login|first_response_at|close_at|create_article_\w+|ticket_time_accounting|ai_\w+|login|login_failed|password|email|active|verified|vip|firstname|lastname|image|image_source|source|web|phone|fax|mobile|department|street|zip|city|country|address|out_of_office\w*|invite|signup|permissions|tokens|authorizations|members|secondary_members|shared|sharing_mode|domain|domain_assignment|tickets|expand|all|full|page|per_page|limit|form_id)$/;
+// Names are the person's own, and a value can be anything the field holds.
 function own(id: string, value: unknown): Loose {
 	// The input schema holds an object of own fields here.
 	const fields = Object(value) as Loose;
@@ -367,12 +369,10 @@ function closed(value: unknown): unknown {
 function finish(id: string, reply: unknown): unknown {
 	if (/\.(getAttachment|getRawEmail)$/.test(id)) return reply;
 	// A merge that did not happen comes with a good status.
-	if (id === 'tickets.merge' && Object(reply).result !== 'success')
+	if (id === 'tickets.merge' && Object(reply).result === 'failed')
 		throw refusal(
 			id,
-			Object(reply).result === 'failed'
-				? 'there is no such ticket. The one that goes away is given by id, and the one that stays by number.'
-				: 'the answer does not say that the tickets were merged.',
+			'there is no such ticket. The one that goes away is given by id, and the one that stays by number.',
 		);
 	const shown = clean(reply);
 	return /^(webhooks|calendars|auditLogs|objects)\./.test(id)
