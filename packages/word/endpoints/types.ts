@@ -202,7 +202,7 @@ const DocumentsListResponseSchema = z.object({
 	nextCursor: z.string().optional(),
 });
 
-const DocumentsReadInputSchema = onDocument({
+const readShape = {
 	fromBlock: blockIndex
 		.optional()
 		.describe('First block to return (default 0).'),
@@ -215,7 +215,8 @@ const DocumentsReadInputSchema = onDocument({
 		.describe(
 			'Most blocks to return (default 200). A long document comes in pages: pass nextBlock as fromBlock.',
 		),
-});
+};
+const DocumentsReadInputSchema = onDocument(readShape);
 const DocumentsReadResponseSchema = z.object({
 	document: DocumentRefSchema,
 	totalBlocks: z.number(),
@@ -278,7 +279,7 @@ const FileResponseSchema = z.object({
 
 const DocumentsExportPdfInputSchema = onDocument({});
 
-const DocumentsReplaceTextInputSchema = onDocument({
+const replaceTextShape = {
 	find: z
 		.string()
 		.min(1)
@@ -298,18 +299,24 @@ const DocumentsReplaceTextInputSchema = onDocument({
 		.boolean()
 		.optional()
 		.describe('Also replace in headers and footers (default true).'),
+};
+const DocumentsReplaceTextInputSchema = onDocument({
+	...replaceTextShape,
 	eTag,
 });
 const DocumentsReplaceTextResponseSchema = EditResultSchema.extend({
 	replaced: z.number(),
 });
 
-const DocumentsFillTemplateInputSchema = onDocument({
+const fillTemplateShape = {
 	values: z
 		.record(z.string(), z.string().max(100_000))
 		.describe(
 			'Placeholder name to text: { "name": "Ana" } fills {{name}} everywhere, headers and footers included.',
 		),
+};
+const DocumentsFillTemplateInputSchema = onDocument({
+	...fillTemplateShape,
 	saveAs: z
 		.object({
 			path: z
@@ -341,7 +348,9 @@ const positionShape = {
 		.describe('Where to put it (default end). after and before need block.'),
 	block: blockIndex
 		.optional()
-		.describe('The block index for after or before, from documents.read.'),
+		.describe(
+			'The block index for after or before, from reading the document.',
+		),
 };
 
 // unknown: superRefine's value is untyped here; field() reads it safely.
@@ -359,17 +368,20 @@ function needsBlock(value: unknown, ctx: z.RefinementCtx): void {
 	}
 }
 
+const insertContentShape = {
+	markdown: z
+		.string()
+		.min(1)
+		.max(1_000_000)
+		.describe(
+			"The content as Markdown: headings, paragraphs, lists, tables, links, quotes. Headings use the document's own heading styles.",
+		),
+	...positionShape,
+};
 const DocumentsInsertContentInputSchema = z
 	.object({
 		...targetShape,
-		markdown: z
-			.string()
-			.min(1)
-			.max(1_000_000)
-			.describe(
-				"The content as Markdown: headings, paragraphs, lists, tables, links, quotes. Headings use the document's own heading styles.",
-			),
-		...positionShape,
+		...insertContentShape,
 		eTag,
 	})
 	.superRefine(oneTarget)
@@ -379,23 +391,29 @@ const DocumentsInsertContentResponseSchema = EditResultSchema.extend({
 	firstBlock: z.number().describe('Index of the first added block.'),
 });
 
-const DocumentsUpdateParagraphInputSchema = onDocument({
+const updateParagraphShape = {
 	block: blockIndex.describe(
-		"The paragraph's block index, from documents.read.",
+		"The paragraph's block index, from reading the document.",
 	),
 	text: z
 		.string()
 		.describe(
 			'The new text. **bold**, *italic*, `code` and [links](https://...) are applied; the paragraph keeps its style.',
 		),
+};
+const DocumentsUpdateParagraphInputSchema = onDocument({
+	...updateParagraphShape,
 	eTag,
 });
 
-const DocumentsDeleteBlocksInputSchema = onDocument({
+const deleteBlocksShape = {
 	fromBlock: blockIndex,
 	toBlock: blockIndex
 		.optional()
 		.describe('Last block to delete (default fromBlock).'),
+};
+const DocumentsDeleteBlocksInputSchema = onDocument({
+	...deleteBlocksShape,
 	eTag,
 });
 const DocumentsDeleteBlocksResponseSchema = EditResultSchema.extend({
@@ -405,20 +423,25 @@ const DocumentsDeleteBlocksResponseSchema = EditResultSchema.extend({
 // ── tables ──────────────────────────────────────────────────────────────────
 
 const tableShape = {
-	table: blockIndex.describe("The table's block index, from documents.read."),
+	table: blockIndex.describe(
+		"The table's block index, from reading the document.",
+	),
 };
 
-const TablesUpdateCellInputSchema = onDocument({
+const updateCellShape = {
 	...tableShape,
 	row: blockIndex,
 	column: blockIndex,
 	text: z
 		.string()
 		.describe("The cell's new text. \\n starts a new paragraph in the cell."),
+};
+const TablesUpdateCellInputSchema = onDocument({
+	...updateCellShape,
 	eTag,
 });
 
-const TablesAddRowsInputSchema = onDocument({
+const addRowsShape = {
 	...tableShape,
 	rows: z
 		.array(z.array(z.string()))
@@ -429,18 +452,24 @@ const TablesAddRowsInputSchema = onDocument({
 		.describe(
 			'Add below this row (default: after the last). New rows copy its formatting.',
 		),
+};
+const TablesAddRowsInputSchema = onDocument({
+	...addRowsShape,
 	eTag,
 });
 const TablesAddRowsResponseSchema = EditResultSchema.extend({
 	added: z.number(),
 });
 
-const TablesDeleteRowsInputSchema = onDocument({
+const deleteRowsShape = {
 	...tableShape,
 	fromRow: blockIndex,
 	toRow: blockIndex
 		.optional()
 		.describe('Last row to delete (default fromRow).'),
+};
+const TablesDeleteRowsInputSchema = onDocument({
+	...deleteRowsShape,
 	eTag,
 });
 const TablesDeleteRowsResponseSchema = EditResultSchema.extend({
@@ -455,9 +484,9 @@ const CommentsListResponseSchema = z.object({
 	comments: z.array(CommentSchema),
 });
 
-const CommentsAddInputSchema = onDocument({
+const addCommentShape = {
 	block: blockIndex.describe(
-		'The paragraph to comment on, from documents.read.',
+		'The paragraph to comment on: its block index, from reading the document.',
 	),
 	comment: z.string().min(1),
 	anchorText: z
@@ -467,6 +496,9 @@ const CommentsAddInputSchema = onDocument({
 		.describe(
 			'Attach the comment to this text in the paragraph instead of the whole paragraph.',
 		),
+};
+const CommentsAddInputSchema = onDocument({
+	...addCommentShape,
 	author: z
 		.string()
 		.min(1)
@@ -478,6 +510,112 @@ const CommentsAddInputSchema = onDocument({
 });
 const CommentsAddResponseSchema = EditResultSchema.extend({
 	commentId: z.string(),
+});
+
+// ── files ───────────────────────────────────────────────────────────────────
+
+const FileSchema = FileInputSchema.describe(
+	'The .docx file: a fileId, or a link to it. Up to 10 MB.',
+);
+
+const FilesReadInputSchema = z.object({ file: FileSchema, ...readShape });
+const FilesReadResponseSchema = z.object({
+	filename: z.string(),
+	totalBlocks: z.number(),
+	blocks: z
+		.array(BlockSchema)
+		.describe(
+			'Paragraphs and tables in reading order. files.edit addresses them by index.',
+		),
+	nextBlock: z
+		.number()
+		.optional()
+		.describe('Where the next page starts, when there is more.'),
+	comments: z.array(CommentSchema),
+	placeholders: z
+		.array(z.string())
+		.describe('{{placeholder}} names found, for a fillTemplate edit.'),
+});
+
+const newFilename = z
+	.string()
+	.min(1)
+	.max(200)
+	.optional()
+	.describe('Name of the new file. ".docx" is added when missing.');
+
+const FilesCreateInputSchema = z.object({
+	markdown: z
+		.string()
+		.max(1_000_000)
+		.describe(
+			'The content as Markdown: # headings, paragraphs, **bold**, *italic*, `code`, [links](https://...), - and 1. lists (nested too), tables, > quotes and code blocks.',
+		),
+	title: z
+		.string()
+		.optional()
+		.describe('The document title in its properties.'),
+	filename: newFilename,
+});
+const FilesCreateResponseSchema = z.object({ file: FileOutputSchema });
+
+const FileEditSchema = z
+	.discriminatedUnion('action', [
+		z.object({ action: z.literal('replaceText'), ...replaceTextShape }),
+		z.object({ action: z.literal('fillTemplate'), ...fillTemplateShape }),
+		z.object({ action: z.literal('insertContent'), ...insertContentShape }),
+		z.object({ action: z.literal('updateParagraph'), ...updateParagraphShape }),
+		z.object({ action: z.literal('deleteBlocks'), ...deleteBlocksShape }),
+		z.object({ action: z.literal('updateCell'), ...updateCellShape }),
+		z.object({ action: z.literal('addRows'), ...addRowsShape }),
+		z.object({ action: z.literal('deleteRows'), ...deleteRowsShape }),
+		z.object({
+			action: z.literal('addComment'),
+			...addCommentShape,
+			author: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Name shown on the comment (default: Corsair).'),
+		}),
+	])
+	.superRefine(needsBlock);
+
+const FilesEditInputSchema = z.object({
+	file: FileSchema,
+	edits: z
+		.array(FileEditSchema)
+		.min(1)
+		.max(200)
+		.describe(
+			'The edits, applied in order, all or none. Block and table numbers are the ones files.read gave for this file, even after an edit in the list adds or deletes blocks. Row numbers inside a table do move when an earlier edit adds or deletes rows.',
+		),
+	filename: newFilename,
+});
+const FileEditResultSchema = z.object({
+	action: z.string(),
+	changed: z.boolean(),
+	replaced: z.number().optional(),
+	filled: z
+		.record(z.string(), z.number())
+		.optional()
+		.describe('How many times each placeholder was filled.'),
+	notFound: z
+		.array(z.string())
+		.optional()
+		.describe('Values given whose placeholder is not in the document.'),
+	inserted: z.number().optional(),
+	deleted: z.number().optional(),
+	added: z.number().optional(),
+	commentId: z.string().optional(),
+});
+const FilesEditResponseSchema = z.object({
+	file: FileOutputSchema.describe(
+		'The edited document as a new file. The one you gave is not changed.',
+	),
+	changed: z.boolean().describe('False when no edit found anything to change.'),
+	results: z.array(FileEditResultSchema).describe('One per edit, in order.'),
+	unfilled: z.array(z.string()).describe('Placeholders still in the document.'),
 });
 
 // ── Maps ────────────────────────────────────────────────────────────────────
@@ -535,6 +673,15 @@ export type CommentsListResponse = z.infer<typeof CommentsListResponseSchema>;
 export type CommentsAddInput = z.infer<typeof CommentsAddInputSchema>;
 export type CommentsAddResponse = z.infer<typeof CommentsAddResponseSchema>;
 
+export type FilesReadInput = z.infer<typeof FilesReadInputSchema>;
+export type FilesReadResponse = z.infer<typeof FilesReadResponseSchema>;
+export type FilesCreateInput = z.infer<typeof FilesCreateInputSchema>;
+export type FilesCreateResponse = z.infer<typeof FilesCreateResponseSchema>;
+export type FileEdit = z.infer<typeof FileEditSchema>;
+export type FileEditResult = z.infer<typeof FileEditResultSchema>;
+export type FilesEditInput = z.infer<typeof FilesEditInputSchema>;
+export type FilesEditResponse = z.infer<typeof FilesEditResponseSchema>;
+
 export type WordEndpointInputs = {
 	documentsList: DocumentsListInput;
 	documentsRead: DocumentsReadInput;
@@ -552,6 +699,9 @@ export type WordEndpointInputs = {
 	tablesDeleteRows: TablesDeleteRowsInput;
 	commentsList: CommentsListInput;
 	commentsAdd: CommentsAddInput;
+	filesRead: FilesReadInput;
+	filesCreate: FilesCreateInput;
+	filesEdit: FilesEditInput;
 };
 
 export type WordEndpointOutputs = {
@@ -571,6 +721,9 @@ export type WordEndpointOutputs = {
 	tablesDeleteRows: TablesDeleteRowsResponse;
 	commentsList: CommentsListResponse;
 	commentsAdd: CommentsAddResponse;
+	filesRead: FilesReadResponse;
+	filesCreate: FilesCreateResponse;
+	filesEdit: FilesEditResponse;
 };
 
 export const WordEndpointInputSchemas = {
@@ -590,6 +743,9 @@ export const WordEndpointInputSchemas = {
 	tablesDeleteRows: TablesDeleteRowsInputSchema,
 	commentsList: CommentsListInputSchema,
 	commentsAdd: CommentsAddInputSchema,
+	filesRead: FilesReadInputSchema,
+	filesCreate: FilesCreateInputSchema,
+	filesEdit: FilesEditInputSchema,
 } as const;
 
 export const WordEndpointOutputSchemas = {
@@ -609,4 +765,7 @@ export const WordEndpointOutputSchemas = {
 	tablesDeleteRows: TablesDeleteRowsResponseSchema,
 	commentsList: CommentsListResponseSchema,
 	commentsAdd: CommentsAddResponseSchema,
+	filesRead: FilesReadResponseSchema,
+	filesCreate: FilesCreateResponseSchema,
+	filesEdit: FilesEditResponseSchema,
 } as const;

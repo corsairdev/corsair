@@ -1,0 +1,1289 @@
+---
+title: "Metricool API: Competitors"
+sidebarTitle: "Competitors"
+description: "Metricool API reference for Competitors: 24 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`competitors.add`
+
+Follow a competitor. Competitors count toward the limit of the plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.competitors.add({ network: 'instagram', blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `string \| number` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTags
+
+`competitors.addTags`
+
+Add brand tags to posts of competitors.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.competitors.addTags({
+	blogId: 123456,
+	contents: [{ network: 'instagram', id: '17890012345678901' }],
+	brandTagIds: [10, 11],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `contents` | `object[]` | Yes | Content to tag, as the analytics listings return it. |
+| `brandTagIds` | `(string \| number)[]` | Yes | Live tags of the brand to add, never duplicated. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  network: string,
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  failures?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    reason?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findBlueskyAccounts
+
+`competitors.findBlueskyAccounts`
+
+Find Bluesky accounts by handle, to follow as competitors.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.findBlueskyAccounts({ blogId: 123456, handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `handle` | `string` | Yes | Handle or name of the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  did?: string | number | null,
+  handle?: string | number | null,
+  screenName?: string | number | null,
+  picture?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findYoutubeAccounts
+
+`competitors.findYoutubeAccounts`
+
+Find YouTube channels by handle, to follow as competitors.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.findYoutubeAccounts({ blogId: 123456, handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `handle` | `string` | Yes | Handle or name of the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  channelId?: string | number | null,
+  url?: string | number | null,
+  fullName?: string | number | null,
+  picture?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeline
+
+`competitors.getTimeline`
+
+Get a metric of a competitor day by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.getTimeline({
+	competitorId: 'abc123',
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `subject` | `string` | No | What to measure, such as account, posts, reels or stories. Instagram needs it. |
+| `scope` | `string` | No | A second filter, such as viewed or published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  metric?: string | number | null,
+  values?: {
+    dateTime?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  aggregate?: {
+    aggregation?: string | number | null,
+    value?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotal
+
+`competitors.getTotal`
+
+Get one total of a metric of a competitor over a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.getTotal({
+	competitorId: 'abc123',
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `subject` | `string` | No | What to measure, such as account, posts, reels or stories. Instagram needs it. |
+| `scope` | `string` | No | A second filter, such as viewed or published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`competitors.list`
+
+List the competitors a brand follows on a network, with their results in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.list({
+	network: 'instagram',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `string \| number` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+| `competitors` | `string[]` | No | Only these competitor ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  screenName?: string | number | null,
+  displayName?: string | number | null,
+  picture?: string | number | null,
+  cost?: number | string | null,
+  favorite?: boolean | number | string | null,
+  costPer1kFollowers?: number | string | null,
+  costPerInteraction?: number | string | null,
+  updated?: string | number | null,
+  verified?: boolean | number | string | null,
+  followers?: number | string | null,
+  following?: number | string | null,
+  posts?: number | string | null,
+  reels?: number | string | null,
+  likes?: number | string | null,
+  favorites?: number | string | null,
+  comments?: number | string | null,
+  reactions?: number | string | null,
+  shares?: number | string | null,
+  engagement?: number | string | null,
+  retweets?: number | string | null,
+  views?: number | string | null,
+  dislikes?: number | string | null,
+  totalViews?: number | string | null,
+  isDemo?: boolean | number | string | null,
+  clips?: number | string | null,
+  quotes?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlueskyPosts
+
+`competitors.listBlueskyPosts`
+
+List posts of the Bluesky competitors of a brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listBlueskyPosts({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+| `competitors` | `string[]` | No | Only these competitor ids. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listBlueskyPostsOf
+
+`competitors.listBlueskyPostsOf`
+
+List posts of one Bluesky competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listBlueskyPostsOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listFacebookPosts
+
+`competitors.listFacebookPosts`
+
+List posts of the Facebook competitors of a brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listFacebookPosts({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+| `competitors` | `string[]` | No | (Optional) Competitor id list to filter |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listFacebookPostsOf
+
+`competitors.listFacebookPostsOf`
+
+List posts of one Facebook competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listFacebookPostsOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Competitor identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listInstagramPosts
+
+`competitors.listInstagramPosts`
+
+List posts and reels of the Instagram competitors of a brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listInstagramPosts({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+| `competitors` | `string[]` | No | (Optional) Competitor id list to filter |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listInstagramPostsOf
+
+`competitors.listInstagramPostsOf`
+
+List posts of one Instagram competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listInstagramPostsOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Competitor identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listInstagramReelsOf
+
+`competitors.listInstagramReelsOf`
+
+List reels of one Instagram competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listInstagramReelsOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Competitor identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTwitchClipsOf
+
+`competitors.listTwitchClipsOf`
+
+List clips of one Twitch competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listTwitchClipsOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTwitchVideos
+
+`competitors.listTwitchVideos`
+
+List videos of the Twitch competitors of a brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listTwitchVideos({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+| `competitors` | `string[]` | No | Only these competitor ids. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTwitchVideosOf
+
+`competitors.listTwitchVideosOf`
+
+List videos of one Twitch competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listTwitchVideosOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listXPosts
+
+`competitors.listXPosts`
+
+List posts of the X competitors of a brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listXPosts({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+| `competitors` | `string[]` | No | (Optional) Competitor id list to filter |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listXPostsOf
+
+`competitors.listXPostsOf`
+
+List posts of one X competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listXPostsOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Competitor identifier |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | number of posts to return (max of 5000 tweets). |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listYoutubeVideos
+
+`competitors.listYoutubeVideos`
+
+List videos of the YouTube competitors of a brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listYoutubeVideos({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+| `competitors` | `string[]` | No | Only these competitor ids. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listYoutubeVideosOf
+
+`competitors.listYoutubeVideosOf`
+
+List videos of one YouTube competitor, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.competitors.listYoutubeVideosOf({
+	competitorId: 'abc123',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	limit: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | Yes | Time zone name, such as Europe/Madrid. |
+| `limit` | `string` | Yes | How many to return. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## remove
+
+`competitors.remove`
+
+Stop following a competitor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.competitors.remove({ network: 'instagram', blogId: 123456, competitorId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `string \| number` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTags
+
+`competitors.removeTags`
+
+Take brand tags off posts of competitors.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.competitors.removeTags({
+	blogId: 123456,
+	contents: [{ network: 'instagram', id: '17890012345678901' }],
+	brandTagIds: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `contents` | `object[]` | Yes | Content to untag, as the analytics listings return it. |
+| `brandTagIds` | `(string \| number)[]` | Yes | Live tags of the brand to remove. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  network: string,
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  failures?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    reason?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFavorite
+
+`competitors.setFavorite`
+
+Mark a competitor as a favorite, or take the mark away.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.competitors.setFavorite({
+	network: 'instagram',
+	competitorId: 25,
+	blogId: 123456,
+	favorite: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `string \| number` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `competitorId` | `string \| number` | Yes | Id of the competitor, from competitors.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `favorite` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  screenName?: string | number | null,
+  displayName?: string | number | null,
+  picture?: string | number | null,
+  cost?: number | string | null,
+  favorite?: boolean | number | string | null,
+  costPer1kFollowers?: number | string | null,
+  costPerInteraction?: number | string | null,
+  updated?: string | number | null,
+  verified?: boolean | number | string | null,
+  followers?: number | string | null,
+  following?: number | string | null,
+  posts?: number | string | null,
+  reels?: number | string | null,
+  likes?: number | string | null,
+  favorites?: number | string | null,
+  comments?: number | string | null,
+  reactions?: number | string | null,
+  shares?: number | string | null,
+  engagement?: number | string | null,
+  retweets?: number | string | null,
+  views?: number | string | null,
+  dislikes?: number | string | null,
+  totalViews?: number | string | null,
+  isDemo?: boolean | number | string | null,
+  clips?: number | string | null,
+  quotes?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

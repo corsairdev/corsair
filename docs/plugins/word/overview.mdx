@@ -1,7 +1,7 @@
 ---
 title: "Word plugin"
 sidebarTitle: "Overview"
-description: "Create, read and edit Word documents in OneDrive through Microsoft Graph, with formatting kept."
+description: "Create, read and edit Word documents in OneDrive, or a .docx file you hand over, with formatting kept."
 ---
 
 Use **Word** through Corsair: one client, typed API calls.
@@ -10,11 +10,13 @@ Microsoft Graph has no API for what is inside a Word document, so this plugin do
 
 Read a document first: documents.read returns its paragraphs and tables numbered in reading order, and every edit addresses them by that number. It also returns an eTag; pass it to the edit, and the edit is refused if someone changed the document in between. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version. documents.read marks a paragraph that holds an image, a field, a footnote, a content control or a section break. documents.updateParagraph and tables.updateCell refuse to remove those (replaceText still changes the words around them). documents.deleteBlocks removes the blocks you name, images included, but won't remove a section break or cut a field such as a table of contents in half.
 
-New content is Markdown: headings use the document's own heading styles, lists get Word numbering, and tables become Word tables. Documents up to 10 MB are edited; documents.download and documents.exportPdf take documents up to 50 MB. The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Documents in SharePoint libraries or shared with you are not reached yet. A work account needs a OneDrive licence; without one, sign-in works but every file call is refused, and the error says so.
+New content is Markdown: headings use the document's own heading styles, lists get Word numbering, and tables become Word tables. Documents up to 10 MB are edited; documents.download and documents.exportPdf take documents up to 50 MB. The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Documents in SharePoint libraries or shared with you are not reached yet. A work account needs a OneDrive licence for all of this. Without one, sign-in works but every OneDrive call is refused, and the error says so. The files.* actions below still work.
+
+A file that is not in OneDrive needs no Microsoft sign-in. files.read takes a .docx and returns its numbered paragraphs and tables, its comments and its placeholders. files.create takes Markdown and returns a new .docx. files.edit takes a .docx and a list of edits, applies all of them or none, and returns a new .docx. The file is a public link, `{ base64, filename }` or, on Corsair's hosted connection, a fileId. Its block numbers are the ones files.read gave, even after an edit in the list adds or deletes blocks. They can't make a PDF: that is Microsoft's converter, so upload the file with documents.upload and use documents.exportPdf.
 
 **What you get:**
 
-- 16 typed API operations
+- 19 typed API operations
 
 ## Setup
 

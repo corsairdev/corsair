@@ -754,19 +754,27 @@ export const BaseProviders = [
 	'confluent',
 	'hotmart',
 	'immich',
+	'jobtread',
 	'krisp',
+	'lofty',
 	'memberful',
+	'memberpress',
 	'meraki',
+	'metricool',
 	'onepagecrm',
+	'onfleet',
 	'ontraport',
 	'ovhcloud',
+	'pipefy',
 	'plugandpay',
+	'rocketchat',
 	'samcart',
 	'sierrainteractive',
 	'signoz',
 	'strapi',
 	'systemeio',
 	'tawkto',
+	'tidio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2569,19 +2577,27 @@ export const ProviderDisplayNames = {
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
 	immich: 'Immich',
+	jobtread: 'JobTread',
 	krisp: 'Krisp',
+	lofty: 'Lofty',
 	memberful: 'Memberful',
+	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
+	metricool: 'Metricool',
 	onepagecrm: 'OnePageCRM',
+	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
+	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
+	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4391,19 +4407,27 @@ export type AllProviders =
 	| 'confluent'
 	| 'hotmart'
 	| 'immich'
+	| 'jobtread'
 	| 'krisp'
+	| 'lofty'
 	| 'memberful'
+	| 'memberpress'
 	| 'meraki'
+	| 'metricool'
 	| 'onepagecrm'
+	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'pipefy'
 	| 'plugandpay'
+	| 'rocketchat'
 	| 'samcart'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
+	| 'tidio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'

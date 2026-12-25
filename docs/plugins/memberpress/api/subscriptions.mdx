@@ -1,0 +1,651 @@
+---
+title: "MemberPress API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "MemberPress API reference for Subscriptions: 7 `memberpress.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress API reference](/plugins/memberpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel an active subscription at the payment provider. Access lasts until the paid time runs out. MemberPress reports success even when the provider can't cancel, so check that status in the reply is cancelled. The site's automations may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.subscriptions.cancel({ id: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  subscr_id?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  gateway?: string | number | boolean | null,
+  price?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  tax_amount?: string | number | boolean | null,
+  tax_rate?: string | number | boolean | null,
+  tax_desc?: string | number | boolean | null,
+  period?: string | number | boolean | null,
+  period_type?: string | number | boolean | null,
+  limit_cycles?: string | number | boolean | null,
+  limit_cycles_num?: string | number | boolean | null,
+  limit_cycles_action?: string | number | boolean | null,
+  trial?: string | number | boolean | null,
+  trial_days?: string | number | boolean | null,
+  trial_amount?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  cc_last4?: string | number | boolean | null,
+  cc_exp_month?: string | number | boolean | null,
+  cc_exp_year?: string | number | boolean | null,
+  member?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  membership?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  coupon?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+} | {
+  data: {
+    id: string | number,
+    subscr_id?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    gateway?: string | number | boolean | null,
+    price?: string | number | boolean | null,
+    total?: string | number | boolean | null,
+    tax_amount?: string | number | boolean | null,
+    tax_rate?: string | number | boolean | null,
+    tax_desc?: string | number | boolean | null,
+    period?: string | number | boolean | null,
+    period_type?: string | number | boolean | null,
+    limit_cycles?: string | number | boolean | null,
+    limit_cycles_num?: string | number | boolean | null,
+    limit_cycles_action?: string | number | boolean | null,
+    trial?: string | number | boolean | null,
+    trial_days?: string | number | boolean | null,
+    trial_amount?: string | number | boolean | null,
+    created_at?: string | number | boolean | null,
+    cc_last4?: string | number | boolean | null,
+    cc_exp_month?: string | number | boolean | null,
+    cc_exp_year?: string | number | boolean | null,
+    member?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    membership?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    coupon?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too. The site's automations may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.subscriptions.create({
+	body: {
+		member: 123,
+		membership: 456,
+		status: 'active',
+		period: 1,
+		period_type: 'months',
+		gateway: 'manual',
+		price: 29,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member: number,
+  membership: number,
+  status?: pending | active | cancelled | suspended,
+  gateway?: string,
+  subscr_id?: string,
+  coupon?: number,
+  price?: number,
+  total?: number,
+  tax_amount?: number,
+  tax_rate?: number,
+  tax_desc?: string,
+  period?: number,
+  period_type?: lifetime | weeks | months | years,
+  limit_cycles?: boolean,
+  limit_cycles_num?: number,
+  limit_cycles_action?: expire | lifetime,
+  trial?: boolean,
+  trial_days?: number,
+  trial_amount?: number,
+  created_at?: string,
+  cc_last4?: string,
+  cc_exp_month?: string,
+  cc_exp_year?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `subscr_id` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `gateway` | `string \| number \| boolean \| null` | No | — |
+| `price` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `tax_amount` | `string \| number \| boolean \| null` | No | — |
+| `tax_rate` | `string \| number \| boolean \| null` | No | — |
+| `tax_desc` | `string \| number \| boolean \| null` | No | — |
+| `period` | `string \| number \| boolean \| null` | No | — |
+| `period_type` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles_num` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles_action` | `string \| number \| boolean \| null` | No | — |
+| `trial` | `string \| number \| boolean \| null` | No | — |
+| `trial_days` | `string \| number \| boolean \| null` | No | — |
+| `trial_amount` | `string \| number \| boolean \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `cc_last4` | `string \| number \| boolean \| null` | No | — |
+| `cc_exp_month` | `string \| number \| boolean \| null` | No | — |
+| `cc_exp_year` | `string \| number \| boolean \| null` | No | — |
+| `member` | `object \| string \| number \| boolean \| null` | No | — |
+| `membership` | `object \| string \| number \| boolean \| null` | No | — |
+| `coupon` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="membership full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expire
+
+`subscriptions.expire`
+
+End the access a subscription gave, now. It does not stop later payments, so cancel it as well. The site's automations may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.subscriptions.expire({ id: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  subscr_id?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  gateway?: string | number | boolean | null,
+  price?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  tax_amount?: string | number | boolean | null,
+  tax_rate?: string | number | boolean | null,
+  tax_desc?: string | number | boolean | null,
+  period?: string | number | boolean | null,
+  period_type?: string | number | boolean | null,
+  limit_cycles?: string | number | boolean | null,
+  limit_cycles_num?: string | number | boolean | null,
+  limit_cycles_action?: string | number | boolean | null,
+  trial?: string | number | boolean | null,
+  trial_days?: string | number | boolean | null,
+  trial_amount?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  cc_last4?: string | number | boolean | null,
+  cc_exp_month?: string | number | boolean | null,
+  cc_exp_year?: string | number | boolean | null,
+  member?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  membership?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  coupon?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+} | {
+  data: {
+    id: string | number,
+    subscr_id?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    gateway?: string | number | boolean | null,
+    price?: string | number | boolean | null,
+    total?: string | number | boolean | null,
+    tax_amount?: string | number | boolean | null,
+    tax_rate?: string | number | boolean | null,
+    tax_desc?: string | number | boolean | null,
+    period?: string | number | boolean | null,
+    period_type?: string | number | boolean | null,
+    limit_cycles?: string | number | boolean | null,
+    limit_cycles_num?: string | number | boolean | null,
+    limit_cycles_action?: string | number | boolean | null,
+    trial?: string | number | boolean | null,
+    trial_days?: string | number | boolean | null,
+    trial_amount?: string | number | boolean | null,
+    created_at?: string | number | boolean | null,
+    cc_last4?: string | number | boolean | null,
+    cc_exp_month?: string | number | boolean | null,
+    cc_exp_year?: string | number | boolean | null,
+    member?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    membership?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null,
+    coupon?: {
+      id?: string | number | boolean | null
+    } | string | number | boolean | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get one subscription with its member and membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.subscriptions.get({ id: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `subscr_id` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `gateway` | `string \| number \| boolean \| null` | No | — |
+| `price` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `tax_amount` | `string \| number \| boolean \| null` | No | — |
+| `tax_rate` | `string \| number \| boolean \| null` | No | — |
+| `tax_desc` | `string \| number \| boolean \| null` | No | — |
+| `period` | `string \| number \| boolean \| null` | No | — |
+| `period_type` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles_num` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles_action` | `string \| number \| boolean \| null` | No | — |
+| `trial` | `string \| number \| boolean \| null` | No | — |
+| `trial_days` | `string \| number \| boolean \| null` | No | — |
+| `trial_amount` | `string \| number \| boolean \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `cc_last4` | `string \| number \| boolean \| null` | No | — |
+| `cc_exp_month` | `string \| number \| boolean \| null` | No | — |
+| `cc_exp_year` | `string \| number \| boolean \| null` | No | — |
+| `member` | `object \| string \| number \| boolean \| null` | No | — |
+| `membership` | `object \| string \| number \| boolean \| null` | No | — |
+| `coupon` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="membership full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List recurring subscriptions. Filter by member, membership, coupon or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.subscriptions.list({ per_page: 25, status: 'active', membership: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | — |
+| `order_dir` | `ASC \| DESC` | No | DESC unless you say otherwise. |
+| `order` | `id \| status \| created_at` | No | What to sort by. |
+| `member` | `number` | No | Member ID. |
+| `membership` | `number` | No | Membership ID. |
+| `coupon` | `number` | No | Coupon ID. |
+| `gateway` | `string` | No | — |
+| `status` | `pending \| active \| cancelled \| suspended` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  subscr_id?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  gateway?: string | number | boolean | null,
+  price?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  tax_amount?: string | number | boolean | null,
+  tax_rate?: string | number | boolean | null,
+  tax_desc?: string | number | boolean | null,
+  period?: string | number | boolean | null,
+  period_type?: string | number | boolean | null,
+  limit_cycles?: string | number | boolean | null,
+  limit_cycles_num?: string | number | boolean | null,
+  limit_cycles_action?: string | number | boolean | null,
+  trial?: string | number | boolean | null,
+  trial_days?: string | number | boolean | null,
+  trial_amount?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  cc_last4?: string | number | boolean | null,
+  cc_exp_month?: string | number | boolean | null,
+  cc_exp_year?: string | number | boolean | null,
+  member?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  membership?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null,
+  coupon?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`subscriptions.remove`
+
+Delete a subscription and every transaction under it, for good. The member loses the access they gave, and the payment history goes too. It does not stop payments at the provider, so cancel it first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.subscriptions.remove({ id: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Correct what MemberPress stores about a subscription. Use subscriptions.cancel to stop the payments at the provider. The site's automations may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.subscriptions.update({
+	id: '9',
+	body: { price: 25 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member?: number,
+  membership?: number,
+  status?: pending | active | cancelled | suspended,
+  gateway?: string,
+  subscr_id?: string,
+  coupon?: number,
+  price?: number,
+  total?: number,
+  tax_amount?: number,
+  tax_rate?: number,
+  tax_desc?: string,
+  period?: number,
+  period_type?: lifetime | weeks | months | years,
+  limit_cycles?: boolean,
+  limit_cycles_num?: number,
+  limit_cycles_action?: expire | lifetime,
+  trial?: boolean,
+  trial_days?: number,
+  trial_amount?: number,
+  created_at?: string,
+  cc_last4?: string,
+  cc_exp_month?: string,
+  cc_exp_year?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `subscr_id` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `gateway` | `string \| number \| boolean \| null` | No | — |
+| `price` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `tax_amount` | `string \| number \| boolean \| null` | No | — |
+| `tax_rate` | `string \| number \| boolean \| null` | No | — |
+| `tax_desc` | `string \| number \| boolean \| null` | No | — |
+| `period` | `string \| number \| boolean \| null` | No | — |
+| `period_type` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles_num` | `string \| number \| boolean \| null` | No | — |
+| `limit_cycles_action` | `string \| number \| boolean \| null` | No | — |
+| `trial` | `string \| number \| boolean \| null` | No | — |
+| `trial_days` | `string \| number \| boolean \| null` | No | — |
+| `trial_amount` | `string \| number \| boolean \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `cc_last4` | `string \| number \| boolean \| null` | No | — |
+| `cc_exp_month` | `string \| number \| boolean \| null` | No | — |
+| `cc_exp_year` | `string \| number \| boolean \| null` | No | — |
+| `member` | `object \| string \| number \| boolean \| null` | No | — |
+| `membership` | `object \| string \| number \| boolean \| null` | No | — |
+| `coupon` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="membership full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

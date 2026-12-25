@@ -1,0 +1,513 @@
+---
+title: "Rocket.Chat API: Moderation"
+sidebarTitle: "Moderation"
+description: "Rocket.Chat API reference for Moderation: 10 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dismissMessageReports
+
+`moderation.dismissMessageReports`
+
+Close the reports about a message, or about all messages of a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.moderation.dismissMessageReports({ msgId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | The ID of the user whose reports to dismiss. Give this or msgId. |
+| `msgId` | `string` | No | The ID of the message which reports to dismiss. Give this or userId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## dismissUserReports
+
+`moderation.dismissUserReports`
+
+Close the reports about a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.moderation.dismissUserReports({ userId: 'qHWhoJwwgk4bwcoNq', reason: 'Description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The user ID of the reported user that you want to dismiss. Make sure that the ID belongs to the reported user. |
+| `reason` | `string` | No | A reason for dismissing the reported user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getReport
+
+`moderation.getReport`
+
+Read one report.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.moderation.getReport({ reportId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The ID of the report to fetch details for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `report` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listReportedMessages
+
+`moderation.listReportedMessages`
+
+List the reported messages of one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.moderation.listReportedMessages({ userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `userId` | `string` | Yes | The id of the user whose reported messages should be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  message?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    md?: JsonValue | null
+  } | null,
+  room?: {
+    _id?: string | null,
+    t?: string | null
+  } | null,
+  ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportedUsers
+
+`moderation.listReportedUsers`
+
+List the users whose messages were reported, with counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.moderation.listReportedUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oldest` | `string \| string` | No | Start of the time range, in ISO 8601 |
+| `latest` | `string \| string` | No | End of the time range, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  rooms?: {
+    _id?: string | null,
+    t?: string | null,
+    federated?: boolean | null
+  }[] | null,
+  count?: number | null,
+  message?: string | null,
+  msgId?: string | null,
+  ts?: string | null,
+  username?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  isUserDeleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportsOfMessage
+
+`moderation.listReportsOfMessage`
+
+List the reports about one message.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.moderation.listReportsOfMessage({ msgId: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `msgId` | `string` | Yes | The ID of the message to fetch reports for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  _id?: string | null,
+  description?: string | null,
+  reportedBy?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    createdAt?: string | null
+  } | null,
+  room?: {
+    _id?: string | null,
+    t?: string | null
+  } | null,
+  ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportsOfUser
+
+`moderation.listReportsOfUser`
+
+List the reports about one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.moderation.listReportsOfUser({ userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The user ID for which you want to retrieve the reports. Make sure that the user ID belongs to the user whose reports you want to retrieve. |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `reports` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  roles?: string[] | null,
+  active?: boolean | null,
+  name?: string | null,
+  avatarETag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reports full type">
+
+```text
+{
+  _id?: string | null,
+  description?: string | null,
+  reportedBy?: {
+    _id?: string | null,
+    name?: string | null,
+    username?: string | null,
+    createdAt?: string | null
+  } | null,
+  reportedUser?: {
+    _id?: string | null,
+    createdAt?: string | null,
+    username?: string | null,
+    emails?: {
+      address?: string | null,
+      verified?: boolean | null
+    }[] | null,
+    name?: string | null
+  } | null,
+  ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserReports
+
+`moderation.listUserReports`
+
+List the users who were reported themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.moderation.listUserReports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `latest` | `string \| string` | No | End of the time range, in ISO 8601 |
+| `oldest` | `string \| string` | No | Start of the time range, in ISO 8601 |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  count?: number | null,
+  reportedUser?: {
+    _id?: string | null,
+    createdAt?: string | null,
+    username?: string | null,
+    emails?: {
+      address?: string | null,
+      verified?: boolean | null
+    }[] | null,
+    name?: string | null
+  } | null,
+  ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeReportedMessages
+
+`moderation.removeReportedMessages`
+
+Delete the newest 50 reported messages of a user and close all reports about their messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.moderation.removeReportedMessages({ userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## reportUser
+
+`moderation.reportUser`
+
+Report a user to the moderators of the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.moderation.reportUser({ userId: 'ByehQjC44FwMeiLbX', description: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The ID of the user to be reported. |
+| `description` | `string` | Yes | The reason for reporting the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

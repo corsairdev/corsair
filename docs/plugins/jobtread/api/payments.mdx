@@ -1,0 +1,350 @@
+---
+title: "JobTread API: Payments"
+sidebarTitle: "Payments"
+description: "JobTread API reference for Payments: 6 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## closeNegativePayable
+
+`payments.closeNegativePayable`
+
+Closes a payable with a negative balance as a credit or a refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.payments.closeNegativePayable({ id: '22NSid9q', type: 'credit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `createCreditPayment` | `boolean` | No | — |
+| `description` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `type` | `credit \| refund` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`payments.create`
+
+Records a payment that was made or received. No money moves. attemptAutoMatch applies it to an open document. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.payments.create({
+	amount: 1,
+	organizationId: '22NSorgan9q',
+	paidAt: '2026-05-04T15:00:00.000Z',
+	type: 'credit',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | — |
+| `amount` | `number` | Yes | — |
+| `attemptAutoMatch` | `boolean` | No | — |
+| `description` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `organizationId` | `string` | Yes | A JobTread id |
+| `paidAt` | `string` | Yes | — |
+| `source` | `string \| null` | No | — |
+| `type` | `credit \| debit` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Deletes a recorded payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.payments.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Returns a payment by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.payments.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+Lists payments of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.payments.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  paidAt?: string | null,
+  amount?: number | string | null,
+  externalId?: string | null,
+  account?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payments.update`
+
+Updates a recorded payment. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.payments.update({ id: '22NSid9q', description: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | A JobTread id |
+| `amount` | `number` | No | — |
+| `description` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+| `paidAt` | `string` | No | — |
+| `source` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
