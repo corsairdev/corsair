@@ -87,7 +87,11 @@ test.each([
 	],
 	['analytics.getConversion', { ...period, from_period: 1 }],
 	['analytics.getConversion', { ...period, from_period: null }],
-	['mail.saveProfile', { ...person, email_consent: null }],
+	['mail.saveProfile', { ...person, email_consent: 'no' }],
+	[
+		'mail.saveProfile',
+		{ ...person, email_consent: 'keep', already_saved: true },
+	],
 	[
 		'mail.sendTransactionEvent',
 		{ ...event, event_type: 'non_subscription_purchase' },
@@ -110,6 +114,12 @@ test.each([
 	// What has an effect for life, on privacy or on money is always said.
 	['accessLevels.grant', { ...who, access_level_id: 'a' }],
 	['mail.saveProfile', person],
+	['mail.saveProfile', { ...person, email_consent: 'keep' }],
+	[
+		'mail.saveProfile',
+		{ ...person, email_consent: 'keep', already_saved: false },
+	],
+	['mail.saveProfile', { ...person, email_consent: null }],
 	[
 		'profiles.update',
 		{ ...who, first_name: 'Jane', analytics_disabled: false },

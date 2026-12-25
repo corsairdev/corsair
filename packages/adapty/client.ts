@@ -107,10 +107,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		given = {
 			data: { type: 'stripe_receipt_validation_result', attributes: args },
 		};
-	else if (id === 'mail.saveProfile' && args.email_consent === null) {
-		// Adapty keeps the stored answer only when the field is not there.
-		const { email_consent: _, ...rest } = args;
-		given = rest;
+	else if (id === 'mail.saveProfile') {
+		const { email_consent: said, already_saved: _, ...rest } = args;
+		// Adapty keeps the saved answer only when the field is not there.
+		given = said === 'keep' ? rest : { ...rest, email_consent: said === 'yes' };
 	} else if (!other && id !== 'purchases.importPaddle') {
 		const { rest, headers: more } = split(args);
 		headers = more;

@@ -1838,55 +1838,68 @@ export const adaptyEndpointInputSchemas = {
 			.enum(['paywall', 'onboarding', 'flow'])
 			.describe('Type of placement'),
 	}),
-	'mail.saveProfile': z.strictObject({
-		external_profile_id: id.describe(
-			'Stable ID of the user in your app. Never a per-install ID',
+	'mail.saveProfile': z
+		.strictObject({
+			external_profile_id: id.describe(
+				'Stable ID of the user in your app. Never a per-install ID',
+			),
+			external_created_at: z.iso
+				.datetime({ offset: true })
+				.describe('When the user was created'),
+			email: z.email().describe('Email address. Later saves do not change it'),
+			customer_user_id: id
+				.optional()
+				.describe('ID of the user in your own system, if Adapty knows it too'),
+			first_name: z.string().min(1).optional().describe('First name'),
+			last_name: z.string().min(1).optional().describe('Last name'),
+			gender: z.string().min(1).optional().describe('Gender'),
+			birthday: z.iso
+				.date()
+				.optional()
+				.describe('Birthday, for birthday emails'),
+			country: z
+				.string()
+				.regex(/^[A-Z]{2}$/, 'Two capital letters')
+				.optional()
+				.describe('Country, two letters'),
+			store_country: z
+				.string()
+				.regex(/^[A-Z]{2}$/, 'Two capital letters')
+				.optional()
+				.describe('Country of the app store account'),
+			email_consent: z
+				.enum(['no', 'yes', 'keep'])
+				.describe(
+					'What the person answered about marketing email. Never guess it. keep leaves the saved answer as it is, for a person who is in Adapty Mail already: a new person without an answer gets marketing email',
+				),
+			already_saved: z
+				.literal(true)
+				.optional()
+				.describe(
+					'Needed with keep: say it only when you know that this person was saved before. Adapty Mail has no way to look a person up, so the plugin cannot check it. It is not sent',
+				),
+			custom_attributes: z
+				.record(z.string().min(1), z.union([z.string(), z.number()]))
+				.optional()
+				.describe('Attributes for segments'),
+			device_info: z
+				.strictObject({
+					platform: z.string().min(1),
+					device: z.string().optional(),
+					os: z.string().optional(),
+					locale: z.string().optional(),
+					timezone: z.string().optional(),
+					app_version: z.string().optional(),
+				})
+				.optional()
+				.describe(
+					'Device. locale picks the language of emails, timezone the hour',
+				),
+		})
+		.refine(
+			(value) => value.email_consent !== 'keep' || value.already_saved,
+			'keep needs already_saved: true, because a new person without an answer gets marketing email, and Adapty Mail has no way to look one up',
 		),
-		external_created_at: z.iso
-			.datetime({ offset: true })
-			.describe('When the user was created'),
-		email: z.email().describe('Email address. Later saves do not change it'),
-		customer_user_id: id
-			.optional()
-			.describe('ID of the user in your own system, if Adapty knows it too'),
-		first_name: z.string().min(1).optional().describe('First name'),
-		last_name: z.string().min(1).optional().describe('Last name'),
-		gender: z.string().min(1).optional().describe('Gender'),
-		birthday: z.iso.date().optional().describe('Birthday, for birthday emails'),
-		country: z
-			.string()
-			.regex(/^[A-Z]{2}$/, 'Two capital letters')
-			.optional()
-			.describe('Country, two letters'),
-		store_country: z
-			.string()
-			.regex(/^[A-Z]{2}$/, 'Two capital letters')
-			.optional()
-			.describe('Country of the app store account'),
-		email_consent: z
-			.boolean()
-			.nullable()
-			.describe(
-				'What the person answered about marketing email: true for yes, false for no. Never guess it. null leaves the stored answer as it is, and a person without one gets marketing email',
-			),
-		custom_attributes: z
-			.record(z.string().min(1), z.union([z.string(), z.number()]))
-			.optional()
-			.describe('Attributes for segments'),
-		device_info: z
-			.strictObject({
-				platform: z.string().min(1),
-				device: z.string().optional(),
-				os: z.string().optional(),
-				locale: z.string().optional(),
-				timezone: z.string().optional(),
-				app_version: z.string().optional(),
-			})
-			.optional()
-			.describe(
-				'Device. locale picks the language of emails, timezone the hour',
-			),
-	}),
 	'mail.deleteProfile': z
 		.strictObject({
 			external_profile_id: id

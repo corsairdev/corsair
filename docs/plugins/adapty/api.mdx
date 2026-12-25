@@ -1308,7 +1308,7 @@ await corsair.adapty.api.mail.deleteProfile({ external_profile_id: 'user_12345' 
 
 `mail.saveProfile`
 
-Add or update a person in Adapty Mail. This can start email sequences: a person without an answer in email_consent gets marketing email, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.
+Add or update a person in Adapty Mail. This can start email sequences, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.
 
 **Risk:** `destructive`
 
@@ -1317,7 +1317,7 @@ await corsair.adapty.api.mail.saveProfile({
 	external_profile_id: 'user_12345',
 	external_created_at: '2026-06-01T10:30:00Z',
 	email: 'jane@example.com',
-	email_consent: false,
+	email_consent: 'no',
 });
 ```
 
@@ -1335,7 +1335,8 @@ await corsair.adapty.api.mail.saveProfile({
 | `birthday` | `string` | No | Birthday, for birthday emails |
 | `country` | `string` | No | Country, two letters |
 | `store_country` | `string` | No | Country of the app store account |
-| `email_consent` | `boolean \| null` | Yes | What the person answered about marketing email: true for yes, false for no. Never guess it. null leaves the stored answer as it is, and a person without one gets marketing email |
+| `email_consent` | `no \| yes \| keep` | Yes | What the person answered about marketing email. Never guess it. keep leaves the saved answer as it is, for a person who is in Adapty Mail already: a new person without an answer gets marketing email |
+| `already_saved` | `true` | No | Needed with keep: say it only when you know that this person was saved before. Adapty Mail has no way to look a person up, so the plugin cannot check it. It is not sent |
 | `custom_attributes` | `Record<string, string \| number>` | No | Attributes for segments |
 | `device_info` | `object` | No | Device. locale picks the language of emails, timezone the hour |
 

@@ -177,14 +177,42 @@ it('stops only mail when the mail key is no key', async () => {
 });
 
 it.each([
-	[null, undefined],
-	[false, false],
-])('saves the consent %s as %s', async (email_consent, sent) => {
+	[{ email_consent: 'yes' }, { email_consent: true }],
+	[{ email_consent: 'no' }, { email_consent: false }],
+	[{ email_consent: 'keep', already_saved: true }, {}],
+] as const)('saves the consent %j as %j', async (given, sent) => {
 	mock.mockResolvedValueOnce(Response.json({}));
-	await app({ mailKey: 'mail' }).mail.saveProfile({ ...person, email_consent });
-	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).email_consent).toBe(
-		sent,
-	);
+	await app({ mailKey: 'mail' }).mail.saveProfile({ ...person, ...given });
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
+		...person,
+		...sent,
+	});
+});
+
+it('keeps no answer that may not be there', async () => {
+	await expect(
+		app({ mailKey: 'mail' }).mail.saveProfile({
+			...person,
+			email_consent: 'keep',
+		}),
+	).rejects.toThrow('a new person without an answer gets marketing email');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('names no customer in an error about a name', async () => {
+	const wrong: Error = await app({ mailKey: 'mail' })
+		.mail.saveProfile({
+			...person,
+			email_consent: 'no',
+			// A name nobody documented, with a value of the wrong kind.
+			custom_attributes: { 'jane@example.com': {} } as never,
+		})
+		.then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+	expect(wrong.message).toContain('input at custom_attributes.…');
+	expect(wrong.message).not.toContain('jane');
 });
 
 it('sends null for a value that no longer holds', async () => {

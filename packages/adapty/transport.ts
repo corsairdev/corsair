@@ -325,7 +325,8 @@ export async function run(
 	}
 	const text = bytes.toString('utf8');
 	const said = text.trim();
-	if (route.empty && (!said || (warning && said === '{}'))) return null;
+	if (route.empty && (!said || (warning && /^\{\s*\}$/.test(said))))
+		return null;
 	let data = parse(text);
 	if (route.reply === 'text') {
 		checked(data);

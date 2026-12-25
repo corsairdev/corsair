@@ -232,7 +232,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Add or update a person in Adapty Mail. This can start email sequences: a person without an answer in email_consent gets marketing email, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.',
+			'Add or update a person in Adapty Mail. This can start email sequences, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.',
 	},
 	'mail.deleteProfile': {
 		method: 'POST',
