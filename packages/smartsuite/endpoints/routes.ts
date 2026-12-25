@@ -58,7 +58,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Copy a solution within the workspace. The reply is empty: find the copy with solutions.list.',
+			'Copy a solution within the workspace. The reply is empty: find the copy with solutions.list. SmartSuite does not say whether its automations are copied switched on, so check them there.',
 		empty: true,
 	},
 	'solutions.copyToWorkspace': {
@@ -117,7 +117,7 @@ export const routes = {
 		query: ['set_is_migrating'],
 		riskLevel: 'destructive',
 		description:
-			'Change a field. Send it whole, with every setting from tables.get: settings you leave out are lost. Changing the type changes the stored values, and only works with set_is_migrating.',
+			'Change a field. Send it whole, with every setting from tables.get: settings you leave out are lost. Changing the type changes the stored values. Without set_is_migrating such a change succeeds and changes nothing.',
 		empty: true,
 	},
 	'fields.delete': {
@@ -172,7 +172,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a record. Fields you leave out stay. Automations of the workspace can run, and assigning someone can notify them.',
+			'Change a record. Fields you leave out stay. A list you send, such as people, links or choices, is sent as the whole value: SmartSuite does not say that it adds to the stored one. Automations of the workspace can run, and assigning someone can notify them.',
 	},
 	'records.updateMany': {
 		method: 'PATCH',
@@ -180,7 +180,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change up to 25 records. Fields you leave out stay. IDs that do not exist are skipped without an error, so compare the IDs in the reply. Automations of the workspace can run, and assigning someone can notify them.',
+			'Change up to 25 records. Fields you leave out stay. A list you send, such as people, links or choices, is sent as the whole value: SmartSuite does not say that it adds to the stored one. IDs that do not exist are skipped without an error, so compare the IDs in the reply. Automations of the workspace can run, and assigning someone can notify them.',
 	},
 	'records.replace': {
 		method: 'PUT',
@@ -196,7 +196,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace up to 25 records. Every field you leave out is cleared in each of them. Automations of the workspace can run, and assigning someone can notify them.',
+			'Replace up to 25 records. Every field you leave out is cleared in each of them. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error. Automations of the workspace can run, and assigning someone can notify them.',
 	},
 	'records.delete': {
 		method: 'DELETE',
@@ -210,7 +210,8 @@ export const routes = {
 		path: '/applications/{tableId}/records/bulk_delete/',
 		query: ['fields'],
 		riskLevel: 'destructive',
-		description: 'Move up to 25 records to the trash.',
+		description:
+			'Move up to 25 records to the trash. records.restore brings them back. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error on updates, and does not say what it does here.',
 	},
 	'records.restore': {
 		method: 'POST',
@@ -225,9 +226,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/applications/{tableId}/records/{recordId}/',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Attach files to a record from public links. Name the slug of a files field. SmartSuite does not say whether files already in the field stay, so read the record first.',
+			'Put files from public links in a files field of a record. SmartSuite does not say whether files already in the field stay, so read the record first.',
 	},
 	'files.createPublicUrl': {
 		method: 'GET',
@@ -251,7 +252,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a comment to a record, or answer one. Members who can see the record can read it.',
+			'Add a comment to a record, or answer one. Members who can see the record can read it, and its followers may get a notification.',
 	},
 	'comments.assign': {
 		method: 'POST',

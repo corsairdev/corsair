@@ -81,6 +81,20 @@ const badWorkspace = (status: number, text: string) =>
 	status === 400 &&
 	/^"?Account ID .{0,60}(is not valid|is not specified)/.test(text);
 
+// What a change with nothing to report may answer: nothing, true, or a record that
+// shows no failure. Anything else is not taken for success.
+function isDone(value: Unchecked) {
+	if (value === null || value === true) return true;
+	if (typeof value !== 'object' || Array.isArray(value)) return false;
+	return !['status', 'state', 'result', 'ok', 'success'].some((name) => {
+		const said: Unchecked = Reflect.get(value, name);
+		return (
+			said === false ||
+			Number(said) >= 400 ||
+			/^false$|err|fail|denied|refus|reject|invalid/i.test(String(said))
+		);
+	});
+}
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -199,8 +213,10 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
-		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+		if (content !== undefined) {
+			body = JSON.stringify(content);
+			headers.set('Content-Type', 'application/json');
+		}
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -281,7 +297,16 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		if (!isDone(value))
+			throw new Error(
+				'SmartSuite accepted ' +
+					id +
+					', but its reply was unexpected.' +
+					warning,
+			);
+		return null;
+	}
 	return withoutShareSecrets(id, value);
 }
 
@@ -299,16 +324,74 @@ function withoutShareSecrets(id: string, value: Unchecked) {
 	return value;
 }
 
-export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
-	send(ctx.key, id, args, routes[id]);
+// Members and teams are tables too. A plain record write there would decide who gets
+// in, so these look at the table first. Only a table seen to be another one is kept.
+const PLAIN: readonly string[] = [
+	'records.create',
+	'records.createMany',
+	'records.update',
+	'records.updateMany',
+	'records.restore',
+	'files.attach',
+];
+const ordinary = new Set<string>();
+async function refuseSystemTable(credential: string, id: Id, args: Fields) {
+	const { workspace } = JSON.parse(credential) as Credential;
+	const table = workspace + ' ' + args.tableId;
+	if (ordinary.has(table)) return;
+	const found = await send(
+		credential,
+		id,
+		{ tableId: args.tableId, fields: ['id', 'slug'] },
+		{
+			method: 'GET',
+			path: '/applications/{tableId}/',
+			query: ['fields'],
+			riskLevel: 'read',
+			description: '',
+		},
+	);
+	const slug: Unchecked =
+		found && typeof found === 'object' && 'slug' in found
+			? found.slug
+			: undefined;
+	if (typeof slug !== 'string' || !slug)
+		throw new Error(
+			'SmartSuite ' +
+				id +
+				' could not check which table this is. Nothing was changed.',
+		);
+	if (/^(members|teams)$/i.test(slug))
+		throw new Error(
+			'SmartSuite ' +
+				id +
+				' does not write to the table of ' +
+				slug.toLowerCase() +
+				', because it decides who gets in. Use members.update or teams.create. Nothing was changed.',
+		);
+	if (ordinary.size >= 1000) ordinary.clear();
+	ordinary.add(table);
+}
+export async function sendAuthorized(
+	ctx: { key: string },
+	id: Id,
+	args: Fields,
+): Promise<Unchecked> {
+	if (PLAIN.includes(id)) await refuseSystemTable(ctx.key, id, args);
+	return send(ctx.key, id, args, routes[id]);
+}
 
-// The path and the query of a saved address can hold a key, so replies show only
-// its host. Every input refuses that form.
+// The login, the path and the query of a saved address can hold a key, so replies
+// show only its host. Every input refuses that form.
 function hideAddress(record: object, field: string) {
 	const address: Unchecked = Reflect.get(record, field);
 	if (typeof address !== 'string' || !address) return;
-	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
-	Reflect.set(record, field, host + '/***');
+	const url = URL.canParse(address) ? new URL(address) : undefined;
+	Reflect.set(
+		record,
+		field,
+		(url?.host ? url.protocol + '//' + url.host : '') + '/***',
+	);
 }
 // Every webhook in a reply, wherever it sits.
 function hideAddresses(value: Unchecked) {

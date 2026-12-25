@@ -28,6 +28,7 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][] } = load('examples.json');
 const key = 'mock-access';
 const credential = (key: string) =>
 	JSON.stringify({ key, workspace: 'sv25cxf2' });
@@ -50,6 +51,16 @@ function call(
 	return tree[group]![action]!(ctx, args);
 }
 const mock = () => jest.spyOn(globalThis, 'fetch');
+// These look at the table before they write to it.
+const LOOKS = [
+	'records.create',
+	'records.createMany',
+	'records.update',
+	'records.updateMany',
+	'records.restore',
+	'files.attach',
+];
+const TABLE = { id: '6451093119bcf22befaed847', slug: 's61az3ub' };
 const byId: Record<string, Route> = routes;
 const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
@@ -70,7 +81,18 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = mock();
+	const looks = LOOKS.includes(c.id);
+	if (looks) {
+		// The first write to a table looks at it.
+		c = {
+			...c,
+			url: c.url.replace(TABLE.id, 'table-' + c.id),
+			args: { ...c.args, tableId: 'table-' + c.id },
+		};
+		spy.mockResolvedValueOnce(Response.json(TABLE));
+	}
+	spy.mockResolvedValueOnce(
 		c.response === null
 			? new Response('')
 			: reply(c.response, c.status ? { status: c.status } : undefined),
@@ -78,8 +100,8 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(spy).toHaveBeenCalledTimes(looks ? 2 : 1);
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -88,13 +110,20 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('ACCOUNT-ID')).toBe('sv25cxf2');
 	expect(headers.get('Accept')).toBe('application/json');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 		c.body,
 	);
+});
+
+it('takes the request examples in the reference', () => {
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
 });
 
 it('refuses a malformed token before a request and never repeats it', async () => {
@@ -221,6 +250,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'files.attach',
 	'records.replace',
 	'records.replaceMany',
 	'fields.update',
@@ -310,11 +340,18 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('takes only the answer of a finished change where the reply says nothing', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	// Readable, but not the answer of a finished change.
+	for (const body of ['false', '0', '"Failed"', '[]', '{"status":"error"}']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ', but its reply was unexpected',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));
@@ -384,11 +421,13 @@ it('returns records exactly as they are, and saves them unchanged', async () => 
 		sharing_password: 'mine',
 		s251d4318b: null,
 	};
-	const spy = mock().mockImplementation(async () => Response.json(record));
-	const args = { tableId: 't', recordId: '1' };
-	expect(await call('records.get', args)).toEqual(record);
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ ...record, slug: 's61az3ub' }),
+	);
+	const args = { tableId: 'exact', recordId: '1' };
+	expect(await call('records.get', args)).toMatchObject(record);
 	await call('records.update', { ...args, body: record });
-	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual(record);
+	expect(JSON.parse(String(spy.mock.calls[2]![1]?.body))).toEqual(record);
 });
 it('reads empty lists', async () => {
 	mock()
@@ -462,4 +501,77 @@ it('shows only the host of a webhook address, and refuses that form back', async
 			},
 		}),
 	).rejects.toThrow('input at body.webhook.notification_status');
+});
+it.each(['teams', 'members'])(
+	'keeps plain record writes out of the table of %s',
+	async (slug) => {
+		const spy = mock().mockImplementation(async () =>
+			Response.json({ id: '1', slug }),
+		);
+		const at = { tableId: 'system-' + slug, recordId: '1' };
+		for (const [id, args] of [
+			['records.update', { ...at, body: { role: '1' } }],
+			['records.create', { tableId: at.tableId, body: { name: 'A' } }],
+			[
+				'records.createMany',
+				{ tableId: at.tableId, body: { items: [{ name: 'A' }] } },
+			],
+			[
+				'records.updateMany',
+				{ tableId: at.tableId, body: { items: [{ id: '1' }] } },
+			],
+			['records.restore', at],
+			[
+				'files.attach',
+				{ ...at, field: 'f', urls: ['https://example.org/a.png'] },
+			],
+		] as const)
+			await expect(call(id, args as unknown as Json)).rejects.toThrow(
+				'Nothing was changed',
+			);
+		expect(spy.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+			true,
+		);
+	},
+);
+it.each([null, [], {}, { slug: '' }, { slug: 5 }])(
+	'does not write when the look at the table says %j',
+	async (found) => {
+		const spy = mock().mockImplementation(async () => Response.json(found));
+		await expect(
+			call('records.update', { tableId: 'odd', recordId: '1', body: { a: 1 } }),
+		).rejects.toThrow('could not check which table');
+		expect(spy).toHaveBeenCalledTimes(1);
+	},
+);
+it('looks at a table once, and names no other table by its fields', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ id: '1', slug: 'projects' }),
+	);
+	const args = {
+		tableId: 'mine',
+		recordId: '1',
+		body: { role: 'x', members: ['2'] },
+	};
+	await call('records.update', args);
+	await call('records.update', args);
+	expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'PATCH',
+		'PATCH',
+	]);
+	expect(String(spy.mock.calls[0]![0])).toContain(
+		'/applications/mine/?fields=id&fields=slug',
+	);
+});
+it('cuts the login off a webhook address too', async () => {
+	const url = 'https://bob:pw123@example.org/hook?token=1';
+	mock().mockResolvedValueOnce(
+		Response.json({
+			webhook: { webhook_id: '1', notification_status: { enabled: { url } } },
+		}),
+	);
+	expect(
+		JSON.stringify(await call('webhooks.get', { body: { webhook_id: '1' } })),
+	).toContain('"https://example.org/***"');
 });

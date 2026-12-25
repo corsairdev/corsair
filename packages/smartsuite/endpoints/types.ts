@@ -39,8 +39,9 @@ const filter = z.strictObject({
 const sort = z.array(
 	z.strictObject({ field: slug, direction: z.enum(['asc', 'desc']) }),
 );
+// SmartSuite's own requests send an empty filter for all records.
 const query = z.strictObject({
-	filter: filter.optional(),
+	filter: z.union([filter, z.strictObject({})]).optional(),
 	sort: sort.optional(),
 });
 const limit = z
