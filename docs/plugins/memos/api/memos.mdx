@@ -52,7 +52,7 @@ await corsair.memos.api.memos.create({ content: 'Call the printer about the flye
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `space` | `string \| number \| null` | No | — |
 | `content` | `string \| number \| null` | No | — |
@@ -184,12 +184,12 @@ await corsair.memos.api.memos.create({ content: 'Call the printer about the flye
 
 `memos.createPublic`
 
-Publishes a memo, or a comment with parent, that anyone can read. People it mentions are told if they can read it.
+Publishes a memo, or a comment with parent. Anyone can read it at once. People it mentions are told if they can read it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.memos.api.memos.createPublic({ content: 'Call the printer about the flyers #work' });
+await corsair.memos.api.memos.createPublic({ content: 'This is a sample text' });
 ```
 
 **Input**
@@ -223,7 +223,7 @@ await corsair.memos.api.memos.createPublic({ content: 'Call the printer about th
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `space` | `string \| number \| null` | No | — |
 | `content` | `string \| number \| null` | No | — |
@@ -368,7 +368,6 @@ await corsair.memos.api.memos.delete({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `memo` | `string` | Yes | Name of the memo |
-| `force` | `boolean` | No | Optional. Currently ignored by the server; deletion always includes the comment subtree. |
 
 
 
@@ -533,7 +532,7 @@ await corsair.memos.api.memos.get({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA' });
 
 `memos.list`
 
-Finds memos you can read, comments among them, by words, tags, dates and more.
+Finds memos you can read, comments among them, by words, tags, dates and more. Gives 50 at a time unless pageSize says otherwise.
 
 **Risk:** `read`
 
@@ -545,7 +544,7 @@ await corsair.memos.api.memos.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageSize` | `number` | No | Records on one page, up to 1000 |
 | `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
 | `filter` | `string` | No | Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and \|\|. Examples: "work" in tags; content.contains("roadmap") && created_ts &gt; now - duration("168h"); parent == null for memos that are no comments; space == "spaces/team" |
 | `orderBy` | `string` | No | Fields to sort by: pinned, create_time, update_time or name, each with desc if wanted, such as pinned desc, update_time desc. Left out, the newest first |
@@ -677,8 +676,6 @@ await corsair.memos.api.memos.listAttachments({ memo: 'memos/6hKxWrQ2vN8cPzT4mYb
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `memo` | `string` | Yes | Name of the memo |
-| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
-| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
 
 
 
@@ -748,7 +745,7 @@ await corsair.memos.api.memos.listAttachments({ memo: 'memos/6hKxWrQ2vN8cPzT4mYb
 
 `memos.listRelations`
 
-Lists the memos a memo refers to and the ones that refer to it.
+Lists the memos a memo refers to and the ones that refer to it. Gives 50 at a time unless pageSize says otherwise.
 
 **Risk:** `read`
 
@@ -761,7 +758,7 @@ await corsair.memos.api.memos.listRelations({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJd
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `memo` | `string` | Yes | Name of the memo |
-| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageSize` | `number` | No | Records on one page, up to 1000 |
 | `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
 
 
@@ -816,7 +813,7 @@ await corsair.memos.api.memos.setAttachments({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `memo` | `string` | Yes | Name of the memo |
-| `attachments` | `string[]` | Yes | All files the memo should have. The ones it has already have to be in the list to stay |
+| `attachments` | `string[]` | Yes | All files the memo should have. The ones it has already have to be in the list to stay. A live photo is a picture and a video: with only one of them in the list, both are deleted |
 
 
 
@@ -858,7 +855,7 @@ await corsair.memos.api.memos.setRelations({
 
 `memos.setVisibility`
 
-Changes who can read a memo, and moves it into or out of a space.
+Changes who can read a memo, and moves it into or out of a space. PRIVATE and PROTECTED are refused while the memo has a share link that works, because the link would still open it.
 
 **Risk:** `destructive`
 
@@ -880,7 +877,7 @@ await corsair.memos.api.memos.setVisibility({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `space` | `string \| number \| null` | No | — |
 | `content` | `string \| number \| null` | No | — |
@@ -1050,7 +1047,7 @@ await corsair.memos.api.memos.update({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA', con
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `space` | `string \| number \| null` | No | — |
 | `content` | `string \| number \| null` | No | — |
@@ -1220,7 +1217,7 @@ await corsair.memos.api.memos.updatePublic({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `space` | `string \| number \| null` | No | — |
 | `content` | `string \| number \| null` | No | — |

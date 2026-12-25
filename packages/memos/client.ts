@@ -120,11 +120,15 @@ export async function send(
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key],
 	};
-	const call = (name: keyof typeof routes, sent: Loose) => {
+	const call = (
+		name: keyof typeof routes,
+		sent: Loose,
+		as: keyof typeof routes = name,
+	) => {
 		const route: Route = routes[name];
 		const mask = MASKED.has(name) ? changed(route, sent) : undefined;
 		return run(
-			id,
+			as,
 			mask ? { ...route, query: ['updateMask'] } : route,
 			target,
 			{ ...sent, updateMask: mask },
@@ -139,10 +143,27 @@ export async function send(
 				`This memo is public, so nothing was changed. Use ${id === 'memos.update' ? 'memos.updatePublic' : 'memos.setAttachments with the file and the ones it has'} if anyone may see the change.`,
 			);
 	}
+	if (id === 'memos.setVisibility' && CLOSED.has(args.visibility)) {
+		const { memoShares: links } = Object(
+			await call('shares.list', { memo: args.memo }),
+		);
+		if (!Array.isArray(links))
+			throw new Error(
+				'Memos did not list the share links of this memo, so nothing was changed.',
+			);
+		// A link without an end works for ever.
+		if (links.some((link) => !(Date.parse(link?.expireTime) <= Date.now())))
+			throw new Error(
+				'This memo has a share link that would still open it for anyone, so nothing was changed. Delete the link with shares.delete first. shares.list shows it.',
+			);
+	}
 	// Comments are memos with a parent, and the server has one list for both.
 	const route = id === 'comments.list' ? 'memos.list' : id;
-	return finish(await call(route, await prepare(id, args)));
+	return finish(await call(route, await prepare(id, args), id));
 }
+
+/** A share link opens a memo with these. The server itself refuses SPACE for a memo with links. */
+const CLOSED = new Set<unknown>(['PRIVATE', 'PROTECTED']);
 
 /** Every visibility but PUBLIC. */
 const OWN = new Set(['PRIVATE', 'SPACE', 'PROTECTED']);

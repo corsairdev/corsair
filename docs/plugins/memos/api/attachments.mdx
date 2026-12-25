@@ -65,7 +65,7 @@ await corsair.memos.api.attachments.deleteMany({
 
 `attachments.download`
 
-Gives a file.
+Gives a file. One that is kept as a link to another site gets no answer: attachments.get has its externalLink.
 
 **Risk:** `read`
 
@@ -189,7 +189,7 @@ await corsair.memos.api.attachments.get({ attachment: 'attachments/3bGyMx9dRw2tQ
 
 `attachments.list`
 
-Lists the files you can see, those without a memo among them.
+Lists the files you can see, those without a memo among them. Gives 50 at a time unless pageSize says otherwise.
 
 **Risk:** `read`
 
@@ -201,7 +201,7 @@ await corsair.memos.api.attachments.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageSize` | `number` | No | Records on one page, up to 1000 |
 | `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
 | `filter` | `string` | No | Such as mime_type == "image/png", filename.contains("menu"), memo_id == null for files without a memo, or create_time &gt; timestamp("2026-01-01T00:00:00Z") |
 
@@ -273,9 +273,9 @@ await corsair.memos.api.attachments.list({});
 
 `attachments.rename`
 
-Changes the name of a file.
+Changes the name of a file. On a public memo, anyone sees the new name at once.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.memos.api.attachments.rename({ attachment: 'attachments/3bGyMx9dRw2tQe6uKjNsPv', filename: 'menu-may.pdf' });
@@ -294,7 +294,7 @@ await corsair.memos.api.attachments.rename({ attachment: 'attachments/3bGyMx9dRw
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `filename` | `string \| number \| null` | No | — |
 | `type` | `string \| number \| null` | No | — |
@@ -400,7 +400,7 @@ string | {
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `creator` | `string \| number \| null` | No | — |
 | `filename` | `string \| number \| null` | No | — |
 | `type` | `string \| number \| null` | No | — |

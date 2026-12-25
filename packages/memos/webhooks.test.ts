@@ -162,9 +162,12 @@ describe('setting up a webhook', () => {
 		signingSecretSet: true,
 	});
 	let there: ReturnType<typeof hook>[];
+	/** What another setup saves at the same moment. */
+	let late: ReturnType<typeof hook>[];
 	let calls: string[];
 	beforeEach(() => {
 		calls = [];
+		late = [];
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 			const path = new URL(String(url)).pathname.replace('/api/', '');
 			calls.push(`${init?.method} ${path}`);
@@ -177,9 +180,14 @@ describe('setting up a webhook', () => {
 					url: target,
 					displayName: 'Corsair',
 				});
+				there = [...there, hook('new'), ...late];
 				return answer(hook('new'));
 			}
-			return answer(init?.method === 'DELETE' ? {} : { webhooks: there });
+			if (init?.method === 'DELETE') {
+				there = there.filter(({ name }) => name !== path);
+				return answer({});
+			}
+			return answer({ webhooks: there });
 		});
 	});
 	afterEach(() => jest.restoreAllMocks());
@@ -187,15 +195,35 @@ describe('setting up a webhook', () => {
 		contract.subscribe!(ctx, { target, secret: 'hub', resource: '', current });
 	const saved = (id: string) => `users/robin/webhooks/${id} ${target}`;
 
-	it('makes one, and first removes what a failed try left', async () => {
-		there = [hook('left'), hook('mine', 'https://example.org/mine')];
+	const names = () => there.map(({ name }) => name.split('/').pop());
+
+	it('makes one', async () => {
+		there = [hook('mine', 'https://example.org/mine')];
 		await expect(subscribe()).resolves.toEqual({
 			vendorId: saved('new'),
 			secret,
 		});
-		expect(calls.filter((call) => call.startsWith('DELETE'))).toEqual([
-			'DELETE users/robin/webhooks/left',
-		]);
+		expect(names()).toEqual(['mine', 'new']);
+	});
+
+	it('takes the one that is there, and removes a second one', async () => {
+		there = [hook('first'), hook('second')];
+		await expect(subscribe()).resolves.toEqual({
+			vendorId: saved('first'),
+			secret,
+		});
+		expect(names()).toEqual(['first']);
+		expect(calls.some((call) => call.startsWith('POST'))).toBe(false);
+	});
+
+	it('agrees with another setup at the same moment', async () => {
+		there = [];
+		late = [hook('a-later-one')];
+		await expect(subscribe()).resolves.toEqual({
+			vendorId: saved('new'),
+			secret,
+		});
+		expect(names()).toEqual(['new']);
 	});
 
 	it('keeps the one it has', async () => {

@@ -8,7 +8,7 @@ export const routes = {
 		query: ['pageSize', 'pageToken', 'filter'],
 		riskLevel: 'read',
 		description:
-			'Lists the files you can see, those without a memo among them.',
+			'Lists the files you can see, those without a memo among them. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'attachments.upload': {
 		method: 'POST',
@@ -29,8 +29,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/{attachment}',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Changes the name of a file.',
+		riskLevel: 'destructive',
+		description:
+			'Changes the name of a file. On a public memo, anyone sees the new name at once.',
 	},
 	'attachments.delete': {
 		method: 'DELETE',
@@ -68,14 +69,15 @@ export const routes = {
 		query: ['pageSize', 'pageToken', 'filter', 'orderBy', 'state'],
 		riskLevel: 'read',
 		description:
-			'Finds memos you can read, comments among them, by words, tags, dates and more.',
+			'Finds memos you can read, comments among them, by words, tags, dates and more. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'comments.list': {
 		method: 'GET',
 		path: '/api/memos',
 		query: ['pageSize', 'pageToken', 'orderBy', 'state'],
 		riskLevel: 'read',
-		description: 'Lists the comments on a memo that you can read.',
+		description:
+			'Lists the comments on a memo that you can read. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'memos.create': {
 		method: 'POST',
@@ -91,7 +93,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Publishes a memo, or a comment with parent, that anyone can read. People it mentions are told if they can read it.',
+			'Publishes a memo, or a comment with parent. Anyone can read it at once. People it mentions are told if they can read it.',
 	},
 	'comments.create': {
 		method: 'POST',
@@ -144,12 +146,11 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes who can read a memo, and moves it into or out of a space.',
+			'Changes who can read a memo, and moves it into or out of a space. PRIVATE and PROTECTED are refused while the memo has a share link that works, because the link would still open it.',
 	},
 	'memos.delete': {
 		method: 'DELETE',
 		path: '/api/{memo}',
-		query: ['force'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -159,7 +160,6 @@ export const routes = {
 	'memos.listAttachments': {
 		method: 'GET',
 		path: '/api/{memo}/attachments',
-		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
 		description: 'Lists the files of a memo.',
 	},
@@ -176,7 +176,6 @@ export const routes = {
 	'reactions.list': {
 		method: 'GET',
 		path: '/api/{memo}/reactions',
-		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
 		description: 'Lists the reactions to a memo.',
 	},
@@ -202,7 +201,7 @@ export const routes = {
 		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
 		description:
-			'Lists the memos a memo refers to and the ones that refer to it.',
+			'Lists the memos a memo refers to and the ones that refer to it. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'memos.setRelations': {
 		method: 'PATCH',
@@ -216,9 +215,9 @@ export const routes = {
 	'shares.list': {
 		method: 'GET',
 		path: '/api/{memo}/shares',
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Lists the share links of a memo. Anyone with the link can read it.',
+			'Shows the share links of a memo. Each one opens the memo for anyone, without an account: the last part of its name is the key.',
 	},
 	'shares.create': {
 		method: 'POST',
@@ -247,7 +246,8 @@ export const routes = {
 		path: '/api/spaces',
 		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
-		description: 'Lists the spaces you are in.',
+		description:
+			'Lists the spaces you are in. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'spaces.create': {
 		method: 'POST',
@@ -284,7 +284,8 @@ export const routes = {
 		path: '/api/{space}/invitations',
 		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
-		description: 'Lists the open invitations to a space.',
+		description:
+			'Lists the open invitations to a space. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'invitations.create': {
 		method: 'POST',
@@ -326,7 +327,8 @@ export const routes = {
 		path: '/api/{space}/members',
 		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
-		description: 'Lists the people in a space.',
+		description:
+			'Lists the people in a space. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'spaceMembers.get': {
 		method: 'GET',
@@ -347,19 +349,17 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes a person out of a space. With your own name you leave it.',
+			'Takes a person out of a space. Their memos stay in it, and they can no longer read the ones for members only. With your own name you leave it.',
 	},
 	'users.get': {
 		method: 'GET',
 		path: '/api/{user}',
-		query: ['readMask'],
 		riskLevel: 'read',
 		description: 'Gives one person by name.',
 	},
 	'notifications.list': {
 		method: 'GET',
 		path: '/api/{user}/notifications',
-		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
 		description:
 			'Lists your notifications: comments, mentions and invitations.',
@@ -384,7 +384,8 @@ export const routes = {
 		path: '/api/{user}/spaceInvitations',
 		query: ['pageSize', 'pageToken'],
 		riskLevel: 'read',
-		description: 'Lists the open invitations you got.',
+		description:
+			'Lists the open invitations you got. Gives 50 at a time unless pageSize says otherwise.',
 	},
 	'users.listStats': {
 		method: 'GET',
@@ -494,6 +495,7 @@ export const routes = {
 		reply: 'file',
 		accept: '*/*',
 		riskLevel: 'read',
-		description: 'Gives a file.',
+		description:
+			'Gives a file. One that is kept as a link to another site gets no answer: attachments.get has its externalLink.',
 	},
 } as const satisfies Record<string, Route>;

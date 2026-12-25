@@ -5,9 +5,14 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -25,6 +30,20 @@ const named = (...kinds: string[]) =>
 			new RegExp(`^${kinds.map((kind) => `${kind}/[\\w.@-]+`).join('/')}$`),
 			`Give the whole name, such as ${kinds.map((kind) => `${kind}/abc`).join('/')}`,
 		);
+/** Memos takes one of the two. */
+const icon = z
+	.strictObject({
+		emoji: z.string().min(1).optional().describe('An emoji'),
+		lucide: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('Or the name of a Lucide icon, such as leaf'),
+	})
+	.refine(
+		(value) => (value.emoji === undefined) !== (value.lucide === undefined),
+		'Give an emoji or the name of a Lucide icon',
+	);
 
 const motionMediaReply = z.looseObject({
 	family: text.nullish(),
@@ -271,7 +290,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -332,7 +351,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -368,7 +387,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -626,29 +645,9 @@ export const memosEndpointInputSchemas = {
 	}),
 	'memos.delete': z.strictObject({
 		memo: named('memos').describe('Name of the memo'),
-		force: z
-			.boolean()
-			.optional()
-			.describe(
-				'Optional. Currently ignored by the server; deletion always includes the comment subtree.',
-			),
 	}),
 	'memos.listAttachments': z.strictObject({
 		memo: named('memos').describe('Name of the memo'),
-		pageSize: z
-			.number()
-			.int()
-			.min(1)
-			.max(1000)
-			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
-		pageToken: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'nextPageToken of the page before. The other inputs have to stay the same',
-			),
 	}),
 	'memos.setAttachments': z.strictObject({
 		memo: named('memos').describe('Name of the memo'),
@@ -656,25 +655,11 @@ export const memosEndpointInputSchemas = {
 			.array(named('attachments'))
 			.min(0)
 			.describe(
-				'All files the memo should have. The ones it has already have to be in the list to stay',
+				'All files the memo should have. The ones it has already have to be in the list to stay. A live photo is a picture and a video: with only one of them in the list, both are deleted',
 			),
 	}),
 	'reactions.list': z.strictObject({
 		memo: named('memos').describe('Name of the memo'),
-		pageSize: z
-			.number()
-			.int()
-			.min(1)
-			.max(1000)
-			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
-		pageToken: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'nextPageToken of the page before. The other inputs have to stay the same',
-			),
 	}),
 	'reactions.add': z.strictObject({
 		memo: named('memos').describe('Name of the memo'),
@@ -697,7 +682,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -720,8 +705,8 @@ export const memosEndpointInputSchemas = {
 		memo: named('memos').describe('Name of the memo'),
 		expireTime: z.iso
 			.datetime({ offset: true })
-			.optional()
-			.describe('When the link stops working. Left out, never'),
+			.nullable()
+			.describe('When the link stops working. null means never'),
 	}),
 	'shares.delete': z.strictObject({
 		share: named('memos', 'shares').describe(
@@ -738,7 +723,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -750,17 +735,7 @@ export const memosEndpointInputSchemas = {
 	'spaces.create': z.strictObject({
 		title: z.string().min(1).describe('Name'),
 		description: z.string().optional().describe('What it is for'),
-		icon: z
-			.strictObject({
-				emoji: z.string().min(1).optional().describe('An emoji'),
-				lucide: z
-					.string()
-					.min(1)
-					.optional()
-					.describe('Or the name of a Lucide icon, such as leaf'),
-			})
-			.optional()
-			.describe('Icon to show'),
+		icon: icon.optional().describe('Icon to show'),
 	}),
 	'spaces.get': z.strictObject({
 		space: named('spaces').describe('Name of the space, from spaces.list'),
@@ -770,15 +745,7 @@ export const memosEndpointInputSchemas = {
 			space: named('spaces').describe('Name of the space, from spaces.list'),
 			title: z.string().min(1).optional().describe('Name'),
 			description: z.string().optional().describe('What it is for'),
-			icon: z
-				.strictObject({
-					emoji: z.string().min(1).optional().describe('An emoji'),
-					lucide: z
-						.string()
-						.min(1)
-						.optional()
-						.describe('Or the name of a Lucide icon, such as leaf'),
-				})
+			icon: icon
 				.nullable()
 				.optional()
 				.describe('Icon to show. null brings the usual one back'),
@@ -799,7 +766,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -845,7 +812,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -876,27 +843,9 @@ export const memosEndpointInputSchemas = {
 	}),
 	'users.get': z.strictObject({
 		user: named('users').describe('Name of the person'),
-		readMask: z
-			.string()
-			.optional()
-			.describe('Optional. Currently ignored; all fields are returned.'),
 	}),
 	'notifications.list': z.strictObject({
 		user: named('users').describe('Your own name, from user.get'),
-		pageSize: z
-			.number()
-			.int()
-			.min(1)
-			.max(1000)
-			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
-		pageToken: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'nextPageToken of the page before. The other inputs have to stay the same',
-			),
 	}),
 	'notifications.setStatus': z.strictObject({
 		notification: named('users', 'notifications').describe(
@@ -919,7 +868,7 @@ export const memosEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records on one page, up to 1000. Left out, 50'),
+			.describe('Records on one page, up to 1000'),
 		pageToken: z
 			.string()
 			.min(1)
@@ -958,17 +907,7 @@ export const memosEndpointInputSchemas = {
 			.describe(
 				'Which memos it shows. Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and ||. Examples: "work" in tags; content.contains("roadmap") && created_ts > now - duration("168h"); parent == null for memos that are no comments; space == "spaces/team"',
 			),
-		icon: z
-			.strictObject({
-				emoji: z.string().min(1).optional().describe('An emoji'),
-				lucide: z
-					.string()
-					.min(1)
-					.optional()
-					.describe('Or the name of a Lucide icon, such as leaf'),
-			})
-			.optional()
-			.describe('Icon to show'),
+		icon: icon.optional().describe('Icon to show'),
 	}),
 	'views.get': z.strictObject({
 		view: named('users', 'views').describe('Name of the view, from views.list'),
@@ -984,15 +923,7 @@ export const memosEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Which memos it shows, written as in views.create'),
-			icon: z
-				.strictObject({
-					emoji: z.string().min(1).optional().describe('An emoji'),
-					lucide: z
-						.string()
-						.min(1)
-						.optional()
-						.describe('Or the name of a Lucide icon, such as leaf'),
-				})
+			icon: icon
 				.nullable()
 				.optional()
 				.describe('Icon to show. null brings the usual one back'),
@@ -1088,9 +1019,31 @@ export const memosEndpointOutputSchemas = {
 		attachments: z.array(attachmentReply),
 		nextPageToken: text.nullish(),
 	}),
-	'attachments.upload': attachmentReply,
+	'attachments.upload': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		filename: text.nullish(),
+		type: text.nullish(),
+		externalLink: text.nullish(),
+		motionMedia: motionMediaReply.nullish(),
+		mediaMetadata: mediaMetadataReply.nullish(),
+		memo: text.nullish(),
+		size: text.nullish(),
+		createTime: text.nullish(),
+	}),
 	'attachments.get': attachmentReply,
-	'attachments.rename': attachmentReply,
+	'attachments.rename': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		filename: text.nullish(),
+		type: text.nullish(),
+		externalLink: text.nullish(),
+		motionMedia: motionMediaReply.nullish(),
+		mediaMetadata: mediaMetadataReply.nullish(),
+		memo: text.nullish(),
+		size: text.nullish(),
+		createTime: text.nullish(),
+	}),
 	'attachments.delete': z.null(),
 	'attachments.deleteMany': z.null(),
 	'user.get': z.looseObject({ user: userReply }),
@@ -1103,17 +1056,131 @@ export const memosEndpointOutputSchemas = {
 		memos: z.array(memoReply),
 		nextPageToken: text.nullish(),
 	}),
-	'memos.create': memoReply,
-	'memos.createPublic': memoReply,
-	'comments.create': memoReply,
+	'memos.create': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
+	'memos.createPublic': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
+	'comments.create': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
 	'links.getMetadata': linkMetadataReply,
 	'links.getManyMetadata': z.looseObject({
 		linkMetadata: z.array(linkMetadataReply),
 	}),
 	'memos.get': memoReply,
-	'memos.update': memoReply,
-	'memos.updatePublic': memoReply,
-	'memos.setVisibility': memoReply,
+	'memos.update': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
+	'memos.updatePublic': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
+	'memos.setVisibility': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		space: text.nullish(),
+		content: text.nullish(),
+		location: locationReply.nullish(),
+		visibility: text.nullish(),
+		state: text.nullish(),
+		pinned: flag.nullish(),
+		attachments: z.array(attachmentReply).nullish(),
+		relations: z.array(memoRelationReply).nullish(),
+		reactions: z.array(reactionReply).nullish(),
+		parent: text.nullish(),
+		tags: z.array(text).nullish(),
+		property: memoPropertyReply.nullish(),
+		snippet: text.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+		commentCount: count.nullish(),
+	}),
 	'memos.delete': z.null(),
 	'memos.listAttachments': z.looseObject({
 		attachments: z.array(attachmentReply),
@@ -1124,7 +1191,12 @@ export const memosEndpointOutputSchemas = {
 		reactions: z.array(reactionReply),
 		nextPageToken: text.nullish(),
 	}),
-	'reactions.add': reactionReply,
+	'reactions.add': z.looseObject({
+		name: text,
+		creator: text.nullish(),
+		reactionType: text.nullish(),
+		createTime: text.nullish(),
+	}),
 	'reactions.delete': z.null(),
 	'memos.listRelations': z.looseObject({
 		relations: z.array(memoRelationReply),
@@ -1132,39 +1204,80 @@ export const memosEndpointOutputSchemas = {
 	}),
 	'memos.setRelations': z.null(),
 	'shares.list': z.looseObject({ memoShares: z.array(memoShareReply) }),
-	'shares.create': memoShareReply,
+	'shares.create': z.looseObject({
+		name: text,
+		createTime: text.nullish(),
+		expireTime: text.nullish(),
+	}),
 	'shares.delete': z.null(),
 	'shares.getMemo': memoReply,
 	'spaces.list': z.looseObject({
 		spaces: z.array(spaceReply),
 		nextPageToken: text.nullish(),
 	}),
-	'spaces.create': spaceReply,
+	'spaces.create': z.looseObject({
+		name: text,
+		title: text.nullish(),
+		description: text.nullish(),
+		icon: spaceIconReply.nullish(),
+		currentUserRole: text.nullish(),
+		memberCount: count.nullish(),
+	}),
 	'spaces.get': spaceReply,
-	'spaces.update': spaceReply,
+	'spaces.update': z.looseObject({
+		name: text,
+		title: text.nullish(),
+		description: text.nullish(),
+		icon: spaceIconReply.nullish(),
+		currentUserRole: text.nullish(),
+		memberCount: count.nullish(),
+	}),
 	'spaces.delete': z.null(),
 	'invitations.list': z.looseObject({
 		spaceInvitations: z.array(spaceInvitationReply).nullish(),
 		nextPageToken: text.nullish(),
 	}),
-	'invitations.create': spaceInvitationReply,
+	'invitations.create': z.looseObject({
+		name: text,
+		invitee: text.nullish(),
+		role: text.nullish(),
+		space: spaceReply.nullish(),
+	}),
 	'invitations.get': spaceInvitationReply,
 	'invitations.revoke': z.null(),
-	'invitations.accept': spaceMemberReply,
+	'invitations.accept': z.looseObject({
+		name: text,
+		user: text.nullish(),
+		role: text.nullish(),
+	}),
 	'invitations.decline': z.null(),
 	'spaceMembers.list': z.looseObject({
 		spaceMembers: z.array(spaceMemberReply).nullish(),
 		nextPageToken: text.nullish(),
 	}),
 	'spaceMembers.get': spaceMemberReply,
-	'spaceMembers.setRole': spaceMemberReply,
+	'spaceMembers.setRole': z.looseObject({
+		name: text,
+		user: text.nullish(),
+		role: text.nullish(),
+	}),
 	'spaceMembers.remove': z.null(),
 	'users.get': userReply,
 	'notifications.list': z.looseObject({
 		notifications: z.array(userNotificationReply),
 		nextPageToken: text.nullish(),
 	}),
-	'notifications.setStatus': userNotificationReply,
+	'notifications.setStatus': z.looseObject({
+		name: text,
+		sender: text.nullish(),
+		senderUser: userReply.nullish(),
+		type: text.nullish(),
+		memoComment: userNotificationMemoCommentPayloadReply.nullish(),
+		memoMention: userNotificationMemoMentionPayloadReply.nullish(),
+		spaceInvitation: userNotificationSpaceInvitationPayloadReply.nullish(),
+		status: text.nullish(),
+		createTime: text.nullish(),
+	}),
 	'notifications.delete': z.null(),
 	'invitations.listMine': z.looseObject({
 		spaceInvitations: z.array(spaceInvitationReply).nullish(),
@@ -1173,14 +1286,38 @@ export const memosEndpointOutputSchemas = {
 	'users.listStats': z.looseObject({ userStats: z.array(userStatsReply) }),
 	'user.getUsage': userUsageReply,
 	'views.list': z.looseObject({ memoViews: z.array(memoViewReply) }),
-	'views.create': memoViewReply,
+	'views.create': z.looseObject({
+		name: text,
+		title: text.nullish(),
+		filter: text.nullish(),
+		icon: memoViewIconReply.nullish(),
+	}),
 	'views.get': memoViewReply,
-	'views.update': memoViewReply,
+	'views.update': z.looseObject({
+		name: text,
+		title: text.nullish(),
+		filter: text.nullish(),
+		icon: memoViewIconReply.nullish(),
+	}),
 	'views.delete': z.null(),
 	'views.reorder': z.looseObject({ memoViews: z.array(memoViewReply) }),
 	'webhooks.list': z.looseObject({ webhooks: z.array(userWebhookReply) }),
-	'webhooks.create': userWebhookReply,
-	'webhooks.update': userWebhookReply,
+	'webhooks.create': z.looseObject({
+		name: text,
+		displayName: text.nullish(),
+		url: text.nullish(),
+		signingSecretSet: flag.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+	}),
+	'webhooks.update': z.looseObject({
+		name: text,
+		displayName: text.nullish(),
+		url: text.nullish(),
+		signingSecretSet: flag.nullish(),
+		createTime: text.nullish(),
+		updateTime: text.nullish(),
+	}),
 	'webhooks.delete': z.null(),
 	'users.getStats': userStatsReply,
 	'users.getMany': z.looseObject({ users: z.array(userReply) }),

@@ -187,3 +187,60 @@ test('shows no secret of a webhook and refuses the mark', async () => {
 		}),
 	).rejects.toThrow('stands for a value');
 });
+
+test('does not call a memo private while a link opens it', async () => {
+	const args = { memo: 'memos/a', visibility: 'PRIVATE' };
+	for (const reply of [
+		{ memoShares: [{ name: 'memos/a/shares/x' }] },
+		{
+			memoShares: [
+				{ name: 'memos/a/shares/x', expireTime: '2999-01-01T00:00:00Z' },
+			],
+		},
+		{},
+	]) {
+		calls = [];
+		replies = [json(reply)];
+		await expect(send(options, 'memos.setVisibility', args)).rejects.toThrow(
+			'nothing was changed',
+		);
+		expect(calls).toEqual([
+			{ method: 'GET', url: 'memos/a/shares', body: undefined },
+		]);
+	}
+	calls = [];
+	replies = [
+		json({
+			memoShares: [
+				{ name: 'memos/a/shares/x', expireTime: '2020-01-01T00:00:00Z' },
+			],
+		}),
+	];
+	await send(options, 'memos.setVisibility', args);
+	expect(calls.at(-1)).toMatchObject({
+		method: 'PATCH',
+		body: { visibility: 'PRIVATE' },
+	});
+	calls = [];
+	await send(options, 'memos.setVisibility', { ...args, visibility: 'PUBLIC' });
+	expect(calls).toHaveLength(1);
+});
+
+test('asks for the end of a link, and for one icon', () => {
+	expect(inputs['shares.create'].safeParse({ memo: 'memos/a' }).success).toBe(
+		false,
+	);
+	expect(
+		inputs['shares.create'].safeParse({ memo: 'memos/a', expireTime: null })
+			.success,
+	).toBe(true);
+	expect(
+		inputs['spaces.create'].safeParse({
+			title: 'A',
+			icon: { emoji: '🚀', lucide: 'leaf' },
+		}).success,
+	).toBe(false);
+	expect(
+		inputs['spaces.create'].safeParse({ title: 'A', icon: {} }).success,
+	).toBe(false);
+});

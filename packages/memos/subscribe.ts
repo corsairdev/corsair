@@ -71,27 +71,42 @@ function client(resolved: string) {
 // The saved ID holds the address too, so a webhook of someone else is never touched.
 const save = (name: string, target: string) => `${name} ${target}`;
 
-/** Every webhook of a user gets all events about the memos of that user. */
+/** Time for another setup at the same moment to save its webhook too. */
+const SETTLE = 1500;
+
+/**
+ * Every webhook of a user gets all events about the memos of that user, so one is enough.
+ * The server adds a new one at the end of the list. Two setups at the same moment both keep
+ * the first, and give the same secret.
+ */
 export async function subscribe(
 	ctx: { key: string },
 	{ target, current }: WebhookSubscribeRequest,
 ): Promise<WebhookSubscription> {
 	const memos = client(ctx.key);
 	const user = await memos.user();
-	const same = (await memos.list(user)).filter(({ url }) => url === target);
+	const ours = async () =>
+		(await memos.list(user)).filter(({ url }) => url === target);
+	let there = await ours();
+	if (!there.some(({ signingSecretSet }) => signingSecretSet)) {
+		// Memos makes a secret of its own.
+		await memos.create(user, target);
+		await new Promise((done) => setTimeout(done, SETTLE));
+		there = await ours();
+	}
+	const signed = there.filter(({ signingSecretSet }) => signingSecretSet);
 	const kept =
-		current && same.find(({ name }) => save(name, target) === current.vendorId);
-	if (kept)
-		// Someone may have changed the secret since.
-		return {
-			vendorId: current.vendorId,
-			secret: await memos.secret(kept.name),
-		};
-	// Left by a try whose answer never came.
-	for (const { name } of same) await memos.remove(name);
-	// Memos makes a secret of its own.
-	const { name } = await memos.create(user, target);
-	return { vendorId: save(name, target), secret: await memos.secret(name) };
+		signed.find(({ name }) => save(name, target) === current?.vendorId) ??
+		signed[0];
+	if (!kept)
+		throw new Error('Memos did not keep the new webhook. Set it up again.');
+	for (const { name } of there)
+		if (name !== kept.name) await memos.remove(name);
+	// Someone may have changed the secret since, so it is read each time.
+	return {
+		vendorId: save(kept.name, target),
+		secret: await memos.secret(kept.name),
+	};
 }
 
 export async function unsubscribe(
