@@ -1,0 +1,117 @@
+---
+title: "Memos API: Reactions"
+sidebarTitle: "Reactions"
+description: "Memos API reference for Reactions: 3 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`reactions.add`
+
+Reacts to a memo.
+
+**Risk:** `write`
+
+```ts
+await corsair.memos.api.reactions.add({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA', reactionType: '👍' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memo` | `string` | Yes | Name of the memo |
+| `reactionType` | `string` | Yes | The reaction, such as an emoji |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `reactionType` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`reactions.delete`
+
+Takes back a reaction of yours. An administrator can remove any.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.memos.api.reactions.delete({ reaction: 'memos/6hKxWrQ2vN8cPzT4mYbJdA/reactions/12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction` | `string` | Yes | Name of the reaction, from reactions.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`reactions.list`
+
+Lists the reactions to a memo.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.reactions.list({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memo` | `string` | Yes | Name of the memo |
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reactions` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  reactionType?: string | number | null,
+  createTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

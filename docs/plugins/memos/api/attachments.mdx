@@ -1,0 +1,464 @@
+---
+title: "Memos API: Attachments"
+sidebarTitle: "Attachments"
+description: "Memos API reference for Attachments: 7 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachments.delete`
+
+Deletes a file of yours for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.memos.api.attachments.delete({ attachment: 'attachments/3bGyMx9dRw2tQe6uKjNsPv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `string` | Yes | Name of the file, from attachments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`attachments.deleteMany`
+
+Deletes several files for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.memos.api.attachments.deleteMany({
+	attachments: ['attachments/3bGyMx9dRw2tQe6uKjNsPv'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `string[]` | Yes | Up to 100 files. If one cannot be deleted, none is |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`attachments.download`
+
+Gives a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.attachments.download({ attachment: 'attachments/3bGyMx9dRw2tQe6uKjNsPv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `string` | Yes | Name of the file, from attachments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Gives the details of a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.attachments.get({ attachment: 'attachments/3bGyMx9dRw2tQe6uKjNsPv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `string` | Yes | Name of the file, from attachments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `externalLink` | `string \| number \| null` | No | — |
+| `motionMedia` | `object \| null` | No | — |
+| `mediaMetadata` | `object \| null` | No | — |
+| `memo` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="motionMedia full type">
+
+```text
+{
+  family?: string | number | null,
+  role?: string | number | null,
+  groupId?: string | number | null,
+  presentationTimestampUs?: string | number | null,
+  hasEmbeddedVideo?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mediaMetadata full type">
+
+```text
+{
+  width?: number | string | null,
+  height?: number | string | null,
+  photo?: {
+    captureTime?: {
+      localDateTime?: string | number | null,
+      utcOffset?: string | number | null
+    } | null,
+    location?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      altitudeMeters?: number | string | null
+    } | null,
+    sourceExifOrientation?: number | string | null,
+    cameraMake?: string | number | null,
+    cameraModel?: string | number | null,
+    lensModel?: string | number | null,
+    fNumber?: number | string | null,
+    exposureTimeSeconds?: number | string | null,
+    iso?: number | string | null,
+    focalLengthMm?: number | string | null
+  } | null,
+  video?: {
+    durationSeconds?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Lists the files you can see, those without a memo among them.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+| `filter` | `string` | No | Such as mime_type == "image/png", filename.contains("menu"), memo_id == null for files without a memo, or create_time &gt; timestamp("2026-01-01T00:00:00Z") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  filename?: string | number | null,
+  type?: string | number | null,
+  externalLink?: string | number | null,
+  motionMedia?: {
+    family?: string | number | null,
+    role?: string | number | null,
+    groupId?: string | number | null,
+    presentationTimestampUs?: string | number | null,
+    hasEmbeddedVideo?: boolean | number | string | null
+  } | null,
+  mediaMetadata?: {
+    width?: number | string | null,
+    height?: number | string | null,
+    photo?: {
+      captureTime?: {
+        localDateTime?: string | number | null,
+        utcOffset?: string | number | null
+      } | null,
+      location?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        altitudeMeters?: number | string | null
+      } | null,
+      sourceExifOrientation?: number | string | null,
+      cameraMake?: string | number | null,
+      cameraModel?: string | number | null,
+      lensModel?: string | number | null,
+      fNumber?: number | string | null,
+      exposureTimeSeconds?: number | string | null,
+      iso?: number | string | null,
+      focalLengthMm?: number | string | null
+    } | null,
+    video?: {
+      durationSeconds?: number | string | null
+    } | null
+  } | null,
+  memo?: string | number | null,
+  size?: string | number | null,
+  createTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`attachments.rename`
+
+Changes the name of a file.
+
+**Risk:** `write`
+
+```ts
+await corsair.memos.api.attachments.rename({ attachment: 'attachments/3bGyMx9dRw2tQe6uKjNsPv', filename: 'menu-may.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `string` | Yes | Name of the file, from attachments.list |
+| `filename` | `string` | Yes | New file name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `externalLink` | `string \| number \| null` | No | — |
+| `motionMedia` | `object \| null` | No | — |
+| `mediaMetadata` | `object \| null` | No | — |
+| `memo` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="motionMedia full type">
+
+```text
+{
+  family?: string | number | null,
+  role?: string | number | null,
+  groupId?: string | number | null,
+  presentationTimestampUs?: string | number | null,
+  hasEmbeddedVideo?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mediaMetadata full type">
+
+```text
+{
+  width?: number | string | null,
+  height?: number | string | null,
+  photo?: {
+    captureTime?: {
+      localDateTime?: string | number | null,
+      utcOffset?: string | number | null
+    } | null,
+    location?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      altitudeMeters?: number | string | null
+    } | null,
+    sourceExifOrientation?: number | string | null,
+    cameraMake?: string | number | null,
+    cameraModel?: string | number | null,
+    lensModel?: string | number | null,
+    fNumber?: number | string | null,
+    exposureTimeSeconds?: number | string | null,
+    iso?: number | string | null,
+    focalLengthMm?: number | string | null
+  } | null,
+  video?: {
+    durationSeconds?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Uploads a file, for a memo or to use in one later. A public memo is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.memos.api.attachments.upload({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The file. The server sets its own limit for the size |
+| `memo` | `string` | No | Memo of yours it goes to. Left out, it waits for a memo that takes it |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `externalLink` | `string \| number \| null` | No | — |
+| `motionMedia` | `object \| null` | No | — |
+| `mediaMetadata` | `object \| null` | No | — |
+| `memo` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="motionMedia full type">
+
+```text
+{
+  family?: string | number | null,
+  role?: string | number | null,
+  groupId?: string | number | null,
+  presentationTimestampUs?: string | number | null,
+  hasEmbeddedVideo?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mediaMetadata full type">
+
+```text
+{
+  width?: number | string | null,
+  height?: number | string | null,
+  photo?: {
+    captureTime?: {
+      localDateTime?: string | number | null,
+      utcOffset?: string | number | null
+    } | null,
+    location?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      altitudeMeters?: number | string | null
+    } | null,
+    sourceExifOrientation?: number | string | null,
+    cameraMake?: string | number | null,
+    cameraModel?: string | number | null,
+    lensModel?: string | number | null,
+    fNumber?: number | string | null,
+    exposureTimeSeconds?: number | string | null,
+    iso?: number | string | null,
+    focalLengthMm?: number | string | null
+  } | null,
+  video?: {
+    durationSeconds?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

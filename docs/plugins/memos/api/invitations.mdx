@@ -1,0 +1,313 @@
+---
+title: "Memos API: Invitations"
+sidebarTitle: "Invitations"
+description: "Memos API reference for Invitations: 7 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`invitations.accept`
+
+Accepts an invitation you got. You are in the space from then on.
+
+**Risk:** `write`
+
+```ts
+await corsair.memos.api.invitations.accept({ invitation: 'spaces/team/invitations/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation` | `string` | Yes | Name of the invitation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`invitations.create`
+
+Invites a person with an account on the server to a space. They are told, and can read it once they accept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.invitations.create({ space: 'spaces/team', invitee: 'users/sam', role: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space` | `string` | Yes | Name of the space, from spaces.list |
+| `invitee` | `string` | Yes | Person to invite |
+| `role` | `USER \| ADMIN` | Yes | What the person will be. ADMIN may also change the space, invite and remove people, and delete it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `invitee` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `space` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="space full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: {
+    emoji?: string | number | null,
+    lucide?: string | number | null
+  } | null,
+  currentUserRole?: string | number | null,
+  memberCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`invitations.decline`
+
+Turns down an invitation you got.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.invitations.decline({ invitation: 'spaces/team/invitations/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation` | `string` | Yes | Name of the invitation |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`invitations.get`
+
+Gives one open invitation.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.invitations.get({ invitation: 'spaces/team/invitations/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation` | `string` | Yes | Name of the invitation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `invitee` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `space` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="space full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: {
+    emoji?: string | number | null,
+    lucide?: string | number | null
+  } | null,
+  currentUserRole?: string | number | null,
+  memberCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+Lists the open invitations to a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.invitations.list({ space: 'spaces/team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space` | `string` | Yes | Name of the space, from spaces.list |
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceInvitations` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaceInvitations full type">
+
+```text
+{
+  name?: string | number | null,
+  invitee?: string | number | null,
+  role?: string | number | null,
+  space?: {
+    name?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    icon?: {
+      emoji?: string | number | null,
+      lucide?: string | number | null
+    } | null,
+    currentUserRole?: string | number | null,
+    memberCount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`invitations.listMine`
+
+Lists the open invitations you got.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.invitations.listMine({ user: 'users/robin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Your own name, from user.get |
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceInvitations` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaceInvitations full type">
+
+```text
+{
+  name?: string | number | null,
+  invitee?: string | number | null,
+  role?: string | number | null,
+  space?: {
+    name?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    icon?: {
+      emoji?: string | number | null,
+      lucide?: string | number | null
+    } | null,
+    currentUserRole?: string | number | null,
+    memberCount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`invitations.revoke`
+
+Takes back an open invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.invitations.revoke({ invitation: 'spaces/team/invitations/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation` | `string` | Yes | Name of the invitation |
+
+
+
+**Output:** `null`
+
+
+---
+

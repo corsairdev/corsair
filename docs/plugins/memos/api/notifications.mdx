@@ -1,0 +1,229 @@
+---
+title: "Memos API: Notifications"
+sidebarTitle: "Notifications"
+description: "Memos API reference for Notifications: 3 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`notifications.delete`
+
+Deletes a notification.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.memos.api.notifications.delete({ notification: 'users/robin/notifications/5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification` | `string` | Yes | Name of the notification, from notifications.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`notifications.list`
+
+Lists your notifications: comments, mentions and invitations.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.notifications.list({ user: 'users/robin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Your own name, from user.get |
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  name?: string | number | null,
+  sender?: string | number | null,
+  senderUser?: {
+    name?: string | number | null,
+    username?: string | number | null,
+    displayName?: string | number | null,
+    email?: string | number | null,
+    avatarUrl?: string | number | null,
+    description?: string | number | null,
+    role?: string | number | null,
+    state?: string | number | null,
+    createTime?: string | number | null,
+    updateTime?: string | number | null
+  } | null,
+  type?: string | number | null,
+  memoComment?: {
+    memo?: string | number | null,
+    relatedMemo?: string | number | null,
+    memoSnippet?: string | number | null,
+    relatedMemoSnippet?: string | number | null
+  } | null,
+  memoMention?: {
+    memo?: string | number | null,
+    relatedMemo?: string | number | null,
+    memoSnippet?: string | number | null,
+    relatedMemoSnippet?: string | number | null
+  } | null,
+  spaceInvitation?: {
+    spaceInvitation?: string | number | null,
+    space?: {
+      name?: string | number | null,
+      title?: string | number | null,
+      description?: string | number | null,
+      icon?: {
+        emoji?: string | number | null,
+        lucide?: string | number | null
+      } | null,
+      currentUserRole?: string | number | null,
+      memberCount?: number | string | null
+    } | null,
+    role?: string | number | null,
+    state?: string | number | null
+  } | null,
+  status?: string | number | null,
+  createTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`notifications.setStatus`
+
+Marks a notification as done or as new.
+
+**Risk:** `write`
+
+```ts
+await corsair.memos.api.notifications.setStatus({ notification: 'users/robin/notifications/5', status: 'ARCHIVED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification` | `string` | Yes | Name of the notification, from notifications.list |
+| `status` | `ARCHIVED \| UNREAD` | Yes | ARCHIVED marks it as done, UNREAD brings it back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `senderUser` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `memoComment` | `object \| null` | No | — |
+| `memoMention` | `object \| null` | No | — |
+| `spaceInvitation` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderUser full type">
+
+```text
+{
+  name?: string | number | null,
+  username?: string | number | null,
+  displayName?: string | number | null,
+  email?: string | number | null,
+  avatarUrl?: string | number | null,
+  description?: string | number | null,
+  role?: string | number | null,
+  state?: string | number | null,
+  createTime?: string | number | null,
+  updateTime?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="memoComment full type">
+
+```text
+{
+  memo?: string | number | null,
+  relatedMemo?: string | number | null,
+  memoSnippet?: string | number | null,
+  relatedMemoSnippet?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="memoMention full type">
+
+```text
+{
+  memo?: string | number | null,
+  relatedMemo?: string | number | null,
+  memoSnippet?: string | number | null,
+  relatedMemoSnippet?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spaceInvitation full type">
+
+```text
+{
+  spaceInvitation?: string | number | null,
+  space?: {
+    name?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    icon?: {
+      emoji?: string | number | null,
+      lucide?: string | number | null
+    } | null,
+    currentUserRole?: string | number | null,
+    memberCount?: number | string | null
+  } | null,
+  role?: string | number | null,
+  state?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

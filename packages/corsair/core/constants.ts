@@ -771,6 +771,7 @@ export const BaseProviders = [
 	'mautic',
 	'memberful',
 	'memberpress',
+	'memos',
 	'meraki',
 	'metricool',
 	'onepagecrm',
@@ -2618,6 +2619,7 @@ export const ProviderDisplayNames = {
 	mautic: 'Mautic',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
+	memos: 'Memos',
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
 	onepagecrm: 'OnePageCRM',
@@ -4472,6 +4474,7 @@ export type AllProviders =
 	| 'mautic'
 	| 'memberful'
 	| 'memberpress'
+	| 'memos'
 	| 'meraki'
 	| 'metricool'
 	| 'onepagecrm'

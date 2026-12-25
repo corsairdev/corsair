@@ -1,0 +1,209 @@
+---
+title: "Memos API: Users"
+sidebarTitle: "Users"
+description: "Memos API reference for Users: 4 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Gives one person by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.users.get({ user: 'users/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Name of the person |
+| `readMask` | `string` | No | Optional. Currently ignored; all fields are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatarUrl` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+| `updateTime` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getMany
+
+`users.getMany`
+
+Gives several people by name. A name nobody has is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.users.getMany({
+	users: ['users/sam'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `string[]` | Yes | Up to 100 people by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  name?: string | number | null,
+  username?: string | number | null,
+  displayName?: string | number | null,
+  email?: string | number | null,
+  avatarUrl?: string | number | null,
+  description?: string | number | null,
+  role?: string | number | null,
+  state?: string | number | null,
+  createTime?: string | number | null,
+  updateTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`users.getStats`
+
+Counts the memos of a person that you can read, with their tags, pinned memos and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.users.getStats({ user: 'users/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Name of the person |
+| `filter` | `string` | No | Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and \|\|. Examples: "work" in tags; content.contains("roadmap") && created_ts &gt; now - duration("168h"); parent == null for memos that are no comments; space == "spaces/team" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `totalMemoCount` | `number \| string \| null` | No | — |
+| `memoTypeStats` | `object \| null` | No | — |
+| `tagCounts` | `Record<string, number \| string> \| null` | No | — |
+| `pinnedMemos` | `(string \| number)[] \| null` | No | — |
+| `memoCreatedTimestamps` | `(string \| number)[] \| null` | No | — |
+| `memoUpdatedTimestamps` | `(string \| number)[] \| null` | No | — |
+| `attachmentStorageBytes` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memoTypeStats full type">
+
+```text
+{
+  linkCount?: number | string | null,
+  codeCount?: number | string | null,
+  todoCount?: number | string | null,
+  undoCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStats
+
+`users.listStats`
+
+Counts the memos you can read for each person who wrote one.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.users.listStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and \|\|. Examples: "work" in tags; content.contains("roadmap") && created_ts &gt; now - duration("168h"); parent == null for memos that are no comments; space == "spaces/team" |
+| `state` | `NORMAL \| ARCHIVED` | No | NORMAL, or ARCHIVED for your own archived memos. Left out, NORMAL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userStats` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="userStats full type">
+
+```text
+{
+  name?: string | number | null,
+  totalMemoCount?: number | string | null,
+  memoTypeStats?: {
+    linkCount?: number | string | null,
+    codeCount?: number | string | null,
+    todoCount?: number | string | null,
+    undoCount?: number | string | null
+  } | null,
+  tagCounts?: Record<string, number | string> | null,
+  pinnedMemos?: (string | number)[] | null,
+  memoCreatedTimestamps?: (string | number)[] | null,
+  memoUpdatedTimestamps?: (string | number)[] | null,
+  attachmentStorageBytes?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

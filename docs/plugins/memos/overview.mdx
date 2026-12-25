@@ -1,0 +1,147 @@
+---
+title: "Memos plugin"
+sidebarTitle: "Overview"
+description: "Work with notes on your own Memos server: write, find, change and comment on memos, attach files, share them by link or with a space, and get events when memos change."
+---
+
+Use **Memos** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Memos, open Settings &gt; My Account &gt; Access Tokens and make a token. The server address is the one you open Memos at, such as https://memos.example.org. Corsair has to reach it over HTTPS from the internet.
+
+Made for Memos 26.11 and later. The token acts as the person who made it. Records go by their name, such as memos/abc or spaces/xyz, and inputs take the names as replies give them. A comment is a memo with a parent, so the memo operations work on comments too. PRIVATE means only you and the administrators of the server, SPACE the members of its space, PROTECTED everyone with an account on the server, and PUBLIC anyone, where the server allows visitors.
+
+[Memos API reference](https://usememos.com/docs/api)
+
+**What you get:**
+
+- 66 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/memos better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/memos better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/memos better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/memos better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { memos } from '@corsair-dev/memos';
+
+export const corsair = createCorsair({
+	plugins: [
+		memos({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Memos credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+memos({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'memos',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find memos about a topic**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.memos.api.memos.list({ filter: 'content.contains("roadmap") && "work" in tags', pageSize: 20 });
+```
+
+
+**Write a memo**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.memos.api.memos.create({ content: 'Call the printer about the flyers #work' });
+```
+
+
+See the full list on the [API](/plugins/memos/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/memos/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/memos/api">
+    Every `memos.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/memos/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,157 @@
+---
+title: "Memos API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Memos API reference for Webhooks: 4 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Sends every new, changed and deleted memo of yours, and every comment on them, to an address with the whole text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.webhooks.create({ user: 'users/robin', url: 'https://hooks.example.org/memos' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Your own name, from user.get |
+| `url` | `string` | Yes | Address that gets the events |
+| `displayName` | `string` | No | Name |
+| `signingSecret` | `string` | No | Secret the events are signed with. It is not shown again. Left out, the server makes one that you find in the settings of Memos |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `signingSecretSet` | `boolean \| number \| string \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+| `updateTime` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a webhook. The address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.memos.api.webhooks.delete({ webhook: 'users/robin/webhooks/9a1b2c3d4e5f6071' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | Name of the webhook, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists your webhooks. Only the server of each address is shown, because the rest can hold a secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.webhooks.list({ user: 'users/robin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Your own name, from user.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  name?: string | number | null,
+  displayName?: string | number | null,
+  url?: string | number | null,
+  signingSecretSet?: boolean | number | string | null,
+  createTime?: string | number | null,
+  updateTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Changes the address or the name of a webhook. Its secret stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.webhooks.update({ webhook: 'users/robin/webhooks/9a1b2c3d4e5f6071', url: 'https://hooks.example.org/memos' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | Name of the webhook, from webhooks.list |
+| `url` | `string` | No | New address |
+| `displayName` | `string` | No | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `signingSecretSet` | `boolean \| number \| string \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+| `updateTime` | `string \| number \| null` | No | — |
+
+
+
+---
+

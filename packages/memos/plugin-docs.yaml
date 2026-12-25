@@ -1,0 +1,264 @@
+displayName: Memos
+domain: usememos.com
+description: 'Work with notes on your own Memos server: write, find, change and comment on memos, attach files,
+  share them by link or with a space, and get events when memos change.'
+category: docs
+readmeAuthLine: In Memos, open Settings > My Account > Access Tokens and make a token. The server address is the
+  one you open Memos at, such as https://memos.example.org. Corsair has to reach it over HTTPS from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://memos.example.org
+    api_key:
+      required: true
+      label: Access token
+      placeholder: memos_pat_..., from Settings > My Account
+  check:
+    op: user.get
+overviewNote: 'In Memos, open Settings > My Account > Access Tokens and make a token. The server address is the
+  one you open Memos at, such as https://memos.example.org. Corsair has to reach it over HTTPS from the internet.
+
+
+  Made for Memos 26.11 and later. The token acts as the person who made it. Records go by their name, such as memos/abc
+  or spaces/xyz, and inputs take the names as replies give them. A comment is a memo with a parent, so the memo
+  operations work on comments too. PRIVATE means only you and the administrators of the server, SPACE the members
+  of its space, PROTECTED everyone with an account on the server, and PUBLIC anyone, where the server allows visitors.
+
+
+  [Memos API reference](https://usememos.com/docs/api)'
+examples:
+  read:
+    path: memos.list
+    title: Find memos about a topic
+    args:
+      filter: content.contains("roadmap") && "work" in tags
+      pageSize: 20
+  write:
+    path: memos.create
+    title: Write a memo
+    args:
+      content: 'Call the printer about the flyers #work'
+apiExamples:
+  attachments.list:
+    args: {}
+  attachments.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  attachments.get:
+    args:
+      attachment: attachments/3bGyMx9dRw2tQe6uKjNsPv
+  attachments.rename:
+    args:
+      attachment: attachments/3bGyMx9dRw2tQe6uKjNsPv
+      filename: menu-may.pdf
+  attachments.delete:
+    args:
+      attachment: attachments/3bGyMx9dRw2tQe6uKjNsPv
+  attachments.deleteMany:
+    args:
+      attachments:
+      - attachments/3bGyMx9dRw2tQe6uKjNsPv
+  user.get:
+    args: {}
+  server.getInfo:
+    args: {}
+  memos.list:
+    args: {}
+  comments.list:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  memos.create:
+    args:
+      content: 'Call the printer about the flyers #work'
+  memos.createPublic:
+    args:
+      content: 'Call the printer about the flyers #work'
+  comments.create:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      content: 'Call the printer about the flyers #work'
+      visibility: PROTECTED
+  links.getMetadata:
+    args: {}
+  links.getManyMetadata:
+    args:
+      urls:
+      - https://example.org/pasta
+  memos.get:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  memos.update:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      content: 'Call the printer about the flyers and the cards #work'
+  memos.updatePublic:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      content: 'Call the printer about the flyers and the cards #work'
+  memos.setVisibility:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      visibility: PROTECTED
+  memos.delete:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  memos.listAttachments:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  memos.setAttachments:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      attachments:
+      - attachments/3bGyMx9dRw2tQe6uKjNsPv
+  reactions.list:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  reactions.add:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      reactionType: 👍
+  reactions.delete:
+    args:
+      reaction: memos/6hKxWrQ2vN8cPzT4mYbJdA/reactions/12
+  memos.listRelations:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  memos.setRelations:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+      relatedMemos:
+      - memos/8nRtLp3wXq5sVf7kHgZcUe
+  shares.list:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  shares.create:
+    args:
+      memo: memos/6hKxWrQ2vN8cPzT4mYbJdA
+  shares.delete:
+    args:
+      share: memos/6hKxWrQ2vN8cPzT4mYbJdA/shares/4cVbNx8qLz6wRt2yHmKjPd
+  shares.getMemo:
+    args:
+      shareToken: 4cVbNx8qLz6wRt2yHmKjPd
+  spaces.list:
+    args: {}
+  spaces.create:
+    args:
+      title: Team
+  spaces.get:
+    args:
+      space: spaces/team
+  spaces.update:
+    args:
+      space: spaces/team
+      title: Team
+  spaces.delete:
+    args:
+      space: spaces/team
+  invitations.list:
+    args:
+      space: spaces/team
+  invitations.create:
+    args:
+      space: spaces/team
+      invitee: users/sam
+      role: USER
+  invitations.get:
+    args:
+      invitation: spaces/team/invitations/sam
+  invitations.revoke:
+    args:
+      invitation: spaces/team/invitations/sam
+  invitations.accept:
+    args:
+      invitation: spaces/team/invitations/sam
+  invitations.decline:
+    args:
+      invitation: spaces/team/invitations/sam
+  spaceMembers.list:
+    args:
+      space: spaces/team
+  spaceMembers.get:
+    args:
+      member: spaces/team/members/sam
+  spaceMembers.setRole:
+    args:
+      member: spaces/team/members/sam
+      role: USER
+  spaceMembers.remove:
+    args:
+      member: spaces/team/members/sam
+  users.get:
+    args:
+      user: users/sam
+  notifications.list:
+    args:
+      user: users/robin
+  notifications.setStatus:
+    args:
+      notification: users/robin/notifications/5
+      status: ARCHIVED
+  notifications.delete:
+    args:
+      notification: users/robin/notifications/5
+  invitations.listMine:
+    args:
+      user: users/robin
+  users.listStats:
+    args: {}
+  user.getUsage:
+    args:
+      user: users/robin
+  views.list:
+    args:
+      user: users/robin
+  views.create:
+    args:
+      user: users/robin
+      title: Work this week
+      filter: '"work" in tags'
+  views.get:
+    args:
+      view: users/robin/views/7f3a9c
+  views.update:
+    args:
+      view: users/robin/views/7f3a9c
+      title: Work this week
+  views.delete:
+    args:
+      view: users/robin/views/7f3a9c
+  views.reorder:
+    args:
+      user: users/robin
+      views:
+      - users/robin/views/7f3a9c
+  webhooks.list:
+    args:
+      user: users/robin
+  webhooks.create:
+    args:
+      user: users/robin
+      url: https://hooks.example.org/memos
+  webhooks.update:
+    args:
+      webhook: users/robin/webhooks/9a1b2c3d4e5f6071
+      url: https://hooks.example.org/memos
+  webhooks.delete:
+    args:
+      webhook: users/robin/webhooks/9a1b2c3d4e5f6071
+  users.getStats:
+    args:
+      user: users/sam
+  users.getMany:
+    args:
+      users:
+      - users/sam
+  attachments.download:
+    args:
+      attachment: attachments/3bGyMx9dRw2tQe6uKjNsPv

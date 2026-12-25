@@ -1,0 +1,147 @@
+---
+title: "Memos API: Space Members"
+sidebarTitle: "Space Members"
+description: "Memos API reference for Space Members: 4 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`spaceMembers.get`
+
+Gives one member of a space with their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.spaceMembers.get({ member: 'spaces/team/members/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `string` | Yes | Name of the membership, from spaceMembers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`spaceMembers.list`
+
+Lists the people in a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.spaceMembers.list({ space: 'spaces/team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space` | `string` | Yes | Name of the space, from spaces.list |
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceMembers` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaceMembers full type">
+
+```text
+{
+  name?: string | number | null,
+  user?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`spaceMembers.remove`
+
+Takes a person out of a space. With your own name you leave it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.spaceMembers.remove({ member: 'spaces/team/members/sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `string` | Yes | Name of the membership, from spaceMembers.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRole
+
+`spaceMembers.setRole`
+
+Changes what a person may do in a space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.spaceMembers.setRole({ member: 'spaces/team/members/sam', role: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `string` | Yes | Name of the membership, from spaceMembers.list |
+| `role` | `USER \| ADMIN` | Yes | ADMIN may also change the space, invite and remove people, and delete it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+
+
+
+---
+

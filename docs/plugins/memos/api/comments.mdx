@@ -1,0 +1,314 @@
+---
+title: "Memos API: Comments"
+sidebarTitle: "Comments"
+description: "Memos API reference for Comments: 2 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Comments on a memo. The author is told, if the comment is not private. People it mentions are told if they can read it.
+
+**Risk:** `write`
+
+```ts
+await corsair.memos.api.comments.create({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA', content: 'Call the printer about the flyers #work', visibility: 'PROTECTED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memo` | `string` | Yes | Memo to comment on |
+| `content` | `string` | Yes | The text, in Markdown. A word with # is a tag, and @ with a username mentions that person |
+| `space` | `string` | No | Space it goes into, from spaces.list |
+| `attachments` | `string[]` | No | Files from attachments.upload. A file belongs to one memo |
+| `relatedMemos` | `string[]` | No | Memos it refers to |
+| `location` | `object` | No | Where it was written |
+| `createTime` | `string` | No | When it was written. Left out, now |
+| `visibility` | `PROTECTED \| SPACE \| PRIVATE` | Yes | Who can read the comment. It does not follow the memo: with PRIVATE the author of the memo does not see it. PRIVATE is only for you and the administrators, SPACE for the members of its space, PROTECTED for everyone with an account on the server |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  placeholder?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `space` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `pinned` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `relations` | `object[] \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+| `parent` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `property` | `object \| null` | No | — |
+| `snippet` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+| `updateTime` | `string \| number \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  placeholder?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  filename?: string | number | null,
+  type?: string | number | null,
+  externalLink?: string | number | null,
+  motionMedia?: {
+    family?: string | number | null,
+    role?: string | number | null,
+    groupId?: string | number | null,
+    presentationTimestampUs?: string | number | null,
+    hasEmbeddedVideo?: boolean | number | string | null
+  } | null,
+  mediaMetadata?: {
+    width?: number | string | null,
+    height?: number | string | null,
+    photo?: {
+      captureTime?: {
+        localDateTime?: string | number | null,
+        utcOffset?: string | number | null
+      } | null,
+      location?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        altitudeMeters?: number | string | null
+      } | null,
+      sourceExifOrientation?: number | string | null,
+      cameraMake?: string | number | null,
+      cameraModel?: string | number | null,
+      lensModel?: string | number | null,
+      fNumber?: number | string | null,
+      exposureTimeSeconds?: number | string | null,
+      iso?: number | string | null,
+      focalLengthMm?: number | string | null
+    } | null,
+    video?: {
+      durationSeconds?: number | string | null
+    } | null
+  } | null,
+  memo?: string | number | null,
+  size?: string | number | null,
+  createTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relations full type">
+
+```text
+{
+  memo?: {
+    name?: string | number | null,
+    snippet?: string | number | null
+  } | null,
+  relatedMemo?: {
+    name?: string | number | null,
+    snippet?: string | number | null
+  } | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  reactionType?: string | number | null,
+  createTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="property full type">
+
+```text
+{
+  title?: string | number | null,
+  hasLink?: boolean | number | string | null,
+  hasCode?: boolean | number | string | null,
+  hasTaskList?: boolean | number | string | null,
+  hasIncompleteTasks?: boolean | number | string | null,
+  hasInlineImage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists the comments on a memo that you can read.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.comments.list({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Records on one page, up to 1000. Left out, 50 |
+| `pageToken` | `string` | No | nextPageToken of the page before. The other inputs have to stay the same |
+| `orderBy` | `string` | No | Fields to sort by: pinned, create_time, update_time or name, each with desc if wanted, such as pinned desc, update_time desc. Left out, the newest first |
+| `state` | `NORMAL \| ARCHIVED` | No | NORMAL, or ARCHIVED for your own archived memos. Left out, NORMAL |
+| `memo` | `string` | Yes | Memo with the comments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memos` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memos full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  space?: string | number | null,
+  content?: string | number | null,
+  location?: {
+    placeholder?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  visibility?: string | number | null,
+  state?: string | number | null,
+  pinned?: boolean | number | string | null,
+  attachments?: {
+    name?: string | number | null,
+    creator?: string | number | null,
+    filename?: string | number | null,
+    type?: string | number | null,
+    externalLink?: string | number | null,
+    motionMedia?: {
+      family?: string | number | null,
+      role?: string | number | null,
+      groupId?: string | number | null,
+      presentationTimestampUs?: string | number | null,
+      hasEmbeddedVideo?: boolean | number | string | null
+    } | null,
+    mediaMetadata?: {
+      width?: number | string | null,
+      height?: number | string | null,
+      photo?: {
+        captureTime?: {
+          localDateTime?: string | number | null,
+          utcOffset?: string | number | null
+        } | null,
+        location?: {
+          latitude?: number | string | null,
+          longitude?: number | string | null,
+          altitudeMeters?: number | string | null
+        } | null,
+        sourceExifOrientation?: number | string | null,
+        cameraMake?: string | number | null,
+        cameraModel?: string | number | null,
+        lensModel?: string | number | null,
+        fNumber?: number | string | null,
+        exposureTimeSeconds?: number | string | null,
+        iso?: number | string | null,
+        focalLengthMm?: number | string | null
+      } | null,
+      video?: {
+        durationSeconds?: number | string | null
+      } | null
+    } | null,
+    memo?: string | number | null,
+    size?: string | number | null,
+    createTime?: string | number | null
+  }[] | null,
+  relations?: {
+    memo?: {
+      name?: string | number | null,
+      snippet?: string | number | null
+    } | null,
+    relatedMemo?: {
+      name?: string | number | null,
+      snippet?: string | number | null
+    } | null,
+    type?: string | number | null
+  }[] | null,
+  reactions?: {
+    name?: string | number | null,
+    creator?: string | number | null,
+    reactionType?: string | number | null,
+    createTime?: string | number | null
+  }[] | null,
+  parent?: string | number | null,
+  tags?: (string | number)[] | null,
+  property?: {
+    title?: string | number | null,
+    hasLink?: boolean | number | string | null,
+    hasCode?: boolean | number | string | null,
+    hasTaskList?: boolean | number | string | null,
+    hasIncompleteTasks?: boolean | number | string | null,
+    hasInlineImage?: boolean | number | string | null
+  } | null,
+  snippet?: string | number | null,
+  createTime?: string | number | null,
+  updateTime?: string | number | null,
+  commentCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

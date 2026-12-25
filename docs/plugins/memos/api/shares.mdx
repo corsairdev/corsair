@@ -1,0 +1,264 @@
+---
+title: "Memos API: Shares"
+sidebarTitle: "Shares"
+description: "Memos API reference for Shares: 4 `memos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Memos API reference](/plugins/memos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shares.create`
+
+Makes a link that lets anyone read a memo without an account. The link is the server address, /memos/shares/, and the last part of the name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memos.api.shares.create({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memo` | `string` | Yes | Name of the memo |
+| `expireTime` | `string` | No | When the link stops working. Left out, never |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+| `expireTime` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`shares.delete`
+
+Deletes a share link. It stops working at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.memos.api.shares.delete({ share: 'memos/6hKxWrQ2vN8cPzT4mYbJdA/shares/4cVbNx8qLz6wRt2yHmKjPd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share` | `string` | Yes | Name of the link, from shares.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getMemo
+
+`shares.getMemo`
+
+Gives the memo behind a share link.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.shares.getMemo({ shareToken: '4cVbNx8qLz6wRt2yHmKjPd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareToken` | `string \| number` | Yes | The last part of the link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `space` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `pinned` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `relations` | `object[] \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+| `parent` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `property` | `object \| null` | No | — |
+| `snippet` | `string \| number \| null` | No | — |
+| `createTime` | `string \| number \| null` | No | — |
+| `updateTime` | `string \| number \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  placeholder?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  filename?: string | number | null,
+  type?: string | number | null,
+  externalLink?: string | number | null,
+  motionMedia?: {
+    family?: string | number | null,
+    role?: string | number | null,
+    groupId?: string | number | null,
+    presentationTimestampUs?: string | number | null,
+    hasEmbeddedVideo?: boolean | number | string | null
+  } | null,
+  mediaMetadata?: {
+    width?: number | string | null,
+    height?: number | string | null,
+    photo?: {
+      captureTime?: {
+        localDateTime?: string | number | null,
+        utcOffset?: string | number | null
+      } | null,
+      location?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        altitudeMeters?: number | string | null
+      } | null,
+      sourceExifOrientation?: number | string | null,
+      cameraMake?: string | number | null,
+      cameraModel?: string | number | null,
+      lensModel?: string | number | null,
+      fNumber?: number | string | null,
+      exposureTimeSeconds?: number | string | null,
+      iso?: number | string | null,
+      focalLengthMm?: number | string | null
+    } | null,
+    video?: {
+      durationSeconds?: number | string | null
+    } | null
+  } | null,
+  memo?: string | number | null,
+  size?: string | number | null,
+  createTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relations full type">
+
+```text
+{
+  memo?: {
+    name?: string | number | null,
+    snippet?: string | number | null
+  } | null,
+  relatedMemo?: {
+    name?: string | number | null,
+    snippet?: string | number | null
+  } | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  name?: string | number | null,
+  creator?: string | number | null,
+  reactionType?: string | number | null,
+  createTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="property full type">
+
+```text
+{
+  title?: string | number | null,
+  hasLink?: boolean | number | string | null,
+  hasCode?: boolean | number | string | null,
+  hasTaskList?: boolean | number | string | null,
+  hasIncompleteTasks?: boolean | number | string | null,
+  hasInlineImage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shares.list`
+
+Lists the share links of a memo. Anyone with the link can read it.
+
+**Risk:** `read`
+
+```ts
+await corsair.memos.api.shares.list({ memo: 'memos/6hKxWrQ2vN8cPzT4mYbJdA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memo` | `string` | Yes | Name of the memo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memoShares` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="memoShares full type">
+
+```text
+{
+  name?: string | number | null,
+  createTime?: string | number | null,
+  expireTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

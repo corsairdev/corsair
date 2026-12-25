@@ -1,0 +1,299 @@
+---
+title: "Memos webhooks"
+sidebarTitle: "Webhooks"
+description: "Memos incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Memos plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/memos/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `comment`
+  - `created` (`comment.created`)
+- `memo`
+  - `created` (`memo.created`)
+  - `deleted` (`memo.deleted`)
+  - `updated` (`memo.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Comment
+
+### Created
+
+`comment.created`
+
+A memo of yours got a comment, from you or someone else. memos.get with the name gives the text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `memos.memo.comment.created` | Yes | — |
+| `memo` | `string` | Yes | — |
+| `parent` | `string \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `space` | `string \| null` | Yes | — |
+| `visibility` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `createTime` | `string \| null` | Yes | — |
+| `updateTime` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created,
+  memo: string,
+  parent: string | null,
+  creator: string | null,
+  space: string | null,
+  visibility: string | null,
+  state: string | null,
+  createTime: string | null,
+  updateTime: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memos({
+    webhookHooks: {
+        comment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Memo
+
+### Created
+
+`memo.created`
+
+You wrote a memo. A comment does not count. memos.get with the name gives the text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `memos.memo.created` | Yes | — |
+| `memo` | `string` | Yes | — |
+| `parent` | `string \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `space` | `string \| null` | Yes | — |
+| `visibility` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `createTime` | `string \| null` | Yes | — |
+| `updateTime` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created,
+  memo: string,
+  parent: string | null,
+  creator: string | null,
+  space: string | null,
+  visibility: string | null,
+  state: string | null,
+  createTime: string | null,
+  updateTime: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memos({
+    webhookHooks: {
+        memo: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`memo.deleted`
+
+A memo or comment of yours was deleted, with the comments under it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `memos.memo.deleted` | Yes | — |
+| `memo` | `string` | Yes | — |
+| `parent` | `string \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `space` | `string \| null` | Yes | — |
+| `visibility` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `createTime` | `string \| null` | Yes | — |
+| `updateTime` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created,
+  memo: string,
+  parent: string | null,
+  creator: string | null,
+  space: string | null,
+  visibility: string | null,
+  state: string | null,
+  createTime: string | null,
+  updateTime: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memos({
+    webhookHooks: {
+        memo: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`memo.updated`
+
+A memo or comment of yours changed. memos.get with the name gives the text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `memos.memo.updated` | Yes | — |
+| `memo` | `string` | Yes | — |
+| `parent` | `string \| null` | Yes | — |
+| `creator` | `string \| null` | Yes | — |
+| `space` | `string \| null` | Yes | — |
+| `visibility` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `createTime` | `string \| null` | Yes | — |
+| `updateTime` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created,
+  memo: string,
+  parent: string | null,
+  creator: string | null,
+  space: string | null,
+  visibility: string | null,
+  state: string | null,
+  createTime: string | null,
+  updateTime: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memos({
+    webhookHooks: {
+        memo: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
