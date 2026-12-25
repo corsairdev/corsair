@@ -1,0 +1,402 @@
+---
+title: "ChEMBL API: Assays"
+sidebarTitle: "Assays"
+description: "ChEMBL API reference for Assays: 4 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`assays.get`
+
+Read one assay: description, target, organism, cell line and confidence.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.assays.get({ assay_id: 'CHEMBL674637' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assay_id` | `string` | Yes | ChEMBL ID of the assay, such as CHEMBL674637. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aidx` | `string \| null` | No | — |
+| `assay_category` | `string \| null` | No | — |
+| `assay_cell_type` | `string \| null` | No | — |
+| `assay_chembl_id` | `string \| null` | No | — |
+| `assay_classifications` | `any[] \| null` | No | — |
+| `assay_group` | `string \| null` | No | — |
+| `assay_organism` | `string \| null` | No | — |
+| `assay_parameters` | `object[] \| null` | No | — |
+| `assay_strain` | `string \| null` | No | — |
+| `assay_subcellular_fraction` | `string \| null` | No | — |
+| `assay_tax_id` | `number \| null` | No | — |
+| `assay_test_type` | `string \| null` | No | — |
+| `assay_tissue` | `string \| null` | No | — |
+| `assay_type` | `string \| null` | No | — |
+| `assay_type_description` | `string \| null` | No | — |
+| `bao_format` | `string \| null` | No | — |
+| `bao_label` | `string \| null` | No | — |
+| `cell_chembl_id` | `string \| null` | No | — |
+| `confidence_description` | `string \| null` | No | — |
+| `confidence_score` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `document_chembl_id` | `string \| null` | No | — |
+| `relationship_description` | `string \| null` | No | — |
+| `relationship_type` | `string \| null` | No | — |
+| `score` | `number \| null` | No | — |
+| `src_assay_id` | `string \| null` | No | — |
+| `src_id` | `number \| null` | No | — |
+| `target_chembl_id` | `string \| null` | No | — |
+| `tissue_chembl_id` | `string \| null` | No | — |
+| `variant_sequence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assay_parameters full type">
+
+```text
+{
+  active?: number | null,
+  comments?: string | null,
+  relation?: string | null,
+  standard_relation?: string | null,
+  standard_text_value?: string | null,
+  standard_type?: string | null,
+  standard_type_fixed?: number | null,
+  standard_units?: string | null,
+  standard_value?: string | null,
+  text_value?: string | null,
+  type?: string | null,
+  units?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variant_sequence full type">
+
+```text
+{
+  accession?: string | null,
+  isoform?: number | null,
+  mutation?: string | null,
+  organism?: string | null,
+  sequence?: string | null,
+  tax_id?: number | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assays.list`
+
+List assays, the experiments behind the measurements.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.assays.list({
+	target_id: 'CHEMBL203',
+	type: 'B',
+	min_confidence: 9,
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
+| `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1134862. |
+| `type` | `string` | No | B binding, F functional, A ADME, T toxicity, P physicochemical, U unclassified. |
+| `organism` | `string` | No | Organism of the assay, such as Homo sapiens. |
+| `description` | `string` | No | Part of the description. |
+| `min_confidence` | `number` | No | How sure the target is, at least. 9 means one known protein. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `assays` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="assays full type">
+
+```text
+{
+  aidx?: string | null,
+  assay_category?: string | null,
+  assay_cell_type?: string | null,
+  assay_chembl_id?: string | null,
+  assay_classifications?: any[] | null,
+  assay_group?: string | null,
+  assay_organism?: string | null,
+  assay_parameters?: {
+    active?: number | null,
+    comments?: string | null,
+    relation?: string | null,
+    standard_relation?: string | null,
+    standard_text_value?: string | null,
+    standard_type?: string | null,
+    standard_type_fixed?: number | null,
+    standard_units?: string | null,
+    standard_value?: string | null,
+    text_value?: string | null,
+    type?: string | null,
+    units?: string | null,
+    value?: string | null
+  }[] | null,
+  assay_strain?: string | null,
+  assay_subcellular_fraction?: string | null,
+  assay_tax_id?: number | null,
+  assay_test_type?: string | null,
+  assay_tissue?: string | null,
+  assay_type?: string | null,
+  assay_type_description?: string | null,
+  bao_format?: string | null,
+  bao_label?: string | null,
+  cell_chembl_id?: string | null,
+  confidence_description?: string | null,
+  confidence_score?: number | null,
+  description?: string | null,
+  document_chembl_id?: string | null,
+  relationship_description?: string | null,
+  relationship_type?: string | null,
+  score?: number | null,
+  src_assay_id?: string | null,
+  src_id?: number | null,
+  target_chembl_id?: string | null,
+  tissue_chembl_id?: string | null,
+  variant_sequence?: {
+    accession?: string | null,
+    isoform?: number | null,
+    mutation?: string | null,
+    organism?: string | null,
+    sequence?: string | null,
+    tax_id?: number | null,
+    version?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClasses
+
+`assays.listClasses`
+
+List the classes of assays on whole animals, by disease and model.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.assays.listClasses({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `level1` | `string` | No | Broadest class. |
+| `level2` | `string` | No | Class below it. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `assay_classifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="assay_classifications full type">
+
+```text
+{
+  assay_class_id?: number | null,
+  bao_id?: string | null,
+  class_type?: string | null,
+  l1?: string | null,
+  l2?: string | null,
+  l3?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`assays.search`
+
+Search assays by their description.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.assays.search({ text: 'EGFR kinase inhibition', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Words to look for. The best matches come first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `assays` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="assays full type">
+
+```text
+{
+  aidx?: string | null,
+  assay_category?: string | null,
+  assay_cell_type?: string | null,
+  assay_chembl_id?: string | null,
+  assay_classifications?: any[] | null,
+  assay_group?: string | null,
+  assay_organism?: string | null,
+  assay_parameters?: {
+    active?: number | null,
+    comments?: string | null,
+    relation?: string | null,
+    standard_relation?: string | null,
+    standard_text_value?: string | null,
+    standard_type?: string | null,
+    standard_type_fixed?: number | null,
+    standard_units?: string | null,
+    standard_value?: string | null,
+    text_value?: string | null,
+    type?: string | null,
+    units?: string | null,
+    value?: string | null
+  }[] | null,
+  assay_strain?: string | null,
+  assay_subcellular_fraction?: string | null,
+  assay_tax_id?: number | null,
+  assay_test_type?: string | null,
+  assay_tissue?: string | null,
+  assay_type?: string | null,
+  assay_type_description?: string | null,
+  bao_format?: string | null,
+  bao_label?: string | null,
+  cell_chembl_id?: string | null,
+  confidence_description?: string | null,
+  confidence_score?: number | null,
+  description?: string | null,
+  document_chembl_id?: string | null,
+  relationship_description?: string | null,
+  relationship_type?: string | null,
+  score?: number | null,
+  src_assay_id?: string | null,
+  src_id?: number | null,
+  target_chembl_id?: string | null,
+  tissue_chembl_id?: string | null,
+  variant_sequence?: {
+    accession?: string | null,
+    isoform?: number | null,
+    mutation?: string | null,
+    organism?: string | null,
+    sequence?: string | null,
+    tax_id?: number | null,
+    version?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,114 @@
+import { ApiError, toFileOutput } from 'corsair/http';
+import { explain, isEmptyList } from './errors';
+
+type QueryValue = string | number | boolean | undefined;
+export type Request = {
+	path: string;
+	query?: Record<string, QueryValue>;
+	/** `file` returns the bytes as a file with this name. */
+	file?: string;
+	/** The name of the list in the reply. */
+	list?: string;
+};
+
+const base = 'https://www.ebi.ac.uk/chembl/api/data';
+const maxBytes = 32 * 1024 * 1024;
+
+/** One path part. An ID can't change which address is called. */
+export function segment(value: string | number) {
+	const text = String(value);
+	if (!text || text === '.' || text === '..' || /[/\\\u0000-\u001f]/.test(text))
+		throw new Error('ChEMBL IDs and names cannot contain a slash.');
+	return encodeURIComponent(text);
+}
+
+function retryDelay(value: string | null) {
+	if (!value) return undefined;
+	const ms = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isSafeInteger(ms) ? Math.max(ms, 0) : undefined;
+}
+
+async function read(response: Response) {
+	const reader = response.body?.getReader();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	while (reader) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > maxBytes) {
+			void reader.cancel().catch(() => {});
+			throw new RangeError(
+				'The ChEMBL reply is larger than 32 MB. Lower limit.',
+			);
+		}
+		chunks.push(value);
+	}
+	return Buffer.concat(chunks);
+}
+
+// The reply can be any JSON. Each operation checks it with its own output schema.
+export async function request({
+	path,
+	query = {},
+	list,
+	file,
+}: Request): Promise<unknown> {
+	const url = new URL(base + path);
+	for (const [name, value] of Object.entries(query))
+		if (value !== undefined) url.searchParams.set(name, String(value));
+	const method = 'GET';
+	let response: Response;
+	let bytes: Buffer;
+	try {
+		response = await fetch(url, {
+			method,
+			headers: {
+				Accept: file ? '*/*' : 'application/json',
+				'User-Agent': 'Corsair-ChEMBL/0.1.0 (+https://corsair.dev)',
+			},
+			credentials: 'omit',
+			redirect: 'manual',
+			signal: AbortSignal.timeout(60_000),
+		});
+		bytes = await read(response);
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
+		throw new Error('Could not reach ChEMBL. Try again in a moment.');
+	}
+	if (!response.ok) {
+		const { status } = response;
+		const text = bytes.toString('utf8');
+		// Some lists answer 404 when the filters are fine and nothing matches them.
+		if (list && isEmptyList(status, text))
+			return {
+				[list]: [],
+				page_meta: {
+					limit: query.limit ?? 20,
+					offset: query.offset ?? 0,
+					total_count: 0,
+					next: null,
+					previous: null,
+				},
+			};
+		throw new ApiError(
+			{ url: base, method },
+			{ url: base, status, ok: false, statusText: 'Refused', body: undefined },
+			`ChEMBL answered ${status}. ${explain(status, text)}`,
+			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
+		);
+	}
+	if (file)
+		return toFileOutput(bytes, 'image/svg+xml', {
+			filename: file,
+			maxBytes,
+			text: true,
+		});
+	try {
+		return JSON.parse(bytes.toString('utf8'));
+	} catch {
+		throw new Error('ChEMBL sent a reply that is not valid JSON.');
+	}
+}

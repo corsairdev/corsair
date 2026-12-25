@@ -1,0 +1,239 @@
+---
+title: "ChEMBL API: Activities"
+sidebarTitle: "Activities"
+description: "ChEMBL API reference for Activities: 2 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`activities.get`
+
+Read one measurement.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.activities.get({ activity_id: 31863 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `number` | Yes | activity_id from activities.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_type` | `object \| null` | No | — |
+| `activity_comment` | `string \| null` | No | — |
+| `activity_id` | `number \| null` | No | — |
+| `activity_properties` | `any[] \| null` | No | — |
+| `assay_chembl_id` | `string \| null` | No | — |
+| `assay_description` | `string \| null` | No | — |
+| `assay_type` | `string \| null` | No | — |
+| `assay_variant_accession` | `string \| null` | No | — |
+| `assay_variant_mutation` | `string \| null` | No | — |
+| `bao_endpoint` | `string \| null` | No | — |
+| `bao_format` | `string \| null` | No | — |
+| `bao_label` | `string \| null` | No | — |
+| `canonical_smiles` | `string \| null` | No | — |
+| `data_validity_comment` | `string \| null` | No | — |
+| `data_validity_description` | `string \| null` | No | — |
+| `document_chembl_id` | `string \| null` | No | — |
+| `document_journal` | `string \| null` | No | — |
+| `document_year` | `number \| null` | No | — |
+| `ligand_efficiency` | `object \| null` | No | — |
+| `modality` | `string \| null` | No | — |
+| `molecule_chembl_id` | `string \| null` | No | — |
+| `molecule_pref_name` | `string \| null` | No | — |
+| `parent_molecule_chembl_id` | `string \| null` | No | — |
+| `pchembl_value` | `string \| null` | No | — |
+| `potential_duplicate` | `number \| null` | No | — |
+| `qudt_units` | `string \| null` | No | — |
+| `record_id` | `number \| null` | No | — |
+| `relation` | `string \| null` | No | — |
+| `src_id` | `number \| null` | No | — |
+| `standard_flag` | `number \| null` | No | — |
+| `standard_relation` | `string \| null` | No | — |
+| `standard_text_value` | `string \| null` | No | — |
+| `standard_type` | `string \| null` | No | — |
+| `standard_units` | `string \| null` | No | — |
+| `standard_upper_value` | `string \| null` | No | — |
+| `standard_value` | `string \| null` | No | — |
+| `target_chembl_id` | `string \| null` | No | — |
+| `target_organism` | `string \| null` | No | — |
+| `target_pref_name` | `string \| null` | No | — |
+| `target_tax_id` | `string \| null` | No | — |
+| `text_value` | `string \| null` | No | — |
+| `toid` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `units` | `string \| null` | No | — |
+| `uo_units` | `string \| null` | No | — |
+| `upper_value` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  action_type?: string | null,
+  description?: string | null,
+  parent_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ligand_efficiency full type">
+
+```text
+{
+  bei?: string | null,
+  le?: string | null,
+  lle?: string | null,
+  sei?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+List measured effects of molecules on targets, such as IC50 or Ki, with units and the paper. Name a molecule, target, assay or paper, because there are 24 million.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.activities.list({
+	target_id: 'CHEMBL203',
+	type: 'IC50',
+	min_pchembl: 9,
+	order_by: '-pchembl_value',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
+| `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
+| `assay_id` | `string` | No | ChEMBL ID of the assay, such as CHEMBL674637. |
+| `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1134862. |
+| `type` | `string` | No | Kind of measurement, such as IC50, Ki, Kd or EC50. |
+| `min_pchembl` | `number` | No | pChEMBL value at least. 6 is 1 µM, 9 is 1 nM, higher is stronger. |
+| `assay_type` | `string` | No | B binding, F functional, A ADME, T toxicity, P physicochemical, U unclassified. |
+| `target_organism` | `string` | No | Organism of the target, such as Homo sapiens. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  action_type?: {
+    action_type?: string | null,
+    description?: string | null,
+    parent_type?: string | null
+  } | null,
+  activity_comment?: string | null,
+  activity_id?: number | null,
+  activity_properties?: any[] | null,
+  assay_chembl_id?: string | null,
+  assay_description?: string | null,
+  assay_type?: string | null,
+  assay_variant_accession?: string | null,
+  assay_variant_mutation?: string | null,
+  bao_endpoint?: string | null,
+  bao_format?: string | null,
+  bao_label?: string | null,
+  canonical_smiles?: string | null,
+  data_validity_comment?: string | null,
+  data_validity_description?: string | null,
+  document_chembl_id?: string | null,
+  document_journal?: string | null,
+  document_year?: number | null,
+  ligand_efficiency?: {
+    bei?: string | null,
+    le?: string | null,
+    lle?: string | null,
+    sei?: string | null
+  } | null,
+  modality?: string | null,
+  molecule_chembl_id?: string | null,
+  molecule_pref_name?: string | null,
+  parent_molecule_chembl_id?: string | null,
+  pchembl_value?: string | null,
+  potential_duplicate?: number | null,
+  qudt_units?: string | null,
+  record_id?: number | null,
+  relation?: string | null,
+  src_id?: number | null,
+  standard_flag?: number | null,
+  standard_relation?: string | null,
+  standard_text_value?: string | null,
+  standard_type?: string | null,
+  standard_units?: string | null,
+  standard_upper_value?: string | null,
+  standard_value?: string | null,
+  target_chembl_id?: string | null,
+  target_organism?: string | null,
+  target_pref_name?: string | null,
+  target_tax_id?: string | null,
+  text_value?: string | null,
+  toid?: number | null,
+  type?: string | null,
+  units?: string | null,
+  uo_units?: string | null,
+  upper_value?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

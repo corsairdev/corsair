@@ -1,0 +1,544 @@
+---
+title: "ChEMBL API: Targets"
+sidebarTitle: "Targets"
+description: "ChEMBL API reference for Targets: 7 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`targets.get`
+
+Read one target: name, organism, kind, and the proteins in it with their genes.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.get({ target_id: 'CHEMBL203' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_id` | `string` | Yes | ChEMBL ID of the target, such as CHEMBL203. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cross_references` | `object[] \| null` | No | — |
+| `organism` | `string \| null` | No | — |
+| `pref_name` | `string \| null` | No | — |
+| `score` | `number \| null` | No | — |
+| `species_group_flag` | `boolean \| null` | No | — |
+| `target_chembl_id` | `string \| null` | No | — |
+| `target_components` | `object[] \| null` | No | — |
+| `target_type` | `string \| null` | No | — |
+| `tax_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cross_references full type">
+
+```text
+{
+  xref_id?: string | null,
+  xref_name?: string | null,
+  xref_src?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="target_components full type">
+
+```text
+{
+  accession?: string | null,
+  component_description?: string | null,
+  component_id?: number | null,
+  component_type?: string | null,
+  relationship?: string | null,
+  target_component_synonyms?: {
+    component_synonym?: string | null,
+    syn_type?: string | null
+  }[] | null,
+  target_component_xrefs?: {
+    xref_id?: string | null,
+    xref_name?: string | null,
+    xref_src_db?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`targets.list`
+
+List targets that match filters. A UniProt accession finds every target with that protein.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.list({ accession: 'P00533', type: 'SINGLE PROTEIN', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | No | UniProt accession of a protein in the target, such as P00533. |
+| `name` | `string` | No | Part of the name. |
+| `organism` | `string` | No | Organism, such as Homo sapiens. |
+| `type` | `string` | No | Kind of target, such as SINGLE PROTEIN, PROTEIN COMPLEX or CELL-LINE. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  cross_references?: {
+    xref_id?: string | null,
+    xref_name?: string | null,
+    xref_src?: string | null
+  }[] | null,
+  organism?: string | null,
+  pref_name?: string | null,
+  score?: number | null,
+  species_group_flag?: boolean | null,
+  target_chembl_id?: string | null,
+  target_components?: {
+    accession?: string | null,
+    component_description?: string | null,
+    component_id?: number | null,
+    component_type?: string | null,
+    relationship?: string | null,
+    target_component_synonyms?: {
+      component_synonym?: string | null,
+      syn_type?: string | null
+    }[] | null,
+    target_component_xrefs?: {
+      xref_id?: string | null,
+      xref_name?: string | null,
+      xref_src_db?: string | null
+    }[] | null
+  }[] | null,
+  target_type?: string | null,
+  tax_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBindingSites
+
+`targets.listBindingSites`
+
+List places on targets where molecules bind.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.listBindingSites({ name: 'EGFR', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Part of the name. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `binding_sites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="binding_sites full type">
+
+```text
+{
+  site_components?: {
+    component_id?: number | null,
+    domain?: {
+      domain_description?: any | null,
+      domain_id?: number | null,
+      domain_name?: string | null,
+      domain_type?: string | null,
+      source_domain_id?: string | null
+    } | null,
+    sitecomp_id?: number | null
+  }[] | null,
+  site_id?: number | null,
+  site_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProteinClasses
+
+`targets.listProteinClasses`
+
+List classes of proteins, such as kinases, from broad to narrow.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.listProteinClasses({ name: 'kinase', level: 2, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Part of the name. |
+| `level` | `number` | No | Depth, 1 for the broadest. |
+| `parent_id` | `number` | No | protein_class_id of the class above. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `protein_classifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="protein_classifications full type">
+
+```text
+{
+  class_level?: number | null,
+  definition?: string | null,
+  parent_id?: number | null,
+  pref_name?: string | null,
+  protein_class_desc?: string | null,
+  protein_class_id?: number | null,
+  replaced_by?: number | null,
+  short_name?: string | null,
+  sort_order?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProteins
+
+`targets.listProteins`
+
+List the proteins and other parts that targets are made of, with sequence and cross-references.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.listProteins({ accession: 'P00533', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accession` | `string` | No | UniProt accession, such as P00533. |
+| `organism` | `string` | No | Organism, such as Homo sapiens. |
+| `description` | `string` | No | Part of the description. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `target_components` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="target_components full type">
+
+```text
+{
+  accession?: string | null,
+  component_id?: number | null,
+  component_type?: string | null,
+  description?: string | null,
+  go_slims?: {
+    go_id?: string | null
+  }[] | null,
+  organism?: string | null,
+  protein_classifications?: {
+    protein_classification_id?: number | null
+  }[] | null,
+  sequence?: string | null,
+  target_component_synonyms?: {
+    component_synonym?: string | null,
+    syn_type?: string | null
+  }[] | null,
+  target_component_xrefs?: {
+    xref_id?: string | null,
+    xref_name?: string | null,
+    xref_src_db?: string | null
+  }[] | null,
+  targets?: {
+    target_chembl_id?: string | null
+  }[] | null,
+  tax_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelations
+
+`targets.listRelations`
+
+List how targets relate, such as a protein that is part of a complex.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.listRelations({ target_id: 'CHEMBL203', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
+| `relationship` | `string` | No | SUBSET OF, SUPERSET OF, OVERLAPS WITH or EQUIVALENT TO. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `target_relations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="target_relations full type">
+
+```text
+{
+  related_target_chembl_id?: string | null,
+  relationship?: string | null,
+  target_chembl_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`targets.search`
+
+Search drug targets by name, gene or synonym.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.targets.search({ text: 'EGFR', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Words to look for. The best matches come first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  cross_references?: {
+    xref_id?: string | null,
+    xref_name?: string | null,
+    xref_src?: string | null
+  }[] | null,
+  organism?: string | null,
+  pref_name?: string | null,
+  score?: number | null,
+  species_group_flag?: boolean | null,
+  target_chembl_id?: string | null,
+  target_components?: {
+    accession?: string | null,
+    component_description?: string | null,
+    component_id?: number | null,
+    component_type?: string | null,
+    relationship?: string | null,
+    target_component_synonyms?: {
+      component_synonym?: string | null,
+      syn_type?: string | null
+    }[] | null,
+    target_component_xrefs?: {
+      xref_id?: string | null,
+      xref_name?: string | null,
+      xref_src_db?: string | null
+    }[] | null
+  }[] | null,
+  target_type?: string | null,
+  tax_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

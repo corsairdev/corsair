@@ -1,0 +1,120 @@
+---
+title: "ChEMBL API: Cell Lines"
+sidebarTitle: "Cell Lines"
+description: "ChEMBL API reference for Cell Lines: 2 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cellLines.get`
+
+Read one cell line.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.cellLines.get({ cell_id: 'CHEMBL3308376' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cell_id` | `string` | Yes | ChEMBL ID of the cell line, such as CHEMBL3308376. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cell_chembl_id` | `string \| null` | No | — |
+| `cell_description` | `string \| null` | No | — |
+| `cell_id` | `number \| null` | No | — |
+| `cell_name` | `string \| null` | No | — |
+| `cell_source_organism` | `string \| null` | No | — |
+| `cell_source_tax_id` | `number \| null` | No | — |
+| `cell_source_tissue` | `string \| null` | No | — |
+| `cellosaurus_id` | `string \| null` | No | — |
+| `clo_id` | `string \| null` | No | — |
+| `efo_id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`cellLines.list`
+
+List cell lines used in assays.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.cellLines.list({ name: 'HeLa', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Part of the name, such as HeLa. |
+| `organism` | `string` | No | Organism it comes from. |
+| `tissue` | `string` | No | Tissue it comes from. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `cell_lines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="cell_lines full type">
+
+```text
+{
+  cell_chembl_id?: string | null,
+  cell_description?: string | null,
+  cell_id?: number | null,
+  cell_name?: string | null,
+  cell_source_organism?: string | null,
+  cell_source_tax_id?: number | null,
+  cell_source_tissue?: string | null,
+  cellosaurus_id?: string | null,
+  clo_id?: string | null,
+  efo_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

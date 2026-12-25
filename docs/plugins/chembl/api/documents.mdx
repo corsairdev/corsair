@@ -1,0 +1,299 @@
+---
+title: "ChEMBL API: Documents"
+sidebarTitle: "Documents"
+description: "ChEMBL API reference for Documents: 4 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`documents.get`
+
+Read one paper, patent or data set.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.documents.get({ document_id: 'CHEMBL1134862' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | ChEMBL ID of the paper, such as CHEMBL1134862. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abstract` | `string \| null` | No | — |
+| `authors` | `string \| null` | No | — |
+| `chembl_release` | `object \| null` | No | — |
+| `contact` | `string \| null` | No | — |
+| `doc_type` | `string \| null` | No | — |
+| `document_chembl_id` | `string \| null` | No | — |
+| `doi` | `string \| null` | No | — |
+| `doi_chembl` | `string \| null` | No | — |
+| `first_page` | `string \| null` | No | — |
+| `issue` | `string \| null` | No | — |
+| `journal` | `string \| null` | No | — |
+| `journal_full_title` | `string \| null` | No | — |
+| `last_page` | `string \| null` | No | — |
+| `patent_id` | `string \| null` | No | — |
+| `pubmed_id` | `number \| null` | No | — |
+| `score` | `number \| null` | No | — |
+| `src_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `volume` | `string \| null` | No | — |
+| `year` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chembl_release full type">
+
+```text
+{
+  chembl_release?: string | null,
+  creation_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List papers, patents and data sets that match filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.documents.list({ journal: 'J Med Chem', year: 2024, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | No | DOI, such as 10.1021/jm00184a001. |
+| `pubmed_id` | `number` | No | PubMed ID. |
+| `journal` | `string` | No | Short name of the journal, such as J Med Chem. |
+| `year` | `number` | No | Year of publication. |
+| `type` | `string` | No | PUBLICATION, PATENT, DATASET or BOOK. |
+| `title` | `string` | No | Part of the title. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  abstract?: string | null,
+  authors?: string | null,
+  chembl_release?: {
+    chembl_release?: string | null,
+    creation_date?: string | null
+  } | null,
+  contact?: string | null,
+  doc_type?: string | null,
+  document_chembl_id?: string | null,
+  doi?: string | null,
+  doi_chembl?: string | null,
+  first_page?: string | null,
+  issue?: string | null,
+  journal?: string | null,
+  journal_full_title?: string | null,
+  last_page?: string | null,
+  patent_id?: string | null,
+  pubmed_id?: number | null,
+  score?: number | null,
+  src_id?: number | null,
+  title?: string | null,
+  volume?: string | null,
+  year?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSimilar
+
+`documents.listSimilar`
+
+List papers that tested similar molecules or the same targets as one.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.documents.listSimilar({ document_id: 'CHEMBL1134862', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | No | ChEMBL ID of the paper, such as CHEMBL1134862. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `document_similarities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="document_similarities full type">
+
+```text
+{
+  document_1_chembl_id?: string | null,
+  document_2_chembl_id?: string | null,
+  mol_tani?: string | number | null,
+  tid_tani?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Search papers, patents and data sets by title or abstract.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.documents.search({ text: 'kinase inhibitor selectivity', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Words to look for. The best matches come first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  abstract?: string | null,
+  authors?: string | null,
+  chembl_release?: {
+    chembl_release?: string | null,
+    creation_date?: string | null
+  } | null,
+  contact?: string | null,
+  doc_type?: string | null,
+  document_chembl_id?: string | null,
+  doi?: string | null,
+  doi_chembl?: string | null,
+  first_page?: string | null,
+  issue?: string | null,
+  journal?: string | null,
+  journal_full_title?: string | null,
+  last_page?: string | null,
+  patent_id?: string | null,
+  pubmed_id?: number | null,
+  score?: number | null,
+  src_id?: number | null,
+  title?: string | null,
+  volume?: string | null,
+  year?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

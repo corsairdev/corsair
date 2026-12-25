@@ -1,0 +1,100 @@
+displayName: "ChEMBL"
+domain: ebi.ac.uk
+category: publicdata
+description: "Look up drugs and drug-like molecules: what they bind, how strongly, what they treat, and the papers behind it."
+credentialFree: true
+readmeAuthLine: "Public access. No credentials are required."
+overviewNote: |
+  [ChEMBL](https://www.ebi.ac.uk/chembl/) is a database of drugs and drug-like molecules, kept by EMBL-EBI: 2.9 million compounds and 24 million measurements from papers, patents and deposited data. The plugin covers its [web services](https://chembl.gitbook.io/chembl-interface-documentation/web-services/chembl-data-web-services). No account or key is needed.
+
+  Start with `molecules.search` or `targets.search` to find an ID such as `CHEMBL25`. Then use `activities.list` for what a molecule binds and how strongly, `drugs.listMechanisms` for how a drug works, and `drugs.listIndications` for what it treats. `molecules.findSimilar` and `molecules.findBySubstructure` take a structure as SMILES.
+
+  Lists have named filters for the common cases and `where` for every other field, such as `{"pref_name__startswith": "IMA"}`. They return 20 results a page unless you raise `limit`.
+
+  The data is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): name ChEMBL as the source, and share what you build from it under the same licence. These are research data and not medical advice.
+examples:
+  read:
+    path: molecules.search
+    title: "Find a molecule by name"
+    args: {"text": "aspirin", "limit": 2}
+apiExamples:
+  molecules.search:
+    args: {"text": "aspirin", "limit": 2}
+  molecules.list:
+    args: {"max_phase": 4, "approved_from": 2024, "limit": 2}
+  molecules.get:
+    args: {"molecule_id": "CHEMBL25"}
+  molecules.findSimilar:
+    args: {"structure": "CC(=O)Oc1ccccc1C(=O)O", "percent": 85, "limit": 2}
+  molecules.findBySubstructure:
+    args: {"structure": "CC(=O)Oc1ccccc1C(=O)O", "limit": 2}
+  molecules.getImage:
+    args: {"molecule_id": "CHEMBL25"}
+  molecules.listForms:
+    args: {"parent_id": "CHEMBL25", "limit": 2}
+  molecules.listRecords:
+    args: {"molecule_id": "CHEMBL25", "limit": 2}
+  molecules.listStructuralAlerts:
+    args: {"molecule_id": "CHEMBL25", "limit": 2}
+  drugs.list:
+    args: {"approved_from": 2015, "usan_stem": "-tinib", "limit": 2}
+  drugs.get:
+    args: {"molecule_id": "CHEMBL25"}
+  drugs.listIndications:
+    args: {"disease": "asthma", "phase": 4, "limit": 2}
+  drugs.listMechanisms:
+    args: {"molecule_id": "CHEMBL941", "limit": 2}
+  drugs.listWarnings:
+    args: {"type": "Withdrawn", "class": "hepatotoxicity", "limit": 2}
+  drugs.listMetabolism:
+    args: {"enzyme": "CYP3A4", "limit": 2}
+  drugs.listAtcClasses:
+    args: {"level4": "N02BA", "limit": 2}
+  targets.search:
+    args: {"text": "EGFR", "limit": 2}
+  targets.list:
+    args: {"accession": "P00533", "type": "SINGLE PROTEIN", "limit": 2}
+  targets.get:
+    args: {"target_id": "CHEMBL203"}
+  targets.listRelations:
+    args: {"target_id": "CHEMBL203", "limit": 2}
+  targets.listProteins:
+    args: {"accession": "P00533", "limit": 2}
+  targets.listProteinClasses:
+    args: {"name": "kinase", "level": 2, "limit": 2}
+  targets.listBindingSites:
+    args: {"name": "EGFR", "limit": 2}
+  activities.list:
+    args: {"target_id": "CHEMBL203", "type": "IC50", "min_pchembl": 9, "order_by": "-pchembl_value", "limit": 2}
+  activities.get:
+    args: {"activity_id": 31863}
+  assays.search:
+    args: {"text": "EGFR kinase inhibition", "limit": 2}
+  assays.list:
+    args: {"target_id": "CHEMBL203", "type": "B", "min_confidence": 9, "limit": 2}
+  assays.get:
+    args: {"assay_id": "CHEMBL674637"}
+  assays.listClasses:
+    args: {"limit": 2}
+  documents.search:
+    args: {"text": "kinase inhibitor selectivity", "limit": 2}
+  documents.list:
+    args: {"journal": "J Med Chem", "year": 2024, "limit": 2}
+  documents.get:
+    args: {"document_id": "CHEMBL1134862"}
+  documents.listSimilar:
+    args: {"document_id": "CHEMBL1134862", "limit": 2}
+  cellLines.list:
+    args: {"name": "HeLa", "limit": 2}
+  cellLines.get:
+    args: {"cell_id": "CHEMBL3308376"}
+  tissues.list:
+    args: {"name": "liver", "limit": 2}
+  organisms.list:
+    args: {"tax_id": 9606, "limit": 2}
+  reference.listSources:
+    args: {"limit": 2}
+  reference.lookupId:
+    args: {"id": "CHEMBL25"}
+  reference.getStatus:
+    args: {}

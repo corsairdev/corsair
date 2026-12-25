@@ -1,0 +1,655 @@
+---
+title: "ChEMBL API: Drugs"
+sidebarTitle: "Drugs"
+description: "ChEMBL API reference for Drugs: 7 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`drugs.get`
+
+Read one drug.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.get({ molecule_id: 'CHEMBL25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `molecule_id` | `string` | Yes | ChEMBL ID of the drug, such as CHEMBL25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicants` | `string[] \| null` | No | — |
+| `atc_code_description` | `any \| null` | No | — |
+| `availability_type` | `number \| null` | No | — |
+| `biotherapeutic` | `object \| null` | No | — |
+| `black_box` | `number \| null` | No | — |
+| `black_box_warning` | `string \| null` | No | — |
+| `chirality` | `number \| null` | No | — |
+| `drug_type` | `number \| null` | No | — |
+| `first_approval` | `number \| null` | No | — |
+| `first_in_class` | `number \| null` | No | — |
+| `helm_notation` | `string \| null` | No | — |
+| `max_phase` | `string \| null` | No | — |
+| `molecule_chembl_id` | `string \| null` | No | — |
+| `molecule_properties` | `object \| null` | No | — |
+| `molecule_structures` | `object \| null` | No | — |
+| `molecule_synonyms` | `object[] \| null` | No | — |
+| `ob_patent` | `string \| null` | No | — |
+| `oral` | `number \| null` | No | — |
+| `parenteral` | `number \| null` | No | — |
+| `prodrug` | `number \| null` | No | — |
+| `research_codes` | `string[] \| null` | No | — |
+| `rule_of_five` | `number \| null` | No | — |
+| `sc_patent` | `string \| null` | No | — |
+| `synonyms` | `string[] \| null` | No | — |
+| `topical` | `number \| null` | No | — |
+| `usan_stem` | `string \| null` | No | — |
+| `usan_stem_definition` | `string \| null` | No | — |
+| `usan_stem_substem` | `string \| null` | No | — |
+| `usan_year` | `number \| null` | No | — |
+| `withdrawn_flag` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="biotherapeutic full type">
+
+```text
+{
+  biocomponents?: {
+    component_id?: number | null,
+    component_type?: string | null,
+    description?: string | null,
+    organism?: any | null,
+    sequence?: string | null,
+    tax_id?: any | null
+  }[] | null,
+  description?: string | null,
+  helm_notation?: string | null,
+  molecule_chembl_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="molecule_properties full type">
+
+```text
+{
+  alogp?: string | null,
+  aromatic_rings?: number | null,
+  full_molformula?: string | null,
+  full_mwt?: string | null,
+  hba?: number | null,
+  hbd?: number | null,
+  heavy_atoms?: number | null,
+  mw_freebase?: string | null,
+  np_likeness_score?: string | null,
+  num_ro5_violations?: number | null,
+  psa?: string | null,
+  qed_weighted?: string | null,
+  ro3_pass?: string | null,
+  rtb?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="molecule_structures full type">
+
+```text
+{
+  canonical_smiles?: string | null,
+  molfile?: string | null,
+  standard_inchi?: string | null,
+  standard_inchi_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="molecule_synonyms full type">
+
+```text
+{
+  molecule_synonym?: string | null,
+  syn_type?: string | null,
+  synonyms?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`drugs.list`
+
+List drugs and clinical candidates, with approval year, routes, ATC codes and patents. Give max_phase or approved_from, because without a filter ChEMBL lists every molecule here.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.list({ approved_from: 2015, usan_stem: '-tinib', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approved_from` | `number` | No | First approved in this year or later. |
+| `approved_until` | `number` | No | First approved in this year or earlier. |
+| `usan_stem` | `string` | No | Stem of the name, such as -tinib. |
+| `max_phase` | `number` | No | Highest phase reached. 4 is approved, 3 to 1 are clinical phases, 0.5 is early phase 1, and -1 means unknown. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `drugs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="drugs full type">
+
+```text
+{
+  applicants?: string[] | null,
+  atc_code_description?: any | null,
+  availability_type?: number | null,
+  biotherapeutic?: {
+    biocomponents?: {
+      component_id?: number | null,
+      component_type?: string | null,
+      description?: string | null,
+      organism?: any | null,
+      sequence?: string | null,
+      tax_id?: any | null
+    }[] | null,
+    description?: string | null,
+    helm_notation?: string | null,
+    molecule_chembl_id?: string | null
+  } | null,
+  black_box?: number | null,
+  black_box_warning?: string | null,
+  chirality?: number | null,
+  drug_type?: number | null,
+  first_approval?: number | null,
+  first_in_class?: number | null,
+  helm_notation?: string | null,
+  max_phase?: string | null,
+  molecule_chembl_id?: string | null,
+  molecule_properties?: {
+    alogp?: string | null,
+    aromatic_rings?: number | null,
+    full_molformula?: string | null,
+    full_mwt?: string | null,
+    hba?: number | null,
+    hbd?: number | null,
+    heavy_atoms?: number | null,
+    mw_freebase?: string | null,
+    np_likeness_score?: string | null,
+    num_ro5_violations?: number | null,
+    psa?: string | null,
+    qed_weighted?: string | null,
+    ro3_pass?: string | null,
+    rtb?: number | null
+  } | null,
+  molecule_structures?: {
+    canonical_smiles?: string | null,
+    molfile?: string | null,
+    standard_inchi?: string | null,
+    standard_inchi_key?: string | null
+  } | null,
+  molecule_synonyms?: {
+    molecule_synonym?: string | null,
+    syn_type?: string | null,
+    synonyms?: string | null
+  }[] | null,
+  ob_patent?: string | null,
+  oral?: number | null,
+  parenteral?: number | null,
+  prodrug?: number | null,
+  research_codes?: string[] | null,
+  rule_of_five?: number | null,
+  sc_patent?: string | null,
+  synonyms?: string[] | null,
+  topical?: number | null,
+  usan_stem?: string | null,
+  usan_stem_definition?: string | null,
+  usan_stem_substem?: string | null,
+  usan_year?: number | null,
+  withdrawn_flag?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAtcClasses
+
+`drugs.listAtcClasses`
+
+List classes of the ATC system for drugs, from the organ down to the substance.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.listAtcClasses({ level4: 'N02BA', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Part of the name of the substance. |
+| `level1` | `string` | No | First level, one letter such as N. |
+| `level2` | `string` | No | Second level, such as N02. |
+| `level3` | `string` | No | Third level, such as N02B. |
+| `level4` | `string` | No | Fourth level, such as N02BA. |
+| `level5` | `string` | No | Full code, such as N02BA01. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `atc` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="atc full type">
+
+```text
+{
+  level1?: string | null,
+  level1_description?: string | null,
+  level2?: string | null,
+  level2_description?: string | null,
+  level3?: string | null,
+  level3_description?: string | null,
+  level4?: string | null,
+  level4_description?: string | null,
+  level5?: string | null,
+  who_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndications
+
+`drugs.listIndications`
+
+List the diseases that drugs treat or were tried for, with the phase reached for each.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.listIndications({ disease: 'asthma', phase: 4, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
+| `disease` | `string` | No | Part of the name of the disease. |
+| `efo_id` | `string` | No | EFO ID of the disease, such as EFO:0000270. |
+| `mesh_id` | `string` | No | MeSH ID of the disease, such as D001249. |
+| `phase` | `number` | No | Highest phase for this disease. 4 is approved, 3 to 1 are clinical phases, 0.5 is early phase 1, and -1 means unknown. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `drug_indications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="drug_indications full type">
+
+```text
+{
+  drugind_id?: number | null,
+  efo_id?: string | null,
+  efo_term?: string | null,
+  indication_refs?: {
+    ref_id?: string | null,
+    ref_type?: string | null,
+    ref_url?: string | null
+  }[] | null,
+  max_phase_for_ind?: string | null,
+  mesh_heading?: string | null,
+  mesh_id?: string | null,
+  molecule_chembl_id?: string | null,
+  parent_molecule_chembl_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMechanisms
+
+`drugs.listMechanisms`
+
+List how drugs work: the target and whether they block or activate it.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.listMechanisms({ molecule_id: 'CHEMBL941', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
+| `target_id` | `string` | No | ChEMBL ID of the target, such as CHEMBL203. |
+| `action_type` | `string` | No | What the drug does, such as INHIBITOR, AGONIST or ANTAGONIST. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `mechanisms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="mechanisms full type">
+
+```text
+{
+  action_type?: string | null,
+  binding_site_comment?: string | null,
+  direct_interaction?: number | null,
+  disease_efficacy?: number | null,
+  max_phase?: number | null,
+  mec_id?: number | null,
+  mechanism_comment?: string | null,
+  mechanism_of_action?: string | null,
+  mechanism_refs?: {
+    ref_id?: string | null,
+    ref_type?: string | null,
+    ref_url?: string | null
+  }[] | null,
+  molecular_mechanism?: number | null,
+  molecule_chembl_id?: string | null,
+  parent_molecule_chembl_id?: string | null,
+  record_id?: number | null,
+  selectivity_comment?: string | null,
+  site_id?: number | null,
+  target_chembl_id?: string | null,
+  variant_sequence?: {
+    accession?: string | null,
+    isoform?: number | null,
+    mutation?: string | null,
+    organism?: string | null,
+    sequence?: string | null,
+    tax_id?: number | null,
+    version?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetabolism
+
+`drugs.listMetabolism`
+
+List how the body changes drugs: each step, its product and the enzyme.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.listMetabolism({ enzyme: 'CYP3A4', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `drug_id` | `string` | No | ChEMBL ID of the drug, such as CHEMBL941. |
+| `enzyme` | `string` | No | Part of the name of the enzyme. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `metabolisms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metabolisms full type">
+
+```text
+{
+  drug_chembl_id?: string | null,
+  enzyme_name?: string | null,
+  met_comment?: string | null,
+  met_conversion?: string | null,
+  met_id?: number | null,
+  metabolism_refs?: {
+    ref_id?: string | null,
+    ref_type?: string | null,
+    ref_url?: string | null
+  }[] | null,
+  metabolite_chembl_id?: string | null,
+  metabolite_name?: string | null,
+  organism?: string | null,
+  pathway_id?: number | null,
+  pathway_key?: string | null,
+  substrate_chembl_id?: string | null,
+  substrate_name?: string | null,
+  target_chembl_id?: string | null,
+  tax_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWarnings
+
+`drugs.listWarnings`
+
+List safety warnings and withdrawals of drugs, with country, year and reason.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.drugs.listWarnings({ type: 'Withdrawn', class: 'hepatotoxicity', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `molecule_id` | `string` | No | ChEMBL ID of the molecule, such as CHEMBL25. |
+| `type` | `string` | No | Withdrawn or Black Box Warning. |
+| `class` | `string` | No | Kind of harm, such as hepatotoxicity. |
+| `country` | `string` | No | Country, such as United States. |
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `drug_warnings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="drug_warnings full type">
+
+```text
+{
+  efo_id?: string | null,
+  efo_id_for_warning_class?: string | null,
+  efo_term?: string | null,
+  molecule_chembl_id?: string | null,
+  parent_molecule_chembl_id?: string | null,
+  warning_class?: string | null,
+  warning_country?: string | null,
+  warning_description?: string | null,
+  warning_id?: number | null,
+  warning_refs?: {
+    ref_id?: string | null,
+    ref_type?: string | null,
+    ref_url?: string | null
+  }[] | null,
+  warning_type?: string | null,
+  warning_year?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

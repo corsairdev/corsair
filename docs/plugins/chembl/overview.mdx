@@ -1,0 +1,58 @@
+---
+title: "ChEMBL plugin"
+sidebarTitle: "Overview"
+description: "Look up drugs and drug-like molecules: what they bind, how strongly, what they treat, and the papers behind it."
+---
+
+Use **ChEMBL** through Corsair: one client, typed API calls.
+
+[ChEMBL](https://www.ebi.ac.uk/chembl/) is a database of drugs and drug-like molecules, kept by EMBL-EBI: 2.9 million compounds and 24 million measurements from papers, patents and deposited data. The plugin covers its [web services](https://chembl.gitbook.io/chembl-interface-documentation/web-services/chembl-data-web-services). No account or key is needed.
+
+Start with `molecules.search` or `targets.search` to find an ID such as `CHEMBL25`. Then use `activities.list` for what a molecule binds and how strongly, `drugs.listMechanisms` for how a drug works, and `drugs.listIndications` for what it treats. `molecules.findSimilar` and `molecules.findBySubstructure` take a structure as SMILES.
+
+Lists have named filters for the common cases and `where` for every other field, such as `{"pref_name__startswith": "IMA"}`. They return 20 results a page unless you raise `limit`.
+
+The data is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): name ChEMBL as the source, and share what you build from it under the same licence. These are research data and not medical advice.
+
+**What you get:**
+
+- 40 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/chembl
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { chembl } from '@corsair-dev/chembl';
+
+export const corsair = createCorsair({
+	plugins: [
+		chembl(),
+	],
+});
+```
+
+## Example API calls
+
+**Find a molecule by name**
+
+```ts
+await corsair.chembl.api.molecules.search({ text: 'aspirin', limit: 2 });
+```
+
+
+See the full list on the [API](/plugins/chembl/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/chembl/api">
+    Every `chembl.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -764,6 +764,7 @@ export const BaseProviders = [
 	'hetzner',
 	'aiven',
 	'bitrise',
+	'chembl',
 	'confluent',
 	'hotmart',
 	'immich',
@@ -2638,6 +2639,7 @@ export const ProviderDisplayNames = {
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
+	chembl: 'ChEMBL',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
 	immich: 'Immich',
@@ -4519,6 +4521,7 @@ export type AllProviders =
 	| 'hetzner'
 	| 'aiven'
 	| 'bitrise'
+	| 'chembl'
 	| 'confluent'
 	| 'hotmart'
 	| 'immich'

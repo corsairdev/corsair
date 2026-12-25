@@ -1,0 +1,140 @@
+---
+title: "ChEMBL API: Reference"
+sidebarTitle: "Reference"
+description: "ChEMBL API reference for Reference: 3 `chembl.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ChEMBL API reference](/plugins/chembl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`reference.getStatus`
+
+Read the version, release date and size of the database.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.reference.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chembl_db_version` | `string` | Yes | — |
+| `chembl_release_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `activities` | `number \| null` | No | — |
+| `compound_records` | `number \| null` | No | — |
+| `disinct_compounds` | `number \| null` | No | — |
+| `publications` | `number \| null` | No | — |
+| `targets` | `number \| null` | No | — |
+
+
+
+---
+
+## listSources
+
+`reference.listSources`
+
+List where the data comes from, such as journals, patents and deposited data sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.reference.listSources({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `Record<string, string \| number \| boolean>` | No | More filters, as field and value. Add an operator with two underscores: __in with a comma-separated list, __gt, __gte, __lt, __lte, __range, __contains, __icontains, __startswith, __iexact or __isnull. Fields inside a related record join the same way. |
+| `order_by` | `string` | No | Field to sort by, with - in front for the highest first. |
+| `limit` | `number` | No | Results a page, up to 1000. The default is 20. |
+| `offset` | `number` | No | Results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_meta` | `object` | Yes | — |
+| `sources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page_meta full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  total_count: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  src_comment?: string | null,
+  src_description?: string | null,
+  src_id?: number | null,
+  src_short_name?: string | null,
+  src_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupId
+
+`reference.lookupId`
+
+Find out what a ChEMBL ID stands for: a molecule, target, assay, paper, cell line or tissue.
+
+**Risk:** `read`
+
+```ts
+await corsair.chembl.api.reference.lookupId({ id: 'CHEMBL25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Any ChEMBL ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chembl_id` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `last_active` | `number \| null` | No | — |
+| `resource_url` | `string \| null` | No | — |
+| `score` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
