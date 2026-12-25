@@ -95,6 +95,7 @@ function problem(status: number, body: unknown, id: string): Problem {
 
 type Id = keyof typeof routes;
 /** Reads something before a change. */
+// Each reply has its own shape. What reads one here checks it first.
 type Look = (id: Id, args: Loose) => Promise<unknown>;
 
 export async function send(resolved: string, id: Id, args: Loose) {
@@ -178,6 +179,7 @@ const FILTERS: Partial<Record<Id, readonly string[]>> = {
 };
 
 /** A tag and all tags under it, which are deleted with it. */
+// A tag from a reply that has passed no schema yet, with others of any depth inside.
 function family(tag: unknown): string[] {
 	const { id, children } = Object(tag);
 	return [
@@ -204,7 +206,9 @@ async function leaving(id: Id, args: Loose, look: Look) {
 	return (used: string) => used === String(args.id);
 }
 
+// Read from replies and arguments by name, so the type is only known after this check.
 const list = (value: unknown) => (Array.isArray(value) ? value : []);
+// Read from replies and arguments by name, so the type is only known after this check.
 const text = (value: unknown) => typeof value === 'string' && value !== '';
 
 /** Whether a trigger takes every document: it is not started by hand and has no filter the server looks at for its type. */
@@ -262,13 +266,26 @@ async function check(id: Id, args: Loose, look: Look) {
 		triggers && actions
 			? {}
 			: Object(await look('workflows.get', { id: args.id }));
-	triggers ??= now.triggers;
-	actions ??= now.actions;
+	triggers ??= parts(now.triggers);
+	actions ??= parts(now.actions);
 	const wide = list(triggers).some(open);
 	if (wide && list(actions).some(({ type }) => [3, 6].includes(Number(type))))
 		throw new Error(
 			`${id} was not sent: this workflow would send an email about every document, or move every document to the trash. Give each trigger a filter, such as filter_has_tags or filter_filename.`,
 		);
+}
+
+/** The parts a workflow has now. What cannot be read is not the same as none. */
+// Read from a reply, which has passed no schema yet.
+function parts(value: unknown): Loose[] {
+	if (
+		Array.isArray(value) &&
+		value.every((one) => Number(Object(one).type) > 0)
+	)
+		return value;
+	throw new Error(
+		'workflows.update was not sent: the triggers or actions this workflow has now could not be read. Nothing was changed.',
+	);
 }
 
 /** Lists of ids have to be numbers. An id that is no number never becomes "none". */
@@ -278,10 +295,12 @@ function number(value: unknown): number | null | undefined {
 	if (!/^[1-9]\d{0,14}$/.test(String(value))) throw new Error('Invalid id');
 	return Number(value);
 }
+// Read from a reply, which has passed no schema yet.
 const numbers = (value: unknown) =>
 	Array.isArray(value) ? value.map(number) : undefined;
 
 /** Values by the id of their field. */
+// Arguments are looked up by name here. The input schema has checked this one.
 function byField(fields: unknown) {
 	// The input schema holds a list of fields with a value here.
 	const list = fields as { field: unknown; value: unknown }[];
@@ -308,6 +327,7 @@ function grants(args: Loose) {
 	);
 }
 
+// The ids are sent on as the input schema has checked them.
 const bulk = (method: string, documents: unknown, parameters: Loose) => ({
 	documents: numbers(documents),
 	method,
@@ -425,6 +445,7 @@ function customField({ select_options, default_currency, ...args }: Loose) {
 
 /** The parts go without their ids: an id of another workflow would change that one. */
 function workflow({ triggers, actions, ...args }: Loose) {
+	// A search is nested to any depth: texts, numbers, lists and groups.
 	const part = (value: unknown): unknown => {
 		if (!value || typeof value !== 'object') return value;
 		const { id: _, ...fields } = value as Loose;
@@ -455,6 +476,7 @@ function workflow({ triggers, actions, ...args }: Loose) {
 
 const LOGINS = /^(profile|users|mailAccounts|search)\./;
 const FLOWS = /^(workflows|search)\./;
+// Read from a reply, which has passed no schema yet.
 const marks = (value: unknown) =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? Object.fromEntries(Object.keys(value).map((name) => [name, '[set]']))

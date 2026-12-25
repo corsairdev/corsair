@@ -13,7 +13,7 @@ let replies: Response[];
 // Some replies are broken on purpose.
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async <T>(call: Promise<T>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -407,7 +407,7 @@ const flows = (id: number, filter: object, next: string | null = null) =>
 		next,
 		results: [{ id, triggers: [{ ...trigger, ...filter }], actions: [] }],
 	});
-const page = (results: unknown[]) => json({ next: null, results });
+const page = (results: object[]) => json({ next: null, results });
 
 describe('a record a workflow filters on', () => {
 	const tag = () =>
@@ -549,6 +549,26 @@ test('looks at the part of a workflow that stays', async () => {
 	await enable();
 	expect(calls.at(-1)).toMatchObject({ body: { enabled: true } });
 });
+
+test.each<[object, object]>([
+	[{ enabled: true }, { actions: [{ type: 6 }] }],
+	[{ enabled: true }, { triggers: [{ type: 4 }] }],
+	[{ enabled: true }, { triggers: null, actions: [{ type: 6 }] }],
+	[{ enabled: true }, { triggers: [{ type: 4 }], actions: [{}] }],
+	[{ enabled: true }, {}],
+	[{ actions: [{ type: 6 }] }, { actions: [{ type: 1 }] }],
+	[{ triggers: [{ type: 4 }] }, { triggers: [{ type: 5 }] }],
+])(
+	'stops when %j meets a workflow that cannot be read (%j)',
+	async (change, now) => {
+		replies = [json({ id: 9, ...now })];
+		const error = await failure(
+			send(options, 'workflows.update', { id: 9, ...change }),
+		);
+		expect(error.message).toContain('could not be read. Nothing was changed');
+		expect(calls).toHaveLength(1);
+	},
+);
 
 test('asks for what the server would fill in by itself', () => {
 	const refused = (id: Id, args: object) =>

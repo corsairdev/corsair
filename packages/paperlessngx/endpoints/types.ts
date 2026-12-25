@@ -919,21 +919,18 @@ const tasksReply = z.looseObject({
 	redis_error: text.nullish(),
 	celery_status: text.nullish(),
 	summary: tasksSummaryOverviewReply.nullish(),
-});
-const indexReply = z.looseObject({
-	status: text.nullish(),
-	error: text.nullish(),
-	last_modified: text.nullish(),
-});
-const classifierReply = z.looseObject({
-	status: text.nullish(),
-	error: text.nullish(),
-	last_trained: text.nullish(),
-});
-const sanityCheckReply = z.looseObject({
-	status: text.nullish(),
-	error: text.nullish(),
-	last_run: text.nullish(),
+	index_status: text.nullish(),
+	index_last_modified: text.nullish(),
+	index_error: text.nullish(),
+	classifier_status: text.nullish(),
+	classifier_last_trained: text.nullish(),
+	classifier_error: text.nullish(),
+	sanity_check_status: text.nullish(),
+	sanity_check_last_run: text.nullish(),
+	sanity_check_error: text.nullish(),
+	llmindex_status: text.nullish(),
+	llmindex_last_modified: text.nullish(),
+	llmindex_error: text.nullish(),
 });
 const systemStatusReply = z.looseObject({
 	pngx_version: text.nullish(),
@@ -942,9 +939,6 @@ const systemStatusReply = z.looseObject({
 	storage: storageReply.nullish(),
 	database: databaseReply.nullish(),
 	tasks: tasksReply.nullish(),
-	index: indexReply.nullish(),
-	classifier: classifierReply.nullish(),
-	sanity_check: sanityCheckReply.nullish(),
 });
 const taskSerializerV10Reply = z.looseObject({
 	id: id.nullish(),
