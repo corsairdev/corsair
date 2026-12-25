@@ -1,0 +1,509 @@
+---
+title: "Heartbeat API: Events"
+sidebarTitle: "Events"
+description: "Heartbeat API reference for Events: 11 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRsvp
+
+`events.addRsvp`
+
+RSVP a member to an event. They get a confirmation email, even when they were not invited or the event is full.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.events.addRsvp({
+	eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`events.create`
+
+Create an event and invite members or groups, with up to 5 reminders that Heartbeat sends them. The reply has no ID, so find it with events.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.events.create({
+	body: {
+		name: 'Bake along',
+		startTime: '2027-01-10T18:00:00Z',
+		duration: 60,
+		location: 'HEARTBEAT',
+		invitedGroups: ['9e455d01-82d8-41a4-a176-fa4d9462e08b'],
+		reminders: [{ amount: 1, type: 'HOUR' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  startTime: string,
+  duration: number,
+  location: string,
+  invitedUsers?: string[],
+  invitedGroups?: string[],
+  reminders?: {
+    amount: number,
+    type: MINUTE | HOUR | DAY
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`events.get`
+
+Get one event.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.events.get({ eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `recurring` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `invitedUsers` | `(string \| null)[] \| null` | No | — |
+| `invitedGroups` | `(string \| null)[] \| null` | No | — |
+| `coverImage` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`events.list`
+
+List events, newest created first. Filter by group or by a time range. Pass the last ID as startingAfter for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.events.list({
+	groupID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601',
+	startTime: '2026-12-01T00:00:00Z',
+	endTime: '2026-12-31T00:00:00Z',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | No | If provided, only events that have been assigned to this group will be returned |
+| `startTime` | `string` | No | If provided, only events that end after this time will be returned. Combine with endTime to find every event that overlaps a time window. A recurring event is matched by its first instance. |
+| `endTime` | `string` | No | If provided, only events that start before this time will be returned |
+| `startingAfter` | `string` | No | Cursor for pagination - return results after this event ID. Returns 404 if no event in the community has this ID. |
+| `limit` | `number` | No | Number of results to return (1-100) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  recurring?: boolean | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  invitedUsers?: (string | null)[] | null,
+  invitedGroups?: (string | null)[] | null,
+  coverImage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttendance
+
+`events.listAttendance`
+
+See who attended the last 10 instances of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.events.listAttendance({ eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null,
+  attendees?: {
+    id?: string | number | null,
+    email?: string | null,
+    name?: string | null,
+    isUser?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInstances
+
+`events.listInstances`
+
+List the dates of a recurring event.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.events.listInstances({ eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRsvps
+
+`events.listRsvps`
+
+List who said they would come, members and guests.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.events.listRsvps({ eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b', userType: 'ALL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+| `userType` | `ALL \| HEARTBEAT_USER \| GUEST` | No | Filter by whether the attendee is a Heartbeat user or a guest |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`events.remove`
+
+Delete an event. For a recurring event, every instance goes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.events.remove({ eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeRsvp
+
+`events.removeRsvp`
+
+Cancel a member's RSVP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.events.removeRsvp({
+	eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`events.update`
+
+Change the time, place, invitations or reminders of an event. The change applies to every instance of a recurring event, and a list you send replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.events.update({
+	eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: {
+		startTime: '2027-01-11T18:00:00Z',
+		reminders: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  startTime?: string,
+  duration?: number,
+  location?: string,
+  invitedUsers?: string[],
+  invitedGroups?: string[],
+  reminders?: {
+    amount: number,
+    type: MINUTE | HOUR | DAY
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `recurring` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `invitedUsers` | `(string \| null)[] \| null` | No | — |
+| `invitedGroups` | `(string \| null)[] \| null` | No | — |
+| `coverImage` | `string \| null` | No | — |
+
+
+
+---
+
+## updateDetails
+
+`events.updateDetails`
+
+Rename an event or edit its description, for every instance of a recurring one.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.events.updateDetails({
+	eventID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { name: 'Winter bake along' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `recurring` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `invitedUsers` | `(string \| null)[] \| null` | No | — |
+| `invitedGroups` | `(string \| null)[] \| null` | No | — |
+| `coverImage` | `string \| null` | No | — |
+
+
+
+---
+
