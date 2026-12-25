@@ -490,6 +490,10 @@ export async function problemsWith(id: string): Promise<string[]> {
 			);
 	// Half for an app added with no form, and a quarter where the form still asks for the key.
 	const share = run.connect?.without_key === 'ready' ? 2 : 4;
+	if (run.bare?.tried === 0)
+		problems.push(
+			'connect.without_key: no read could be tried with nothing stored: give one an example under apiExamples',
+		);
 	if (run.bare && run.bare.reached * share < run.bare.tried)
 		problems.push(
 			`connect.without_key: only ${run.bare.reached} of ${run.bare.tried} reads run with nothing stored ("${run.bare.said.slice(0, 100)}")`,

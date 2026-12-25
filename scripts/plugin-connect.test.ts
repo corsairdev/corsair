@@ -82,6 +82,7 @@ it('refuses a field or a setting there is none of', () => {
 });
 
 it('takes without_key only beside what the key is for', () => {
+	// `unknown`: some of these values are wrong on purpose, which the setting's own type wouldn't let through.
 	const said = (without_key: unknown, api_key: object = {}) =>
 		problems({ fields: { api_key }, without_key });
 	assert.deepEqual(said('ready', { needed_for: 'editing' }), []);

@@ -527,8 +527,15 @@ function authTypeCredentialInstructions(
 			if (connect?.without_key) {
 				const link = 'See [API key auth](/concepts/api-key).';
 				if (!primary?.needed_for)
-					return `${title} needs no key: leave it out and every read runs. ${link}`;
-				return `Public reads run without a key. For ${primary.needed_for}, store ${fields([authType, ...extra])} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
+					return `Public reads run without a key, and no call uses one. ${link}`;
+				// Packagist changes need a username beside the token, though its reads need neither.
+				const beside = Object.entries(connect.fields ?? {})
+					.filter(([, config]) => config?.required || config?.needed_for)
+					.map(([field]) => field);
+				const stored = [fields([authType, ...beside])]
+					.concat(alternatives?.length ? fields(alternatives) : [])
+					.join(' or ');
+				return `Public reads run without a key. For ${primary.needed_for}, store ${stored} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
 			}
 			const usePrimary = !primary?.optional && !primary?.needed_for;
 			const credentials = alternatives?.length
