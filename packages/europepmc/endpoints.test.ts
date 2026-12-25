@@ -24,6 +24,7 @@ const wire: Record<Operation, Wire> = require('./wire.json');
 const docs: {
 	apiExamples: Record<string, { args: object }>;
 } = require('./plugin-docs.yaml');
+// Object.keys gives plain strings. These are the keys of the file whose type stands above.
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = europepmc({ permissions: { mode: 'open' } });

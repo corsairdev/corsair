@@ -93,7 +93,9 @@ it.each([
 	['cancer and ageing', 'in capitals'],
 	['funder:"Wellcome Trust"', 'the fields are'],
 	['active_date:01-05-2024', 'active_date as'],
-	['active_date:[2023 TO 2024]', 'active_date as'],
+	['active_date:[2023 TO 2024]', 'by a range'],
+	['title:[2020 TO 2024]', 'by a range'],
+	['title:([2020 TO 2024])', 'by a range'],
 	['pi:Smith & ga:MRC', '& sign'],
 ])('refuses the grant search %s before the call', async (query, reason) => {
 	await expect(grants.search({ query })).rejects.toThrow(reason);
@@ -197,6 +199,10 @@ it('gives the retraction notice as a source and an ID', async () => {
 	const status = await articles.checkStatus({
 		articles: [{ source: 'MED', id: '9500320' }],
 	});
+	const link = status.articlesWithStatusUpdate?.[0]?.links?.[0];
+	// Both are declared, so this needs no cast.
+	const next: (string | undefined)[] = [link?.source, link?.id];
+	expect(next).toEqual(['MED', '15016483']);
 	expect(status.articlesWithStatusUpdate?.[0]?.links).toEqual([
 		{ rel: 'RETRACTION_NOTICE_ARTICLE', source: 'MED', id: '15016483' },
 	]);

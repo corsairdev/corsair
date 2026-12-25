@@ -151,6 +151,7 @@ export function grantProblem(query: string) {
 		}
 		if (!grantFields.has(term.field.toLowerCase()))
 			return `the fields are ${[...grantFields].join(', ')}. Put other text with a colon in quotes`;
+		if (/^[[{]/.test(term.value)) return 'grants cannot be searched by a range';
 		if (
 			/^(?:active_)?date$/i.test(term.field) &&
 			term.value !== '(' &&

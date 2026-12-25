@@ -474,6 +474,8 @@ const StatusPageMetrics = z.looseObject({
 	articlesNotFound: StatusPageMetricsArticlesNotFound.array().nullish(),
 });
 const StatusPageArticlesWithStatusUpdateLinks = z.looseObject({
+	source: z.string().optional(),
+	id: z.string().optional(),
 	rel: z.string().nullish(),
 	href: z.string().nullish(),
 });

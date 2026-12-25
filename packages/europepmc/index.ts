@@ -44,6 +44,7 @@ export type EuropePmcPlugin<T extends EuropePmcPluginOptions> = CorsairPlugin<
 >;
 
 export function europepmc<const T extends EuropePmcPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	options: EuropePmcPluginOptions & T = {} as EuropePmcPluginOptions & T,
 ): EuropePmcPlugin<T> {
 	const { DEFAULT, ...specific } = errorHandlers;

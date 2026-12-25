@@ -53,10 +53,11 @@ async function read(response: Response) {
 	return Buffer.concat(chunks);
 }
 
-/** A file that isn't open access comes as a 200 with a short note in XML. */
-const isRefusal = (bytes: Buffer) =>
-	/<ns\d+:(?:fullTextXMLBean|errorBean)\b/.test(
-		bytes.subarray(0, 300).toString('utf8'),
+/** An XML document from its first element on, without the comments and declarations before it. */
+const rootOf = (xml: string) =>
+	xml.replace(
+		/^(?:\uFEFF|\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>)*/i,
+		'',
 	);
 
 /** Whether there is a value under these keys. Works on any JSON. */
@@ -113,13 +114,12 @@ export async function request({
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	if (!response.ok) throw refused(response.status);
-	if (file && isRefusal(bytes)) throw refused(404);
+	const root = file && rootOf(bytes.toString('utf8'));
+	// A file that isn't open access comes as a 200 with a short note in XML.
+	if (root && /^<ns\d+:(?:fullTextXMLBean|errorBean)\b/.test(root))
+		throw refused(404);
 	// A file is XML. Anything else is not the document, even in a 200.
-	const start = bytes.subarray(0, 1000).toString('utf8');
-	const root = start
-		.replace(/<!--[\s\S]*?(?:-->|$)|<[?!][^>]*>|\uFEFF/g, '')
-		.trim();
-	if (file && (!/^\uFEFF?\s*</.test(start) || /^<html[\s>]/i.test(root)))
+	if (file && (!root || !/^<(?!html[\s>])[\w]/i.test(root)))
 		throw new Error(
 			'Europe PMC did not send an XML document. Try again later.',
 		);
