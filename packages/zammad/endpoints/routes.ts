@@ -109,7 +109,7 @@ export const routes = {
 		query: ['customer_id'],
 		riskLevel: 'read',
 		description:
-			'Get the ids of the newest open and closed tickets of a customer, up to 15 of each.',
+			'Get the ids of the newest open and closed tickets of a customer, up to 15 of each. tickets.filter finds the others.',
 	},
 	'tickets.getStats': {
 		method: 'GET',
@@ -117,7 +117,7 @@ export const routes = {
 		query: ['user_id', 'organization_id'],
 		riskLevel: 'read',
 		description:
-			'Get how many tickets a customer or an organization had, by month, with their newest ones.',
+			'Get how many tickets a customer or an organization had, by month, with the ids of the newest 100 open and 100 closed ones. tickets.filter finds the others.',
 	},
 	'tickets.updateMany': {
 		method: 'POST',
@@ -260,15 +260,18 @@ export const routes = {
 	'tags.search': {
 		method: 'GET',
 		path: '/tag_search',
-		query: ['term'],
+		query: ['term', 'limit'],
 		riskLevel: 'read',
-		description: 'Find tags that contain a text.',
+		description:
+			'Find tags that contain a text, by name. Gives 10 when limit is left out, so 10 tags may not be all of them.',
 	},
 	'tags.listAll': {
 		method: 'GET',
 		path: '/tag_list',
+		query: ['limit'],
 		riskLevel: 'read',
-		description: 'List every tag of the account and how often it is used.',
+		description:
+			'List the tags of the account by name and how often each is used. Gives 5000 when limit is left out.',
 	},
 	'tags.create': {
 		method: 'POST',
@@ -790,7 +793,8 @@ export const routes = {
 		path: '/ticket_overviews',
 		query: ['view'],
 		riskLevel: 'read',
-		description: 'Get the tickets in one overview of the user of this token.',
+		description:
+			'Get the tickets in one overview of the user of this token, 2000 at most unless an administrator changed that. index.count is the number of all of them. There are no pages: read the others with tickets.filter and the condition of the overview, which is in assets.',
 	},
 	'overviews.list': {
 		method: 'GET',
@@ -1413,7 +1417,8 @@ export const routes = {
 		method: 'GET',
 		path: '/online_notifications?expand=true',
 		riskLevel: 'read',
-		description: 'List the notifications of the user of this token.',
+		description:
+			'List the newest 200 notifications of the user of this token. Zammad has no way to read older ones.',
 	},
 	'notifications.get': {
 		method: 'GET',
@@ -1597,7 +1602,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Search answers and categories. The id of a hit is that of its translation.',
+			'Search answers and categories, 100 at a time. The id of a hit is that of its translation.',
 	},
 	'knowledgeBase.update': {
 		method: 'PATCH',
@@ -1772,10 +1777,10 @@ export const routes = {
 	'search.all': {
 		method: 'GET',
 		path: '/search',
-		query: ['query', 'limit'],
+		query: ['query', 'limit', 'offset'],
 		riskLevel: 'read',
 		description:
-			'Search tickets, users, organizations and answers at once. The records are in assets, by kind and id.',
+			'Search tickets, users, organizations and answers at once. Gives 10 of each kind when limit is left out. The records are in assets, by kind and id.',
 	},
 	'auditLogs.list': {
 		method: 'GET',
