@@ -101,7 +101,7 @@ export const routes = {
 		path: '/api/v1/clusters',
 		query: [],
 		description:
-			'Create a cluster. It is billed by its plan and size. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect.',
+			'Create a cluster. It is billed by its plan and size. The cost of a Basic one follows its use, and without usage_limits this call sets no cap. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -160,7 +160,7 @@ export const routes = {
 		path: '/api/v1/clusters/{cluster_id}/security-settings',
 		query: [],
 		description:
-			'Change the TLS policy of a cluster. Older clients can lose their connection.',
+			"Change the TLS policy of a cluster. Older clients can lose their connection, and the change can restart the cluster's nodes one after another.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -301,7 +301,7 @@ export const routes = {
 		path: '/api/v1/clusters/{destination_cluster_id}/restores',
 		query: [],
 		description:
-			'Restore a cluster, databases or tables from a backup into a cluster. Restoring a whole cluster deletes all its current data and takes it offline until it is done.',
+			'Restore a cluster, databases or tables from a backup into a cluster. Without backup_id it uses the latest backup of the source cluster. Restoring a whole cluster deletes all its current data and takes it offline until it is done.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -466,7 +466,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v1/clusters/{cluster_id}/networking/egress-rules/{rule_id}',
 		query: [],
-		description: 'Change an egress rule.',
+		description:
+			'Change an egress rule. Send destination, type and the ports to keep: a rule without ports allows all ports.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -837,7 +838,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/clusters/{cluster_id}/runtime-scanning',
 		query: [],
-		description: 'Turn on a security agent on a cluster.',
+		description: 'Turn on the Wiz security agent on a cluster.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -962,7 +963,7 @@ export const routes = {
 		path: '/api/v1/folders/{folder_id}',
 		query: [],
 		description:
-			'Move a folder into another one. Access given on folders follows the new place.',
+			'Move a folder into another one, or to the top level. Access given on folders follows the new place.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1165,7 +1166,7 @@ export const routes = {
 		path: '/api/v1/service-accounts/{service_account_id}/ip-allowlist',
 		query: [],
 		description:
-			'Add an address range a service account can be used from. With a list in place, other addresses are refused.',
+			"Add an address range a service account can be used from. With a list in place, other addresses are refused. If this connection's key belongs to that account, it can cut itself off.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1181,7 +1182,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/v1/service-accounts/{service_account_id}/ip-allowlist/{cidr_ip}/{cidr_mask}',
 		query: [],
-		description: 'Remove an address range of a service account.',
+		description:
+			"Remove an address range of a service account. Clients there are refused. CockroachDB doesn't document what happens when the last one goes: the account may then be usable from every address.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1238,7 +1240,8 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/jwt-issuers',
 		query: ['page', 'limit', 'asOfTime', 'sortOrder'],
-		description: 'List the token issuers whose users can sign in to clusters.',
+		description:
+			'List the token issuers whose tokens can call the CockroachDB Cloud API for your organization.',
 		riskLevel: 'read',
 		empty: false,
 		rename: {
@@ -1252,7 +1255,8 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/jwt-issuers/{id}',
 		query: [],
-		description: 'Get one token issuer.',
+		description:
+			'Get one token issuer and which people or service accounts its tokens stand for.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1260,7 +1264,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/jwt-issuers',
 		query: [],
-		description: 'Trust a token issuer, so its users can sign in to clusters.',
+		description:
+			'Trust a token issuer. Its tokens can then call the CockroachDB Cloud API as the people and service accounts in identity_map, organization admins included. Whoever controls the issuer gets that access.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1269,7 +1274,7 @@ export const routes = {
 		path: '/api/v1/jwt-issuers/{id}',
 		query: [],
 		description:
-			'Change a trusted token issuer. CockroachDB does not document what happens to fields you leave out, so send all you want to keep.',
+			'Change a trusted token issuer, or which people and service accounts its tokens can act as in the CockroachDB Cloud API. Organization admins can be among them. CockroachDB does not document what happens to fields you leave out, so send all you want to keep.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1277,7 +1282,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/v1/jwt-issuers/{id}',
 		query: [],
-		description: "Stop trusting a token issuer. Its users can't sign in.",
+		description:
+			"Stop trusting a token issuer. Its tokens can't call the CockroachDB Cloud API any more.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

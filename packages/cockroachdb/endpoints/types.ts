@@ -9,7 +9,16 @@ const segment = identifier.refine(
 );
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
-const dateTime = z.iso.datetime({ offset: true, local: true });
+const dateTime = z.iso.datetime({ offset: true });
+// Goes into the address as one encoded part, so a slash in it is safe.
+const pathId = z
+	.string()
+	.min(1)
+	.refine(
+		(value) =>
+			!value.split('/').some((part) => part === '.' || part === '..') &&
+			!/[\\\x00-\x1f\x7f]/.test(value),
+	);
 
 const awsRecord = z.looseObject({ user_arn: z.string().nullish() });
 const azureRecord = z.looseObject({
@@ -322,7 +331,6 @@ const hostClusterCreateSpecificationInput = z.strictObject({
 const clusterSecuritySettingsUpdateInput = z.strictObject({
 	tls_policy: z
 		.enum(['DEFAULT', 'TLS_1_3_ONLY'])
-		.optional()
 		.describe(
 			'- DEFAULT: DEFAULT applies no TLS restriction beyond CockroachDB defaults. - TLS_1_3_ONLY: TLS_1_3_ONLY refuses SQL, RPC and HTTP connections that do not use TLS 1.3. Requires a CockroachDB version that supports it; setting it on, or changing the cluster to, an unsupported version is rejected.',
 		),
@@ -1102,72 +1110,88 @@ export const cockroachdbEndpointInputSchemas = {
 			),
 	}),
 	'clusters.create': z.strictObject({
-		body: z.strictObject({
-			name: z
-				.string()
-				.describe(
-					'Name must be 6-20 characters in length and can include numbers, lowercase letters, and dashes (but no leading or trailing dashes).',
-				),
-			provider: z
-				.enum(['GCP', 'AWS', 'AZURE'])
-				.describe(
-					'- GCP: The Google Cloud Platform cloud provider. - AWS: The Amazon Web Services cloud provider. - AZURE: The Azure cloud provider.',
-				),
-			spec: createClusterSpecificationInput,
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.describe(
+						'Name must be 6-20 characters in length and can include numbers, lowercase letters, and dashes (but no leading or trailing dashes).',
+					),
+				provider: z
+					.enum(['GCP', 'AWS', 'AZURE'])
+					.describe(
+						'- GCP: The Google Cloud Platform cloud provider. - AWS: The Amazon Web Services cloud provider. - AZURE: The Azure cloud provider.',
+					),
+				spec: createClusterSpecificationInput,
+			})
+			.refine(
+				(body) => Boolean(body.spec.plan || body.spec.edition),
+				'Give spec.plan: BASIC, STANDARD or ADVANCED. It decides the bill.',
+			),
 	}),
 	'clusters.update': z.strictObject({
 		cluster_id: segment,
-		body: z.strictObject({
-			cockroach_version: z
-				.string()
-				.optional()
-				.describe(
-					"The desired CockroachDB major version for the cluster. It can be used to orchestrate version changes. Setting the version to a later version will initiate an upgrade to that version. After an upgrade is initiated but before it's finalized, setting the version back to the previous version will initiate a rollback.",
-				),
-			dedicated: dedicatedClusterUpdateSpecificationInput.optional(),
-			delete_protection: z.enum(['ENABLED', 'DISABLED']).optional(),
-			host: hostClusterUpdateSpecificationInput
-				.optional()
-				.describe(
-					'HostClusterUpdateSpecification updates a cluster that holds virtual clusters.',
-				),
-			parent_id: anyId
-				.optional()
-				.describe(
-					'Preview: The parent ID is a folder ID. An empty string or "root" represents the root level.',
-				),
-			plan: z
-				.enum(['BASIC', 'STANDARD', 'ADVANCED'])
-				.optional()
-				.describe(
-					'- BASIC: The Basic plan includes essential operational features, is available in select regions, and offers on-demand capacity, making it ideal for small teams with unpredictable workloads.',
-				),
-			serverless: serverlessClusterUpdateSpecificationInput.optional(),
-			upgrade_status: z
-				.enum([
-					'FINALIZED',
-					'MAJOR_UPGRADE_RUNNING',
-					'UPGRADE_AVAILABLE',
-					'PENDING_FINALIZATION',
-					'ROLLBACK_RUNNING',
-				])
-				.optional()
-				.describe(
-					'- FINALIZED: The cluster is running the latest available CockroachDB version, and all upgrades have been finalized. - MAJOR_UPGRADE_RUNNING: An major version upgrade is currently in progress. - UPGRADE_AVAILABLE: An upgrade is available. If preview builds are enabled for the parent organization, this could indicate that a preview upgrade is available.',
-				),
-		}),
+		body: z
+			.strictObject({
+				cockroach_version: z
+					.string()
+					.optional()
+					.describe(
+						"The desired CockroachDB major version for the cluster. It can be used to orchestrate version changes. Setting the version to a later version will initiate an upgrade to that version. After an upgrade is initiated but before it's finalized, setting the version back to the previous version will initiate a rollback.",
+					),
+				dedicated: dedicatedClusterUpdateSpecificationInput.optional(),
+				delete_protection: z.enum(['ENABLED', 'DISABLED']).optional(),
+				host: hostClusterUpdateSpecificationInput
+					.optional()
+					.describe(
+						'HostClusterUpdateSpecification updates a cluster that holds virtual clusters.',
+					),
+				parent_id: anyId
+					.optional()
+					.describe(
+						'Preview: The parent ID is a folder ID. An empty string or "root" represents the root level.',
+					),
+				plan: z
+					.enum(['BASIC', 'STANDARD', 'ADVANCED'])
+					.optional()
+					.describe(
+						'- BASIC: The Basic plan includes essential operational features, is available in select regions, and offers on-demand capacity, making it ideal for small teams with unpredictable workloads.',
+					),
+				serverless: serverlessClusterUpdateSpecificationInput.optional(),
+				upgrade_status: z
+					.enum([
+						'FINALIZED',
+						'MAJOR_UPGRADE_RUNNING',
+						'UPGRADE_AVAILABLE',
+						'PENDING_FINALIZATION',
+						'ROLLBACK_RUNNING',
+					])
+					.optional()
+					.describe(
+						'- FINALIZED: The cluster is running the latest available CockroachDB version, and all upgrades have been finalized. - MAJOR_UPGRADE_RUNNING: An major version upgrade is currently in progress. - UPGRADE_AVAILABLE: An upgrade is available. If preview builds are enabled for the parent organization, this could indicate that a preview upgrade is available.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'clusters.updateLabels': z.strictObject({
 		cluster_id: segment,
-		body: z.strictObject({
-			labels: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
-				),
-		}),
+		body: z
+			.strictObject({
+				labels: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
+					),
+			})
+			.required()
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'clusters.remove': z.strictObject({ cluster_id: segment }),
 	'clusters.getVersionDeferral': z.strictObject({ cluster_id: segment }),
@@ -1204,7 +1228,6 @@ export const cockroachdbEndpointInputSchemas = {
 		body: z.strictObject({
 			tls_policy: z
 				.enum(['DEFAULT', 'TLS_1_3_ONLY'])
-				.optional()
 				.describe(
 					'- DEFAULT: DEFAULT applies no TLS restriction beyond CockroachDB defaults. - TLS_1_3_ONLY: TLS_1_3_ONLY refuses SQL, RPC and HTTP connections that do not use TLS 1.3. Requires a CockroachDB version that supports it; setting it on, or changing the cluster to, an unsupported version is rejected.',
 				),
@@ -1228,10 +1251,10 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'databases.rename': z.strictObject({
 		cluster_id: segment,
-		name: segment,
+		name: pathId,
 		body: z.strictObject({ name: z.string(), new_name: z.string() }),
 	}),
-	'databases.remove': z.strictObject({ cluster_id: segment, name: segment }),
+	'databases.remove': z.strictObject({ cluster_id: segment, name: pathId }),
 	'sqlUsers.list': z.strictObject({
 		cluster_id: segment,
 		page: z.string().optional(),
@@ -1250,10 +1273,10 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'sqlUsers.setPassword': z.strictObject({
 		cluster_id: segment,
-		name: segment,
+		name: pathId,
 		body: z.strictObject({ password: z.string() }),
 	}),
-	'sqlUsers.remove': z.strictObject({ cluster_id: segment, name: segment }),
+	'sqlUsers.remove': z.strictObject({ cluster_id: segment, name: pathId }),
 	'backups.list': z.strictObject({
 		cluster_id: segment.describe(
 			'The cluster associated with the backups being retrieved.',
@@ -1339,26 +1362,32 @@ export const cockroachdbEndpointInputSchemas = {
 		destination_cluster_id: segment.describe(
 			'The ID of the cluster where the backup will be restored.',
 		),
-		body: z.strictObject({
-			backup_id: identifier
-				.optional()
-				.describe(
-					'The ID of the backup from which data will be restored. If backup_id is not set, the restore will use the latest available backup from source_cluster_id.',
-				),
-			objects: z
-				.array(restoreItemInput)
-				.optional()
-				.describe(
-					'The list of objects to restore. Required when type is DATABASE or TABLE.',
-				),
-			restore_opts: restoreOptsInput.optional(),
-			source_cluster_id: identifier
-				.optional()
-				.describe(
-					'The ID of the cluster containing the backup to be restored.',
-				),
-			type: z.enum(['CLUSTER', 'DATABASE', 'TABLE']),
-		}),
+		body: z
+			.strictObject({
+				backup_id: identifier
+					.optional()
+					.describe(
+						'The ID of the backup from which data will be restored. If backup_id is not set, the restore will use the latest available backup from source_cluster_id.',
+					),
+				objects: z
+					.array(restoreItemInput)
+					.min(1)
+					.optional()
+					.describe(
+						'The list of objects to restore. Required when type is DATABASE or TABLE.',
+					),
+				restore_opts: restoreOptsInput.optional(),
+				source_cluster_id: identifier
+					.optional()
+					.describe(
+						'The ID of the cluster containing the backup to be restored.',
+					),
+				type: z.enum(['CLUSTER', 'DATABASE', 'TABLE']),
+			})
+			.refine(
+				(body) => body.type === 'CLUSTER' || Boolean(body.objects?.length),
+				'DATABASE and TABLE need objects: what to restore.',
+			),
 	}),
 	'maintenance.getWindow': z.strictObject({ cluster_id: segment }),
 	'maintenance.setWindow': z.strictObject({
@@ -1407,18 +1436,23 @@ export const cockroachdbEndpointInputSchemas = {
 	'maintenance.updateBlackout': z.strictObject({
 		cluster_id: segment,
 		blackout_window_id: segment,
-		body: z.strictObject({
-			end_time: dateTime
-				.optional()
-				.describe(
-					'Optional new UTC end time for the blackout window. Can be up to 14 days after the start time. Must not be more than three months after the current time.',
-				),
-			start_time: dateTime
-				.optional()
-				.describe(
-					'Optional new UTC start time for the blackout window. Must be scheduled at least 7 days in advance.',
-				),
-		}),
+		body: z
+			.strictObject({
+				end_time: dateTime
+					.optional()
+					.describe(
+						'Optional new UTC end time for the blackout window. Can be up to 14 days after the start time. Must not be more than three months after the current time.',
+					),
+				start_time: dateTime
+					.optional()
+					.describe(
+						'Optional new UTC start time for the blackout window. Must be scheduled at least 7 days in advance.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'maintenance.removeBlackout': z.strictObject({
 		cluster_id: segment,
@@ -1433,14 +1467,19 @@ export const cockroachdbEndpointInputSchemas = {
 		cluster_id: segment.describe(
 			'cluster_id specifies the cluster for this request.',
 		),
-		body: z.strictObject({
-			regional_disruptor_specifications: z
-				.array(regionalDisruptorSpecificationInput)
-				.optional()
-				.describe(
-					'regional_disruptor_specifications specify how regions are to be disrupted. Any Cluster region that is not specified here will not be disrupted. A cluster region that was previously disrupted but is not listed here will be removed from disruption. To stop all disruptions, set this to an empty list or omit it from the request.',
-				),
-		}),
+		body: z
+			.strictObject({
+				regional_disruptor_specifications: z
+					.array(regionalDisruptorSpecificationInput)
+					.optional()
+					.describe(
+						'regional_disruptor_specifications specify how regions are to be disrupted. Any Cluster region that is not specified here will not be disrupted. A cluster region that was previously disrupted but is not listed here will be removed from disruption. To stop all disruptions, set this to an empty list or omit it from the request.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'allowlist.list': z.strictObject({
 		cluster_id: segment,
@@ -1558,7 +1597,6 @@ export const cockroachdbEndpointInputSchemas = {
 				),
 			destination: z
 				.string()
-				.optional()
 				.describe(
 					'destination is a CIDR range or fully-qualified domain name to which outgoing traffic should be allowed. This field is required.',
 				),
@@ -1568,21 +1606,13 @@ export const cockroachdbEndpointInputSchemas = {
 				.describe(
 					'idempotency_key uniquely identifies this request. If not set, it will be set by the server.',
 				),
-			paths: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'Deprecated: This field is ignored and will be removed in the next version. paths are the allowed URL paths. If empty, all paths are allowed. Only valid if Type="FQDN".',
-				),
 			ports: z
 				.array(z.number().int())
-				.optional()
 				.describe(
-					'ports are the allowed ports for TCP protocol. If empty, all ports are allowed.',
+					'The ports the rule allows. An empty list allows all ports, so send the ones to keep.',
 				),
 			type: z
 				.string()
-				.optional()
 				.describe(
 					'type is the destination type of this rule. Example values are FQDN or CIDR. This field is required.',
 				),
@@ -1643,7 +1673,7 @@ export const cockroachdbEndpointInputSchemas = {
 		cluster_id: segment.describe(
 			'cluster_id is the id of the cluster from which the private endpoint connection will be removed.',
 		),
-		endpoint_id: segment.describe(
+		endpoint_id: pathId.describe(
 			"endpoint_id is the id of the private endpoint associated with a cluster's private endpoint service.",
 		),
 	}),
@@ -1791,20 +1821,25 @@ export const cockroachdbEndpointInputSchemas = {
 		cluster_id: segment.describe(
 			'cluster_id is the ID of the cluster whose client CA cert is being updated.',
 		),
-		body: z.strictObject({
-			update_mode: z
-				.enum(['REPLACE', 'APPEND'])
-				.optional()
-				.describe(
-					'- REPLACE: REPLACE overwrites all existing certs with the provided cert. This matches the behavior of the SetClientCACert (POST) endpoint. This is the default when update_mode is omitted. - APPEND: APPEND adds the provided cert to the existing cert bundle. This mode enables no-downtime certificate rotation: append the new cert, roll it out across clients, then REPLACE with only the new cert to drop the old one.',
-				),
-			x509_pem_cert: z
-				.string()
-				.optional()
-				.describe(
-					'x509_pem_cert is the PEM-encoded X.509 CA certificate to apply.',
-				),
-		}),
+		body: z
+			.strictObject({
+				update_mode: z
+					.enum(['REPLACE', 'APPEND'])
+					.optional()
+					.describe(
+						'- REPLACE: REPLACE overwrites all existing certs with the provided cert. This matches the behavior of the SetClientCACert (POST) endpoint. This is the default when update_mode is omitted. - APPEND: APPEND adds the provided cert to the existing cert bundle. This mode enables no-downtime certificate rotation: append the new cert, roll it out across clients, then REPLACE with only the new cert to drop the old one.',
+					),
+				x509_pem_cert: z
+					.string()
+					.optional()
+					.describe(
+						'x509_pem_cert is the PEM-encoded X.509 CA certificate to apply.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'clientCertificates.remove': z.strictObject({ cluster_id: segment }),
 	'logExport.get': z.strictObject({ cluster_id: segment }),
@@ -1980,9 +2015,9 @@ export const cockroachdbEndpointInputSchemas = {
 		cluster_id: segment.describe('cluster_id is the ID of the cluster.'),
 		body: z.strictObject({
 			type: z
-				.enum(['NONE', 'WIZ'])
+				.enum(['WIZ'])
 				.describe(
-					'- NONE: NONE indicates runtime scanning is disabled; no agent is enforced. - WIZ: WIZ indicates runtime scanning is enforced using the Wiz agent.',
+					'The agent. To turn scanning off, use runtimeScanning.disable.',
 				),
 		}),
 	}),
@@ -2080,25 +2115,36 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'folders.update': z.strictObject({
 		folder_id: segment,
-		body: z.strictObject({
-			labels: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request: Any existing labels on the folder that are not included will be removed, and any new labels specified will be added. If the labels field is omitted from the request entirely, all existing labels will remain unchanged.',
-				),
-			name: z.string().optional(),
-		}),
+		body: z
+			.strictObject({
+				labels: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request: Any existing labels on the folder that are not included will be removed, and any new labels specified will be added. If the labels field is omitted from the request entirely, all existing labels will remain unchanged.',
+					),
+				name: z.string().optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'folders.move': z.strictObject({
 		folder_id: segment,
-		body: z.strictObject({
-			parent_id: anyId
-				.optional()
-				.describe(
-					'The folder to move into. An empty string or "root" moves it to the top level.',
-				),
-		}),
+		body: z
+			.strictObject({
+				parent_id: anyId
+					.optional()
+					.describe(
+						'The folder to move into. An empty string or "root" moves it to the top level.',
+					),
+			})
+			.required()
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'folders.remove': z.strictObject({ folder_id: segment }),
 	'invoices.list': z.strictObject({
@@ -2166,34 +2212,80 @@ export const cockroachdbEndpointInputSchemas = {
 				),
 		}),
 	}),
-	'roles.add': z.strictObject({
-		user_id: segment.describe(
-			'user_id is the ID of the user, service account, or group to add the role to.',
-		),
-		resource_type: segment.describe(
-			'resource_type is the type of resource the role applies to.',
-		),
-		resource_id: z
-			.union([z.literal(''), segment])
-			.describe(
-				'The cluster or folder. Pass an empty string for a role on the whole organization.',
+	'roles.add': z
+		.strictObject({
+			user_id: segment.describe(
+				'user_id is the ID of the user, service account, or group to add the role to.',
 			),
-		role_name: segment.describe('role_name is the role to grant.'),
-	}),
-	'roles.remove': z.strictObject({
-		user_id: segment.describe(
-			'user_id is the ID of the user, service account, or group to remove the role from.',
+			resource_type: z
+				.enum(['ORGANIZATION', 'CLUSTER', 'FOLDER'])
+				.describe('resource_type is the type of resource the role applies to.'),
+			resource_id: z
+				.union([z.literal(''), segment])
+				.describe(
+					'The cluster or folder. An empty string only for a role on the whole organization, with resource_type ORGANIZATION.',
+				),
+			role_name: z
+				.enum([
+					'BILLING_COORDINATOR',
+					'ORG_ADMIN',
+					'ORG_MEMBER',
+					'CLUSTER_ADMIN',
+					'CLUSTER_OPERATOR_WRITER',
+					'CLUSTER_DEVELOPER',
+					'CLUSTER_CREATOR',
+					'FOLDER_ADMIN',
+					'FOLDER_MOVER',
+					'METRICS_VIEWER',
+					'CLUSTER_MONITOR',
+					'BILLING_VIEWER',
+					'AUDITOR',
+					'CLUSTER_DATA_ACCESSOR',
+				])
+				.describe('role_name is the role to grant.'),
+		})
+		.refine(
+			(args) =>
+				args.resource_id !== '' || args.resource_type === 'ORGANIZATION',
+			'Give resource_id. An empty one is only for a role on the whole organization.',
 		),
-		resource_type: segment.describe(
-			'resource_type is the type of resource the role applies to.',
-		),
-		resource_id: z
-			.union([z.literal(''), segment])
-			.describe(
-				'The cluster or folder. Pass an empty string for a role on the whole organization.',
+	'roles.remove': z
+		.strictObject({
+			user_id: segment.describe(
+				'user_id is the ID of the user, service account, or group to remove the role from.',
 			),
-		role_name: segment.describe('role_name is the role to revoke.'),
-	}),
+			resource_type: z
+				.enum(['ORGANIZATION', 'CLUSTER', 'FOLDER'])
+				.describe('resource_type is the type of resource the role applies to.'),
+			resource_id: z
+				.union([z.literal(''), segment])
+				.describe(
+					'The cluster or folder. An empty string only for a role on the whole organization, with resource_type ORGANIZATION.',
+				),
+			role_name: z
+				.enum([
+					'BILLING_COORDINATOR',
+					'ORG_ADMIN',
+					'ORG_MEMBER',
+					'CLUSTER_ADMIN',
+					'CLUSTER_OPERATOR_WRITER',
+					'CLUSTER_DEVELOPER',
+					'CLUSTER_CREATOR',
+					'FOLDER_ADMIN',
+					'FOLDER_MOVER',
+					'METRICS_VIEWER',
+					'CLUSTER_MONITOR',
+					'BILLING_VIEWER',
+					'AUDITOR',
+					'CLUSTER_DATA_ACCESSOR',
+				])
+				.describe('role_name is the role to revoke.'),
+		})
+		.refine(
+			(args) =>
+				args.resource_id !== '' || args.resource_type === 'ORGANIZATION',
+			'Give resource_id. An empty one is only for a role on the whole organization.',
+		),
 	'roles.findPerson': z.strictObject({
 		email: z.string().describe('an email address is required.'),
 	}),
@@ -2249,13 +2341,18 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'serviceAccounts.update': z.strictObject({
 		id: segment.describe('The ID of the service account.'),
-		body: z.strictObject({
-			description: z
-				.string()
-				.optional()
-				.describe('description of the service account.'),
-			name: z.string().optional().describe('name of the service account.'),
-		}),
+		body: z
+			.strictObject({
+				description: z
+					.string()
+					.optional()
+					.describe('description of the service account.'),
+				name: z.string().optional().describe('name of the service account.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'serviceAccounts.remove': z.strictObject({
 		id: segment.describe('the ID of the service account.'),
@@ -2357,14 +2454,19 @@ export const cockroachdbEndpointInputSchemas = {
 		cidr_mask: segment.describe(
 			'cidr_mask is the prefix length of the CIDR block to update.',
 		),
-		body: z.strictObject({
-			name: z
-				.string()
-				.optional()
-				.describe(
-					'name is an optional human-readable label for this entry. Omit it to leave the stored label unchanged; send an empty string to clear it.',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z
+					.string()
+					.optional()
+					.describe(
+						'name is an optional human-readable label for this entry. Omit it to leave the stored label unchanged; send an empty string to clear it.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'serviceAccounts.removeAllowlistEntry': z.strictObject({
 		service_account_id: segment.describe(
@@ -2409,7 +2511,7 @@ export const cockroachdbEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z
 				.string()
-				.optional()
+				.min(1)
 				.describe('The new name of the api key. Required; must not be empty.'),
 		}),
 	}),
@@ -2438,7 +2540,7 @@ export const cockroachdbEndpointInputSchemas = {
 				.array(jWTIssuerIdentityMapEntryInput)
 				.optional()
 				.describe(
-					'A list of mappings to map the external token identity into CockroachDB Cloud.',
+					'Which token identities stand for which person (by email) or service account (by ID). They can do what that person or account can. A broad pattern lets many identities in.',
 				),
 			issuer_url: z.string(),
 			jwks: z.string().optional(),
@@ -2446,13 +2548,23 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'jwtIssuers.update': z.strictObject({
 		id: segment.describe('The unique identifier of the JWT Issuer resource'),
-		body: z.strictObject({
-			audience: z.string().optional(),
-			claim: z.string().optional(),
-			identity_map: z.array(jWTIssuerIdentityMapEntryInput).optional(),
-			issuer_url: z.string().optional(),
-			jwks: z.string().optional(),
-		}),
+		body: z
+			.strictObject({
+				audience: z.string().optional(),
+				claim: z.string().optional(),
+				identity_map: z
+					.array(jWTIssuerIdentityMapEntryInput)
+					.optional()
+					.describe(
+						'Which token identities stand for which person (by email) or service account (by ID). They can do what that person or account can. A broad pattern lets many identities in.',
+					),
+				issuer_url: z.string().optional(),
+				jwks: z.string().optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'jwtIssuers.remove': z.strictObject({
 		id: segment.describe('The unique identifier of the JWT Issuer resource'),
@@ -2511,16 +2623,9 @@ export const cockroachdbEndpointInputSchemas = {
 					"failover_at is the crdb system time at which failover occurs. If the user sets the status to 'FAILING_OVER' but omits failover_at, the failover time will default to the latest consistent replicated time. Otherwise, the user can pick a time up to one hour in the future to schedule a failover, or a time in the past to restore the cluster to a recent state. failover_at is not required when updating the status to 'CANCELED'.",
 				),
 			status: z
-				.enum([
-					'STARTING',
-					'REPLICATING',
-					'FAILING_OVER',
-					'COMPLETED',
-					'CANCELED',
-				])
-				.optional()
+				.enum(['FAILING_OVER', 'CANCELED'])
 				.describe(
-					"status describes the desired status of the replication stream. - STARTING: signifies that a stream is starting - REPLICATING: signifies that the standby is receiving the primary's changes. Failover is available once the stream reports a 'replicated_time'. - FAILING_OVER: used to trigger a failover, or to signify that a failover is occurring. - COMPLETED: signifies that a failover is complete. - CANCELED: signifies that a stream is canceled.",
+					'FAILING_OVER makes the standby the live cluster. CANCELED ends the replication.',
 				),
 		}),
 	}),
@@ -2540,16 +2645,24 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'workspaces.update': z.strictObject({
 		workspace_id: segment.describe('The unique identifier of the workspace.'),
-		body: z.strictObject({
-			default_virtual_cpu_burst_limit: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'Omitted leaves the current default. Applies only to virtual clusters created after this change.',
-				),
-			name: z.string().optional().describe('Omitted leaves the current name.'),
-		}),
+		body: z
+			.strictObject({
+				default_virtual_cpu_burst_limit: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'Omitted leaves the current default. Applies only to virtual clusters created after this change.',
+					),
+				name: z
+					.string()
+					.optional()
+					.describe('Omitted leaves the current name.'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workspaces.createCluster': z.strictObject({
 		workspace_id: segment.describe(
@@ -2595,39 +2708,44 @@ export const cockroachdbEndpointInputSchemas = {
 			'The unique identifier of the workspace the cluster belongs to.',
 		),
 		cluster_id: segment.describe('The unique identifier of the cluster.'),
-		body: z.strictObject({
-			delete_protection: z.enum(['ENABLED', 'DISABLED']).optional(),
-			labels: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
-				),
-			parent_id: anyId
-				.optional()
-				.describe(
-					'The parent ID is a folder ID. An empty string or "root" moves the cluster to the root level. Omit to leave the cluster where it is.',
-				),
-			primary_region: z
-				.string()
-				.optional()
-				.describe(
-					'Specify which region should be made the primary region. It must be one the cluster will span, either from the regions above or, when those are omitted, from the regions the cluster already has. When omitted, the current primary region is kept if it is still listed.',
-				),
-			regions: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'The regions the cluster should span, as cloud provider region codes, for example "us-east-1". Get the workspace to see which are available. Omit to leave the current regions alone.',
-				),
-			virtual_cpu_burst_limit: z
-				.number()
-				.int()
-				.optional()
-				.describe(
-					'Sets a custom value for the maximum vCPUs this cluster may use at once. Setting a custom vCPU burst limit requires edit permission on the host cluster backing the workspace. Omit to leave the current limit alone.',
-				),
-		}),
+		body: z
+			.strictObject({
+				delete_protection: z.enum(['ENABLED', 'DISABLED']).optional(),
+				labels: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
+					),
+				parent_id: anyId
+					.optional()
+					.describe(
+						'The parent ID is a folder ID. An empty string or "root" moves the cluster to the root level. Omit to leave the cluster where it is.',
+					),
+				primary_region: z
+					.string()
+					.optional()
+					.describe(
+						'Specify which region should be made the primary region. It must be one the cluster will span, either from the regions above or, when those are omitted, from the regions the cluster already has. When omitted, the current primary region is kept if it is still listed.',
+					),
+				regions: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'The regions the cluster should span, as cloud provider region codes, for example "us-east-1". Get the workspace to see which are available. Omit to leave the current regions alone.',
+					),
+				virtual_cpu_burst_limit: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'Sets a custom value for the maximum vCPUs this cluster may use at once. Setting a custom vCPU burst limit requires edit permission on the host cluster backing the workspace. Omit to leave the current limit alone.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 };
 export const cockroachdbEndpointOutputSchemas = {
@@ -3437,10 +3555,14 @@ export const cockroachdbEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		service_account_id: anyId.nullish(),
 	}),
-	'apiKeys.create': z.looseObject({
-		api_key: apiKeyRecord.nullish(),
-		secret: z.string().nullish(),
-	}),
+	'apiKeys.create': z
+		.looseObject({
+			api_key: apiKeyRecord.nullish(),
+			secret: z.string().nullish(),
+		})
+		.refine((reply) => Boolean(reply.secret), {
+			message: 'No secret in the reply',
+		}),
 	'apiKeys.rename': z.looseObject({
 		created_at: z.string().nullish(),
 		id: identifier,

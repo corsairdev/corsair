@@ -156,7 +156,10 @@ it('starts a cluster closed unless told otherwise, and asks whether backups stay
 			body: {
 				name: 'x',
 				provider: 'AWS',
-				spec: { serverless: { regions: ['us-east-1'], ...serverless } },
+				spec: {
+					plan: 'STANDARD',
+					serverless: { regions: ['us-east-1'], ...serverless },
+				},
 			},
 		});
 	await make({});
@@ -209,14 +212,19 @@ it('leaves saved secrets out of log export and Migration Assistant replies', asy
 it('takes an empty resource for an organization role and an empty folder for the top level', async () => {
 	const mock = intercept();
 	mock.mockImplementation(async () =>
-		Response.json({ roles: [], id: 'f1', name: 'x', parent_id: '' }),
+		Response.json({
+			...(wire.find((t) => t.id === 'roles.add')!.response as object),
+			id: 'f1',
+			name: 'x',
+			parent_id: '',
+		}),
 	);
 	await call('roles.add', {
 		user_id: 'u1',
 		resource_type: 'ORGANIZATION',
 		resource_id: '',
 		role_name: 'ORG_MEMBER',
-	}).catch(() => {});
+	});
 	await call('folders.move', { folder_id: 'f1', body: { parent_id: '' } });
 	expect(mock.mock.calls.map(([url]) => String(url))).toEqual([
 		'https://cockroachlabs.cloud/api/v1/roles/u1/ORGANIZATION//ORG_MEMBER',
@@ -230,6 +238,102 @@ it('takes an empty resource for an organization role and an empty folder for the
 			role_name: 'ORG_MEMBER',
 		}),
 	).rejects.toThrow('Invalid CockroachDB');
+});
+it('gives and takes a role only where it was meant to be', async () => {
+	const mock = intercept();
+	const u = { user_id: 'u1' };
+	for (const id of ['roles.add', 'roles.remove'] as const)
+		for (const args of [
+			{ resource_type: 'CLUSTER', resource_id: '', role_name: 'CLUSTER_ADMIN' },
+			{ resource_type: 'FOLDER', resource_id: '', role_name: 'FOLDER_ADMIN' },
+			{
+				resource_type: 'cluster',
+				resource_id: 'c1',
+				role_name: 'CLUSTER_ADMIN',
+			},
+			{ resource_type: 'CLUSTER', resource_id: 'c1', role_name: 'ADMIN' },
+		])
+			await expect(call(id, { ...u, ...args })).rejects.toThrow(
+				'Invalid CockroachDB',
+			);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('removes an Azure private connection, whose ID is a path', async () => {
+	const mock = intercept();
+	const sample = wire.find(
+		(t) => t.id === 'privateEndpoints.removeConnection',
+	)!;
+	mock.mockImplementation(async () => Response.json(sample.response));
+	const endpoint_id =
+		'/subscriptions/s1/resourceGroups/rg/providers/Microsoft.Network/privateEndpoints/pe';
+	await call('privateEndpoints.removeConnection', {
+		cluster_id: 'c1',
+		endpoint_id,
+	});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://cockroachlabs.cloud/api/v1/clusters/c1/networking/private-endpoint-connections/' +
+			encodeURIComponent(endpoint_id),
+	);
+	for (const bad of ['', '..', 'a/../b'])
+		await expect(
+			call('privateEndpoints.removeConnection', {
+				cluster_id: 'c1',
+				endpoint_id: bad,
+			}),
+		).rejects.toThrow('Invalid CockroachDB');
+});
+it('refuses changes that say too little or the opposite', async () => {
+	const mock = intercept();
+	const c = { cluster_id: 'c1' };
+	const cases: [Id, object][] = [
+		['egressRules.update', { ...c, rule_id: 'r1', body: { description: 'x' } }],
+		[
+			'restores.create',
+			{ destination_cluster_id: 'c1', body: { type: 'DATABASE' } },
+		],
+		[
+			'restores.create',
+			{ destination_cluster_id: 'c1', body: { type: 'TABLE', objects: [] } },
+		],
+		[
+			'clusters.create',
+			{
+				body: {
+					name: 'orders',
+					provider: 'AWS',
+					spec: { serverless: { regions: ['us-east-1'] } },
+				},
+			},
+		],
+		['clusters.update', { ...c, body: {} }],
+		['clusters.updateLabels', { ...c, body: {} }],
+		['folders.update', { folder_id: 'f1', body: {} }],
+		['folders.move', { folder_id: 'f1', body: {} }],
+		['replication.update', { id: 's1', body: {} }],
+		['replication.update', { id: 's1', body: { status: 'COMPLETED' } }],
+		['runtimeScanning.enable', { ...c, body: { type: 'NONE' } }],
+		['apiKeys.rename', { id: 'k1', body: {} }],
+		['apiKeys.rename', { id: 'k1', body: { name: '' } }],
+	];
+	for (const [id, args] of cases)
+		await expect(call(id, args)).rejects.toThrow('Invalid CockroachDB ' + id);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('says a new key was made when its secret is missing from the reply', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			api_key: {
+				id: 'k1',
+				name: 'x',
+				service_account_id: 's1',
+				created_at: '2026-12-01T00:00:00Z',
+			},
+		}),
+	);
+	await expect(
+		call('apiKeys.create', { body: { name: 'x', service_account_id: 's1' } }),
+	).rejects.toThrow('CockroachDB accepted apiKeys.create');
 });
 it('does not repeat a log header name in an error', async () => {
 	await expect(

@@ -28,7 +28,7 @@ pnpm add @corsair-dev/cockroachdb
 | `clientCertificates.remove` | `cockroachdb.api.clientCertificates.remove` | `destructive` | Remove the trusted certificate authority. Clients that sign in with certificates fail. |
 | `clientCertificates.set` | `cockroachdb.api.clientCertificates.set` | `destructive` | Set the certificate authority a cluster trusts for client certificates. |
 | `clientCertificates.update` | `cockroachdb.api.clientCertificates.update` | `destructive` | Replace the trusted certificate authority, or add one with update_mode APPEND. Clients with certificates of a replaced one can't sign in. |
-| `clusters.create` | `cockroachdb.api.clusters.create` | `destructive` | Create a cluster. It is billed by its plan and size. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect. |
+| `clusters.create` | `cockroachdb.api.clusters.create` | `destructive` | Create a cluster. It is billed by its plan and size. The cost of a Basic one follows its use, and without usage_limits this call sets no cap. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect. |
 | `clusters.get` | `cockroachdb.api.clusters.get` | `read` | Get one cluster with its plan, regions, version and state. |
 | `clusters.getConnectionString` | `cockroachdb.api.clusters.getConnectionString` | `read` | Get the address for a SQL connection, without a password. |
 | `clusters.getSecuritySettings` | `cockroachdb.api.clusters.getSecuritySettings` | `read` | Read the TLS policy of a cluster. |
@@ -41,7 +41,7 @@ pnpm add @corsair-dev/cockroachdb
 | `clusters.setVersionDeferral` | `cockroachdb.api.clusters.setVersionDeferral` | `destructive` | Put off patch upgrades of a cluster, or let them run as released. |
 | `clusters.update` | `cockroachdb.api.clusters.update` | `destructive` | Resize, upgrade or change a cluster: nodes, hardware, limits, plan, version, delete protection or folder. It can change the bill and restart nodes. A list of regions replaces the old one. A finalized upgrade can't be rolled back. |
 | `clusters.updateLabels` | `cockroachdb.api.clusters.updateLabels` | `write` | Replace a cluster's labels. |
-| `clusters.updateSecuritySettings` | `cockroachdb.api.clusters.updateSecuritySettings` | `destructive` | Change the TLS policy of a cluster. Older clients can lose their connection. |
+| `clusters.updateSecuritySettings` | `cockroachdb.api.clusters.updateSecuritySettings` | `destructive` | Change the TLS policy of a cluster. Older clients can lose their connection, and the change can restart the cluster's nodes one after another. |
 | `databases.create` | `cockroachdb.api.databases.create` | `write` | Create an empty database. |
 | `databases.list` | `cockroachdb.api.databases.list` | `read` | List the databases of a cluster. |
 | `databases.remove` | `cockroachdb.api.databases.remove` | `destructive` | Delete a database with all its data. This can't be undone. |
@@ -58,7 +58,7 @@ pnpm add @corsair-dev/cockroachdb
 | `egressRules.list` | `cockroachdb.api.egressRules.list` | `read` | List where a cluster may send traffic. |
 | `egressRules.remove` | `cockroachdb.api.egressRules.remove` | `destructive` | Delete an egress rule. Backups, exports and changefeeds that need it fail. |
 | `egressRules.setPolicy` | `cockroachdb.api.egressRules.setPolicy` | `destructive` | Allow all outgoing traffic of a cluster, or block everything without a rule. |
-| `egressRules.update` | `cockroachdb.api.egressRules.update` | `destructive` | Change an egress rule. |
+| `egressRules.update` | `cockroachdb.api.egressRules.update` | `destructive` | Change an egress rule. Send destination, type and the ports to keep: a rule without ports allows all ports. |
 | `encryption.enable` | `cockroachdb.api.encryption.enable` | `destructive` | Encrypt a cluster with your own keys. If CockroachDB can't reach a key, the data can't be read. |
 | `encryption.get` | `cockroachdb.api.encryption.get` | `read` | Read the state of a cluster's own encryption keys. |
 | `encryption.revoke` | `cockroachdb.api.encryption.revoke` | `destructive` | Revoke CockroachDB's use of your encryption keys. The cluster and its data can no longer be read. |
@@ -67,17 +67,17 @@ pnpm add @corsair-dev/cockroachdb
 | `folders.get` | `cockroachdb.api.folders.get` | `read` | Get one folder. |
 | `folders.list` | `cockroachdb.api.folders.list` | `read` | List folders, or find one by its path. |
 | `folders.listContents` | `cockroachdb.api.folders.listContents` | `read` | List the clusters and folders inside a folder. |
-| `folders.move` | `cockroachdb.api.folders.move` | `destructive` | Move a folder into another one. Access given on folders follows the new place. |
+| `folders.move` | `cockroachdb.api.folders.move` | `destructive` | Move a folder into another one, or to the top level. Access given on folders follows the new place. |
 | `folders.remove` | `cockroachdb.api.folders.remove` | `destructive` | Delete a folder. |
 | `folders.update` | `cockroachdb.api.folders.update` | `write` | Rename a folder or replace its labels. |
 | `invoices.get` | `cockroachdb.api.invoices.get` | `read` | Get one invoice with what each cluster cost. |
 | `invoices.list` | `cockroachdb.api.invoices.list` | `read` | List invoices with what each cluster cost. |
 | `invoices.listDailyUsage` | `cockroachdb.api.invoices.listDailyUsage` | `read` | Read the daily usage behind an invoice. |
-| `jwtIssuers.create` | `cockroachdb.api.jwtIssuers.create` | `destructive` | Trust a token issuer, so its users can sign in to clusters. |
-| `jwtIssuers.get` | `cockroachdb.api.jwtIssuers.get` | `read` | Get one token issuer. |
-| `jwtIssuers.list` | `cockroachdb.api.jwtIssuers.list` | `read` | List the token issuers whose users can sign in to clusters. |
-| `jwtIssuers.remove` | `cockroachdb.api.jwtIssuers.remove` | `destructive` | Stop trusting a token issuer. Its users can't sign in. |
-| `jwtIssuers.update` | `cockroachdb.api.jwtIssuers.update` | `destructive` | Change a trusted token issuer. CockroachDB does not document what happens to fields you leave out, so send all you want to keep. |
+| `jwtIssuers.create` | `cockroachdb.api.jwtIssuers.create` | `destructive` | Trust a token issuer. Its tokens can then call the CockroachDB Cloud API as the people and service accounts in identity_map, organization admins included. Whoever controls the issuer gets that access. |
+| `jwtIssuers.get` | `cockroachdb.api.jwtIssuers.get` | `read` | Get one token issuer and which people or service accounts its tokens stand for. |
+| `jwtIssuers.list` | `cockroachdb.api.jwtIssuers.list` | `read` | List the token issuers whose tokens can call the CockroachDB Cloud API for your organization. |
+| `jwtIssuers.remove` | `cockroachdb.api.jwtIssuers.remove` | `destructive` | Stop trusting a token issuer. Its tokens can't call the CockroachDB Cloud API any more. |
+| `jwtIssuers.update` | `cockroachdb.api.jwtIssuers.update` | `destructive` | Change a trusted token issuer, or which people and service accounts its tokens can act as in the CockroachDB Cloud API. Organization admins can be among them. CockroachDB does not document what happens to fields you leave out, so send all you want to keep. |
 | `logExport.disable` | `cockroachdb.api.logExport.disable` | `destructive` | Stop sending a cluster's logs. |
 | `logExport.enable` | `cockroachdb.api.logExport.enable` | `destructive` | Send a cluster's logs to your own cloud. The settings you send replace the old ones. |
 | `logExport.get` | `cockroachdb.api.logExport.get` | `read` | Read where a cluster sends its logs. Secrets are left out. |
@@ -124,7 +124,7 @@ pnpm add @corsair-dev/cockroachdb
 | `replication.get` | `cockroachdb.api.replication.get` | `read` | Get one replication stream with its progress. |
 | `replication.list` | `cockroachdb.api.replication.list` | `read` | List replication streams between clusters. |
 | `replication.update` | `cockroachdb.api.replication.update` | `destructive` | Fail over to the standby with status FAILING_OVER, or end replication with CANCELED. |
-| `restores.create` | `cockroachdb.api.restores.create` | `destructive` | Restore a cluster, databases or tables from a backup into a cluster. Restoring a whole cluster deletes all its current data and takes it offline until it is done. |
+| `restores.create` | `cockroachdb.api.restores.create` | `destructive` | Restore a cluster, databases or tables from a backup into a cluster. Without backup_id it uses the latest backup of the source cluster. Restoring a whole cluster deletes all its current data and takes it offline until it is done. |
 | `restores.get` | `cockroachdb.api.restores.get` | `read` | Get one restore job with its progress or error. |
 | `restores.list` | `cockroachdb.api.restores.list` | `read` | List restore jobs of a cluster. |
 | `roles.add` | `cockroachdb.api.roles.add` | `destructive` | Give one role to a person, service account or group. |
@@ -134,9 +134,9 @@ pnpm add @corsair-dev/cockroachdb
 | `roles.remove` | `cockroachdb.api.roles.remove` | `destructive` | Take one role from a person, service account or group. |
 | `roles.replace` | `cockroachdb.api.roles.replace` | `destructive` | Set the roles of a person, service account or group to exactly this list. Roles you leave out are taken away. |
 | `runtimeScanning.disable` | `cockroachdb.api.runtimeScanning.disable` | `destructive` | Turn off the security agent on a cluster. |
-| `runtimeScanning.enable` | `cockroachdb.api.runtimeScanning.enable` | `destructive` | Turn on a security agent on a cluster. |
+| `runtimeScanning.enable` | `cockroachdb.api.runtimeScanning.enable` | `destructive` | Turn on the Wiz security agent on a cluster. |
 | `runtimeScanning.get` | `cockroachdb.api.runtimeScanning.get` | `read` | See whether a security agent scans a cluster. |
-| `serviceAccounts.addAllowlistEntry` | `cockroachdb.api.serviceAccounts.addAllowlistEntry` | `destructive` | Add an address range a service account can be used from. With a list in place, other addresses are refused. |
+| `serviceAccounts.addAllowlistEntry` | `cockroachdb.api.serviceAccounts.addAllowlistEntry` | `destructive` | Add an address range a service account can be used from. With a list in place, other addresses are refused. If this connection's key belongs to that account, it can cut itself off. |
 | `serviceAccounts.create` | `cockroachdb.api.serviceAccounts.create` | `destructive` | Create a service account with its roles. Then make its key with apiKeys.create. |
 | `serviceAccounts.createCredential` | `cockroachdb.api.serviceAccounts.createCredential` | `destructive` | Let the holder of a private key sign in as a service account. Send the public key only. |
 | `serviceAccounts.get` | `cockroachdb.api.serviceAccounts.get` | `read` | Get one service account. |
@@ -144,7 +144,7 @@ pnpm add @corsair-dev/cockroachdb
 | `serviceAccounts.listAllowlist` | `cockroachdb.api.serviceAccounts.listAllowlist` | `read` | List the addresses a service account can be used from. |
 | `serviceAccounts.listCredentials` | `cockroachdb.api.serviceAccounts.listCredentials` | `read` | List a service account's OAuth credentials. |
 | `serviceAccounts.remove` | `cockroachdb.api.serviceAccounts.remove` | `destructive` | Delete a service account. Everything that uses its keys stops working. |
-| `serviceAccounts.removeAllowlistEntry` | `cockroachdb.api.serviceAccounts.removeAllowlistEntry` | `destructive` | Remove an address range of a service account. |
+| `serviceAccounts.removeAllowlistEntry` | `cockroachdb.api.serviceAccounts.removeAllowlistEntry` | `destructive` | Remove an address range of a service account. Clients there are refused. CockroachDB doesn't document what happens when the last one goes: the account may then be usable from every address. |
 | `serviceAccounts.removeCredential` | `cockroachdb.api.serviceAccounts.removeCredential` | `destructive` | Delete an OAuth credential. Everything that uses it stops working. |
 | `serviceAccounts.update` | `cockroachdb.api.serviceAccounts.update` | `write` | Change a service account's name or description. |
 | `serviceAccounts.updateAllowlistEntry` | `cockroachdb.api.serviceAccounts.updateAllowlistEntry` | `write` | Rename an address range of a service account. |

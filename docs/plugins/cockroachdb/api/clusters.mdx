@@ -13,7 +13,7 @@ Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists e
 
 `clusters.create`
 
-Create a cluster. It is billed by its plan and size. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect.
+Create a cluster. It is billed by its plan and size. The cost of a Basic one follows its use, and without usage_limits this call sets no cap. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect.
 
 **Risk:** `destructive`
 
@@ -107,7 +107,7 @@ await corsair.cockroachdb.api.clusters.create({
     parent_id?: string | number,
     plan?: BASIC | STANDARD | ADVANCED,
     security_settings?: {
-      tls_policy?: DEFAULT | TLS_1_3_ONLY
+      tls_policy: DEFAULT | TLS_1_3_ONLY
     },
     serverless?: {
       primary_region?: string,
@@ -1231,7 +1231,7 @@ await corsair.cockroachdb.api.clusters.updateLabels({
 
 ```text
 {
-  labels?: Record<string, string>
+  labels: nonoptional
 }
 ```
 </Accordion>
@@ -1357,7 +1357,7 @@ await corsair.cockroachdb.api.clusters.updateLabels({
 
 `clusters.updateSecuritySettings`
 
-Change the TLS policy of a cluster. Older clients can lose their connection.
+Change the TLS policy of a cluster. Older clients can lose their connection, and the change can restart the cluster's nodes one after another.
 
 **Risk:** `destructive`
 
@@ -1380,7 +1380,7 @@ await corsair.cockroachdb.api.clusters.updateSecuritySettings({
 
 ```text
 {
-  tls_policy?: DEFAULT | TLS_1_3_ONLY
+  tls_policy: DEFAULT | TLS_1_3_ONLY
 }
 ```
 </Accordion>
