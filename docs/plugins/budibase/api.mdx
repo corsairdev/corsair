@@ -1,0 +1,1975 @@
+---
+title: "Budibase API reference"
+sidebarTitle: "API"
+description: "API reference for the Budibase plugin in Corsair: every `budibase.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Queries
+
+### execute
+
+`queries.execute`
+
+Runs a saved query, with everything its maker put into it. Budibase cannot say whether it only reads, also when it is marked as a read. For SQL that changes rows, Budibase says it worked also when no row fitted. For a web service, a refusal comes back as data: read it before you call this done. Budibase sends a failed request twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.queries.execute({ query_id: 'query_datasource_plus_61fbe8c1e2a34c0fb94b3b7c9f7d5d6b_a92bb0e7c1d24f6c8d3f5e6a7b8c9d0e', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_id` | `string` | Yes | Query, from queries.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `parameters` | `Record<string, string \| number \| boolean>` | No | Values for the parameters of the query. Those left out take their default |
+| `page` | `string \| number` | No | For queries on web services with pages: page to give, a number or the cursor of the last reply |
+| `limit` | `number` | No | For queries on web services with pages: rows per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[] \| null` | No | — |
+| `pagination` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### search
+
+`queries.search`
+
+Lists the saved queries of a workspace with their kind and parameters. SQL is shown up to its first quoted text or comment, and of a web address only the server, because the rest can hold secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.queries.search({ workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `name` | `string` | No | Start of the name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  datasourceId?: string | number | null,
+  queryVerb?: string | number | null,
+  parameters?: {
+    name?: string | number | null,
+    default?: JsonValue | null
+  }[] | null,
+  sql?: string | number | null,
+  server?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Roles
+
+### assign
+
+`roles.assign`
+
+Gives users a role in a workspace, in place of the one they had, or makes them builder or admin. Needs a paid licence of Budibase.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.roles.assign({
+	user_ids: ['us_27136d41b0b642fab358310646aa76e2'],
+	access: 'role',
+	role_id: 'BASIC',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[]` | Yes | Users, from users.search |
+| `access` | `role \| workspace_builder \| global_builder \| global_admin` | Yes | What is given or taken. role is a role in one workspace, workspace_builder may build one workspace, global_builder all of them, global_admin may do everything |
+| `workspace_id` | `string` | No | Workspace, for role and workspace_builder |
+| `role_id` | `string` | No | For role: BASIC, POWER, ADMIN, or the id of a role of your own |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### unassign
+
+`roles.unassign`
+
+Takes a role, or the builder or admin rights, from users. Without global_builder they cannot build single workspaces either. Leave out the user of this API key: without its rights the connection stops working. Needs a paid licence of Budibase.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.roles.unassign({
+	user_ids: ['us_27136d41b0b642fab358310646aa76e2'],
+	access: 'role',
+	role_id: 'BASIC',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[]` | Yes | Users, from users.search |
+| `access` | `role \| workspace_builder \| global_builder \| global_admin` | Yes | What is given or taken. role is a role in one workspace, workspace_builder may build one workspace, global_builder all of them, global_admin may do everything |
+| `workspace_id` | `string` | No | Workspace, for role and workspace_builder |
+| `role_id` | `string` | No | For role: BASIC, POWER, ADMIN, or the id of a role of your own |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Rows
+
+### create
+
+`rows.create`
+
+Adds a row. In a live workspace the automations for new rows run.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.rows.create({
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	values: { city: 'Lyon', amount: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `values` | `Record<string, JsonValue>` | Yes | Values by column. Dates as 2026-12-24T08:00:00Z, relations as a list of row ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### delete
+
+`rows.delete`
+
+Deletes a row, with its files and its links in other rows. In a live workspace the automations for deleted rows run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.rows.delete({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', row_id: 'ro_ta_17125e42c0474b45b9ef5cf2b4d7df05_4a331f7526174c4d8f5a0cfe446ef804', workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `row_id` | `string` | Yes | Row, from rows.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`rows.get`
+
+Gives one row, with the rows it refers to. In a connected database, at most 500 of each relation are shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.rows.get({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', row_id: 'ro_ta_17125e42c0474b45b9ef5cf2b4d7df05_4a331f7526174c4d8f5a0cfe446ef804', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `row_id` | `string` | Yes | Row, from rows.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### search
+
+`rows.search`
+
+Finds rows of a table with filters, in pages. Of a relation, at most 500 rows are shown: rows.get gives more, if the table is one of Budibase itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.rows.search({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `filters` | `object[]` | No | Filters on columns |
+| `match` | `all \| any` | No | Whether a row has to fit all filters or any of them. Left out, all |
+| `sort_by` | `string` | No | Column to sort by |
+| `sort_order` | `ascending \| descending` | No | Left out, ascending |
+| `limit` | `number` | No | Rows per page, up to 1000. Left out, 100 |
+| `bookmark` | `string \| number` | No | Next page: bookmark of the last reply, with the same filters and order |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column: string,
+  operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty,
+  value?: string | number | boolean | (string | number | boolean)[],
+  from?: string | number,
+  to?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `JsonValue[]` | Yes | — |
+| `hasNextPage` | `boolean \| number \| string \| null` | No | — |
+| `bookmark` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### searchView
+
+`rows.searchView`
+
+Finds rows of a view, or the results of a view that calculates.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.rows.searchView({ view_id: 'view_ta_17125e42c0474b45b9ef5cf2b4d7df05_5c1f7e0f3a9b4b6ea1c0d4b7a2e86ccd', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | View, from views.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `filters` | `object[]` | No | Filters on columns |
+| `match` | `all \| any` | No | Whether a row has to fit all filters or any of them. Left out, all |
+| `sort_by` | `string` | No | Column to sort by |
+| `sort_order` | `ascending \| descending` | No | Left out, ascending |
+| `limit` | `number` | No | Rows per page, up to 1000. Left out, 100 |
+| `bookmark` | `string \| number` | No | Next page: bookmark of the last reply, with the same filters and order |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  column: string,
+  operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty,
+  value?: string | number | boolean | (string | number | boolean)[],
+  from?: string | number,
+  to?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `JsonValue[]` | Yes | — |
+| `hasNextPage` | `boolean \| number \| string \| null` | No | — |
+| `bookmark` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### update
+
+`rows.update`
+
+Changes the given columns of a row, the others stay. A relation is replaced by the list given, and rows.search shows only 500 of its rows, so sending back what it showed can cut the rest. In a connected database, a row with a relation of 500 or more is refused unless that relation is given: Budibase would cut it with any change. In a live workspace the automations for changed rows run.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.rows.update({
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	row_id: 'ro_ta_17125e42c0474b45b9ef5cf2b4d7df05_4a331f7526174c4d8f5a0cfe446ef804',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	values: { city: 'Lyon', amount: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `row_id` | `string` | Yes | Row, from rows.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `values` | `Record<string, JsonValue>` | Yes | New values by column. null empties one, and deletes the stored file of an attachment for good. A relation is replaced by the list given |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Server
+
+### getMetrics
+
+`server.getMetrics`
+
+Gives counts of users, workspaces, rows and queries, the limits of the licence, and the load of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.server.getMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: number | string | null,
+  unlimited?: boolean | number | string | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tables
+
+### create
+
+`tables.create`
+
+Creates a table in the development workspace. The live one gets it with the next publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.tables.create({
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	name: 'orders',
+	columns: [{ name: 'city', type: 'string', required: true }, { name: 'amount', type: 'number' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `name` | `string` | Yes | Name. Budibase allows the same name twice |
+| `columns` | `object[]` | Yes | Columns |
+| `primary_display` | `string` | No | Main column, shown where other tables refer to a row. Every row has to fill it. Left out, none |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type: string | longform | number | bigint | boolean | datetime | options | array | barcodeqr | attachment | attachment_single | auto_id | formula | link,
+  required?: boolean,
+  options?: string[],
+  date_only?: boolean,
+  formula?: string,
+  to_table?: string,
+  to_column?: string,
+  relation?: many_to_many | to_one | to_many
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `connected_database` | `boolean \| number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  externalType?: string | number | null,
+  required?: boolean | number | string | null,
+  automatic?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  formula?: string | number | null,
+  date_only?: boolean | number | string | null,
+  to_table?: string | number | null,
+  to_column?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`tables.delete`
+
+Deletes a table with its rows and views, and the columns of other tables that refer to it. Refused while a view or formula of another table uses such a column. Its row actions are deleted too. With the next publish the live table goes with all its rows. In Budibase 4.6.0 it stays when a column was renamed after the first publish, in it or in a table it is related to.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.tables.delete({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search. Not one of a connected database |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+### deleteColumns
+
+`tables.deleteColumns`
+
+Deletes columns with everything in them. Refused while a view filters, sorts or calculates with one, a formula names one, or a static formula of another table uses rows of this one. With the next publish they go from the live workspace too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.tables.deleteColumns({
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	columns: ['note'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search. Not one of a connected database |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `columns` | `string[]` | Yes | Columns to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `connected_database` | `boolean \| number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  externalType?: string | number | null,
+  required?: boolean | number | string | null,
+  automatic?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  formula?: string | number | null,
+  date_only?: boolean | number | string | null,
+  to_table?: string | number | null,
+  to_column?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tables.get`
+
+Gives a table with its columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.tables.get({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `connected_database` | `boolean \| number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  externalType?: string | number | null,
+  required?: boolean | number | string | null,
+  automatic?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  formula?: string | number | null,
+  date_only?: boolean | number | string | null,
+  to_table?: string | number | null,
+  to_column?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### renameColumn
+
+`tables.renameColumn`
+
+Renames a column, with its values and where views show it. Refused while a view filters, sorts or calculates with it, a formula names it, or a static formula of another table uses rows of this one. Screens and automations that use the old name have to be changed by hand. Do not take a rename back before the next publish: Budibase then makes another column the main one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.tables.renameColumn({
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	column: 'city',
+	new_name: 'town',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search. Not one of a connected database |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `column` | `string` | Yes | Column to rename |
+| `new_name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `connected_database` | `boolean \| number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  externalType?: string | number | null,
+  required?: boolean | number | string | null,
+  automatic?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  formula?: string | number | null,
+  date_only?: boolean | number | string | null,
+  to_table?: string | number | null,
+  to_column?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`tables.search`
+
+Lists the tables of a workspace with their columns, those of connected databases too.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.tables.search({ workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `name` | `string` | No | Start of the name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  primaryDisplay?: string | number | null,
+  connected_database?: boolean | number | string | null,
+  columns?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    externalType?: string | number | null,
+    required?: boolean | number | string | null,
+    automatic?: boolean | number | string | null,
+    options?: (string | number)[] | null,
+    formula?: string | number | null,
+    date_only?: boolean | number | string | null,
+    to_table?: string | number | null,
+    to_column?: string | number | null,
+    relation?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`tables.update`
+
+Changes the name or main column of a table, or adds columns. Refused while a static formula of another table uses rows of this one, because Budibase would stop keeping it up to date. Other columns, rows and views stay, but views from old versions of Budibase, which views.search does not list, are lost, and so can be a view or column, with its data, that someone else adds at the same moment: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.tables.update({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536', name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search. Not one of a connected database |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `name` | `string` | No | New name |
+| `primary_display` | `string` | No | New main column. Every row has to fill it |
+| `add_columns` | `object[]` | No | Columns to add |
+
+<AccordionGroup>
+<Accordion title="add_columns full type">
+
+```text
+{
+  name: string,
+  type: string | longform | number | bigint | boolean | datetime | options | array | barcodeqr | attachment | attachment_single | auto_id | formula | link,
+  required?: boolean,
+  options?: string[],
+  date_only?: boolean,
+  formula?: string,
+  to_table?: string,
+  to_column?: string,
+  relation?: many_to_many | to_one | to_many
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `connected_database` | `boolean \| number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  externalType?: string | number | null,
+  required?: boolean | number | string | null,
+  automatic?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  formula?: string | number | null,
+  date_only?: boolean | number | string | null,
+  to_table?: string | number | null,
+  to_column?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateColumn
+
+`tables.updateColumn`
+
+Changes whether a column is required, or replaces its list of options. Rows stay as they are, also those with an option that is gone. Refused while a static formula of another table uses rows of this one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.tables.updateColumn({
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	column: 'city',
+	required: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table, from tables.search. Not one of a connected database |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `column` | `string` | Yes | Column to change |
+| `required` | `boolean` | No | Whether every row needs a value. Views have to show the column first |
+| `options` | `string[]` | No | The whole new list of choices, for the types options and array |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `connected_database` | `boolean \| number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  externalType?: string | number | null,
+  required?: boolean | number | string | null,
+  automatic?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  formula?: string | number | null,
+  date_only?: boolean | number | string | null,
+  to_table?: string | number | null,
+  to_column?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Creates a user who can sign in with this email and password. No email is sent. Where the server has a default group, the user joins it and gets its roles: check userGroups in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.users.create({ email: 'ana@example.org', password: 'a long made-up passphrase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email, which cannot be changed later |
+| `password` | `string` | Yes | First password, by default at least 12 characters |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `must_change_password` | `boolean` | No | Whether the user has to choose a new password at the first sign-in. Left out, true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `roles` | `JsonValue \| null` | No | — |
+| `builder` | `object \| null` | No | — |
+| `admin` | `object \| null` | No | — |
+| `userGroups` | `(string \| number)[] \| null` | No | — |
+| `forceResetPassword` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="builder full type">
+
+```text
+{
+  global?: boolean | number | string | null,
+  apps?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="admin full type">
+
+```text
+{
+  global?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Deletes a user and their access to all workspaces. The user of this API key cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.users.delete({ user_id: 'us_27136d41b0b642fab358310646aa76e2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User, from users.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`users.get`
+
+Gives a user with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.users.get({ user_id: 'us_27136d41b0b642fab358310646aa76e2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User, from users.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `roles` | `JsonValue \| null` | No | — |
+| `builder` | `object \| null` | No | — |
+| `admin` | `object \| null` | No | — |
+| `userGroups` | `(string \| number)[] \| null` | No | — |
+| `forceResetPassword` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="builder full type">
+
+```text
+{
+  global?: boolean | number | string | null,
+  apps?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="admin full type">
+
+```text
+{
+  global?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`users.search`
+
+Lists all users, or those whose email starts with a text.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.users.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Start of the email |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  email?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  status?: string | number | null,
+  roles?: JsonValue | null,
+  builder?: {
+    global?: boolean | number | string | null,
+    apps?: (string | number)[] | null
+  } | null,
+  admin?: {
+    global?: boolean | number | string | null
+  } | null,
+  userGroups?: (string | number)[] | null,
+  forceResetPassword?: boolean | number | string | null,
+  message?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setPassword
+
+`users.setPassword`
+
+Gives a user a new password. The old one no longer works, but where they are signed in they stay signed in.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.users.setPassword({ user_id: 'us_27136d41b0b642fab358310646aa76e2', password: 'a long made-up passphrase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User, from users.search |
+| `password` | `string` | Yes | New password, by default at least 12 characters |
+| `must_change_password` | `boolean` | No | Whether the user has to choose a new password at the next sign-in. Left out, true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `roles` | `JsonValue \| null` | No | — |
+| `builder` | `object \| null` | No | — |
+| `admin` | `object \| null` | No | — |
+| `userGroups` | `(string \| number)[] \| null` | No | — |
+| `forceResetPassword` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="builder full type">
+
+```text
+{
+  global?: boolean | number | string | null,
+  apps?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="admin full type">
+
+```text
+{
+  global?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Changes the first or last name of a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.users.update({ user_id: 'us_27136d41b0b642fab358310646aa76e2', first_name: 'Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User, from users.search |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `roles` | `JsonValue \| null` | No | — |
+| `builder` | `object \| null` | No | — |
+| `admin` | `object \| null` | No | — |
+| `userGroups` | `(string \| number)[] \| null` | No | — |
+| `forceResetPassword` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="builder full type">
+
+```text
+{
+  global?: boolean | number | string | null,
+  apps?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="admin full type">
+
+```text
+{
+  global?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Views
+
+### create
+
+`views.create`
+
+Creates a view of a table in the development workspace, with chosen columns and rows, or with calculations such as sums. A name in use is refused, but a view with this name that someone else makes at the same moment is replaced.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.views.create({
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	name: 'Big orders',
+	columns: [{ name: 'city' }, { name: 'amount', read_only: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `table_id` | `string` | Yes | Table, from tables.search |
+| `name` | `string` | Yes | Name, one that no other view of the table has |
+| `columns` | `object[]` | Yes | Columns to show, in this order |
+| `calculations` | `object[]` | No | Results to calculate over the rows, such as a sum. The columns then are what the rows are grouped by |
+| `filters` | `object[]` | No | Only rows that fit these filters |
+| `match` | `all \| any` | No | Whether a row has to fit all filters or any of them. Left out, all |
+| `sort_by` | `string` | No | Column to sort by |
+| `sort_order` | `ascending \| descending` | No | Left out, ascending |
+| `primary_display` | `string` | No | Main column. Left out, none |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  read_only?: boolean,
+  width?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+{
+  name: string,
+  type: sum | avg | min | max | count,
+  column: string,
+  distinct?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  column: string,
+  operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty,
+  value?: string | number | boolean | (string | number | boolean)[],
+  from?: string | number,
+  to?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `table_id` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `calculations` | `object[] \| null` | No | — |
+| `query` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field?: string | number | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  width?: number | string | null,
+  read_only?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  column?: string | number | null,
+  distinct?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`views.delete`
+
+Deletes a view. The rows stay in the table, screens that use the view stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.views.delete({ view_id: 'view_ta_17125e42c0474b45b9ef5cf2b4d7df05_5c1f7e0f3a9b4b6ea1c0d4b7a2e86ccd', workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | View, from views.search |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`views.get`
+
+Gives a view with its columns and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.views.get({ view_id: 'view_ta_17125e42c0474b45b9ef5cf2b4d7df05_5c1f7e0f3a9b4b6ea1c0d4b7a2e86ccd', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | View, from views.search |
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `table_id` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `calculations` | `object[] \| null` | No | — |
+| `query` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field?: string | number | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  width?: number | string | null,
+  read_only?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  column?: string | number | null,
+  distinct?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`views.search`
+
+Lists the views of all tables, with their columns and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.views.search({ workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
+| `name` | `string` | No | Start of the name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  table_id?: string | number | null,
+  primaryDisplay?: string | number | null,
+  sort?: {
+    field?: string | number | null,
+    order?: string | number | null
+  } | null,
+  columns?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    width?: number | string | null,
+    read_only?: boolean | number | string | null
+  }[] | null,
+  calculations?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    column?: string | number | null,
+    distinct?: boolean | number | string | null
+  }[] | null,
+  query?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`views.update`
+
+Changes the name, order or main column of a view, or replaces its columns, calculations or filters. What is left out stays, only the row height goes back to normal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.views.update({ view_id: 'view_ta_17125e42c0474b45b9ef5cf2b4d7df05_5c1f7e0f3a9b4b6ea1c0d4b7a2e86ccd', workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536', name: 'Big orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | View, from views.search |
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `name` | `string` | No | New name |
+| `columns` | `object[]` | No | The whole new list of columns, in this order |
+| `calculations` | `object[]` | No | Results to calculate over the rows, such as a sum. The columns then are what the rows are grouped by |
+| `filters` | `object[]` | No | The whole new list of filters. An empty list takes all away |
+| `match` | `all \| any` | No | Whether a row has to fit all filters or any of them. Left out, all |
+| `sort_by` | `string` | No | Column to sort by |
+| `sort_order` | `ascending \| descending` | No | Left out, ascending |
+| `primary_display` | `string` | No | New main column |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  read_only?: boolean,
+  width?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+{
+  name: string,
+  type: sum | avg | min | max | count,
+  column: string,
+  distinct?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  column: string,
+  operator: equal | not_equal | starts_with | contains_text | one_of | not_one_of | has_all | has_none | has_any | between | empty | not_empty,
+  value?: string | number | boolean | (string | number | boolean)[],
+  from?: string | number,
+  to?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `table_id` | `string \| number \| null` | No | — |
+| `primaryDisplay` | `string \| number \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `calculations` | `object[] \| null` | No | — |
+| `query` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field?: string | number | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  width?: number | string | null,
+  read_only?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  column?: string | number | null,
+  distinct?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+Creates an empty workspace. Nobody sees it before it is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.workspaces.create({ name: 'Shop orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name: letters, numbers and spaces |
+| `url` | `string` | No | Address on the server. Left out, made from the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`workspaces.delete`
+
+Deletes a workspace: the development one, the live one, all rows and all files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.budibase.api.workspaces.delete({ workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`workspaces.get`
+
+Gives the name, address and version of a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.workspaces.get({ workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### listGroups
+
+`workspaces.listGroups`
+
+Lists the user groups that can use a workspace. Needs a paid licence of Budibase.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.workspaces.listGroups({ workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace, from workspaces.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  managedByScim?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### publish
+
+`workspaces.publish`
+
+Copies the design in development to the live workspace: screens, tables, automations. Apps and automations that are switched off stay off, on the first publish also those never switched on: that is done in the builder, so do not call a workspace live before checking it. Rows made in development are not copied. Live rows stay, but columns renamed or deleted in development change there too, and tables deleted there disappear with their rows (for an exception see tables.delete).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.workspaces.publish({ workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+
+
+
+---
+
+### search
+
+`workspaces.search`
+
+Lists workspaces (called apps in older versions). A published one is listed twice: app_dev_... is the one people build in, app_... the live one with the live data.
+
+**Risk:** `read`
+
+```ts
+await corsair.budibase.api.workspaces.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Start of the name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  status?: string | number | null,
+  version?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unpublish
+
+`workspaces.unpublish`
+
+Takes the live workspace offline. Unpublishing switches every app and automation off. Publishing does not switch them on again: that is done in the builder. The live rows are kept for the next publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.budibase.api.workspaces.unpublish({ workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+### update
+
+`workspaces.update`
+
+Changes the name or address of a workspace in development. Live users see it after the next publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.budibase.api.workspaces.update({ workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536', name: 'Shop orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace in development, from workspaces.search |
+| `name` | `string` | No | New name. The address stays |
+| `url` | `string` | No | New address on the server. Links to the old one stop working after the next publish |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,145 @@
+---
+title: "Budibase plugin"
+sidebarTitle: "Overview"
+description: "Work with the apps in your Budibase: find, add and change rows, run saved queries, build tables and views, publish workspaces, and manage users."
+---
+
+Use **Budibase** through Corsair: one client, typed API calls.
+
+Use the API key of a Budibase user: open the menu with your picture in Budibase and choose View API key. The key has the rights of that user, so a user of its own with only the rights the agent needs is best. The server address is the one you open Budibase at, such as https://budibase.example.org. It has to be reachable over HTTPS from the internet.
+
+Tested with Budibase 4.6.0, self-hosted without a licence. It needs version 3.20 or newer. The server takes 10 requests a second. A workspace id that starts with app_dev_ is the one people build in, the same id without dev_ is the live one with the live data. Tables and views are changed in development and go live with workspaces.publish. Tables of connected databases can be read and their rows changed, but the tables themselves are not changed here. In rows and query results, the values of columns called password, token or the like come back as [hidden], everything else as it is.
+
+[Budibase API reference](https://docs.budibase.com/reference)
+
+**What you get:**
+
+- 38 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/budibase better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/budibase better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/budibase better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/budibase better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { budibase } from '@corsair-dev/budibase';
+
+export const corsair = createCorsair({
+	plugins: [
+		budibase({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Budibase credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+budibase({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'budibase',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find rows**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.budibase.api.rows.search({
+	workspace_id: 'app_44da2db79516495483bab8e48f0ff536',
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	filters: [{ column: 'city', operator: 'equal', value: 'Lyon' }],
+});
+```
+
+
+**Add a row**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.budibase.api.rows.create({
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
+	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
+	values: { city: 'Lyon', amount: 12 },
+});
+```
+
+
+See the full list on the [API](/plugins/budibase/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/budibase/api">
+    Every `budibase.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
