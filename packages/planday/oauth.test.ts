@@ -69,11 +69,7 @@ describe('a refused token', () => {
 			mock
 				.mockReset()
 				.mockResolvedValueOnce(refused())
-				.mockResolvedValueOnce(
-					Response.json(
-						id === 'first' ? { message: 'deleted' } : { message: 'sent' },
-					),
-				);
+				.mockResolvedValueOnce(Response.json(id === 'first' ? null : null));
 			await expect(run(id, renew)).resolves.toBeDefined();
 			expect(renew).toHaveBeenCalledTimes(1);
 			const [first, second] = mock.mock.calls;

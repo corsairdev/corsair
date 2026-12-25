@@ -302,3 +302,49 @@ test('takes false for no success, also where Planday documents a yes or no', asy
 		'42',
 	);
 });
+
+test('never completes a saved sign-in from the options', async () => {
+	const plugin = planday({ key: 'option', appId: 'option' });
+	const build = (first: string | null, second: string | null) =>
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				authType: 'api_key',
+				hasExplicitAccount: false,
+				keys: {
+					get_api_key: async () => first,
+					get_app_id: async () => second,
+				},
+			} as never,
+			'endpoint',
+		);
+	await expect(build('saved', null)).rejects.toThrow('app_id');
+	await expect(build(null, 'saved')).rejects.toThrow('api_key');
+	const read = async (...saved: Parameters<typeof build>) =>
+		JSON.parse(String(await build(...saved)));
+	expect(await read('saved', 'saved')).toEqual({
+		key: 'saved',
+		appId: 'saved',
+	});
+	expect(await read(null, null)).toEqual({ key: 'option', appId: 'option' });
+});
+
+test("takes 0 as the caller's own reference", async () => {
+	const { absenceAccounts, securityGroups } = app();
+	mock
+		.mockResolvedValueOnce(granted('session-one'))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await absenceAccounts.addTransaction({
+		accountId: 1,
+		externalId: '0',
+		amounts: [],
+	});
+	expect(body(1).externalId).toBe('0');
+	await expect(
+		securityGroups.setMember({
+			userId: 0,
+			roleId: 1,
+			manageAllDepartments: true,
+		}),
+	).rejects.toThrow('There is no id 0');
+});

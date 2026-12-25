@@ -145,10 +145,18 @@ function picture(reply: unknown) {
 	return toFileOutput(bytes, found[1]!, { maxBytes: 25 * 1024 * 1024 });
 }
 
+const prepared = new WeakMap<Loose, Promise<Loose>>();
+/** Prepares the arguments once: when a change is sent again after a renewed sign-in, the link of a picture could hold another one by then. */
+function once(id: Id, args: Loose) {
+	const known = prepared.get(args) ?? prepare(id, args);
+	prepared.set(args, known);
+	return known;
+}
+
 /** Sends one operation. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	const account: Account = JSON.parse(resolved);
-	const input = await prepare(id, args);
+	const input = await once(id, args);
 	const call = (token: string) =>
 		run(
 			id,

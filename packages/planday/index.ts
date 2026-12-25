@@ -203,12 +203,13 @@ export function planday<const T extends PlandayPluginOptions>(
 				if (renew) target._refreshAuth = async () => pack(await renew());
 				return pack(token);
 			}
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			const appId =
-				(await storedValue(() => ctx.keys?.get_app_id?.())) ??
-				(fallback ? options.appId : undefined);
+			const saved = {
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+				appId: await storedValue(() => ctx.keys?.get_app_id?.()),
+			};
+			// The two belong together, so the options count only when nothing is saved.
+			const { key, appId } =
+				fallback && !saved.key && !saved.appId ? options : saved;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('planday', 'api_key');
 			if (!appId || /[^!-~]/.test(appId))

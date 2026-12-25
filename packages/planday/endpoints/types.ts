@@ -79,8 +79,8 @@ const spendingUnitInputInput = z.strictObject({
 	type: z.enum(['Days', 'Hours']).nullable().optional(),
 });
 const dayOfYearInputInput = z.strictObject({
-	day: z.number().int(),
-	month: z.number().int(),
+	day: z.number().int().min(1).max(31),
+	month: z.number().int().min(1).max(12),
 });
 const periodInputInput = z.strictObject({
 	start: dayOfYearInputInput,
@@ -2248,11 +2248,17 @@ export const plandayEndpointInputSchemas = {
 	'absenceAccounts.listTransactions': z.strictObject({
 		accountId: segment.describe('Account id'),
 		date: z.iso.date().optional().describe('Date (query parameter date).'),
-		externalId: id.optional().describe('External id'),
+		externalId: z
+			.union([z.string().min(1), z.number()])
+			.optional()
+			.describe('External id'),
 	}),
 	'absenceAccounts.addTransaction': z.strictObject({
 		accountId: segment.describe('Account id'),
-		externalId: id.nullable().optional(),
+		externalId: z
+			.union([z.string().min(1), z.number()])
+			.nullable()
+			.optional(),
 		type: z
 			.enum(['Adjustment', 'Entry'])
 			.nullable()
