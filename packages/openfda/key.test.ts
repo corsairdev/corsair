@@ -102,6 +102,7 @@ it.each([
 	// A plus that starts a term means that it has to match.
 	['+a:1 +(b:2 c:3)', '+a:1 +(b:2 c:3)'],
 	['name:"salt and field:x"', 'name:"salt and field:x"'],
+	['a:1+AND++b:2', 'a:1 AND +b:2'],
 ])(
 	'sends %s with spaces for the pluses of the openFDA docs',
 	async (text, sentText) => {
@@ -112,7 +113,16 @@ it.each([
 		).toBe(sentText);
 	},
 );
-it.each(['a:1 and b:2', 'a:1+or+b:2', 'not a:1', '(a:"x" and b.c:2)'])(
+it.each([
+	'a:1 and b:2',
+	'a:1 and (b:2 OR b:3)',
+	'a:1 or ("x y" OR z)',
+	'(a:1) and ( b:2)',
+	'a:1 and -b:2',
+	'a:1+or+b:2',
+	'not a:1',
+	'(a:"x" and b.c:2)',
+])(
 	'refuses the small operator in %s, which openFDA reads as a word',
 	async (text) => {
 		const sent = answer(reply);
@@ -139,6 +149,28 @@ it('takes skip or search_after, not both', async () => {
 		sdk().drugEvents.search({ skip: 5, search_after: '0=1' }),
 	).rejects.toThrow('not both');
 	expect(sent).not.toHaveBeenCalled();
+});
+it('reads the next page with search_after and the same search', async () => {
+	const next = '0=20240131;1=abc 1';
+	const link = `<https://api.fda.gov/drug/event.json?search=serious%3A1&sort=receivedate%3Adesc&limit=1&skip=0&search_after=${encodeURIComponent(next)}>; rel="next"`;
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(reply, { headers: { link } }))
+		.mockResolvedValueOnce(Response.json(reply));
+	const page = { search: 'serious:1', sort: 'receivedate:desc', limit: 1 };
+	const { search_after } = await sdk().drugEvents.search(page);
+	expect(search_after).toBe(next);
+	const last = await sdk().drugEvents.search({ ...page, search_after: next });
+	expect(last.search_after).toBeNull();
+	const [first, second] = sent.mock.calls.map(([url]) =>
+		Object.fromEntries(new URL(String(url)).searchParams),
+	);
+	expect(first).toEqual({
+		search: 'serious:1',
+		sort: 'receivedate:desc',
+		limit: '1',
+	});
+	expect(second).toEqual({ ...first, search_after: next });
 });
 it('leaves phrases in quotes as they are', async () => {
 	const sent = answer(reply);

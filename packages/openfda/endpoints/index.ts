@@ -44,8 +44,9 @@ const field = z
 		'use a field name such as openfda.brand_name.exact',
 	);
 /** Quoted phrases, or a plus between two terms. Pluses come from the openFDA docs, where they are encoded spaces. A plus that starts a term stays. */
-const phraseOrPlus = /"(?:[^"\\]|\\.)*"|(?<=[^\s+(:[{\\])\+(?=[^\s+])/g;
-const smallOperator = /(?:^|[\s(])(?:and|or|not)\s+[\w.]+:/;
+const phraseOrPlus = /"(?:[^"\\]|\\.)*"|(?<=[^\s+(:[{\\])\+(?=\S)/g;
+/** A small operator before a bracket or a field. openFDA reads it as a word. */
+const smallOperator = /(?:^|[\s()])(?:and|or|not)(?:\s*\(|\s+[+-]?[\w.]+:)/;
 const search = words
 	.transform((text) =>
 		text.replace(phraseOrPlus, (part) => (part === '+' ? ' ' : part)),
@@ -97,7 +98,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -171,7 +172,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -245,7 +246,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -319,7 +320,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -393,7 +394,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -467,7 +468,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -541,7 +542,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -615,7 +616,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -689,7 +690,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -763,7 +764,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -837,7 +838,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -911,7 +912,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -985,7 +986,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1059,7 +1060,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1133,7 +1134,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1207,7 +1208,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1281,7 +1282,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1355,7 +1356,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1429,7 +1430,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1503,7 +1504,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1577,7 +1578,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1651,7 +1652,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1725,7 +1726,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1799,7 +1800,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1873,7 +1874,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -1947,7 +1948,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2021,7 +2022,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2095,7 +2096,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2169,7 +2170,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2243,7 +2244,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
@@ -2317,7 +2318,7 @@ const operations = {
 				search_after: words
 					.optional()
 					.describe(
-						'The search_after value of the last reply, for the next page. Replies to a call with skip have none. Keep search, sort and limit the same.',
+						'The search_after value of the last reply, for the next page. Replies to a call with a skip above 0 have none. Keep search, sort and limit the same.',
 					),
 			})
 			.refine((a) => a.skip === undefined || a.search_after === undefined, {
