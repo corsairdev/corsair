@@ -820,6 +820,7 @@ export const BaseProviders = [
 	'memos',
 	'meraki',
 	'metricool',
+	'mindee',
 	'nifty',
 	'officernd',
 	'novu',
@@ -2770,6 +2771,7 @@ export const ProviderDisplayNames = {
 	memos: 'Memos',
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
+	mindee: 'Mindee',
 	nifty: 'Nifty',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
@@ -4727,6 +4729,7 @@ export type AllProviders =
 	| 'memos'
 	| 'meraki'
 	| 'metricool'
+	| 'mindee'
 	| 'nifty'
 	| 'officernd'
 	| 'novu'
