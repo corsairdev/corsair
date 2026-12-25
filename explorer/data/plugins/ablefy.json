@@ -1,0 +1,3067 @@
+{
+  "id": "ablefy",
+  "displayName": "ablefy",
+  "description": "Sell digital products with ablefy: read orders, customers, access, invoices and deals, refund and cancel, start checkouts, and manage products, pricing plans, affiliates and funnels.",
+  "npmPackageName": "@corsair-dev/ablefy",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 74,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "api_secret",
+        "client_id",
+        "client_secret",
+        "seller_id"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "optional": true,
+        "label": "API key of the seller account, for the classic operations"
+      },
+      "api_secret": {
+        "needed_for": "the classic operations",
+        "label": "API secret"
+      },
+      "client_id": {
+        "needed_for": "the Partner API",
+        "label": "Client ID"
+      },
+      "client_secret": {
+        "needed_for": "the Partner API",
+        "label": "Client secret"
+      },
+      "seller_id": {
+        "needed_for": "credentials of a platform",
+        "label": "Seller ID",
+        "placeholder": "27310"
+      }
+    },
+    "instead_of_key": ["client_id", "client_secret"],
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "ablefy.api.access.list",
+      "shortPath": "access.list",
+      "description": "List who has access to which product now, one record for each purchase line. A person can have a GRANT and a REVOKE for the same product: one GRANT is enough for access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the email. ann@example.com also finds joann@example.com, so compare the address yourself"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product id"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "GRANT | REVOKE",
+            "description": "GRANT has access now, REVOKE does not"
+          },
+          {
+            "key": "latest_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only the newest purchase line for each email and product. Use it only together with access_type GRANT, or a newer unpaid checkout hides a paid purchase"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { product_id?: string | number | null, payer_email?: string | number | null, access?: { access_type?: string | number | null, access_valid_until?: string | number | null } | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: { product?: { data?: { type?: string | number | null, id?: string | number | null } | null } | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check the saved sign-in and see which kind it is. For the Partner API the details name its permissions in scope.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sign_in",
+            "optional": false,
+            "type": "api_key | client_credentials | oauth"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.checkout.start",
+      "shortPath": "checkout.start",
+      "description": "Start a checkout and get the link to send the buyer to. It works for 15 minutes. It ends the open checkout of this application for the same seller, also when another buyer is in it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product to sell. products.get says in ready_for_sale whether it can be bought now"
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "https address where the person goes afterwards, on a host ablefy has registered for your application"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own reference, up to 128 characters. Find the result with it later"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Any values, up to 2 KB, kept with the session only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes: { redirect_url: string, created_at?: string | number | null, expires_at?: string | number | null } }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.classic.cancelOrder",
+      "shortPath": "classic.cancelOrder",
+      "description": "Cancel an order by its token. The customer can get an email.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number",
+            "description": "Order token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.createFreeOrder",
+      "shortPath": "classic.createFreeOrder",
+      "description": "Give someone access to a product with a free order. ablefy can email them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ticket_date_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "For an event: the id of the date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.createFunnel",
+      "shortPath": "classic.createFunnel",
+      "description": "Create a sales funnel with its first page or link. Buyers see it once a product uses it: classic.createProductFunnel.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "funnel name"
+          },
+          {
+            "key": "forward_url_params",
+            "optional": true,
+            "type": "boolean",
+            "description": "Forward checkout URL params to the funnel pages"
+          },
+          {
+            "key": "funnel_node_attributes",
+            "optional": false,
+            "type": "{ content_page_id?: string | number, form?: node_page | node_link, redirection_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.createFunnelNode",
+      "shortPath": "classic.createFunnelNode",
+      "description": "Add a page or link after another node, for buyers who said yes or no there. Buyers see it at once when the funnel is in use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "yes | no",
+            "description": "Funnel node direction"
+          },
+          {
+            "key": "content_page_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Required postsell id"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "node_page | node_link",
+            "description": "Funnel node form"
+          },
+          {
+            "key": "redirection_url",
+            "optional": true,
+            "type": "string",
+            "description": "Redirection url if type is link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.createProduct",
+      "shortPath": "classic.createProduct",
+      "description": "Create a product that is private and not active. Put it on sale with classic.updateProduct.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Product name"
+          },
+          {
+            "key": "success_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "error_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_header",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_footer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "performance_period",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "performance_period_type",
+            "optional": true,
+            "type": "purchase_date | custom_text | relative_date"
+          },
+          {
+            "key": "performance_period_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "download | course | event | service"
+          },
+          {
+            "key": "forward",
+            "optional": true,
+            "type": "{ first_name?: string, last_name?: string, email?: string, coupon?: string, campaign_id?: string | number }"
+          },
+          {
+            "key": "prices_attributes",
+            "optional": true,
+            "type": "{ id?: string | number, position?: number, pricing_plan_id: string | number }[]",
+            "description": "An array of prices"
+          },
+          {
+            "key": "success_email",
+            "optional": true,
+            "type": "{ subject_en?: string, subject_de?: string, body_en?: string, body_de?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.createProductFunnel",
+      "shortPath": "classic.createProductFunnel",
+      "description": "Use a funnel for a product, so its buyers go through it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "funnel_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.createWebhookEndpoint",
+      "shortPath": "classic.createWebhookEndpoint",
+      "description": "Send events of the seller account to an address. They can hold customer data and are not signed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Webhook endpoint name"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The whole https address. Replies show it only as far as the host, so keep it in your own records"
+          },
+          {
+            "key": "event_form",
+            "optional": true,
+            "type": "all_events | selected_events"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of the events, for selected_events"
+          },
+          {
+            "key": "request_format",
+            "optional": true,
+            "type": "x_www_form_urlencoded | json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.deleteFunnel",
+      "shortPath": "classic.deleteFunnel",
+      "description": "Delete a sales funnel.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.deleteFunnelNode",
+      "shortPath": "classic.deleteFunnelNode",
+      "description": "Delete a funnel node.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.deletePricingPlan",
+      "shortPath": "classic.deletePricingPlan",
+      "description": "Delete a pricing plan.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.deleteProductFunnel",
+      "shortPath": "classic.deleteProductFunnel",
+      "description": "Stop using a funnel for a product.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.deleteWebhookEndpoint",
+      "shortPath": "classic.deleteWebhookEndpoint",
+      "description": "Delete a webhook endpoint of the seller account.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.enrollPublisher",
+      "shortPath": "classic.enrollPublisher",
+      "description": "Add a publisher to an affiliate program, so they can earn commission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "affiliate_program_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Affilaite program ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getFunnel",
+      "shortPath": "classic.getFunnel",
+      "description": "Get one sales funnel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getFunnelNode",
+      "shortPath": "classic.getFunnelNode",
+      "description": "Get one funnel node.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getOrder",
+      "shortPath": "classic.getOrder",
+      "description": "Get one order by its id or token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Order ID or order token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getPayment",
+      "shortPath": "classic.getPayment",
+      "description": "Get one payment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getPricingPlan",
+      "shortPath": "classic.getPricingPlan",
+      "description": "Get one pricing plan with its prices, intervals and splitting type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getProduct",
+      "shortPath": "classic.getProduct",
+      "description": "Get one product with its pricing plans and authors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "PaymentLink ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getProductFunnel",
+      "shortPath": "classic.getProductFunnel",
+      "description": "Get one link between a product and a funnel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getTransfer",
+      "shortPath": "classic.getTransfer",
+      "description": "Get one transfer of money by its id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Transfer ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.getWebhookEndpoint",
+      "shortPath": "classic.getWebhookEndpoint",
+      "description": "Get one webhook endpoint of the seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listAffiliateRedirections",
+      "shortPath": "classic.listAffiliateRedirections",
+      "description": "List affiliate redirections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listFunnelNodes",
+      "shortPath": "classic.listFunnelNodes",
+      "description": "List funnel nodes, the pages and links of funnels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listFunnels",
+      "shortPath": "classic.listFunnels",
+      "description": "List sales funnels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listInvoices",
+      "shortPath": "classic.listInvoices",
+      "description": "List invoices, page by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string | string",
+            "description": "Date \"from\" in ISO8601 format"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string | string",
+            "description": "Date \"to\" in ISO8601 format"
+          },
+          {
+            "key": "predefined_date_range",
+            "optional": true,
+            "type": "last_month | current_year | last_year",
+            "description": "Predifined date range, overrides \"date_from\" and \"date_to\""
+          },
+          {
+            "key": "invoice_state",
+            "optional": true,
+            "type": "unpaid | paid | canceled | non_payable | issued",
+            "description": "Filter by Invoice status. This API reports credit notes as \"issued\" and keeps doing so; \"non_payable\" is accepted as an alias on input"
+          },
+          {
+            "key": "payment_state",
+            "optional": true,
+            "type": "payment_waiting | paying | paid | payment_paused | payment_canceled | payment_refunded | payment_not_completed | payment_chargebacked | payment_pending",
+            "description": "Filter by Order status"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by Product ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listPricingPlans",
+      "shortPath": "classic.listPricingPlans",
+      "description": "List pricing plans.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listProductFunnels",
+      "shortPath": "classic.listProductFunnels",
+      "description": "List which product uses which funnel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listProducts",
+      "shortPath": "classic.listProducts",
+      "description": "List products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listPublishers",
+      "shortPath": "classic.listPublishers",
+      "description": "List publishers, the affiliates who promote your products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listTickets",
+      "shortPath": "classic.listTickets",
+      "description": "List the tickets sold for an event, oldest change first. For the next page send the highest updated_at as last_updated_date, until a page has fewer than count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID"
+          },
+          {
+            "key": "last_updated_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last updated date of the tickets"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to return, at most 5000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.listWebhookEndpoints",
+      "shortPath": "classic.listWebhookEndpoints",
+      "description": "List the webhook endpoints of the seller account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.refundPayment",
+      "shortPath": "classic.refundPayment",
+      "description": "Pay a payment back. Give the whole amount to refund all of it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to pay back. Give the whole amount of the payment to refund all of it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.unenrollPublisher",
+      "shortPath": "classic.unenrollPublisher",
+      "description": "Take a publisher out of an affiliate program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "affiliate_program_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Affilaite program ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.updateFunnel",
+      "shortPath": "classic.updateFunnel",
+      "description": "Change a sales funnel, which buyers may be going through now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "funnel name"
+          },
+          {
+            "key": "forward_url_params",
+            "optional": true,
+            "type": "boolean",
+            "description": "Forward checkout URL params to the funnel pages"
+          },
+          {
+            "key": "funnel_node_attributes",
+            "optional": false,
+            "type": "{ content_page_id?: string | number, form?: node_page | node_link, redirection_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.updateFunnelNode",
+      "shortPath": "classic.updateFunnelNode",
+      "description": "Change a funnel node, which buyers may see now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "yes | no",
+            "description": "Funnel node direction"
+          },
+          {
+            "key": "content_page_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Required postsell id"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "node_page | node_link",
+            "description": "Funnel node form"
+          },
+          {
+            "key": "redirection_url",
+            "optional": true,
+            "type": "string",
+            "description": "Redirection url if type is link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.updateProduct",
+      "shortPath": "classic.updateProduct",
+      "description": "Change a product, also whether it is on sale. ablefy sets active, private, performance_period and form to their defaults when they are missing, so give all four: read them first with classic.getProduct.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Product name"
+          },
+          {
+            "key": "success_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "error_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhook_endpoint_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_header",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_footer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "performance_period",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "performance_period_type",
+            "optional": true,
+            "type": "purchase_date | custom_text | relative_date"
+          },
+          {
+            "key": "performance_period_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "form",
+            "optional": false,
+            "type": "download | course | event | service"
+          },
+          {
+            "key": "webhook_endpoint_form",
+            "optional": true,
+            "type": "all_webhook_endpoints | selected_webhook_endpoints | no_webhook_endpoints"
+          },
+          {
+            "key": "forward",
+            "optional": true,
+            "type": "{ first_name?: string, last_name?: string, email?: string, coupon?: string, campaign_id?: string | number }"
+          },
+          {
+            "key": "team_members",
+            "optional": true,
+            "type": "{ id: string | number, commission?: number }[]"
+          },
+          {
+            "key": "prices_attributes",
+            "optional": true,
+            "type": "{ id?: string | number, position?: number, pricing_plan_id: string | number }[]",
+            "description": "An array of prices"
+          },
+          {
+            "key": "success_email",
+            "optional": true,
+            "type": "{ subject_en?: string, subject_de?: string, body_en?: string, body_de?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.updateProductFunnel",
+      "shortPath": "classic.updateProductFunnel",
+      "description": "Change which product uses which funnel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "funnel_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.classic.updateWebhookEndpoint",
+      "shortPath": "classic.updateWebhookEndpoint",
+      "description": "Change a webhook endpoint of the seller account. ablefy does not say what happens to values that are left out, so read it first and send all of them. Replies show url only as far as the host, so send the address from your own records.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Webhook endpoint name"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The whole https address. Replies show it only as far as the host, so keep it in your own records"
+          },
+          {
+            "key": "event_form",
+            "optional": true,
+            "type": "all_events | selected_events"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of the events, for selected_events"
+          },
+          {
+            "key": "request_format",
+            "optional": true,
+            "type": "x_www_form_urlencoded | json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "ablefy.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Get one customer. Someone without an active order today is not found: use orders.list with payer_id for past orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Customer id, the payer_id of an order"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, full_name?: string | number | null, country_code?: string | number | null, orders_count?: number | string | null, first_order_at?: string | number | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List customers who have an active order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, full_name?: string | number | null, country_code?: string | number | null, orders_count?: number | string | null, first_order_at?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.deals.get",
+      "shortPath": "deals.get",
+      "description": "Get one deal.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the deal, not its deal number id_for_seller"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { state?: string | number | null, id_for_seller?: number | string | null, reference_id?: string | number | null, deal_link?: string | number | null, product_id?: string | number | null, product_name?: string | number | null, pricing_plan_id?: string | number | null, closer_stm_id?: string | number | null, additional_stm_ids?: (string | number)[] | null, order_id?: string | number | null, finalized_at?: string | number | null, created_at?: string | number | null, payer_email?: string | number | null, payer_fullname?: string | number | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.deals.list",
+      "shortPath": "deals.list",
+      "description": "List deals of the sales team in every state, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your reference from deals.startCreation"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "draft | ready | finalized | closed | refunded | unsubscribed | cancelled",
+            "description": "State"
+          },
+          {
+            "key": "sales_team_member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Member who closes the deal"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "-created_at | created_at",
+            "description": "Newest first is the default"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { state?: string | number | null, id_for_seller?: number | string | null, reference_id?: string | number | null, deal_link?: string | number | null, product_id?: string | number | null, product_name?: string | number | null, pricing_plan_id?: string | number | null, closer_stm_id?: string | number | null, additional_stm_ids?: (string | number)[] | null, order_id?: string | number | null, finalized_at?: string | number | null, created_at?: string | number | null, payer_email?: string | number | null, payer_fullname?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.deals.startChange",
+      "shortPath": "deals.startChange",
+      "description": "Get a link, good for 15 minutes, with which a member of the sales team changes a deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id_for_seller",
+            "optional": false,
+            "type": "number",
+            "description": "Deal number, the id_for_seller in deals.list"
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "https address where the person goes afterwards, on a host ablefy has registered for your application"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own reference, up to 128 characters. Find the result with it later"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Any values, up to 2 KB, kept with the session only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes: { redirect_url: string, created_at?: string | number | null, expires_at?: string | number | null } }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.deals.startCreation",
+      "shortPath": "deals.startCreation",
+      "description": "Get a link, good for 15 minutes, with which a member of the sales team makes a deal. Nothing is sold until they save it and the buyer pays.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product the deal sells"
+          },
+          {
+            "key": "closer_stm_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Member who closes the deal. Take one with can_create_deal for the product from salesTeam.listMembers"
+          },
+          {
+            "key": "additional_stm_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Setters who share the deal"
+          },
+          {
+            "key": "payer",
+            "optional": true,
+            "type": "{ email?: string, first_name?: string, last_name?: string }",
+            "description": "Buyer to fill in"
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string",
+            "description": "https address where the person goes afterwards, on a host ablefy has registered for your application"
+          },
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own reference, up to 128 characters. Find the result with it later"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Any values, up to 2 KB, kept with the session only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes: { redirect_url: string, created_at?: string | number | null, expires_at?: string | number | null } }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Get one invoice with its lines and the invoices issued for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Invoice id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { number?: string | number | null, state?: string | number | null, form?: string | number | null, order_id?: string | number | null, parent_invoice_id?: JsonValue | null, product_id?: string | number | null, product_name?: string | number | null, payer_name?: string | number | null, payer_email?: string | number | null, payer_vat_no?: JsonValue | null, currency?: string | number | null, amount_gross?: string | number | null, vat_amount?: string | number | null, vat_rate?: string | number | null, deadline?: string | number | null, issued_at?: string | number | null, created_at?: string | number | null, child_invoice_ids?: JsonValue[] | null, line_items?: { name?: string | number | null, net?: number | string | null, gross?: number | string | null, vat_amount?: number | string | null, vat_rate?: number | string | null, discount?: number | string | null, additional_fee?: number | string | null, performance_period?: JsonValue | null }[] | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "List issued invoices, newest first. Reversals and corrected invoices are in the list too, unless you ask for form regular.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issued_at_gt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Issued after. A date or a time"
+          },
+          {
+            "key": "issued_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Issued at or after. A date or a time"
+          },
+          {
+            "key": "issued_at_lt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Issued before. A date or a time"
+          },
+          {
+            "key": "issued_at_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Issued at or before. A date or a time"
+          },
+          {
+            "key": "created_at_gt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Created after. A date or a time"
+          },
+          {
+            "key": "created_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Created at or after. A date or a time"
+          },
+          {
+            "key": "created_at_lt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Created before. A date or a time"
+          },
+          {
+            "key": "created_at_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Created at or before. A date or a time"
+          },
+          {
+            "key": "updated_at_gt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last changed after. A date or a time"
+          },
+          {
+            "key": "updated_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last changed at or after. A date or a time"
+          },
+          {
+            "key": "updated_at_lt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last changed before. A date or a time"
+          },
+          {
+            "key": "updated_at_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last changed at or before. A date or a time"
+          },
+          {
+            "key": "deadline_gt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Due after. A date or a time"
+          },
+          {
+            "key": "deadline_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Due at or after. A date or a time"
+          },
+          {
+            "key": "deadline_lt",
+            "optional": true,
+            "type": "string | string",
+            "description": "Due before. A date or a time"
+          },
+          {
+            "key": "deadline_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Due at or before. A date or a time"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Order id"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string",
+            "description": "Exact invoice number"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Main product of the order"
+          },
+          {
+            "key": "payer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the account of the customer today, the whole address"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "Currency code"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "(unpaid | paid | canceled | non_payable)[]",
+            "description": "States to include"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "(regular | reversal | corrected)[]",
+            "description": "Kinds to include"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "(child_invoice_ids | line_items)[]",
+            "description": "Fields to add to each invoice of the list"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "number | -number | deadline | -deadline | issued_at | -issued_at | created_at | -created_at | updated_at | -updated_at",
+            "description": "A minus sign puts the highest or newest first. The default is -issued_at"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { number?: string | number | null, state?: string | number | null, form?: string | number | null, order_id?: string | number | null, parent_invoice_id?: JsonValue | null, product_id?: string | number | null, product_name?: string | number | null, payer_name?: string | number | null, payer_email?: string | number | null, payer_vat_no?: JsonValue | null, currency?: string | number | null, amount_gross?: string | number | null, vat_amount?: string | number | null, vat_rate?: string | number | null, deadline?: string | number | null, issued_at?: string | number | null, created_at?: string | number | null, child_invoice_ids?: JsonValue[] | null, line_items?: { name?: string | number | null, net?: number | string | null, gross?: number | string | null, vat_amount?: number | string | null, vat_rate?: number | string | null, discount?: number | string | null, additional_fee?: number | string | null, performance_period?: JsonValue | null }[] | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orderItems.get",
+      "shortPath": "orderItems.get",
+      "description": "Get one order item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Order item id"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(sellable_items | product)[]",
+            "description": "Related records to add. sellable_items are the delivered items, which orderItems.renewDownloadLinks needs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { order_id?: string | number | null, product_id?: string | number | null, sellable_type?: string | number | null, sellable_id?: string | number | null, product_upsell_id?: JsonValue | null, category_key?: string | number | null, hidden_by_payer?: boolean | number | string | null, pricing_plan_id?: string | number | null, pricing_plan_form?: string | number | null, price_count?: number | string | null, additional_fee_price?: string | number | null, currency_id?: string | number | null, plan_prefs?: Record<string, JsonValue> | null, prices_data?: Record<string, JsonValue> | null, vat_included?: boolean | number | string | null, vat_setting_id?: JsonValue | null, tax_code?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: { sellable_items?: { data?: { type?: string | number | null, id?: string | number | null }[] | null } | null } | null } | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { sellable_id?: string | number | null, product_id?: string | number | null, expires_at?: JsonValue | null, tickets_count?: number | string | null, ticket_id?: JsonValue | null, ticket_date_id?: JsonValue | null, tax_code?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orderItems.getDelivered",
+      "shortPath": "orderItems.getDelivered",
+      "description": "Get one delivered item with the end of its download links or its event ticket. Find the id with orderItems.list and include sellable_items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the delivered item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { sellable_id?: string | number | null, product_id?: string | number | null, expires_at?: JsonValue | null, tickets_count?: number | string | null, ticket_id?: JsonValue | null, ticket_date_id?: JsonValue | null, tax_code?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orderItems.list",
+      "shortPath": "orderItems.list",
+      "description": "List the items of orders with their pricing plan and tax details, whatever the state of the order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Orders whose items to list"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(sellable_items | product)[]",
+            "description": "Related records to add. sellable_items are the delivered items, which orderItems.renewDownloadLinks needs"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "count",
+            "description": "Give count to get the total in meta.stats"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { order_id?: string | number | null, product_id?: string | number | null, sellable_type?: string | number | null, sellable_id?: string | number | null, product_upsell_id?: JsonValue | null, category_key?: string | number | null, hidden_by_payer?: boolean | number | string | null, pricing_plan_id?: string | number | null, pricing_plan_form?: string | number | null, price_count?: number | string | null, additional_fee_price?: string | number | null, currency_id?: string | number | null, plan_prefs?: Record<string, JsonValue> | null, prices_data?: Record<string, JsonValue> | null, vat_included?: boolean | number | string | null, vat_setting_id?: JsonValue | null, tax_code?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: { sellable_items?: { data?: { type?: JsonValue | null, id?: JsonValue | null }[] | null } | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orderItems.renewDownloadLinks",
+      "shortPath": "orderItems.renewDownloadLinks",
+      "description": "Make the download links of a delivered item work for 24 to 72 hours from now. It replaces the old end, also a later one, and does not look at whether the order is paid. Every call emails the customer and the seller.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the delivered item"
+          },
+          {
+            "key": "extend_duration",
+            "optional": true,
+            "type": "number",
+            "description": "Hours the links work, counted from now. 24 when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orders.cancel",
+      "shortPath": "orders.cancel",
+      "description": "Stop future payments on an order. ablefy emails the customer. During a minimum term the cancellation is only scheduled, and a paid order or an instalment plan with a payment stays as it is: compare payment_state in the reply. It pays nothing back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Order id or order token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { token?: string | number | null, payment_state?: string | number | null, recurring_form?: string | number | null, payment_method?: string | number | null, initiator?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, currency?: string | number | null, payments_count?: number | string | null, payments_count_expected?: JsonValue | null, payment_success_dates?: (string | number)[] | null, payments_schedule_next_rate_date?: string | number | null, initial_order_amount_gross?: JsonValue | null, initial_order_amount_net?: JsonValue | null, order_amount_gross?: JsonValue | null, order_amount_net?: JsonValue | null, payer_id?: string | number | null, payer_data?: Record<string, JsonValue> | null, product_id?: string | number | null, upsell_type?: string | number | null, coupon_code?: JsonValue | null, gift_comment?: JsonValue | null, reseller?: boolean | number | string | null, license_keys?: JsonValue | null, access_activated_at?: string | number | null, access_expiration_date?: JsonValue | null, access_lifetime?: boolean | number | string | null, with_test_period?: boolean | number | string | null, test_period_end_date?: JsonValue | null, with_custom_start?: boolean | number | string | null, minimum_terms_data?: JsonValue[] | null, add_id_1?: JsonValue | null, add_id_2?: JsonValue | null, campaign_id?: JsonValue | null, publisher_id?: JsonValue | null, affiliate_program_id?: JsonValue | null, partner_referral_id?: JsonValue | null, tracking?: Record<string, JsonValue> | null, funnel_uniq_token?: string | number | null } | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get one order with its amounts, payments, access dates and next payment date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Order id, the number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(sellables | sellables.product | order_rate_prices)[]",
+            "description": "Related records to add. order_rate_prices gives the payment lines that orders.refund needs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { token?: string | number | null, payment_state?: string | number | null, recurring_form?: string | number | null, payment_method?: string | number | null, initiator?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null, currency?: string | number | null, payments_count?: number | string | null, payments_count_expected?: JsonValue | null, payment_success_dates?: (string | number)[] | null, payments_schedule_next_rate_date?: string | number | null, initial_order_amount_gross?: JsonValue | null, initial_order_amount_net?: JsonValue | null, order_amount_gross?: JsonValue | null, order_amount_net?: JsonValue | null, payer_id?: string | number | null, payer_data?: Record<string, JsonValue> | null, product_id?: string | number | null, upsell_type?: string | number | null, coupon_code?: JsonValue | null, gift_comment?: JsonValue | null, reseller?: boolean | number | string | null, license_keys?: JsonValue | null, access_activated_at?: string | number | null, access_expiration_date?: JsonValue | null, access_lifetime?: boolean | number | string | null, with_test_period?: boolean | number | string | null, test_period_end_date?: JsonValue | null, with_custom_start?: boolean | number | string | null, minimum_terms_data?: JsonValue[] | null, add_id_1?: JsonValue | null, add_id_2?: JsonValue | null, campaign_id?: JsonValue | null, publisher_id?: JsonValue | null, affiliate_program_id?: JsonValue | null, partner_referral_id?: JsonValue | null, tracking?: Record<string, JsonValue> | null, funnel_uniq_token?: string | number | null } | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string | number, type: string, attributes?: { order_rate_id?: string | number | null, amount?: number | string | null, state?: string | number | null, refunded_amount?: number | string | null, refundable_amount?: number | string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List orders, newest first. Unpaid and abandoned checkouts are in the list too: ask for payment_state paying and paid to get active orders only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reference_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your reference from checkout.start"
+          },
+          {
+            "key": "payer_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of the customer"
+          },
+          {
+            "key": "payer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the account of the customer today, the whole address"
+          },
+          {
+            "key": "invoice_number",
+            "optional": true,
+            "type": "string",
+            "description": "Number of an invoice of the order"
+          },
+          {
+            "key": "transaction_number",
+            "optional": true,
+            "type": "number",
+            "description": "Number of a payment of the order"
+          },
+          {
+            "key": "payment_state",
+            "optional": true,
+            "type": "(payment_waiting | payment_pending | paying | paid | payment_paused | payment_canceled | payment_refunded | payment_chargebacked | payment_not_completed)[]",
+            "description": "States to include. paying and paid are active"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(sellables | sellables.product | order_rate_prices)[]",
+            "description": "Related records to add. order_rate_prices gives the payment lines that orders.refund needs"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "-created_at | created_at",
+            "description": "Newest first is the default"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { token?: string | number | null, payment_state?: string | number | null, recurring_form?: string | number | null, payment_method?: string | number | null, initiator?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null, currency?: string | number | null, payments_count?: number | string | null, payments_count_expected?: JsonValue | null, payment_success_dates?: (string | number)[] | null, payments_schedule_next_rate_date?: string | number | null, initial_order_amount_gross?: JsonValue | null, initial_order_amount_net?: JsonValue | null, order_amount_gross?: JsonValue | null, order_amount_net?: JsonValue | null, payer_id?: string | number | null, payer_data?: Record<string, JsonValue> | null, product_id?: string | number | null, upsell_type?: string | number | null, coupon_code?: JsonValue | null, gift_comment?: JsonValue | null, reseller?: boolean | number | string | null, license_keys?: JsonValue | null, access_activated_at?: string | number | null, access_expiration_date?: JsonValue | null, access_lifetime?: boolean | number | string | null, with_test_period?: boolean | number | string | null, test_period_end_date?: JsonValue | null, with_custom_start?: boolean | number | string | null, minimum_terms_data?: JsonValue[] | null, add_id_1?: JsonValue | null, add_id_2?: JsonValue | null, campaign_id?: JsonValue | null, publisher_id?: JsonValue | null, affiliate_program_id?: JsonValue | null, partner_referral_id?: JsonValue | null, tracking?: Record<string, JsonValue> | null, funnel_uniq_token?: string | number | null } | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string | number, type: string, attributes?: { order_rate_id?: string | number | null, amount?: number | string | null, state?: string | number | null, refunded_amount?: number | string | null, refundable_amount?: number | string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.orders.refund",
+      "shortPath": "orders.refund",
+      "description": "Pay one payment of an order back, in full or in part. Only payments of the last 180 days. ablefy emails the customer and the seller. A pending status is confirmed later, so do not send it again. It does not cancel a subscription: use orders.cancel for that.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rate_prices",
+            "optional": false,
+            "type": "{ id: string | number, refund_amount: number }[]",
+            "description": "Payment lines to refund, all of one payment. Take the ids from orders.list or orders.get with include order_rate_prices"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { status?: string | number | null, amount?: number | string | null } | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get one product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, internal_name?: string | number | null, description?: string | number | null, short_description?: string | number | null, form?: string | number | null, thumbnail_url?: JsonValue | null, focus_color?: string | number | null, display_price?: number | string | null, display_currency?: string | number | null, payment_url?: string | number | null, product_page_url?: string | number | null, ready_for_sale?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.products.list",
+      "shortPath": "products.list",
+      "description": "List products, newest first, with prices and checkout links. Archived products are in the list too: use ready_for_sale to get the ones customers can buy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Word in the id, name or descriptions"
+          },
+          {
+            "key": "ready_for_sale",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only products that can, or cannot, be bought now"
+          },
+          {
+            "key": "sales_team_member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only products on which this member may close deals"
+          },
+          {
+            "key": "sales_team_member_email",
+            "optional": true,
+            "type": "string",
+            "description": "The same, by the exact email of the member"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "count",
+            "description": "Give count to get the total in meta.stats"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, internal_name?: string | number | null, description?: string | number | null, short_description?: string | number | null, form?: string | number | null, thumbnail_url?: JsonValue | null, focus_color?: string | number | null, display_price?: number | string | null, display_currency?: string | number | null, payment_url?: string | number | null, product_page_url?: string | number | null, ready_for_sale?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.salesTeam.getMember",
+      "shortPath": "salesTeam.getMember",
+      "description": "Get one member of the sales teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Member id"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "role_incentives",
+            "description": "Give role_incentives to add the roles of each member"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, terms_accepted?: boolean | number | string | null, payout_enabled?: boolean | number | string | null, sales_team_ids?: (string | number)[] | null, role_incentives?: { product_id?: string | number | null, role_name?: string | number | null, can_create_deal?: boolean | number | string | null }[] | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.salesTeam.listCommissions",
+      "shortPath": "salesTeam.listCommissions",
+      "description": "List commissions, one row for each member and movement of money. Refunds are negative rows, so add up amount for a balance. The bonus is already in amount.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sales_team_member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Member who earns it"
+          },
+          {
+            "key": "deal_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Deal number (id_for_seller), not the id of the deal"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string | string",
+            "description": "From this date or time"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string | string",
+            "description": "Up to this date, the whole day included, or time"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { sales_team_member_id?: string | number | null, deal_id?: string | number | null, role_name?: string | number | null, commission_rate?: number | string | null, bonus?: number | string | null, amount?: number | string | null, payout_via_ablefy?: boolean | number | string | null, created_at?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.salesTeam.listInvites",
+      "shortPath": "salesTeam.listInvites",
+      "description": "List invites to the sales teams with their status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The invited address"
+          },
+          {
+            "key": "sales_team_member_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Member the invite belongs to"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { email?: string | number | null, status?: string | number | null, sales_team_member_id?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.salesTeam.listMembers",
+      "shortPath": "salesTeam.listMembers",
+      "description": "List the members of the sales teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Member id"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Exact email the member signs in with"
+          },
+          {
+            "key": "sales_team_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Team id"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "role_incentives",
+            "description": "Give role_incentives to add the roles of each member"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, terms_accepted?: boolean | number | string | null, payout_enabled?: boolean | number | string | null, sales_team_ids?: (string | number)[] | null, role_incentives?: { product_id?: string | number | null, role_name?: string | number | null, can_create_deal?: boolean | number | string | null }[] | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.seller.get",
+      "shortPath": "seller.get",
+      "description": "Get the seller this sign-in acts for: id, name and email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email_verified",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "given_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "family_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "profile_picture",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.seller.getMemberUsage",
+      "shortPath": "seller.getMemberUsage",
+      "description": "Get how many members the seller has and how many the plan allows. counted is false when ablefy does not count this seller.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { counted?: boolean | number | string | null, members_count?: number | string | null, member_allowance?: number | string | null, last_reconciled_at?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.seller.getPlan",
+      "shortPath": "seller.getPlan",
+      "description": "Get the ablefy plan of the seller. A seller without a plan has the state no_active_subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "options_subscriptions[]",
+            "description": "Give options_subscriptions to add the Live App bookings"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of option_name, such as en or de"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { seller_id?: string | number | null, plan_id?: string | number | null, plan_name?: string | number | null, billing_cycle?: string | number | null, state?: string | number | null, next_billing_date?: string | number | null, active_until?: JsonValue | null, live_enabled?: boolean | number | string | null } | null, relationships?: { options_subscriptions?: { data?: { id?: string | number | null, type?: string | number | null }[] | null } | null } | null } | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { option_id?: string | number | null, option_key?: string | number | null, option_name?: string | number | null, option_price?: string | number | null, currency?: string | number | null, is_free?: boolean | number | string | null, option_category_names?: (string | number)[] | null, state?: string | number | null, created_at?: string | number | null, canceled_at?: string | number | null, active_until?: string | number | null, pending_option_key?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.create",
+      "shortPath": "webhookEndpoints.create",
+      "description": "Send events to an address, starting now. Events can hold customer data and are not signed, so use an address that is hard to guess. A second call makes a second endpoint.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Label, which the seller sees in ablefy"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Public https address that gets the events"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | paused | inactive",
+            "description": "active is the default"
+          },
+          {
+            "key": "event_form",
+            "optional": true,
+            "type": "all_events | selected_events",
+            "description": "all_events sends the standard events, selected_events only those in event_ids"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of the events for selected_events. ablefy gives them out, no call lists them. The list replaces the old one"
+          },
+          {
+            "key": "request_format",
+            "optional": true,
+            "type": "x_www_form_urlencoded | json",
+            "description": "Form fields are the default of ablefy"
+          },
+          {
+            "key": "retry_till_successful",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tries a failed delivery up to 8 more times, and ablefy never pauses the endpoint itself"
+          },
+          {
+            "key": "whitelist_product_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only events about orders with one of these products. The list replaces the old one, and an empty list means every product"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, url?: string | number | null, state?: string | number | null, event_form?: string | number | null, event_ids?: JsonValue[] | null, request_format?: string | number | null, retry_till_successful?: boolean | number | string | null, whitelist_product_ids?: (string | number)[] | null, seller_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.delete",
+      "shortPath": "webhookEndpoints.delete",
+      "description": "Delete a webhook endpoint. Deliveries that were not sent yet are dropped.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Endpoint id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.get",
+      "shortPath": "webhookEndpoints.get",
+      "description": "Get one webhook endpoint and whether it is active.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Endpoint id"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "seller[]",
+            "description": "Give seller to add the seller"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, url?: string | number | null, state?: string | number | null, event_form?: string | number | null, event_ids?: JsonValue[] | null, request_format?: string | number | null, retry_till_successful?: boolean | number | string | null, whitelist_product_ids?: (string | number)[] | null, seller_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.list",
+      "shortPath": "webhookEndpoints.list",
+      "description": "List the webhook endpoints this application made for the seller.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | paused | inactive",
+            "description": "State"
+          },
+          {
+            "key": "whitelist_product_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Endpoints whose product filter has any of these products"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "seller[]",
+            "description": "Give seller to add the seller"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on a page, at most 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, url?: string | number | null, state?: string | number | null, event_form?: string | number | null, event_ids?: JsonValue[] | null, request_format?: string | number | null, retry_till_successful?: boolean | number | string | null, whitelist_product_ids?: (string | number)[] | null, seller_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.pause",
+      "shortPath": "webhookEndpoints.pause",
+      "description": "Stop new events for an endpoint. Events that happen while it is paused are never sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Endpoint id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, url?: string | number | null, state?: string | number | null, event_form?: string | number | null, event_ids?: JsonValue[] | null, request_format?: string | number | null, retry_till_successful?: boolean | number | string | null, whitelist_product_ids?: (string | number)[] | null, seller_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.resume",
+      "shortPath": "webhookEndpoints.resume",
+      "description": "Send new events to an endpoint again. Events from the pause are not sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Endpoint id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, url?: string | number | null, state?: string | number | null, event_form?: string | number | null, event_ids?: JsonValue[] | null, request_format?: string | number | null, retry_till_successful?: boolean | number | string | null, whitelist_product_ids?: (string | number)[] | null, seller_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ablefy.api.webhookEndpoints.update",
+      "shortPath": "webhookEndpoints.update",
+      "description": "Change a webhook endpoint. Values you leave out stay. event_ids and whitelist_product_ids replace the whole list. Replies show url only as far as the host.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Endpoint id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Label, which the seller sees in ablefy"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Public https address that gets the events"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | paused | inactive",
+            "description": "active is the default"
+          },
+          {
+            "key": "event_form",
+            "optional": true,
+            "type": "all_events | selected_events",
+            "description": "all_events sends the standard events, selected_events only those in event_ids"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of the events for selected_events. ablefy gives them out, no call lists them. The list replaces the old one"
+          },
+          {
+            "key": "request_format",
+            "optional": true,
+            "type": "x_www_form_urlencoded | json",
+            "description": "Form fields are the default of ablefy"
+          },
+          {
+            "key": "retry_till_successful",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tries a failed delivery up to 8 more times, and ablefy never pauses the endpoint itself"
+          },
+          {
+            "key": "whitelist_product_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only events about orders with one of these products. The list replaces the old one, and an empty list means every product"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, url?: string | number | null, state?: string | number | null, event_form?: string | number | null, event_ids?: JsonValue[] | null, request_format?: string | number | null, retry_till_successful?: boolean | number | string | null, whitelist_product_ids?: (string | number)[] | null, seller_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

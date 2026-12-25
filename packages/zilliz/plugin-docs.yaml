@@ -1,0 +1,1457 @@
+displayName: Zilliz
+domain: zilliz.com
+description: Search vectors in Zilliz Cloud (hosted Milvus), add and query data, and manage collections, indexes, clusters
+  and backups.
+category: databases
+readmeAuthLine: In the Zilliz Cloud console, open API Keys and copy a key. Then open your cluster and copy its public endpoint
+  from the Connect panel.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    cluster_endpoint:
+      label: Cluster endpoint
+      required: true
+      example: https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530
+  check:
+    op: collections.list
+overviewNote: 'In the Zilliz Cloud console, open API Keys and copy a key. Then open your cluster and copy its public endpoint
+  from the Connect panel.
+
+
+  Search and data calls go to the cluster whose endpoint you saved. Imports name their cluster by ID. Calls that manage projects,
+  clusters, backups and access cover everything the key can reach, and take IDs. Start with projects.list and clusters.list
+  for those.
+
+
+  vectors.search usually takes vectors: pass `data` with one list of numbers per question, made with the same model as the
+  stored vectors. When the collection has a BM25 or text embedding function, `data` can hold the question as text. vectors.query
+  finds rows by a filter such as `price < 50 and color == "red"`.
+
+
+  On-demand clusters can be created and changed here, but not searched: their data sits behind another address.
+
+
+  A collection has to be loaded before you search it. collections.getLoadState shows whether it is.
+
+
+  Most lists of projects, clusters, backups and access return 10 entries unless you set `pageSize` (at most 100). Compare
+  with `count` and read the next page with `currentPage`, or the list looks complete when it isn''t. A vectors.query that
+  finds nothing can hold a mistake: in a collection with dynamic fields, a mistyped field name matches no row and gives no
+  error.
+
+
+  Zilliz returns whole-number IDs as text, because some are too large for JavaScript. New rows show up in searches after a
+  short delay unless you set `consistencyLevel` to `Strong`.
+
+
+  [API reference](https://docs.zilliz.com/reference/restful)'
+examples:
+  read:
+    path: collections.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  vectors.search:
+    args:
+      body:
+        collectionName: products
+        data:
+        - - 0.358
+          - -0.602
+          - 0.184
+          - -0.262
+          - 0.902
+        annsField: vector
+        limit: 3
+        filter: price < 50
+        outputFields:
+        - color
+  vectors.hybridSearch:
+    args:
+      body:
+        collectionName: products
+        search:
+        - data:
+          - - 0.358
+            - -0.602
+            - 0.184
+            - -0.262
+            - 0.902
+          annsField: vector
+          limit: 10
+        - data:
+          - - 0.358
+            - -0.602
+            - 0.184
+            - -0.262
+            - 0.902
+          annsField: image
+          limit: 10
+        rerank:
+          strategy: rrf
+          params:
+            k: 60
+        limit: 3
+        outputFields:
+        - color
+  vectors.query:
+    args:
+      body:
+        collectionName: products
+        filter: price < 50 and color == "red"
+        outputFields:
+        - color
+        - price
+        limit: 100
+        offset: 0
+  vectors.get:
+    args:
+      body:
+        collectionName: products
+        id:
+        - '1'
+        - '3'
+        outputFields:
+        - color
+  vectors.insert:
+    args:
+      body:
+        collectionName: products
+        data:
+        - id: 1
+          vector:
+          - 0.358
+          - -0.602
+          - 0.184
+          - -0.262
+          - 0.902
+          color: red
+          price: 20
+  vectors.upsert:
+    args:
+      body:
+        collectionName: products
+        data:
+        - id: 1
+          price: 18
+        partialUpdate: true
+  vectors.remove:
+    args:
+      body:
+        collectionName: products
+        filter: id in [1,2]
+  collections.list:
+    args:
+      body: {}
+  collections.get:
+    args:
+      body:
+        collectionName: test_collection
+  collections.exists:
+    args:
+      body:
+        collectionName: quick_setup
+  collections.getStats:
+    args:
+      body:
+        collectionName: quick_setup
+  collections.getLoadState:
+    args:
+      body:
+        collectionName: quick_setup
+  collections.create:
+    args:
+      body:
+        collectionName: products
+        dimension: 5
+        metricType: COSINE
+  collections.rename:
+    args:
+      body:
+        collectionName: test_collection
+        newCollectionName: quick_setup
+  collections.updateProperties:
+    args:
+      body:
+        collectionName: products
+        properties:
+          mmap.enabled: true
+  collections.removeProperties:
+    args:
+      body:
+        collectionName: test_collection
+        propertyKeys:
+        - mmap.enabled
+  collections.addField:
+    args:
+      body:
+        dbName: test_db
+        collectionName: test_collection
+        schema:
+          fieldName: new_field
+          dataType: VARCHAR
+          nullable: true
+          defaultValue: default_value
+          elementTypeParams:
+            max_length: 255
+  collections.addStructField:
+    args:
+      body:
+        dbName: default
+        collectionName: documents
+        schema:
+          fieldName: chunks
+          dataType: ArrayOfStruct
+          fields:
+          - fieldName: text
+            dataType: Array
+            elementDataType: VarChar
+            elementTypeParams:
+              max_length: 1024
+          typeParams:
+            max_capacity: 100
+  collections.updateField:
+    args:
+      body:
+        collectionName: test_collection
+        fieldName: my_varchar
+        fieldParams:
+          max_length: 100
+  collections.removeField:
+    args:
+      body:
+        dbName: default
+        collectionName: documents
+        fieldName: obsolete_field
+  collections.addFunction:
+    args:
+      body:
+        collectionName: my_collection
+        function:
+          name: bm25_fn
+          type: BM25
+          inputFieldNames:
+          - text
+          outputFieldNames:
+          - sparse
+  collections.addFunctionField:
+    args:
+      body:
+        dbName: default
+        collectionName: documents
+        function:
+          name: bm25_fn
+          type: BM25
+          inputFieldNames:
+          - text
+          outputFieldNames:
+          - sparse
+        outputField:
+          fieldName: sparse
+          dataType: SparseFloatVector
+        indexParams:
+          metricType: BM25
+          fieldName: sparse
+          indexName: sparse_index
+          params:
+            index_type: SPARSE_INVERTED_INDEX
+  collections.updateFunction:
+    args:
+      body:
+        collectionName: my_collection
+        functionName: bm25_fn
+        function:
+          name: bm25_fn
+          type: BM25
+          inputFieldNames:
+          - text
+          outputFieldNames:
+          - sparse
+  collections.removeFunction:
+    args:
+      body:
+        collectionName: my_collection
+        FunctionName: bm25_fn
+  collections.removeFunctionField:
+    args:
+      body:
+        dbName: default
+        collectionName: documents
+        functionName: bm25_fn
+  collections.load:
+    args:
+      body:
+        collectionName: quick_setup
+  collections.release:
+    args:
+      body:
+        collectionName: quick_setup
+  collections.refreshLoad:
+    args:
+      body:
+        collectionName: quick_setup
+  collections.flush:
+    args:
+      body:
+        collectionName: test_collection
+  collections.compact:
+    args:
+      body:
+        collectionName: test_collection
+        isClustering: 'true'
+  collections.getCompactionState:
+    args:
+      body:
+        jobID: '471382036780496061'
+  collections.truncate:
+    args:
+      body:
+        collectionName: my_collection
+  collections.remove:
+    args:
+      body:
+        collectionName: my_collection
+  collections.analyzeText:
+    args:
+      body:
+        text:
+        - Hello world
+        analyzerParams: '{"type": "standard"}'
+        withDetail: false
+  partitions.list:
+    args:
+      body:
+        collectionName: quick_setup
+  partitions.exists:
+    args:
+      body:
+        partitionName: january
+        collectionName: test_collection
+  partitions.getStats:
+    args:
+      body:
+        partitionName: january
+        collectionName: quick_setup
+  partitions.create:
+    args:
+      body:
+        partitionName: january
+        collectionName: quick_setup
+  partitions.load:
+    args:
+      body:
+        collectionName: medium_articles
+        partitionNames:
+        - partition_1
+        - partition_2
+  partitions.release:
+    args:
+      body:
+        partitionNames:
+        - _default
+        - january
+        collectionName: quick_setup
+  partitions.remove:
+    args:
+      body:
+        partitionName: january
+        collectionName: quick_setup
+  indexes.list:
+    args:
+      body:
+        collectionName: test_collection
+  indexes.get:
+    args:
+      body:
+        indexName: vector
+        collectionName: quick_setup
+  indexes.create:
+    args:
+      body:
+        collectionName: my_collection
+        indexParams:
+        - metricType: L2
+          fieldName: my_vector
+          indexName: my_vector
+          indexType: AUTOINDEX
+        - fieldName: my_varchar
+          indexName: my_varchar
+          indexType: INVERTED
+        - fieldName: my_int
+          indexName: my_int
+          indexType: STL_SORT
+  indexes.updateProperties:
+    args:
+      body:
+        collectionName: test_collection
+        indexName: my_vector
+        properties:
+          mmap.enabled: true
+  indexes.removeProperties:
+    args:
+      body:
+        collectionName: test_collection
+        indexName: my_vector
+        propertyKeys:
+        - nlist
+  indexes.remove:
+    args:
+      body:
+        indexName: my_vector
+        collectionName: custom_setup_not_indexed
+  aliases.list:
+    args:
+      body:
+        dbName: default
+  aliases.get:
+    args:
+      body:
+        aliasName: alice
+  aliases.create:
+    args:
+      body:
+        aliasName: bob
+        collectionName: quick_setup
+  aliases.update:
+    args:
+      body:
+        aliasName: bob
+        collectionName: custom_setup_indexed
+  aliases.remove:
+    args:
+      body:
+        aliasName: bob
+  databases.list:
+    args:
+      body: {}
+  databases.get:
+    args:
+      body:
+        dbName: my_database
+  databases.create:
+    args:
+      body:
+        dbName: shop
+  databases.updateProperties:
+    args:
+      body:
+        dbName: shop
+        properties:
+          database.max.collections: 50
+  databases.removeProperties:
+    args:
+      body:
+        dbName: my_database
+        propertyKeys:
+        - database.replica.number
+  databases.remove:
+    args:
+      body:
+        dbName: my_database
+  imports.create:
+    args:
+      body:
+        clusterId: in01-0123456789abcde
+        collectionName: products
+        volumeName: incoming
+        dataPaths:
+        - - samples/products.parquet
+  imports.get:
+    args:
+      body:
+        jobId: job-0123456789abcdef
+        clusterId: in01-0123456789abcde
+  imports.list:
+    args:
+      body:
+        clusterId: in01-0123456789abcde
+        pageSize: 20
+        currentPage: 1
+  externalCollections.refresh:
+    args:
+      body:
+        dbName: default
+        collectionName: ext_books
+  externalCollections.getJob:
+    args:
+      body:
+        jobId: '471382036780496061'
+  externalCollections.listJobs:
+    args:
+      body:
+        dbName: default
+        collectionName: ext_books
+  snapshots.export:
+    args:
+      body:
+        dbName: default
+        collectionName: my_collection
+        snapshotName: snapshot_2026_01
+        targetS3Path: s3://bucket-name/export-root
+        externalSpec: ''
+  snapshots.restore:
+    args:
+      body:
+        dbName: default
+        targetCollectionName: restored_collection
+        snapshotMetadataURI: s3://bucket/snapshots/snapshot_2026_01
+        externalSpec: ''
+  snapshots.getJob:
+    args:
+      body:
+        jobId: '451799928999570161'
+  snapshots.listJobs:
+    args:
+      body:
+        dbName: default
+        collectionName: my_collection
+  databaseUsers.list:
+    args:
+      body: {}
+  databaseUsers.get:
+    args:
+      body:
+        userName: my_user
+  databaseUsers.create:
+    args:
+      body:
+        userName: myUser
+        password: P@ssw0rd
+        description: Read-only analyst account.
+  databaseUsers.setPassword:
+    args:
+      body:
+        newPassword: P@ssw0rd!
+        userName: myUser
+        password: P@ssw0rd*
+  databaseUsers.grantRole:
+    args:
+      body:
+        roleName: db_admin
+        userName: myUser
+  databaseUsers.revokeRole:
+    args:
+      body:
+        roleName: db_admin
+        userName: myUser
+  databaseUsers.remove:
+    args:
+      body:
+        userName: my_user
+  databaseRoles.list:
+    args:
+      body: {}
+  databaseRoles.get:
+    args:
+      body:
+        roleName: db_admin
+  databaseRoles.create:
+    args:
+      body:
+        roleName: my_role
+  databaseRoles.update:
+    args:
+      body:
+        roleName: my_role
+        description: Grants read-only access to analytics collections.
+  databaseRoles.grant:
+    args:
+      body:
+        roleName: my_role
+        privilege: Insert
+        dbName: my_database
+        collectionName: my_collection
+  databaseRoles.revoke:
+    args:
+      body:
+        roleName: my_role
+        privilege: Insert
+        dbName: my_database
+        collectionName: my_collection
+  databaseRoles.remove:
+    args:
+      body:
+        roleName: admin
+  privilegeGroups.list:
+    args:
+      body: {}
+  privilegeGroups.create:
+    args:
+      body:
+        privilegeGroupName: readers
+  privilegeGroups.add:
+    args:
+      body:
+        privilegeGroupName: my_priv_group
+        privileges:
+        - Delete
+        - Upsert
+  privilegeGroups.removePrivileges:
+    args:
+      body:
+        privilegeGroupName: my_priv_group
+        privileges:
+        - Delete
+  privilegeGroups.remove:
+    args:
+      body:
+        privilegeGroupName: my_priv_group
+  projects.list:
+    args: {}
+  projects.get:
+    args:
+      projectId: proj-0123456789abcdef01234
+  projects.create:
+    args:
+      body:
+        projectName: My Project
+        plan: Enterprise
+        regionIds:
+        - aws-us-east-1
+        description: A project for organizing clusters and resources.
+  projects.update:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        projectName: New Project Name
+        description: This is a new description of the project.
+  projects.upgradePlan:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        plan: Enterprise
+  projects.addRegions:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        regionIds:
+        - aws-us-west-2
+  projects.removeRegion:
+    args:
+      projectId: proj-0123456789abcdef01234
+      regionId: aws-us-west-2
+  projects.remove:
+    args:
+      projectId: proj-0123456789abcdef01234
+  regions.listClouds:
+    args: {}
+  regions.list:
+    args: {}
+  clusters.list:
+    args: {}
+  clusters.get:
+    args:
+      clusterId: in01-0123456789abcde
+  clusters.listVersions:
+    args:
+      regionId: aws-us-west-2
+  clusters.createFree:
+    args:
+      body:
+        clusterName: Free-01
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxx
+        regionId: gcp-us-west1
+        description: A cluster for vector search workloads.
+  clusters.createServerless:
+    args:
+      body:
+        clusterName: Serverless-05
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxxx
+        regionId: gcp-us-west1
+        description: A cluster for vector search workloads.
+  clusters.createDedicated:
+    args:
+      body:
+        clusterName: Search
+        projectId: proj-0123456789abcdef01234
+        regionId: aws-us-west-2
+        plan: Standard
+        cuType: Performance-optimized
+        cuSize: 1
+  clusters.update:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        clusterName: New Cluster Name
+        description: This is the new description of the cluster.
+  clusters.resize:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        cuSize: 2
+        replica: 2
+  clusters.suspend:
+    args:
+      clusterId: in01-0123456789abcde
+  clusters.resume:
+    args:
+      clusterId: in01-0123456789abcde
+  clusters.remove:
+    args:
+      clusterId: in01-0123456789abcde
+  clusters.getLabels:
+    args:
+      clusterId: in01-0123456789abcde
+  clusters.replaceLabels:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        labels:
+          team: search
+  metrics.query:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        start: '2024-06-30T16:09:53Z'
+        end: '2024-07-01T16:09:53Z'
+        granularity: PT6H
+        metricQueries:
+        - name: CU_COMPUTATION
+  metrics.export:
+    args:
+      clusterId: in01-0123456789abcde
+  backups.list:
+    args: {}
+  backups.get:
+    args:
+      clusterId: in01-0123456789abcde
+      backupId: backup1_0123456789abc
+  backups.create:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        backupType: CLUSTER
+  backups.restoreCluster:
+    args:
+      clusterId: in01-0123456789abcde
+      backupId: backup1_0123456789abc
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxxx
+        clusterName: Dedicated-12
+        cuSize: 2
+        collectionStatus: KEEP
+        restoreVersionPolicy: LATEST
+  backups.restoreCollections:
+    args:
+      clusterId: in01-0123456789abcde
+      backupId: backup1_0123456789abc
+      body:
+        destClusterId: in01-xxxxxxxxxxxxxx
+        dbCollections:
+        - collections:
+          - collectionName: medium_articles
+            destCollectionName: restore_medium_articles
+            destCollectionStatus: LOADED
+  backups.export:
+    args:
+      clusterId: in01-0123456789abcde
+      backupId: backup1_0123456789abc
+      body:
+        integrationId: integ-xxxxxxx
+        directory: destdir/
+  backups.remove:
+    args:
+      clusterId: in01-0123456789abcde
+      backupId: backup1_0123456789abc
+  backups.getPolicy:
+    args:
+      clusterId: in01-0123456789abcde
+  backups.setPolicy:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        frequency: 1,2,3,5
+        startTime: 02:00-04:00
+        retentionDays: 7
+        enabled: true
+  jobs.get:
+    args:
+      jobId: job-0123456789abcdef
+  globalClusters.list:
+    args: {}
+  globalClusters.get:
+    args:
+      globalClusterId: glo-0123456789abcdef
+  globalClusters.listRegions:
+    args: {}
+  globalClusters.getReplicationLag:
+    args:
+      globalClusterId: glo-0123456789abcdef
+  globalClusters.create:
+    args:
+      body:
+        globalClusterName: my-global-cluster
+        projectId: proj-xxxxxxxxxxxxxxx
+        cuType: Performance-optimized
+        cuSize: 4
+        primaryCluster:
+          clusterName: my-primary-cluster
+          regionId: aws-us-west-2
+        secondaryClusters:
+        - clusterName: my-secondary-cluster-1
+          regionId: aws-eu-west-1
+        - clusterName: my-secondary-cluster-2
+          regionId: aws-ap-southeast-1
+  globalClusters.convert:
+    args:
+      body:
+        clusterId: in01-xxxxxxxxxxxxxxx
+        globalClusterName: my-global-cluster
+        secondaryClusters:
+        - clusterName: secondary-cluster-us-east
+          regionId: aws-us-east-1
+  globalClusters.addSecondaries:
+    args:
+      globalClusterId: glo-0123456789abcdef
+      body:
+        secondaryClusters:
+        - clusterName: secondary-cluster-ap
+          regionId: aws-ap-southeast-1
+  globalClusters.resize:
+    args:
+      globalClusterId: glo-0123456789abcdef
+      body:
+        cuSize: 8
+  globalClusters.switchover:
+    args:
+      globalClusterId: glo-0123456789abcdef
+      body:
+        newPrimaryClusterId: in01-secondary
+  globalClusters.failover:
+    args:
+      globalClusterId: glo-0123456789abcdef
+      body:
+        newPrimaryClusterId: in01-secondary
+  globalClusters.removeEndpoint:
+    args:
+      globalClusterId: glo-0123456789abcdef
+  globalClusters.removeMember:
+    args:
+      globalClusterId: glo-0123456789abcdef
+      clusterId: in01-0123456789abcde
+  onDemand.list:
+    args:
+      projectId: proj-0123456789abcdef01234
+      regionId: aws-us-west-2
+  onDemand.get:
+    args:
+      clusterId: in01-0123456789abcde
+  onDemand.getStatus:
+    args:
+      projectId: proj-0123456789abcdef01234
+      regionId: aws-us-west-2
+  onDemand.enable:
+    args:
+      body:
+        projectId: proj-xxx
+        regionId: aws-us-west-2
+  onDemand.create:
+    args:
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxx
+        regionId: aws-us-west-2
+        clusterName: my-on-demand
+        cuSize: 8
+        autoSuspend: 60
+        description: A cluster for vector search workloads.
+  onDemand.update:
+    args:
+      clusterId: in01-0123456789abcde
+      body:
+        clusterName: New Cluster Name
+        description: This is the new description of the cluster.
+        autoSuspend: 5m
+  onDemand.remove:
+    args:
+      clusterId: in01-0123456789abcde
+  volumes.list:
+    args: {}
+  volumes.get:
+    args:
+      volumeName: incoming
+  volumes.listFiles:
+    args:
+      volumeName: incoming
+  volumes.getDownloadLink:
+    args:
+      body:
+        volumeName: incoming
+        relativePath: samples/example.parquet
+        expireSeconds: 600
+  volumes.create:
+    args:
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxxx
+        regionId: aws-us-west-2
+        volumeName: my_volume
+        description: A volume for storing collection data.
+  volumes.update:
+    args:
+      volumeName: incoming
+      body:
+        description: This is the new description of the volume.
+  volumes.removeFiles:
+    args:
+      volumeName: incoming
+      prefix: samples/
+      dir: true
+  volumes.remove:
+    args:
+      volumeName: incoming
+  storageIntegrations.list:
+    args: {}
+  storageIntegrations.get:
+    args:
+      integrationId: integ-0123456789abcdef
+  storageIntegrations.create:
+    args:
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxx
+        name: analytics-s3
+        description: S3 bucket for external tables
+        regionId: aws-us-west-2
+        bucketName: my-bucket
+        externalCred:
+          roleArn: arn:aws:iam::123456789012:role/zilliz-bucket-role
+          externalId: zilliz-external-AbCdEf12345678
+  storageIntegrations.validate:
+    args:
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxx
+        regionId: aws-us-west-2
+        bucketName: my-bucket
+        externalCred:
+          roleArn: arn:aws:iam::123456789012:role/zilliz-bucket-role
+          externalId: zilliz-external-AbCdEf12345678
+  storageIntegrations.remove:
+    args:
+      integrationId: integ-0123456789abcdef
+  modelIntegrations.list:
+    args:
+      projectId: proj-0123456789abcdef01234
+      currentPage: 1
+      pageSize: 1
+  modelIntegrations.get:
+    args:
+      integrationId: integ-0123456789abcdef
+  modelIntegrations.create:
+    args:
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxx
+        name: openai-prod
+        description: OpenAI embedding key
+        provider: openai
+        config:
+          apiKey: sk-example
+  modelIntegrations.update:
+    args:
+      integrationId: integ-0123456789abcdef
+      body:
+        name: openai-prod-v2
+        description: Rotated OpenAI key
+        config:
+          apiKey: sk-new-example
+  modelIntegrations.validate:
+    args:
+      body:
+        projectId: proj-xxxxxxxxxxxxxxxxxxxxxx
+        provider: openai
+        config:
+          apiKey: sk-example
+  modelIntegrations.remove:
+    args:
+      integrationId: integ-0123456789abcdef
+  encryptionKeys.list:
+    args:
+      projectId: proj-0123456789abcdef01234
+      currentPage: 1
+      pageSize: 10
+  encryptionKeys.get:
+    args:
+      integrationId: integ-0123456789abcdef
+  encryptionKeys.create:
+    args:
+      body:
+        projectId: proj-example
+        regionId: aws-us-west-2
+        keyIdentifier: arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012
+        externalCred:
+          roleArn: arn:aws:iam::123456789012:role/zilliz-cmek
+  encryptionKeys.validate:
+    args:
+      body:
+        projectId: proj-example
+        regionId: aws-us-west-2
+        keyIdentifier: arn:aws:kms:us-west-2:123456789012:key/12345678-1234-1234-1234-123456789012
+        externalCred:
+          roleArn: arn:aws:iam::123456789012:role/zilliz-cmek
+  encryptionKeys.remove:
+    args:
+      integrationId: integ-0123456789abcdef
+  alertRules.list:
+    args: {}
+  alertRules.create:
+    args:
+      body:
+        id: 12391290837zs09sad0d09123
+        projectId: proj-b44a39b0c51cf21791a841
+        ruleName: my alert name
+        level: CRITICAL
+        metricName: REQUEST_LATENCY_SEARCH_P99
+        threshold: '70'
+        windowSize: '10'
+        targetClusterIds:
+        - in01-xxxxxxxxxxxx
+        enabled: true
+        sendResolved: true
+        actions:
+        - type: EMAIL
+          config:
+            recipients:
+              members:
+              - your-email@your-org.com
+              orgRoles:
+              - OWNER
+              - MEMBER
+              - BILLING_ADMIN
+              projectRoles:
+              - OWNER
+              - MEMBER
+        - type: SMS
+          config:
+            recipients:
+              members:
+              - your-email@your-org.com
+              orgRoles:
+              - OWNER
+              - MEMBER
+              - BILLING_ADMIN
+              projectRoles:
+              - OWNER
+              - MEMBER
+        - type: WEBHOOK
+          config:
+            url: https://xxxx
+        - type: SLACK
+          config:
+            webhookUrl: https://xxxx
+        - type: LARK
+          config:
+            webhookUrl: https://xxxx
+        - type: WECOM
+          config:
+            webhookUrl: https://xxxx
+        - type: PAGERDUTY
+          config:
+            region: US
+            apiKey: '...'
+        - type: OPSGENIE
+          config:
+            region: US
+            apiKey: '...'
+        comparisonMethod: GREATER_THAN
+  alertRules.replace:
+    args:
+      alertRuleId: alert-0123456789abcdef
+      body:
+        id: 12391290837zs09sad0d09123
+        projectId: proj-b44a39b0c51cf21791a841
+        ruleName: my alert name
+        level: CRITICAL
+        metricName: REQUEST_LATENCY_SEARCH_P99
+        threshold: '70'
+        windowSize: '10'
+        targetClusterIds:
+        - in01-xxxxxxxxxxxx
+        enabled: true
+        sendResolved: true
+        actions:
+        - type: EMAIL
+          config:
+            recipients:
+              members:
+              - your-email@your-org.com
+              orgRoles:
+              - OWNER
+              - MEMBER
+              - BILLING_ADMIN
+              projectRoles:
+              - OWNER
+              - MEMBER
+        - type: SMS
+          config:
+            recipients:
+              members:
+              - your-email@your-org.com
+              orgRoles:
+              - OWNER
+              - MEMBER
+              - BILLING_ADMIN
+              projectRoles:
+              - OWNER
+              - MEMBER
+        - type: WEBHOOK
+          config:
+            url: https://xxxx
+        - type: SLACK
+          config:
+            webhookUrl: https://xxxx
+        - type: LARK
+          config:
+            webhookUrl: https://xxxx
+        - type: WECOM
+          config:
+            webhookUrl: https://xxxx
+        - type: PAGERDUTY
+          config:
+            region: US
+            apiKey: '...'
+        - type: OPSGENIE
+          config:
+            region: US
+            apiKey: '...'
+        comparisonMethod: GREATER_THAN
+  alertRules.remove:
+    args:
+      alertRuleId: alert-0123456789abcdef
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      invoiceId: inv-0123456789abcdef
+  invoices.download:
+    args:
+      invoiceId: inv-0123456789abcdef
+  invoices.queryUsage:
+    args:
+      body:
+        start: '2024-01-01T00:00:00Z'
+        end: '2024-02-01T00:00:00Z'
+  privateEndpoints.listServices:
+    args: {}
+  privateEndpoints.list:
+    args:
+      projectId: proj-0123456789abcdef01234
+  privateEndpoints.create:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        regionId: aws-us-west-2
+        endpointId: vpce-xxxxxxxxxxxxxxxxx
+  privateEndpoints.allowAccount:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        regionId: aws-us-west-2
+        outerUserId: '123456789012'
+  privateEndpoints.remove:
+    args:
+      projectId: proj-0123456789abcdef01234
+      endpointId: vpce-0123456789abcdef0
+      regionId: aws-us-west-2
+  access.getIdentity:
+    args: {}
+  access.findMember:
+    args: {}
+  access.listMemberRoles:
+    args:
+      userId: user-0123456789abcdef
+  access.grantMemberRole:
+    args:
+      userId: user-0123456789abcdef
+      roleId: r-project-reader
+  access.revokeMemberRole:
+    args:
+      userId: user-0123456789abcdef
+      roleId: r-project-reader
+  access.listGroups:
+    args:
+      currentPage: 1
+      pageSize: 10
+  access.listGroupMembers:
+    args:
+      groupId: group-0123456789abcdef
+      currentPage: 1
+      pageSize: 10
+  access.listGroupRoles:
+    args:
+      groupId: group-0123456789abcdef
+  access.grantGroupRole:
+    args:
+      groupId: group-0123456789abcdef
+      roleId: r-project-reader
+  access.revokeGroupRole:
+    args:
+      groupId: group-0123456789abcdef
+      roleId: r-project-reader
+  cloudRoles.list:
+    args:
+      roleType: org
+      currentPage: 1
+      pageSize: 10
+  cloudRoles.get:
+    args:
+      roleId: r-project-reader
+  cloudRoles.listPrincipals:
+    args:
+      roleId: r-project-reader
+      currentPage: 1
+      pageSize: 10
+  cloudRoles.create:
+    args:
+      body:
+        projectId: proj-0123456789abcdef01234
+        roleName: Data Reader
+        description: Can read serving clusters
+        policies:
+        - resourceType: serving_cluster
+          resources:
+          - '*'
+          privileges:
+          - view
+  cloudRoles.replace:
+    args:
+      roleId: r-project-reader
+      body:
+        roleName: Data Reader
+        policies:
+        - resourceType: serving_cluster
+          resources:
+          - '*'
+          privileges:
+          - view
+  cloudRoles.remove:
+    args:
+      roleId: r-project-reader
+  serviceAccounts.list:
+    args: {}
+  serviceAccounts.get:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+  serviceAccounts.create:
+    args:
+      body:
+        name: ingestion-service
+        description: Production ingestion
+        projectAssignments:
+        - projectId: proj-a
+          projectRoleIds: []
+  serviceAccounts.createInProject:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        name: ingestion-service
+        description: Production ingestion
+        projectRoleIds:
+        - r-reader
+  serviceAccounts.update:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      body:
+        description: Updated description
+  serviceAccounts.replaceAccess:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      body:
+        projectAssignments:
+        - projectId: proj-a
+          projectRoleIds:
+          - r-project-reader
+  serviceAccounts.assignProject:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      projectId: proj-0123456789abcdef01234
+      body:
+        projectRoleIds: []
+  serviceAccounts.updateProjectRoles:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      projectId: proj-0123456789abcdef01234
+      body:
+        projectRoleIds:
+        - r-project-reader
+  serviceAccounts.unassignProject:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      projectId: proj-0123456789abcdef01234
+  serviceAccounts.remove:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+  serviceAccounts.listKeys:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+  serviceAccounts.getKey:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      apiKeyId: key-0123456789abcdef
+  serviceAccounts.createKey:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      body:
+        name: ingestion-key
+        description: Production ingestion
+        expireDays: 90
+  serviceAccounts.updateKey:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      apiKeyId: key-0123456789abcdef
+      body:
+        description: Updated description
+  serviceAccounts.removeKey:
+    args:
+      serviceAccountId: sa-0123456789abcdef
+      apiKeyId: key-0123456789abcdef
+  batchJobs.list:
+    args:
+      type: SPARK
+      regionId: aws-us-west-2
+  batchJobs.get:
+    args:
+      projectId: proj-0123456789abcdef01234
+      jobId: job-0123456789abcdef
+  batchJobs.listLogs:
+    args:
+      projectId: proj-0123456789abcdef01234
+      jobId: job-0123456789abcdef
+  batchJobs.cancel:
+    args:
+      projectId: proj-0123456789abcdef01234
+      jobId: job-0123456789abcdef
+  batchJobs.dedupeByKey:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        description: Daily vector processing job.
+        regionId: aws-us-west-2
+        input:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /input/data.parquet
+          format: parquet
+        output:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /output/results
+          format: parquet
+          writeMode: OVERWRITE
+        resourceSize: medium
+        timeoutSeconds: 3600
+        primaryKeyField: id
+        keepBy: updated_at:max
+  batchJobs.dedupeByVector:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        description: Daily vector processing job.
+        regionId: aws-us-west-2
+        input:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /input/data.parquet
+          format: parquet
+        output:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /output/results
+          format: parquet
+          writeMode: OVERWRITE
+        resourceSize: medium
+        timeoutSeconds: 3600
+        primaryKeyField: id
+        vectorField: embedding
+        keepBy: updated_at:max
+        metric: L2
+        similarityThreshold: 0.1
+        outputMode: DEDUPLICATED
+        targetDedupRate: 0.2
+  batchJobs.cluster:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        description: Daily vector processing job.
+        regionId: aws-us-west-2
+        input:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /input/data.parquet
+          format: parquet
+        output:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /output/results
+          format: parquet
+          writeMode: OVERWRITE
+        resourceSize: medium
+        timeoutSeconds: 3600
+        primaryKeyField: id
+        vectorField: embedding
+        metric: L2
+        numClusters: 8
+  batchJobs.exactSearch:
+    args:
+      projectId: proj-0123456789abcdef01234
+      idempotencyKey: search-2026-12-01
+      body:
+        regionId: aws-us-west-2
+        input:
+          type: collection
+          clusterId: in-example
+          dbName: default
+          collectionName: docs
+          vectorField: embedding
+        output:
+          type: volume
+          volumeName: results
+          path: ground-truth/run-01/
+        query:
+          volumeName: queries
+          paths:
+          - evaluation/queries/
+          vectorField: embedding
+          metric: COSINE
+          topK: 100
+        resourceSize: SMALL
+  batchJobs.findAnomalies:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        description: Daily vector processing job.
+        regionId: aws-us-west-2
+        input:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /input/data.parquet
+          format: parquet
+        output:
+          type: VOLUME
+          volumeName: volume-xxxxxxxxxxxxxxxxxxx
+          path: /output/results
+          format: parquet
+          writeMode: OVERWRITE
+        resourceSize: medium
+        timeoutSeconds: 3600
+        primaryKeyField: id
+        vectorField: embedding
+        outputWithFeatures: false
+        topK: 100
+  batchJobs.precheckBackfill:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        clusterId: sample
+  batchJobs.backfill:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        clusterId: sample
+  batchJobs.runPyspark:
+    args:
+      projectId: proj-0123456789abcdef01234
+      body:
+        regionId: aws-us-west-2
+        artifact:
+          volumeName: incoming
+          path: jobs/clean.py

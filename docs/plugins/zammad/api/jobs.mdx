@@ -1,0 +1,384 @@
+---
+title: "Zammad API: Jobs"
+sidebarTitle: "Jobs"
+description: "Zammad API reference for Jobs: 7 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Add a scheduler job. With active it runs on its schedule on up to 2,000 records each time, and can email customers or delete tickets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.jobs.create({
+	name: 'Tag stale tickets',
+	object: 'Ticket',
+	timeplan: {
+		days: { Mon: true },
+		hours: { 7: true },
+		minutes: { 0: true },
+	},
+	condition: {
+		'ticket.state_id': {
+			operator: 'is',
+			value: [2],
+		},
+	},
+	perform: {
+		'ticket.tags': { operator: 'add', value: 'review' },
+	},
+	active: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `object` | `Ticket \| User \| Organization` | Yes | What it changes |
+| `timeplan` | `object` | Yes | When it runs |
+| `condition` | `Record<string, JsonValue>` | Yes | Which records it is for. Fields with an operator and a value |
+| `perform` | `Record<string, JsonValue>` | Yes | What it does, by field or action |
+| `disable_notification` | `boolean` | No | — |
+| `localization` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `active` | `boolean` | No | false without it |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeplan full type">
+
+```text
+{
+  days: Record<string, JsonValue>,
+  hours: Record<string, JsonValue>,
+  minutes: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `timeplan` | `JsonValue \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `disable_notification` | `boolean \| number \| string \| null` | No | — |
+| `last_run_at` | `string \| number \| null` | No | — |
+| `next_run_at` | `string \| number \| null` | No | — |
+| `running` | `boolean \| number \| string \| null` | No | — |
+| `processed` | `number \| string \| null` | No | — |
+| `matching` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Delete a scheduler job.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.jobs.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get one scheduler job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.jobs.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `timeplan` | `JsonValue \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `disable_notification` | `boolean \| number \| string \| null` | No | — |
+| `last_run_at` | `string \| number \| null` | No | — |
+| `next_run_at` | `string \| number \| null` | No | — |
+| `running` | `boolean \| number \| string \| null` | No | — |
+| `processed` | `number \| string \| null` | No | — |
+| `matching` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List scheduler jobs, which change tickets at set times.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  timeplan?: JsonValue | null,
+  object?: string | number | null,
+  condition?: JsonValue | null,
+  perform?: JsonValue | null,
+  disable_notification?: boolean | number | string | null,
+  last_run_at?: string | number | null,
+  next_run_at?: string | number | null,
+  running?: boolean | number | string | null,
+  processed?: number | string | null,
+  matching?: number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`jobs.run`
+
+Run a scheduler job now, on up to 2,000 records, also when it is off. It does what jobs.get shows, which can be emails to customers or deleting tickets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.jobs.run({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`jobs.search`
+
+Find scheduler jobs by text, which change tickets at set times.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.jobs.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  timeplan?: JsonValue | null,
+  object?: string | number | null,
+  condition?: JsonValue | null,
+  perform?: JsonValue | null,
+  disable_notification?: boolean | number | string | null,
+  last_run_at?: string | number | null,
+  next_run_at?: string | number | null,
+  running?: boolean | number | string | null,
+  processed?: number | string | null,
+  matching?: number | string | null,
+  active?: boolean | number | string | null,
+  note?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Change a scheduler job. Fields you leave out keep their value. An object or list you give replaces the whole old one. With active it runs on its schedule, and can email customers or delete tickets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.jobs.update({ id: '5', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `object` | `Ticket \| User \| Organization` | No | What it changes |
+| `timeplan` | `object` | No | When it runs |
+| `condition` | `Record<string, JsonValue>` | No | Which records it is for. Fields with an operator and a value |
+| `perform` | `Record<string, JsonValue>` | No | What it does, by field or action |
+| `disable_notification` | `boolean` | No | — |
+| `localization` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeplan full type">
+
+```text
+{
+  days: Record<string, JsonValue>,
+  hours: Record<string, JsonValue>,
+  minutes: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `timeplan` | `JsonValue \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `perform` | `JsonValue \| null` | No | — |
+| `disable_notification` | `boolean \| number \| string \| null` | No | — |
+| `last_run_at` | `string \| number \| null` | No | — |
+| `next_run_at` | `string \| number \| null` | No | — |
+| `running` | `boolean \| number \| string \| null` | No | — |
+| `processed` | `number \| string \| null` | No | — |
+| `matching` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

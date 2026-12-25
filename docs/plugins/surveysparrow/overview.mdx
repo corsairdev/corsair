@@ -1,0 +1,151 @@
+---
+title: "SurveySparrow plugin"
+sidebarTitle: "Overview"
+description: "Create SurveySparrow surveys, send them to contacts, read responses and scores, and handle tickets."
+---
+
+Use **SurveySparrow** through Corsair: one client, typed API calls.
+
+In SurveySparrow, open Settings → Apps & Integrations, create a private app, choose its scopes and copy the access token. It is shown once. Accounts outside the US also set `region`: eu, uk, ap, sydney, me or ca.
+
+The access token can only do what the scopes of its private app allow. A permission error means a scope is missing. API access needs a paid plan, with a daily limit on calls.
+
+Long lists take `page` and `limit`, and the text of each says how to know there is more. Short ones, such as contact lists, contact properties and languages, come whole.
+
+To send a survey, create a channel for it with `channels.create`. An email or SMS channel goes out to its contacts. `channels.createUniqueLinks` gives you a personal link for each contact and sends nothing.
+
+`responses.create` stores a response quietly. `responses.submit` also starts the workflows of the survey, which can email people or call other systems. Batch calls return a `token`: pass it to the matching status operation.
+
+SurveySparrow doesn't sign its webhooks, so events aren't received here, but you can manage webhooks to your own address.
+
+[API reference](https://developers.surveysparrow.com/rest-apis)
+
+**What you get:**
+
+- 123 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/surveysparrow better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/surveysparrow better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/surveysparrow better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/surveysparrow better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { surveysparrow } from '@corsair-dev/surveysparrow';
+
+export const corsair = createCorsair({
+	plugins: [
+		surveysparrow({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the SurveySparrow credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+surveysparrow({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'surveysparrow',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.surveysparrow.api.surveys.list({});
+```
+
+
+**`auditLogs.subscribe`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.surveysparrow.api.auditLogs.subscribe({
+	body: {
+		events: [{ name: 'SURVEY_CREATED' }],
+		http_method: 'POST',
+		url: 'https://example.com/audit',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/surveysparrow/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/surveysparrow/api">
+    Every `surveysparrow.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

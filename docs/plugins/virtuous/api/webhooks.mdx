@@ -1,0 +1,356 @@
+---
+title: "Virtuous API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Virtuous API reference for Webhooks: 6 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events to an address from now on, or later if active is false. Choose at least one event. They hold personal data of donors. Keep the secret you choose: Virtuous never shows it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.webhooks.create({
+	body: {
+		payloadUrl: 'https://example.com/virtuous',
+		secret: 'a-long-random-secret',
+		contactCreate: true,
+		contactUpdate: true,
+		giftCreate: true,
+		giftUpdate: true,
+		giftDelete: true,
+		projectCreate: true,
+		projectUpdate: true,
+		projectDelete: true,
+		formSubmission: true,
+		contactNoteCreate: true,
+		contactNoteUpdate: true,
+		contactNoteDelete: true,
+		eventCreate: true,
+		eventUpdate: true,
+		eventDelete: true,
+		active: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payloadUrl: string,
+  secret: string,
+  contactCreate?: boolean,
+  contactUpdate?: boolean,
+  giftCreate?: boolean,
+  giftUpdate?: boolean,
+  giftDelete?: boolean,
+  projectCreate?: boolean,
+  projectUpdate?: boolean,
+  projectDelete?: boolean,
+  formSubmission?: boolean,
+  contactNoteCreate?: boolean,
+  contactNoteUpdate?: boolean,
+  contactNoteDelete?: boolean,
+  eventCreate?: boolean,
+  eventUpdate?: boolean,
+  eventDelete?: boolean,
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `payloadUrl` | `string \| number \| null` | No | — |
+| `contactCreate` | `boolean \| string \| null` | No | — |
+| `contactUpdate` | `boolean \| string \| null` | No | — |
+| `giftCreate` | `boolean \| string \| null` | No | — |
+| `giftUpdate` | `boolean \| string \| null` | No | — |
+| `giftDelete` | `boolean \| string \| null` | No | — |
+| `projectCreate` | `boolean \| string \| null` | No | — |
+| `projectUpdate` | `boolean \| string \| null` | No | — |
+| `projectDelete` | `boolean \| string \| null` | No | — |
+| `formSubmission` | `boolean \| string \| null` | No | — |
+| `contactNoteCreate` | `boolean \| string \| null` | No | — |
+| `contactNoteUpdate` | `boolean \| string \| null` | No | — |
+| `contactNoteDelete` | `boolean \| string \| null` | No | — |
+| `eventCreate` | `boolean \| string \| null` | No | — |
+| `eventUpdate` | `boolean \| string \| null` | No | — |
+| `eventDelete` | `boolean \| string \| null` | No | — |
+| `active` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns a single webhook, including its payload URL, whether it is active, and which events it is subscribed to. The signing secret is not returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.webhooks.get({ webhookId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | The webhook identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `payloadUrl` | `string \| number \| null` | No | — |
+| `contactCreate` | `boolean \| string \| null` | No | — |
+| `contactUpdate` | `boolean \| string \| null` | No | — |
+| `giftCreate` | `boolean \| string \| null` | No | — |
+| `giftUpdate` | `boolean \| string \| null` | No | — |
+| `giftDelete` | `boolean \| string \| null` | No | — |
+| `projectCreate` | `boolean \| string \| null` | No | — |
+| `projectUpdate` | `boolean \| string \| null` | No | — |
+| `projectDelete` | `boolean \| string \| null` | No | — |
+| `formSubmission` | `boolean \| string \| null` | No | — |
+| `contactNoteCreate` | `boolean \| string \| null` | No | — |
+| `contactNoteUpdate` | `boolean \| string \| null` | No | — |
+| `contactNoteDelete` | `boolean \| string \| null` | No | — |
+| `eventCreate` | `boolean \| string \| null` | No | — |
+| `eventUpdate` | `boolean \| string \| null` | No | — |
+| `eventDelete` | `boolean \| string \| null` | No | — |
+| `active` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks of this organization with their IDs, events and the host they send to.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue>[] | {
+  list: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Deletes the webhook and stops all delivery to its payload URL. To stop delivery temporarily, set the webhook inactive instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.webhooks.remove({ webhookId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | The webhook identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`webhooks.replace`
+
+Write a whole webhook. Every field you leave out is cleared, so read it first and send each value you want to keep. Updates the webhook's payload URL, signing secret, and event subscriptions. Omit secret or send null to keep the stored signing secret; send a new value to replace it or an empty string to clear it. The signing secret is not returned in the response. Include the payload URL and all event selections you want to retain. To pause delivery without changing the subscription, use webhooks.setActive. Send the full address again: the read masks its secret parts, and the mask is refused. Leave out secret to keep the stored one. active is required, because leaving it out may switch the webhook off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.webhooks.replace({
+	webhookId: 4821,
+	body: {
+		payloadUrl: 'https://example.com/virtuous',
+		secret: 'a-long-random-secret',
+		contactCreate: true,
+		contactUpdate: true,
+		giftCreate: true,
+		giftUpdate: true,
+		giftDelete: true,
+		projectCreate: true,
+		projectUpdate: true,
+		projectDelete: true,
+		formSubmission: true,
+		contactNoteCreate: true,
+		contactNoteUpdate: true,
+		contactNoteDelete: true,
+		eventCreate: true,
+		eventUpdate: true,
+		eventDelete: true,
+		active: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | The webhook identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payloadUrl: string,
+  secret?: string | null,
+  contactCreate?: boolean | null,
+  contactUpdate?: boolean | null,
+  giftCreate?: boolean | null,
+  giftUpdate?: boolean | null,
+  giftDelete?: boolean | null,
+  projectCreate?: boolean | null,
+  projectUpdate?: boolean | null,
+  projectDelete?: boolean | null,
+  formSubmission?: boolean | null,
+  contactNoteCreate?: boolean | null,
+  contactNoteUpdate?: boolean | null,
+  contactNoteDelete?: boolean | null,
+  eventCreate?: boolean | null,
+  eventUpdate?: boolean | null,
+  eventDelete?: boolean | null,
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `payloadUrl` | `string \| number \| null` | No | — |
+| `contactCreate` | `boolean \| string \| null` | No | — |
+| `contactUpdate` | `boolean \| string \| null` | No | — |
+| `giftCreate` | `boolean \| string \| null` | No | — |
+| `giftUpdate` | `boolean \| string \| null` | No | — |
+| `giftDelete` | `boolean \| string \| null` | No | — |
+| `projectCreate` | `boolean \| string \| null` | No | — |
+| `projectUpdate` | `boolean \| string \| null` | No | — |
+| `projectDelete` | `boolean \| string \| null` | No | — |
+| `formSubmission` | `boolean \| string \| null` | No | — |
+| `contactNoteCreate` | `boolean \| string \| null` | No | — |
+| `contactNoteUpdate` | `boolean \| string \| null` | No | — |
+| `contactNoteDelete` | `boolean \| string \| null` | No | — |
+| `eventCreate` | `boolean \| string \| null` | No | — |
+| `eventUpdate` | `boolean \| string \| null` | No | — |
+| `eventDelete` | `boolean \| string \| null` | No | — |
+| `active` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+## setActive
+
+`webhooks.setActive`
+
+Activates or pauses delivery for the webhook. Pass active=true to resume delivery and active=false to pause it, leaving the payload URL and event subscriptions in place. The signing secret is not returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.webhooks.setActive({ webhookId: 4821, active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | The webhook identifier. |
+| `active` | `boolean` | Yes | The active value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `payloadUrl` | `string \| number \| null` | No | — |
+| `contactCreate` | `boolean \| string \| null` | No | — |
+| `contactUpdate` | `boolean \| string \| null` | No | — |
+| `giftCreate` | `boolean \| string \| null` | No | — |
+| `giftUpdate` | `boolean \| string \| null` | No | — |
+| `giftDelete` | `boolean \| string \| null` | No | — |
+| `projectCreate` | `boolean \| string \| null` | No | — |
+| `projectUpdate` | `boolean \| string \| null` | No | — |
+| `projectDelete` | `boolean \| string \| null` | No | — |
+| `formSubmission` | `boolean \| string \| null` | No | — |
+| `contactNoteCreate` | `boolean \| string \| null` | No | — |
+| `contactNoteUpdate` | `boolean \| string \| null` | No | — |
+| `contactNoteDelete` | `boolean \| string \| null` | No | — |
+| `eventCreate` | `boolean \| string \| null` | No | — |
+| `eventUpdate` | `boolean \| string \| null` | No | — |
+| `eventDelete` | `boolean \| string \| null` | No | — |
+| `active` | `boolean \| string \| null` | No | — |
+
+
+
+---
+

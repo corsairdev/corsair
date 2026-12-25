@@ -1,0 +1,103 @@
+---
+title: "Guesty API: Airbnb Expectations"
+sidebarTitle: "Airbnb Expectations"
+description: "Guesty API reference for Airbnb Expectations: 2 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`airbnbExpectations.get`
+
+Read what a listing tells Airbnb guests to expect, such as stairs or noise.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.airbnbExpectations.get({ id: '5319674e4930a7f09b075698' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty listing id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `internalListingId` | `number \| string \| null` | No | — |
+| `externalListingId` | `number \| string \| null` | No | — |
+| `integrationId` | `number \| string \| null` | No | — |
+| `airbnbData` | `(string \| Record<string, JsonValue>)[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`airbnbExpectations.replace`
+
+Set what a listing tells Airbnb guests to expect. The list you send replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.airbnbExpectations.replace({
+	id: '5319674e4930a7f09b075698',
+	body: {
+		listingExpectationsForGuests: [{ type: 'requires_stairs', added_details: 'Must climb stairs. Describe the stairs (for example, how many flights).' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty listing id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingExpectationsForGuests: {
+    type: requires_stairs | potential_noise | has_pets | limited_parking | shared_spaces | limited_amenities | surveillance | weapons | animals | pool_or_jacuzzi_with_no_fence | lake_or_river_or_water_body | climbing_or_play_structure | heights_with_no_fence,
+    added_details: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `internalListingId` | `number \| string \| null` | No | — |
+| `externalListingId` | `number \| string \| null` | No | — |
+| `integrationId` | `number \| string \| null` | No | — |
+| `airbnbData` | `(string \| Record<string, JsonValue>)[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

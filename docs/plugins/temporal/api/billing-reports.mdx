@@ -1,0 +1,142 @@
+---
+title: "Temporal API: Billing Reports"
+sidebarTitle: "Billing Reports"
+description: "Temporal API reference for Billing Reports: 2 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`billingReports.create`
+
+Ask for a billing report over a period. billingReports.get has the download link when it is ready. Follow it with operations.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.temporal.api.billingReports.create({
+	body: {
+		spec: { startTimeInclusive: '2026-11-01T00:00:00Z', endTimeExclusive: '2026-12-01T00:00:00Z', granularity: 'BILLING_REPORT_GRANULARITY_DAILY' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec: {
+    description?: string,
+    downloadUrlExpirationDuration?: string,
+    endTimeExclusive?: string,
+    granularity?: BILLING_REPORT_GRANULARITY_UNSPECIFIED | BILLING_REPORT_GRANULARITY_HOURLY | BILLING_REPORT_GRANULARITY_DAILY | BILLING_REPORT_GRANULARITY_MONTHLY,
+    startTimeInclusive?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `billingReportId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`billingReports.get`
+
+Get a billing report's state and, when it is ready, its short-lived download link.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.billingReports.get({ billingReportId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingReportId` | `string \| number` | Yes | The id of the billing report to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingReport` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingReport full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  downloadInfo?: {
+    fileFormat?: string | null,
+    fileSizeBytes?: string | null,
+    url?: string | null,
+    urlExpirationTime?: string | null
+  }[] | null,
+  generatedTime?: string | null,
+  id?: string | number | null,
+  requestedTime?: string | null,
+  spec?: {
+    description?: string | null,
+    downloadUrlExpirationDuration?: string | null,
+    endTimeExclusive?: string | null,
+    granularity?: string | null,
+    startTimeInclusive?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

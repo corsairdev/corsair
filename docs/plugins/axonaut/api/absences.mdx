@@ -1,0 +1,68 @@
+---
+title: "Axonaut API: Absences"
+sidebarTitle: "Absences"
+description: "Axonaut API reference for Absences: 1 `axonaut.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`absences.list`
+
+List who is absent, from today on unless you give dates. The reason is hidden when the user of this key may not see it.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.absences.list({ date_from: '01/12/2026', status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | No | Start of the period (format DD/MM/YYYY) : absences ending on or after this date. Default : today. |
+| `date_to` | `string` | No | End of the period (format DD/MM/YYYY) : absences starting on or before this date. Default : no limit. |
+| `workforce_id` | `string \| number` | No | A workforce identifier. |
+| `status` | `pending \| approved \| rejected \| all` | No | Status of the absences. Default : pending and approved (rejected requests are excluded). |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  workforce?: {
+    id?: string | number | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    email?: string | null
+  } | null,
+  nature?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  nb_days?: number | string | null,
+  status?: string | null,
+  approval_date?: string | null,
+  rejected_date?: string | null,
+  payslip_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

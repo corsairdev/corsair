@@ -1,0 +1,510 @@
+displayName: OwnerRez
+domain: ownerrez.com
+description: 'Run vacation rentals with OwnerRez: bookings, blocks and quotes, guests and contacts, calendars and
+  nightly rates, messages, payments, expenses, tasks, listings and reviews.'
+category: travel
+readmeAuthLine: Sign in with OAuth. In OwnerRez, open Settings > Developer/API, create an OAuth app with your callback
+  address and copy its client ID and client secret. For your own account only, a personal access token from the
+  same page works too, together with the email you sign in with.
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In OwnerRez, open Settings > Developer/API and create an OAuth app. Set the OAuth Redirect URL to your
+    callback address, choose the scope Full and the expiration policy Standard. To reach your own account, press
+    Grant Access To Me on the Users tab.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for ownerrez. Until both are enabled,
+    use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+      placeholder: pt_abc123
+    email:
+      required: true
+      label: Email you sign in to OwnerRez with
+      placeholder: sam@example.com
+  check:
+    op: account.get
+overviewNote: 'Sign in with OAuth. In OwnerRez, open Settings > Developer/API, create an OAuth app with your callback
+  address and copy its client ID and client secret. For your own account only, a personal access token from the
+  same page works too, together with the email you sign in with.
+
+
+  Contacts are the guests, owners and vendors of an account, and a contact id is the guest_id of a booking or quote.
+  To let a guest book and pay, create the contact, then a quote with quotes.create, and send them the payment_form
+  link from the reply. quotes.preview prices a stay without saving anything. bookings.create records a booking without
+  taking payment.
+
+
+  OwnerRez leaves out fields that are empty, also whole lists: a list reply without items has nothing in it. Lists
+  return the newest first. For the next page, send the same filters with the cursor value from next_page_url. When
+  there is no next_page_url, that was the last page.
+
+
+  A personal access token cannot reach messages, threads or webhook subscriptions, and it reaches reviews and listings
+  only with the WordPress Plugin + Integrated Websites premium. For your own account, create an OAuth app and press
+  Grant Access To Me on its Users tab: then all of them work. An OAuth app that others sign in to gets empty guest
+  and owner contact details until OwnerRez certifies it, and needs an agreement for messages, listings and reviews.
+  Write to partnerhelp@ownerrez.com for both. OwnerRez allows 300 calls in 5 minutes from one address.
+
+
+  Events come from the webhook of your OAuth app. In its settings, enter the address, a user name and a long random
+  password. OwnerRez sends that password with each delivery. It does not sign the content. One app has one address
+  and one password for every account that signs in, so save the password as webhook_secret of the integration, or
+  pass webhookSecret for the default tenant. Each event goes to the tenant whose account it names: the sign-in stores
+  the user_id of the account as ownerrez_user_id. A password saved as webhook_signature of one account counts for
+  that account only.
+
+
+  [OwnerRez API reference](https://api.ownerrez.com/help/v2)'
+examples:
+  read:
+    path: bookings.list
+    title: List bookings of a property
+    args:
+      property_ids:
+      - 4821
+      from: '2027-03-01'
+      to: '2027-03-31'
+      include_guest: true
+  write:
+    path: quotes.create
+    title: Quote a stay
+    args:
+      property_id: 4821
+      guest_id: 90211
+      arrival: '2027-03-01'
+      departure: '2027-03-05'
+      adults: 2
+apiExamples:
+  agreements.list:
+    args: {}
+  attachments.list:
+    args:
+      entity_type: task
+      entity_id: 77120
+  attachments.create:
+    args:
+      entity_type: task
+      entity_id: 77120
+      file_id: 551
+  attachments.get:
+    args:
+      id: 1201
+  attachments.update:
+    args:
+      id: 1201
+      caption: Receipt of the plumber
+  attachments.delete:
+    args:
+      id: 1201
+  bookings.list:
+    args: {}
+  bookings.create:
+    args:
+      arrival: '2027-03-01'
+      departure: '2027-03-05'
+      property_id: 4821
+      type: booking
+      guest_id: 90211
+      adults: 2
+  bookings.cancel:
+    args:
+      id: 1201
+  bookings.get:
+    args:
+      id: 1201
+  bookings.update:
+    args:
+      id: 1201
+      check_in: '17:00'
+      notes: Late arrival
+  bookings.changeStay:
+    args:
+      id: 1201
+      departure: '2027-03-06'
+  bookings.delete:
+    args:
+      id: 1201
+  calendar.list:
+    args:
+      from: '2027-03-01'
+      to: '2027-03-31'
+  calendar.get:
+    args:
+      property_id: 4821
+      from: '2027-03-01'
+      to: '2027-03-31'
+  contacts.get:
+    args:
+      id: 1201
+  contacts.update:
+    args:
+      id: 1201
+      notes: Prefers the ground floor
+  contacts.setAddresses:
+    args:
+      id: 1201
+      phones:
+      - number: '+14155550100'
+        is_default: true
+  contacts.setConsent:
+    args:
+      id: 1201
+      opt_out_marketing_email: true
+  contacts.delete:
+    args:
+      id: 1201
+  contacts.deleteEmail:
+    args:
+      id: 1201
+      email_address_id: 5
+  contacts.deletePhone:
+    args:
+      id: 1201
+      phone_id: 6
+  contacts.deleteAddress:
+    args:
+      id: 1201
+      address_id: 7
+  contacts.list:
+    args:
+      type:
+      - guest
+      - vendor
+  contacts.create:
+    args:
+      first_name: Ann
+      last_name: Example
+      email_addresses:
+      - address: ann@example.com
+        is_default: true
+  deposits.list:
+    args: {}
+  deposits.get:
+    args:
+      id: 1201
+  discounts.list:
+    args: {}
+  discounts.create:
+    args:
+      type: length_of_stay_discount
+      amount: 10
+      is_percent: true
+      active: false
+  discounts.get:
+    args:
+      id: 1201
+  discounts.update:
+    args:
+      id: 1201
+      amount: 12
+  discounts.delete:
+    args:
+      id: 1201
+  expenseCategories.list:
+    args: {}
+  expenseCategories.create:
+    args:
+      name: Example
+  expenseCategories.get:
+    args:
+      id: 1201
+  expenseCategories.update:
+    args:
+      id: 1201
+      name: Example
+  expenseCategories.delete:
+    args:
+      id: 1201
+  expenses.list:
+    args: {}
+  expenses.create:
+    args:
+      amount: 95.5
+      date: '2027-03-01'
+      description: Repair of the tap
+  expenses.get:
+    args:
+      id: 1201
+  expenses.update:
+    args:
+      id: 1201
+      amount: 95.5
+  expenses.delete:
+    args:
+      id: 1201
+  fees.list:
+    args: {}
+  fees.get:
+    args:
+      id: 1201
+  fieldDefinitions.list:
+    args: {}
+  fieldDefinitions.create:
+    args:
+      code: PARK
+      name: Parking bay
+      type: booking
+  fieldDefinitions.get:
+    args:
+      id: 1201
+  fieldDefinitions.update:
+    args:
+      id: 1201
+      name: Parking space
+  fieldDefinitions.delete:
+    args:
+      id: 1201
+  fields.list:
+    args:
+      entity_id: 77120
+      entity_type: booking
+  fields.create:
+    args:
+      entity_id: 77120
+      entity_type: booking
+      field_definition_id: 12
+      value: Bay 4
+  fields.deleteByDefinition:
+    args:
+      field_definition_id: 12
+      entity_id: 77120
+      entity_type: booking
+  fields.get:
+    args:
+      id: 1201
+  fields.update:
+    args:
+      id: 1201
+      value: Bay 5
+  fields.delete:
+    args:
+      id: 1201
+  files.upload:
+    args:
+      entity_type: task
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  files.get:
+    args:
+      id: 1201
+  files.discard:
+    args:
+      id: 1201
+  files.download:
+    args:
+      id: 1201
+  inquiries.list:
+    args: {}
+  inquiries.get:
+    args:
+      id: 1201
+  listingSites.list:
+    args: {}
+  listingSites.get:
+    args:
+      id: 1201
+  listings.list:
+    args: {}
+  listings.get:
+    args:
+      id: 1201
+  messages.get:
+    args:
+      id: 1201
+  messages.list:
+    args:
+      thread_id: 3301
+  messages.send:
+    args:
+      thread_id: 3301
+      body: Your door code is on its way.
+  notes.list:
+    args:
+      entity_type: task
+      entity_id: 77120
+  notes.create:
+    args:
+      entity_type: task
+      entity_id: 77120
+      body: Call the cleaner
+  notes.get:
+    args:
+      id: 1201
+  notes.update:
+    args:
+      id: 1201
+      is_pinned: true
+  notes.delete:
+    args:
+      id: 1201
+  owners.list:
+    args: {}
+  owners.get:
+    args:
+      id: 1201
+  payments.list:
+    args: {}
+  payments.get:
+    args:
+      id: 1201
+  properties.list:
+    args: {}
+  properties.get:
+    args:
+      id: 1201
+  properties.search:
+    args: {}
+  quotes.list:
+    args: {}
+  quotes.create:
+    args:
+      arrival: '2027-03-01'
+      departure: '2027-03-05'
+      guest_id: 90211
+      property_id: 4821
+      adults: 2
+  quotes.preview:
+    args:
+      arrival: '2027-03-01'
+      departure: '2027-03-05'
+      property_id: 4821
+      adults: 2
+  quotes.get:
+    args:
+      id: 1201
+  quotes.update:
+    args:
+      id: 1201
+      expires_utc: '2027-02-01T00:00:00Z'
+  quotes.setHold:
+    args:
+      id: 1201
+      hold_dates: true
+  quotes.delete:
+    args:
+      id: 1201
+  refunds.list:
+    args: {}
+  refunds.get:
+    args:
+      id: 1201
+  reviews.list:
+    args: {}
+  reviews.get:
+    args:
+      id: 1201
+  spotRates.list:
+    args: {}
+  spotRates.update:
+    args:
+      rates:
+      - property_id: 4821
+        date: '2027-03-01'
+        amount: 210
+        min_nights: 3
+  surcharges.get:
+    args:
+      id: 1201
+  surcharges.update:
+    args:
+      id: 1201
+      amount: 90
+  surcharges.delete:
+    args:
+      id: 1201
+  surcharges.list:
+    args: {}
+  surcharges.create:
+    args:
+      type: cleaning_fee
+      amount: 80
+      active: false
+  tagDefinitions.list:
+    args: {}
+  tagDefinitions.create:
+    args:
+      name: VIP
+  tagDefinitions.get:
+    args:
+      id: 1201
+  tagDefinitions.update:
+    args:
+      id: 1201
+      title: Returning guest
+  tagDefinitions.delete:
+    args:
+      id: 1201
+  tags.list:
+    args:
+      entity_id: 77120
+      entity_type: booking
+  tags.create:
+    args:
+      entity_id: 77120
+      entity_type: booking
+      name: VIP
+  tags.removeByName:
+    args:
+      name: Example
+      entity_id: 77120
+      entity_type: booking
+  tags.get:
+    args:
+      id: 1201
+  tags.remove:
+    args:
+      id: 1201
+  tasks.list:
+    args:
+      status:
+      - open
+      - completed
+      category:
+      - cleaning
+      - maintenance
+  tasks.create:
+    args:
+      category: maintenance
+      date_utc: '2027-03-02T10:00:00Z'
+      name: Fix the tap
+  tasks.get:
+    args:
+      id: 1201
+  tasks.update:
+    args:
+      id: 1201
+      status: completed
+  tasks.delete:
+    args:
+      id: 1201
+  threads.list:
+    args: {}
+  threads.get:
+    args:
+      id: 1201
+  users.list:
+    args: {}
+  users.get:
+    args:
+      id: 1201
+  account.get:
+    args: {}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.create:
+    args:
+      action: entity_update
+      type: booking
+      webhook_url: https://example.com/hooks/ownerrez
+  webhookSubscriptions.get:
+    args:
+      id: 1201
+  webhookSubscriptions.delete:
+    args:
+      id: 1201
+  webhookSubscriptions.listCategories:
+    args: {}

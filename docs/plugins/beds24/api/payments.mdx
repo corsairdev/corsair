@@ -1,0 +1,533 @@
+---
+title: "Beds24 API: Payments"
+sidebarTitle: "Payments"
+description: "Beds24 API reference for Payments: 8 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`payments.capture`
+
+Take an amount that was reserved on a card. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows it as 20000.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.payments.capture({ stripeChargeId: 'ch_123456', bookingId: 7777777, amount: 123.45 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripeChargeId` | `string \| number` | Yes | Charge id, from payments.listCharges |
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `amount` | `number` | Yes | Amount to take, up to what was reserved. In whole units of the currency, so 200 is 200.00 EUR |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## charge
+
+`payments.charge`
+
+Charge a saved card of a booking through Stripe. amount is in whole units: 200 is 200.00 EUR.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.payments.charge({
+	stripePaymentMethodId: 'pm_123456',
+	bookingId: 7777777,
+	amount: 123.45,
+	currency: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripePaymentMethodId` | `string \| number` | Yes | Payment method id, from payments.listCards |
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `amount` | `number` | Yes | Amount to charge, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR |
+| `currency` | `string` | Yes | Currency, such as EUR |
+| `description` | `string` | No | Text for the payment |
+| `capture` | `boolean` | No | false only reserves the amount, for payments.capture later |
+| `moto` | `boolean` | No | true for an order by mail or phone |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCheckout
+
+`payments.createCheckout`
+
+Create a Stripe checkout where the guest pays for a booking by card. The payment goes on the invoice of the booking. unit_amount is in the smallest unit of the currency: 20000 is 200.00 EUR.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.payments.createCheckout({
+	bookingId: 7777777,
+	line_items: [{
+		price_data: {
+			currency: 'eur',
+			product_data: { name: 'Accommodation' },
+			unit_amount: 20000,
+		},
+		quantity: 1,
+	}],
+	success_url: 'https://example.com/success?session_id={CHECKOUT_SESSION_ID}',
+	cancel_url: 'https://example.com/cancel',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `line_items` | `object[]` | Yes | What to pay for |
+| `success_url` | `string` | Yes | Address to open after paying. Stripe fills in &#123;CHECKOUT_SESSION_ID&#125; |
+| `cancel_url` | `string` | Yes | Address to open when the guest goes back |
+| `capture` | `boolean` | No | false only reserves the amount on the card |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  price_data: {
+    currency: string,
+    product_data: {
+      name: string
+    },
+    unit_amount: number
+  },
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## detachCard
+
+`payments.detachCard`
+
+Remove a saved card from a booking. It can no longer be charged.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.payments.detachCard({ stripePaymentMethodId: 'pm_123456', bookingId: 7777777 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripePaymentMethodId` | `string \| number` | Yes | Payment method id, from payments.listCards |
+| `bookingId` | `string \| number` | Yes | Booking id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCards
+
+`payments.listCards`
+
+List the cards saved in Stripe for a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.payments.listCards({ bookingId: 7777777 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | — |
+| `stripePaymentMethodId` | `string \| number` | No | — |
+| `stripeApiVersion` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  stripePaymentMethod?: {
+    id?: string | number | null,
+    object?: string | number | null,
+    billing_details?: {
+      address?: {
+        city?: string | number | null,
+        country?: string | number | null,
+        line1?: string | number | null,
+        line2?: string | number | null,
+        postal_code?: string | number | null,
+        state?: string | number | null
+      } | null,
+      email?: string | number | null,
+      name?: string | number | null,
+      phone?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCharges
+
+`payments.listCharges`
+
+List the Stripe charges of a booking. Their amounts are in the smallest unit of the currency, so 20000 is 200.00 EUR, while payments.charge, refund and capture take 200.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.payments.listCharges({ bookingId: 7777777 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | — |
+| `stripeChargeId` | `string \| number` | No | If not specified all charges will be returned |
+| `stripeApiVersion` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  stripeCharge?: {
+    id?: string | number | null,
+    object?: string | number | null,
+    amount?: number | string | null,
+    amount_captured?: number | string | null,
+    amount_refunded?: number | string | null,
+    billing_details?: {
+      address?: {
+        city?: string | number | null,
+        country?: string | number | null,
+        line1?: string | number | null,
+        line2?: string | number | null,
+        postal_code?: string | number | null,
+        state?: string | number | null
+      } | null,
+      email?: string | number | null,
+      name?: string | number | null,
+      phone?: string | number | null
+    } | null,
+    currency?: string | number | null,
+    paid?: boolean | number | string | null,
+    payment_intent?: string | number | null,
+    payment_method?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Pay back a Stripe charge of a booking. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows that charge as 20000.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.payments.refund({ stripeChargeId: 'ch_123456', bookingId: 7777777, amount: 123.45 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripeChargeId` | `string \| number` | Yes | Charge id, from payments.listCharges |
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `amount` | `number` | Yes | Amount to pay back, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## release
+
+`payments.release`
+
+Release an amount that was reserved on a card, without taking it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.payments.release({ stripeChargeId: 'ch_123456', bookingId: 7777777 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stripeChargeId` | `string \| number` | Yes | Charge id, from payments.listCharges |
+| `bookingId` | `string \| number` | Yes | Booking id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

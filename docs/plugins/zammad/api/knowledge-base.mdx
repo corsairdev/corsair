@@ -1,0 +1,310 @@
+---
+title: "Zammad API: Knowledge Base"
+sidebarTitle: "Knowledge Base"
+description: "Zammad API reference for Knowledge Base: 6 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`knowledgeBase.get`
+
+Get the settings of a knowledge base.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.knowledgeBase.get({ kb: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getPermissions
+
+`knowledgeBase.getPermissions`
+
+Get which roles can read or edit a knowledge base.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.knowledgeBase.getPermissions({ kb: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[]` | Yes | — |
+| `inherited` | `object[] \| null` | No | — |
+| `roles_reader` | `object[] \| null` | No | — |
+| `roles_editor` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="inherited full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_reader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## load
+
+`knowledgeBase.load`
+
+Get all knowledge bases with their languages, categories and answers, without the texts. Start here to find ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.knowledgeBase.load({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## search
+
+`knowledgeBase.search`
+
+Search answers and categories, 100 at a time. The id of a hit is that of its translation.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.knowledgeBase.search({ query: 'refund', knowledge_base_id: '1', locale: 'en-us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `knowledge_base_id` | `string \| number` | No | — |
+| `locale` | `string` | No | Language |
+| `flavor` | `public \| agent` | No | agent also finds internal answers |
+| `index` | `KnowledgeBase::Answer::Translation \| KnowledgeBase::Category::Translation \| KnowledgeBase::Translation` | No | Only this kind |
+| `page` | `number` | No | Starts at 1. Stop after a page shorter than limit, because Zammad fails on one after the end |
+| `limit` | `number` | No | 100 without it, 100 at most. Zammad looks at 99 times as many hits of each kind, so a small limit can miss some |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `details` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  title?: string | number | null,
+  body?: string | number | null,
+  url?: string | number | null,
+  icon?: string | number | null,
+  date?: string | number | null,
+  tags?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPermissions
+
+`knowledgeBase.setPermissions`
+
+Set which roles can read or edit a knowledge base.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.knowledgeBase.setPermissions({
+	kb: '1',
+	permissions: { 1: 'editor', 2: 'reader' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `permissions` | `Record<string, editor \| reader \| none>` | Yes | Right by role id. Roles you leave out lose their own setting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[]` | Yes | — |
+| `inherited` | `object[] \| null` | No | — |
+| `roles_reader` | `object[] \| null` | No | — |
+| `roles_editor` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="inherited full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_reader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`knowledgeBase.update`
+
+Change the look or address of a knowledge base. Visitors see it at once. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.knowledgeBase.update({ kb: '1', show_feed_icon: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `show_feed_icon` | `boolean` | No | — |
+| `custom_address` | `string` | No | Domain or path where it is shown |
+| `color_highlight` | `string` | No | — |
+| `color_header` | `string` | No | — |
+| `homepage_layout` | `grid \| list` | No | — |
+| `category_layout` | `grid \| list` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

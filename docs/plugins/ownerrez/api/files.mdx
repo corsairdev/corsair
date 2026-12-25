@@ -1,0 +1,171 @@
+---
+title: "OwnerRez API: Files"
+sidebarTitle: "Files"
+description: "OwnerRez API reference for Files: 4 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discard
+
+`files.discard`
+
+Discard an uploaded file that is not attached to anything.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ownerrez.api.files.discard({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The file Id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`files.download`
+
+Download a file. Files of messages are not available with a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.files.download({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The file Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get the name, type and size of a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.files.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The file Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `caption` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size_bytes` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file of up to 28 MB to attach to a task, note, expense or message. It shows up nowhere until you attach it. Tasks, notes and messages take images and documents, expenses also audio and video.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.files.upload({
+	entity_type: 'task',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `task \| note \| expense \| message` | Yes | The kind of record the file will be attached to: task, note, expense, or message. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `caption` | `string \| number \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `size_bytes` | `number \| string \| null` | No | — |
+
+
+
+---
+

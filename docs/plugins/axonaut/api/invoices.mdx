@@ -1,0 +1,722 @@
+---
+title: "Axonaut API: Invoices"
+sidebarTitle: "Invoices"
+description: "Axonaut API reference for Invoices: 5 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Issue an invoice. It gets a legal number, and the API can't change or delete it. Its date can't be before the one of the last invoice. A line without id and internal_id makes a new product, also when its product_code exists. For a credit note, use negative quantities and the original invoice in origin_invoice_id, which goes to the e-invoicing platform.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.invoices.create({
+	body: {
+		company_id: 3,
+		date: '2026-12-31T10:00:00+01:00',
+		due_date: '2027-01-31T10:00:00+01:00',
+		products: [{
+			id: 12,
+			quantity: 2,
+			price: 150,
+			tax_rate: 20,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id?: string | number | null,
+  employee_email?: string,
+  company_address_id?: string | number | null,
+  contract_id?: string | number,
+  project_id?: string | number | null,
+  origin_invoice_id?: string | number | null,
+  date?: string,
+  due_date?: string,
+  service_start_date?: string,
+  service_end_date?: string,
+  business_manager?: string | null,
+  order_number?: string,
+  global_discount_flat?: number,
+  global_discount_percent?: number,
+  global_discount_comments?: string,
+  deposit_type?: 1 | 2 | 3,
+  deposit_percent?: number,
+  deposit_flat?: number,
+  mandatory_mentions?: string,
+  payment_terms?: string,
+  theme_id?: string | number,
+  allow_gocardless_payment?: boolean,
+  allow_stripe_payment?: boolean,
+  allow_paypal_payment?: boolean,
+  allow_transfer_payment?: boolean,
+  products: {
+    id?: string | number,
+    internal_id?: string | number,
+    product_code?: string,
+    name?: string,
+    price?: number,
+    tax_rate?: number,
+    tax_rate_ids?: number[],
+    quantity?: number,
+    unit?: string,
+    description?: string,
+    chapter?: string,
+    discount_percent?: number,
+    discount_flat?: number,
+    unit_job_costing?: number
+  }[],
+  delivery_address?: {
+    company_name?: string | null,
+    contact_name?: string | null,
+    street?: string | null,
+    zip_code?: string | number | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `paid_date` | `string \| null` | No | — |
+| `delivery_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `deposits` | `object \| null` | No | — |
+| `advance_type` | `string \| null` | No | — |
+| `discounts` | `object \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `mandatory_mentions` | `string \| null` | No | — |
+| `payment_terms` | `string \| null` | No | — |
+| `theme_id` | `string \| number \| null` | No | — |
+| `outstanding_amount` | `number \| string \| null` | No | — |
+| `frequency_in_months` | `number \| string \| null` | No | — |
+| `business_user` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `paid_invoice_pdf` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `is_imported` | `boolean \| null` | No | — |
+| `invoice_lines` | `object[] \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `delivery_address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deposits full type">
+
+```text
+{
+  deposit_percent?: number | string | null,
+  deposit_flat?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  amount?: number | string | null,
+  amount_with_tax?: number | string | null,
+  comments?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  rate?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_name?: string | null,
+  product_code?: string | null,
+  name?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  details?: string | null,
+  total_pre_tax_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  chapter?: string | null,
+  accounting_code?: string | null,
+  unit_job_costing?: number | string | null,
+  taxes?: {
+    id?: string | number | null,
+    rate?: number | string | null,
+    name?: string | null,
+    accounting_code?: number | string | null
+  }[] | null,
+  discounts?: {
+    amount?: number | string | null,
+    amount_with_tax?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  company_name?: string | null,
+  contact_name?: string | null,
+  zip_code?: number | string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_address full type">
+
+```text
+{
+  company_name?: string | null,
+  contact_name?: string | null,
+  zip_code?: number | string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`invoices.download`
+
+Download an invoice as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.invoices.download({ invoiceId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get one invoice with its lines, payments and balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.invoices.get({ invoiceId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `paid_date` | `string \| null` | No | — |
+| `delivery_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `deposits` | `object \| null` | No | — |
+| `advance_type` | `string \| null` | No | — |
+| `discounts` | `object \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `mandatory_mentions` | `string \| null` | No | — |
+| `payment_terms` | `string \| null` | No | — |
+| `theme_id` | `string \| number \| null` | No | — |
+| `outstanding_amount` | `number \| string \| null` | No | — |
+| `frequency_in_months` | `number \| string \| null` | No | — |
+| `business_user` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `paid_invoice_pdf` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `is_imported` | `boolean \| null` | No | — |
+| `invoice_lines` | `object[] \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `delivery_address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deposits full type">
+
+```text
+{
+  deposit_percent?: number | string | null,
+  deposit_flat?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  amount?: number | string | null,
+  amount_with_tax?: number | string | null,
+  comments?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  rate?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_name?: string | null,
+  product_code?: string | null,
+  name?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  details?: string | null,
+  total_pre_tax_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  chapter?: string | null,
+  accounting_code?: string | null,
+  unit_job_costing?: number | string | null,
+  taxes?: {
+    id?: string | number | null,
+    rate?: number | string | null,
+    name?: string | null,
+    accounting_code?: number | string | null
+  }[] | null,
+  discounts?: {
+    amount?: number | string | null,
+    amount_with_tax?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  is_supplier?: boolean | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  company_name?: string | null,
+  contact_name?: string | null,
+  zip_code?: number | string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_address full type">
+
+```text
+{
+  company_name?: string | null,
+  contact_name?: string | null,
+  zip_code?: number | string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices by number, date, reference or whether they are paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.invoices.list({ date_after: '01/12/2026', is_paid: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | No | Search for the Invoice which number is the specified character string |
+| `internal_ref` | `string` | No | Search for the Invoice which internal reference is the specified character string |
+| `date_before` | `string` | No | Invoice date prior to the given date (format DD/MM/YYYY) |
+| `date_after` | `string` | No | Invoice date after the given date (format DD/MM/YYYY) |
+| `paid_date` | `string` | No | Invoice date of payment (format DD/MM/YYYY) |
+| `is_paid` | `boolean` | No | Filters all paid or unpaid invoices (true or false) |
+| `is_imported` | `boolean` | No | Filters all manually imported invoices (true or false) |
+| `updated_before` | `string` | No | Last changed before this day, such as 31/12/2026. |
+| `updated_after` | `string` | No | Last changed after this day, such as 31/12/2026. |
+| `creation_date_before` | `string` | No | Invoice creation date prior to the given date (format DD/MM/YYYY) |
+| `creation_date_after` | `string` | No | Invoice creation date after given date (format DD/MM/YYYY) |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | null,
+  date?: string | null,
+  sent_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null,
+  delivery_date?: string | null,
+  last_update_date?: string | null,
+  tax_amount?: number | string | null,
+  total?: number | string | null,
+  deposits?: {
+    deposit_percent?: number | string | null,
+    deposit_flat?: number | string | null
+  } | null,
+  advance_type?: string | null,
+  discounts?: {
+    amount?: number | string | null,
+    amount_with_tax?: number | string | null,
+    comments?: string | null
+  } | null,
+  taxes?: {
+    rate?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  currency?: string | null,
+  margin?: number | string | null,
+  mandatory_mentions?: string | null,
+  payment_terms?: string | null,
+  theme_id?: string | number | null,
+  outstanding_amount?: number | string | null,
+  frequency_in_months?: number | string | null,
+  business_user?: string | null,
+  public_path?: string | null,
+  paid_invoice_pdf?: string | null,
+  customer_portal_url?: string | null,
+  contract_id?: string | number | null,
+  project_id?: string | number | null,
+  is_imported?: boolean | null,
+  invoice_lines?: {
+    product_id?: string | number | null,
+    product_name?: string | null,
+    product_code?: string | null,
+    name?: string | null,
+    price?: number | string | null,
+    quantity?: number | string | null,
+    unit?: string | null,
+    details?: string | null,
+    total_pre_tax_amount?: number | string | null,
+    total_tax_amount?: number | string | null,
+    total_amount?: number | string | null,
+    chapter?: string | null,
+    accounting_code?: string | null,
+    unit_job_costing?: number | string | null,
+    taxes?: {
+      id?: string | number | null,
+      rate?: number | string | null,
+      name?: string | null,
+      accounting_code?: number | string | null
+    }[] | null,
+    discounts?: {
+      amount?: number | string | null,
+      amount_with_tax?: number | string | null
+    }[] | null
+  }[] | null,
+  company?: {
+    id?: string | number | null,
+    name?: string | null,
+    is_supplier?: boolean | null,
+    is_prospect?: boolean | null,
+    is_customer?: boolean | null
+  } | null,
+  billing_address?: {
+    company_name?: string | null,
+    contact_name?: string | null,
+    zip_code?: number | string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  delivery_address?: {
+    company_name?: string | null,
+    contact_name?: string | null,
+    zip_code?: number | string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`invoices.listByCompany`
+
+List the invoices of one company.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.invoices.listByCompany({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | No | Search for the Invoice which number is the specified character string |
+| `internal_ref` | `string` | No | Search for the Invoice which internal reference is the specified character string |
+| `date_before` | `string` | No | Invoice date prior to the given date (format DD/MM/YYYY) |
+| `date_after` | `string` | No | Invoice date after the given date (format DD/MM/YYYY) |
+| `paid_date` | `string` | No | Invoice date of payment (format DD/MM/YYYY) |
+| `is_paid` | `boolean` | No | Filters all paid or unpaid invoices (true or false) |
+| `is_imported` | `boolean` | No | Filters all manually imported invoices (true or false) |
+| `updated_before` | `string` | No | Last changed before this day, such as 31/12/2026. |
+| `updated_after` | `string` | No | Last changed after this day, such as 31/12/2026. |
+| `creation_date_before` | `string` | No | Invoice creation date prior to the given date (format DD/MM/YYYY) |
+| `creation_date_after` | `string` | No | Invoice creation date after given date (format DD/MM/YYYY) |
+| `companyId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | null,
+  date?: string | null,
+  sent_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null,
+  delivery_date?: string | null,
+  last_update_date?: string | null,
+  tax_amount?: number | string | null,
+  total?: number | string | null,
+  deposits?: {
+    deposit_percent?: number | string | null,
+    deposit_flat?: number | string | null
+  } | null,
+  advance_type?: string | null,
+  discounts?: {
+    amount?: number | string | null,
+    amount_with_tax?: number | string | null,
+    comments?: string | null
+  } | null,
+  taxes?: {
+    rate?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  currency?: string | null,
+  margin?: number | string | null,
+  mandatory_mentions?: string | null,
+  payment_terms?: string | null,
+  theme_id?: string | number | null,
+  outstanding_amount?: number | string | null,
+  frequency_in_months?: number | string | null,
+  business_user?: string | null,
+  public_path?: string | null,
+  paid_invoice_pdf?: string | null,
+  customer_portal_url?: string | null,
+  contract_id?: string | number | null,
+  project_id?: string | number | null,
+  is_imported?: boolean | null,
+  invoice_lines?: {
+    product_id?: string | number | null,
+    product_name?: string | null,
+    product_code?: string | null,
+    name?: string | null,
+    price?: number | string | null,
+    quantity?: number | string | null,
+    unit?: string | null,
+    details?: string | null,
+    total_pre_tax_amount?: number | string | null,
+    total_tax_amount?: number | string | null,
+    total_amount?: number | string | null,
+    chapter?: string | null,
+    accounting_code?: string | null,
+    unit_job_costing?: number | string | null,
+    taxes?: {
+      id?: string | number | null,
+      rate?: number | string | null,
+      name?: string | null,
+      accounting_code?: number | string | null
+    }[] | null,
+    discounts?: {
+      amount?: number | string | null,
+      amount_with_tax?: number | string | null
+    }[] | null
+  }[] | null,
+  company?: {
+    id?: string | number | null,
+    name?: string | null,
+    is_supplier?: boolean | null,
+    is_prospect?: boolean | null,
+    is_customer?: boolean | null
+  } | null,
+  billing_address?: {
+    company_name?: string | null,
+    contact_name?: string | null,
+    zip_code?: number | string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  delivery_address?: {
+    company_name?: string | null,
+    contact_name?: string | null,
+    zip_code?: number | string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

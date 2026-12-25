@@ -1,0 +1,1162 @@
+---
+title: "Productive API: Tasks"
+sidebarTitle: "Tasks"
+description: "Productive API reference for Tasks: 10 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`tasks.copy`
+
+Copy a task or make one from a template. private says whether only project members can see the copy. Clients who see its place can see the others.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.tasks.copy({
+	body: {
+		private: true,
+		title: 'Draft the launch plan',
+		project_id: '31002',
+		task_list_id: '7781',
+		template_id: '120',
+		workflow_status_id: '101',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  copy_as_task_template?: boolean,
+  copy_assignee?: boolean,
+  copy_attachments?: boolean,
+  copy_closed_subtasks?: boolean,
+  copy_closed_todos?: boolean,
+  copy_comments?: boolean,
+  copy_custom_fields?: boolean,
+  copy_date?: boolean,
+  copy_description?: boolean,
+  copy_estimate?: boolean,
+  copy_open_subtasks?: boolean,
+  copy_open_todos?: boolean,
+  copy_repeat?: boolean,
+  copy_subscribers?: boolean,
+  copy_tags?: boolean,
+  copy_task_dependencies?: boolean,
+  private: boolean,
+  template_description?: string,
+  title: string,
+  parent_task_id?: string | number,
+  project_id: string | number,
+  task_list_id?: string | number | null,
+  template_id: string | number,
+  workflow_status_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Add a task to a project. Take task_list_id from taskLists.list and workflow_status_id from workflowStatuses.list. A new task can be seen by clients who have access to the project. The organization's automations may message people or clients.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.tasks.create({
+	body: {
+		due_date: '2026-06-15',
+		title: 'Draft the launch plan',
+		task_list_id: '7781',
+		workflow_status_id: '101',
+		project_id: '31002',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  due_time?: string | null,
+  custom_fields?: Record<string, JsonValue>,
+  description?: string | null,
+  due_date?: string | null,
+  initial_estimate?: number | null,
+  remaining_time?: number | null,
+  repeat_on_date?: string | null,
+  repeat_on_interval?: number | null,
+  repeat_on_monthday?: number | number[] | null,
+  repeat_on_weekday?: number[],
+  repeat_schedule_id?: 1 | 2 | 3 | 4 | null,
+  skip_reposition?: boolean,
+  start_date?: string | null,
+  tag_list?: string[],
+  title: string,
+  type_id?: 1 | 3 | null,
+  service_id?: string | number | null,
+  subscriber_ids?: (string | number)[],
+  task_list_id: string | number,
+  workflow_status_id: string | number,
+  assignee_id?: string | number | null,
+  attachment_ids?: (string | number)[],
+  parent_task_id?: string | number | null,
+  project_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.tasks.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, project, creator, assignee, last_actor, task_list, parent_task, root_task, workflow_status, service, repeated_task, template_object, attachments, custom_field_people, custom_field_attachments, placeholder_usages, todos, subtasks, task_dependencies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks by project, assignee, status, due date, tags or text.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.tasks.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: bookable_after, bookable_before, template_id, trackable_by_person_id, booked_time, description, future_booked_time, left_to_schedule_time, net_unplanned_time, level, root_task_id, tags, after, assignee_id, before, billable_time, closed_after, closed_at, closed_before, company_id, created_at, creator_id, custom_fields, date_range, dependency_type, due_date, due_date_after, due_date_before, due_date_new, due_date_on, folder_id, folder_name, folder_status, full_query, id, initial_estimate, last_activity, last_activity_after, last_activity_before, last_actor_id, overdue_status, parent_task_id, person_type, project_id, project_manager_id, project_type, public_access, query, query_extended, remaining_time, repeating, service_id, start_date, start_date_after, start_date_before, status, subscriber_id, subtask, task_list_id, task_list_name, task_list_status, task_number, task_type and more. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: assignee_name, billable_time, closed_at, company_name, created_at, creator_name, custom_fields, due_date, folder_name, folder_position, id, initial_estimate, last_activity, last_activity_at, last_actor_name, number, placement, project_name, remaining_time, start_date, task_list_name, task_list_position, task_number, title, updated_at, worked_time, workflow_status_name, workflow_status_position. |
+| `include` | `string[]` | No | Linked records to return in full: organization, project, creator, assignee, last_actor, task_list, parent_task, root_task, workflow_status, service, repeated_task, template_object, attachments, custom_field_people, custom_field_attachments, placeholder_usages, todos, subtasks, task_dependencies. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `after` | `""` | No | Send an empty text to read the whole list, then follow links.next with nextLink. Not together with page. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`tasks.move`
+
+Move a task to another task list, project or parent task. A project with another workflow needs one of its statuses in workflow_status_id. Clients who see the new place can see the task there, unless it is private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.tasks.move({
+	id: '120',
+	body: { task_list_id: '12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  task_list_id?: string | number | null,
+  workflow_status_id?: string | number,
+  parent_task_id?: string | number | null,
+  project_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveDependent
+
+`tasks.moveDependent`
+
+Move the dates of a task and of all tasks that wait for it by a number of days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.tasks.moveDependent({
+	id: '120',
+	body: { days_count: 60 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  days_count?: number,
+  skip_root_task?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tasks.remove`
+
+Delete a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.tasks.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## reposition
+
+`tasks.reposition`
+
+Move a task between two others in its list. With subtask true, it moves among its sister tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.tasks.reposition({
+	id: '120',
+	body: { move_after_id: 555 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  move_after_id?: string | number | null,
+  move_before_id?: string | number | null,
+  subtask?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPrivacy
+
+`tasks.setPrivacy`
+
+Choose whether only project members can see a task. false can show it to clients who have access to the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.tasks.setPrivacy({
+	id: '120',
+	body: { private: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  private?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To move it, use tasks.move. To show or hide it from clients, use tasks.setPrivacy.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.tasks.update({
+	id: '120',
+	body: {
+		custom_fields: { 1234: 'Gold' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  custom_fields?: Record<string, JsonValue>,
+  description?: string | null,
+  due_date?: string | null,
+  due_time?: string | null,
+  initial_estimate?: number | null,
+  remaining_time?: number | null,
+  repeat_on_date?: string | null,
+  repeat_on_interval?: number | null,
+  repeat_on_monthday?: number | number[] | null,
+  repeat_on_weekday?: number[],
+  repeat_schedule_id?: 1 | 2 | 3 | 4 | null,
+  skip_reposition?: boolean,
+  start_date?: string | null,
+  tag_list?: string[],
+  title?: string,
+  type_id?: 1 | 3 | null,
+  service_id?: string | number | null,
+  subscriber_ids?: (string | number)[],
+  workflow_status_id?: string | number,
+  assignee_id?: string | number | null,
+  attachment_ids?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2218 @@
+---
+title: "SmartSuite API reference"
+sidebarTitle: "API"
+description: "API reference for the SmartSuite plugin in Corsair: every `smartsuite.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Comments
+
+### assign
+
+`comments.assign`
+
+Add a comment to a record and assign it to a member, who gets it as a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.comments.assign({
+	body: {
+		application: '640a3811c9d3ea77099331e7',
+		record: '640a385d0a86e2924f8dd382',
+		message: { html: '<b>A test</b>' },
+		assigned_to: '63a1f65723aaf6bcb564b1f1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  application: string,
+  record: string,
+  message: {
+    html: string
+  } | {
+    data: Record<string, JsonValue>
+  },
+  parent_comment?: string,
+  assigned_to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `record` | `string \| null` | No | — |
+| `member` | `string \| null` | No | — |
+| `message` | `Record<string, JsonValue> \| null` | No | — |
+| `parent_comment` | `string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `followers` | `string[] \| null` | No | — |
+
+
+
+---
+
+### create
+
+`comments.create`
+
+Add a comment to a record, or answer one. Members who can see the record can read it, and its followers may get a notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.comments.create({
+	body: {
+		application: '640a3811c9d3ea77099331e7',
+		record: '640a385d0a86e2924f8dd382',
+		message: { html: '<b>A test</b>' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  application: string,
+  record: string,
+  message: {
+    html: string
+  } | {
+    data: Record<string, JsonValue>
+  },
+  parent_comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `record` | `string \| null` | No | — |
+| `member` | `string \| null` | No | — |
+| `message` | `Record<string, JsonValue> \| null` | No | — |
+| `parent_comment` | `string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `followers` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`comments.list`
+
+List the comments on a record, a table or a solution. Without any of them you get all comments of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.comments.list({ record: '640a385d0a86e2924f8dd382' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `string` | No | — |
+| `application` | `string` | No | The table ID. |
+| `solution` | `string` | No | — |
+| `next` | `string` | No | next of the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  record?: string | null,
+  member?: string | null,
+  message?: Record<string, JsonValue> | null,
+  parent_comment?: string | null,
+  assigned_to?: string | null,
+  created_on?: string | null,
+  followers?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### create
+
+`fields.create`
+
+Add a field at the end of a table. The reply is empty: read the field with tables.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.fields.create({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		field: {
+			slug: 's1a2b3c4d5',
+			label: 'Budget',
+			field_type: 'numberfield',
+			params: { required: false },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  field: {
+    slug: string,
+    label: string,
+    field_type: string,
+    icon?: string,
+    params: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### createMany
+
+`fields.createMany`
+
+Add several fields to a table. Files, formulas, checklists and some other types only work one at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.fields.createMany({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		fields: [{
+			slug: 's1a2b3c4d5',
+			label: 'Budget',
+			field_type: 'numberfield',
+			params: { required: false },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields: {
+    slug: string,
+    label: string,
+    field_type: string,
+    icon?: string,
+    params: Record<string, JsonValue>
+  }[],
+  set_as_visible_fields_in_reports?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`fields.delete`
+
+Delete a field with its values in all records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.fields.delete({
+	tableId: '6451093119bcf22befaed847',
+	body: { slug: 'due_date' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slug: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `solution` | `string \| null` | No | — |
+| `structure` | `object[] \| null` | No | — |
+| `primary_field` | `string \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="structure full type">
+
+```text
+{
+  slug: string,
+  label?: string | null,
+  field_type?: string | null,
+  params?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`fields.update`
+
+Change a field. Send it whole, with every setting from tables.get: settings you leave out are lost. Changing the type changes the stored values. Without set_is_migrating such a change succeeds and changes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.fields.update({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		slug: 's1a2b3c4d5',
+		label: 'Total budget',
+		field_type: 'numberfield',
+		params: { required: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `set_is_migrating` | `1` | No | Needed when the field type changes. Without it the call succeeds and changes nothing. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slug: string,
+  label: string,
+  field_type: string,
+  icon?: string,
+  params: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## Files
+
+### attach
+
+`files.attach`
+
+Put files from public links in a files field of a record. SmartSuite does not say whether files already in the field stay, so read the record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.files.attach({
+	tableId: '6451093119bcf22befaed847',
+	recordId: '645109df887911e1871054b7',
+	field: 's8f2c1d9e0',
+	urls: ['https://picsum.photos/200/300'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `recordId` | `number \| string` | Yes | — |
+| `field` | `string` | Yes | The slug of a files and images field. |
+| `urls` | `string[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### createPublicUrl
+
+`files.createPublicUrl`
+
+Get a public link to a file. Anyone with the link can open the file, for 20 years.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.files.createPublicUrl({ fileHandle: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileHandle` | `number \| string` | Yes | The handle of the file, from a files field of a record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## Members
+
+### list
+
+`members.list`
+
+List the people in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.members.list({
+	limit: 50,
+	offset: 0,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | 100 by default. |
+| `offset` | `number` | No | How many to skip: add up the pages you have read. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: {
+    operator: and | or,
+    fields: {
+      field: string,
+      comparison: string,
+      value?: JsonValue
+    }[]
+  } | {
+  },
+  sort?: {
+    field: string,
+    direction: asc | desc
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `items` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### update
+
+`members.update`
+
+Change any field of a member, including email, role and status, which decide who gets in and what they can do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.members.update({
+	memberId: '63a1f65723aaf6bcb564b1f1',
+	body: { role: '3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### updateProfile
+
+`members.updateProfile`
+
+Change the profile of a member: job, department, texts, language or social links.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.members.updateProfile({
+	memberId: '63a1f65723aaf6bcb564b1f1',
+	body: { language: 'en', job_title: 'Tester' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  job_title?: string,
+  department?: string,
+  company_name?: string,
+  about_me?: string,
+  timezone?: string,
+  language?: string,
+  locale?: string,
+  skills?: string[],
+  hobbies?: string[],
+  certifications?: string[],
+  linkedin?: string[],
+  twitter?: string[],
+  facebook?: string[],
+  instagram?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## Records
+
+### create
+
+`records.create`
+
+Add a record to a table. Automations of the workspace can run, and assigning someone can notify them.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.records.create({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		title: 'Record 1',
+		status: { value: 'in_progress' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### createMany
+
+`records.createMany`
+
+Add up to 25 records. SmartSuite does not check here that required fields are filled. Automations of the workspace can run, and assigning someone can notify them.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.records.createMany({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		items: [{
+			title: 'Record 1',
+			status: { value: 'in_progress' },
+		}, { title: 'Record 2' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+### delete
+
+`records.delete`
+
+Move a record to the trash. records.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.records.delete({ tableId: '6451093119bcf22befaed847', recordId: '645109df887911e1871054b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `recordId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### deleteMany
+
+`records.deleteMany`
+
+Move up to 25 records to the trash. records.restore brings them back. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error on updates, and does not say what it does here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.records.deleteMany({
+	tableId: '6451093119bcf22befaed847',
+	fields: ['id'],
+	body: {
+		items: ['6418b7a1f2f4056dd0279a54', '6418b7a2fe6b4a731195c245'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `fields` | `string[]` | No | Only these fields in the reply, such as id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+### get
+
+`records.get`
+
+Read one record. Fields without a value are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.records.get({ tableId: '6451093119bcf22befaed847', recordId: '645109df887911e1871054b7', hydrated: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `recordId` | `number \| string` | Yes | — |
+| `hydrated` | `boolean` | No | Names instead of IDs. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### list
+
+`records.list`
+
+List or search the records of a table. Filter and sort by field slug, which tables.get shows. No records can also mean a wrong slug or comparison in the filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.records.list({
+	tableId: '6451093119bcf22befaed847',
+	limit: 50,
+	offset: 0,
+	body: {
+		filter: {
+			operator: 'and',
+			fields: [{ field: 'status', comparison: 'is_not', value: 'Complete' }],
+		},
+		sort: [{ field: 'title', direction: 'asc' }],
+		hydrated: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `limit` | `number` | No | 100 by default. |
+| `offset` | `number` | No | How many to skip: add up the pages you have read. |
+| `all` | `boolean` | No | Also deleted records. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: {
+    operator: and | or,
+    fields: {
+      field: string,
+      comparison: string,
+      value?: JsonValue
+    }[]
+  } | {
+  },
+  sort?: {
+    field: string,
+    direction: asc | desc
+  }[],
+  hydrated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `items` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### listDeleted
+
+`records.listDeleted`
+
+List the deleted records of a solution. records.restore brings one back.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.records.listDeleted({
+	preview: true,
+	body: { solution_id: '645570f23f026ab0fbd0f60c' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview` | `boolean` | No | Only a few fields of each. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  solution_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+### replace
+
+`records.replace`
+
+Replace a record. Every field you leave out is cleared. records.update keeps them. Automations of the workspace can run, and assigning someone can notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.records.replace({
+	tableId: '6451093119bcf22befaed847',
+	recordId: '645109df887911e1871054b7',
+	body: {
+		title: 'Record 1',
+		status: { value: 'in_progress' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `recordId` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### replaceMany
+
+`records.replaceMany`
+
+Replace up to 25 records. Every field you leave out is cleared in each of them. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error. Automations of the workspace can run, and assigning someone can notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.records.replaceMany({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		items: [{ id: '646e62ac4a12462be0d6fb01', title: 'record 1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+### restore
+
+`records.restore`
+
+Bring a deleted record back. SmartSuite adds "(Restored)" to its title.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.records.restore({ tableId: '6451093119bcf22befaed847', recordId: '645109df887911e1871054b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `recordId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### update
+
+`records.update`
+
+Change a record. Fields you leave out stay. A list you send, such as people, links or choices, is sent as the whole value: SmartSuite does not say that it adds to the stored one. Automations of the workspace can run, and assigning someone can notify them.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.records.update({
+	tableId: '6451093119bcf22befaed847',
+	recordId: '645109df887911e1871054b7',
+	body: {
+		title: 'Record 1',
+		status: { value: 'in_progress' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `recordId` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### updateMany
+
+`records.updateMany`
+
+Change up to 25 records. Fields you leave out stay. A list you send, such as people, links or choices, is sent as the whole value: SmartSuite does not say that it adds to the stored one. IDs that do not exist are skipped without an error, so compare the IDs in the reply. Automations of the workspace can run, and assigning someone can notify them.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.records.updateMany({
+	tableId: '6451093119bcf22befaed847',
+	body: {
+		items: [{ id: '646e62ac4a12462be0d6fb01', title: 'record 1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## Solutions
+
+### copyToWorkspace
+
+`solutions.copyToWorkspace`
+
+Copy a solution to another workspace, where other people can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.solutions.copyToWorkspace({
+	body: {
+		solution_id: '645570f23f026ab0fbd0f60c',
+		name: 'Test 1 Copy',
+		copy_records: true,
+		copy_comments: false,
+		to_workspace: 's25rfeyv',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  solution_id: string,
+  name: string,
+  copy_records: boolean,
+  copy_comments: boolean,
+  to_workspace: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`solutions.create`
+
+Create an empty solution.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.solutions.create({
+	body: { name: 'New Solution', logo_icon: 'overline', logo_color: '#3A86FF' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  logo_icon?: string,
+  logo_color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `records_count` | `number \| null` | No | — |
+| `last_access` | `string \| null` | No | — |
+
+
+
+---
+
+### duplicate
+
+`solutions.duplicate`
+
+Copy a solution within the workspace. The reply is empty: find the copy with solutions.list. SmartSuite does not say whether its automations are copied switched on, so check them there.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.solutions.duplicate({
+	body: {
+		solution_id: '645570f23f026ab0fbd0f60c',
+		name: 'Test 1 Copy',
+		copy_records: true,
+		copy_comments: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  solution_id: string,
+  name: string,
+  copy_records: boolean,
+  copy_comments: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`solutions.get`
+
+Read one solution with its permissions and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.solutions.get({ solutionId: '645570f23f026ab0fbd0f60c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `solutionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `records_count` | `number \| null` | No | — |
+| `last_access` | `string \| null` | No | — |
+
+
+
+---
+
+### isNameFree
+
+`solutions.isNameFree`
+
+Check whether a solution name is still free.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.solutions.isNameFree({
+	body: { name: 'Test 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_unique` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`solutions.list`
+
+List the solutions of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.solutions.list({
+	fields: ['id', 'name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Only these properties, such as id and name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  permissions?: Record<string, JsonValue> | null,
+  records_count?: number | null,
+  last_access?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tables
+
+### create
+
+`tables.create`
+
+Create a table in a solution, with at least one field.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.tables.create({
+	body: {
+		name: 'New Table',
+		solution: '645570f23f026ab0fbd0f60c',
+		structure: [{ slug: 'name', label: 'Name', field_type: 'textfield' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  solution: string,
+  structure: {
+    slug: string,
+    label: string,
+    field_type: string,
+    icon?: string,
+    params?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `solution` | `string \| null` | No | — |
+| `structure` | `object[] \| null` | No | — |
+| `primary_field` | `string \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="structure full type">
+
+```text
+{
+  slug: string,
+  label?: string | null,
+  field_type?: string | null,
+  params?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tables.get`
+
+Read a table with its fields. Records use the slug of each field.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.tables.get({ tableId: '6451093119bcf22befaed847' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `fields` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `solution` | `string \| null` | No | — |
+| `structure` | `object[] \| null` | No | — |
+| `primary_field` | `string \| null` | No | — |
+| `permissions` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="structure full type">
+
+```text
+{
+  slug: string,
+  label?: string | null,
+  field_type?: string | null,
+  params?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tables.list`
+
+List the tables of the workspace or of one solution, with their fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.tables.list({
+	solution: '645570f23f026ab0fbd0f60c',
+	fields: ['id', 'name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `solution` | `string` | No | The solution ID. |
+| `fields` | `string[]` | No | Only these properties, such as id, name and solution. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  solution?: string | null,
+  structure?: {
+    slug: string,
+    label?: string | null,
+    field_type?: string | null,
+    params?: Record<string, JsonValue> | null
+  }[] | null,
+  primary_field?: string | null,
+  permissions?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Teams
+
+### create
+
+`teams.create`
+
+Create a team. Its members get the access that solutions give the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.teams.create({
+	body: {
+		name: 'My New Team',
+		owners: ['63a1f65723aaf6bcb564b1f1'],
+		members: [],
+		color: '#0C41F3',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  owners: string[],
+  members: string[],
+  color: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### list
+
+`teams.list`
+
+List the teams of the workspace with their members.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.teams.list({
+	limit: 50,
+	offset: 0,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | 100 by default. |
+| `offset` | `number` | No | How many to skip: add up the pages you have read. |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: {
+    operator: and | or,
+    fields: {
+      field: string,
+      comparison: string,
+      value?: JsonValue
+    }[]
+  } | {
+  },
+  sort?: {
+    field: string,
+    direction: asc | desc
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `items` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## Views
+
+### create
+
+`views.create`
+
+Create a view of a table. is_private keeps it to yourself.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsuite.api.views.create({
+	body: {
+		application: '6451093119bcf22befaed847',
+		solution: '645570f23f026ab0fbd0f60c',
+		label: 'Open work',
+		view_mode: 'grid',
+		is_private: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  application: string,
+  solution: string,
+  label: string,
+  view_mode: string,
+  description?: string,
+  autosave?: boolean,
+  is_locked?: boolean,
+  order?: number,
+  map_state?: Record<string, JsonValue>,
+  state?: Record<string, JsonValue>,
+  is_private?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+
+
+
+---
+
+### createShared
+
+`views.createShared`
+
+Create a view of a table and share it by a public link without a password. Set a password in SmartSuite itself, so it is not kept with the approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.views.createShared({
+	body: {
+		application: '6451093119bcf22befaed847',
+		solution: '645570f23f026ab0fbd0f60c',
+		label: 'Open work',
+		view_mode: 'grid',
+		sharing_enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  application: string,
+  solution: string,
+  label: string,
+  view_mode: string,
+  description?: string,
+  autosave?: boolean,
+  is_locked?: boolean,
+  order?: number,
+  map_state?: Record<string, JsonValue>,
+  state?: Record<string, JsonValue>,
+  sharing_enabled: true,
+  sharing_allow_copy?: boolean,
+  sharing_allow_export?: boolean,
+  sharing_allow_open_record?: boolean,
+  sharing_allow_all_fields?: boolean,
+  sharing_show_toolbar?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+
+
+
+---
+
+### listRecords
+
+`views.listRecords`
+
+Read the records that a view shows, with its filter and sort.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.views.listRecords({ tableId: '6451093119bcf22befaed847', report: '65ce93e5e6bd79eeaf3704aa', with_empty_values: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | The table ID. |
+| `report` | `string` | Yes | The view ID. It is in the address of the view. |
+| `with_empty_values` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `Record<string, JsonValue>[]` | Yes | — |
+| `related_records` | `Record<string, JsonValue>[] \| null` | No | — |
+| `fields` | `string[] \| null` | No | — |
+| `total_records_count` | `number \| null` | No | — |
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Collect record changes of a solution, and ping an address of yours. If this waits for approval, the whole address is stored with the request. The ping only says that something changed: read it with webhooks.listEvents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.webhooks.create({
+	body: {
+		webhook: {
+			locator: { solution_id: '645570f23f026ab0fbd0f60c' },
+			kinds: ['RECORD_CREATED'],
+			filter: {
+				solution: {},
+			},
+			notification_status: {
+				enabled: { url: 'https://example.org/hook' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook: {
+    locator: {
+      solution_id: string
+    },
+    kinds: (RECORD_CREATED | RECORD_UPDATED | RECORD_DELETED)[],
+    filter: {
+      solution: {
+      }
+    } | {
+      applications: {
+        application_ids: string[]
+      }
+    } | {
+      application: {
+        application_id: string,
+        field_ids: string[]
+      }
+    },
+    notification_status?: {
+      enabled: {
+        url: string
+      }
+    } | {
+      disabled: {
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  webhook_id: string,
+  locator?: Record<string, JsonValue> | null,
+  filter?: Record<string, JsonValue> | null,
+  kinds?: string[] | null,
+  notification_status?: Record<string, JsonValue> | null,
+  system_status?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook with all events it collected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.webhooks.delete({
+	body: { webhook_id: '2f7cc6e0-b709-4b04-964a-3706c89c78e3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Read one webhook with its state.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.webhooks.get({
+	body: { webhook_id: '2f7cc6e0-b709-4b04-964a-3706c89c78e3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  webhook_id: string,
+  locator?: Record<string, JsonValue> | null,
+  filter?: Record<string, JsonValue> | null,
+  kinds?: string[] | null,
+  notification_status?: Record<string, JsonValue> | null,
+  system_status?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the webhooks of a solution. SmartSuite does not sign them.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.webhooks.list({
+	body: { solution_id: '645570f23f026ab0fbd0f60c', page_size: '50' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  solution_id: string,
+  page_size?: string,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  webhook_id: string,
+  locator?: Record<string, JsonValue> | null,
+  filter?: Record<string, JsonValue> | null,
+  kinds?: string[] | null,
+  notification_status?: Record<string, JsonValue> | null,
+  system_status?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEvents
+
+`webhooks.listEvents`
+
+Read the record changes a webhook collected, with new and old values. Read them once every 7 days, or SmartSuite switches the webhook off and later deletes it.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsuite.api.webhooks.listEvents({
+	body: { webhook_id: '2f7cc6e0-b709-4b04-964a-3706c89c78e3', page_size: '50' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_id: string,
+  page_size?: string,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id: string,
+  kind?: string | null,
+  event_at?: string | null,
+  record_event_data?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change a webhook. Send it whole, with its address: SmartSuite refuses a part, and replies show only the host of the address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsuite.api.webhooks.update({
+	body: {
+		webhook: {
+			webhook_id: '2f7cc6e0-b709-4b04-964a-3706c89c78e3',
+			locator: { solution_id: '645570f23f026ab0fbd0f60c' },
+			kinds: ['RECORD_CREATED'],
+			filter: {
+				solution: {},
+			},
+			notification_status: {
+				disabled: {},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook: {
+    webhook_id: string,
+    locator: {
+      solution_id: string
+    },
+    kinds: (RECORD_CREATED | RECORD_UPDATED | RECORD_DELETED)[],
+    filter: {
+      solution: {
+      }
+    } | {
+      applications: {
+        application_ids: string[]
+      }
+    } | {
+      application: {
+        application_id: string,
+        field_ids: string[]
+      }
+    },
+    notification_status?: {
+      enabled: {
+        url: string
+      }
+    } | {
+      disabled: {
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  webhook_id: string,
+  locator?: Record<string, JsonValue> | null,
+  filter?: Record<string, JsonValue> | null,
+  kinds?: string[] | null,
+  notification_status?: Record<string, JsonValue> | null,
+  system_status?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
