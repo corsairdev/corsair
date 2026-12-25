@@ -220,7 +220,16 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			expect(error.message).not.toContain('private');
 		}
 });
+// Each of these publishes, shares, or replaces or removes something saved.
+it.each(['bookmarks.publish'] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
 it.each<[string, Json, string]>([
+	[
+		'bookmarks.publish',
+		{ bookmark_id: 1, body: { section: 'archive' } },
+		'body.section',
+	],
 	['bookmarks.list', { folder_id: 1, tag: 'a' }, 'tag'],
 	['bookmarks.list', { section: 'folder' }, 'folder_id'],
 	['bookmarks.save', { body: { url: 'ftp://example.org' } }, 'body.url'],
@@ -400,4 +409,52 @@ it('sends an Instaparser key only where the article is read', async () => {
 	});
 	await call('folders.list', {}, ctx);
 	expect(JSON.stringify(spy.mock.calls[2])).not.toContain('parser');
+});
+const file = {
+	base64: Buffer.from('# Notes').toString('base64'),
+	filename: 'notes.md',
+};
+const url = 'https://example.com/article';
+const html = { private_source: 'Email', content: '<p>Hi</p>' };
+const intoFolder: [string, (folder: number) => Json][] = [
+	['bookmarks.save', (folder_id) => ({ body: { url, folder_id } })],
+	['bookmarks.savePrivate', (folder_id) => ({ body: { ...html, folder_id } })],
+	[
+		'bookmarks.move',
+		(id) => ({ bookmark_id: 1, body: { section: String(id) } }),
+	],
+	['bookmarks.uploadFile', (folder_id) => ({ file, folder_id })],
+];
+describe.each(intoFolder)('%s into a folder', (id, args) => {
+	const folders = [
+		{ id: 99, title: 'Shared', public: true },
+		{ id: 100, title: 'Private', public: false },
+		{ id: 101, title: 'Unclear' },
+	];
+	it.each([
+		[99, 'That folder is public. Use bookmarks.publish'],
+		[101, "didn't confirm that the folder exists and is private"],
+		[7, "didn't confirm that the folder exists and is private"],
+	])('refuses folder %s and sends nothing', async (folder, text) => {
+		const spy = mock().mockImplementation(async () =>
+			Response.json({ folders }),
+		);
+		await expect(call(id, args(folder))).rejects.toThrow(text);
+		expect(spy).toHaveBeenCalledTimes(1);
+		expect(spy.mock.calls[0]![1]?.method).toBe('GET');
+	});
+	it('refuses when the folders cannot be read', async () => {
+		const spy = mock().mockResolvedValueOnce(
+			Response.json({}, { status: 500 }),
+		);
+		await expect(call(id, args(100))).rejects.toThrow('folders.list failed');
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
+	it('goes ahead with a private one', async () => {
+		const spy = mock()
+			.mockResolvedValueOnce(Response.json({ folders }))
+			.mockResolvedValueOnce(Response.json({ id: 1, folder_id: 100 }));
+		expect(await call(id, args(100))).toEqual({ id: 1, folder_id: 100 });
+		expect(spy.mock.calls[1]![1]?.method).toBe('POST');
+	});
 });

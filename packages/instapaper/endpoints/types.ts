@@ -102,9 +102,7 @@ const placed = {
 	description: z.string().optional(),
 	folder_id: identifier
 		.optional()
-		.describe(
-			'Save it in this folder. A public folder shows it on the profile.',
-		),
+		.describe('Save it in this folder. A public folder is refused.'),
 	archived: z.boolean().optional().describe('Save it straight to the archive.'),
 	tags: z
 		.array(z.strictObject({ name: tagName }))
@@ -213,6 +211,15 @@ export const instapaperEndpointInputSchemas = {
 				.string()
 				.regex(/^(archive|home|\d+)$/)
 				.describe('archive, home, or the id of a folder as text.'),
+		}),
+	}),
+	'bookmarks.publish': z.strictObject({
+		bookmark_id: segment.describe('The id from bookmarks.list.'),
+		body: z.strictObject({
+			section: z
+				.string()
+				.regex(/^\d+$/)
+				.describe('The id of the folder as text.'),
 		}),
 	}),
 	'bookmarks.like': z.strictObject({
@@ -326,6 +333,7 @@ export const instapaperEndpointOutputSchemas = {
 	'bookmarks.savePrivate': bookmark,
 	'bookmarks.update': bookmark,
 	'bookmarks.move': bookmark,
+	'bookmarks.publish': bookmark,
 	'bookmarks.like': bookmark,
 	'bookmarks.unlike': bookmark,
 	'bookmarks.updateTags': z.looseObject({

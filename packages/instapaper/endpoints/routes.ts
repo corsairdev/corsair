@@ -51,7 +51,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			"Save an article by its address. One that is already saved is updated with what you send and moves to the top of the list. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.",
+			"Save an article by its address. One that is already saved is updated with what you send and moves to the top of the list. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.",
 	},
 	'bookmarks.savePrivate': {
 		method: 'POST',
@@ -59,7 +59,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			"Save a text that has no public address, such as an email or a report, as HTML. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.",
+			"Save a text that has no public address, such as an email or a report, as HTML. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.",
 	},
 	'bookmarks.update': {
 		method: 'POST',
@@ -67,7 +67,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the title, description or reading progress of a saved article. What you leave out stays as it is.',
+			'Change the title, description or reading progress of a saved article. What you leave out stays as it is. An article in a public folder shows the change on the profile.',
 	},
 	'bookmarks.move': {
 		method: 'POST',
@@ -75,14 +75,23 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Move an article to the archive, back to the home list, or into a folder. Articles in a public folder show on the profile.',
+			'Move an article to the archive, back to the home list, or into a folder. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it.',
+	},
+	'bookmarks.publish': {
+		method: 'POST',
+		path: '/bookmarks/{bookmark_id}/move',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			"Move an article into a public folder. Anyone can then see it on the person's public profile, a private text included. Automations the person set up, such as in IFTTT, can run on it.",
 	},
 	'bookmarks.like': {
 		method: 'POST',
 		path: '/bookmarks/{bookmark_id}/like',
 		query: [],
 		riskLevel: 'write',
-		description: 'Like an article.',
+		description:
+			'Like an article. Instapaper does not say whether likes show on a public profile. Automations the person set up, such as in IFTTT, can run on it.',
 	},
 	'bookmarks.unlike': {
 		method: 'DELETE',
@@ -97,7 +106,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add tags to an article or take them off. Tags you leave out stay. The reply lists all tags of the article.',
+			'Add tags to an article or take them off. Tags you leave out stay. The reply lists all tags of the article. Automations the person set up, such as in IFTTT, can run on it.',
 	},
 	'bookmarks.delete': {
 		method: 'DELETE',
@@ -190,7 +199,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Highlight a passage in an article, with a note if you like. Accounts without Premium get five a month.',
+			'Highlight a passage in an article, with a note if you like. Accounts without Premium get five a month. Automations the person set up, such as in IFTTT, can run on it.',
 	},
 	'highlights.delete': {
 		method: 'DELETE',

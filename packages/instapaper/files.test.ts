@@ -16,7 +16,11 @@ it.each([
 	['notes', 'text/x-markdown', 'text/markdown'],
 ])('uploads %s as text', async (filename, contentType, expected) => {
 	const reply = { id: 12345, title: 'Notes', category: 6 };
-	const spy = mock().mockResolvedValueOnce(Response.json(reply));
+	const spy = mock()
+		.mockResolvedValueOnce(
+			Response.json({ folders: [{ id: 99, title: 'Notes', public: false }] }),
+		)
+		.mockResolvedValueOnce(Response.json(reply));
 	expect(
 		await upload(ctx, {
 			file: file(filename, contentType),
@@ -25,7 +29,7 @@ it.each([
 			tags: ['Work'],
 		}),
 	).toEqual(reply);
-	const [url, init] = spy.mock.calls[0]!;
+	const [url, init] = spy.mock.calls[1]!;
 	expect(String(url)).toBe('https://www.instapaper.com/api/2/bookmarks/upload');
 	const headers = new Headers(init?.headers);
 	expect(headers.get('Authorization')).toBe('Bearer mock-access');

@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
-import { send, withReconnect } from '../client';
+import { refusePublicFolder, send, withReconnect } from '../client';
 import type { InstapaperContext } from '../index';
 import type { Route } from './routes';
 import { instapaperEndpointOutputSchemas as outputs } from './types';
@@ -12,9 +12,7 @@ const input = z.strictObject({
 	folder_id: z
 		.union([z.number().int(), z.string().regex(/^\d+$/)])
 		.optional()
-		.describe(
-			'Save it in this folder. A public folder shows it on the profile.',
-		),
+		.describe('Save it in this folder. A public folder is refused.'),
 	archived: z
 		.boolean()
 		.optional()
@@ -32,7 +30,7 @@ const route: Route = {
 	query: [],
 	riskLevel: 'write',
 	description:
-		'Save a plain text or Markdown file of up to 5 MB to read later. It needs Instapaper Premium. A file that is already saved moves to the folder you name instead of being saved twice.',
+		'Save a plain text or Markdown file of up to 5 MB to read later. It needs Instapaper Premium. A file that is already saved moves to the folder you name instead of being saved twice. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it.',
 };
 export const fileMeta = {
 	[name]: { description: route.description, riskLevel: 'write' as const },
@@ -66,6 +64,9 @@ export const uploadFile: CorsairEndpoint<
 				'.',
 		);
 	const { folder_id, archived, tags } = parsed.data;
+	await withReconnect(ctx, 'write', () =>
+		refusePublicFolder(ctx.key, name, folder_id),
+	);
 	const { file, filename } = await resolveFileInput(parsed.data.file, {
 		maxBytes: MAX_BYTES,
 		httpsOnly: true,

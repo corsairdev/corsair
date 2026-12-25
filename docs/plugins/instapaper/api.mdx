@@ -134,7 +134,7 @@ await corsair.instapaper.api.bookmarks.getContent({ bookmark_id: 12345 });
 
 `bookmarks.like`
 
-Like an article.
+Like an article. Instapaper does not say whether likes show on a public profile. Automations the person set up, such as in IFTTT, can run on it.
 
 **Risk:** `write`
 
@@ -337,7 +337,7 @@ await corsair.instapaper.api.bookmarks.listChanges({ since: 1755000000, limit: 5
 
 `bookmarks.move`
 
-Move an article to the archive, back to the home list, or into a folder. Articles in a public folder show on the profile.
+Move an article to the archive, back to the home list, or into a folder. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it.
 
 **Risk:** `write`
 
@@ -497,11 +497,94 @@ await corsair.instapaper.api.bookmarks.parseHtml({
 
 ---
 
+### publish
+
+`bookmarks.publish`
+
+Move an article into a public folder. Anyone can then see it on the person's public profile, a private text included. Automations the person set up, such as in IFTTT, can run on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapaper.api.bookmarks.publish({
+	bookmark_id: 12345,
+	body: { section: '99' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark_id` | `number \| string` | Yes | The id from bookmarks.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  section: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `time` | `number \| string \| null` | No | When it was saved, in Unix seconds. |
+| `pubtime` | `number \| string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `private_source` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | 0 article, 1 email, 2 video, 3 PDF, 4 social, 5 text, 6 Markdown. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  percentage?: number | string | null,
+  timestamp?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  slug?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### save
 
 `bookmarks.save`
 
-Save an article by its address. One that is already saved is updated with what you send and moves to the top of the list. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.
+Save an article by its address. One that is already saved is updated with what you send and moves to the top of the list. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.
 
 **Risk:** `write`
 
@@ -595,7 +678,7 @@ await corsair.instapaper.api.bookmarks.save({
 
 `bookmarks.savePrivate`
 
-Save a text that has no public address, such as an email or a report, as HTML. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.
+Save a text that has no public address, such as an email or a report, as HTML. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it. Save only what the person asked for: Instapaper's terms bar apps from adding articles on their own, such as from a feed.
 
 **Risk:** `write`
 
@@ -752,7 +835,7 @@ await corsair.instapaper.api.bookmarks.unlike({ bookmark_id: 12345 });
 
 `bookmarks.update`
 
-Change the title, description or reading progress of a saved article. What you leave out stays as it is.
+Change the title, description or reading progress of a saved article. What you leave out stays as it is. An article in a public folder shows the change on the profile.
 
 **Risk:** `write`
 
@@ -842,7 +925,7 @@ await corsair.instapaper.api.bookmarks.update({
 
 `bookmarks.updateTags`
 
-Add tags to an article or take them off. Tags you leave out stay. The reply lists all tags of the article.
+Add tags to an article or take them off. Tags you leave out stay. The reply lists all tags of the article. Automations the person set up, such as in IFTTT, can run on it.
 
 **Risk:** `write`
 
@@ -926,7 +1009,7 @@ await corsair.instapaper.api.bookmarks.updateTags({
 
 `bookmarks.uploadFile`
 
-Save a plain text or Markdown file of up to 5 MB to read later. It needs Instapaper Premium. A file that is already saved moves to the folder you name instead of being saved twice.
+Save a plain text or Markdown file of up to 5 MB to read later. It needs Instapaper Premium. A file that is already saved moves to the folder you name instead of being saved twice. It refuses a public folder: bookmarks.publish does that. Automations the person set up, such as in IFTTT, can run on it.
 
 **Risk:** `write`
 
@@ -942,7 +1025,7 @@ await corsair.instapaper.api.bookmarks.uploadFile({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
-| `folder_id` | `number \| string` | No | Save it in this folder. A public folder shows it on the profile. |
+| `folder_id` | `number \| string` | No | Save it in this folder. A public folder is refused. |
 | `archived` | `boolean` | No | Save it straight to the archive. Ignored with a folder_id. |
 | `tags` | `string[]` | No | Tag names. New ones are created. |
 
@@ -1199,7 +1282,7 @@ await corsair.instapaper.api.folders.reorder({
 
 `highlights.create`
 
-Highlight a passage in an article, with a note if you like. Accounts without Premium get five a month.
+Highlight a passage in an article, with a note if you like. Accounts without Premium get five a month. Automations the person set up, such as in IFTTT, can run on it.
 
 **Risk:** `write`
 

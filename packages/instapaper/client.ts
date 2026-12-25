@@ -307,7 +307,51 @@ export async function withReconnect<T>(
 		throw error;
 	}
 }
-export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withReconnect(ctx, routes[id].riskLevel, () =>
-		send(ctx.key, id, args, routes[id]),
+/** Everyone can see a public folder, so only bookmarks.publish may fill one. */
+export async function refusePublicFolder(
+	credential: string,
+	id: string,
+	folder: Unchecked,
+) {
+	if (folder === undefined || !/^\d+$/.test(String(folder))) return;
+	const reply = await send(
+		credential,
+		'folders.list',
+		{},
+		routes['folders.list'],
 	);
+	const folders: Unchecked =
+		reply && typeof reply === 'object' && 'folders' in reply
+			? reply.folders
+			: undefined;
+	const found: Unchecked = Array.isArray(folders)
+		? folders.find((one) => String(one?.id) === String(folder))
+		: undefined;
+	const isPublic =
+		found && typeof found === 'object' && 'public' in found
+			? found.public
+			: undefined;
+	if (isPublic === false) return;
+	throw new Error(
+		'Instapaper ' +
+			id +
+			' was not sent. ' +
+			(isPublic === true
+				? 'That folder is public. Use bookmarks.publish to put an article in it.'
+				: "Instapaper didn't confirm that the folder exists and is private."),
+	);
+}
+// Where these name a folder. bookmarks.uploadFile checks its own.
+const target: Partial<Record<Id, 'folder_id' | 'section'>> = {
+	'bookmarks.save': 'folder_id',
+	'bookmarks.savePrivate': 'folder_id',
+	'bookmarks.move': 'section',
+};
+export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
+	withReconnect(ctx, routes[id].riskLevel, async () => {
+		const field = target[id];
+		// The input schema has made body an object.
+		if (field)
+			await refusePublicFolder(ctx.key, id, (args.body as Fields)[field]);
+		return send(ctx.key, id, args, routes[id]);
+	});
