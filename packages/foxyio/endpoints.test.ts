@@ -47,6 +47,14 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 }
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
+const itemOf = (kind: string) => ({
+	_links: {
+		['fx:' + kind.slice(0, -1)]: {
+			href: 'https://api.foxycart.com/' + kind + '/77',
+		},
+	},
+	name: 'basic',
+});
 const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
 // Resolves with the refusal, so its fields can be checked.
@@ -66,14 +74,17 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = mock();
+	const { cartOnly } = byId[c.id]!;
+	if (cartOnly) spy.mockResolvedValueOnce(Response.json(itemOf('carts')));
+	spy.mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(spy).toHaveBeenCalledTimes(cartOnly ? 2 : 1);
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -92,12 +103,14 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
 it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
@@ -231,6 +244,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 it.each([
 	'transactions.refund',
 	'carts.charge',
+	'carts.createLink',
 	'subscriptions.update',
 	'subscriptions.keep',
 	'subscriptions.chargePastDue',
@@ -302,6 +316,35 @@ it.each<[string, Json, string]>([
 		{ webhook_id: 1, body: { url: 'https://example.org/***' } },
 		'body.url',
 	],
+	['stores.get', { store_id: 1, zoom: 'payment_gateways' }, 'request'],
+	[
+		'coupons.update',
+		{ coupon_id: 1, body: { number_of_uses_allowed: -1 } },
+		'body.number_of_uses_allowed',
+	],
+	[
+		'coupons.update',
+		{ coupon_id: 1, body: { number_of_uses_allowed: 1.5 } },
+		'body.number_of_uses_allowed',
+	],
+	[
+		'giftCardCodes.update',
+		{ gift_card_code_id: 1, body: { current_balance: -5 } },
+		'body.current_balance',
+	],
+	[
+		'giftCardCodes.update',
+		{ gift_card_code_id: 1, body: { customer_id: 0 } },
+		'body.customer_id',
+	],
+	[
+		'subscriptions.update',
+		{ subscription_id: 1, body: { past_due_amount: -10 } },
+		'body.past_due_amount',
+	],
+	['cartItems.update', { item_id: 1, body: { quantity: 0 } }, 'body.quantity'],
+	['cartItems.update', { item_id: 1, body: { price: -1 } }, 'body.price'],
+	['taxes.update', { tax_id: 1, body: { rate: 0 } }, 'body.rate'],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -347,6 +390,7 @@ it('leaves out passwords, signing keys and the link that signs a customer in', a
 		'encryption_key',
 		'webhook_key',
 		'sub_token',
+		'/receipt?id=',
 	])
 		expect([name, sent.includes(name), shown.includes(name)]).toEqual([
 			name,
@@ -354,6 +398,34 @@ it('leaves out passwords, signing keys and the link that signs a customer in', a
 			false,
 		]);
 });
+it.each([
+	['cartItems.update', { body: { quantity: 3 } }],
+	['cartItems.delete', {}],
+	['cartItems.addOption', { body: { name: 'Size', value: 'Large' } }],
+])(
+	'%s refuses an item of a paid order and an item it cannot read',
+	async (id, args) => {
+		const spy = mock()
+			.mockResolvedValueOnce(Response.json(itemOf('transactions')))
+			.mockResolvedValueOnce(Response.json({ _links: {}, name: 'basic' }))
+			.mockResolvedValueOnce(new Response(''))
+			.mockResolvedValueOnce(Response.json({}, { status: 500 }));
+		await expect(call(id, { item_id: 5, ...args })).rejects.toThrow(
+			'it belongs to transaction 77',
+		);
+		for (let i = 0; i < 2; i++)
+			await expect(call(id, { item_id: 5, ...args })).rejects.toThrow(
+				'not in an open cart',
+			);
+		await expect(call(id, { item_id: 5, ...args })).rejects.toThrow('500');
+		expect(spy).toHaveBeenCalledTimes(4);
+		for (const [url, init] of spy.mock.calls)
+			expect([init?.method, String(url)]).toEqual([
+				'GET',
+				'https://api.foxycart.com/items/5',
+			]);
+	},
+);
 it('keeps what a store saves in its own fields', async () => {
 	const values = { encryption_key: 'a', nested: { password_hash: 'b' } };
 	mock().mockResolvedValueOnce(
@@ -371,7 +443,7 @@ it('shows the host of a webhook address only, also inside another record', async
 	};
 	const store = {
 		_links: {},
-		webhook_url: url,
+		webhook_url: 'https://example.org/#private',
 		_embedded: { 'fx:webhooks': [webhook] },
 	};
 	mock()

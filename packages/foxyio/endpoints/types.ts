@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// z.json() stands where the reference gives no shape, or where people choose the
+// names of the fields themselves.
+
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
@@ -24,7 +27,7 @@ const day = z
 	.regex(/^\d{4}-\d\d-\d\d$/)
 	.refine(exists, 'Use a date that exists');
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
-const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 // Foxy writes switches as true, 1 or "1", depending on the record.
 const flag = z.union([z.boolean(), z.number()]);
 const related = z
@@ -40,6 +43,10 @@ const categoryUri = z
 	.describe(
 		'https://api.foxycart.com/item_categories/ followed by the ID, from itemCategories.list.',
 	);
+const expiry = z
+	.string()
+	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:?\d\d)$/)
+	.refine(exists, 'Use a date that exists');
 const positive = z.union([
 	z.number().int().positive(),
 	z.string().regex(/^[1-9]\d*$/),
@@ -67,7 +74,7 @@ const paging = {
 			z
 				.string()
 				.regex(
-					/^(?!(?:limit|offset|order|zoom|fields|summary\w*)$)[a-z_][\w:\[\] -]*$/,
+					/^(?!(?:limit|offset|order|zoom|fields|summary\w*)$)[a-z_][-\w:\[\] ]*$/,
 				),
 			z.string(),
 		)
@@ -159,7 +166,6 @@ const storeCustomersCustomerRecord = z.looseObject({
 	last_name: z.string().nullish(),
 	email: z.string().nullish(),
 	tax_id: z.string().nullish(),
-	password: z.string().nullish(),
 	password_hash_type: z.string().nullish(),
 	forgot_password_timestamp: z.string().nullish(),
 	is_anonymous: flag.nullish(),
@@ -239,7 +245,6 @@ const storeTransactionsTransactionRecord = z.looseObject({
 	date_created: z.string().nullish(),
 	date_modified: z.string().nullish(),
 	related: related,
-	receipt_url: z.string().nullish(),
 });
 const storeCartsCartItemsItemRecord = z.looseObject({
 	id: z.number().nullish(),
@@ -722,7 +727,7 @@ const storeWebhooksWebhookRecord = z.looseObject({
 
 export const foxyioEndpointInputSchemas = {
 	'account.get': z.strictObject({}),
-	'stores.get': z.strictObject({ store_id: positive, zoom: zoom }),
+	'stores.get': z.strictObject({ store_id: positive }),
 	'stores.listUsers': z.strictObject({
 		store_id: positive,
 		limit: paging.limit,
@@ -1206,13 +1211,14 @@ export const foxyioEndpointInputSchemas = {
 				frequency: frequency
 					.optional()
 					.describe(
-						'This determines how often this subscription will be processed. The format is a number followed by a date type such as d (day), w (week), m (month), or y (year). You can also use .5m for twice a month.',
+						'This determines how often this subscription will be processed. The format is a number followed by a date type such as d (day), w (week), m (month), or y (year). You can also use .5m for twice a month. The format must be valid, such as 1m, 3w, 45d, etc.',
 					),
 				past_due_amount: z
 					.number()
+					.min(0)
 					.optional()
 					.describe(
-						"If a subscription payment is missed, this amount will be increased by that payment. The next time the subscription runs, it will be charged automatically, depending on your store's subscription settings.",
+						"If a subscription payment is missed, this amount will be increased by that payment. The next time the subscription runs, it will be charged automatically, depending on your store's subscription settings. In the store's currency, such as 19.95, not cents.",
 					),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
@@ -1283,13 +1289,13 @@ export const foxyioEndpointInputSchemas = {
 			customer_email: email
 				.optional()
 				.describe(
-					'This value will be populated when customer_uri is set, but can be set separately (for instance, if the customer is unknown or new).',
+					'This value will be populated when customer_uri is set, but can be set separately (for instance, if the customer is unknown or new). Note that setting customer_uri will overwrite this value, and you will receive an error if you set both customer_email and customer_uri with a mismatched email address.',
 				),
 			use_customer_shipping_address: z
 				.boolean()
 				.optional()
 				.describe(
-					"This value determines how an attached customer's addresses should be handled in the event the cart resource is POSTed to. When false, the customer's billing address will be used for both the billing and shipping addresses.",
+					"This value determines how an attached customer's addresses should be handled in the event the cart resource is POSTed to. When false, the customer's billing address will be used for both the billing and shipping addresses. True or false, 1 or 0.",
 				),
 			billing_first_name: z
 				.string()
@@ -1399,13 +1405,13 @@ export const foxyioEndpointInputSchemas = {
 				customer_email: email
 					.optional()
 					.describe(
-						'This value will be populated when customer_uri is set, but can be set separately (for instance, if the customer is unknown or new).',
+						'This value will be populated when customer_uri is set, but can be set separately (for instance, if the customer is unknown or new). Note that setting customer_uri will overwrite this value, and you will receive an error if you set both customer_email and customer_uri with a mismatched email address.',
 					),
 				use_customer_shipping_address: z
 					.boolean()
 					.optional()
 					.describe(
-						"This value determines how an attached customer's addresses should be handled in the event the cart resource is POSTed to. When false, the customer's billing address will be used for both the billing and shipping addresses.",
+						"This value determines how an attached customer's addresses should be handled in the event the cart resource is POSTed to. When false, the customer's billing address will be used for both the billing and shipping addresses. True or false, 1 or 0.",
 					),
 				billing_first_name: z
 					.string()
@@ -1528,29 +1534,34 @@ export const foxyioEndpointInputSchemas = {
 			name: z.string().max(255).describe('The name of this item.'),
 			price: z
 				.number()
+				.min(0)
 				.describe(
-					'The price of this item. This represents the base price of the item before any item option modifiers.',
+					"The price of this item. This represents the base price of the item before any item option modifiers. In the store's currency, such as 19.95, not cents.",
 				),
 			quantity: z
 				.number()
+				.positive()
 				.optional()
 				.describe(
 					'The number of items in the cart or transaction. When adding products to the cart, if all properties are identical, the quantity will be incremented accordingly. Default: 1',
 				),
 			quantity_min: z
 				.number()
+				.min(0)
 				.optional()
 				.describe(
 					'Minimum quantity that should be allowed per product, per cart. If the quantity is less than this, the quantity will be updated automatically to this number.',
 				),
 			quantity_max: z
 				.number()
+				.min(0)
 				.optional()
 				.describe(
 					'Maximum quantity that should be allowed per product, per cart. If the quantity is more than this, the quantity will be updated automatically to this amount.',
 				),
 			weight: z
 				.number()
+				.min(0)
 				.optional()
 				.describe(
 					"This item's per-item weight, used for shipping rate requests.",
@@ -1572,7 +1583,7 @@ export const foxyioEndpointInputSchemas = {
 			subscription_frequency: frequency
 				.optional()
 				.describe(
-					'This determines how often this subscription will be processed. The format is a number followed by a date type such as d (day), w (week), m (month), or y (year). You can also use .5m for twice a month.',
+					'This determines how often this subscription will be processed. The format is a number followed by a date type such as d (day), w (week), m (month), or y (year). You can also use .5m for twice a month. Read only if connected to an existing subscription.',
 				),
 			subscription_start_date: day
 				.optional()
@@ -1598,12 +1609,14 @@ export const foxyioEndpointInputSchemas = {
 				),
 			url: z
 				.url()
+				.max(200)
 				.optional()
 				.describe(
 					'The full item url for the customer to view this item online.',
 				),
 			image: z
 				.url()
+				.max(200)
 				.optional()
 				.describe(
 					'The full image url for the customer to view an image of this item online.',
@@ -1622,30 +1635,35 @@ export const foxyioEndpointInputSchemas = {
 				name: z.string().max(255).optional().describe('The name of this item.'),
 				price: z
 					.number()
+					.min(0)
 					.optional()
 					.describe(
-						'The price of this item. This represents the base price of the item before any item option modifiers.',
+						"The price of this item. This represents the base price of the item before any item option modifiers. In the store's currency, such as 19.95, not cents.",
 					),
 				quantity: z
 					.number()
+					.positive()
 					.optional()
 					.describe(
 						'The number of items in the cart or transaction. When adding products to the cart, if all properties are identical, the quantity will be incremented accordingly. Default: 1',
 					),
 				quantity_min: z
 					.number()
+					.min(0)
 					.optional()
 					.describe(
 						'Minimum quantity that should be allowed per product, per cart. If the quantity is less than this, the quantity will be updated automatically to this number.',
 					),
 				quantity_max: z
 					.number()
+					.min(0)
 					.optional()
 					.describe(
 						'Maximum quantity that should be allowed per product, per cart. If the quantity is more than this, the quantity will be updated automatically to this amount.',
 					),
 				weight: z
 					.number()
+					.min(0)
 					.optional()
 					.describe(
 						"This item's per-item weight, used for shipping rate requests.",
@@ -1667,7 +1685,7 @@ export const foxyioEndpointInputSchemas = {
 				subscription_frequency: frequency
 					.optional()
 					.describe(
-						'This determines how often this subscription will be processed. The format is a number followed by a date type such as d (day), w (week), m (month), or y (year). You can also use .5m for twice a month.',
+						'This determines how often this subscription will be processed. The format is a number followed by a date type such as d (day), w (week), m (month), or y (year). You can also use .5m for twice a month. Read only if connected to an existing subscription.',
 					),
 				subscription_start_date: day
 					.optional()
@@ -1693,12 +1711,14 @@ export const foxyioEndpointInputSchemas = {
 					),
 				url: z
 					.url()
+					.max(200)
 					.optional()
 					.describe(
 						'The full item url for the customer to view this item online.',
 					),
 				image: z
 					.url()
+					.max(200)
 					.optional()
 					.describe(
 						'The full image url for the customer to view an image of this item online.',
@@ -1724,7 +1744,7 @@ export const foxyioEndpointInputSchemas = {
 				.number()
 				.optional()
 				.describe(
-					'The price modifier for this item option. The price of the item in the cart will be adjusted by this amount because of this item option.',
+					"The price modifier for this item option. The price of the item in the cart will be adjusted by this amount because of this item option. Added to the price. In the store's currency, such as 19.95, not cents.",
 				),
 			weight_mod: z
 				.number()
@@ -1779,35 +1799,41 @@ export const foxyioEndpointInputSchemas = {
 				),
 			number_of_uses_allowed: z
 				.number()
+				.int()
+				.min(0)
 				.optional()
 				.describe(
 					'This is the total number of times this coupon is allowed to be used. This can be helpful for promotions that involve offering a discount to the first 100 customers, as an example, even though more than 100 coupon codes were given out.',
 				),
 			number_of_uses_allowed_per_customer: z
 				.number()
+				.int()
+				.min(0)
 				.optional()
 				.describe(
-					'If each customer is only allowed to use this coupon once, enter 1 here. This is based off of the customer email address, not a payment method, ip address, shipping address or browser cookie. Leave as 0 to ignore this feature.',
+					'If each customer is only allowed to use this coupon once, enter 1 here. This is based off of the customer email address, not a payment method, ip address, shipping address or browser cookie. Leave as 0 to ignore this feature. 0 means unlimited.',
 				),
 			number_of_uses_allowed_per_code: z
 				.number()
+				.int()
+				.min(0)
 				.optional()
 				.describe(
-					'If you want to limit the number of uses per individual coupon code, enter that number here. If you want each code to only be used once, enter 1 here. Leave as 0 to ignore this feature.',
+					'If you want to limit the number of uses per individual coupon code, enter that number here. If you want each code to only be used once, enter 1 here. Leave as 0 to ignore this feature. 0 means unlimited.',
 				),
 			product_code_restrictions: z
 				.string()
 				.max(5000)
 				.optional()
 				.describe(
-					'This limits which products the coupon will apply to. Enter a comma separated list of product codes or partial product codes, optionally using * as a wild card at the beginning, end, or middle of the value.',
+					'This limits which products the coupon will apply to. Enter a comma separated list of product codes or partial product codes, optionally using * as a wild card at the beginning, end, or middle of the value. Empty means every product.',
 				),
 			item_option_restrictions: z
 				.record(z.string(), z.json())
 				.nullable()
 				.optional()
 				.describe(
-					"This restricts the usage of a coupon code based on an item's item_option key and value.",
+					'This restricts the usage of a coupon code based on an item\'s item_option key and value. So `{"author": ["Agatha*", "*brown"]}` will match the item where item option "author" is "Agatha Christie" or "Dan Brown". null means every product.',
 				),
 			coupon_discount_type: z
 				.enum([
@@ -1870,17 +1896,19 @@ export const foxyioEndpointInputSchemas = {
 				.max(2000)
 				.optional()
 				.describe(
-					'A querystring-style filter for auto-applying based on customer attributes. For example, "attributes:name[auto_apply_coupons]=1" would auto-apply this coupon if the customer has a matching attribute.',
+					'A querystring-style filter for auto-applying based on customer attributes. For example, "attributes:name[auto_apply_coupons]=1" would auto-apply this coupon if the customer has a matching attribute. Empty means every customer.',
 				),
 			customer_subscription_restrictions: z
 				.string()
 				.max(200)
 				.optional()
 				.describe(
-					"List of product codes, comma-separated. This keys off a customer's active subscription codes. Allows for wildcards like the product code restrictions.",
+					"List of product codes, comma-separated. This keys off a customer's active subscription codes. Allows for wildcards like the product code restrictions. Empty means every customer.",
 				),
 			inclusive_tax_rate: z
 				.number()
+				.min(0)
+				.max(1)
 				.optional()
 				.describe(
 					'This parameter is used for coupon calculation amount in tax inclusive mode. Must be between 0 and 1.',
@@ -1912,35 +1940,41 @@ export const foxyioEndpointInputSchemas = {
 					),
 				number_of_uses_allowed: z
 					.number()
+					.int()
+					.min(0)
 					.optional()
 					.describe(
 						'This is the total number of times this coupon is allowed to be used. This can be helpful for promotions that involve offering a discount to the first 100 customers, as an example, even though more than 100 coupon codes were given out.',
 					),
 				number_of_uses_allowed_per_customer: z
 					.number()
+					.int()
+					.min(0)
 					.optional()
 					.describe(
-						'If each customer is only allowed to use this coupon once, enter 1 here. This is based off of the customer email address, not a payment method, ip address, shipping address or browser cookie. Leave as 0 to ignore this feature.',
+						'If each customer is only allowed to use this coupon once, enter 1 here. This is based off of the customer email address, not a payment method, ip address, shipping address or browser cookie. Leave as 0 to ignore this feature. 0 means unlimited.',
 					),
 				number_of_uses_allowed_per_code: z
 					.number()
+					.int()
+					.min(0)
 					.optional()
 					.describe(
-						'If you want to limit the number of uses per individual coupon code, enter that number here. If you want each code to only be used once, enter 1 here. Leave as 0 to ignore this feature.',
+						'If you want to limit the number of uses per individual coupon code, enter that number here. If you want each code to only be used once, enter 1 here. Leave as 0 to ignore this feature. 0 means unlimited.',
 					),
 				product_code_restrictions: z
 					.string()
 					.max(5000)
 					.optional()
 					.describe(
-						'This limits which products the coupon will apply to. Enter a comma separated list of product codes or partial product codes, optionally using * as a wild card at the beginning, end, or middle of the value.',
+						'This limits which products the coupon will apply to. Enter a comma separated list of product codes or partial product codes, optionally using * as a wild card at the beginning, end, or middle of the value. Empty means every product.',
 					),
 				item_option_restrictions: z
 					.record(z.string(), z.json())
 					.nullable()
 					.optional()
 					.describe(
-						"This restricts the usage of a coupon code based on an item's item_option key and value.",
+						'This restricts the usage of a coupon code based on an item\'s item_option key and value. So `{"author": ["Agatha*", "*brown"]}` will match the item where item option "author" is "Agatha Christie" or "Dan Brown". null means every product.',
 					),
 				coupon_discount_type: z
 					.enum([
@@ -2005,17 +2039,19 @@ export const foxyioEndpointInputSchemas = {
 					.max(2000)
 					.optional()
 					.describe(
-						'A querystring-style filter for auto-applying based on customer attributes. For example, "attributes:name[auto_apply_coupons]=1" would auto-apply this coupon if the customer has a matching attribute.',
+						'A querystring-style filter for auto-applying based on customer attributes. For example, "attributes:name[auto_apply_coupons]=1" would auto-apply this coupon if the customer has a matching attribute. Empty means every customer.',
 					),
 				customer_subscription_restrictions: z
 					.string()
 					.max(200)
 					.optional()
 					.describe(
-						"List of product codes, comma-separated. This keys off a customer's active subscription codes. Allows for wildcards like the product code restrictions.",
+						"List of product codes, comma-separated. This keys off a customer's active subscription codes. Allows for wildcards like the product code restrictions. Empty means every customer.",
 					),
 				inclusive_tax_rate: z
 					.number()
+					.min(0)
+					.max(1)
 					.optional()
 					.describe(
 						'This parameter is used for coupon calculation amount in tax inclusive mode. Must be between 0 and 1.',
@@ -2087,7 +2123,7 @@ export const foxyioEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'If you want to limit which products can use this gift card, you can enter a comma separated list of product codes or partial product codes using * as a wild card at the beginning or end of the value.',
+					'If you want to limit which products can use this gift card, you can enter a comma separated list of product codes or partial product codes using * as a wild card at the beginning or end of the value. Empty means every product.',
 				),
 		}),
 	}),
@@ -2115,8 +2151,12 @@ export const foxyioEndpointInputSchemas = {
 				),
 			current_balance: z
 				.number()
-				.describe('Current balance on the gift card. Format: Decimal'),
-			end_date: day
+				.min(0)
+				.describe(
+					"Current balance on the gift card. Format: Decimal In the store's currency, such as 19.95, not cents.",
+				),
+			end_date: z
+				.union([day, expiry])
 				.nullable()
 				.optional()
 				.describe(
@@ -2130,9 +2170,13 @@ export const foxyioEndpointInputSchemas = {
 			.strictObject({
 				current_balance: z
 					.number()
+					.min(0)
 					.optional()
-					.describe('Current balance on the gift card. Format: Decimal'),
-				end_date: day
+					.describe(
+						"Current balance on the gift card. Format: Decimal In the store's currency, such as 19.95, not cents.",
+					),
+				end_date: z
+					.union([day, expiry])
 					.nullable()
 					.optional()
 					.describe(
@@ -2140,6 +2184,8 @@ export const foxyioEndpointInputSchemas = {
 					),
 				customer_id: z
 					.number()
+					.int()
+					.positive()
 					.nullable()
 					.optional()
 					.describe(
@@ -2216,6 +2262,7 @@ export const foxyioEndpointInputSchemas = {
 					),
 				rate: z
 					.number()
+					.positive()
 					.optional()
 					.describe(
 						'The tax rate to be applied for this tax. For 10%, use 10. Greater than 0.',
@@ -2327,7 +2374,10 @@ export const foxyioEndpointInputSchemas = {
 					)
 					.optional(),
 				query: z.string().max(1000).optional(),
-				is_active: z.boolean().optional(),
+				is_active: z
+					.union([z.boolean(), z.literal(0), z.literal(1)])
+					.optional()
+					.describe('Foxy shows 1 or 0 here.'),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),

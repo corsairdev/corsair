@@ -38,6 +38,8 @@ export type Route = {
 	};
 	/** Shows whole webhook addresses. Only for the webhooks Corsair makes itself. */
 	rawUrls?: true;
+	/** Reads the item first, and refuses one that is not in an open cart. */
+	cartOnly?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -54,7 +56,7 @@ export const routes = {
 	'stores.get': {
 		method: 'GET',
 		path: '/stores/{store_id}',
-		query: ['zoom'],
+		query: [],
 		riskLevel: 'read',
 		description:
 			'Read the settings of a store. Its passwords and keys are left out.',
@@ -336,7 +338,7 @@ export const routes = {
 		query: ['zoom'],
 		riskLevel: 'read',
 		description:
-			'Read one transaction. zoom adds related records, such as items,payments,shipments.',
+			'Read one transaction. The link to its receipt is left out, because anyone can open it. zoom adds related records, such as items,payments,shipments.',
 	},
 	'transactions.update': {
 		method: 'PATCH',
@@ -351,7 +353,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Capture a transaction that was only authorized. The customer is charged. transactions.get shows the new status.',
+			'Capture a transaction that was only authorized. The customer is charged. It needs a store and gateway with transaction editing. transactions.get shows the new status.',
 	},
 	'transactions.void': {
 		method: 'POST',
@@ -359,7 +361,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Void a recent transaction, usually on the day it was made and before the gateway settles it. The customer is not charged. transactions.get shows the new status.',
+			'Undo a captured transaction, usually on the day it was made and before the gateway settles it. It does not work for a transaction that was only authorized, so it does not release a hold. It needs a store and gateway with transaction editing. transactions.get shows the new status.',
 	},
 	'transactions.refund': {
 		method: 'POST',
@@ -367,7 +369,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Refund a transaction in full through the payment gateway. The money goes back to the customer. The API has no partial refund. transactions.get shows the new status.',
+			'Refund a transaction in full through the payment gateway. The money goes back to the customer. It does not work for a transaction that was only authorized. The API has no partial refund. It needs a store and gateway with transaction editing. transactions.get shows the new status.',
 	},
 	'transactions.sendEmails': {
 		method: 'POST',
@@ -382,7 +384,8 @@ export const routes = {
 		path: '/transactions/{transaction_id}/items',
 		query: ['limit', 'offset', 'order', 'filter', 'zoom'],
 		riskLevel: 'read',
-		description: 'List the products bought in a transaction.',
+		description:
+			'List the products bought in a transaction. They belong to a paid order, so the cartItems operations refuse their IDs.',
 		spread: 'filter',
 	},
 	'transactions.listPayments': {
@@ -496,7 +499,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change when and how often a subscription charges the customer. A nearer next_transaction_date charges them sooner. past_due_amount can be charged on the next run.',
+			'Change when and how often a subscription charges the customer. A nearer next_transaction_date charges them sooner. past_due_amount can be charged on the next run. Foxy refuses changes to a legacy PayPal subscription, which PayPal bills.',
 	},
 	'subscriptions.cancel': {
 		method: 'PATCH',
@@ -592,15 +595,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Charge the saved card of the customer for everything in the cart, right now. It makes a transaction and deletes the cart. The cart needs a customer_id.',
+			'Charge the default saved card of the customer for everything in the cart, right now. An item with a subscription_frequency also starts a subscription, which charges again on its own. It makes a transaction and deletes the cart, so do not use it on the template of a subscription. The cart needs a customer_id.',
 	},
 	'carts.createLink': {
 		method: 'POST',
 		path: '/carts/{cart_id}/session',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Make a link that opens the cart in a browser, so that a customer can check out.',
+			'Make a link that opens the cart in a browser, so that a customer can check out. Anyone who has the link can open the cart, so give it to that customer only.',
 	},
 	'carts.delete': {
 		method: 'DELETE',
@@ -623,7 +626,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add a product to a cart with the name and price you give. Foxy keeps no product list, so nothing checks the price. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+			'Add a product to a cart with the name and price you give. Foxy keeps no product list, so nothing checks the price. With a subscription_frequency, paying for the cart starts a subscription. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
 	},
 	'cartItems.update': {
 		method: 'PATCH',
@@ -631,7 +634,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a product in a cart, such as its quantity or price. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+			'Change a product in a cart, such as its quantity or price. An ID from transactions.listItems belongs to a paid order, and is refused. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+		cartOnly: true,
 	},
 	'cartItems.delete': {
 		method: 'DELETE',
@@ -639,7 +643,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take a product out of a cart. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+			'Take a product out of a cart. An ID from transactions.listItems belongs to a paid order, and is refused. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+		cartOnly: true,
 	},
 	'cartItems.listOptions': {
 		method: 'GET',
@@ -656,7 +661,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add an option to a product in a cart. It can change the price. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+			'Add an option to a product in a cart. It can change the price. An ID from transactions.listItems belongs to a paid order, and is refused. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.',
+		cartOnly: true,
 	},
 	'cartCoupons.list': {
 		method: 'GET',
@@ -703,7 +709,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a discount. It is live as soon as it has a code, or at once with customer_auto_apply. coupon_discount_details holds the steps, such as 1-10 for 10 off from one product.',
+			'Create a discount. It is live as soon as it has a code, or at once with customer_auto_apply. coupon_discount_details holds the steps, such as 1-10 for 10 off from one product. Without limits or restrictions, anyone with a code can use it on every product any number of times.',
 	},
 	'coupons.update': {
 		method: 'PATCH',
@@ -711,7 +717,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a coupon. Checkouts use the new discount and limits at once.',
+			'Change a coupon. Checkouts use the new discount and limits at once. A use limit of 0 is unlimited, and an empty restriction opens the coupon to every product or customer. To stop a coupon, delete its codes with couponCodes.delete or set an end_date.',
 	},
 	'coupons.delete': {
 		method: 'DELETE',

@@ -54,7 +54,7 @@ const describe = (event: Event) =>
 	events[event] +
 	'. Foxy signs the record, not the name of the event or the store. Read the record with its ID before you act on it.' +
 	(event.endsWith('.refeed')
-		? ' Someone sent it again by hand, so it is not new.'
+		? ' Someone sent it by hand. You may have it already, or it may be one that never arrived.'
 		: '') +
 	(event === 'subscriptions.cancelled'
 		? ' It comes on the day the subscription ends, not when the customer cancels.'
@@ -159,10 +159,22 @@ async function hooksAt(ctx: Account, store_id: number, target: string) {
 // Kept beside the IDs, so that a webhook is only deleted while it still sends here.
 const markOf = (target: string) =>
 	createHash('sha256').update(target).digest('hex').slice(0, 16);
-const remove = (ctx: Account, webhook_id: string) =>
-	sendAuthorized(ctx, 'webhooks.delete', { webhook_id }).catch((error) => {
+// Someone may have pointed a webhook elsewhere since, or signed in to another store.
+async function remove(ctx: Account, webhook_id: string, mark?: string) {
+	try {
+		const hook = await sendAuthorized(
+			ctx,
+			'webhooks.get',
+			{ webhook_id },
+			{ ...routes['webhooks.get'], rawUrls: true },
+		);
+		const { url } = row.partial().safeParse(hook).data ?? {};
+		if (url && markOf(url) === mark)
+			await sendAuthorized(ctx, 'webhooks.delete', { webhook_id });
+	} catch (error) {
 		if (!missing(error)) throw error;
-	});
+	}
+}
 const missing = (error: Unchecked) =>
 	error instanceof ApiError && error.status === 404;
 
@@ -181,21 +193,18 @@ export const webhookContract = {
 	verify: (request, secret) => verify(request, secret),
 	eventName: ({ headers, rawBody }) => eventOf(headers, rawBody) ?? null, // A Foxy webhook covers one kind of record, so this makes one for each. The
 	// address belongs to this connection, so every webhook on it is ours.
-	async subscribe(ctx: Account, { target, secret, current }) {
+	async subscribe(ctx: Account, { target, secret }) {
 		const made: string[] = [];
 		try {
 			const store_id = await storeOf(ctx);
 			const before = await hooksAt(ctx, store_id, target);
-			const saved = current?.vendorId.split('@')[0]!.split(',') ?? [];
 			const kept: string[] = [];
 			for (const event_resource of resources) {
-				// One left by a failed try is not in the saved list. It is made again.
 				const good = before.find(
 					(h) =>
 						h.event_resource === event_resource &&
 						h.format === 'json' &&
-						Boolean(h.is_active) &&
-						saved.includes(String(h.id)),
+						Boolean(h.is_active),
 				);
 				if (good) {
 					// It may still have an older key.
@@ -221,13 +230,19 @@ export const webhookContract = {
 				made.push(String(id));
 				kept.push(String(id));
 			}
-			// The new ones work by now, so what is left of an older try can go.
+			// These work by now, so the setup is done. What is left of an older try can go,
+			// and one that can't be removed now is saved too, so that unsubscribe tries again.
 			for (const { id } of before)
-				if (!kept.includes(String(id))) await remove(ctx, String(id));
+				if (!kept.includes(String(id)))
+					await remove(ctx, String(id), markOf(target)).catch(() => {
+						kept.push(String(id));
+					});
 			return { vendorId: kept.join(',') + '@' + markOf(target) };
 		} catch (error) {
 			// Nothing would know about these. The first error says what went wrong.
-			await Promise.allSettled(made.map((id) => remove(ctx, id)));
+			await Promise.allSettled(
+				made.map((id) => remove(ctx, id, markOf(target))),
+			);
 			if (error instanceof ApiError && error.status === 403)
 				throw new WebhookSubscribeError('missing_scope', 'webhooks_write');
 			throw error;
@@ -235,19 +250,12 @@ export const webhookContract = {
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
 		const [ids = '', mark] = vendorId.split('@');
-		for (const webhook_id of ids.split(',').filter((v) => /^\d+$/.test(v))) {
-			// After a sign-in to another store, the same ID can be someone else's.
-			const hook = await sendAuthorized(
-				ctx,
-				'webhooks.get',
-				{ webhook_id },
-				{ ...routes['webhooks.get'], rawUrls: true },
-			).catch((error) => {
-				if (!missing(error)) throw error;
+		let failed: Unchecked;
+		for (const webhook_id of ids.split(',').filter((v) => /^\d+$/.test(v)))
+			await remove(ctx, webhook_id, mark).catch((error) => {
+				failed ??= error;
 			});
-			const { url } = row.partial().safeParse(hook).data ?? {};
-			if (url && markOf(url) === mark) await remove(ctx, webhook_id);
-		}
+		if (failed) throw failed;
 	},
 } satisfies PluginWebhookContract;
 

@@ -13,7 +13,7 @@ Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operati
 
 `transactions.capture`
 
-Capture a transaction that was only authorized. The customer is charged. transactions.get shows the new status.
+Capture a transaction that was only authorized. The customer is charged. It needs a store and gateway with transaction editing. transactions.get shows the new status.
 
 **Risk:** `destructive`
 
@@ -44,7 +44,7 @@ await corsair.foxyio.api.transactions.capture({ transaction_id: 123 });
 
 `transactions.get`
 
-Read one transaction. zoom adds related records, such as items,payments,shipments.
+Read one transaction. The link to its receipt is left out, because anyone can open it. zoom adds related records, such as items,payments,shipments.
 
 **Risk:** `read`
 
@@ -94,7 +94,6 @@ await corsair.foxyio.api.transactions.get({ transaction_id: 123 });
 | `date_created` | `string \| null` | No | — |
 | `date_modified` | `string \| null` | No | — |
 | `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
-| `receipt_url` | `string \| null` | No | — |
 
 
 
@@ -168,8 +167,7 @@ await corsair.foxyio.api.transactions.list({ store_id: 123, limit: 20 });
   folder_uri?: string | null,
   date_created?: string | null,
   date_modified?: string | null,
-  related?: Record<string, number> | null,
-  receipt_url?: string | null
+  related?: Record<string, number> | null
 }[]
 ```
 </Accordion>
@@ -364,7 +362,7 @@ await corsair.foxyio.api.transactions.listDiscounts({ transaction_id: 123, limit
 
 `transactions.listItems`
 
-List the products bought in a transaction.
+List the products bought in a transaction. They belong to a paid order, so the cartItems operations refuse their IDs.
 
 **Risk:** `read`
 
@@ -691,7 +689,7 @@ await corsair.foxyio.api.transactions.listTaxes({ transaction_id: 123, limit: 20
 
 `transactions.refund`
 
-Refund a transaction in full through the payment gateway. The money goes back to the customer. The API has no partial refund. transactions.get shows the new status.
+Refund a transaction in full through the payment gateway. The money goes back to the customer. It does not work for a transaction that was only authorized. The API has no partial refund. It needs a store and gateway with transaction editing. transactions.get shows the new status.
 
 **Risk:** `destructive`
 
@@ -817,7 +815,6 @@ await corsair.foxyio.api.transactions.update({
 | `date_created` | `string \| null` | No | — |
 | `date_modified` | `string \| null` | No | — |
 | `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
-| `receipt_url` | `string \| null` | No | — |
 
 
 
@@ -827,7 +824,7 @@ await corsair.foxyio.api.transactions.update({
 
 `transactions.void`
 
-Void a recent transaction, usually on the day it was made and before the gateway settles it. The customer is not charged. transactions.get shows the new status.
+Undo a captured transaction, usually on the day it was made and before the gateway settles it. It does not work for a transaction that was only authorized, so it does not release a hold. It needs a store and gateway with transaction editing. transactions.get shows the new status.
 
 **Risk:** `destructive`
 

@@ -108,6 +108,14 @@ const HIDDEN = [
 	'unified_order_entry_password',
 	'smtp_config',
 	'customer_password_hash_config',
+	'password',
+	'authentication_key',
+	'account_id',
+	'account_key',
+	'third_party_key',
+	'test_account_id',
+	'test_account_key',
+	'test_third_party_key',
 ];
 const PAGING = ['self', 'first', 'prev', 'next', 'last', 'curies'];
 type Link = { href?: string };
@@ -127,7 +135,7 @@ function maskUrl(value: Unchecked) {
 	if (typeof value !== 'string' || !value) return value;
 	try {
 		const url = new URL(value);
-		const bare = !url.username && !url.password && !url.search;
+		const bare = !url.username && !url.password && !url.search && !url.hash;
 		return bare && url.pathname === '/' ? value : url.origin + '/***';
 	} catch {
 		return '***';
@@ -160,9 +168,8 @@ function tidy(value: Unchecked, masked: boolean): Unchecked {
 			related[name.replace('fx:', '')] = Number(id[1]);
 	}
 	if (Object.keys(related).length) out.related = related;
-	for (const name of ['receipt', 'download_url'])
-		if (links['fx:' + name])
-			out[name.replace('_url', '') + '_url'] = hrefOf(links['fx:' + name]);
+	if (links['fx:download_url'])
+		out.download_url = hrefOf(links['fx:download_url']);
 	if ('total_items' in fields)
 		out.items = Object.values(embedded).filter(Array.isArray).flat().map(inner);
 	else
@@ -366,9 +373,37 @@ export async function withRenewal<T>(
 		return run(ctx.key);
 	}
 }
-export const sendAuthorized = (
+const itemRoute: Route = {
+	method: 'GET',
+	path: '/items/{item_id}',
+	query: [],
+	riskLevel: 'read',
+	description: '',
+};
+// The same address holds the products of carts and of paid orders. Foxy links an
+// item to its cart only while nobody has paid for it.
+async function inCart(ctx: Caller, id: Id, { item_id }: Fields) {
+	const item = await withRenewal(ctx, routes[id].riskLevel, (key) =>
+		send(key, id, { item_id }, itemRoute),
+	);
+	const related =
+		item && typeof item === 'object' && 'related' in item ? item.related : {};
+	const { cart, transaction } = { ...(related as Fields) };
+	if (!cart || transaction)
+		throw new Error(
+			'Foxy ' +
+				id +
+				' was not sent: this item is not in an open cart' +
+				(transaction ? ', it belongs to transaction ' + transaction : '') +
+				'.',
+		);
+}
+export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
 	args: Fields,
 	route: Route = routes[id],
-) => withRenewal(ctx, route.riskLevel, (key) => send(key, id, args, route));
+) {
+	if (route.cartOnly) await inCart(ctx, id, args);
+	return withRenewal(ctx, route.riskLevel, (key) => send(key, id, args, route));
+}

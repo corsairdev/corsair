@@ -150,6 +150,7 @@ describe('setting itself up', () => {
 		rows: { url: string }[],
 		refuse?: number,
 		failAt?: string,
+		stuck?: number,
 	) => {
 		const seen: string[] = [];
 		let next = 900;
@@ -185,16 +186,25 @@ describe('setting itself up', () => {
 					_embedded: { 'fx:webhooks': rows },
 					total_items: rows.length,
 				});
-			if (method === 'DELETE') return Response.json({ message: 'deleted' });
+			if (method === 'DELETE' && path === '/webhooks/' + stuck)
+				return Response.json({}, { status: 500 });
+			if (method === 'DELETE') {
+				const gone = rows.findIndex((r) =>
+					JSON.stringify(r).includes(path + '"'),
+				);
+				if (gone >= 0) rows.splice(gone, 1);
+				return Response.json({ message: 'deleted' });
+			}
 			expect(body).toMatchObject({
 				url: target,
 				encryption_key: 'new-secret',
 				format: 'json',
 			});
+			rows.push(row(++next, body.event_resource));
 			return Response.json(
 				{
 					_links: {
-						self: { href: 'https://api.foxycart.com/webhooks/' + ++next },
+						self: { href: 'https://api.foxycart.com/webhooks/' + next },
 					},
 				},
 				{ status: 201 },
@@ -225,8 +235,7 @@ describe('setting itself up', () => {
 			row(3, 'customer'),
 		];
 		const seen = vendor(rows);
-		const current = { vendorId: '1,2,3' + mark };
-		expect(await webhookContract.subscribe(ctx, { ...ask, current })).toEqual({
+		expect(await webhookContract.subscribe(ctx, ask)).toEqual({
 			vendorId: '1,901,3' + mark,
 		});
 		expect(seen).toEqual([
@@ -236,10 +245,17 @@ describe('setting itself up', () => {
 			'DELETE /webhooks/2',
 		]);
 	});
-	it('replaces one left by a try that never finished', async () => {
-		const seen = vendor([row(7, 'customer')]);
-		await webhookContract.subscribe(ctx, ask);
-		expect(seen.at(-1)).toBe('DELETE /webhooks/7');
+	it('keeps one left by a try that never finished, and removes a second one', async () => {
+		const seen = vendor([row(7, 'customer'), row(8, 'customer')]);
+		expect(await webhookContract.subscribe(ctx, ask)).toEqual({
+			vendorId: '901,902,7' + mark,
+		});
+		expect(seen).toEqual([
+			'POST transaction',
+			'POST subscription',
+			'PATCH /webhooks/7',
+			'DELETE /webhooks/8',
+		]);
 	});
 	it('says which right is missing', async () => {
 		vendor([], 403);
@@ -255,6 +271,29 @@ describe('setting itself up', () => {
 			'DELETE /webhooks/901',
 			'DELETE /webhooks/902',
 		]);
+	});
+	it('makes three once, also when an old one can never be removed', async () => {
+		const old = { is_active: 0 };
+		const seen = vendor(
+			[row(7, 'transaction', old), row(8, 'customer', old)],
+			undefined,
+			undefined,
+			7,
+		);
+		const vendorId = '901,902,903,7' + mark;
+		expect(await webhookContract.subscribe(ctx, ask)).toEqual({ vendorId });
+		expect(await webhookContract.subscribe(ctx, ask)).toEqual({ vendorId });
+		expect(seen.filter((v) => v.startsWith('POST'))).toHaveLength(3);
+		expect(seen).toContain('DELETE /webhooks/8');
+		// Unsubscribe goes past the stuck one, then says that it failed.
+		seen.length = 0;
+		await expect(
+			webhookContract.unsubscribe(ctx, {
+				vendorId: '7,901' + mark,
+				resource: '',
+			}),
+		).rejects.toThrow('500');
+		expect(seen).toEqual(['DELETE /webhooks/7', 'DELETE /webhooks/901']);
 	});
 	it('removes its own webhooks only, also when one is gone', async () => {
 		const seen = vendor([
