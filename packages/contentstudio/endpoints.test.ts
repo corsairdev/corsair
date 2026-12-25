@@ -79,7 +79,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(init?.redirect).toBe('manual');
 	const headers = new Headers(init?.headers);
 	expect(headers.get('X-API-Key')).toBe(key);
-	expect(headers.get('Accept')).toBe('application/json');
+	expect(headers.get('Accept')).toBe(
+		byId[c.id]!.binary ? '*/*' : 'application/json',
+	);
 	expect(headers.get('Content-Type')).toBe(
 		c.method === 'GET' || byId[c.id]!.form ? null : 'application/json',
 	);

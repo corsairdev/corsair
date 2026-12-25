@@ -218,7 +218,7 @@ export async function send(
 	}
 	const headers = new Headers({
 		'X-API-Key': key,
-		Accept: route.accept ?? 'application/json',
+		Accept: route.binary ? '*/*' : (route.accept ?? 'application/json'),
 		'User-Agent': 'Corsair-Contentstudio/0.1',
 	});
 	for (const [name, field] of Object.entries(route.headers ?? {}))
@@ -274,8 +274,15 @@ export async function send(
 	let value: Unchecked = null;
 	let malformed = false;
 	try {
-		if (route.binary && response.ok) value = bytes;
-		else if (route.accept && response.ok) value = text;
+		if (route.binary && response.ok) {
+			if (!bytes.length) throw new Error('empty');
+			value = {
+				contentType:
+					response.headers.get('content-type') ?? 'application/octet-stream',
+				size: bytes.length,
+				base64: bytes.toString('base64'),
+			};
+		} else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;

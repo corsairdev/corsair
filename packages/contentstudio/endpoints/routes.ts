@@ -40,7 +40,7 @@ export type Route = {
 		id?: string;
 		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
 	};
-	/** The reply is a file. It comes back as bytes. */
+	/** The reply is a file. It comes back as base64 with its type and size. */
 	binary?: true;
 };
 

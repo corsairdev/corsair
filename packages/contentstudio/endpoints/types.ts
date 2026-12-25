@@ -41,81 +41,6 @@ const undocumented = z.looseObject({
 	status: z.boolean().nullish(),
 	message: z.string().nullish(),
 });
-const inCarouselOptions = z.strictObject({
-	prompt: z
-		.string()
-		.min(1)
-		.max(2000)
-		.describe(
-			'Public API v1 AI carousels (CONT-4215). Like image generation, generate and edit answer when the deck is done: the slides in the media library, ready for posts.create as a carousel.',
-		),
-	slide_count: z
-		.number()
-		.int()
-		.min(3)
-		.max(10)
-		.nullable()
-		.optional()
-		.describe('Omit it and the AI chooses the length, as in AI chat.'),
-	size: z
-		.enum(['portrait', 'square'])
-		.optional()
-		.describe(
-			'portrait is 4:5 (1080x1350), square is 1:1 (1080x1080). The default is portrait.',
-		),
-	language: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'The language of the slides and caption. Defaults to the request locale.',
-		),
-	use_brand: z
-		.boolean()
-		.nullable()
-		.optional()
-		.describe(
-			'Brand knowledge (voice, logo, handle). Omitted follows the workspace setting; true or false overrides it for this request. The response reports brand_applied.',
-		),
-	style: z
-		.strictObject({
-			mode: z
-				.enum(['auto', 'template', 'custom'])
-				.optional()
-				.describe('The default is auto.'),
-			template_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					'Required with mode template. An id from ai.listCarouselTemplates.',
-				),
-			description: z
-				.string()
-				.max(1000)
-				.nullable()
-				.optional()
-				.describe('With mode custom: the look in plain words.'),
-			references: z
-				.array(z.string())
-				.max(2)
-				.nullable()
-				.optional()
-				.describe(
-					'With mode custom: up to 2 images to match, as workspace media IDs or public image URLs.',
-				),
-			brand_colours: z
-				.boolean()
-				.optional()
-				.describe(
-					"false keeps the template's own colours (the logo stays when use_brand is on). The default is true.",
-				),
-		})
-		.nullable()
-		.optional()
-		.describe(
-			'Omit it for mode auto: the AI picks the look and the request never stops to ask. Each mode reads its own fields: template reads template_id, custom reads description and/or references, auto reads neither; any of them sent with another mode is refused with STYLE_FIELDS_CONFLICT. brand_colours works with every mode.',
-		),
-});
 const inBrandColor = z.strictObject({
 	hex: z
 		.string()
@@ -147,125 +72,6 @@ const inBrandVoice = z.strictObject({
 	language: z.array(z.string().max(200)).optional(),
 	voice_description: z.string().max(10000).optional(),
 });
-const inBrandWrite = z.strictObject({
-	brand_style: z
-		.strictObject({
-			logo: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"Public `http(s)` URL, or empty/null to clear. A ContentStudio storage URL is accepted only for the current logo or a file in this workspace's media library (e.g. one uploaded with the media endpoints).",
-				),
-			colors: z.array(inBrandColor).max(6).optional(),
-			title_font: z.string().nullable().optional(),
-			body_font: z.string().nullable().optional(),
-			visual_identity_description: z.string().max(10000).nullable().optional(),
-		})
-		.optional(),
-	brand_profile: inBrandProfile
-		.optional()
-		.describe(
-			'The Brand Profile tab: who the business is and how it is positioned. Each list entry is at most 200 characters.',
-		),
-	brand_voice: inBrandVoice
-		.optional()
-		.describe(
-			'The Brand Voice tab. `tone`, `emotion`, `character` and `language` are free text, as in the product. Values brand analysis most commonly produces — tone: Professional, Confident, Approachable, Helpful, Warm, Authoritative, Enthusiastic, Friendly; emotion: Trust, Empowerment, Confidence, Excitement, Reliability, Inspiration; language: Clear, Straightforward, Conversational, Accessible, Concise, Simple, Technical.',
-		),
-	brand_enabled: z
-		.boolean()
-		.optional()
-		.describe('Apply the brand to AI generation.'),
-});
-const inCampaignLabelScopeBody = z.strictObject({
-	start_date: day,
-	end_date: day,
-	campaigns: z.array(z.string()).optional(),
-	labels: z.array(z.string()).optional(),
-	timezone: z.string().optional().describe('The default is UTC.'),
-	facebook_accounts: z.array(z.string()).optional(),
-	instagram_accounts: z.array(z.string()).optional(),
-	linkedin_accounts: z.array(z.string()).optional(),
-	tiktok_accounts: z.array(z.string()).optional(),
-	youtube_accounts: z.array(z.string()).optional(),
-	pinterest_accounts: z.array(z.string()).optional(),
-	twitter_accounts: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'X (Twitter) user IDs. X reports impressions but no unique-reach metric.',
-		),
-});
-const inCampaignLabelPostsBody = z.strictObject({
-	start_date: day,
-	end_date: day,
-	campaigns: z.array(z.string()).optional(),
-	labels: z.array(z.string()).optional(),
-	timezone: z.string().optional().describe('The default is UTC.'),
-	facebook_accounts: z.array(z.string()).optional(),
-	instagram_accounts: z.array(z.string()).optional(),
-	linkedin_accounts: z.array(z.string()).optional(),
-	tiktok_accounts: z.array(z.string()).optional(),
-	youtube_accounts: z.array(z.string()).optional(),
-	pinterest_accounts: z.array(z.string()).optional(),
-	twitter_accounts: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'X (Twitter) user IDs. Reach is null in the Posts table; it substitutes to impressions for ranking only.',
-		),
-	platforms: z
-		.array(
-			z.enum([
-				'facebook',
-				'instagram',
-				'linkedin',
-				'tiktok',
-				'youtube',
-				'pinterest',
-				'twitter',
-			]),
-		)
-		.optional()
-		.describe(
-			'Networks to include. Empty or omitted means every network the account selection enables.',
-		),
-	search: z
-		.string()
-		.max(200)
-		.optional()
-		.describe('Case-insensitive caption match.'),
-	sort_by: z
-		.enum([
-			'engagement',
-			'views',
-			'impressions',
-			'reach',
-			'link_clicks',
-			'video_views',
-			'likes',
-			'comments',
-			'shares',
-			'saves',
-			'published_at',
-			'caption',
-			'post_type',
-		])
-		.optional()
-		.describe('The default is engagement.'),
-	sort_order: z
-		.enum(['desc', 'asc'])
-		.optional()
-		.describe('The default is desc.'),
-	limit: z
-		.number()
-		.int()
-		.min(1)
-		.max(100)
-		.optional()
-		.describe('The default is 10.'),
-});
 
 const accountGetInput = z.strictObject({});
 const workspacesListInput = z.strictObject({
@@ -296,7 +102,7 @@ const workspacesCreateInput = z.strictObject({
 			.url()
 			.nullable()
 			.optional()
-			.describe('Optional. Omit it to create the workspace without a logo.'),
+			.describe('Omit it to create the workspace without a logo.'),
 		timezone: z.string().min(1),
 		super_admin_id: identifier
 			.nullable()
@@ -1769,7 +1575,7 @@ const postsCreateDraftInput = z.strictObject({
 			.boolean()
 			.optional()
 			.describe(
-				'Optional. When true, hides draft posts from client users. Ignored and stored as false for non-draft posts.',
+				'When true, hides draft posts from client users. Ignored and stored as false for non-draft posts.',
 			),
 		scheduling: z.strictObject({ publish_type: z.literal('draft') }),
 		first_comment: z
@@ -2478,7 +2284,7 @@ const postsUpdateInput = z.strictObject({
 				.boolean()
 				.optional()
 				.describe(
-					'Optional. When true, hides draft posts from client users. Ignored and stored as false for non-draft posts.',
+					'When true, hides draft posts from client users. Ignored and stored as false for non-draft posts.',
 				),
 			first_comment: z
 				.strictObject({
@@ -3831,7 +3637,7 @@ const rssAutomationsUpdateInput = z.strictObject({
 			.record(z.string(), z.array(z.string().min(1)).min(1))
 			.refine((v) => Object.keys(v).length > 0, 'Name at least one account')
 			.describe(
-				'Required. The complete account set the automation should post to after this update, as the `id` values accounts.list returns. An unknown id is refused with 422 INVALID_ACCOUNT_ID and nothing is written.',
+				'The complete account set the automation should post to after this update, as the `id` values accounts.list returns. An unknown id is refused with 422 INVALID_ACCOUNT_ID and nothing is written.',
 			),
 		feed_url: z.url().optional(),
 		posting_type: z
@@ -4405,11 +4211,147 @@ const aiListCarouselTemplatesInput = z.strictObject({
 });
 const aiEstimateCarouselInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
-	body: inCarouselOptions,
+	body: z.strictObject({
+		prompt: z.string().min(1).max(2000).describe('What the carousel is about.'),
+		slide_count: z
+			.number()
+			.int()
+			.min(3)
+			.max(10)
+			.nullable()
+			.optional()
+			.describe('Omit it and the AI chooses the length, as in AI chat.'),
+		size: z
+			.enum(['portrait', 'square'])
+			.optional()
+			.describe(
+				'portrait is 4:5 (1080x1350), square is 1:1 (1080x1080). The default is portrait.',
+			),
+		language: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'The language of the slides and caption. Defaults to the request locale.',
+			),
+		use_brand: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe(
+				'Brand knowledge (voice, logo, handle). Omitted follows the workspace setting; true or false overrides it for this request. The response reports brand_applied.',
+			),
+		style: z
+			.strictObject({
+				mode: z
+					.enum(['auto', 'template', 'custom'])
+					.optional()
+					.describe('The default is auto.'),
+				template_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						'Required with mode template. An id from ai.listCarouselTemplates.',
+					),
+				description: z
+					.string()
+					.max(1000)
+					.nullable()
+					.optional()
+					.describe('With mode custom: the look in plain words.'),
+				references: z
+					.array(z.string())
+					.max(2)
+					.nullable()
+					.optional()
+					.describe(
+						'With mode custom: up to 2 images to match, as workspace media IDs or public image URLs.',
+					),
+				brand_colours: z
+					.boolean()
+					.optional()
+					.describe(
+						"false keeps the template's own colours (the logo stays when use_brand is on). The default is true.",
+					),
+			})
+			.nullable()
+			.optional()
+			.describe(
+				'Omit it for mode auto: the AI picks the look and the request never stops to ask. Each mode reads its own fields: template reads template_id, custom reads description and/or references, auto reads neither; any of them sent with another mode is refused with STYLE_FIELDS_CONFLICT. brand_colours works with every mode.',
+			),
+	}),
 });
 const aiGenerateCarouselInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
-	body: inCarouselOptions,
+	body: z.strictObject({
+		prompt: z.string().min(1).max(2000).describe('What the carousel is about.'),
+		slide_count: z
+			.number()
+			.int()
+			.min(3)
+			.max(10)
+			.nullable()
+			.optional()
+			.describe('Omit it and the AI chooses the length, as in AI chat.'),
+		size: z
+			.enum(['portrait', 'square'])
+			.optional()
+			.describe(
+				'portrait is 4:5 (1080x1350), square is 1:1 (1080x1080). The default is portrait.',
+			),
+		language: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'The language of the slides and caption. Defaults to the request locale.',
+			),
+		use_brand: z
+			.boolean()
+			.nullable()
+			.optional()
+			.describe(
+				'Brand knowledge (voice, logo, handle). Omitted follows the workspace setting; true or false overrides it for this request. The response reports brand_applied.',
+			),
+		style: z
+			.strictObject({
+				mode: z
+					.enum(['auto', 'template', 'custom'])
+					.optional()
+					.describe('The default is auto.'),
+				template_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						'Required with mode template. An id from ai.listCarouselTemplates.',
+					),
+				description: z
+					.string()
+					.max(1000)
+					.nullable()
+					.optional()
+					.describe('With mode custom: the look in plain words.'),
+				references: z
+					.array(z.string())
+					.max(2)
+					.nullable()
+					.optional()
+					.describe(
+						'With mode custom: up to 2 images to match, as workspace media IDs or public image URLs.',
+					),
+				brand_colours: z
+					.boolean()
+					.optional()
+					.describe(
+						"false keeps the template's own colours (the logo stays when use_brand is on). The default is true.",
+					),
+			})
+			.nullable()
+			.optional()
+			.describe(
+				'Omit it for mode auto: the AI picks the look and the request never stops to ask. Each mode reads its own fields: template reads template_id, custom reads description and/or references, auto reads neither; any of them sent with another mode is refused with STYLE_FIELDS_CONFLICT. brand_colours works with every mode.',
+			),
+	}),
 });
 const aiListJobsInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
@@ -4436,7 +4378,43 @@ const brandGetInput = z.strictObject({
 });
 const brandUpdateInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
-	body: some(inBrandWrite),
+	body: some(
+		z.strictObject({
+			brand_style: z
+				.strictObject({
+					logo: z
+						.string()
+						.nullable()
+						.optional()
+						.describe(
+							"Public `http(s)` URL, or empty/null to clear. A ContentStudio storage URL is accepted only for the current logo or a file in this workspace's media library (e.g. one uploaded with the media endpoints).",
+						),
+					colors: z.array(inBrandColor).max(6).optional(),
+					title_font: z.string().nullable().optional(),
+					body_font: z.string().nullable().optional(),
+					visual_identity_description: z
+						.string()
+						.max(10000)
+						.nullable()
+						.optional(),
+				})
+				.optional(),
+			brand_profile: inBrandProfile
+				.optional()
+				.describe(
+					'The Brand Profile tab: who the business is and how it is positioned. Each list entry is at most 200 characters.',
+				),
+			brand_voice: inBrandVoice
+				.optional()
+				.describe(
+					'The Brand Voice tab. `tone`, `emotion`, `character` and `language` are free text, as in the product. Values brand analysis most commonly produces — tone: Professional, Confident, Approachable, Helpful, Warm, Authoritative, Enthusiastic, Friendly; emotion: Trust, Empowerment, Confidence, Excitement, Reliability, Inspiration; language: Clear, Straightforward, Conversational, Accessible, Concise, Simple, Technical.',
+				),
+			brand_enabled: z
+				.boolean()
+				.optional()
+				.describe('Apply the brand to AI generation.'),
+		}),
+	),
 });
 const analyticsGetSummaryInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
@@ -4790,11 +4768,97 @@ const analyticsGetBusinessReviewsInput = z.strictObject({
 });
 const analyticsGetCampaignSummaryInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
-	body: inCampaignLabelScopeBody,
+	body: z.strictObject({
+		start_date: day,
+		end_date: day,
+		campaigns: z.array(z.string()).optional(),
+		labels: z.array(z.string()).optional(),
+		timezone: z.string().optional().describe('The default is UTC.'),
+		facebook_accounts: z.array(z.string()).optional(),
+		instagram_accounts: z.array(z.string()).optional(),
+		linkedin_accounts: z.array(z.string()).optional(),
+		tiktok_accounts: z.array(z.string()).optional(),
+		youtube_accounts: z.array(z.string()).optional(),
+		pinterest_accounts: z.array(z.string()).optional(),
+		twitter_accounts: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'X (Twitter) user IDs. X reports impressions but no unique-reach metric.',
+			),
+	}),
 });
 const analyticsListCampaignPostsInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
-	body: inCampaignLabelPostsBody,
+	body: z.strictObject({
+		start_date: day,
+		end_date: day,
+		campaigns: z.array(z.string()).optional(),
+		labels: z.array(z.string()).optional(),
+		timezone: z.string().optional().describe('The default is UTC.'),
+		facebook_accounts: z.array(z.string()).optional(),
+		instagram_accounts: z.array(z.string()).optional(),
+		linkedin_accounts: z.array(z.string()).optional(),
+		tiktok_accounts: z.array(z.string()).optional(),
+		youtube_accounts: z.array(z.string()).optional(),
+		pinterest_accounts: z.array(z.string()).optional(),
+		twitter_accounts: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'X (Twitter) user IDs. Reach is null in the Posts table; it substitutes to impressions for ranking only.',
+			),
+		platforms: z
+			.array(
+				z.enum([
+					'facebook',
+					'instagram',
+					'linkedin',
+					'tiktok',
+					'youtube',
+					'pinterest',
+					'twitter',
+				]),
+			)
+			.optional()
+			.describe(
+				'Networks to include. Empty or omitted means every network the account selection enables.',
+			),
+		search: z
+			.string()
+			.max(200)
+			.optional()
+			.describe('Case-insensitive caption match.'),
+		sort_by: z
+			.enum([
+				'engagement',
+				'views',
+				'impressions',
+				'reach',
+				'link_clicks',
+				'video_views',
+				'likes',
+				'comments',
+				'shares',
+				'saves',
+				'published_at',
+				'caption',
+				'post_type',
+			])
+			.optional()
+			.describe('The default is engagement.'),
+		sort_order: z
+			.enum(['desc', 'asc'])
+			.optional()
+			.describe('The default is desc.'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('The default is 10.'),
+	}),
 });
 const adsListAccountsInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
