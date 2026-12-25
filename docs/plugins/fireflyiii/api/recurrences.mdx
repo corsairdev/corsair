@@ -34,11 +34,11 @@ await corsair.fireflyiii.api.recurrences.create({
 		amount: '950.00',
 		foreign_amount: '1010.00',
 		foreign_currency_code: 'USD',
-		source_id: '1',
-		destination_id: '7',
-		budget_id: '2',
-		category_id: '3',
-		bill_id: '4',
+		source_id: '900001',
+		destination_id: '900007',
+		budget_id: '900002',
+		category_id: '900003',
+		bill_id: '900004',
 		tags: ['home'],
 	},
 	nr_of_repetitions: 12,
@@ -168,7 +168,7 @@ Deletes a recurring transaction. The transactions it recorded stay.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.recurrences.delete({ recurrenceId: '3' });
+await corsair.fireflyiii.api.recurrences.delete({ recurrenceId: '900003' });
 ```
 
 **Input**
@@ -306,7 +306,6 @@ await corsair.fireflyiii.api.recurrences.list({});
   type?: string | number | null,
   title?: string | number | null,
   first_date?: string | number | null,
-  repeat_until?: string | number | null,
   apply_rules?: boolean | number | string | null,
   active?: boolean | number | string | null,
   repetitions?: {
@@ -332,9 +331,13 @@ await corsair.fireflyiii.api.recurrences.list({});
     destination_name?: string | number | null,
     destination_type?: string | number | null,
     currency_code?: string | number | null,
+    foreign_amount?: string | number | null,
+    foreign_currency_code?: string | number | null,
     budget_id?: string | number | null,
     budget_name?: string | number | null
   }[] | null,
+  nr_of_repetitions?: number | string | null,
+  repeat_until?: string | number | null,
   description?: string | number | null
 }[]
 ```
@@ -432,7 +435,7 @@ Replaces the schedule of a recurring transaction.
 **Risk:** `destructive`
 
 ```ts
-await corsair.fireflyiii.api.recurrences.setSchedule({ recurrenceId: '3', type: 'monthly', moment: '1' });
+await corsair.fireflyiii.api.recurrences.setSchedule({ recurrenceId: '900003', type: 'monthly', moment: '1' });
 ```
 
 **Input**
@@ -513,12 +516,12 @@ await corsair.fireflyiii.api.recurrences.setSchedule({ recurrenceId: '3', type: 
 
 `recurrences.trigger`
 
-Records a recurring transaction now for one of its dates, instead of waiting for the server to do it. Gives the transactions made, none if the date is not one of its dates or is recorded already.
+Records a recurring transaction now for one of its dates, instead of waiting for the server to do it. It is booked on TODAY, not on that date: transactions.update sets another day. Gives the transactions made, none if the date is not one of its dates or is recorded already.
 
 **Risk:** `write`
 
 ```ts
-await corsair.fireflyiii.api.recurrences.trigger({ recurrenceId: '3', date: '2027-02-01' });
+await corsair.fireflyiii.api.recurrences.trigger({ recurrenceId: '900003', date: '2027-02-01' });
 ```
 
 **Input**
@@ -534,7 +537,7 @@ await corsair.fireflyiii.api.recurrences.trigger({ recurrenceId: '3', date: '202
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object[] \| null` | No | — |
+| `data` | `object[]` | Yes | — |
 | `total` | `number \| string \| null` | No | — |
 | `per_page` | `number \| string \| null` | No | — |
 | `current_page` | `number \| string \| null` | No | — |
@@ -574,7 +577,7 @@ await corsair.fireflyiii.api.recurrences.trigger({ recurrenceId: '3', date: '202
     recurrence_count?: number | string | null,
     has_attachments?: boolean | number | string | null
   }[] | null
-}[] | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -592,7 +595,7 @@ Changes the title, notes, first date, end or rules of a recurring transaction, o
 **Risk:** `destructive`
 
 ```ts
-await corsair.fireflyiii.api.recurrences.update({ recurrenceId: '3', title: 'Rent' });
+await corsair.fireflyiii.api.recurrences.update({ recurrenceId: '900003', description: 'Paid on the first' });
 ```
 
 **Input**
@@ -603,7 +606,7 @@ await corsair.fireflyiii.api.recurrences.update({ recurrenceId: '3', title: 'Ren
 | `title` | `string` | No | Name |
 | `description` | `string` | No | What it is for |
 | `first_date` | `string` | No | Day of the first one. For a new one, a day after today |
-| `repeat_until` | `string \| null` | No | Last day. Not together with nr_of_repetitions, one of the two is needed for a new one. null takes it away |
+| `repeat_until` | `string \| null` | No | Last day. Not together with nr_of_repetitions. null lets it go on without an end |
 | `nr_of_repetitions` | `number` | No | How many times. Not together with repeat_until |
 | `apply_rules` | `boolean` | No | false keeps your rules from running on what it records |
 | `active` | `boolean` | No | false pauses it |
@@ -679,12 +682,12 @@ await corsair.fireflyiii.api.recurrences.update({ recurrenceId: '3', title: 'Ren
 
 `recurrences.updateTransaction`
 
-Changes what a recurring transaction records from now on, such as its amount or accounts. Fields left out stay, and so does what it recorded before.
+Changes what a recurring transaction records from now on, such as its amount or accounts. Fields left out stay, and so does what it recorded before. An account in another currency is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.fireflyiii.api.recurrences.updateTransaction({ recurrenceId: '3', amount: '975.00' });
+await corsair.fireflyiii.api.recurrences.updateTransaction({ recurrenceId: '900003', amount: '975.00' });
 ```
 
 **Input**
@@ -695,8 +698,8 @@ await corsair.fireflyiii.api.recurrences.updateTransaction({ recurrenceId: '3', 
 | `transaction_id` | `string \| number` | No | Which of its transactions, from recurrences.get. Needed if it has more than one |
 | `description` | `string` | No | What it is for |
 | `amount` | `string` | No | Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit |
-| `foreign_amount` | `string` | No | The same amount in another currency |
-| `foreign_currency_code` | `string` | No | Currency of foreign_amount |
+| `foreign_amount` | `string` | No | The same amount in another currency. For a transfer or a loan between two currencies, what arrives in the other account. Needs foreign_currency_code |
+| `foreign_currency_code` | `string` | No | Currency of foreign_amount, which it needs |
 | `source_id` | `string \| number` | No | Account the money comes from, from accounts.list |
 | `destination_id` | `string \| number` | No | Account the money goes to, from accounts.list |
 | `budget_id` | `string \| number \| null` | No | Budget, from budgets.list. null takes it away |

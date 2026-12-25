@@ -1,13 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
-const segment = z
-	.union([z.string().min(1), z.number()])
-	.refine(
-		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
-		'Not a valid id',
-	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -259,7 +252,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			currency_code: code
 				.optional()
 				.describe(
-					'Currency of the account. If left out, a new account gets the primary one and an old one keeps its own',
+					'Currency of the account. If left out, a new account gets the primary one',
 				),
 			active: z
 				.boolean()
@@ -371,7 +364,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			opening_balance: balance
 				.optional()
 				.describe(
-					'What was on it when you began, or what was owed. Needs opening_balance_date',
+					'What was on it when you began, or what was owed. For a loan only the number counts: whether you owe it or are owed it stays. Not 0, which the server ignores. Needs opening_balance_date',
 				),
 			opening_balance_date: z.iso
 				.date()
@@ -385,7 +378,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			currency_code: code
 				.optional()
 				.describe(
-					'Currency of the account. If left out, a new account gets the primary one and an old one keeps its own',
+					'New currency. Transactions that are there keep the old one, so the balance starts again without them',
 				),
 			active: z
 				.boolean()
@@ -437,6 +430,10 @@ export const fireflyiiiEndpointInputSchemas = {
 			({ accountId: _0, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(v) => v.opening_balance === undefined || Number(v.opening_balance) !== 0,
+			'The server ignores an opening balance of 0. Correct the balance with a transaction instead',
 		)
 		.refine(
 			(v) =>
@@ -1795,10 +1792,12 @@ export const fireflyiiiEndpointInputSchemas = {
 					),
 					foreign_amount: amount
 						.optional()
-						.describe('The same amount in another currency'),
+						.describe(
+							'The same amount in another currency. For a transfer or a loan between two currencies, what arrives in the other account. Needs foreign_currency_code',
+						),
 					foreign_currency_code: code
 						.optional()
-						.describe('Currency of foreign_amount'),
+						.describe('Currency of foreign_amount, which it needs'),
 					source_id: uid.describe(
 						'Account the money comes from, from accounts.list',
 					),
@@ -1819,6 +1818,15 @@ export const fireflyiiiEndpointInputSchemas = {
 				})
 				.describe('What it records each time'),
 		})
+		.refine(
+			(v) =>
+				[v.transaction].every(
+					(one) =>
+						(one.foreign_amount === undefined) ===
+						(one.foreign_currency_code === undefined),
+				),
+			'Give foreign_amount and foreign_currency_code together',
+		)
 		.refine(
 			(v) =>
 				(({ type, moment = '' }: { type: string; moment?: string }) =>
@@ -1862,7 +1870,7 @@ export const fireflyiiiEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Last day. Not together with nr_of_repetitions, one of the two is needed for a new one. null takes it away',
+					'Last day. Not together with nr_of_repetitions. null lets it go on without an end',
 				),
 			nr_of_repetitions: z
 				.number()
@@ -1956,10 +1964,12 @@ export const fireflyiiiEndpointInputSchemas = {
 				),
 			foreign_amount: amount
 				.optional()
-				.describe('The same amount in another currency'),
+				.describe(
+					'The same amount in another currency. For a transfer or a loan between two currencies, what arrives in the other account. Needs foreign_currency_code',
+				),
 			foreign_currency_code: code
 				.optional()
-				.describe('Currency of foreign_amount'),
+				.describe('Currency of foreign_amount, which it needs'),
 			source_id: uid
 				.optional()
 				.describe('Account the money comes from, from accounts.list'),
@@ -1989,6 +1999,12 @@ export const fireflyiiiEndpointInputSchemas = {
 			({ recurrenceId: _0, transaction_id: _1, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(one) =>
+				(one.foreign_amount === undefined) ===
+				(one.foreign_currency_code === undefined),
+			'Give foreign_amount and foreign_currency_code together',
 		),
 	'recurrences.delete': z.strictObject({
 		recurrenceId: uid.describe(
@@ -2186,7 +2202,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			stop_processing: z
 				.boolean()
 				.optional()
-				.describe('true runs no rule of the group after it'),
+				.describe('true runs no rule of the group after it, once it matches'),
 			triggers: z
 				.array(
 					z.strictObject({
@@ -2210,7 +2226,7 @@ export const fireflyiiiEndpointInputSchemas = {
 							.boolean()
 							.optional()
 							.describe(
-								'true turns it around: the transaction must not match it. The server ignores one that names a category or tag that does not exist, so look the name up first',
+								'true turns it around: the transaction must not match it. A category, tag or account that it names has to exist, written exactly like that, because the server drops the condition otherwise',
 							),
 						active: z.boolean().optional().describe('false skips it'),
 						stop_processing: z
@@ -2338,7 +2354,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			stop_processing: z
 				.boolean()
 				.optional()
-				.describe('true runs no rule of the group after it'),
+				.describe('true runs no rule of the group after it, once it matches'),
 		})
 		.refine(
 			({ ruleId: _0, ...rest }) =>
@@ -2371,7 +2387,7 @@ export const fireflyiiiEndpointInputSchemas = {
 							.boolean()
 							.optional()
 							.describe(
-								'true turns it around: the transaction must not match it. The server ignores one that names a category or tag that does not exist, so look the name up first',
+								'true turns it around: the transaction must not match it. A category, tag or account that it names has to exist, written exactly like that, because the server drops the condition otherwise',
 							),
 						active: z.boolean().optional().describe('false skips it'),
 						stop_processing: z
@@ -2738,9 +2754,11 @@ export const fireflyiiiEndpointInputSchemas = {
 						type: z
 							.enum(['withdrawal', 'deposit', 'transfer'])
 							.describe('Kind. All splits of a transaction have the same one'),
-						date: when.describe('Day, or day and time'),
+						date: when.describe(
+							'Day, or day and time. The server turns a time into its own time zone, so late in the evening it can become the next day',
+						),
 						amount: amount.describe(
-							'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. The kind says which way it goes',
+							'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. The kind says which way it goes. For a deposit from a loan in another currency, the amount is in the currency of the loan',
 						),
 						description: z.string().min(1).describe('What it was for'),
 						source_id: uid
@@ -2767,14 +2785,16 @@ export const fireflyiiiEndpointInputSchemas = {
 							.describe(
 								'Name of that account, in the place of destination_id. For a withdrawal an unknown name makes a new expense account',
 							),
-						foreign_amount: zeroOrMore
+						foreign_amount: amount
 							.optional()
 							.describe(
-								'The same amount in the currency that was paid in, for a payment abroad. For a transfer to an account in another currency, what arrives there',
+								'The same amount in the currency that was paid in, for a payment abroad. For a transfer or a loan between two currencies, what arrives in the other account. Needs foreign_currency_code',
 							),
 						foreign_currency_code: code
 							.optional()
-							.describe('Currency of foreign_amount'),
+							.describe(
+								'Currency of foreign_amount, which it needs. For a transfer or a loan, the currency of the account it arrives in',
+							),
 						category_id: uid
 							.optional()
 							.describe('Category, from categories.list'),
@@ -2899,6 +2919,15 @@ export const fireflyiiiEndpointInputSchemas = {
 						(one.category_id === undefined || one.category_name === undefined),
 				),
 			'Give an id or a name, not both',
+		)
+		.refine(
+			(v) =>
+				v.transactions.every(
+					(one) =>
+						(one.foreign_amount === undefined) ===
+						(one.foreign_currency_code === undefined),
+				),
+			'Give foreign_amount and foreign_currency_code together',
 		),
 	'transactions.get': z.strictObject({
 		transactionId: uid.describe(
@@ -2916,11 +2945,15 @@ export const fireflyiiiEndpointInputSchemas = {
 						transaction_journal_id: uid.describe(
 							'Split to change, from transactions.get',
 						),
-						date: when.optional().describe('Day, or day and time'),
+						date: when
+							.optional()
+							.describe(
+								'Day, or day and time. The server turns a time into its own time zone, so late in the evening it can become the next day',
+							),
 						amount: amount
 							.optional()
 							.describe(
-								'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. The kind says which way it goes',
+								'New amount, always above 0, in the currency_code of the split. Between two of your accounts in different currencies, foreign_amount has to come with it',
 							),
 						description: z
 							.string()
@@ -2929,7 +2962,9 @@ export const fireflyiiiEndpointInputSchemas = {
 							.describe('What it was for'),
 						source_id: uid
 							.optional()
-							.describe('Account the money comes from, from accounts.list'),
+							.describe(
+								'Account the money comes from, from accounts.list. For a withdrawal or transfer, every split needs the same one',
+							),
 						source_name: z
 							.string()
 							.max(255)
@@ -2939,7 +2974,9 @@ export const fireflyiiiEndpointInputSchemas = {
 							),
 						destination_id: uid
 							.optional()
-							.describe('Account the money goes to, from accounts.list'),
+							.describe(
+								'Account the money goes to, from accounts.list. For a deposit or transfer, every split needs the same one',
+							),
 						destination_name: z
 							.string()
 							.max(255)
@@ -2950,11 +2987,13 @@ export const fireflyiiiEndpointInputSchemas = {
 						foreign_amount: zeroOrMore
 							.optional()
 							.describe(
-								'The same amount in the currency that was paid in, for a payment abroad. For a transfer to an account in another currency, what arrives there',
+								'The same amount in the other currency, with foreign_currency_code. Between two of your accounts in different currencies, what arrives there, together with amount. 0 takes it away from any other split',
 							),
 						foreign_currency_code: code
 							.optional()
-							.describe('Currency of foreign_amount'),
+							.describe(
+								'Currency of foreign_amount, which it needs. For a transfer or a loan, the currency of the account it arrives in',
+							),
 						category_id: uid
 							.nullable()
 							.optional()
@@ -3099,6 +3138,15 @@ export const fireflyiiiEndpointInputSchemas = {
 					(v.splits ?? []).map((one) => String(one.transaction_journal_id)),
 				).size === (v.splits ?? []).length,
 			'Name each split once',
+		)
+		.refine(
+			(v) =>
+				(v.splits ?? []).every(
+					(one) =>
+						(one.foreign_amount === undefined) ===
+						(one.foreign_currency_code === undefined),
+				),
+			'Give foreign_amount and foreign_currency_code together',
 		),
 	'transactions.addSplit': z
 		.strictObject({
@@ -3107,9 +3155,11 @@ export const fireflyiiiEndpointInputSchemas = {
 			),
 			split: z
 				.strictObject({
-					date: when.describe('Day, or day and time'),
+					date: when.describe(
+						'Day, or day and time. The server turns a time into its own time zone, so late in the evening it can become the next day',
+					),
 					amount: amount.describe(
-						'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. The kind says which way it goes',
+						'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. The kind says which way it goes. For a deposit from a loan in another currency, the amount is in the currency of the loan',
 					),
 					description: z.string().min(1).describe('What it was for'),
 					source_id: uid
@@ -3136,14 +3186,16 @@ export const fireflyiiiEndpointInputSchemas = {
 						.describe(
 							'Name of that account, in the place of destination_id. For a withdrawal an unknown name makes a new expense account',
 						),
-					foreign_amount: zeroOrMore
+					foreign_amount: amount
 						.optional()
 						.describe(
-							'The same amount in the currency that was paid in, for a payment abroad. For a transfer to an account in another currency, what arrives there',
+							'The same amount in the currency that was paid in, for a payment abroad. For a transfer or a loan between two currencies, what arrives in the other account. Needs foreign_currency_code',
 						),
 					foreign_currency_code: code
 						.optional()
-						.describe('Currency of foreign_amount'),
+						.describe(
+							'Currency of foreign_amount, which it needs. For a transfer or a loan, the currency of the account it arrives in',
+						),
 					category_id: uid
 						.optional()
 						.describe('Category, from categories.list'),
@@ -3240,6 +3292,15 @@ export const fireflyiiiEndpointInputSchemas = {
 						(one.category_id === undefined || one.category_name === undefined),
 				),
 			'Give an id or a name, not both',
+		)
+		.refine(
+			(v) =>
+				[v.split].every(
+					(one) =>
+						(one.foreign_amount === undefined) ===
+						(one.foreign_currency_code === undefined),
+				),
+			'Give foreign_amount and foreign_currency_code together',
 		),
 	'transactions.delete': z.strictObject({
 		transactionId: uid.describe(
@@ -3453,9 +3514,23 @@ export const fireflyiiiEndpointInputSchemas = {
 	}),
 	'insights.expenses': z
 		.strictObject({
-			by: segment.describe(
-				'How to split the total. no-budget, no-category, no-bill and no-tag give what has none',
-			),
+			by: z
+				.enum([
+					'asset',
+					'expense',
+					'bill',
+					'no-bill',
+					'budget',
+					'no-budget',
+					'category',
+					'no-category',
+					'tag',
+					'no-tag',
+					'total',
+				])
+				.describe(
+					'How to split the total. no-budget, no-category, no-bill and no-tag give what has none',
+				),
 			start: z.iso.date().describe('First day'),
 			end: z.iso.date().describe('Last day'),
 			accounts: z
@@ -3471,9 +3546,19 @@ export const fireflyiiiEndpointInputSchemas = {
 		),
 	'insights.income': z
 		.strictObject({
-			by: segment.describe(
-				'How to split the total. no-category and no-tag give what has none',
-			),
+			by: z
+				.enum([
+					'revenue',
+					'asset',
+					'category',
+					'no-category',
+					'tag',
+					'no-tag',
+					'total',
+				])
+				.describe(
+					'How to split the total. no-category and no-tag give what has none',
+				),
 			start: z.iso.date().describe('First day'),
 			end: z.iso.date().describe('Last day'),
 			accounts: z
@@ -3489,9 +3574,11 @@ export const fireflyiiiEndpointInputSchemas = {
 		),
 	'insights.transfers': z
 		.strictObject({
-			by: segment.describe(
-				'How to split the total. no-category and no-tag give what has none',
-			),
+			by: z
+				.enum(['asset', 'category', 'no-category', 'tag', 'no-tag', 'total'])
+				.describe(
+					'How to split the total. no-category and no-tag give what has none',
+				),
 			start: z.iso.date().describe('First day'),
 			end: z.iso.date().describe('Last day'),
 			accounts: z
@@ -3507,7 +3594,18 @@ export const fireflyiiiEndpointInputSchemas = {
 		),
 	'exports.get': z
 		.strictObject({
-			kind: segment.describe('What to export'),
+			kind: z
+				.enum([
+					'transactions',
+					'accounts',
+					'bills',
+					'budgets',
+					'categories',
+					'recurring',
+					'rules',
+					'tags',
+				])
+				.describe('What to export'),
 			start: z.iso
 				.date()
 				.optional()
@@ -3699,8 +3797,13 @@ export const fireflyiiiEndpointOutputSchemas = {
 				last_activity: text.nullish(),
 				opening_balance: text.nullish(),
 				opening_balance_date: text.nullish(),
-				account_role: text.nullish(),
-				bic: text.nullish(),
+				primary_currency_code: text.nullish(),
+				debt_amount: text.nullish(),
+				liability_type: text.nullish(),
+				liability_direction: text.nullish(),
+				interest: text.nullish(),
+				interest_period: text.nullish(),
+				notes: text.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -4265,10 +4368,11 @@ export const fireflyiiiEndpointOutputSchemas = {
 							destination_name: text.nullish(),
 							destination_type: text.nullish(),
 							reconciled: flag.nullish(),
-							tags: z.array(open).nullish(),
+							tags: z.array(text).nullish(),
 							has_attachments: flag.nullish(),
 							category_id: text.nullish(),
 							category_name: text.nullish(),
+							notes: text.nullish(),
 						}),
 					)
 					.nullish(),
@@ -4289,7 +4393,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 				active: flag.nullish(),
 				name: text.nullish(),
 				order: count.nullish(),
-				primary_currency_code: text.nullish(),
 				spent: z
 					.array(
 						z.looseObject({
@@ -4298,6 +4401,11 @@ export const fireflyiiiEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
+				auto_budget_type: text.nullish(),
+				auto_budget_period: text.nullish(),
+				currency_code: text.nullish(),
+				auto_budget_amount: text.nullish(),
+				primary_currency_code: text.nullish(),
 				pc_spent: z
 					.array(
 						z.looseObject({
@@ -4307,10 +4415,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 					)
 					.nullish(),
 				notes: text.nullish(),
-				auto_budget_type: text.nullish(),
-				auto_budget_period: text.nullish(),
-				currency_code: text.nullish(),
-				auto_budget_amount: text.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -4420,8 +4524,8 @@ export const fireflyiiiEndpointOutputSchemas = {
 				created_at: text.nullish(),
 				updated_at: text.nullish(),
 				name: text.nullish(),
-				last_activity: text.nullish(),
 				primary_currency_code: text.nullish(),
+				last_activity: text.nullish(),
 				color: text.nullish(),
 				notes: text.nullish(),
 			}),
@@ -4520,38 +4624,34 @@ export const fireflyiiiEndpointOutputSchemas = {
 	}),
 	'exchangeRates.deleteForPair': z.null(),
 	'exchangeRates.setForDate': z.looseObject({
-		data: z
-			.array(
-				z.looseObject({
-					id: text.nullish(),
-					created_at: text.nullish(),
-					updated_at: text.nullish(),
-					from_currency_code: text.nullish(),
-					to_currency_code: text.nullish(),
-					rate: text.nullish(),
-					date: text.nullish(),
-				}),
-			)
-			.nullish(),
+		data: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				from_currency_code: text.nullish(),
+				to_currency_code: text.nullish(),
+				rate: text.nullish(),
+				date: text.nullish(),
+			}),
+		),
 		total: count.nullish(),
 		per_page: count.nullish(),
 		current_page: count.nullish(),
 		total_pages: count.nullish(),
 	}),
 	'exchangeRates.setForPair': z.looseObject({
-		data: z
-			.array(
-				z.looseObject({
-					id: text.nullish(),
-					created_at: text.nullish(),
-					updated_at: text.nullish(),
-					from_currency_code: text.nullish(),
-					to_currency_code: text.nullish(),
-					rate: text.nullish(),
-					date: text.nullish(),
-				}),
-			)
-			.nullish(),
+		data: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				from_currency_code: text.nullish(),
+				to_currency_code: text.nullish(),
+				rate: text.nullish(),
+				date: text.nullish(),
+			}),
+		),
 		total: count.nullish(),
 		per_page: count.nullish(),
 		current_page: count.nullish(),
@@ -4995,7 +5095,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 				type: text.nullish(),
 				title: text.nullish(),
 				first_date: text.nullish(),
-				repeat_until: text.nullish(),
 				apply_rules: flag.nullish(),
 				active: flag.nullish(),
 				repetitions: z
@@ -5027,11 +5126,15 @@ export const fireflyiiiEndpointOutputSchemas = {
 							destination_name: text.nullish(),
 							destination_type: text.nullish(),
 							currency_code: text.nullish(),
+							foreign_amount: text.nullish(),
+							foreign_currency_code: text.nullish(),
 							budget_id: text.nullish(),
 							budget_name: text.nullish(),
 						}),
 					)
 					.nullish(),
+				nr_of_repetitions: count.nullish(),
+				repeat_until: text.nullish(),
 				description: text.nullish(),
 			}),
 		),
@@ -5277,45 +5380,43 @@ export const fireflyiiiEndpointOutputSchemas = {
 	}),
 	'recurrences.delete': z.null(),
 	'recurrences.trigger': z.looseObject({
-		data: z
-			.array(
-				z.looseObject({
-					id: text.nullish(),
-					created_at: text.nullish(),
-					updated_at: text.nullish(),
-					transactions: z
-						.array(
-							z.looseObject({
-								transaction_journal_id: text.nullish(),
-								type: text.nullish(),
-								date: text.nullish(),
-								order: count.nullish(),
-								currency_code: text.nullish(),
-								amount: text.nullish(),
-								source_balance_after: text.nullish(),
-								destination_balance_after: text.nullish(),
-								description: text.nullish(),
-								source_id: text.nullish(),
-								source_name: text.nullish(),
-								source_type: text.nullish(),
-								destination_id: text.nullish(),
-								destination_name: text.nullish(),
-								destination_type: text.nullish(),
-								budget_id: text.nullish(),
-								budget_name: text.nullish(),
-								reconciled: flag.nullish(),
-								notes: text.nullish(),
-								tags: z.array(text).nullish(),
-								recurrence_id: text.nullish(),
-								recurrence_total: count.nullish(),
-								recurrence_count: count.nullish(),
-								has_attachments: flag.nullish(),
-							}),
-						)
-						.nullish(),
-				}),
-			)
-			.nullish(),
+		data: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				transactions: z
+					.array(
+						z.looseObject({
+							transaction_journal_id: text.nullish(),
+							type: text.nullish(),
+							date: text.nullish(),
+							order: count.nullish(),
+							currency_code: text.nullish(),
+							amount: text.nullish(),
+							source_balance_after: text.nullish(),
+							destination_balance_after: text.nullish(),
+							description: text.nullish(),
+							source_id: text.nullish(),
+							source_name: text.nullish(),
+							source_type: text.nullish(),
+							destination_id: text.nullish(),
+							destination_name: text.nullish(),
+							destination_type: text.nullish(),
+							budget_id: text.nullish(),
+							budget_name: text.nullish(),
+							reconciled: flag.nullish(),
+							notes: text.nullish(),
+							tags: z.array(text).nullish(),
+							recurrence_id: text.nullish(),
+							recurrence_total: count.nullish(),
+							recurrence_count: count.nullish(),
+							has_attachments: flag.nullish(),
+						}),
+					)
+					.nullish(),
+			}),
+		),
 		total: count.nullish(),
 		per_page: count.nullish(),
 		current_page: count.nullish(),
@@ -5409,6 +5510,10 @@ export const fireflyiiiEndpointOutputSchemas = {
 								internal_reference: text.nullish(),
 								external_url: text.nullish(),
 								has_attachments: flag.nullish(),
+								notes: text.nullish(),
+								foreign_currency_code: text.nullish(),
+								primary_currency_code: text.nullish(),
+								foreign_amount: text.nullish(),
 							}),
 						)
 						.nullish(),
@@ -6094,6 +6199,7 @@ export const fireflyiiiEndpointOutputSchemas = {
 							reconciled: flag.nullish(),
 							tags: z.array(text).nullish(),
 							has_attachments: flag.nullish(),
+							notes: text.nullish(),
 							foreign_currency_code: text.nullish(),
 							foreign_amount: text.nullish(),
 							category_id: text.nullish(),
@@ -6106,6 +6212,7 @@ export const fireflyiiiEndpointOutputSchemas = {
 							subscription_name: text.nullish(),
 							internal_reference: text.nullish(),
 							external_url: text.nullish(),
+							primary_currency_code: text.nullish(),
 						}),
 					)
 					.nullish(),

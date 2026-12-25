@@ -20,7 +20,7 @@ Adds a rule. While it is active, it changes every new or changed transaction tha
 ```ts
 await corsair.fireflyiii.api.rules.create({
 	title: 'Supermarket is groceries',
-	rule_group_id: '1',
+	rule_group_id: '900001',
 	trigger: 'store-journal',
 	active: false,
 	triggers: [{ type: 'description_contains', value: 'supermarket' }],
@@ -39,7 +39,7 @@ await corsair.fireflyiii.api.rules.create({
 | `order` | `number` | No | Place in the list, 1 is the first |
 | `active` | `boolean` | Yes | false stops it |
 | `strict` | `boolean` | No | false lets one matching trigger be enough. With true, the default, all must match |
-| `stop_processing` | `boolean` | No | true runs no rule of the group after it |
+| `stop_processing` | `boolean` | No | true runs no rule of the group after it, once it matches |
 | `triggers` | `object[]` | Yes | What a transaction must match |
 | `actions` | `object[]` | Yes | What happens to a transaction that matches |
 
@@ -139,7 +139,7 @@ Deletes a rule. What it did stays.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.rules.delete({ ruleId: '6' });
+await corsair.fireflyiii.api.rules.delete({ ruleId: '900006' });
 ```
 
 **Input**
@@ -321,7 +321,7 @@ Replaces all actions of a rule, so what it does. Its triggers stay.
 
 ```ts
 await corsair.fireflyiii.api.rules.setActions({
-	ruleId: '6',
+	ruleId: '900006',
 	actions: [{ type: 'set_category', value: 'Groceries' }],
 });
 ```
@@ -417,7 +417,7 @@ Replaces all triggers of a rule, so what it matches. Its actions stay.
 
 ```ts
 await corsair.fireflyiii.api.rules.setTriggers({
-	ruleId: '6',
+	ruleId: '900006',
 	triggers: [{ type: 'description_contains', value: 'supermarket' }],
 });
 ```
@@ -590,12 +590,12 @@ await corsair.fireflyiii.api.rules.test({ ruleId: '6', start: '2027-01-01', end:
 
 `rules.trigger`
 
-Runs a rule on the transactions of a period. It changes them right away, and with delete_transaction it deletes them. See them first with rules.test. A rule that is switched off is refused, as the server would do nothing.
+Runs a rule on the transactions of a period. It changes them right away, reconciled ones too, and with delete_transaction it deletes them. See them first with rules.test. Refused for a rule that is switched off, as the server would do nothing, and for one that leaves out a category, tag or account that is not there, as it would run on far more.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.rules.trigger({ ruleId: '6', start: '2027-01-01', end: '2027-01-31' });
+await corsair.fireflyiii.api.rules.trigger({ ruleId: '900006', start: '2027-01-01', end: '2027-01-31' });
 ```
 
 **Input**
@@ -618,12 +618,12 @@ await corsair.fireflyiii.api.rules.trigger({ ruleId: '6', start: '2027-01-01', e
 
 `rules.update`
 
-Changes the title, group, order or moment of a rule, or stops it with active false. Its triggers and actions stay.
+Changes the title, group, order or moment of a rule, or stops it with active false. Its triggers and actions stay. Switching it on is refused while it leaves out a category, tag or account that is not there.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.fireflyiii.api.rules.update({ ruleId: '6', title: 'Supermarket is groceries' });
+await corsair.fireflyiii.api.rules.update({ ruleId: '900006', description: 'Sorts the weekly shopping' });
 ```
 
 **Input**
@@ -638,7 +638,7 @@ await corsair.fireflyiii.api.rules.update({ ruleId: '6', title: 'Supermarket is 
 | `order` | `number` | No | Place in the list, 1 is the first |
 | `active` | `boolean` | No | false stops it |
 | `strict` | `boolean` | No | false lets one matching trigger be enough. With true, the default, all must match |
-| `stop_processing` | `boolean` | No | true runs no rule of the group after it |
+| `stop_processing` | `boolean` | No | true runs no rule of the group after it, once it matches |
 
 
 

@@ -1,6 +1,8 @@
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import type { Names } from './names';
+import { namesExist, namesStay } from './names';
 import type { Loose } from './shapes';
 import { list, record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
@@ -63,9 +65,11 @@ function problem(status: number, body: unknown, id: string): Problem {
 					? 'the credentials were refused. Check the personal access token'
 					: status === 409 && id.startsWith('currencies.')
 						? 'the currency is in use, or it is the last one'
-						: status === 404 && id.startsWith('webhooks.')
-							? 'there is no such webhook, or webhooks are switched off in this server (ALLOW_WEBHOOKS)'
-							: undefined),
+						: status === 422 && id === 'currencies.delete'
+							? 'the currency is in use, or it is the one the server falls back on'
+							: status === 404 && id.startsWith('webhooks.')
+								? 'there is no such webhook, or webhooks are switched off in this server (ALLOW_WEBHOOKS)'
+								: undefined),
 		fields: Object.keys(record(errors)),
 	};
 }
@@ -104,17 +108,50 @@ function connect(resolved: string, id: Id): Tools {
 			stop(`the current ${from.split('.')[0]} record could not be read`);
 		return attributes(reply);
 	};
-	const rules = async (page: number) =>
-		record(
-			await run(
-				id,
-				routes['rules.list'],
-				target,
-				{ page, limit: 100 },
-				problem,
-			),
-		);
-	return { call, before, stop, rules };
+	const get = (route: Pick<Route, 'path'> & Partial<Route>, sent: Loose) =>
+		run(id, { ...routes['rules.list'], ...route }, target, sent, problem);
+	const rules = async (ruleGroupId?: unknown) => {
+		const from =
+			routes[ruleGroupId === undefined ? 'rules.list' : 'ruleGroups.listRules'];
+		const all: Loose[] = [];
+		for (let page = 1, pages = 1; page <= pages; page++) {
+			const { data, meta } = record(
+				await get(from, { ruleGroupId, page, limit: 100 }),
+			);
+			pages = Number(record(record(meta).pagination).total_pages);
+			if (!Array.isArray(data) || !Number.isInteger(pages))
+				stop('the rules could not be read');
+			all.push(
+				...list(data).map((one) => ({ id: one.id, ...record(one.attributes) })),
+			);
+		}
+		return all;
+	};
+	const find: Names['find'] = async (kind, text) => {
+		// These two lists for the fields of a form are the only ones that search by name.
+		const reply =
+			kind === 'account'
+				? record(
+						await get(
+							{ path: '/search/accounts', query: ['query', 'field'] },
+							{ query: text, field: 'name' },
+						),
+					).data
+				: await get(
+						{
+							path:
+								kind === 'tag'
+									? '/autocomplete/tags'
+									: '/autocomplete/categories',
+							query: ['query', 'limit'],
+						},
+						{ query: text, limit: 100_000 },
+					);
+		if (!Array.isArray(reply))
+			stop(`the names of each ${kind} could not be read`);
+		return list(reply).map((one) => ({ ...one, ...record(one.attributes) }));
+	};
+	return { call, before, stop, rules, find };
 }
 
 export async function send(resolved: string, id: Id, args: Loose) {
@@ -134,46 +171,7 @@ type Tools = {
 	// The replies are checked by the output schema after `send`.
 	call: (sent: Loose, route?: Partial<Route>) => Promise<unknown>;
 	before: (from: Id, sent: Loose) => Promise<Loose>;
-	stop: (why: string) => never;
-	rules: (page: number) => Promise<Loose>;
-};
-
-/** The server skips "not this category" or "not this tag" once that name is gone, so the rule would match far more. */
-async function leftOut(
-	kind: 'category' | 'tag',
-	name: unknown,
-	{ rules, stop }: Tools,
-) {
-	const same = (value: unknown) =>
-		String(value).toLowerCase() === String(name).toLowerCase();
-	for (let page = 1, pages = 1; page <= pages; page++) {
-		const { data, meta } = await rules(page);
-		pages = Number(record(record(meta).pagination).total_pages);
-		if (
-			typeof name !== 'string' ||
-			!Array.isArray(data) ||
-			!Number.isInteger(pages)
-		)
-			stop('the rules could not be read');
-		for (const one of list(data)) {
-			const { active, title, triggers } = record(one.attributes);
-			if (
-				active !== false &&
-				list(triggers).some(
-					({ type, value, prohibited, active: on }) =>
-						on !== false &&
-						same(value) &&
-						(type === `${kind}_is`
-							? prohibited === true
-							: type === `${kind}_is_not` && prohibited !== true),
-				)
-			)
-				stop(
-					`the rule ${one.id} (${title}) leaves out what has this ${kind}, and would then take it in. Change that rule with rules.setTriggers or switch it off first`,
-				);
-		}
-	}
-}
+} & Names;
 
 /** Reads the splits of a transaction. The server deletes every split that an update does not name. */
 async function splitsOf({ transactionId }: Loose, { before, stop }: Tools) {
@@ -192,31 +190,122 @@ const OWN: Record<string, readonly string[]> = {
 	deposit: ['destination'],
 	transfer: ['source', 'destination'],
 };
-/** Moved to an account in another currency, a split would keep its number and its old currency. */
+const sidesOf = (type: unknown) =>
+	OWN[String(type)] ?? ['source', 'destination'];
+
+const OURS = /^(Asset account|Default account|Loan|Debt|Mortgage)$/;
+/** Between two accounts of your own, each side has its amount in the currency of that account. */
+const between = (split: Loose) =>
+	OURS.test(String(split.source_type)) &&
+	OURS.test(String(split.destination_type));
+const LOAN = /^liabilit/;
+
+/** The account on one side, by id or by name. Undefined when none is named, or a name is new. */
+async function accountOf(one: Loose, side: string, { before, find }: Tools) {
+	const accountId = one[`${side}_id`];
+	const name = one[`${side}_name`];
+	if (accountId !== undefined) return before('accounts.get', { accountId });
+	if (typeof name !== 'string' || !name) return undefined;
+	const same = (await find('account', name)).filter(
+		(found) => String(found.name).toLowerCase() === name.toLowerCase(),
+	);
+	return (
+		same.find(({ type }) => LOAN.test(String(type))) ??
+		same.find(({ type }) => type === 'asset')
+	);
+}
+
+/** An account of your own keeps an amount in its own currency; in another one, the money would not arrive. */
 async function sameCurrency(
 	split: Loose,
 	change: Loose,
-	{ before, stop }: Tools,
+	name: string,
+	tools: Tools,
 ) {
-	for (const side of OWN[String(split.type)] ?? ['source', 'destination']) {
-		if (change[`${side}_name`] !== undefined)
-			stop(`${side} is your own account here. Give ${side}_id`);
-		const accountId = change[`${side}_id`];
+	const own = sidesOf(split.type);
+	for (const side of ['source', 'destination']) {
 		if (
-			accountId === undefined ||
-			String(accountId) === String(split[`${side}_id`])
+			String(change[`${side}_id`] ?? split[`${side}_id`]) ===
+				String(split[`${side}_id`]) &&
+			change[`${side}_name`] === undefined
 		)
 			continue;
-		const { currency_code } = await before('accounts.get', { accountId });
+		const found = await accountOf(change, side, tools);
+		// Where you spend and what you earn from has no currency of its own.
+		const ours =
+			own.includes(side) || /^(asset|liabilit)/.test(String(found?.type));
+		if (
+			ours !== (own.includes(side) || between(split)) &&
+			(split.foreign_currency_code || Number(change.foreign_amount))
+		)
+			tools.stop(
+				`${name} has a foreign_amount, and would go from or to a loan now. Record it again, and delete this one`,
+			);
+		if (!ours) continue;
 		const now =
-			split.type === 'transfer' && side === 'destination'
+			side === 'destination' && between(split)
 				? (split.foreign_currency_code ?? split.currency_code)
 				: split.currency_code;
-		if (currency_code !== now)
-			stop(
-				`the new account is in ${currency_code} and split ${split.transaction_journal_id} in ${now}. Record it again for that account, and delete this one`,
+		if (found?.currency_code !== now)
+			tools.stop(
+				`the new account is in ${found?.currency_code} and ${name} in ${now}. Record it again for that account, and delete this one`,
 			);
 	}
+}
+
+/** With only one of the two amounts, the server writes the same number on both sides. */
+function bothAmounts(
+	from: unknown,
+	to: unknown,
+	change: Loose,
+	name: string,
+	stop: Tools['stop'],
+) {
+	const { amount, foreign_amount, foreign_currency_code } = change;
+	if (amount === undefined && foreign_amount === undefined) return;
+	if (from === to) {
+		if (foreign_amount !== undefined)
+			stop(
+				`both accounts of ${name} are in ${from}, so it takes no foreign_amount`,
+			);
+	} else if (
+		amount === undefined ||
+		!Number(foreign_amount) ||
+		String(foreign_currency_code).toUpperCase() !== to
+	)
+		stop(
+			`${name} goes from an account in ${from} to one in ${to}. Give amount in ${from} and foreign_amount in ${to} together, each above 0, with foreign_currency_code ${to}`,
+		);
+}
+
+/** Paid to a loan or taken from one: the server records a foreign amount that does not fit, and one account never sees it. */
+async function loanAmounts(
+	type: unknown,
+	one: Loose,
+	name: string,
+	tools: Tools,
+) {
+	if (type === 'transfer') return;
+	const loan = await accountOf(
+		one,
+		type === 'deposit' ? 'source' : 'destination',
+		tools,
+	);
+	if (!LOAN.test(String(loan?.type))) return;
+	const own = await accountOf(
+		one,
+		type === 'deposit' ? 'destination' : 'source',
+		tools,
+	);
+	const [from, to] = [
+		type === 'deposit' ? loan : own,
+		type === 'deposit' ? own : loan,
+	].map((found) => found?.currency_code);
+	if (!from || !to)
+		tools.stop(
+			'the currency of the accounts could not be read. Name them by id',
+		);
+	bothAmounts(from, to, one, name, tools.stop);
 }
 
 async function updateSplits(args: Loose, tools: Tools) {
@@ -246,10 +335,34 @@ async function updateSplits(args: Loose, tools: Tools) {
 	for (const one of wanted.keys())
 		if (!known.includes(one))
 			tools.stop(`the transaction has no split with the id ${one}`);
-	for (const split of splits) {
-		const change = wanted.get(String(split.transaction_journal_id));
-		if (change) await sameCurrency(split, change, tools);
+	const changed = splits.map((split) => ({
+		split,
+		change: wanted.get(String(split.transaction_journal_id)) ?? {},
+		name: `split ${split.transaction_journal_id}`,
+	}));
+	for (const side of sidesOf(splits[0]!.type)) {
+		if (changed.some(({ change }) => change[`${side}_name`] !== undefined))
+			tools.stop(`${side} is your own account here. Give ${side}_id`);
+		const all = changed.map(({ split, change }) =>
+			String(change[`${side}_id`] ?? split[`${side}_id`]),
+		);
+		// After the save, the server gives all splits the account of one of them.
+		if (new Set(all).size > 1)
+			tools.stop(
+				`all splits of a transaction have the same ${side} account. Give every split the same ${side}_id: ${known.join(', ')}`,
+			);
 	}
+	for (const { split, change, name } of changed)
+		if (between(split))
+			bothAmounts(
+				split.currency_code,
+				split.foreign_currency_code ?? split.currency_code,
+				change,
+				name,
+				tools.stop,
+			);
+	for (const { split, change, name } of changed)
+		await sameCurrency(split, change, name, tools);
 	return tools.call({
 		transactionId,
 		...options,
@@ -266,14 +379,37 @@ async function addSplit(args: Loose, tools: Tools) {
 	const { title, splits } = await splitsOf(args, tools);
 	if (!group_title && !title)
 		tools.stop('the transaction has no title yet. Give a group_title');
+	const first = splits[0]!;
+	const added = given(record(split));
+	// The new split would win, and take all the others with it to its account.
+	for (const side of sidesOf(first.type)) {
+		const { [`${side}_id`]: accountId, [`${side}_name`]: name } = added;
+		if (
+			name === undefined
+				? String(accountId) !== String(first[`${side}_id`])
+				: name !== first[`${side}_name`]
+		)
+			tools.stop(
+				`all splits of a transaction have the same ${side} account. Give ${side}_id ${first[`${side}_id`]}, or record another transaction`,
+			);
+		delete added[`${side}_name`];
+		added[`${side}_id`] = String(first[`${side}_id`]);
+	}
+	// The server checks the amounts of a new transaction, but not those of a new split.
+	if (first.type === 'transfer')
+		bothAmounts(
+			first.currency_code,
+			first.foreign_currency_code ?? first.currency_code,
+			added,
+			'the transaction',
+			tools.stop,
+		);
+	else await loanAmounts(first.type, added, 'the new split', tools);
 	return tools.call({
 		transactionId,
 		...options,
 		group_title: group_title ?? title,
-		transactions: [
-			...splits.map(named),
-			{ ...given(record(split)), type: splits[0]!.type },
-		],
+		transactions: [...splits.map(named), { ...added, type: first.type }],
 	});
 }
 
@@ -346,14 +482,24 @@ async function recurring(id: Id, args: Loose, tools: Tools) {
 	const chosen = String(transaction_id ?? ids[0]);
 	const split = saved.find((one) => String(one.id) === chosen);
 	if (!split) return stop(`it has no transaction with the id ${chosen}`);
-	const moved =
-		changes.source_id !== undefined || changes.destination_id !== undefined;
-	const change = given({
-		...changes,
-		currency_code: moved
-			? await currencyOf(old.type, { ...split, ...given(changes) }, tools)
-			: undefined,
-	});
+	const change = given(changes);
+	const now: Loose = { ...split, type: old.type };
+	await sameCurrency(now, change, 'this transaction', tools);
+	if (change.foreign_amount !== undefined) {
+		const next = { ...now, ...change };
+		await loanAmounts(
+			old.type,
+			{
+				source_id: next.source_id,
+				destination_id: next.destination_id,
+				amount: next.amount,
+				foreign_amount: next.foreign_amount,
+				foreign_currency_code: next.foreign_currency_code,
+			},
+			'this transaction',
+			tools,
+		);
+	}
 	return call({
 		recurrenceId,
 		transactions: ids.map((one) => ({
@@ -430,6 +576,11 @@ const pairs = (value: unknown, key: string) =>
 async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 	const { call, before, stop } = tools;
 	switch (id) {
+		case 'transactions.create':
+			for (const [at, one] of list(args.transactions).entries())
+				if (one.foreign_amount !== undefined)
+					await loanAmounts(one.type, one, `split ${at + 1}`, tools);
+			return call(args);
 		case 'transactions.update':
 			return updateSplits(args, tools);
 		case 'transactions.addSplit':
@@ -460,6 +611,8 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 			const { repetition, transaction, ...rest } = args;
 			const one = record(transaction);
 			const currency_code = await currencyOf(args.type, one, tools);
+			if (one.foreign_amount !== undefined)
+				await loanAmounts(args.type, one, 'this transaction', tools);
 			return call({
 				...rest,
 				repetitions: [schedule(record(repetition))],
@@ -495,6 +648,8 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		case 'rules.setTriggers':
 		case 'rules.setActions': {
 			// The server breaks on a part without a value, also where none is needed.
+			if (args.triggers !== undefined)
+				await namesExist({ triggers: args.triggers }, tools);
 			const valued = (parts: unknown, value: string | null) =>
 				list(parts).map((one) => ({ value, ...given(one) }));
 			return call({
@@ -549,7 +704,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 				id === 'tags.delete' ||
 				(id === 'tags.update' && args.tag !== undefined && args.tag !== tag)
 			)
-				await leftOut('tag', tag, tools);
+				await namesStay('tag', tag, args.tag as string | undefined, tools);
 			return call(args);
 		}
 		case 'categories.update':
@@ -559,13 +714,53 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 			const { name } = await before('categories.get', {
 				categoryId: args.categoryId,
 			});
-			if (args.name !== name) await leftOut('category', name, tools);
+			if (args.name !== name)
+				await namesStay(
+					'category',
+					name,
+					args.name as string | undefined,
+					tools,
+				);
 			return call(args);
 		}
-		case 'rules.trigger':
+		case 'accounts.update': {
+			const { accountId, name, opening_balance } = args;
+			if (name === undefined && opening_balance === undefined)
+				return call(args);
+			const old = await before('accounts.get', { accountId });
+			if (name !== undefined && name !== old.name)
+				await namesStay('account', old.name, String(name), tools);
+			if (opening_balance === undefined || !/^liabilit/.test(String(old.type)))
+				return call(args);
+			// The server breaks halfway without the direction of a loan.
+			const { liability_direction } = old;
+			if (liability_direction !== 'credit' && liability_direction !== 'debit')
+				stop('it could not be read whether you owe this loan or are owed it');
+			return call({ ...args, liability_direction });
+		}
+		case 'rules.trigger': {
+			const { ruleId } = args;
+			const rule = await before('rules.get', { ruleId });
 			// The server says done for a rule that is switched off, and does nothing.
-			if ((await before('rules.get', { ruleId: args.ruleId })).active !== true)
+			if (rule.active !== true)
 				stop('this rule is switched off. Switch it on with rules.update first');
+			await namesExist({ id: ruleId, ...rule }, tools);
+			return call(args);
+		}
+		case 'rules.update': {
+			const { ruleId, active, rule_group_id } = args;
+			if (active === true || rule_group_id !== undefined) {
+				const rule = await before('rules.get', { ruleId });
+				if ((active ?? rule.active) !== false)
+					await namesExist({ id: ruleId, ...rule }, tools);
+			}
+			return call(args);
+		}
+		case 'ruleGroups.update':
+		case 'ruleGroups.trigger':
+			if (id === 'ruleGroups.trigger' || args.active === true)
+				for (const rule of await tools.rules(args.ruleGroupId))
+					if (rule.active !== false) await namesExist(rule, tools);
 			return call(args);
 		case 'webhooks.submit': {
 			// Empty when no message was waiting.

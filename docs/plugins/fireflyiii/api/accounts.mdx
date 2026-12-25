@@ -32,7 +32,7 @@ await corsair.fireflyiii.api.accounts.create({ name: 'Holiday savings', type: 'a
 | `opening_balance` | `string` | No | What was on it when you began, or what was owed. Needs opening_balance_date |
 | `opening_balance_date` | `string` | No | Day of opening_balance |
 | `virtual_balance` | `string` | No | An amount that is added to the balance that is shown, such as an overdraft you can use |
-| `currency_code` | `string` | No | Currency of the account. If left out, a new account gets the primary one and an old one keeps its own |
+| `currency_code` | `string` | No | Currency of the account. If left out, a new account gets the primary one |
 | `active` | `boolean` | No | false hides it from forms and lists of active accounts, and keeps everything |
 | `include_net_worth` | `boolean` | No | false leaves it out of the net worth |
 | `account_role` | `defaultAsset \| sharedAsset \| savingAsset \| ccAsset \| cashWalletAsset` | No | What an asset account is for. Needed for type asset |
@@ -86,7 +86,7 @@ Deletes an account for good, with ALL its transactions (every split of them, als
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.accounts.delete({ accountId: '1' });
+await corsair.fireflyiii.api.accounts.delete({ accountId: '900001' });
 ```
 
 **Input**
@@ -206,8 +206,13 @@ await corsair.fireflyiii.api.accounts.list({});
   last_activity?: string | number | null,
   opening_balance?: string | number | null,
   opening_balance_date?: string | number | null,
-  account_role?: string | number | null,
-  bic?: string | number | null
+  primary_currency_code?: string | number | null,
+  debt_amount?: string | number | null,
+  liability_type?: string | number | null,
+  liability_direction?: string | number | null,
+  interest?: string | number | null,
+  interest_period?: string | number | null,
+  notes?: string | number | null
 }[]
 ```
 </Accordion>
@@ -502,12 +507,12 @@ await corsair.fireflyiii.api.accounts.search({ query: 'savings', field: 'all' })
 
 `accounts.update`
 
-Changes an account. Fields left out stay. A new opening balance changes the balance of every day after it.
+Changes an account. Fields left out stay. A new opening balance changes the balance of every day after it. A new name is refused while an active rule leaves the account out by its name, because that rule would then take it in.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.fireflyiii.api.accounts.update({ accountId: '1', name: 'Holiday savings' });
+await corsair.fireflyiii.api.accounts.update({ accountId: '900001', notes: 'Paid by card' });
 ```
 
 **Input**
@@ -519,10 +524,10 @@ await corsair.fireflyiii.api.accounts.update({ accountId: '1', name: 'Holiday sa
 | `iban` | `string` | No | IBAN |
 | `bic` | `string` | No | BIC of the bank |
 | `account_number` | `string` | No | Account number |
-| `opening_balance` | `string` | No | What was on it when you began, or what was owed. Needs opening_balance_date |
+| `opening_balance` | `string` | No | What was on it when you began, or what was owed. For a loan only the number counts: whether you owe it or are owed it stays. Not 0, which the server ignores. Needs opening_balance_date |
 | `opening_balance_date` | `string` | No | Day of opening_balance |
 | `virtual_balance` | `string` | No | An amount that is added to the balance that is shown, such as an overdraft you can use |
-| `currency_code` | `string` | No | Currency of the account. If left out, a new account gets the primary one and an old one keeps its own |
+| `currency_code` | `string` | No | New currency. Transactions that are there keep the old one, so the balance starts again without them |
 | `active` | `boolean` | No | false hides it from forms and lists of active accounts, and keeps everything |
 | `include_net_worth` | `boolean` | No | false leaves it out of the net worth |
 | `account_role` | `defaultAsset \| sharedAsset \| savingAsset \| ccAsset \| cashWalletAsset` | No | What an asset account is for. Needed for type asset |

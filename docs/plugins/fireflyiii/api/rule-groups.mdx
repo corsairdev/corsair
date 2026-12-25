@@ -57,7 +57,7 @@ Deletes a rule group with every rule in it. What the rules did stays.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.ruleGroups.delete({ ruleGroupId: '1' });
+await corsair.fireflyiii.api.ruleGroups.delete({ ruleGroupId: '900001' });
 ```
 
 **Input**
@@ -308,7 +308,11 @@ await corsair.fireflyiii.api.ruleGroups.test({ ruleGroupId: '1', start: '2027-01
     tags?: (string | number)[] | null,
     internal_reference?: string | number | null,
     external_url?: string | number | null,
-    has_attachments?: boolean | number | string | null
+    has_attachments?: boolean | number | string | null,
+    notes?: string | number | null,
+    foreign_currency_code?: string | number | null,
+    primary_currency_code?: string | number | null,
+    foreign_amount?: string | number | null
   }[] | null
 }[] | null
 ```
@@ -323,12 +327,12 @@ await corsair.fireflyiii.api.ruleGroups.test({ ruleGroupId: '1', start: '2027-01
 
 `ruleGroups.trigger`
 
-Runs all active rules of a group on the transactions of a period. It changes them right away, and a rule can also delete them. See them first with ruleGroups.test.
+Runs all active rules of a group on the transactions of a period. It changes them right away, reconciled ones too, and a rule can also delete them. Each rule runs on its own: stop_processing does not stop the next one here. Refused while a rule leaves out a category, tag or account that is not there. See them first with ruleGroups.test.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.ruleGroups.trigger({ ruleGroupId: '1', start: '2027-01-01', end: '2027-01-31' });
+await corsair.fireflyiii.api.ruleGroups.trigger({ ruleGroupId: '900001', start: '2027-01-01', end: '2027-01-31' });
 ```
 
 **Input**
@@ -351,12 +355,12 @@ await corsair.fireflyiii.api.ruleGroups.trigger({ ruleGroupId: '1', start: '2027
 
 `ruleGroups.update`
 
-Changes a rule group. Fields left out stay. active false stops all its rules.
+Changes a rule group. Fields left out stay. active false stops all its rules. Switching it on is refused while a rule in it leaves out a name that is gone.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.fireflyiii.api.ruleGroups.update({ ruleGroupId: '1', title: 'Household' });
+await corsair.fireflyiii.api.ruleGroups.update({ ruleGroupId: '900001', description: 'Rules for daily spending' });
 ```
 
 **Input**

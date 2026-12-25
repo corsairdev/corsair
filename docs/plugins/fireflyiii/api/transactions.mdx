@@ -13,20 +13,20 @@ Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists ev
 
 `transactions.addSplit`
 
-Adds a split to a transaction. The other splits stay.
+Adds a split to a transaction, with the same account of your own. The other splits stay. Your rules run on the transaction again, and can change more, unless apply_rules is false.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.fireflyiii.api.transactions.addSplit({
-	transactionId: '17',
+	transactionId: '900017',
 	split: {
 		date: '2027-01-08',
 		amount: '4.20',
 		description: 'Dish soap',
-		source_id: '1',
-		destination_name: 'Supermarket',
-		category_id: '5',
+		source_id: '900001',
+		destination_name: 'Example supermarket',
+		category_id: '900005',
 	},
 	group_title: 'Supermarket on Friday',
 });
@@ -172,7 +172,7 @@ await corsair.fireflyiii.api.transactions.create({
 		date: '2027-01-08',
 		amount: '12.50',
 		description: 'Groceries for the weekend',
-		source_id: '1',
+		source_id: '900001',
 		destination_name: 'Supermarket',
 	}],
 });
@@ -280,7 +280,7 @@ Deletes a transaction with all its splits, links and attachments for good. The b
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.transactions.delete({ transactionId: '17' });
+await corsair.fireflyiii.api.transactions.delete({ transactionId: '900017' });
 ```
 
 **Input**
@@ -305,7 +305,7 @@ Deletes one split of a transaction for good, with its links and attachments. The
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.fireflyiii.api.transactions.deleteSplit({ splitId: '18' });
+await corsair.fireflyiii.api.transactions.deleteSplit({ splitId: '900018' });
 ```
 
 **Input**
@@ -461,7 +461,7 @@ await corsair.fireflyiii.api.transactions.getBySplit({ splitId: '18' });
 
 `transactions.list`
 
-Lists transactions, newest first, each with all its splits.
+Lists transactions, newest first, each with all its splits. total counts splits, not transactions.
 
 **Risk:** `read`
 
@@ -518,6 +518,7 @@ await corsair.fireflyiii.api.transactions.list({});
     reconciled?: boolean | number | string | null,
     tags?: (string | number)[] | null,
     has_attachments?: boolean | number | string | null,
+    notes?: string | number | null,
     foreign_currency_code?: string | number | null,
     foreign_amount?: string | number | null,
     category_id?: string | number | null,
@@ -529,7 +530,8 @@ await corsair.fireflyiii.api.transactions.list({});
     subscription_id?: string | number | null,
     subscription_name?: string | number | null,
     internal_reference?: string | number | null,
-    external_url?: string | number | null
+    external_url?: string | number | null,
+    primary_currency_code?: string | number | null
   }[] | null,
   group_title?: string | number | null
 }[]
@@ -709,7 +711,7 @@ await corsair.fireflyiii.api.transactions.listPiggyBankEvents({ transactionId: '
 
 `transactions.search`
 
-Searches transactions with words and operators such as category_is:Groceries amount_more:50 date_after:2027-01-01.
+Searches transactions with words and operators such as category_is:Groceries amount_more:50 date_after:2027-01-01. total counts splits, not transactions.
 
 **Risk:** `read`
 
@@ -789,14 +791,14 @@ await corsair.fireflyiii.api.transactions.search({ query: 'category_is:"Eating o
 
 `transactions.update`
 
-Changes splits of a transaction, or its title. Splits you do not name stay as they are. Your rules run on it again, and can change more, unless apply_rules is false.
+Changes splits of a transaction, or its title. Splits you do not name stay as they are. All splits share your own account, so a new one has to be given for every split. Between two of your accounts in different currencies, amount and foreign_amount go together. Your rules run on it again, and can change more, unless apply_rules is false.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.fireflyiii.api.transactions.update({
-	transactionId: '17',
-	splits: [{ transaction_journal_id: '18', amount: '14.20', category_id: '3' }],
+	transactionId: '900017',
+	splits: [{ transaction_journal_id: '900018', amount: '14.20', category_id: '900003' }],
 });
 ```
 

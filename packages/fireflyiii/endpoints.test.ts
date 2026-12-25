@@ -295,6 +295,31 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	}
 });
 
+it('takes no odd answer to a change for its result', async () => {
+	const odd = [
+		{},
+		{ status: 'rejected' },
+		{ message: 'Not saved' },
+		false,
+		0,
+		'Failed',
+	];
+	for (const c of every.filter((v) => v.risk !== 'read')) {
+		// Read as plain schemas: the union of every operation is too large to infer.
+		const schema: z.ZodType = fireflyiiiEndpointSchemas[c.id].output;
+		expect(odd.filter((body) => schema.safeParse(body).success)).toEqual([]);
+	}
+	for (const c of wire.filter(
+		(v) => v.risk !== 'read' && !(routes[v.id] as Route).empty,
+	))
+		for (const body of odd) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
+});
+
 it('says what went wrong without repeating the reply', async () => {
 	const c = wire.find((v) => v.risk !== 'read') ?? wire[0]!;
 	for (const [status, words] of [

@@ -52,7 +52,11 @@ const split = (id: string, more: object = {}) => ({
 	amount: '10.000000000000',
 	currency_code: 'EUR',
 	source_id: '1',
+	source_name: 'Checking',
+	source_type: 'Asset account',
 	destination_id: '9',
+	destination_name: 'Shop',
+	destination_type: 'Expense account',
 	reconciled: false,
 	...more,
 });
@@ -114,7 +118,7 @@ describe('splits', () => {
 		replies = [group(split('41')), group(split('41'), split('42'))];
 		await run('transactions.addSplit', {
 			transactionId: '5',
-			split: { amount: '3', description: 'Soap', source_id: '1' },
+			split: { amount: '3', description: 'Soap', source_name: 'Checking' },
 		});
 		expect(calls[1]!.body).toEqual({
 			group_title: 'Shop',
@@ -157,7 +161,10 @@ describe('splits', () => {
 	});
 
 	it('refuses to move a split to an account in another currency', async () => {
-		replies = [group(split('41')), record('2', { currency_code: 'USD' })];
+		replies = [
+			group(split('41')),
+			record('2', { type: 'asset', currency_code: 'USD' }),
+		];
 		const error = await failure(
 			run('transactions.update', {
 				transactionId: '5',
@@ -186,6 +193,336 @@ describe('splits', () => {
 		expect(error.message).toContain('could not be read');
 		expect(calls).toHaveLength(1);
 	});
+});
+
+describe('two accounts of your own', () => {
+	const group = (...splits: object[]) =>
+		record('5', { group_title: 'Shop', transactions: splits });
+	const account = (id: string, currency_code: string, type = 'asset') =>
+		record(id, { type, currency_code });
+	const abroad = {
+		source_type: 'Asset account',
+		destination_type: 'Asset account',
+		type: 'transfer',
+		destination_id: '2',
+		foreign_currency_code: 'USD',
+		foreign_amount: '11',
+	};
+	const loan = { ...abroad, type: 'withdrawal', destination_type: 'Loan' };
+	const change = (more: object) =>
+		run('transactions.update', {
+			transactionId: '5',
+			splits: [{ transaction_journal_id: '41', ...more }],
+		});
+	const pair = (foreign_amount: string, foreign_currency_code = 'USD') => ({
+		foreign_amount,
+		foreign_currency_code,
+	});
+
+	it.each([
+		['one amount', abroad, { amount: '120' }],
+		['one amount of a loan', loan, { amount: '120' }],
+		['the other amount', abroad, pair('130')],
+		['a foreign amount of 0', abroad, { amount: '120', ...pair('0.00') }],
+		['a third currency', abroad, { amount: '120', ...pair('130', 'GBP') }],
+	])('take no change of %s between two currencies', async (_, more, wanted) => {
+		replies = [group(split('41', more))];
+		const error = await failure(change(wanted));
+		expect(error.message).toContain(
+			'goes from an account in EUR to one in USD',
+		);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('take both amounts together, and any other change', async () => {
+		for (const wanted of [
+			{ amount: '120', ...pair('132') },
+			{ notes: 'Holiday' },
+		]) {
+			calls = [];
+			replies = [group(split('41', abroad)), group(split('41', abroad))];
+			await change(wanted);
+			expect(calls[1]!.body).toEqual({
+				group_title: 'Shop',
+				transactions: [{ transaction_journal_id: '41', ...wanted }],
+			});
+		}
+	});
+
+	it('take no foreign amount in one currency', async () => {
+		replies = [
+			group(
+				split('41', {
+					...abroad,
+					foreign_currency_code: null,
+					foreign_amount: null,
+				}),
+			),
+		];
+		expect(
+			(await failure(change({ amount: '5', ...pair('6') }))).message,
+		).toContain('are in EUR, so it takes no foreign_amount');
+	});
+
+	it('leave a payment abroad as free as before', async () => {
+		const shop = split('41', {
+			foreign_currency_code: 'USD',
+			foreign_amount: '11',
+		});
+		replies = [group(shop), group(shop), group(shop), group(shop)];
+		await change({ amount: '12' });
+		await change({ ...pair('0') });
+		expect(calls.map(({ method }) => method)).toEqual([
+			'GET',
+			'PUT',
+			'GET',
+			'PUT',
+		]);
+	});
+
+	it('are never a loan in another currency by a change', async () => {
+		for (const [now, wanted, words] of [
+			[
+				{},
+				{ destination_id: '2' },
+				'the new account is in USD and split 41 in EUR',
+			],
+			[pair('11'), { destination_id: '2' }, 'has a foreign_amount'],
+			[loan, { destination_id: '7' }, 'has a foreign_amount'],
+		] as const) {
+			replies = [
+				group(split('41', now)),
+				'destination_type' in now
+					? account('7', 'EUR', 'expense')
+					: account('2', 'USD', 'liabilities'),
+			];
+			expect((await failure(change(wanted))).message).toContain(words);
+			expect(replies).toHaveLength(0);
+		}
+		// By its name too, and with the capitals of the server.
+		replies = [
+			group(split('41')),
+			json({
+				data: [
+					{
+						id: '8',
+						attributes: {
+							name: 'Car loan 2',
+							type: 'liabilities',
+							currency_code: 'EUR',
+						},
+					},
+					{
+						id: '2',
+						attributes: {
+							name: 'Car Loan',
+							type: 'liabilities',
+							currency_code: 'USD',
+						},
+					},
+				],
+			}),
+		];
+		expect(
+			(await failure(change({ destination_name: 'car loan' }))).message,
+		).toContain('is in USD');
+		expect(sent().at(-1)).toBe(
+			'GET /search/accounts?query=car+loan&field=name',
+		);
+	});
+
+	it.each([
+		[
+			'withdrawal',
+			{ source_id: '1', destination_id: '2' },
+			['EUR', 'EUR'],
+			'are in EUR, so it takes no foreign_amount',
+		],
+		[
+			'withdrawal',
+			{ source_id: '1', destination_id: '2' },
+			['EUR', 'GBP'],
+			'from an account in EUR to one in GBP',
+		],
+		[
+			'deposit',
+			{ source_id: '2', destination_id: '1' },
+			['GBP', 'EUR'],
+			'from an account in GBP to one in EUR',
+		],
+	])(
+		'record a %s with a loan only in its currencies',
+		async (type, sides, [own, other], words) => {
+			const one = {
+				type,
+				date: '2027-01-08',
+				amount: '10',
+				description: 'Loan',
+				...sides,
+				...pair('11'),
+			};
+			replies =
+				type === 'deposit'
+					? [account('2', own!, 'liabilities'), account('1', other!)]
+					: [account('2', other!, 'liabilities'), account('1', own!)];
+			expect(
+				(await failure(run('transactions.create', { transactions: [one] })))
+					.message,
+			).toContain(words);
+			expect(calls.map(({ method }) => method)).toEqual(['GET', 'GET']);
+		},
+	);
+
+	it('record a payment to a loan and one to a shop', async () => {
+		const one = {
+			type: 'withdrawal',
+			amount: '10',
+			source_id: '1',
+			destination_id: '2',
+			...pair('11'),
+		};
+		replies = [
+			account('2', 'USD', 'liabilities'),
+			account('1', 'EUR'),
+			group(split('41')),
+		];
+		await run('transactions.create', { transactions: [one] });
+		expect(sent().at(-1)).toBe('POST /transactions');
+		replies = [json({ data: [] }), group(split('41'))];
+		await run('transactions.create', {
+			transactions: [
+				{ ...one, destination_id: undefined, destination_name: 'New shop' },
+			],
+		});
+		expect(sent().at(-1)).toBe('POST /transactions');
+	});
+
+	it('stay the same for every split', async () => {
+		const both = () => group(split('41'), split('42'));
+		replies = [both()];
+		expect((await failure(change({ source_id: '2' }))).message).toContain(
+			'Give every split the same source_id: 41, 42',
+		);
+		expect(calls).toHaveLength(1);
+		replies = [both(), account('2', 'EUR'), account('2', 'EUR'), both()];
+		await run('transactions.update', {
+			transactionId: '5',
+			splits: ['41', '42'].map((transaction_journal_id) => ({
+				transaction_journal_id,
+				source_id: '2',
+			})),
+		});
+		expect(calls.at(-1)!.method).toBe('PUT');
+		replies = [group(split('41'), split('42', { reconciled: true }))];
+		expect(
+			(
+				await failure(
+					run('transactions.update', {
+						transactionId: '5',
+						splits: ['41', '42'].map((transaction_journal_id) => ({
+							transaction_journal_id,
+							source_id: '2',
+						})),
+					}),
+				)
+			).message,
+		).toContain('split 42 is reconciled');
+	});
+
+	it.each([
+		[
+			{},
+			{ source_id: '2', destination_id: '9' },
+			[],
+			'the same source account. Give source_id 1',
+		],
+		[
+			{},
+			{ source_name: 'Savings', destination_id: '9' },
+			[],
+			'the same source account',
+		],
+		[
+			{ type: 'deposit' },
+			{ source_name: 'Boss', destination_id: '3' },
+			[],
+			'the same destination account. Give destination_id 9',
+		],
+		[
+			abroad,
+			{ source_id: '1', destination_id: '2' },
+			[],
+			'from an account in EUR to one in USD',
+		],
+		[
+			{},
+			{ source_id: '1', destination_id: '2' },
+			[account('2', 'USD', 'liabilities'), account('1', 'EUR')],
+			'from an account in EUR to one in USD',
+		],
+	])('are kept by a new split: %j with %j', async (now, sides, more, words) => {
+		replies = [group(split('41', now)), ...more];
+		expect(
+			(
+				await failure(
+					run('transactions.addSplit', {
+						transactionId: '5',
+						split: {
+							date: '2027-01-08',
+							amount: '5',
+							description: 'x',
+							...sides,
+						},
+					}),
+				)
+			).message,
+		).toContain(words);
+		expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	});
+});
+
+describe('accounts', () => {
+	const old = (more: object) =>
+		record('1', { name: 'Savings', type: 'asset', ...more });
+	const opening = {
+		opening_balance: '-4000',
+		opening_balance_date: '2026-12-01',
+	};
+
+	it('keep the direction of a loan', async () => {
+		replies = [
+			old({ type: 'liabilities', liability_direction: 'credit' }),
+			old({}),
+		];
+		await run('accounts.update', { accountId: '1', ...opening });
+		expect(calls[1]!.body).toEqual({
+			...opening,
+			liability_direction: 'credit',
+		});
+		replies = [old({ type: 'liabilities', liability_direction: null })];
+		expect(
+			(await failure(run('accounts.update', { accountId: '1', ...opening })))
+				.message,
+		).toContain('Nothing was changed');
+		replies = [old({}), old({})];
+		await run('accounts.update', { accountId: '1', ...opening });
+		expect(calls.at(-1)!.body).toEqual(opening);
+	});
+});
+
+it('says when a currency is in use', async () => {
+	replies = [
+		json(
+			{
+				message: '200006: Currency in use.',
+				errors: { currency_code: ['200006: Currency in use.'] },
+			},
+			422,
+		),
+	];
+	expect(
+		(await failure(run('currencies.delete', { code: 'USD' }))).message,
+	).toContain('the currency is in use');
 });
 
 describe('piggy banks', () => {
@@ -242,6 +579,7 @@ describe('recurring transactions', () => {
 				id,
 				source_id: '1',
 				destination_id: '9',
+				currency_code: 'EUR',
 			})),
 		});
 
@@ -260,23 +598,43 @@ describe('recurring transactions', () => {
 		});
 	});
 
-	it('takes the currency of the account it moves to', async () => {
+	it('moves only to an account in the same currency', async () => {
 		replies = [
 			old('7', '8'),
-			record('2', { currency_code: 'USD' }),
+			record('2', { type: 'asset', currency_code: 'USD' }),
+		];
+		const move = { recurrenceId: '3', transaction_id: '8', source_id: '2' };
+		expect(
+			(await failure(run('recurrences.updateTransaction', move))).message,
+		).toContain('is in USD and this transaction in EUR');
+		replies = [
+			old('7', '8'),
+			record('2', { type: 'asset', currency_code: 'EUR' }),
 			old('7', '8'),
 		];
-		await run('recurrences.updateTransaction', {
-			recurrenceId: '3',
-			transaction_id: '8',
-			source_id: '2',
+		await run('recurrences.updateTransaction', move);
+		expect(calls.at(-1)!.body).toEqual({
+			transactions: [{ id: '7' }, { id: '8', source_id: '2' }],
 		});
-		expect(calls[2]!.body).toEqual({
-			transactions: [
-				{ id: '7' },
-				{ id: '8', source_id: '2', currency_code: 'USD' },
-			],
-		});
+	});
+
+	it('takes no foreign amount for a loan in the same currency', async () => {
+		replies = [
+			old('7'),
+			record('9', { type: 'liabilities', currency_code: 'EUR' }),
+			record('1', { type: 'asset', currency_code: 'EUR' }),
+		];
+		expect(
+			(
+				await failure(
+					run('recurrences.updateTransaction', {
+						recurrenceId: '3',
+						foreign_amount: '5',
+						foreign_currency_code: 'USD',
+					}),
+				)
+			).message,
+		).toContain('takes no foreign_amount');
 	});
 
 	it('asks which transaction is meant', async () => {
@@ -518,6 +876,48 @@ test.each<[Id, object]>([
 	['exports.get', { kind: 'transactions' }],
 	['webhooks.update', { webhookId: '1' }],
 	['accounts.update', { accountId: '1' }],
+	[
+		'accounts.update',
+		{
+			accountId: '1',
+			opening_balance: '0.00',
+			opening_balance_date: '2027-01-01',
+		},
+	],
+	...[
+		{ foreign_amount: '5' },
+		{ foreign_currency_code: 'USD' },
+		{ foreign_amount: '0', foreign_currency_code: 'USD' },
+	].flatMap((more): [Id, object][] => {
+		const one = {
+			date: '2027-01-08',
+			amount: '10',
+			description: 'a',
+			source_id: '1',
+			destination_id: '2',
+			...more,
+		};
+		return [
+			[
+				'transactions.create',
+				{ transactions: [{ type: 'withdrawal', ...one }] },
+			],
+			['transactions.addSplit', { transactionId: '5', split: one }],
+			['recurrences.updateTransaction', { recurrenceId: '1', ...more }],
+		];
+	}),
+	[
+		'transactions.update',
+		{
+			transactionId: '5',
+			splits: [{ transaction_journal_id: '1', foreign_amount: '5' }],
+		},
+	],
+	[
+		'insights.expenses',
+		{ by: 'expense account', start: '2027-01-01', end: '2027-01-31' },
+	],
+	['exports.get', { kind: 'piggy-banks' }],
 	['accounts.get', { accountId: '1/../2' }],
 	['exchangeRates.listForPair', { from: 'EUR', to: 'EUR' }],
 ])('%s refuses %j', (id, input) => {
@@ -623,7 +1023,7 @@ test('an answer that is no webhook is not made into one', async () => {
 	}
 });
 
-describe('rules that leave a category or tag out', () => {
+describe('rules that leave something out by its name', () => {
 	const trigger = (type: string, value: string, more: object = {}) => ({
 		type,
 		value,
@@ -631,6 +1031,8 @@ describe('rules that leave a category or tag out', () => {
 		active: true,
 		...more,
 	});
+	const not = (type: string, value: string) =>
+		trigger(type, value, { prohibited: true });
 	const page = (triggers: object[], more: object = {}, total_pages = 1) =>
 		json({
 			data: [
@@ -647,44 +1049,79 @@ describe('rules that leave a category or tag out', () => {
 			],
 			meta: { pagination: { total_pages } },
 		});
-	const category = record('3', { name: 'Food' });
-	const tag = record('9', { tag: 'Food' });
-	const changes: [Id, object, Response, string, object][] = [
+	const now: Record<string, [string, () => Response]> = {
+		categories: ['categories/3', () => record('3', { name: 'Food' })],
+		tags: ['tags/9', () => record('9', { tag: 'Food' })],
+		accounts: [
+			'accounts/1',
+			() => record('1', { name: 'Food', type: 'asset' }),
+		],
+	};
+	const changes: [Id, object, object][] = [
+		['categories.delete', { categoryId: '3' }, not('category_is', 'food')],
 		[
-			'categories.delete',
-			{ categoryId: '3' },
-			category,
-			'categories/3',
-			trigger('category_is', 'food', { prohibited: true }),
+			'categories.update',
+			{ categoryId: '3', name: 'Meals' },
+			not('category_is', 'Food'),
+		],
+		[
+			'categories.update',
+			{ categoryId: '3', name: 'food' },
+			not('category_is', 'Food'),
 		],
 		[
 			'categories.update',
 			{ categoryId: '3', name: 'Meals' },
-			category,
-			'categories/3',
-			trigger('category_is', 'Food', { prohibited: true }),
+			not('category', 'foo'),
 		],
 		[
-			'tags.delete',
-			{ tagId: '9' },
-			tag,
-			'tags/9',
-			trigger('tag_is', 'Food', { prohibited: true }),
+			'categories.update',
+			{ categoryId: '3', name: 'Meals' },
+			not('category_starts', 'Foo'),
 		],
+		['categories.delete', { categoryId: '3' }, not('category_ends', 'ood')],
+		['tags.delete', { tagId: '9' }, not('tag_is', 'Food')],
 		[
 			'tags.update',
 			{ tagId: '9', tag: 'meals' },
-			tag,
-			'tags/9',
 			trigger('tag_is_not', 'Food'),
+		],
+		['tags.update', { tagId: '9', tag: 'meals' }, not('tag', 'Food')],
+		['tags.update', { tagId: '9', tag: 'meals' }, not('tag_contains', 'oo')],
+		[
+			'accounts.update',
+			{ accountId: '1', name: 'Buffer' },
+			not('account_is', 'Food'),
+		],
+		[
+			'accounts.update',
+			{ accountId: '1', name: 'Buffer' },
+			not('source_account_is', 'food'),
+		],
+		['accounts.update', { accountId: '1', name: 'Buffer' }, not('from', 'oo')],
+		[
+			'accounts.update',
+			{ accountId: '1', name: 'Buffer' },
+			not('destination_account_starts', 'Fo'),
+		],
+		[
+			'accounts.update',
+			{ accountId: '1', name: 'Buffer' },
+			not('to_account_ends', 'od'),
 		],
 	];
 
-	it.each(changes)('stop %s', async (id, args, now, path, out) => {
-		const other = trigger('description_contains', 'Food', { prohibited: true });
-		replies = [now.clone(), page([other], {}, 2), page([other, out], {}, 2)];
+	it.each(changes)('stop %s %j for %j', async (id, args, out) => {
+		const [path, reply] = now[id.split('.')[0]!]!;
+		const other = not('description_contains', 'Food');
+		replies = [reply(), page([other], {}, 2), page([other, out], {}, 2)];
 		const error = await failure(run(id, args));
-		expect(error.message).toContain('the rule 6 (Not food) leaves out');
+		expect(error.message).toContain('the active rule 6 leaves out');
+		expect(error.message).not.toMatch(/Not food|"/);
+		expect(error.message).toContain('switch the rule off with rules.update, ');
+		expect(error.message).toContain(
+			'with rules.setTriggers, and switch it on again',
+		);
 		expect(error.message).toContain('Nothing was changed');
 		expect(sent()).toEqual([
 			`GET /${path}`,
@@ -694,8 +1131,9 @@ describe('rules that leave a category or tag out', () => {
 	});
 
 	it.each(changes)(
-		'do not stop %s when they are off, take it in or name another',
-		async (id, args, now, path, out) => {
+		'do not stop %s %j when %j is off, turned or names another',
+		async (id, args, out) => {
+			const [path, reply] = now[id.split('.')[0]!]!;
 			for (const rules of [
 				page([out], { active: false }),
 				page([{ ...out, active: false }]),
@@ -703,13 +1141,14 @@ describe('rules that leave a category or tag out', () => {
 					{ ...out, prohibited: !(out as { prohibited: boolean }).prohibited },
 				]),
 				page([{ ...out, value: 'Foods' }]),
+				page([
+					not('budget_is', 'Food'),
+					not('account_nr_is', 'Food'),
+					not('category_is_not', 'Food'),
+				]),
 			]) {
 				calls = [];
-				replies = [
-					now.clone(),
-					rules,
-					id.endsWith('delete') ? done() : now.clone(),
-				];
+				replies = [reply(), rules, id.endsWith('delete') ? done() : reply()];
 				await run(id, args);
 				expect(sent().at(-1)).toBe(
 					`${id.endsWith('delete') ? 'DELETE' : 'PUT'} /${path}`,
@@ -718,8 +1157,19 @@ describe('rules that leave a category or tag out', () => {
 		},
 	);
 
+	it('let a name change that the rule still leaves out', async () => {
+		replies = [
+			now.accounts![1](),
+			page([not('account_contains', 'foo')]),
+			now.accounts![1](),
+		];
+		await run('accounts.update', { accountId: '1', name: 'Food 2' });
+		expect(calls.at(-1)!.method).toBe('PUT');
+	});
+
 	it('are not read when the name stays', async () => {
-		replies = [category.clone(), category.clone(), category.clone()];
+		const reply = now.categories![1];
+		replies = [reply(), reply(), reply()];
 		await run('categories.update', { categoryId: '3', notes: 'Eat' });
 		await run('categories.update', { categoryId: '3', name: 'Food' });
 		expect(sent()).toEqual([
@@ -734,20 +1184,164 @@ describe('rules that leave a category or tag out', () => {
 			{},
 			{ data: [] },
 			{ data: null, meta: { pagination: { total_pages: 1 } } },
+			{
+				data: [{ id: '6', attributes: { active: true } }],
+				meta: { pagination: { total_pages: 1 } },
+			},
 		]) {
 			calls = [];
-			replies = [category.clone(), json(body)];
+			replies = [now.categories![1](), json(body)];
 			expect(
 				(await failure(run('categories.delete', { categoryId: '3' }))).message,
 			).toContain('Nothing was changed');
 			expect(calls).toHaveLength(2);
 		}
 	});
+
+	const span = { start: '2027-01-01', end: '2027-01-31' };
+	const rule = (out: object, more: object = {}) =>
+		record('6', { title: 'Not food', active: true, triggers: [out], ...more });
+	const starts: [Id, object, (out: object) => Response[]][] = [
+		[
+			'rules.create',
+			{ title: 'Not food', actions: [{ type: 'delete_transaction' }] },
+			() => [],
+		],
+		['rules.setTriggers', { ruleId: '6' }, () => []],
+		[
+			'rules.update',
+			{ ruleId: '6', active: true },
+			(out) => [rule(out, { active: false })],
+		],
+		['rules.update', { ruleId: '6', rule_group_id: '2' }, (out) => [rule(out)]],
+		['rules.trigger', { ruleId: '6', ...span }, (out) => [rule(out)]],
+		[
+			'ruleGroups.trigger',
+			{ ruleGroupId: '1', ...span },
+			(out) => [page([out])],
+		],
+		[
+			'ruleGroups.update',
+			{ ruleGroupId: '1', active: true },
+			(out) => [page([out])],
+		],
+	];
+	const account = (name: string, type: string) => ({
+		id: '1',
+		attributes: { name, type },
+	});
+	const cases: [object, unknown, string, string][] = [
+		[not('category_is', 'Fod'), [], 'categories', 'category'],
+		[
+			not('category_is', 'food'),
+			[{ id: '3', name: 'Food' }],
+			'categories',
+			'category',
+		],
+		[not('tag', 'Fod'), [{ id: '9', name: 'Fodder' }], 'tags', 'tag'],
+		[trigger('tag_is_not', 'Fod'), [], 'tags', 'tag'],
+		[not('category_contains', 'Fod'), [], 'categories', 'category'],
+		[
+			not('account_starts', 'ings'),
+			{ data: [account('Savings', 'asset')] },
+			'accounts',
+			'account',
+		],
+		[
+			not('from_account_is', 'Shop'),
+			{ data: [account('Shop', 'expense')] },
+			'accounts',
+			'source account',
+		],
+		[
+			not('destination_account_is', 'Boss'),
+			{ data: [account('Boss', 'revenue')] },
+			'accounts',
+			'destination account',
+		],
+	];
+
+	it.each(starts)(
+		'do not start with a name that is not there: %s',
+		async (id, args, before) => {
+			for (const [out, found, kind, words] of cases) {
+				calls = [];
+				replies = [...before(out), json(found)];
+				const given =
+					id === 'rules.create' || id === 'rules.setTriggers'
+						? { ...args, triggers: [out] }
+						: args;
+				const error = await failure(run(id, given));
+				expect(error.message).toContain(
+					`trigger 1 (${(out as { type: string }).type}): it leaves out a ${words} by its name, and there is none`,
+				);
+				expect(error.message).not.toMatch(/Not food|Fod|ings|Boss|Shop/);
+				expect(error.message).toContain('Nothing was changed');
+				expect(sent().at(-1)).toContain(
+					kind === 'accounts' ? '/search/accounts?' : `/autocomplete/${kind}?`,
+				);
+				expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+			}
+		},
+	);
+
+	it.each(starts)(
+		'start when the name is there, or nothing is left out: %s',
+		async (id, args, before) => {
+			for (const [out, found] of [
+				[not('category_is', 'Food'), [{ id: '3', name: 'Food' }]],
+				[
+					not('source_account_is', 'savings'),
+					{ data: [account('Savings', 'liabilities')] },
+				],
+				[trigger('category_is', 'Fod'), undefined],
+				[trigger('tag_is_not', 'Fod', { prohibited: true }), undefined],
+				[{ ...not('category_is', 'Fod'), active: false }, undefined],
+			] as const) {
+				calls = [];
+				replies = [
+					...before(out),
+					...(found === undefined ? [] : [json(found)]),
+					id.endsWith('.trigger') ? done() : rule(out),
+				];
+				const given =
+					id === 'rules.create' || id === 'rules.setTriggers'
+						? { ...args, triggers: [out] }
+						: args;
+				await run(id, given);
+				expect(calls.at(-1)!.method).toBe(
+					id === 'rules.create' || id.endsWith('.trigger') ? 'POST' : 'PUT',
+				);
+				expect(replies).toHaveLength(0);
+			}
+		},
+	);
+
+	it('do not start when the names cannot be read', async () => {
+		replies = [json({ message: 'odd' })];
+		expect(
+			(
+				await failure(
+					run('rules.setTriggers', {
+						ruleId: '6',
+						triggers: [not('category_is', 'Food')],
+					}),
+				)
+			).message,
+		).toContain('could not be read');
+	});
+
+	it('are switched off and changed otherwise without a look', async () => {
+		replies = [rule({}), rule({})];
+		await run('rules.update', { ruleId: '6', active: false });
+		await run('rules.update', { ruleId: '6', title: 'Meals' });
+		expect(sent()).toEqual(['PUT /rules/6', 'PUT /rules/6']);
+	});
 });
 
 it('runs only a rule that is switched on', async () => {
 	const args = { ruleId: '6', start: '2027-01-01', end: '2027-01-31' };
-	replies = [record('6', { active: true }), done()];
+	replies = [record('6', { active: true, triggers: [] }), done()];
 	expect(await run('rules.trigger', args)).toBeNull();
 	expect(sent()).toEqual([
 		'GET /rules/6',
@@ -828,9 +1422,52 @@ test.each<[Id, object, Response[], string[], unknown]>([
 	[
 		'accounts.update',
 		{ accountId: '1', name: 'Checking 2' },
-		[euro()],
-		['PUT /accounts/1'],
+		[euro(), paged(), euro()],
+		['GET /accounts/1', 'GET /rules?page=1&limit=100', 'PUT /accounts/1'],
 		{ name: 'Checking 2' },
+	],
+	[
+		'rules.update',
+		{ ruleId: '6', active: true },
+		[
+			record('6', {
+				title: 'Shop',
+				active: false,
+				triggers: [
+					{
+						type: 'category_is',
+						value: 'Food',
+						prohibited: true,
+						active: true,
+					},
+				],
+			}),
+			json([{ id: '3', name: 'Food' }]),
+			record('6', { title: 'Shop', active: true }),
+		],
+		[
+			'GET /rules/6',
+			'GET /autocomplete/categories?query=Food&limit=100000',
+			'PUT /rules/6',
+		],
+		{ active: true },
+	],
+	[
+		'ruleGroups.trigger',
+		{ ruleGroupId: '1', start: '2027-01-01', end: '2027-01-31' },
+		[
+			paged({
+				type: 'rules',
+				id: '6',
+				attributes: { title: 'Shop', active: true, triggers: [] },
+			}),
+			done(),
+		],
+		[
+			'GET /rule-groups/1/rules?page=1&limit=100',
+			'POST /rule-groups/1/trigger?start=2027-01-01&end=2027-01-31',
+		],
+		undefined,
 	],
 	[
 		'bills.create',
@@ -1030,12 +1667,17 @@ test.each<[Id, object, Response[], string[], unknown]>([
 		},
 		[
 			record('5', { group_title: 'Shop', transactions: [split('41')] }),
+			json({ data: [] }),
 			record('5', {
 				group_title: 'Shop',
 				transactions: [split('41'), split('42')],
 			}),
 		],
-		['GET /transactions/5', 'PUT /transactions/5'],
+		[
+			'GET /transactions/5',
+			'GET /search/accounts?query=Shop&field=name',
+			'PUT /transactions/5',
+		],
 		{
 			group_title: 'Shop',
 			transactions: [

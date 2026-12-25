@@ -74,7 +74,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes an account. Fields left out stay. A new opening balance changes the balance of every day after it.',
+			'Changes an account. Fields left out stay. A new opening balance changes the balance of every day after it. A new name is refused while an active rule leaves the account out by its name, because that rule would then take it in.',
 	},
 	'accounts.delete': {
 		method: 'DELETE',
@@ -630,7 +630,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes what a recurring transaction records from now on, such as its amount or accounts. Fields left out stay, and so does what it recorded before.',
+			'Changes what a recurring transaction records from now on, such as its amount or accounts. Fields left out stay, and so does what it recorded before. An account in another currency is refused.',
 	},
 	'recurrences.delete': {
 		method: 'DELETE',
@@ -647,7 +647,7 @@ export const routes = {
 		query: ['date'],
 		riskLevel: 'write',
 		description:
-			'Records a recurring transaction now for one of its dates, instead of waiting for the server to do it. Gives the transactions made, none if the date is not one of its dates or is recorded already.',
+			'Records a recurring transaction now for one of its dates, instead of waiting for the server to do it. It is booked on TODAY, not on that date: transactions.update sets another day. Gives the transactions made, none if the date is not one of its dates or is recorded already.',
 	},
 	'ruleGroups.listRules': {
 		method: 'GET',
@@ -672,7 +672,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs all active rules of a group on the transactions of a period. It changes them right away, and a rule can also delete them. See them first with ruleGroups.test.',
+			'Runs all active rules of a group on the transactions of a period. It changes them right away, reconciled ones too, and a rule can also delete them. Each rule runs on its own: stop_processing does not stop the next one here. Refused while a rule leaves out a category, tag or account that is not there. See them first with ruleGroups.test.',
 	},
 	'ruleGroups.list': {
 		method: 'GET',
@@ -700,7 +700,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a rule group. Fields left out stay. active false stops all its rules.',
+			'Changes a rule group. Fields left out stay. active false stops all its rules. Switching it on is refused while a rule in it leaves out a name that is gone.',
 	},
 	'ruleGroups.delete': {
 		method: 'DELETE',
@@ -727,7 +727,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a rule on the transactions of a period. It changes them right away, and with delete_transaction it deletes them. See them first with rules.test. A rule that is switched off is refused, as the server would do nothing.',
+			'Runs a rule on the transactions of a period. It changes them right away, reconciled ones too, and with delete_transaction it deletes them. See them first with rules.test. Refused for a rule that is switched off, as the server would do nothing, and for one that leaves out a category, tag or account that is not there, as it would run on far more.',
 	},
 	'rules.list': {
 		method: 'GET',
@@ -756,7 +756,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the title, group, order or moment of a rule, or stops it with active false. Its triggers and actions stay.',
+			'Changes the title, group, order or moment of a rule, or stops it with active false. Its triggers and actions stay. Switching it on is refused while it leaves out a category, tag or account that is not there.',
 	},
 	'rules.setTriggers': {
 		method: 'PUT',
@@ -930,7 +930,8 @@ export const routes = {
 		path: '/transactions',
 		query: ['page', 'limit', 'start', 'end', 'type'],
 		riskLevel: 'read',
-		description: 'Lists transactions, newest first, each with all its splits.',
+		description:
+			'Lists transactions, newest first, each with all its splits. total counts splits, not transactions.',
 	},
 	'transactions.create': {
 		method: 'POST',
@@ -952,14 +953,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes splits of a transaction, or its title. Splits you do not name stay as they are. Your rules run on it again, and can change more, unless apply_rules is false.',
+			'Changes splits of a transaction, or its title. Splits you do not name stay as they are. All splits share your own account, so a new one has to be given for every split. Between two of your accounts in different currencies, amount and foreign_amount go together. Your rules run on it again, and can change more, unless apply_rules is false.',
 	},
 	'transactions.addSplit': {
 		method: 'PUT',
 		path: '/transactions/{transactionId}',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Adds a split to a transaction. The other splits stay.',
+		description:
+			'Adds a split to a transaction, with the same account of your own. The other splits stay. Your rules run on the transaction again, and can change more, unless apply_rules is false.',
 	},
 	'transactions.delete': {
 		method: 'DELETE',
@@ -983,7 +985,7 @@ export const routes = {
 		query: ['query', 'page', 'limit'],
 		riskLevel: 'read',
 		description:
-			'Searches transactions with words and operators such as category_is:Groceries amount_more:50 date_after:2027-01-01.',
+			'Searches transactions with words and operators such as category_is:Groceries amount_more:50 date_after:2027-01-01. total counts splits, not transactions.',
 	},
 	'transactions.count': {
 		method: 'GET',
