@@ -47,7 +47,10 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-/** Fills in what an operation stands for, and the place in a list, which Onfleet takes as its first entry. */
+/**
+ * Fills in what an operation stands for, and the place in a list, which Onfleet takes as its first entry.
+ * The arguments differ per operation, so their values are unknown here; the schema of the operation checked them.
+ */
 function prepare(id: keyof typeof routes, args: Record<string, unknown>) {
 	if (id === 'recipients.allowMessages')
 		return { ...args, skipSMSNotifications: false };
@@ -59,7 +62,10 @@ function prepare(id: keyof typeof routes, args: Record<string, unknown>) {
 	};
 }
 
-/** Webhook addresses often carry a token of their owner. */
+/**
+ * Webhook addresses often carry a token of their owner.
+ * The reply is unknown because it is one webhook, a list or nothing, and its schema checks it after this.
+ */
 function shown(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(shown);
 	const hook = Object(value);

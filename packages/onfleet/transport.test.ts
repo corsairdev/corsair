@@ -21,3 +21,25 @@ test('never repeats the key in an error, also as part of a longer name', async (
 	}
 	mock.mockRestore();
 });
+
+test('gives the content of a large file', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(new Uint8Array(800_000)));
+	const file = await run(
+		'things.download',
+		{
+			method: 'GET',
+			path: '/',
+			reply: 'file',
+			riskLevel: 'read',
+			description: '',
+		},
+		{ base: 'https://example.org', headers: {}, secrets: [] },
+		{},
+		() => ({}),
+	);
+	expect(file).toMatchObject({ byteLength: 800_000 });
+	expect(file).toHaveProperty('contentBase64');
+	mock.mockRestore();
+});

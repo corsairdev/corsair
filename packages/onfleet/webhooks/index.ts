@@ -66,10 +66,11 @@ const descriptions: Record<(typeof events)[Event], string> = {
 		'An active task is late by at least the time you set as threshold. delay is in seconds.',
 	'task.cloned': 'A task was copied.',
 	'sms.received':
-		'A recipient answered a text message and Onfleet could not pass it on. Carries the message.',
+		'A recipient answered a text message and Onfleet could not pass it on. The event has only the time, not the number or the text.',
 	'worker.created': 'A driver was added.',
 	'worker.deleted': 'A driver was removed.',
-	'sms.optedOut': 'A recipient answered STOP and gets no more text messages.',
+	'sms.optedOut':
+		'A recipient answered STOP and gets no more text messages. recipients.get with recipientId says who.',
 	'dispatch.completed': 'A run of teams.dispatch finished.',
 	'taskBatch.completed':
 		'A run of tasks.createBatch finished. Says how many tasks were made and failed.',
@@ -151,14 +152,7 @@ const incoming = z.looseObject({
 	predictedArrivalTime: amount,
 	tasksCreated: amount,
 	tasksErrored: amount,
-	from: words,
-	to: words,
-	body: words,
-	SMS: words,
-	recipient: z
-		.looseObject({ id: words, phone: words })
-		.nullish()
-		.catch(undefined),
+	recipient: z.looseObject({ id: words }).nullish().catch(undefined),
 	newTasks: z
 		.array(z.looseObject({ id: words }))
 		.nullish()
@@ -168,6 +162,7 @@ const incoming = z.looseObject({
 		.nullish()
 		.catch(undefined),
 });
+// Names, phone numbers and the text of messages stay out.
 const normalized = z.object({
 	event: z.enum(Object.keys(events) as [Event, ...Event[]]),
 	/** When it happened, in milliseconds. */
@@ -189,9 +184,6 @@ const normalized = z.object({
 	tasksCreated: amount,
 	tasksErrored: amount,
 	status: words,
-	from: words,
-	to: words,
-	message: words,
 	recipientId: words,
 });
 
@@ -223,16 +215,7 @@ function read(value: z.output<typeof incoming>): Payload {
 			value.predictedArrivalTime ?? data?.task?.predictedArrivalTime,
 		tasksCreated: value.tasksCreated,
 		tasksErrored: value.tasksErrored,
-		...(event === 'smsRecipientResponseMissed' && {
-			from: value.from,
-			to: value.to,
-			message: value.body,
-		}),
-		...(event === 'SMSRecipientOptOut' && {
-			recipientId: value.recipient?.id,
-			from: value.recipient?.phone,
-			message: value.SMS,
-		}),
+		recipientId: value.recipient?.id,
 	};
 }
 type Incoming = z.input<typeof incoming>;

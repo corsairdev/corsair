@@ -28,8 +28,15 @@ function operation<K extends Id>(
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, so any other answer means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
+		// Nothing has to come back from this change, so a record without an error means
+		// that it is done. A list or a bare value is no answer of this operation.
+		if (
+			!output.success &&
+			empty &&
+			riskLevel !== 'read' &&
+			typeof raw === 'object' &&
+			!Array.isArray(raw)
+		)
 			return null as Output<K>;
 		if (!output.success) {
 			const place = output.error.issues[0]?.path.join('.') || 'the top level';

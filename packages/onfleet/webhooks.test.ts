@@ -108,7 +108,7 @@ it.each([
 			time: 1777584172623,
 		},
 		'sms.received',
-		{ from: '+14155550100', to: '66358', message: 'OK' },
+		{ time: 1777584172623 },
 	],
 	[
 		{
@@ -120,11 +120,7 @@ it.each([
 			data: {},
 		},
 		'sms.optedOut',
-		{
-			recipientId: '7LecFRKJw7ExfyhBsi9h0NXW',
-			from: '+17145555768',
-			message: 'STOP',
-		},
+		{ recipientId: '7LecFRKJw7ExfyhBsi9h0NXW' },
 	],
 	[
 		{
@@ -161,7 +157,10 @@ it.each([
 			body: value,
 		} as never),
 	).toBe(true);
-	expect(await handle(value, name)).toMatchObject({ success: true, data });
+	const reply = await handle(value, name);
+	expect(reply).toMatchObject({ success: true, data });
+	// No event hands on a phone number or the text of a message.
+	expect(JSON.stringify(reply)).not.toMatch(/\+1\d{10}|"(?:OK|STOP|66358)"/);
 	expect(await handle(value, 'task.deleted')).toMatchObject({
 		success: false,
 		statusCode: 400,
