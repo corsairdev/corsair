@@ -1,0 +1,761 @@
+---
+title: "Arize Phoenix API: Prompts"
+sidebarTitle: "Prompts"
+description: "Arize Phoenix API reference for Prompts: 13 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`prompts.clone`
+
+Copies a prompt with all versions, without tags. A name that is taken is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.prompts.clone({ prompt: 'support-reply', name: 'support-reply-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+| `name` | `string` | Yes | Name of the copy, which no prompt has yet |
+| `description` | `string` | No | Description of the copy. Left out, the one of the original |
+| `metadata` | `Record<string, JsonValue>` | No | Facts of the copy. Left out, those of the original |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  source_prompt_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`prompts.create`
+
+Makes a prompt with its first version. A name that is taken is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.prompts.create({
+	name: 'support-reply',
+	model_provider: 'OPENAI',
+	model_name: 'gpt-5-mini',
+	messages: [{ role: 'user', content: 'Answer kindly: {{question}}' }],
+	template_format: 'MUSTACHE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name that no prompt has yet |
+| `description` | `string` | No | What it is for |
+| `metadata` | `Record<string, JsonValue>` | No | More facts about it, by your own names |
+| `model_provider` | `OPENAI \| AZURE_OPENAI \| ANTHROPIC \| GOOGLE \| DEEPSEEK \| XAI \| OLLAMA \| AWS \| CEREBRAS \| FIREWORKS \| GROQ \| MOONSHOT \| MINIMAX \| PERPLEXITY \| TOGETHER \| ZAI \| META` | Yes | Who runs the model |
+| `model_name` | `string` | Yes | Model, as the provider names it |
+| `messages` | `object[]` | Yes | What the model gets. One message of the user is enough |
+| `template_format` | `MUSTACHE \| F_STRING \| NONE` | Yes | How variables are written. MUSTACHE: &#123;&#123;question&#125;&#125;, F_STRING: &#123;question&#125;, NONE: there are none |
+| `settings` | `object` | No | Settings of the model. Which ones it takes depends on the provider, and Phoenix refuses the others |
+| `tools` | `object[]` | No | Tools the model may call. A prompt for an evaluator needs one for each verdict: it has the name of the verdict and a label parameter that lists the labels |
+| `tool_choice` | `one_or_more \| zero_or_more \| none` | No | one_or_more: the model has to call a tool, zero_or_more: it may, none: it may not. Left out, the provider decides |
+| `response_schema` | `object` | No | Form that the answer has to have |
+| `version_description` | `string` | No | What is different in this version |
+| `custom_provider_id` | `string` | No | Own provider, from modelProviders.listCustom |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  temperature?: number,
+  top_p?: number,
+  top_k?: number,
+  max_tokens?: number,
+  max_completion_tokens?: number,
+  max_output_tokens?: number,
+  seed?: number,
+  frequency_penalty?: number,
+  presence_penalty?: number,
+  stop?: string[],
+  stop_sequences?: string[],
+  reasoning_effort?: none | minimal | low | medium | high | xhigh
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  parameters?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="response_schema full type">
+
+```text
+{
+  name: string,
+  schema: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | number | null,
+  model_provider?: string | number | null,
+  model_name?: string | number | null,
+  template?: JsonValue | null,
+  template_type?: string | number | null,
+  template_format?: string | number | null,
+  invocation_parameters?: JsonValue | null,
+  id?: string | number | null,
+  prompt_id?: string | number | null,
+  prompt_name?: string | number | null,
+  version_number?: number | string | null,
+  tag_names?: JsonValue[] | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVersion
+
+`prompts.createVersion`
+
+Adds a version to a prompt. Apps that read the newest version use it at once, those that read a tag do not.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.prompts.createVersion({
+	prompt: 'support-reply',
+	model_provider: 'OPENAI',
+	model_name: 'gpt-5-mini',
+	messages: [{ role: 'user', content: 'Answer kindly: {{question}}' }],
+	template_format: 'MUSTACHE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+| `model_provider` | `OPENAI \| AZURE_OPENAI \| ANTHROPIC \| GOOGLE \| DEEPSEEK \| XAI \| OLLAMA \| AWS \| CEREBRAS \| FIREWORKS \| GROQ \| MOONSHOT \| MINIMAX \| PERPLEXITY \| TOGETHER \| ZAI \| META` | Yes | Who runs the model |
+| `model_name` | `string` | Yes | Model, as the provider names it |
+| `messages` | `object[]` | Yes | What the model gets. One message of the user is enough |
+| `template_format` | `MUSTACHE \| F_STRING \| NONE` | Yes | How variables are written. MUSTACHE: &#123;&#123;question&#125;&#125;, F_STRING: &#123;question&#125;, NONE: there are none |
+| `settings` | `object` | No | Settings of the model. Which ones it takes depends on the provider, and Phoenix refuses the others |
+| `tools` | `object[]` | No | Tools the model may call. A prompt for an evaluator needs one for each verdict: it has the name of the verdict and a label parameter that lists the labels |
+| `tool_choice` | `one_or_more \| zero_or_more \| none` | No | one_or_more: the model has to call a tool, zero_or_more: it may, none: it may not. Left out, the provider decides |
+| `response_schema` | `object` | No | Form that the answer has to have |
+| `version_description` | `string` | No | What is different in this version |
+| `custom_provider_id` | `string` | No | Own provider, from modelProviders.listCustom |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  temperature?: number,
+  top_p?: number,
+  top_k?: number,
+  max_tokens?: number,
+  max_completion_tokens?: number,
+  max_output_tokens?: number,
+  seed?: number,
+  frequency_penalty?: number,
+  presence_penalty?: number,
+  stop?: string[],
+  stop_sequences?: string[],
+  reasoning_effort?: none | minimal | low | medium | high | xhigh
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  parameters?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="response_schema full type">
+
+```text
+{
+  name: string,
+  schema: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | number | null,
+  model_provider?: string | number | null,
+  model_name?: string | number | null,
+  template?: JsonValue | null,
+  template_type?: string | number | null,
+  template_format?: string | number | null,
+  invocation_parameters?: JsonValue | null,
+  tools?: JsonValue | null,
+  response_format?: JsonValue | null,
+  id?: string | number | null,
+  prompt_id?: string | number | null,
+  prompt_name?: string | number | null,
+  version_number?: number | string | null,
+  tag_names?: JsonValue[] | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`prompts.delete`
+
+Deletes a prompt for good, with all versions and tags. Apps that read it fail. One that an evaluator uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.prompts.delete({ prompt: 'support-reply' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getByTag
+
+`prompts.getByTag`
+
+Gives the version of a prompt that has a tag, such as production.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.prompts.getByTag({ prompt: 'support-reply', tag: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+| `tag` | `string \| number` | Yes | Tag, by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | number | null,
+  model_provider?: string | number | null,
+  model_name?: string | number | null,
+  template?: JsonValue | null,
+  template_type?: string | number | null,
+  template_format?: string | number | null,
+  invocation_parameters?: JsonValue | null,
+  tools?: JsonValue | null,
+  response_format?: JsonValue | null,
+  id?: string | number | null,
+  prompt_id?: string | number | null,
+  prompt_name?: string | number | null,
+  version_number?: number | string | null,
+  tag_names?: (string | number)[] | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatest
+
+`prompts.getLatest`
+
+Gives the newest version of a prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.prompts.getLatest({ prompt: 'support-reply' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | number | null,
+  model_provider?: string | number | null,
+  model_name?: string | number | null,
+  template?: JsonValue | null,
+  template_type?: string | number | null,
+  template_format?: string | number | null,
+  invocation_parameters?: JsonValue | null,
+  id?: string | number | null,
+  prompt_id?: string | number | null,
+  prompt_name?: string | number | null,
+  version_number?: number | string | null,
+  tag_names?: JsonValue[] | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`prompts.getVersion`
+
+Gives one version of a prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.prompts.getVersion({ version_id: 'UHJvbXB0VmVyc2lvbjox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | number | null,
+  model_provider?: string | number | null,
+  model_name?: string | number | null,
+  template?: JsonValue | null,
+  template_type?: string | number | null,
+  template_format?: string | number | null,
+  invocation_parameters?: JsonValue | null,
+  id?: string | number | null,
+  prompt_id?: string | number | null,
+  prompt_name?: string | number | null,
+  version_number?: number | string | null,
+  tag_names?: JsonValue[] | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prompts.list`
+
+Lists prompts.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.prompts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  source_prompt_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`prompts.listTags`
+
+Lists the tags of one version.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.prompts.listTags({ version_id: 'UHJvbXB0VmVyc2lvbjox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  id?: string | number | null,
+  prompt_version_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`prompts.listVersions`
+
+Lists the versions of a prompt with their text, newest first. An unknown prompt gives an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.prompts.listVersions({ prompt: 'support-reply' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | number | null,
+  model_provider?: string | number | null,
+  model_name?: string | number | null,
+  template?: JsonValue | null,
+  template_type?: string | number | null,
+  template_format?: string | number | null,
+  invocation_parameters?: JsonValue | null,
+  id?: string | number | null,
+  prompt_id?: string | number | null,
+  prompt_name?: string | number | null,
+  version_number?: number | string | null,
+  tag_names?: JsonValue[] | null,
+  created_at?: string | number | null,
+  tools?: JsonValue | null,
+  response_format?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`prompts.removeTag`
+
+Takes a tag off a prompt. Apps that read this tag find nothing then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.prompts.removeTag({ version_id: 'UHJvbXB0VmVyc2lvbjox', tag: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
+| `tag` | `string \| number` | Yes | Tag, by name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setTag
+
+`prompts.setTag`
+
+Puts a tag on a version, and takes it off the version that had it. Apps that read this tag use the new version at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.prompts.setTag({ version_id: 'UHJvbXB0VmVyc2lvbjox', name: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
+| `name` | `string` | Yes | Tag, such as production. When another version of the prompt has it, it moves here |
+| `description` | `string` | No | What it means |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  id?: string | number | null,
+  prompt_version_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prompts.update`
+
+Changes the description or facts of a prompt. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.prompts.update({ prompt: 'support-reply', description: 'Answers questions about orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| number` | Yes | Prompt, by name or id |
+| `description` | `string` | No | New description. An empty text clears it |
+| `metadata` | `Record<string, JsonValue>` | No | New facts, in place of all old ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

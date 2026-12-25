@@ -1,0 +1,155 @@
+---
+title: "Arize Phoenix API: Spans"
+sidebarTitle: "Spans"
+description: "Arize Phoenix API reference for Spans: 3 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`spans.delete`
+
+Deletes one span for good. The spans under it stay in the trace without a parent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.spans.delete({ span_id: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `span_id` | `string \| number` | Yes | Span, by span_id or id from spans.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`spans.get`
+
+Gives one span with everything it recorded.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.spans.get({ span_id: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `span_id` | `string \| number` | Yes | Span, by span_id or id from spans.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context?: {
+    trace_id?: string | number | null,
+    span_id?: string | number | null
+  } | null,
+  span_kind?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  status_code?: string | number | null,
+  status_message?: string | number | null,
+  attributes?: Record<string, JsonValue> | null,
+  events?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`spans.list`
+
+Lists spans of a project with everything they recorded: model, texts, tokens and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.spans.list({ project: 'support-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `sort` | `id \| start_time \| end_time \| latency_ms \| name \| cumulative_llm_token_count_total \| status_code` | No | What to sort by. Left out, the order they came in |
+| `order` | `asc \| desc` | No | Left out, desc |
+| `start_time` | `string` | No | Only those that began at this time or later |
+| `end_time` | `string` | No | Only those that began before this time |
+| `trace_id` | `string[]` | No | Only spans of these traces, by trace_id |
+| `span_id` | `string[]` | No | Only these spans, by span_id |
+| `name` | `string[]` | No | Only spans with these names |
+| `span_kind` | `(LLM \| CHAIN \| TOOL \| RETRIEVER \| EMBEDDING \| AGENT \| RERANKER \| GUARDRAIL \| EVALUATOR \| DECISION \| UNKNOWN)[]` | No | Only spans of these kinds |
+| `status_code` | `(OK \| ERROR \| UNSET)[]` | No | Only spans that ended this way |
+| `attribute` | `string[]` | No | Only spans with these recorded values, each as key:value, such as user.id:sam |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context?: {
+    trace_id?: string | number | null,
+    span_id?: string | number | null
+  } | null,
+  span_kind?: string | number | null,
+  parent_id?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  status_code?: string | number | null,
+  status_message?: string | number | null,
+  attributes?: Record<string, JsonValue> | null,
+  events?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

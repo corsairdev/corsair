@@ -1,0 +1,280 @@
+---
+title: "Arize Phoenix API: Dataset Evaluators"
+sidebarTitle: "Dataset Evaluators"
+description: "Arize Phoenix API reference for Dataset Evaluators: 5 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`datasetEvaluators.create`
+
+Lets an evaluator judge experiments that people start on this dataset in Phoenix. Nothing runs now.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.datasetEvaluators.create({
+	dataset_id: 'RGF0YXNldDox',
+	name: 'correctness',
+	evaluator_id: 'TExNRXZhbHVhdG9yOjY=',
+	input_mapping: {
+		path_mapping: { question: '$.attributes.input.value' },
+		literal_mapping: { case_sensitive: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `name` | `string` | Yes | Name that no other evaluator of the dataset has |
+| `evaluator_id` | `string` | Yes | Evaluator, from evaluators.list |
+| `input_mapping` | `object` | Yes | What the evaluator gets. input_schema in evaluators.get shows what it takes |
+| `description` | `string` | No | What it judges here |
+
+<AccordionGroup>
+<Accordion title="input_mapping full type">
+
+```text
+{
+  path_mapping?: Record<string, string | number>,
+  literal_mapping?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  dataset_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datasetEvaluators.delete`
+
+Takes an evaluator off a dataset and deletes the traces of its own work. An unknown one is skipped without a word.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.datasetEvaluators.delete({ dataset_evaluator_id: 'RGF0YXNldEV2YWx1YXRvcjoy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_evaluator_id` | `string \| number` | Yes | Evaluator of the dataset, from datasetEvaluators.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`datasetEvaluators.get`
+
+Gives one evaluator of a dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasetEvaluators.get({ dataset_evaluator_id: 'RGF0YXNldEV2YWx1YXRvcjoy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_evaluator_id` | `string \| number` | Yes | Evaluator of the dataset, from datasetEvaluators.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  dataset_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  description?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasetEvaluators.list`
+
+Lists the evaluators of a dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasetEvaluators.list({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  dataset_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`datasetEvaluators.update`
+
+Changes an evaluator of a dataset. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.datasetEvaluators.update({ dataset_evaluator_id: 'RGF0YXNldEV2YWx1YXRvcjoy', name: 'correctness' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_evaluator_id` | `string \| number` | Yes | Evaluator of the dataset, from datasetEvaluators.list |
+| `name` | `string` | No | New name |
+| `input_mapping` | `object` | No | New mapping, in place of the old one |
+| `description` | `string` | No | New description. An empty text clears it |
+
+<AccordionGroup>
+<Accordion title="input_mapping full type">
+
+```text
+{
+  path_mapping?: Record<string, string | number>,
+  literal_mapping?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  dataset_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  description?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

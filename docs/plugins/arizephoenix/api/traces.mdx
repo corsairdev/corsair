@@ -1,0 +1,176 @@
+---
+title: "Arize Phoenix API: Traces"
+sidebarTitle: "Traces"
+description: "Arize Phoenix API reference for Traces: 4 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`traces.delete`
+
+Deletes a trace for good, with its spans and annotations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.traces.delete({ trace_id: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `string \| number` | Yes | Trace, by trace_id or id from traces.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRange
+
+`traces.deleteRange`
+
+Deletes all traces of a project that began in a time range, with their spans, annotations and chats that are empty then.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.traces.deleteRange({ project: 'support-bot', start_time: '2026-12-20T00:00:00Z', end_time: '2026-12-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `start_time` | `string` | Yes | Only those that began at this time or later |
+| `end_time` | `string` | Yes | Only those that began before this time |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`traces.list`
+
+Lists traces of a project, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.traces.list({ project: 'support-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `start_time` | `string` | No | Only those that began at this time or later |
+| `end_time` | `string` | No | Only those that began before this time |
+| `sort` | `start_time \| latency_ms` | No | What to sort by. Left out, the time |
+| `order` | `asc \| desc` | No | Left out, desc |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `include_spans` | `boolean` | No | true adds the spans of each trace, without their texts. Much bigger |
+| `session_identifier` | `string[]` | No | Only traces of these chats, by session_id |
+| `filter` | `string` | No | Only those that fit, as in the filter bar of Phoenix, such as latency_ms &gt;= 2000 or error_count &gt; 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  trace_id?: string | number | null,
+  project_id?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  token_count_prompt?: number | string | null,
+  token_count_completion?: number | string | null,
+  token_count_total?: number | string | null,
+  spans?: {
+    id?: string | number | null,
+    span_id?: string | number | null,
+    name?: string | number | null,
+    span_kind?: string | number | null,
+    status_code?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    parent_id?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`traces.transfer`
+
+Moves traces into another project. They are no longer in the old one. Traces that belong to a chat are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.traces.transfer({
+	trace_ids: ['a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4'],
+	to_project: 'archive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_ids` | `string[]` | Yes | Traces, all from the same project |
+| `to_project` | `string` | Yes | Project to move them to, by id or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transferred_trace_count?: number | string | null,
+  destination_project_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

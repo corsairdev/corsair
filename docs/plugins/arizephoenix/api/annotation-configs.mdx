@@ -1,0 +1,428 @@
+---
+title: "Arize Phoenix API: Annotation Configs"
+sidebarTitle: "Annotation Configs"
+description: "Arize Phoenix API reference for Annotation Configs: 8 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToProject
+
+`annotationConfigs.addToProject`
+
+Lets a project use a kind of verdict.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.addToProject({ project: 'support-bot', config: 'correctness' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `config` | `string \| number` | Yes | Kind of verdict, by id or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  optimization_direction?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`annotationConfigs.create`
+
+Makes a kind of verdict that people can give in Phoenix. A name that is taken is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.create({
+	name: 'correctness',
+	type: 'CATEGORICAL',
+	optimization_direction: 'MAXIMIZE',
+	values: [{ label: 'yes', score: 1 }, { label: 'no', score: 0 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name that verdicts use |
+| `type` | `CATEGORICAL \| CONTINUOUS \| FREEFORM` | Yes | CATEGORICAL: one of your labels, CONTINUOUS: a score, FREEFORM: free text |
+| `description` | `string` | No | What it is for |
+| `optimization_direction` | `MAXIMIZE \| MINIMIZE \| NONE` | Yes | MAXIMIZE: higher is better, MINIMIZE: lower is better, NONE: neither |
+| `values` | `object[]` | No | Only for CATEGORICAL: labels to choose from, each with a score if you like |
+| `lower_bound` | `number` | No | Lowest score |
+| `upper_bound` | `number` | No | Highest score |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  label: string,
+  score?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  optimization_direction?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`annotationConfigs.delete`
+
+Deletes a kind of verdict from all projects. Verdicts given already stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.delete({ config: 'Q2F0ZWdvcmljYWxBbm5vdGF0aW9uQ29uZmlnOjI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `string \| number` | Yes | Kind of verdict, by id from annotationConfigs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  optimization_direction?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`annotationConfigs.get`
+
+Gives one kind of verdict.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.get({ config: 'correctness' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `string \| number` | Yes | Kind of verdict, by id or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  optimization_direction?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`annotationConfigs.list`
+
+Lists the kinds of verdict people can give, with their labels or scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  optimization_direction?: string | number | null,
+  id?: string | number | null,
+  lower_bound?: number | string | null,
+  upper_bound?: number | string | null,
+  description?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfProject
+
+`annotationConfigs.listOfProject`
+
+Lists the kinds of verdict a project uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.listOfProject({ project: 'support-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  optimization_direction?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromProject
+
+`annotationConfigs.removeFromProject`
+
+Takes a kind of verdict out of a project. It stays for the others.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.removeFromProject({ project: 'support-bot', config: 'correctness' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `config` | `string \| number` | Yes | Kind of verdict, by id or name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`annotationConfigs.update`
+
+Changes a kind of verdict in every project that uses it. Fields left out stay, and so do verdicts given already.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.annotationConfigs.update({ config: 'correctness', name: 'correctness' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `string \| number` | Yes | Kind of verdict, by id or name |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | What it is for |
+| `optimization_direction` | `MAXIMIZE \| MINIMIZE \| NONE` | No | MAXIMIZE: higher is better, MINIMIZE: lower is better, NONE: neither |
+| `values` | `object[]` | No | Only for CATEGORICAL: the new list of labels, in place of the old one |
+| `lower_bound` | `number` | No | Lowest score |
+| `upper_bound` | `number` | No | Highest score |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  label: string,
+  score?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: string | number | null,
+  optimization_direction?: string | number | null,
+  values?: {
+    label?: string | number | null,
+    score?: number | string | null
+  }[] | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

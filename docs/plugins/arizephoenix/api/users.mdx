@@ -1,0 +1,144 @@
+---
+title: "Arize Phoenix API: Users"
+sidebarTitle: "Users"
+description: "Arize Phoenix API reference for Users: 3 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a person who can sign in with a password you choose. Needs the key of an administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.users.create({
+	email: 'kim@example.org',
+	username: 'kim',
+	role: 'MEMBER',
+	password: 'made-up-passphrase-1',
+	send_welcome_email: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Address to sign in with |
+| `username` | `string` | Yes | Name that nobody else has |
+| `role` | `MEMBER \| VIEWER \| ADMIN` | Yes | ADMIN may do everything. MEMBER works with all projects but manages no people. VIEWER only reads |
+| `password` | `string` | Yes | First password, 12 characters or more. Phoenix asks for a new one at the first sign-in |
+| `send_welcome_email` | `boolean` | Yes | true sends the person an email, where the server can send any |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  email?: string | number | null,
+  username?: string | number | null,
+  role?: string | number | null,
+  auth_method?: string | number | null,
+  password_needs_reset?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes a person for good. Their keys stop working. Needs the key of an administrator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.users.delete({ user_id: 'VXNlcjoz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Person, from users.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the people on the server. Needs the key of an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  email?: string | number | null,
+  username?: string | number | null,
+  role?: string | number | null,
+  auth_method?: string | number | null,
+  password_needs_reset?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

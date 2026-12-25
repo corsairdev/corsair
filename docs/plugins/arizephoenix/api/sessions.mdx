@@ -1,0 +1,175 @@
+---
+title: "Arize Phoenix API: Sessions"
+sidebarTitle: "Sessions"
+description: "Arize Phoenix API reference for Sessions: 4 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sessions.delete`
+
+Deletes a chat for good, with its traces, spans and annotations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.sessions.delete({ session_id: 'visitor-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | Chat, by session_id or id from sessions.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`sessions.deleteMany`
+
+Deletes chats for good, with their traces, spans and annotations. Unknown ones are skipped without a word.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.sessions.deleteMany({
+	session_ids: ['visitor-17'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_ids` | `string[]` | Yes | Chats, either all by session_id or all by id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`sessions.get`
+
+Gives one chat with its traces and tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.sessions.get({ session_id: 'visitor-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | Chat, by session_id or id from sessions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  session_id?: string | number | null,
+  project_id?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  traces?: {
+    id?: string | number | null,
+    trace_id?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null
+  }[] | null,
+  token_count_prompt?: number | string | null,
+  token_count_completion?: number | string | null,
+  token_count_total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+Lists chats of a project with their traces and tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.sessions.list({ project: 'support-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `order` | `asc \| desc` | No | Left out, asc |
+| `filter` | `string` | No | Only those that fit, as in the filter bar of Phoenix, such as num_traces &gt; 3 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  session_id?: string | number | null,
+  project_id?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  traces?: {
+    id?: string | number | null,
+    trace_id?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null
+  }[] | null,
+  token_count_prompt?: number | string | null,
+  token_count_completion?: number | string | null,
+  token_count_total?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

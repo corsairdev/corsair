@@ -1,0 +1,518 @@
+---
+title: "Arize Phoenix API: Datasets"
+sidebarTitle: "Datasets"
+description: "Arize Phoenix API reference for Datasets: 11 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addExamples
+
+`datasets.addExamples`
+
+Adds examples to a dataset, as a new version.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.datasets.addExamples({
+	dataset_id: 'RGF0YXNldDox',
+	examples: [{
+		input: { question: 'Can I send it back?' },
+		output: { answer: 'Yes, within 30 days' },
+		metadata: { source: 'faq' },
+		splits: ['test'],
+		span_id: '1a2b3c4d5e6f7a8b',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Dataset, from datasets.list |
+| `examples` | `object[]` | Yes | Examples to add, up to 1000. One that is in the dataset already is skipped |
+
+<AccordionGroup>
+<Accordion title="examples full type">
+
+```text
+{
+  input: Record<string, JsonValue>,
+  output?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>,
+  splits?: string[],
+  span_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataset_id?: string | number | null,
+  version_id?: string | number | null,
+  num_created_examples?: number | string | null,
+  num_updated_examples?: number | string | null,
+  num_deleted_examples?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`datasets.create`
+
+Makes a dataset with its first examples. A name that is taken is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.datasets.create({
+	name: 'refund-questions',
+	examples: [{
+		input: { question: 'Can I send it back?' },
+		output: { answer: 'Yes, within 30 days' },
+		metadata: { source: 'faq' },
+		splits: ['test'],
+		span_id: '1a2b3c4d5e6f7a8b',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name that no dataset has yet |
+| `description` | `string` | No | What it is for |
+| `examples` | `object[]` | Yes | Its examples, up to 1000. datasets.addExamples adds more |
+
+<AccordionGroup>
+<Accordion title="examples full type">
+
+```text
+{
+  input: Record<string, JsonValue>,
+  output?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>,
+  splits?: string[],
+  span_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataset_id?: string | number | null,
+  version_id?: string | number | null,
+  num_created_examples?: number | string | null,
+  num_updated_examples?: number | string | null,
+  num_deleted_examples?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datasets.delete`
+
+Deletes a dataset for good, with its versions and experiments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.datasets.delete({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteExamples
+
+`datasets.deleteExamples`
+
+Deletes examples for good from every version of a dataset, with all experiment runs on them and the traces of these runs. Unknown ones are skipped without a word.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.datasets.deleteExamples({
+	dataset_id: 'RGF0YXNldDox',
+	example_ids: ['RGF0YXNldEV4YW1wbGU6NA=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `example_ids` | `string[]` | Yes | Examples, from datasets.listExamples |
+
+
+
+**Output:** `null`
+
+
+---
+
+## exportCsv
+
+`datasets.exportCsv`
+
+Gives the examples of a dataset as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.exportCsv({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `version_id` | `string` | No | Version of the dataset, from datasets.listVersions. Left out, the newest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportFineTuning
+
+`datasets.exportFineTuning`
+
+Gives the examples of a dataset as a JSONL file for fine-tuning at OpenAI.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.exportFineTuning({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `version_id` | `string` | No | Version of the dataset, from datasets.listVersions. Left out, the newest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportJsonl
+
+`datasets.exportJsonl`
+
+Gives the examples of a dataset as a JSONL file.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.exportJsonl({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `version_id` | `string` | No | Version of the dataset, from datasets.listVersions. Left out, the newest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`datasets.get`
+
+Gives one dataset with the number of its examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.get({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  example_count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasets.list`
+
+Lists datasets: examples with good answers to test an AI app with.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | next_cursor of the page before |
+| `name` | `string` | No | Only the dataset with this name |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  example_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExamples
+
+`datasets.listExamples`
+
+Gives all examples of a dataset at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.listExamples({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `version_id` | `string` | No | Version of the dataset, from datasets.listVersions. Left out, the newest |
+| `split` | `string[]` | No | Only examples of these splits, by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataset_id?: string | number | null,
+  version_id?: string | number | null,
+  filtered_splits?: JsonValue[] | null,
+  examples?: {
+    id?: string | number | null,
+    node_id?: string | number | null,
+    input?: Record<string, JsonValue> | null,
+    output?: Record<string, JsonValue> | null,
+    metadata?: Record<string, JsonValue> | null,
+    updated_at?: string | number | null,
+    source?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`datasets.listVersions`
+
+Lists the versions of a dataset, newest first. Every change makes one.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasets.listVersions({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  version_id?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

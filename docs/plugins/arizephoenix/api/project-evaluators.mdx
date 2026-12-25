@@ -1,0 +1,307 @@
+---
+title: "Arize Phoenix API: Project Evaluators"
+sidebarTitle: "Project Evaluators"
+description: "Arize Phoenix API reference for Project Evaluators: 5 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectEvaluators.create`
+
+Lets an evaluator judge new traces of a project from now on. Every verdict of a model costs money at your provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.projectEvaluators.create({
+	project: 'support-bot',
+	name: 'live-correctness',
+	evaluator_id: 'TExNRXZhbHVhdG9yOjY=',
+	evaluation_target: 'SPAN',
+	sampling_rate: 0.1,
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `name` | `string` | Yes | Name that no other evaluator of the project has |
+| `evaluator_id` | `string` | Yes | Evaluator, from evaluators.list. Those of type builtin only work on datasets |
+| `evaluation_target` | `SPAN \| TRACE \| SESSION` | Yes | What it judges: single spans, whole traces or whole chats |
+| `sampling_rate` | `number` | Yes | Share of new traces, spans or chats to judge, from 0 to 1. Each one is a model call |
+| `filter_condition` | `string` | No | Only those that fit, such as span_kind == 'LLM'. Empty means all |
+| `enabled` | `boolean` | Yes | true starts judging right away |
+| `input_mapping` | `object` | No | What the evaluator gets. input_schema in evaluators.get shows what it takes |
+| `evaluation_delay_seconds` | `number` | No | Time to wait before it judges |
+
+<AccordionGroup>
+<Accordion title="input_mapping full type">
+
+```text
+{
+  path_mapping?: Record<string, string | number>,
+  literal_mapping?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  project_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  evaluation_target?: string | number | null,
+  sampling_rate?: number | string | null,
+  filter_condition?: string | number | null,
+  enabled?: boolean | number | string | null,
+  tracing_enabled?: boolean | number | string | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  evaluation_delay_seconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projectEvaluators.delete`
+
+Takes an evaluator out of a project and deletes the traces of its own work. An unknown one is skipped without a word.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.projectEvaluators.delete({ project_evaluator_id: 'UHJvamVjdEV2YWx1YXRvcjox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_evaluator_id` | `string \| number` | Yes | Evaluator of the project, from projectEvaluators.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projectEvaluators.get`
+
+Gives one evaluator of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.projectEvaluators.get({ project_evaluator_id: 'UHJvamVjdEV2YWx1YXRvcjox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_evaluator_id` | `string \| number` | Yes | Evaluator of the project, from projectEvaluators.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  project_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  evaluation_target?: string | number | null,
+  sampling_rate?: number | string | null,
+  filter_condition?: string | number | null,
+  enabled?: boolean | number | string | null,
+  tracing_enabled?: boolean | number | string | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  evaluation_delay_seconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectEvaluators.list`
+
+Lists the evaluators of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.projectEvaluators.list({ project: 'support-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Project, by id or name |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  project_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  evaluation_target?: string | number | null,
+  sampling_rate?: number | string | null,
+  filter_condition?: string | number | null,
+  enabled?: boolean | number | string | null,
+  tracing_enabled?: boolean | number | string | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  evaluation_delay_seconds?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectEvaluators.update`
+
+Changes an evaluator of a project or turns it on or off. Judging more costs more money at your provider. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.projectEvaluators.update({ project_evaluator_id: 'UHJvamVjdEV2YWx1YXRvcjox', name: 'live-correctness' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_evaluator_id` | `string \| number` | Yes | Evaluator of the project, from projectEvaluators.list |
+| `name` | `string` | No | New name |
+| `sampling_rate` | `number` | No | Share of new traces, spans or chats to judge, from 0 to 1. Each one is a model call |
+| `filter_condition` | `string` | No | Only those that fit, such as span_kind == 'LLM'. Empty means all |
+| `enabled` | `boolean` | No | true turns it on, false off |
+| `input_mapping` | `object` | No | New mapping, in place of the old one |
+| `evaluation_delay_seconds` | `number` | No | Time to wait before it judges |
+
+<AccordionGroup>
+<Accordion title="input_mapping full type">
+
+```text
+{
+  path_mapping?: Record<string, string | number>,
+  literal_mapping?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  project_id?: string | number | null,
+  evaluator_id?: string | number | null,
+  evaluator_type?: string | number | null,
+  trace_project_id?: string | number | null,
+  name?: string | number | null,
+  evaluation_target?: string | number | null,
+  sampling_rate?: number | string | null,
+  filter_condition?: string | number | null,
+  enabled?: boolean | number | string | null,
+  tracing_enabled?: boolean | number | string | null,
+  input_mapping?: {
+    literal_mapping?: Record<string, JsonValue> | null,
+    path_mapping?: Record<string, JsonValue> | null
+  } | null,
+  evaluation_delay_seconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,194 @@
+---
+title: "Arize Phoenix API: Dataset Splits"
+sidebarTitle: "Dataset Splits"
+description: "Arize Phoenix API reference for Dataset Splits: 4 `arizephoenix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`datasetSplits.create`
+
+Makes a split. All datasets share the splits, so a name that another dataset uses is refused: find that split with datasetSplits.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.arizephoenix.api.datasetSplits.create({ dataset_id: 'RGF0YXNldDox', name: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `name` | `string` | Yes | Name that no split of any dataset has yet |
+| `description` | `string` | No | What it is for |
+| `color` | `string` | No | Color, such as #ff0000 |
+| `metadata` | `Record<string, JsonValue>` | No | More facts about it, by your own names |
+| `example_ids` | `string[]` | No | Examples to put in, from datasets.listExamples |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  example_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datasetSplits.delete`
+
+Deletes a split for every dataset that uses it. The examples stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.arizephoenix.api.datasetSplits.delete({ dataset_id: 'RGF0YXNldDox', split_id: 'RGF0YXNldFNwbGl0OjE=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `split_id` | `string \| number` | Yes | Split, from datasetSplits.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`datasetSplits.list`
+
+Lists the splits, such as train and test, that have examples of a dataset. All datasets share the same splits.
+
+**Risk:** `read`
+
+```ts
+await corsair.arizephoenix.api.datasetSplits.list({ dataset_id: 'RGF0YXNldDox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `cursor` | `string` | No | next_cursor of the page before |
+| `limit` | `number` | No | Records to give. Left out, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  example_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`datasetSplits.update`
+
+Changes which examples of this dataset are in a split, or its name, color and facts, which all datasets share. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.arizephoenix.api.datasetSplits.update({ dataset_id: 'RGF0YXNldDox', split_id: 'RGF0YXNldFNwbGl0OjE=', name: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `split_id` | `string \| number` | Yes | Split, from datasetSplits.list |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | New description. An empty text clears it |
+| `color` | `string` | No | New color, such as #ff0000 |
+| `metadata` | `Record<string, JsonValue>` | No | New facts, in place of all old ones |
+| `add_example_ids` | `string[]` | No | Examples to put in |
+| `remove_example_ids` | `string[]` | No | Examples to take out. They stay in the dataset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  example_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

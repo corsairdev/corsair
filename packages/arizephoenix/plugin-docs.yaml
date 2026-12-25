@@ -1,0 +1,521 @@
+displayName: Arize Phoenix
+domain: phoenix.arize.com
+description: 'Work with your own Phoenix server: read the traces, spans and chats of your AI apps, annotate them,
+  keep prompts with versions and tags, build datasets, record experiments, and set up evaluators.'
+category: ai
+readmeAuthLine: In Phoenix, open Settings > API Keys and make a user key. A system key works too, but not for deleting
+  projects and managing people, which need the key of an administrator. The server address is the one you open Phoenix
+  at, such as https://phoenix.example.org. Corsair has to reach it over HTTPS from the internet, and sign-in has
+  to be turned on there (PHOENIX_ENABLE_AUTH).
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://phoenix.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From Settings > API Keys
+  check:
+    op: account.get
+overviewNote: 'In Phoenix, open Settings > API Keys and make a user key. A system key works too, but not for deleting
+  projects and managing people, which need the key of an administrator. The server address is the one you open Phoenix
+  at, such as https://phoenix.example.org. Corsair has to reach it over HTTPS from the internet, and sign-in has
+  to be turned on there (PHOENIX_ENABLE_AUTH).
+
+
+  Made for Phoenix 23.3 and later. Traces hold what people said to your app and what it answered, so treat replies
+  as private. Phoenix gives ids such as UHJvamVjdDoy, which are only valid on your server. A tag like production
+  can decide which version of a prompt your app uses, so setting one changes what the app does. An evaluator on
+  a project makes model calls for new traces, which cost money.
+
+
+  [Arize Phoenix API reference](https://arize.com/docs/phoenix/sdk-api-reference/rest-api/overview)'
+examples:
+  read:
+    path: traces.list
+    title: Look at the newest traces
+    args:
+      project: support-bot
+      limit: 20
+  write:
+    path: datasets.create
+    title: Make a dataset
+    args:
+      name: refund-questions
+      examples:
+      - input:
+          question: Can I send it back?
+        output:
+          answer: Yes, within 30 days
+apiExamples:
+  annotationConfigs.list:
+    args: {}
+  annotationConfigs.create:
+    args:
+      name: correctness
+      type: CATEGORICAL
+      optimization_direction: MAXIMIZE
+      values:
+      - label: 'yes'
+        score: 1
+      - label: 'no'
+        score: 0
+  annotationConfigs.get:
+    args:
+      config: correctness
+  annotationConfigs.update:
+    args:
+      config: correctness
+      name: correctness
+  annotationConfigs.delete:
+    args:
+      config: Q2F0ZWdvcmljYWxBbm5vdGF0aW9uQ29uZmlnOjI=
+  annotationConfigs.listOfProject:
+    args:
+      project: support-bot
+  annotationConfigs.addToProject:
+    args:
+      project: support-bot
+      config: correctness
+  annotationConfigs.removeFromProject:
+    args:
+      project: support-bot
+      config: correctness
+  annotations.listOfSpans:
+    args:
+      project: support-bot
+      span_ids:
+      - 1a2b3c4d5e6f7a8b
+  annotations.deleteOfSpans:
+    args:
+      project: support-bot
+      name: correctness
+      start_time: '2026-12-20T00:00:00Z'
+      end_time: '2026-12-27T00:00:00Z'
+  annotations.listOfTraces:
+    args:
+      project: support-bot
+      trace_ids:
+      - a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
+  annotations.deleteOfTraces:
+    args:
+      project: support-bot
+      name: correctness
+      start_time: '2026-12-20T00:00:00Z'
+      end_time: '2026-12-27T00:00:00Z'
+  annotations.listOfSessions:
+    args:
+      project: support-bot
+      session_ids:
+      - visitor-17
+  annotations.deleteOfSessions:
+    args:
+      project: support-bot
+      name: correctness
+      start_time: '2026-12-20T00:00:00Z'
+      end_time: '2026-12-27T00:00:00Z'
+  datasetLabels.list:
+    args: {}
+  datasetLabels.create:
+    args:
+      name: reviewed
+      color: '#33c5e8'
+  datasetLabels.update:
+    args:
+      label_id: RGF0YXNldExhYmVsOjE=
+      name: reviewed
+  datasetLabels.delete:
+    args:
+      label_id: RGF0YXNldExhYmVsOjE=
+  datasetLabels.listOfDataset:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasetLabels.addToDataset:
+    args:
+      dataset_id: RGF0YXNldDox
+      label_id: RGF0YXNldExhYmVsOjE=
+  datasetLabels.removeFromDataset:
+    args:
+      dataset_id: RGF0YXNldDox
+      label_id: RGF0YXNldExhYmVsOjE=
+  datasets.list:
+    args: {}
+  datasets.get:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasets.delete:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasets.listVersions:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasets.create:
+    args:
+      name: refund-questions
+      examples:
+      - input:
+          question: Can I send it back?
+        output:
+          answer: Yes, within 30 days
+        metadata:
+          source: faq
+        splits:
+        - test
+        span_id: 1a2b3c4d5e6f7a8b
+  datasets.addExamples:
+    args:
+      dataset_id: RGF0YXNldDox
+      examples:
+      - input:
+          question: Can I send it back?
+        output:
+          answer: Yes, within 30 days
+        metadata:
+          source: faq
+        splits:
+        - test
+        span_id: 1a2b3c4d5e6f7a8b
+  datasets.listExamples:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasets.deleteExamples:
+    args:
+      dataset_id: RGF0YXNldDox
+      example_ids:
+      - RGF0YXNldEV4YW1wbGU6NA==
+  datasetSplits.list:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasetSplits.create:
+    args:
+      dataset_id: RGF0YXNldDox
+      name: test
+  datasetSplits.update:
+    args:
+      dataset_id: RGF0YXNldDox
+      split_id: RGF0YXNldFNwbGl0OjE=
+      name: test
+  datasetSplits.delete:
+    args:
+      dataset_id: RGF0YXNldDox
+      split_id: RGF0YXNldFNwbGl0OjE=
+  datasets.exportCsv:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasets.exportJsonl:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasets.exportFineTuning:
+    args:
+      dataset_id: RGF0YXNldDox
+  evaluators.list:
+    args: {}
+  evaluators.createLlm:
+    args:
+      name: correctness-judge
+      prompt_version_id: UHJvbXB0VmVyc2lvbjox
+      outputs:
+      - name: correctness
+        optimization_direction: MAXIMIZE
+        values:
+        - label: correct
+  evaluators.get:
+    args:
+      evaluator_id: TExNRXZhbHVhdG9yOjY=
+  evaluators.updateLlm:
+    args:
+      evaluator_id: TExNRXZhbHVhdG9yOjY=
+      name: correctness-judge
+  evaluators.delete:
+    args:
+      evaluator_id: TExNRXZhbHVhdG9yOjY=
+  evaluators.listVersions:
+    args:
+      evaluator_id: TExNRXZhbHVhdG9yOjY=
+  projectEvaluators.list:
+    args:
+      project: support-bot
+  projectEvaluators.create:
+    args:
+      project: support-bot
+      name: live-correctness
+      evaluator_id: TExNRXZhbHVhdG9yOjY=
+      evaluation_target: SPAN
+      sampling_rate: 0.1
+      enabled: false
+  projectEvaluators.get:
+    args:
+      project_evaluator_id: UHJvamVjdEV2YWx1YXRvcjox
+  projectEvaluators.update:
+    args:
+      project_evaluator_id: UHJvamVjdEV2YWx1YXRvcjox
+      name: live-correctness
+  projectEvaluators.delete:
+    args:
+      project_evaluator_id: UHJvamVjdEV2YWx1YXRvcjox
+  datasetEvaluators.list:
+    args:
+      dataset_id: RGF0YXNldDox
+  datasetEvaluators.create:
+    args:
+      dataset_id: RGF0YXNldDox
+      name: correctness
+      evaluator_id: TExNRXZhbHVhdG9yOjY=
+      input_mapping:
+        path_mapping:
+          question: $.attributes.input.value
+        literal_mapping:
+          case_sensitive: false
+  datasetEvaluators.get:
+    args:
+      dataset_evaluator_id: RGF0YXNldEV2YWx1YXRvcjoy
+  datasetEvaluators.update:
+    args:
+      dataset_evaluator_id: RGF0YXNldEV2YWx1YXRvcjoy
+      name: correctness
+  datasetEvaluators.delete:
+    args:
+      dataset_evaluator_id: RGF0YXNldEV2YWx1YXRvcjoy
+  experiments.list:
+    args:
+      dataset_id: RGF0YXNldDox
+  experiments.create:
+    args:
+      dataset_id: RGF0YXNldDox
+  experiments.get:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experiments.update:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+      name: Shorter answers
+  experiments.delete:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experimentRuns.listMissing:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experiments.getResults:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experiments.exportCsv:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experiments.listTags:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experiments.setTag:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+      name: baseline
+  experiments.removeTag:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+      tag: production
+  experimentRuns.list:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experimentRuns.create:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+      example_id: RGF0YXNldEV4YW1wbGU6NA==
+      repetition_number: 1
+      output:
+        answer: Yes, within 30 days
+      start_time: '2026-12-24T12:00:00Z'
+      end_time: '2026-12-24T12:00:01Z'
+  experimentRuns.listUnjudged:
+    args:
+      experiment_id: RXhwZXJpbWVudDox
+  experimentRuns.evaluate:
+    args:
+      run_id: RXhwZXJpbWVudFJ1bjox
+      name: correctness
+      annotator_kind: HUMAN
+      start_time: '2026-12-24T12:00:01Z'
+      end_time: '2026-12-24T12:00:02Z'
+      result:
+        label: correct
+        score: 1
+  traces.list:
+    args:
+      project: support-bot
+  traces.deleteRange:
+    args:
+      project: support-bot
+      start_time: '2026-12-20T00:00:00Z'
+      end_time: '2026-12-27T00:00:00Z'
+  annotations.addToTraces:
+    args:
+      annotations:
+      - trace_id: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
+        name: correctness
+        annotator_kind: HUMAN
+        result: {}
+        identifier: review-7
+        metadata:
+          reviewer: sam
+  notes.addToTrace:
+    args:
+      trace_id: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
+      note: Wrong deadline, see the refund page
+  traces.transfer:
+    args:
+      trace_ids:
+      - a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
+      to_project: archive
+  traces.delete:
+    args:
+      trace_id: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
+  spans.list:
+    args:
+      project: support-bot
+  annotations.addToSpans:
+    args:
+      annotations:
+      - span_id: 1a2b3c4d5e6f7a8b
+        name: correctness
+        annotator_kind: HUMAN
+        result: {}
+        identifier: review-7
+        metadata:
+          reviewer: sam
+  notes.addToSpan:
+    args:
+      span_id: 1a2b3c4d5e6f7a8b
+      note: Wrong deadline, see the refund page
+  spans.get:
+    args:
+      span_id: 1a2b3c4d5e6f7a8b
+  spans.delete:
+    args:
+      span_id: 1a2b3c4d5e6f7a8b
+  prompts.list:
+    args: {}
+  prompts.create:
+    args:
+      name: support-reply
+      model_provider: OPENAI
+      model_name: gpt-5-mini
+      messages:
+      - role: user
+        content: 'Answer kindly: {{question}}'
+      template_format: MUSTACHE
+  prompts.listVersions:
+    args:
+      prompt: support-reply
+  prompts.createVersion:
+    args:
+      prompt: support-reply
+      model_provider: OPENAI
+      model_name: gpt-5-mini
+      messages:
+      - role: user
+        content: 'Answer kindly: {{question}}'
+      template_format: MUSTACHE
+  prompts.getVersion:
+    args:
+      version_id: UHJvbXB0VmVyc2lvbjox
+  prompts.getByTag:
+    args:
+      prompt: support-reply
+      tag: production
+  prompts.getLatest:
+    args:
+      prompt: support-reply
+  prompts.listTags:
+    args:
+      version_id: UHJvbXB0VmVyc2lvbjox
+  prompts.setTag:
+    args:
+      version_id: UHJvbXB0VmVyc2lvbjox
+      name: production
+  prompts.removeTag:
+    args:
+      version_id: UHJvbXB0VmVyc2lvbjox
+      tag: production
+  prompts.clone:
+    args:
+      prompt: support-reply
+      name: support-reply-2
+  prompts.update:
+    args:
+      prompt: support-reply
+      description: Answers questions about orders
+  prompts.delete:
+    args:
+      prompt: support-reply
+  projects.list:
+    args: {}
+  projects.create:
+    args:
+      name: support-bot
+  projects.get:
+    args:
+      project: support-bot
+  projects.update:
+    args:
+      project: support-bot
+      description: Traces of the support bot
+  projects.delete:
+    args:
+      project: support-bot
+  modelProviders.list:
+    args: {}
+  modelProviders.listCustom:
+    args: {}
+  sessions.get:
+    args:
+      session_id: visitor-17
+  sessions.delete:
+    args:
+      session_id: visitor-17
+  sessions.deleteMany:
+    args:
+      session_ids:
+      - visitor-17
+  sessions.list:
+    args:
+      project: support-bot
+  annotations.addToSessions:
+    args:
+      annotations:
+      - session_id: visitor-17
+        name: correctness
+        annotator_kind: HUMAN
+        result: {}
+        identifier: review-7
+        metadata:
+          reviewer: sam
+  notes.addToSession:
+    args:
+      session_id: visitor-17
+      note: Wrong deadline, see the refund page
+  annotations.addToDocuments:
+    args:
+      annotations:
+      - span_id: 1a2b3c4d5e6f7a8b
+        document_position: 0
+        name: correctness
+        annotator_kind: HUMAN
+        result: {}
+        identifier: review-7
+        metadata:
+          reviewer: sam
+  account.get:
+    args: {}
+  users.list:
+    args: {}
+  users.create:
+    args:
+      email: kim@example.org
+      username: kim
+      role: MEMBER
+      password: made-up-passphrase-1
+      send_welcome_email: false
+  users.delete:
+    args:
+      user_id: VXNlcjoz
