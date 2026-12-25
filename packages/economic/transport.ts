@@ -137,6 +137,21 @@ function* pairs(name: string, value: unknown): Generator<[string, string]> {
 	else yield [name, String(value)];
 }
 
+async function readFile(input: FileInput) {
+	try {
+		return await resolveFileInput(input, {
+			maxBytes: 100 * MB,
+			httpsOnly: true,
+		});
+	} catch (error) {
+		// The error of a download can hold the whole address with its key, so only the sentences of core go on.
+		const said = error instanceof Error ? error.message : '';
+		throw new Error(
+			`${/^(The file|Could not) /.test(said) ? said : 'The file could not be read.'} Nothing was sent.`,
+		);
+	}
+}
+
 async function encode(
 	route: Route,
 	// Arguments are typed per operation; here they are looked up by name.
@@ -154,10 +169,7 @@ async function encode(
 	}
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
-		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
-			httpsOnly: true,
-		});
+		const file = await readFile(whole as FileInput);
 		headers['Content-Type'] = file.contentType;
 		return new Uint8Array(file.bytes);
 	}
@@ -178,12 +190,7 @@ async function encode(
 			form.append(
 				many ? `${name}[]` : name,
 				// The input schema for a file field is FileInputSchema.
-				(
-					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
-						httpsOnly: true,
-					})
-				).file,
+				(await readFile(item as FileInput)).file,
 			);
 	}
 	return form;

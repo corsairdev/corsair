@@ -51,20 +51,20 @@ await corsair.economic.api.draftInvoiceLines.create({ documentId: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string \| number` | Yes | The number from draftInvoices.list. Not the draftInvoiceNumber, which e-conomic shows |
-| `productNumber` | `string` | No | The unique number of the product that will appear on the draft invoice line. |
-| `description` | `string` | No | A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line. |
-| `quantity` | `number` | No | The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one. |
-| `unitNumber` | `number` | No | The unique identifier of the unit of measure applied to the draft invoice line. |
-| `unitNetPrice` | `number` | No | The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided. |
-| `unitCostPrice` | `number` | No | The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is. |
-| `discountPercentage` | `number` | No | The discount applied to the draft invoice line, expressed as a percentage. |
-| `recommendedPrice` | `number` | No | The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0. |
-| `departmentNumber` | `number` | No | The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
-| `quantity2` | `number` | No | The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
-| `unit2Number` | `number` | No | The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `productNumber` | `string \| null` | No | The unique number of the product that will appear on the draft invoice line. |
+| `description` | `string \| null` | No | A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line. |
+| `quantity` | `number \| null` | No | The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one. |
+| `unitNumber` | `number \| null` | No | The unique identifier of the unit of measure applied to the draft invoice line. |
+| `unitNetPrice` | `number \| null` | No | The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided. |
+| `unitCostPrice` | `number \| null` | No | The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is. |
+| `discountPercentage` | `number \| null` | No | The discount applied to the draft invoice line, expressed as a percentage. |
+| `recommendedPrice` | `number \| null` | No | The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0. |
+| `departmentNumber` | `number \| null` | No | The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `quantity2` | `number \| null` | No | The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `unit2Number` | `number \| null` | No | The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules. |
 | `accrue` | `boolean` | No | Accrual is used to allocate costs and/or revenues over several periods. If true, the invoice is to be booked on the accruals account. It requires the Accruals module to be installed. agreement.get lists the modules. |
-| `accrueStartDate` | `string` | No | The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules. |
-| `accrueEndDate` | `string` | No | The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueStartDate` | `string \| null` | No | The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueEndDate` | `string \| null` | No | The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules. |
 
 
 
@@ -120,20 +120,20 @@ await corsair.economic.api.draftInvoiceLines.createMany({
 
 ```text
 {
-  productNumber?: string,
-  description?: string,
-  quantity?: number,
-  unitNumber?: number,
-  unitNetPrice?: number,
-  unitCostPrice?: number,
-  discountPercentage?: number,
-  recommendedPrice?: number,
-  departmentNumber?: number,
-  quantity2?: number,
-  unit2Number?: number,
+  productNumber?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  unitNumber?: number | null,
+  unitNetPrice?: number | null,
+  unitCostPrice?: number | null,
+  discountPercentage?: number | null,
+  recommendedPrice?: number | null,
+  departmentNumber?: number | null,
+  quantity2?: number | null,
+  unit2Number?: number | null,
   accrue?: boolean,
-  accrueStartDate?: string,
-  accrueEndDate?: string
+  accrueStartDate?: string | null,
+  accrueEndDate?: string | null
 }[]
 ```
 </Accordion>
@@ -372,23 +372,23 @@ await corsair.economic.api.draftInvoiceLines.update({ documentId: 25, number: 25
 | `draftInvoiceNumber` | `number` | No | Set by e-conomic. It can be sent back as it was read |
 | `number` | `number` | Yes | The unique number of the draft invoice line. Ignored for POST requests. For PUT requests it identifies the line to update and must match an existing line. |
 | `userInterfaceNumber` | `number` | No | Set by e-conomic. It can be sent back as it was read |
-| `productNumber` | `string` | No | The unique number of the product that will appear on the draft invoice line. |
-| `description` | `string` | No | A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line. |
-| `quantity` | `number` | No | The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one. |
-| `unitNumber` | `number` | No | The unique identifier of the unit of measure applied to the draft invoice line. |
-| `unitNetPrice` | `number` | No | The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided. |
-| `unitCostPrice` | `number` | No | The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is. |
-| `discountPercentage` | `number` | No | The discount applied to the draft invoice line, expressed as a percentage. |
-| `recommendedPrice` | `number` | No | The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0. |
-| `departmentNumber` | `number` | No | The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
-| `quantity2` | `number` | No | The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
-| `unit2Number` | `number` | No | The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `productNumber` | `string \| null` | No | The unique number of the product that will appear on the draft invoice line. |
+| `description` | `string \| null` | No | A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line. |
+| `quantity` | `number \| null` | No | The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one. |
+| `unitNumber` | `number \| null` | No | The unique identifier of the unit of measure applied to the draft invoice line. |
+| `unitNetPrice` | `number \| null` | No | The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided. |
+| `unitCostPrice` | `number \| null` | No | The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is. |
+| `discountPercentage` | `number \| null` | No | The discount applied to the draft invoice line, expressed as a percentage. |
+| `recommendedPrice` | `number \| null` | No | The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0. |
+| `departmentNumber` | `number \| null` | No | The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `quantity2` | `number \| null` | No | The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules. |
+| `unit2Number` | `number \| null` | No | The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules. |
 | `accrue` | `boolean` | No | Accrual is used to allocate costs and/or revenues over several periods. If true, the invoice is to be booked on the accruals account. It requires the Accruals module to be installed. agreement.get lists the modules. |
-| `accrueStartDate` | `string` | No | The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules. |
-| `accrueEndDate` | `string` | No | The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules. |
-| `marginInBaseCurrency` | `number` | No | Set by e-conomic. It can be sent back as it was read |
-| `marginPercentage` | `number` | No | Set by e-conomic. It can be sent back as it was read |
-| `totalNetAmount` | `number` | No | Set by e-conomic. It can be sent back as it was read |
+| `accrueStartDate` | `string \| null` | No | The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `accrueEndDate` | `string \| null` | No | The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules. |
+| `marginInBaseCurrency` | `number \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `marginPercentage` | `number \| null` | No | Set by e-conomic. It can be sent back as it was read |
+| `totalNetAmount` | `number \| null` | No | Set by e-conomic. It can be sent back as it was read |
 | `objectVersion` | `string` | Yes | The version from the read. If somebody changed the record since, e-conomic refuses the update |
 
 

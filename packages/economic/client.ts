@@ -54,15 +54,21 @@ function prepare(id: Id, args: Loose): Loose {
 }
 
 const HIDDEN = '[set]';
+/** The server an address points to, without a sign-in, path or query. */
+function hostOnly(address: string) {
+	if (!URL.canParse(address)) return HIDDEN;
+	const { protocol, host, href } = new URL(address);
+	const open = `${protocol}//${host}/`;
+	return href === open ? open : open + HIDDEN;
+}
 /** The address of a webhook and its headers can hold a key: who reads them could send as e-conomic. */
-// One row of a reply that has not passed its schema yet.
+// One row of a reply that has not passed its schema yet, which refuses what is no record.
 function closed(one: unknown): unknown {
+	if (!one || typeof one !== 'object' || Array.isArray(one)) return one;
 	const { url, customHeaders, ...rest } = Object(one);
 	return {
 		...rest,
-		...(url && {
-			url: String(url).replace(/^(https?:\/\/[^/?#]+[/?#]).+$/, `$1${HIDDEN}`),
-		}),
+		...(url && { url: hostOnly(String(url)) }),
 		...(Array.isArray(customHeaders) && {
 			customHeaders: customHeaders.map((header) => ({
 				...Object(header),
@@ -93,7 +99,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		problem,
 	);
 	if (id === 'webhooks.get') return closed(reply);
-	if (id === 'webhooks.list')
-		return { ...Object(reply), items: Object(reply).items?.map(closed) };
+	if (id === 'webhooks.list') {
+		const { items } = Object(reply);
+		return Array.isArray(items)
+			? { ...Object(reply), items: items.map(closed) }
+			: reply;
+	}
 	return reply;
 }

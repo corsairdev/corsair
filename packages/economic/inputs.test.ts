@@ -20,7 +20,36 @@ const order = {
 	recipient: { name: 'Example', vatZone: { vatZoneNumber: 1 } },
 };
 
+const account = {
+	number: 1010,
+	isBarred: false,
+	type: 1,
+	isBlockedForDirectEntries: false,
+	isDepartmentMandatory: false,
+	isUnitMandatory: false,
+};
+const worker = {
+	number: 1,
+	groupNumber: 1,
+	name: 'a',
+	canApprove: false,
+	canInvoice: false,
+	isBarred: false,
+};
+const project = {
+	number: 1,
+	name: 'a',
+	projectGroupNumber: 1,
+	isBarred: false,
+	isMainProject: false,
+	isMileageInvoiced: false,
+};
+
 test.each([
+	// Null is a value of its own in these fields.
+	['accounts.create', { ...account, isCredit: null }],
+	['projectEmployees.create', { ...worker, cutOffDate: null }],
+	['projects.create', { ...project, mainProjectNumber: null }],
 	['draftInvoices.book', { ...draft, sendBy: 'none' }],
 	['draftInvoices.bookWithNumber', { ...draft, bookWithNumber: 7 }],
 	['webhooks.create', hook],
@@ -53,6 +82,9 @@ test.each([
 		'draftInvoices.bookWithNumber',
 		{ ...draft, bookWithNumber: 7, sendBy: 'Email' },
 	],
+	['accounts.create', { ...account, number: null }],
+	['accounts.create', { ...account, type: 25 }],
+	['webhooks.create', { ...hook, customHeaders: [{ key: 'a', value: null }] }],
 	['journals.book', {}],
 	['journals.bookEntries', { journalNumber: 1, entryNumbers: [] }],
 	['draftEntries.updateMany', { entries: [] }],

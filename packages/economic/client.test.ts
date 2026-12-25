@@ -138,6 +138,44 @@ it('hides the secret parts of webhooks, and does not save the mask', async () =>
 	expect(sent(2).body).toEqual(hook);
 });
 
+it.each([
+	['HTTPS://hooks.example.com/services/x1', 'https://hooks.example.com/[set]'],
+	['https://me:x1@hooks.example.com/in', 'https://hooks.example.com/[set]'],
+	['https://me:x1@hooks.example.com', 'https://hooks.example.com/[set]'],
+	['https://hooks.example.com?x1', 'https://hooks.example.com/[set]'],
+	['x1', '[set]'],
+	['https://hooks.example.com', 'https://hooks.example.com/'],
+])('shows of the webhook address %s only the server', async (url, shown) => {
+	mock.mockResolvedValueOnce(Response.json({ eventType: 'A', url }));
+	expect(await app.webhooks.get({ eventType: 'A' })).toEqual({
+		eventType: 'A',
+		url: shown,
+	});
+});
+
+it('refuses a webhook reply without a record, and a filter on the hidden address', async () => {
+	mock.mockResolvedValueOnce(new Response('null'));
+	await expect(app.webhooks.get({ eventType: 'A' })).rejects.toThrow();
+	mock.mockResolvedValueOnce(Response.json({ items: [null] }));
+	await expect(app.webhooks.list({})).rejects.toThrow();
+	for (const filter of ['url$like:a', 'name$eq:a$and:URL $like:a'])
+		await expect(app.webhooks.list({ filter })).rejects.toThrow('is hidden');
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the address of a file out of its error', async () => {
+	const url = 'https://127.0.0.1/a.pdf?key=x1y2';
+	const error: Error = await app.draftInvoices
+		.uploadAttachment({ draftInvoiceNumber: 1, file: { url } } as never)
+		.then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+	expect(error.message).toContain('Nothing was sent');
+	expect(JSON.stringify([error.message, error.cause])).not.toContain('x1y2');
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it('keeps the contact of a supplier that is sent back as it was read', async () => {
 	const supplier = {
 		supplierNumber: 1,

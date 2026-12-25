@@ -14,12 +14,16 @@ const id = z.union([z.string().min(1), z.number()]);
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
+// Values the API reference leaves open: custom fields and settings that differ per account.
+const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
 /** An accounting year. One over two calendar years is written 2025/2026. */
 const YEAR = z.string().regex(/^\d{4}\w{0,3}(\/\d{4}\w{0,3})?$/);
 const DAY = z.iso.date();
+// Documents of the older API are open records below: a read adds links and totals,
+// and e-conomic takes a document back as it was read, with the changes in it.
 const HIDDEN = '[set]';
 const REAL = 'Give the real value, not [set]';
 
@@ -360,6 +364,7 @@ const draftEntry2Input = z.strictObject({
 	entryNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe(
 			'The unique number of the entry. It is assigned by the system when the entry is created and must be supplied when updating an entry.',
@@ -375,6 +380,7 @@ const draftEntry2Input = z.strictObject({
 		.int()
 		.min(0)
 		.max(999999999)
+		.nullable()
 		.optional()
 		.describe(
 			'The voucher number of the entry. Must be within the max/min value defined on the journal and always below or equal to 999999999. On create, omit to have the server generate a unique voucher number for the journal.',
@@ -389,66 +395,92 @@ const draftEntry2Input = z.strictObject({
 	accountNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The account number of the entry.'),
-	vatCode: z.string().optional().describe('The VAT code of the entry.'),
+	vatCode: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('The VAT code of the entry.'),
 	amount: z.number().describe('The amount of the entry'),
 	currency: z.string().min(1).describe('The currency of the entry'),
 	exchangeRate: z
 		.number()
+		.nullable()
 		.optional()
 		.describe('The exchange rate of the entry'),
 	contraAccountNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The contra account number of the entry'),
 	contraVatCode: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The contra VAT code of the entry'),
-	text: z.string().optional().describe('Text description of the entry'),
+	text: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Text description of the entry'),
 	projectNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The project number of the entry'),
 	costTypeNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The cost type number of the entry'),
 	customerNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The customer number of the entry'),
 	customerInvoiceNumber: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The customer invoice number of the entry'),
-	supplierNumber: z.number().int().optional().describe('The supplier number'),
+	supplierNumber: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe('The supplier number'),
 	supplierInvoiceNumber: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The supplier invoice number'),
 	supplierPaymentType: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe(
 			'description: "The supplier payment type. It has 8 types: - -1: None - 1: Plus71 - 2: Plus73 - 5: Plus04 - 7: BankTransfer - 10: Iban - 17: Plus75',
 		),
 	supplierPaymentBank: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The supplier payment bank details'),
 	supplierPaymentMessage: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The supplier payment message'),
 	dueDate: z.iso
 		.datetime({ offset: true, local: true })
+		.nullable()
 		.optional()
 		.describe('The due date of the entry'),
 });
@@ -470,6 +502,7 @@ const draftEntry3Input = z.strictObject({
 		.int()
 		.min(0)
 		.max(999999999)
+		.nullable()
 		.optional()
 		.describe(
 			'The voucher number of the entry. Must be within the max/min value defined on the journal and always below or equal to 999999999. On create, omit to have the server generate a unique voucher number for the journal.',
@@ -484,66 +517,92 @@ const draftEntry3Input = z.strictObject({
 	accountNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The account number of the entry.'),
-	vatCode: z.string().optional().describe('The VAT code of the entry.'),
+	vatCode: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('The VAT code of the entry.'),
 	amount: z.number().describe('The amount of the entry'),
 	currency: z.string().min(1).describe('The currency of the entry'),
 	exchangeRate: z
 		.number()
+		.nullable()
 		.optional()
 		.describe('The exchange rate of the entry'),
 	contraAccountNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The contra account number of the entry'),
 	contraVatCode: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The contra VAT code of the entry'),
-	text: z.string().optional().describe('Text description of the entry'),
+	text: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('Text description of the entry'),
 	projectNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The project number of the entry'),
 	costTypeNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The cost type number of the entry'),
 	customerNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe('The customer number of the entry'),
 	customerInvoiceNumber: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The customer invoice number of the entry'),
-	supplierNumber: z.number().int().optional().describe('The supplier number'),
+	supplierNumber: z
+		.number()
+		.int()
+		.nullable()
+		.optional()
+		.describe('The supplier number'),
 	supplierInvoiceNumber: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The supplier invoice number'),
 	supplierPaymentType: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe(
 			'description: "The supplier payment type. It has 8 types: - -1: None - 1: Plus71 - 2: Plus73 - 5: Plus04 - 7: BankTransfer - 10: Iban - 17: Plus75',
 		),
 	supplierPaymentBank: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The supplier payment bank details'),
 	supplierPaymentMessage: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('The supplier payment message'),
 	dueDate: z.iso
 		.datetime({ offset: true, local: true })
+		.nullable()
 		.optional()
 		.describe('The due date of the entry'),
 	objectVersion: z
@@ -556,6 +615,7 @@ const draftInvoiceLine2Input = z.strictObject({
 	productNumber: z
 		.string()
 		.max(25)
+		.nullable()
 		.optional()
 		.describe(
 			'The unique number of the product that will appear on the draft invoice line.',
@@ -563,12 +623,14 @@ const draftInvoiceLine2Input = z.strictObject({
 	description: z
 		.string()
 		.max(2500)
+		.nullable()
 		.optional()
 		.describe(
 			'A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line.',
 		),
 	quantity: z
 		.number()
+		.nullable()
 		.optional()
 		.describe(
 			'The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one.',
@@ -576,30 +638,35 @@ const draftInvoiceLine2Input = z.strictObject({
 	unitNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe(
 			'The unique identifier of the unit of measure applied to the draft invoice line.',
 		),
 	unitNetPrice: z
 		.number()
+		.nullable()
 		.optional()
 		.describe(
 			'The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided.',
 		),
 	unitCostPrice: z
 		.number()
+		.nullable()
 		.optional()
 		.describe(
 			'The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is.',
 		),
 	discountPercentage: z
 		.number()
+		.nullable()
 		.optional()
 		.describe(
 			'The discount applied to the draft invoice line, expressed as a percentage.',
 		),
 	recommendedPrice: z
 		.number()
+		.nullable()
 		.optional()
 		.describe(
 			'The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0.',
@@ -607,12 +674,14 @@ const draftInvoiceLine2Input = z.strictObject({
 	departmentNumber: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe(
 			'The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules.',
 		),
 	quantity2: z
 		.number()
+		.nullable()
 		.optional()
 		.describe(
 			'The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -620,6 +689,7 @@ const draftInvoiceLine2Input = z.strictObject({
 	unit2Number: z
 		.number()
 		.int()
+		.nullable()
 		.optional()
 		.describe(
 			'The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -632,12 +702,14 @@ const draftInvoiceLine2Input = z.strictObject({
 		),
 	accrueStartDate: z.iso
 		.datetime({ offset: true, local: true })
+		.nullable()
 		.optional()
 		.describe(
 			'The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules.',
 		),
 	accrueEndDate: z.iso
 		.datetime({ offset: true, local: true })
+		.nullable()
 		.optional()
 		.describe(
 			'The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules.',
@@ -3244,39 +3316,51 @@ export const economicEndpointInputSchemas = {
 	}),
 	'accounts.create': z.strictObject({
 		number: z.number().int().describe('The account number'),
-		name: z.string().max(125).optional().describe('The account name'),
+		name: z
+			.string()
+			.max(125)
+			.nullable()
+			.optional()
+			.describe('The account name'),
 		isBarred: z
 			.boolean()
 			.describe('Whether the account has been barred or not'),
 		type: z
 			.number()
 			.int()
+			.min(1)
+			.max(7)
 			.describe(
 				'The entry type. It has 7 types: 1: Profit and Loss 2: Status 3: TotalFrom 4: Heading 5: Heading Start 6: Sum Interval 7: Sum Alpha',
 			),
 		vatAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for VAT account'),
 		contraAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for contra account'),
 		totalFromAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for first account to sum from'),
 		openingAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for opening account'),
 		realisationAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for realisation account'),
 		isBlockedForDirectEntries: z
@@ -3284,6 +3368,7 @@ export const economicEndpointInputSchemas = {
 			.describe('Whether the account is blocked for direct entries'),
 		isCredit: z
 			.boolean()
+			.nullable()
 			.optional()
 			.describe(
 				'Default debit/credit direction. null = no default, false = debit, true = credit',
@@ -3291,16 +3376,19 @@ export const economicEndpointInputSchemas = {
 		currency: z
 			.string()
 			.max(3)
+			.nullable()
 			.optional()
 			.describe('The currency associated with the account'),
 		assetGroupNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The asset group number associated with the account'),
 		displayNumber: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The number to be used in UIs'),
 		isDepartmentMandatory: z
@@ -3312,58 +3400,74 @@ export const economicEndpointInputSchemas = {
 		keyFigureCodeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The key figure code number associated with the account'),
 		vatCode: z
 			.string()
 			.max(5)
+			.nullable()
 			.optional()
 			.describe('The VAT code associated with the account'),
 		note: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe('Additional note for the account'),
 	}),
 	'accounts.update': z.strictObject({
 		number: z.number().int().describe('The account number'),
-		name: z.string().max(125).optional().describe('The account name'),
+		name: z
+			.string()
+			.max(125)
+			.nullable()
+			.optional()
+			.describe('The account name'),
 		isBarred: z
 			.boolean()
 			.describe('Whether the account has been barred or not'),
 		type: z
 			.number()
 			.int()
+			.min(1)
+			.max(7)
 			.describe(
 				'The entry type. It has 7 types: 1: Profit and Loss 2: Status 3: TotalFrom 4: Heading 5: Heading Start 6: Sum Interval 7: Sum Alpha',
 			),
 		vatAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for VAT account'),
 		contraAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for contra account'),
 		totalFromAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for first account to sum from'),
 		openingAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for opening account'),
 		realisationAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Account number for realisation account'),
 		totalIntervals: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		isBlockedForDirectEntries: z
@@ -3371,6 +3475,7 @@ export const economicEndpointInputSchemas = {
 			.describe('Whether the account is blocked for direct entries'),
 		isCredit: z
 			.boolean()
+			.nullable()
 			.optional()
 			.describe(
 				'Default debit/credit direction. null = no default, false = debit, true = credit',
@@ -3378,16 +3483,19 @@ export const economicEndpointInputSchemas = {
 		currency: z
 			.string()
 			.max(3)
+			.nullable()
 			.optional()
 			.describe('The currency associated with the account'),
 		assetGroupNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The asset group number associated with the account'),
 		displayNumber: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The number to be used in UIs'),
 		isDepartmentMandatory: z
@@ -3399,20 +3507,24 @@ export const economicEndpointInputSchemas = {
 		keyFigureCodeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The key figure code number associated with the account'),
 		vatCode: z
 			.string()
 			.max(5)
+			.nullable()
 			.optional()
 			.describe('The VAT code associated with the account'),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		note: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe('Additional note for the account'),
 		objectVersion: z
@@ -3606,7 +3718,11 @@ export const economicEndpointInputSchemas = {
 		amountDefaultCurrency: z
 			.number()
 			.describe('The budget amount set in default currency of the agreement'),
-		text: z.string().optional().describe('The text for the budget figure'),
+		text: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('The text for the budget figure'),
 	}),
 	'budgetFigures.update': z.strictObject({
 		number: z
@@ -3626,7 +3742,11 @@ export const economicEndpointInputSchemas = {
 		amountDefaultCurrency: z
 			.number()
 			.describe('The budget amount set in default currency of the agreement'),
-		text: z.string().optional().describe('The text for the budget figure'),
+		text: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('The text for the budget figure'),
 		objectVersion: z
 			.string()
 			.describe(
@@ -3669,6 +3789,7 @@ export const economicEndpointInputSchemas = {
 		email: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe(
 				'The customer contact e-mail address. This is where copies of sales documents are sent.',
@@ -3676,16 +3797,19 @@ export const economicEndpointInputSchemas = {
 		phone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The customer contact phone number.'),
 		notes: z
 			.string()
 			.max(2000)
+			.nullable()
 			.optional()
 			.describe('Any extra information related to the customer contact.'),
 		eInvoiceId: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The contact Id as you want it to appear on electronic invoices.',
@@ -3749,6 +3873,7 @@ export const economicEndpointInputSchemas = {
 		email: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe(
 				'The customer contact e-mail address. This is where copies of sales documents are sent.',
@@ -3756,16 +3881,19 @@ export const economicEndpointInputSchemas = {
 		phone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The customer contact phone number.'),
 		notes: z
 			.string()
 			.max(2000)
+			.nullable()
 			.optional()
 			.describe('Any extra information related to the customer contact.'),
 		eInvoiceId: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The contact Id as you want it to appear on electronic invoices.',
@@ -3878,165 +4006,212 @@ export const economicEndpointInputSchemas = {
 			.optional()
 			.describe('Flag indicating if the customer has access (not barred).'),
 		name: z.string().max(255).describe('The name of the customer.'),
-		address1: z.string().max(255).optional().describe('The customer address.'),
+		address1: z
+			.string()
+			.max(255)
+			.nullable()
+			.optional()
+			.describe('The customer address.'),
 		address2: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The secondary address of the customer.'),
 		postCode: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The postal code of the customer.'),
-		city: z.string().max(50).optional().describe('The city of the customer.'),
+		city: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe('The city of the customer.'),
 		country: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The country of the customer.'),
 		contactPerson: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The contact person of the customer.'),
 		phone: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The telephone number of the customer.'),
 		email: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The email address of the customer.'),
 		paymentDays: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The payment days for the customer.'),
 		bankAccount: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The bank account of the customer.'),
 		cvrNo: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe('The corporate identification number (CVR) of the customer.'),
 		ourRef: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The our reference number for the customer.'),
 		layoutGroup: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The layout group number.'),
 		paymentTermId: z.number().int().describe('The payment term ID.'),
 		homepage: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The website/homepage of the customer.'),
 		defaultTheirRef: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default their reference number.'),
 		defaultAttention: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default attention contact number.'),
 		layoutGroupPrint: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The layout group for printing.'),
 		language: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The language ID for the customer.'),
 		discountGroupNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The discount group number.'),
 		priceGroupNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The price group number.'),
 		defaultDeliveryLocation: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default delivery location ID.'),
 		eanLocationNumber: z
 			.string()
 			.max(13)
+			.nullable()
 			.optional()
 			.describe('The EAN location number of the customer.'),
 		voucherNumber: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The public entry number (voucher number) of the customer.'),
 		county: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The county of the customer.'),
 		vatNo: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The VAT registration number of the customer.'),
 		creditMaximum: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The credit limit for the customer.'),
 		recipientPeppol: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The Peppol recipient ID.'),
 		defaultDiscountPct: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The default discount percentage.'),
 		bankGiroNumber: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The bank giro number.'),
-		iban: z.string().max(50).optional().describe('The IBAN of the customer.'),
+		iban: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe('The IBAN of the customer.'),
 		swift: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The SWIFT code of the customer.'),
 		directDebitMandateDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The direct debit mandate date.'),
 		pnr: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe('The production unit number (P-number) of the customer.'),
 		nemHandelReceiverType: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The NemHandel receiver type.'),
 		mobilePhone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The mobile phone number of the customer.'),
 		emailAttachmentLanguage: z
@@ -4053,51 +4228,61 @@ export const economicEndpointInputSchemas = {
 		defaultInvoiceRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default invoice recipient email.'),
 		defaultInvoiceTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default invoice template ID.'),
 		defaultOrderRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default order recipient email.'),
 		defaultOrderTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default order template ID.'),
 		defaultQuoteRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default quote recipient email.'),
 		defaultQuoteTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default quote template ID.'),
 		defaultReminderRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default reminder recipient email.'),
 		defaultReminderTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default reminder template ID.'),
 		defaultStatementOfAccountRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default statement of account recipient email.'),
 		defaultStatementOfAccountTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default statement of account template ID.'),
 	}),
@@ -4134,165 +4319,212 @@ export const economicEndpointInputSchemas = {
 			.optional()
 			.describe('Flag indicating if the customer has access (not barred).'),
 		name: z.string().max(255).describe('The name of the customer.'),
-		address1: z.string().max(255).optional().describe('The customer address.'),
+		address1: z
+			.string()
+			.max(255)
+			.nullable()
+			.optional()
+			.describe('The customer address.'),
 		address2: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The secondary address of the customer.'),
 		postCode: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The postal code of the customer.'),
-		city: z.string().max(50).optional().describe('The city of the customer.'),
+		city: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe('The city of the customer.'),
 		country: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The country of the customer.'),
 		contactPerson: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The contact person of the customer.'),
 		phone: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The telephone number of the customer.'),
 		email: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The email address of the customer.'),
 		paymentDays: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The payment days for the customer.'),
 		bankAccount: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The bank account of the customer.'),
 		cvrNo: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe('The corporate identification number (CVR) of the customer.'),
 		ourRef: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The our reference number for the customer.'),
 		layoutGroup: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The layout group number.'),
 		paymentTermId: z.number().int().describe('The payment term ID.'),
 		homepage: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The website/homepage of the customer.'),
 		defaultTheirRef: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default their reference number.'),
 		defaultAttention: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default attention contact number.'),
 		layoutGroupPrint: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The layout group for printing.'),
 		language: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The language ID for the customer.'),
 		discountGroupNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The discount group number.'),
 		priceGroupNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The price group number.'),
 		defaultDeliveryLocation: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default delivery location ID.'),
 		eanLocationNumber: z
 			.string()
 			.max(13)
+			.nullable()
 			.optional()
 			.describe('The EAN location number of the customer.'),
 		voucherNumber: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The public entry number (voucher number) of the customer.'),
 		county: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The county of the customer.'),
 		vatNo: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The VAT registration number of the customer.'),
 		creditMaximum: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The credit limit for the customer.'),
 		recipientPeppol: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The Peppol recipient ID.'),
 		defaultDiscountPct: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The default discount percentage.'),
 		bankGiroNumber: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The bank giro number.'),
-		iban: z.string().max(50).optional().describe('The IBAN of the customer.'),
+		iban: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe('The IBAN of the customer.'),
 		swift: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The SWIFT code of the customer.'),
 		directDebitMandateDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The direct debit mandate date.'),
 		pnr: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe('The production unit number (P-number) of the customer.'),
 		nemHandelReceiverType: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The NemHandel receiver type.'),
 		mobilePhone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The mobile phone number of the customer.'),
 		emailAttachmentLanguage: z
@@ -4309,51 +4541,61 @@ export const economicEndpointInputSchemas = {
 		defaultInvoiceRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default invoice recipient email.'),
 		defaultInvoiceTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default invoice template ID.'),
 		defaultOrderRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default order recipient email.'),
 		defaultOrderTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default order template ID.'),
 		defaultQuoteRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default quote recipient email.'),
 		defaultQuoteTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default quote template ID.'),
 		defaultReminderRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default reminder recipient email.'),
 		defaultReminderTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default reminder template ID.'),
 		defaultStatementOfAccountRecipient: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The default statement of account recipient email.'),
 		defaultStatementOfAccountTemplate: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The default statement of account template ID.'),
 		objectVersion: z
@@ -4392,6 +4634,7 @@ export const economicEndpointInputSchemas = {
 		address: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe(
 				'The address of the delivery location, including street and number.',
@@ -4399,21 +4642,25 @@ export const economicEndpointInputSchemas = {
 		city: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The city of the delivery location.'),
 		country: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The country of the delivery location.'),
 		postalCode: z
 			.string()
 			.max(15)
+			.nullable()
 			.optional()
 			.describe('The postal code of the delivery location.'),
 		termsOfDelivery: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe(
 				"Special delivery terms that apply to the delivery location. For example 'ex factory' or 'to the kerb'",
@@ -4421,6 +4668,7 @@ export const economicEndpointInputSchemas = {
 		eInvoiceId: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The delivery location Id used on electronic invoices. It can be, for example, a store number provided by the customer, i.e. AppleStore 6.',
@@ -4453,6 +4701,7 @@ export const economicEndpointInputSchemas = {
 		address: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe(
 				'The address of the delivery location, including street and number.',
@@ -4460,21 +4709,25 @@ export const economicEndpointInputSchemas = {
 		city: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The city of the delivery location.'),
 		country: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The country of the delivery location.'),
 		postalCode: z
 			.string()
 			.max(15)
+			.nullable()
 			.optional()
 			.describe('The postal code of the delivery location.'),
 		termsOfDelivery: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe(
 				"Special delivery terms that apply to the delivery location. For example 'ex factory' or 'to the kerb'",
@@ -4482,6 +4735,7 @@ export const economicEndpointInputSchemas = {
 		eInvoiceId: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The delivery location Id used on electronic invoices. It can be, for example, a store number provided by the customer, i.e. AppleStore 6.',
@@ -5457,11 +5711,13 @@ export const economicEndpointInputSchemas = {
 		note: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe('The note of the attached document'),
 		pageCount: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The number of pages of the attached document'),
 		voucherNumber: z
@@ -5532,6 +5788,7 @@ export const economicEndpointInputSchemas = {
 		entryNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The unique number of the entry. It is assigned by the system when the entry is created and must be supplied when updating an entry.',
@@ -5547,6 +5804,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(999999999)
+			.nullable()
 			.optional()
 			.describe(
 				'The voucher number of the entry. Must be within the max/min value defined on the journal and always below or equal to 999999999. On create, omit to have the server generate a unique voucher number for the journal.',
@@ -5561,66 +5819,92 @@ export const economicEndpointInputSchemas = {
 		accountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The account number of the entry.'),
-		vatCode: z.string().optional().describe('The VAT code of the entry.'),
+		vatCode: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('The VAT code of the entry.'),
 		amount: z.number().describe('The amount of the entry'),
 		currency: z.string().min(1).describe('The currency of the entry'),
 		exchangeRate: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The exchange rate of the entry'),
 		contraAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The contra account number of the entry'),
 		contraVatCode: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The contra VAT code of the entry'),
-		text: z.string().optional().describe('Text description of the entry'),
+		text: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Text description of the entry'),
 		projectNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The project number of the entry'),
 		costTypeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The cost type number of the entry'),
 		customerNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The customer number of the entry'),
 		customerInvoiceNumber: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The customer invoice number of the entry'),
-		supplierNumber: z.number().int().optional().describe('The supplier number'),
+		supplierNumber: z
+			.number()
+			.int()
+			.nullable()
+			.optional()
+			.describe('The supplier number'),
 		supplierInvoiceNumber: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The supplier invoice number'),
 		supplierPaymentType: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'description: "The supplier payment type. It has 8 types: - -1: None - 1: Plus71 - 2: Plus73 - 5: Plus04 - 7: BankTransfer - 10: Iban - 17: Plus75',
 			),
 		supplierPaymentBank: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The supplier payment bank details'),
 		supplierPaymentMessage: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The supplier payment message'),
 		dueDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The due date of the entry'),
 	}),
@@ -5642,6 +5926,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(999999999)
+			.nullable()
 			.optional()
 			.describe(
 				'The voucher number of the entry. Must be within the max/min value defined on the journal and always below or equal to 999999999. On create, omit to have the server generate a unique voucher number for the journal.',
@@ -5656,66 +5941,92 @@ export const economicEndpointInputSchemas = {
 		accountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The account number of the entry.'),
-		vatCode: z.string().optional().describe('The VAT code of the entry.'),
+		vatCode: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('The VAT code of the entry.'),
 		amount: z.number().describe('The amount of the entry'),
 		currency: z.string().min(1).describe('The currency of the entry'),
 		exchangeRate: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The exchange rate of the entry'),
 		contraAccountNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The contra account number of the entry'),
 		contraVatCode: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The contra VAT code of the entry'),
-		text: z.string().optional().describe('Text description of the entry'),
+		text: z
+			.string()
+			.nullable()
+			.optional()
+			.describe('Text description of the entry'),
 		projectNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The project number of the entry'),
 		costTypeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The cost type number of the entry'),
 		customerNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('The customer number of the entry'),
 		customerInvoiceNumber: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The customer invoice number of the entry'),
-		supplierNumber: z.number().int().optional().describe('The supplier number'),
+		supplierNumber: z
+			.number()
+			.int()
+			.nullable()
+			.optional()
+			.describe('The supplier number'),
 		supplierInvoiceNumber: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The supplier invoice number'),
 		supplierPaymentType: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'description: "The supplier payment type. It has 8 types: - -1: None - 1: Plus71 - 2: Plus73 - 5: Plus04 - 7: BankTransfer - 10: Iban - 17: Plus75',
 			),
 		supplierPaymentBank: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The supplier payment bank details'),
 		supplierPaymentMessage: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('The supplier payment message'),
 		dueDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The due date of the entry'),
 		objectVersion: z
@@ -5816,6 +6127,7 @@ export const economicEndpointInputSchemas = {
 		months: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		objectVersion: z
@@ -5909,21 +6221,25 @@ export const economicEndpointInputSchemas = {
 		nextVoucherNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defined the next voucher number used by journal entries'),
 		minimumVoucherNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines the miminum voucher number used by journal entries'),
 		maximumVoucherNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines the maximum voucher number used by journal entries'),
 		customerContraAccount: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a contra account automatically set when creating customer entries',
@@ -5931,18 +6247,21 @@ export const economicEndpointInputSchemas = {
 		supplierContraAccount: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a contra account automatically set when creating supplier entries',
 			),
 		customerPaymentText: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a payment text automatically set when creating customer entries',
 			),
 		supplierPaymentText: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a payment text automatically set when creating supplier entries',
@@ -5951,6 +6270,7 @@ export const economicEndpointInputSchemas = {
 		priority: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines the UI order of all journals in e-conomic'),
 		allowPartialBooking: z
@@ -5970,6 +6290,7 @@ export const economicEndpointInputSchemas = {
 			),
 		paymentMessageText: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a text that is automatically applied to the message on payments',
@@ -5977,11 +6298,13 @@ export const economicEndpointInputSchemas = {
 		defaultDepartment: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines a default department for entries'),
 		allowedEntryType: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'Restricts entries within the journal to a specific entry type. It has 6 options: - 0: All types - 2: Customer Payment - 3: Supplier Invoice - 4: Supplier Payment - 5: Finance Voucher - 10: Manual Customer Invoice',
@@ -6011,21 +6334,25 @@ export const economicEndpointInputSchemas = {
 		nextVoucherNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defined the next voucher number used by journal entries'),
 		minimumVoucherNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines the miminum voucher number used by journal entries'),
 		maximumVoucherNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines the maximum voucher number used by journal entries'),
 		customerContraAccount: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a contra account automatically set when creating customer entries',
@@ -6033,18 +6360,21 @@ export const economicEndpointInputSchemas = {
 		supplierContraAccount: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a contra account automatically set when creating supplier entries',
 			),
 		customerPaymentText: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a payment text automatically set when creating customer entries',
 			),
 		supplierPaymentText: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a payment text automatically set when creating supplier entries',
@@ -6053,6 +6383,7 @@ export const economicEndpointInputSchemas = {
 		priority: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines the UI order of all journals in e-conomic'),
 		allowPartialBooking: z
@@ -6072,6 +6403,7 @@ export const economicEndpointInputSchemas = {
 			),
 		paymentMessageText: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Defines a text that is automatically applied to the message on payments',
@@ -6079,11 +6411,13 @@ export const economicEndpointInputSchemas = {
 		defaultDepartment: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Defines a default department for entries'),
 		allowedEntryType: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'Restricts entries within the journal to a specific entry type. It has 6 options: - 0: All types - 2: Customer Payment - 3: Supplier Invoice - 4: Supplier Payment - 5: Finance Voucher - 10: Manual Customer Invoice',
@@ -6122,6 +6456,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe('The id of the account for accruals'),
 		objectVersion: z
@@ -6269,23 +6604,32 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(500)
+			.nullable()
 			.optional()
 			.describe('Description of the product.'),
-		barCode: z.string().max(50).optional().describe('Bar code of the product.'),
+		barCode: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe('Bar code of the product.'),
 		salesPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Default sales price of the product in the base currency of the agreement.',
 			),
 		costPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Default cost price of the product in the base currency of the agreement.',
 			),
 		recommendedPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Default recommended price of the product in the base currency of the agreement.',
@@ -6295,6 +6639,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe('Default 1st unit of the product.'),
 		unit2Id: z
@@ -6302,6 +6647,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe('Default 2nd unit of the product.'),
 		isAccessible: z
@@ -6309,6 +6655,7 @@ export const economicEndpointInputSchemas = {
 			.describe('Whether or not the product is available for use or barred.'),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		objectVersion: z
@@ -6355,23 +6702,32 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(500)
+			.nullable()
 			.optional()
 			.describe('Description of the product.'),
-		barCode: z.string().max(50).optional().describe('Bar code of the product.'),
+		barCode: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe('Bar code of the product.'),
 		salesPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Default sales price of the product in the base currency of the agreement.',
 			),
 		costPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Default cost price of the product in the base currency of the agreement.',
 			),
 		recommendedPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Default recommended price of the product in the base currency of the agreement.',
@@ -6381,6 +6737,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe('Default 1st unit of the product.'),
 		unit2Id: z
@@ -6388,6 +6745,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe('Default 2nd unit of the product.'),
 		isAccessible: z
@@ -6501,6 +6859,7 @@ export const economicEndpointInputSchemas = {
 			),
 		salesPriceBaseCurrency: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'SalesPriceBaseCurrency and DiscountPercentage are mutually exclusive, meaning only one can have a value.',
@@ -6509,6 +6868,7 @@ export const economicEndpointInputSchemas = {
 			.number()
 			.min(0)
 			.max(100)
+			.nullable()
 			.optional()
 			.describe(
 				'Setting DiscountPercentage will delete all currency specific prices related to this entity. Setting to 50 will result in 50% discount of the original product price.',
@@ -6532,6 +6892,7 @@ export const economicEndpointInputSchemas = {
 			),
 		salesPriceBaseCurrency: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'SalesPriceBaseCurrency and DiscountPercentage are mutually exclusive, meaning only one can have a value.',
@@ -6540,6 +6901,7 @@ export const economicEndpointInputSchemas = {
 			.number()
 			.min(0)
 			.max(100)
+			.nullable()
 			.optional()
 			.describe(
 				'Setting DiscountPercentage will delete all currency specific prices related to this entity. Setting to 50 will result in 50% discount of the original product price.',
@@ -6638,6 +7000,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe('The id of the account for the project'),
 		objectVersion: z
@@ -6766,24 +7129,28 @@ export const economicEndpointInputSchemas = {
 			),
 		cutoffDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The date when the salesPriceBefore stops having effect and gets replaced with salesPriceAfter.',
 			),
 		salesPriceBefore: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The price for a given activity to be applied until the CutOffDate. The activity sales price determines the sales price of a time entry - the time that an employee spends working on a project.',
 			),
 		salesPriceAfter: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The price for a given activity to be applied after the CutOffDate. The activity sales price determines the sales price of a time entry - the time that an employee spends working on a project.',
 			),
 		costPriceMarkupPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Property used to adjust the cost price of the time registered on the activity. The cost price of the time entry is calculated as follows: CostPrice = (employee costPrice + activity costPriceMarkupPercentage) x time entry numberOfHours.',
@@ -6824,24 +7191,28 @@ export const economicEndpointInputSchemas = {
 			),
 		cutoffDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The date when the salesPriceBefore stops having effect and gets replaced with salesPriceAfter.',
 			),
 		salesPriceBefore: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The price for a given activity to be applied until the CutOffDate. The activity sales price determines the sales price of a time entry - the time that an employee spends working on a project.',
 			),
 		salesPriceAfter: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The price for a given activity to be applied after the CutOffDate. The activity sales price determines the sales price of a time entry - the time that an employee spends working on a project.',
 			),
 		costPriceMarkupPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Property used to adjust the cost price of the time registered on the activity. The cost price of the time entry is calculated as follows: CostPrice = (employee costPrice + activity costPriceMarkupPercentage) x time entry numberOfHours.',
@@ -6917,6 +7288,7 @@ export const economicEndpointInputSchemas = {
 		costAccountClosed: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register costs for closed activities. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType==\\"status\\" or \\"profitAndLoss\\" are allowed.',
@@ -6924,6 +7296,7 @@ export const economicEndpointInputSchemas = {
 		costAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register costs for ongoing activities. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType==\\"status\\" or \\"profitAndLoss\\" are allowed.',
@@ -6938,6 +7311,7 @@ export const economicEndpointInputSchemas = {
 		costContraAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The contra account number to register costs for ongoing activities. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType==\\"status\\" or \\"profitAndLoss\\" are allowed.',
@@ -6951,6 +7325,7 @@ export const economicEndpointInputSchemas = {
 		salesAccountClosed: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register revenue for closed activities. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType==\\"status\\" or \\"profitAndLoss\\" are allowed.',
@@ -6958,6 +7333,7 @@ export const economicEndpointInputSchemas = {
 		salesAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register revenue for ongoing activities. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType==\\"status\\" or \\"profitAndLoss\\" are allowed.',
@@ -6972,6 +7348,7 @@ export const economicEndpointInputSchemas = {
 		salesContraAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The contra account number to register revenue for ongoing activities. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType==\\"status\\" or \\"profitAndLoss\\" are allowed.',
@@ -7124,11 +7501,13 @@ export const economicEndpointInputSchemas = {
 		phone: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The phone number of the employee.'),
 		email: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The email address of the employee.'),
 	}),
@@ -7152,11 +7531,13 @@ export const economicEndpointInputSchemas = {
 		phone: z
 			.string()
 			.max(20)
+			.nullable()
 			.optional()
 			.describe('The phone number of the employee.'),
 		email: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The email address of the employee.'),
 		objectVersion: z
@@ -7243,12 +7624,14 @@ export const economicEndpointInputSchemas = {
 			),
 		from: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'The starting place of the travel for which the mileage entry is created.',
 			),
 		to: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'The destination of the travel for which the mileage entry is created.',
@@ -7283,12 +7666,14 @@ export const economicEndpointInputSchemas = {
 			),
 		from: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'The starting place of the travel for which the mileage entry is created.',
 			),
 		to: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'The destination of the travel for which the mileage entry is created.',
@@ -7350,12 +7735,14 @@ export const economicEndpointInputSchemas = {
 			.describe('The number of the activity that is linked to the project.'),
 		startDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The date when time registration on the project activity starts being allowed.',
 			),
 		endDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The date when time registration on the project activity stops being allowed.',
@@ -7363,6 +7750,7 @@ export const economicEndpointInputSchemas = {
 		responsibleEmployeeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the employee that is responsible for the project activity.',
@@ -7391,12 +7779,14 @@ export const economicEndpointInputSchemas = {
 			.describe('The number of the activity that is linked to the project.'),
 		startDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The date when time registration on the project activity starts being allowed.',
 			),
 		endDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The date when time registration on the project activity stops being allowed.',
@@ -7404,6 +7794,7 @@ export const economicEndpointInputSchemas = {
 		responsibleEmployeeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the employee that is responsible for the project activity.',
@@ -7421,6 +7812,7 @@ export const economicEndpointInputSchemas = {
 			),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 	}),
@@ -7573,37 +7965,50 @@ export const economicEndpointInputSchemas = {
 		address: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe('The address of the employee.'),
 		city: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The city of residence of the employee.'),
-		zipCode: z.string().max(50).optional().describe("The employee's zip code."),
-		cutOffDate: DAY.optional().describe(
-			'The date when the costPriceBefore and salesPriceBefore stop having effect and get replaced with costPriceAfter and salesPriceAfter. It can be null if only salesPriceBefore should apply.',
-		),
+		zipCode: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe("The employee's zip code."),
+		cutOffDate: DAY.nullable()
+			.optional()
+			.describe(
+				'The date when the costPriceBefore and salesPriceBefore stop having effect and get replaced with costPriceAfter and salesPriceAfter. It can be null if only salesPriceBefore should apply.',
+			),
 		salesPriceBefore: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The sales price that is to be applied until the CutOffDate. The employee sales price determines the sales price of a time entry, provided that there is no price set on the activity specified on the time entry.',
 			),
 		salesPriceAfter: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The sales price that is to be applied after the CutOffDate. The employee sales price determines the sales price of a time entry, provided that there is no price set on the activity specified on the time entry.',
 			),
 		costPriceBefore: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The cost price that is to be applied until the CutOffDate. The employee cost price determines the cost price of a time entry, which can be adjusted with the CostPriceMarkupPercentage set on the activity specified on the time entry.',
 			),
 		costPriceAfter: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The cost price that is to be applied after the CutOffDate. The employee cost price determines the cost price of a time entry, which can be adjusted with the CostPriceMarkupPercentage set on the activity specified on the time entry.',
@@ -7629,6 +8034,7 @@ export const economicEndpointInputSchemas = {
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		userId: z
 			.string()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		canApprove: z
@@ -7654,37 +8060,50 @@ export const economicEndpointInputSchemas = {
 		address: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe('The address of the employee.'),
 		city: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The city of residence of the employee.'),
-		zipCode: z.string().max(50).optional().describe("The employee's zip code."),
-		cutOffDate: DAY.optional().describe(
-			'The date when the costPriceBefore and salesPriceBefore stop having effect and get replaced with costPriceAfter and salesPriceAfter. It can be null if only salesPriceBefore should apply.',
-		),
+		zipCode: z
+			.string()
+			.max(50)
+			.nullable()
+			.optional()
+			.describe("The employee's zip code."),
+		cutOffDate: DAY.nullable()
+			.optional()
+			.describe(
+				'The date when the costPriceBefore and salesPriceBefore stop having effect and get replaced with costPriceAfter and salesPriceAfter. It can be null if only salesPriceBefore should apply.',
+			),
 		salesPriceBefore: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The sales price that is to be applied until the CutOffDate. The employee sales price determines the sales price of a time entry, provided that there is no price set on the activity specified on the time entry.',
 			),
 		salesPriceAfter: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The sales price that is to be applied after the CutOffDate. The employee sales price determines the sales price of a time entry, provided that there is no price set on the activity specified on the time entry.',
 			),
 		costPriceBefore: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The cost price that is to be applied until the CutOffDate. The employee cost price determines the cost price of a time entry, which can be adjusted with the CostPriceMarkupPercentage set on the activity specified on the time entry.',
 			),
 		costPriceAfter: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The cost price that is to be applied after the CutOffDate. The employee cost price determines the cost price of a time entry, which can be adjusted with the CostPriceMarkupPercentage set on the activity specified on the time entry.',
@@ -7757,6 +8176,7 @@ export const economicEndpointInputSchemas = {
 		costAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register costs for ongoing projects. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed.',
@@ -7764,6 +8184,7 @@ export const economicEndpointInputSchemas = {
 		costContraAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The contra account number to register costs for ongoing projects. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed.',
@@ -7771,6 +8192,7 @@ export const economicEndpointInputSchemas = {
 		costAccountClosed: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register costs for closed projects. If includeCostPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed.',
@@ -7791,6 +8213,7 @@ export const economicEndpointInputSchemas = {
 		salesAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register revenue for ongoing projects. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed.',
@@ -7798,6 +8221,7 @@ export const economicEndpointInputSchemas = {
 		salesContraAccountOngoing: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The contra account number to register revenue for ongoing projects. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed.',
@@ -7805,6 +8229,7 @@ export const economicEndpointInputSchemas = {
 		salesAccountClosed: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The account number to register revenue for closed projects. If includeSalesPriceInFinance is set to true, this property is required. Otherwise, it cannot be provided. Only accessible accounts (not barred) with accountType=="status" or "profitAndLoss" are allowed.',
@@ -7856,6 +8281,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(999999999)
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer that the project is assigned to. It is required if the project belongs to an external project group.',
@@ -7885,6 +8311,7 @@ export const economicEndpointInputSchemas = {
 		responsibleEmployeeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the employee that is responsible for the project.',
@@ -7892,6 +8319,7 @@ export const economicEndpointInputSchemas = {
 		mainProjectNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the main project that the sub-project is linked to. It can be null - sub-projects can be standalone projects, they are not necessarily linked to a main project.',
@@ -7899,6 +8327,7 @@ export const economicEndpointInputSchemas = {
 		otherResponsibleEmployeeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the second employee that is responsible for the project.',
@@ -7906,6 +8335,7 @@ export const economicEndpointInputSchemas = {
 		status: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The status of a project. Project status is a separate manageable resource. It has 2 types: - 1: Quote sent - 2: Realised',
@@ -7913,25 +8343,30 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(2500)
+			.nullable()
 			.optional()
 			.describe('Text describing the project.'),
 		deliveryDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The date when the project is to be delivered.'),
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the department that the project is assigned to. It requires the Dimension module to be installed. agreement.get lists the modules.',
 			),
 		closedDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The date when the project was closed and booked.'),
 		fixedPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Fixed price agreed upon with a customer. It is not retrieved when invoicing, so it is only used for reporting.',
@@ -7939,6 +8374,7 @@ export const economicEndpointInputSchemas = {
 		contactPersonId: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer contact that is to be used as a reference.',
@@ -7946,6 +8382,7 @@ export const economicEndpointInputSchemas = {
 		deliveryLocationNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer delivery location to be used for the project.',
@@ -7953,6 +8390,7 @@ export const economicEndpointInputSchemas = {
 		otherReference: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				'A text field that can be used to save any custom reference on the project.',
@@ -7977,6 +8415,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(999999999)
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer that the project is assigned to. It is required if the project belongs to an external project group.',
@@ -8009,11 +8448,13 @@ export const economicEndpointInputSchemas = {
 			),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		responsibleEmployeeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the employee that is responsible for the project.',
@@ -8021,6 +8462,7 @@ export const economicEndpointInputSchemas = {
 		mainProjectNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the main project that the sub-project is linked to. It can be null - sub-projects can be standalone projects, they are not necessarily linked to a main project.',
@@ -8028,6 +8470,7 @@ export const economicEndpointInputSchemas = {
 		otherResponsibleEmployeeNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the second employee that is responsible for the project.',
@@ -8035,6 +8478,7 @@ export const economicEndpointInputSchemas = {
 		status: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The status of a project. Project status is a separate manageable resource. It has 2 types: - 1: Quote sent - 2: Realised',
@@ -8042,44 +8486,53 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(2500)
+			.nullable()
 			.optional()
 			.describe('Text describing the project.'),
 		deliveryDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The date when the project is to be delivered.'),
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the department that the project is assigned to. It requires the Dimension module to be installed. agreement.get lists the modules.',
 			),
 		closedDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The date when the project was closed and booked.'),
 		fixedPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Fixed price agreed upon with a customer. It is not retrieved when invoicing, so it is only used for reporting.',
 			),
 		costPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		salesPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		invoicedTotal: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		contactPersonId: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer contact that is to be used as a reference.',
@@ -8087,6 +8540,7 @@ export const economicEndpointInputSchemas = {
 		deliveryLocationNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer delivery location to be used for the project.',
@@ -8094,6 +8548,7 @@ export const economicEndpointInputSchemas = {
 		otherReference: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				'A text field that can be used to save any custom reference on the project.',
@@ -8202,12 +8657,14 @@ export const economicEndpointInputSchemas = {
 			.describe('The date for which the time entry is registered.'),
 		text: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Text description that can be used to add extra information related to the time entry.',
 			),
 		numberOfHours: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The number of hours reported in a time entry.'),
 	}),
@@ -8236,12 +8693,14 @@ export const economicEndpointInputSchemas = {
 			.describe('The date for which the time entry is registered.'),
 		text: z
 			.string()
+			.nullable()
 			.optional()
 			.describe(
 				'Text description that can be used to add extra information related to the time entry.',
 			),
 		numberOfHours: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('The number of hours reported in a time entry.'),
 		isApproved: z
@@ -8250,6 +8709,7 @@ export const economicEndpointInputSchemas = {
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		isReconciled: z
 			.boolean()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		lastUpdated: z.iso
@@ -8383,6 +8843,7 @@ export const economicEndpointInputSchemas = {
 		productNumber: z
 			.string()
 			.max(25)
+			.nullable()
 			.optional()
 			.describe(
 				'The unique number of the product that will appear on the draft invoice line.',
@@ -8390,12 +8851,14 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(2500)
+			.nullable()
 			.optional()
 			.describe(
 				'A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line.',
 			),
 		quantity: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one.',
@@ -8403,30 +8866,35 @@ export const economicEndpointInputSchemas = {
 		unitNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The unique identifier of the unit of measure applied to the draft invoice line.',
 			),
 		unitNetPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided.',
 			),
 		unitCostPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is.',
 			),
 		discountPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The discount applied to the draft invoice line, expressed as a percentage.',
 			),
 		recommendedPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0.',
@@ -8434,12 +8902,14 @@ export const economicEndpointInputSchemas = {
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules.',
 			),
 		quantity2: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -8447,6 +8917,7 @@ export const economicEndpointInputSchemas = {
 		unit2Number: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -8459,12 +8930,14 @@ export const economicEndpointInputSchemas = {
 			),
 		accrueStartDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules.',
 			),
 		accrueEndDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules.',
@@ -8493,6 +8966,7 @@ export const economicEndpointInputSchemas = {
 		productNumber: z
 			.string()
 			.max(25)
+			.nullable()
 			.optional()
 			.describe(
 				'The unique number of the product that will appear on the draft invoice line.',
@@ -8500,12 +8974,14 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(2500)
+			.nullable()
 			.optional()
 			.describe(
 				'A descriptive text associated with the draft invoice line. It can include the actual product name or any relevant note related to the specific line. The description is required when a product number is provided. In this case it should consist of the product name as you want it to be displayed on the invoice line.',
 			),
 		quantity: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The quantity of the product or service on the draft invoice line. Quantity and product number must be provided together: the property is required if the product number is set, and cannot be set without one.',
@@ -8513,30 +8989,35 @@ export const economicEndpointInputSchemas = {
 		unitNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The unique identifier of the unit of measure applied to the draft invoice line.',
 			),
 		unitNetPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The price of 1 unit of the product or service on the draft invoice line, expressed in the currency of the draft invoice. Can only be set when a product number is provided.',
 			),
 		unitCostPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The cost price of 1 unit of the goods or services on the draft invoice line, expressed in the currency specified on the draft invoice. Can only be set when a product number is provided. On bulk creation, an omitted or zero value is populated from the cost price of the product; on single creation and update the value is used as-is.',
 			),
 		discountPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The discount applied to the draft invoice line, expressed as a percentage.',
 			),
 		recommendedPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The recommended cost price for 1 unit of the product or service on the draft invoice line, expressed in the currency specified on the draft invoice. For lines with a product number the value is recalculated on update (quantity multiplied by the recommended price of the product), overwriting any supplied value; for lines without a product it is set to 0.',
@@ -8544,12 +9025,14 @@ export const economicEndpointInputSchemas = {
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of a department which can be set on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules.',
 			),
 		quantity2: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The secondary quantity of the product on the draft invoice line. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -8557,6 +9040,7 @@ export const economicEndpointInputSchemas = {
 		unit2Number: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The unique identifier of the second unit. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -8569,26 +9053,31 @@ export const economicEndpointInputSchemas = {
 			),
 		accrueStartDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The start date for the accrual. Required when accrue is true, and must be before the accrual end date. It requires the Accruals module to be installed. agreement.get lists the modules.',
 			),
 		accrueEndDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe(
 				'The end date for the accrual. Required when accrue is true. It requires the Accruals module to be installed. agreement.get lists the modules.',
 			),
 		marginInBaseCurrency: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		marginPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		totalNetAmount: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		objectVersion: z
@@ -8724,6 +9213,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the project to which the Draft Invoice belongs. Access to Project Module required to use this property.',
@@ -8731,6 +9221,7 @@ export const economicEndpointInputSchemas = {
 		customerAddress: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe(
 				'The street address of the customer as it will appear on the draft invoice.',
@@ -8738,6 +9229,7 @@ export const economicEndpointInputSchemas = {
 		customerPostalCode: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The postal code of the customer as it will appear on the draft invoice.',
@@ -8745,6 +9237,7 @@ export const economicEndpointInputSchemas = {
 		customerCity: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				'The city of the customer as it will appear on the draft invoice.',
@@ -8752,6 +9245,7 @@ export const economicEndpointInputSchemas = {
 		customerCountry: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The country of the customer as it will appear on the draft invoice.',
@@ -8759,6 +9253,7 @@ export const economicEndpointInputSchemas = {
 		otherReference: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				"An additional reference text displayed on the draft invoice, e.g. the customer's purchase order number.",
@@ -8766,11 +9261,13 @@ export const economicEndpointInputSchemas = {
 		heading: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe('An optional heading displayed on the draft invoice.'),
 		textLine1: z
 			.string()
 			.max(1000)
+			.nullable()
 			.optional()
 			.describe(
 				'The first free-form text block displayed on the draft invoice.',
@@ -8778,6 +9275,7 @@ export const economicEndpointInputSchemas = {
 		textLine2: z
 			.string()
 			.max(1000)
+			.nullable()
 			.optional()
 			.describe(
 				'The second free-form text block displayed on the draft invoice.',
@@ -8787,6 +9285,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The employee number of the employee who is the reference for the draft invoice ('our reference'). Must reference an existing employee that is not barred.",
@@ -8796,6 +9295,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The number of the customer's delivery location used on the draft invoice. Must reference an existing delivery location for the customer.",
@@ -8803,32 +9303,38 @@ export const economicEndpointInputSchemas = {
 		deliveryAddress: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The street address of the place of delivery.'),
 		deliveryPostalCode: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The postal code of the place of delivery.'),
 		deliveryCity: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The city of the place of delivery.'),
 		deliveryCountry: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The country of the place of delivery.'),
 		deliveryTerms: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe(
 				"The delivery terms displayed on the draft invoice, e.g. 'FOB'.",
 			),
 		deliveryDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The date of delivery displayed on the draft invoice.'),
 		attentionNumber: z
@@ -8836,6 +9342,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				'The customer contact number of the person the draft invoice is addressed to (attention). Must reference an active contact for the customer.',
@@ -8845,6 +9352,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The customer contact number of the customer's reference person ('your reference'). Must reference an active contact for the customer.",
@@ -8854,6 +9362,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The employee number of the secondary employee reference on the draft invoice ('our reference 2'). Must reference an existing employee that is not barred.",
@@ -8861,6 +9370,7 @@ export const economicEndpointInputSchemas = {
 		debtorEan: z
 			.string()
 			.max(13)
+			.nullable()
 			.optional()
 			.describe(
 				'The EAN/GLN number used when sending the invoice electronically to the customer (NemHandel).',
@@ -8868,16 +9378,19 @@ export const economicEndpointInputSchemas = {
 		publicEntryNumber: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe(
 				'The order or requisition reference required by some public-sector customers when the invoice is sent electronically.',
 			),
 		totalCostPriceInBaseCurrency: z
 			.number()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		exchangeRate: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The exchange rate between the currency of the draft invoice and the base currency of the agreement, scaled by 100 (100 = 1:1). When omitted at creation, the rate registered for the currency on the date of the draft invoice is used. Used when deriving the base currency amounts.',
@@ -8885,6 +9398,7 @@ export const economicEndpointInputSchemas = {
 		cvr: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe(
 				'The CVR (company registration) number of the customer on the draft invoice. When omitted at creation, it is copied from the customer.',
@@ -8892,6 +9406,7 @@ export const economicEndpointInputSchemas = {
 		pNr: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe(
 				'The P-number (production unit number) of the customer on the draft invoice. When omitted at creation, it is copied from the customer.',
@@ -8901,6 +9416,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(4)
+			.nullable()
 			.optional()
 			.describe(
 				'How the customer receives electronic invoices (NemHandel): 0 = EAN number, 1 = CVR number, 2 = P-number, 3 = MobilePay, 4 = Peppol.',
@@ -8908,11 +9424,13 @@ export const economicEndpointInputSchemas = {
 		debitorMobilePhone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The mobile phone number of the customer.'),
 		externalId: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'An optional free-text identifier of your own choosing, e.g. an id from an external system. It is stored as-is, is not required to be unique, and is preserved on the booked invoice when the draft is booked.',
@@ -8996,6 +9514,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the project to which the Draft Invoice belongs. Access to Project Module required to use this property.',
@@ -9003,6 +9522,7 @@ export const economicEndpointInputSchemas = {
 		customerAddress: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe(
 				'The street address of the customer as it will appear on the draft invoice.',
@@ -9010,6 +9530,7 @@ export const economicEndpointInputSchemas = {
 		customerPostalCode: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The postal code of the customer as it will appear on the draft invoice.',
@@ -9017,6 +9538,7 @@ export const economicEndpointInputSchemas = {
 		customerCity: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				'The city of the customer as it will appear on the draft invoice.',
@@ -9024,6 +9546,7 @@ export const economicEndpointInputSchemas = {
 		customerCountry: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'The country of the customer as it will appear on the draft invoice.',
@@ -9031,6 +9554,7 @@ export const economicEndpointInputSchemas = {
 		otherReference: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				"An additional reference text displayed on the draft invoice, e.g. the customer's purchase order number.",
@@ -9038,11 +9562,13 @@ export const economicEndpointInputSchemas = {
 		heading: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe('An optional heading displayed on the draft invoice.'),
 		textLine1: z
 			.string()
 			.max(1000)
+			.nullable()
 			.optional()
 			.describe(
 				'The first free-form text block displayed on the draft invoice.',
@@ -9050,6 +9576,7 @@ export const economicEndpointInputSchemas = {
 		textLine2: z
 			.string()
 			.max(1000)
+			.nullable()
 			.optional()
 			.describe(
 				'The second free-form text block displayed on the draft invoice.',
@@ -9059,6 +9586,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The employee number of the employee who is the reference for the draft invoice ('our reference'). Must reference an existing employee that is not barred.",
@@ -9068,6 +9596,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The number of the customer's delivery location used on the draft invoice. Must reference an existing delivery location for the customer.",
@@ -9075,32 +9604,38 @@ export const economicEndpointInputSchemas = {
 		deliveryAddress: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The street address of the place of delivery.'),
 		deliveryPostalCode: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe('The postal code of the place of delivery.'),
 		deliveryCity: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The city of the place of delivery.'),
 		deliveryCountry: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The country of the place of delivery.'),
 		deliveryTerms: z
 			.string()
 			.max(100)
+			.nullable()
 			.optional()
 			.describe(
 				"The delivery terms displayed on the draft invoice, e.g. 'FOB'.",
 			),
 		deliveryDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('The date of delivery displayed on the draft invoice.'),
 		attentionNumber: z
@@ -9108,6 +9643,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				'The customer contact number of the person the draft invoice is addressed to (attention). Must reference an active contact for the customer.',
@@ -9117,6 +9653,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The customer contact number of the customer's reference person ('your reference'). Must reference an active contact for the customer.",
@@ -9126,6 +9663,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(2147483647)
+			.nullable()
 			.optional()
 			.describe(
 				"The employee number of the secondary employee reference on the draft invoice ('our reference 2'). Must reference an existing employee that is not barred.",
@@ -9133,6 +9671,7 @@ export const economicEndpointInputSchemas = {
 		debtorEan: z
 			.string()
 			.max(13)
+			.nullable()
 			.optional()
 			.describe(
 				'The EAN/GLN number used when sending the invoice electronically to the customer (NemHandel).',
@@ -9140,12 +9679,14 @@ export const economicEndpointInputSchemas = {
 		publicEntryNumber: z
 			.string()
 			.max(30)
+			.nullable()
 			.optional()
 			.describe(
 				'The order or requisition reference required by some public-sector customers when the invoice is sent electronically.',
 			),
 		exchangeRate: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The exchange rate between the currency of the draft invoice and the base currency of the agreement, scaled by 100 (100 = 1:1). When omitted at creation, the rate registered for the currency on the date of the draft invoice is used. Used when deriving the base currency amounts.',
@@ -9153,6 +9694,7 @@ export const economicEndpointInputSchemas = {
 		cvr: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe(
 				'The CVR (company registration) number of the customer on the draft invoice. When omitted at creation, it is copied from the customer.',
@@ -9160,6 +9702,7 @@ export const economicEndpointInputSchemas = {
 		pNr: z
 			.string()
 			.max(40)
+			.nullable()
 			.optional()
 			.describe(
 				'The P-number (production unit number) of the customer on the draft invoice. When omitted at creation, it is copied from the customer.',
@@ -9169,6 +9712,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(4)
+			.nullable()
 			.optional()
 			.describe(
 				'How the customer receives electronic invoices (NemHandel): 0 = EAN number, 1 = CVR number, 2 = P-number, 3 = MobilePay, 4 = Peppol.',
@@ -9176,11 +9720,13 @@ export const economicEndpointInputSchemas = {
 		debitorMobilePhone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The mobile phone number of the customer.'),
 		externalId: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe(
 				'An optional free-text identifier of your own choosing, e.g. an id from an external system. It is stored as-is, is not required to be unique, and is preserved on the booked invoice when the draft is booked.',
@@ -9201,6 +9747,7 @@ export const economicEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(2)
+			.nullable()
 			.optional()
 			.describe(
 				'Sensitivity level for electronic invoicing: 0 = None, 1 = Common information, 2 = Sensitive information. Write-only; never returned by the API. The request replaces the stored values: omitting this property clears the stored sensitivity level.',
@@ -9209,6 +9756,7 @@ export const economicEndpointInputSchemas = {
 			.string()
 			.min(10)
 			.max(11)
+			.nullable()
 			.optional()
 			.describe(
 				'CPR number of the service recipient (NemHandel). Allowed formats: 1234567890 or 123456-1234. Write-only; never returned by the API. Encrypted at rest. The request replaces the stored values: omitting this property erases the stored CPR number.',
@@ -9366,6 +9914,7 @@ export const economicEndpointInputSchemas = {
 		yourRef: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer contact that is referenced as a contact person for the subscriber',
@@ -9373,6 +9922,7 @@ export const economicEndpointInputSchemas = {
 		otherRef: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				'A text field that can be used to save any custom reference on the invoice/order.',
@@ -9385,40 +9935,47 @@ export const economicEndpointInputSchemas = {
 		),
 		specialPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The custom price to be applied to all the products that the subscriber is invoiced for through the subscription. It overwrites any special price set on the product.',
 			),
 		discountPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The discount to be applied to all the products that the subscriber is invoiced for through the subscription. It can be combined with special price - if both are set, the final price will be the special price minus discount.',
 			),
-		discountExpiryDate: DAY.optional().describe(
-			'The last day when the discount is to be applied.',
-		),
+		discountExpiryDate: DAY.nullable()
+			.optional()
+			.describe('The last day when the discount is to be applied.'),
 		quantityFactor: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'It helps adjust the quantity set on the linked products. For example if the quantity set on the linked product is 2 and the customer wants 6, the quantity factor needs to be 3.',
 			),
 		priceFactor: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'It helps adjust the price set on the products by a certain percentage. The default value is 1 (no adjustment needed), but if you want to increase the final price by 10%, price factor = 1.10.',
 			),
-		registrationDate: DAY.optional().describe(
-			'The date when the subscriber was registered.',
-		),
-		expiryDate: DAY.optional().describe(
-			"The last day for which the subscriber can be invoiced. Not to be mistaken for end date: end date is the last day of the interval on one invoice, but the subscriber can receive a new invoice for the next interval. After the expiry date however, the subscriber can't receive any new invoices. End date can never be after the expiry date.",
-		),
+		registrationDate: DAY.nullable()
+			.optional()
+			.describe('The date when the subscriber was registered.'),
+		expiryDate: DAY.nullable()
+			.optional()
+			.describe(
+				"The last day for which the subscriber can be invoiced. Not to be mistaken for end date: end date is the last day of the interval on one invoice, but the subscriber can receive a new invoice for the next interval. After the expiry date however, the subscriber can't receive any new invoices. End date can never be after the expiry date.",
+			),
 		projectNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the project for which invoices/orders are generated. It can only be set on subscribers for subscription without accruals. Please make sure to specify a project linked to the same customer as the subscriber. It requires the Projects module to be installed. agreement.get lists the modules.',
@@ -9426,6 +9983,7 @@ export const economicEndpointInputSchemas = {
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the department for which invoices are generated. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -9433,6 +9991,7 @@ export const economicEndpointInputSchemas = {
 		extraTextForInvoice: z
 			.string()
 			.max(1000)
+			.nullable()
 			.optional()
 			.describe(
 				'Extra information that can be added as a top line on invoices/orders - just above the subscription name if the addName is true.',
@@ -9440,6 +9999,7 @@ export const economicEndpointInputSchemas = {
 		comments: z
 			.string()
 			.max(500)
+			.nullable()
 			.optional()
 			.describe(
 				'Extra information about the subscription/customer that will not be shown on invoices/orders.',
@@ -9460,6 +10020,7 @@ export const economicEndpointInputSchemas = {
 		yourRef: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the customer contact that is referenced as a contact person for the subscriber',
@@ -9467,6 +10028,7 @@ export const economicEndpointInputSchemas = {
 		otherRef: z
 			.string()
 			.max(250)
+			.nullable()
 			.optional()
 			.describe(
 				'A text field that can be used to save any custom reference on the invoice/order.',
@@ -9479,40 +10041,47 @@ export const economicEndpointInputSchemas = {
 		),
 		specialPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The custom price to be applied to all the products that the subscriber is invoiced for through the subscription. It overwrites any special price set on the product.',
 			),
 		discountPercentage: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The discount to be applied to all the products that the subscriber is invoiced for through the subscription. It can be combined with special price - if both are set, the final price will be the special price minus discount.',
 			),
-		discountExpiryDate: DAY.optional().describe(
-			'The last day when the discount is to be applied.',
-		),
+		discountExpiryDate: DAY.nullable()
+			.optional()
+			.describe('The last day when the discount is to be applied.'),
 		quantityFactor: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'It helps adjust the quantity set on the linked products. For example if the quantity set on the linked product is 2 and the customer wants 6, the quantity factor needs to be 3.',
 			),
 		priceFactor: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'It helps adjust the price set on the products by a certain percentage. The default value is 1 (no adjustment needed), but if you want to increase the final price by 10%, price factor = 1.10.',
 			),
-		registrationDate: DAY.optional().describe(
-			'The date when the subscriber was registered.',
-		),
-		expiryDate: DAY.optional().describe(
-			"The last day for which the subscriber can be invoiced. Not to be mistaken for end date: end date is the last day of the interval on one invoice, but the subscriber can receive a new invoice for the next interval. After the expiry date however, the subscriber can't receive any new invoices. End date can never be after the expiry date.",
-		),
+		registrationDate: DAY.nullable()
+			.optional()
+			.describe('The date when the subscriber was registered.'),
+		expiryDate: DAY.nullable()
+			.optional()
+			.describe(
+				"The last day for which the subscriber can be invoiced. Not to be mistaken for end date: end date is the last day of the interval on one invoice, but the subscriber can receive a new invoice for the next interval. After the expiry date however, the subscriber can't receive any new invoices. End date can never be after the expiry date.",
+			),
 		projectNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the project for which invoices/orders are generated. It can only be set on subscribers for subscription without accruals. Please make sure to specify a project linked to the same customer as the subscriber. It requires the Projects module to be installed. agreement.get lists the modules.',
@@ -9520,6 +10089,7 @@ export const economicEndpointInputSchemas = {
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the department for which invoices are generated. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -9527,16 +10097,19 @@ export const economicEndpointInputSchemas = {
 		bookedInvoiceId: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		draftDocumentId: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		extraTextForInvoice: z
 			.string()
 			.max(1000)
+			.nullable()
 			.optional()
 			.describe(
 				'Extra information that can be added as a top line on invoices/orders - just above the subscription name if the addName is true.',
@@ -9544,12 +10117,14 @@ export const economicEndpointInputSchemas = {
 		comments: z
 			.string()
 			.max(500)
+			.nullable()
 			.optional()
 			.describe(
 				'Extra information about the subscription/customer that will not be shown on invoices/orders.',
 			),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		objectVersion: z
@@ -9624,6 +10199,7 @@ export const economicEndpointInputSchemas = {
 		productNumber: z
 			.string()
 			.max(25)
+			.nullable()
 			.optional()
 			.describe(
 				'The unique number of the product that will appear on the invoice/order line.',
@@ -9631,18 +10207,21 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(2500)
+			.nullable()
 			.optional()
 			.describe(
 				'A descriptive text associated with the invoice/order line. It can include the actual product name or any relevant note related to the specific line. The line description is required when the product number is provided. In this case it should consist of the product name as you want it to be displayed on the subscription line.',
 			),
 		quantity: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The quantity of the product or service specified on the subscription line. The property is required if the product number is set.',
 			),
 		specialPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Custom price to be applied to the product on the invoices/orders created through subscription.',
@@ -9650,6 +10229,7 @@ export const economicEndpointInputSchemas = {
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the department to be set on the invoices/orders generated through subscription. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -9664,6 +10244,7 @@ export const economicEndpointInputSchemas = {
 		productNumber: z
 			.string()
 			.max(25)
+			.nullable()
 			.optional()
 			.describe(
 				'The unique number of the product that will appear on the invoice/order line.',
@@ -9671,18 +10252,21 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(2500)
+			.nullable()
 			.optional()
 			.describe(
 				'A descriptive text associated with the invoice/order line. It can include the actual product name or any relevant note related to the specific line. The line description is required when the product number is provided. In this case it should consist of the product name as you want it to be displayed on the subscription line.',
 			),
 		quantity: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'The quantity of the product or service specified on the subscription line. The property is required if the product number is set.',
 			),
 		specialPrice: z
 			.number()
+			.nullable()
 			.optional()
 			.describe(
 				'Custom price to be applied to the product on the invoices/orders created through subscription.',
@@ -9690,6 +10274,7 @@ export const economicEndpointInputSchemas = {
 		departmentNumber: z
 			.number()
 			.int()
+			.nullable()
 			.optional()
 			.describe(
 				'The number of the department to be set on the invoices/orders generated through subscription. It requires the Dimension module to be installed. agreement.get lists the modules.',
@@ -9734,6 +10319,7 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(500)
+			.nullable()
 			.optional()
 			.describe(
 				'Short text describing the subscription. It is not shown on the invoice/order created through the subscription.',
@@ -9796,6 +10382,7 @@ export const economicEndpointInputSchemas = {
 		description: z
 			.string()
 			.max(500)
+			.nullable()
 			.optional()
 			.describe(
 				'Short text describing the subscription. It is not shown on the invoice/order created through the subscription.',
@@ -9850,6 +10437,7 @@ export const economicEndpointInputSchemas = {
 			),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		objectVersion: z
@@ -9894,16 +10482,19 @@ export const economicEndpointInputSchemas = {
 		email: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The supplier contact e-mail address.'),
 		phone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The supplier contact phone number.'),
 		notes: z
 			.string()
 			.max(2000)
+			.nullable()
 			.optional()
 			.describe('Any extra information related to the supplier contact.'),
 	}),
@@ -9929,16 +10520,19 @@ export const economicEndpointInputSchemas = {
 		email: z
 			.string()
 			.max(255)
+			.nullable()
 			.optional()
 			.describe('The supplier contact e-mail address.'),
 		phone: z
 			.string()
 			.max(50)
+			.nullable()
 			.optional()
 			.describe('The supplier contact phone number.'),
 		notes: z
 			.string()
 			.max(2000)
+			.nullable()
 			.optional()
 			.describe('Any extra information related to the supplier contact.'),
 		lastUpdated: z.iso
@@ -10066,6 +10660,10 @@ export const economicEndpointInputSchemas = {
 			),
 		filter: z
 			.string()
+			.refine(
+				(value) => !/url\s*\$/i.test(value),
+				'The address of a webhook is hidden, so it cannot be a filter',
+			)
 			.optional()
 			.describe(
 				'Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: eventType, name, url, isDisabled, lastDisabledDate, lastUpdated',
@@ -10096,6 +10694,7 @@ export const economicEndpointInputSchemas = {
 		postData: z
 			.string()
 			.max(4000)
+			.nullable()
 			.optional()
 			.describe('The payload of the request sent to the Url.'),
 		customHeaders: z
@@ -10143,6 +10742,7 @@ export const economicEndpointInputSchemas = {
 		postData: z
 			.string()
 			.max(4000)
+			.nullable()
 			.optional()
 			.describe('The payload of the request sent to the Url.'),
 		customHeaders: z
@@ -10165,10 +10765,12 @@ export const economicEndpointInputSchemas = {
 			.describe('Indicates if the webhook is disabled.'),
 		lastDisabledDate: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		lastUpdated: z.iso
 			.datetime({ offset: true, local: true })
+			.nullable()
 			.optional()
 			.describe('Set by e-conomic. It can be sent back as it was read'),
 		objectVersion: z
@@ -10180,6 +10782,10 @@ export const economicEndpointInputSchemas = {
 	'webhooks.count': z.strictObject({
 		filter: z
 			.string()
+			.refine(
+				(value) => !/url\s*\$/i.test(value),
+				'The address of a webhook is hidden, so it cannot be a filter',
+			)
 			.optional()
 			.describe(
 				'Only rows that match, such as name$like:Joe. Operators: $eq $ne $gt $gte $lt $lte $like $in $nin, joined with $and: or $or:. Not every field takes $like. Fields: eventType, name, url, isDisabled, lastDisabledDate, lastUpdated',
