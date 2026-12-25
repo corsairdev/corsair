@@ -831,6 +831,7 @@ export const BaseProviders = [
 	'influxdb',
 	'infobip',
 	'inkbox',
+	'inoreader',
 	'insightly',
 	'insightoai',
 	'instabox',
@@ -2645,6 +2646,7 @@ export const ProviderDisplayNames = {
 	influxdb: 'InfluxDB',
 	infobip: 'Infobip',
 	inkbox: 'Inkbox',
+	inoreader: 'Inoreader',
 	insightly: 'Insightly',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
@@ -4466,6 +4468,7 @@ export type AllProviders =
 	| 'influxdb'
 	| 'infobip'
 	| 'inkbox'
+	| 'inoreader'
 	| 'insightly'
 	| 'insightoai'
 	| 'instabox'
