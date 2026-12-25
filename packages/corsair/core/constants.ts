@@ -624,6 +624,7 @@ export const BaseProviders = [
 	'fortnox',
 	'foursquare',
 	'fourthwall',
+	'foxyio',
 	'frameio',
 	'fraudlabspro',
 	'fred',
@@ -2501,6 +2502,7 @@ export const ProviderDisplayNames = {
 	fortnox: 'Fortnox',
 	foursquare: 'Foursquare',
 	fourthwall: 'Fourthwall',
+	foxyio: 'Foxy',
 	frameio: 'Frame.io',
 	fraudlabspro: 'FraudLabs Pro',
 	fred: 'FRED',
@@ -4385,6 +4387,7 @@ export type AllProviders =
 	| 'fortnox'
 	| 'foursquare'
 	| 'fourthwall'
+	| 'foxyio'
 	| 'frameio'
 	| 'fraudlabspro'
 	| 'fred'
