@@ -136,7 +136,7 @@ function find(a: Search): Request {
 
 const operations = {
 	'products.get': operation(
-		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. An empty or missing allergens_tags, traces_tags or additives_tags means that none is recorded, not that there is none. Nutrition is for 100 g or 100 ml, with the unit at each amount, and source estimate means worked out from the ingredients. In nutriscore_score lower is better.',
+		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.',
 		z.strictObject({
 			barcode: z
 				.string()
@@ -401,7 +401,7 @@ const operations = {
 		}),
 	),
 	'taxonomies.suggest': operation(
-		'Find the names in one of the lists, such as categories or labels, that contain a text. It looks in the language of lc only, English without it: fraise finds nothing without lc fr.',
+		'Find the names in one of the lists, such as categories or labels, that contain a text. A synonym counts too, so a name can come back that does not contain it: tart with lc fr finds Flammekueches, also called Tarte flambée. get_synonyms shows which one matched. It looks in the language of lc only, English without it: fraise finds nothing without lc fr.',
 		z.strictObject({
 			list: listName.describe(
 				'List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials.',
@@ -563,7 +563,10 @@ const operations = {
 		z.strictObject({
 			text: z
 				.string()
-				.regex(/^[\p{L} -]+$/u, 'use letters only')
+				.regex(
+					/^[\p{L}\p{M} .,'()-]+$/u,
+					"use part of a country name, with a straight apostrophe as in Côte d'Ivoire",
+				)
 				.optional()
 				.describe('Only countries with this text in their name.'),
 			lc: language

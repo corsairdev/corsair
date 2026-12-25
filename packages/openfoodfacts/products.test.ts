@@ -27,9 +27,8 @@ describe('the contact address', () => {
 		'a@corsair.dev\r\nX-Other: 1',
 		'you@example.com',
 		'you@mail.example.org',
-		'you@example.co.uk',
+		'you@example.net',
 		'you@shop.example',
-		'you@site.test',
 	])('makes no call with %j and says what to add', async (contact) => {
 		const sent = answer(found);
 		const error = await sdk(contact)
@@ -38,6 +37,16 @@ describe('the contact address', () => {
 		expect(String(error)).toContain('Add your own email address');
 		if (contact) expect(String(error)).not.toContain(contact);
 		expect(sent).not.toHaveBeenCalled();
+	});
+	it.each([
+		'fixture@example.corsair.dev',
+		'example@corsair.dev',
+		'fixture@corsair-example.com',
+	])('can have the word example in it, as %s has', async (contact) => {
+		answer(found);
+		await expect(
+			sdk(contact).products.get({ barcode: '12345678' }),
+		).resolves.toEqual(found);
 	});
 	it('goes into the User-Agent and nowhere else', async () => {
 		const sent = answer(found);
@@ -215,5 +224,21 @@ it.each([
 		.catch((e: Error) => e);
 	expect(String(error)).toContain(reason);
 	expect(String(error)).not.toContain('example.com');
+	expect(sent).not.toHaveBeenCalled();
+});
+it.each(["Côte d'Ivoire", 'St. Lucia', 'Åland', 'Cocos (Keeling) Islands'])(
+	'looks up the country %s',
+	async (text) => {
+		const sent = answer({ ci: text });
+		await expect(api.countries.list({ text })).resolves.toEqual({ ci: text });
+		expect(address(sent).searchParams.get('term')).toBe(text);
+	},
+);
+it('refuses what cannot be part of a country name', async () => {
+	const sent = answer({});
+	for (const text of ['<b>', 'Côte d’Ivoire', 'fr=1'])
+		await expect(api.countries.list({ text })).rejects.toThrow(
+			'straight apostrophe',
+		);
 	expect(sent).not.toHaveBeenCalled();
 });
