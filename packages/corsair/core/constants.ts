@@ -794,6 +794,7 @@ export const BaseProviders = [
 	'pipefy',
 	'planday',
 	'plugandpay',
+	'prefect',
 	'productive',
 	'publer',
 	'rescuetime',
@@ -2674,6 +2675,7 @@ export const ProviderDisplayNames = {
 	pipefy: 'Pipefy',
 	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
+	prefect: 'Prefect',
 	productive: 'Productive',
 	publer: 'Publer',
 	rescuetime: 'RescueTime',
@@ -4561,6 +4563,7 @@ export type AllProviders =
 	| 'pipefy'
 	| 'planday'
 	| 'plugandpay'
+	| 'prefect'
 	| 'productive'
 	| 'publer'
 	| 'rescuetime'
