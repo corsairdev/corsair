@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
 
 import { db } from '@/db';
@@ -15,13 +15,26 @@ import {
 } from '@/lib/blog-publish';
 import { refreshBlogPost } from '@/lib/blog-refresh';
 
-/** A post as it was published, to edit: `pnpm blog:pull`. */
+/**
+ * With `?slug=`, a post as it was published, to edit: `pnpm blog:pull`.
+ * Without it, every post, the newest first and drafts above them.
+ */
 export async function GET(request: Request) {
 	if (!mayPublish(request)) {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });
 	}
 
-	const slug = new URL(request.url).searchParams.get('slug') ?? '';
+	const slug = new URL(request.url).searchParams.get('slug');
+	if (slug === null) {
+		const { title, status, publishedAt, updatedAt } = blogPost;
+		const posts = await db
+			.select({ slug: blogPost.slug, title, status, publishedAt, updatedAt })
+			.from(blogPost)
+			// 'draft' sorts before 'published'.
+			.orderBy(status, desc(publishedAt), blogPost.slug);
+		return Response.json({ posts });
+	}
+
 	const [post] = await db
 		.select()
 		.from(blogPost)
@@ -76,7 +89,7 @@ async function save(request: Request, action: 'publish' | 'update') {
 	}
 
 	const now = new Date();
-	const { slug, publishedAt, version: _, ...fields } = post;
+	const { slug, publishedAt, updatedAt, version: _, ...fields } = post;
 	// A draft has no publish date until the day it goes live.
 	const firstPublished = fields.status === 'published' ? now : null;
 	const row = {
@@ -87,7 +100,7 @@ async function save(request: Request, action: 'publish' | 'update') {
 		coverImage: fields.coverImage ?? null,
 		coverAlt: fields.coverAlt ?? null,
 		shareImage: fields.shareImage ?? null,
-		updatedAt: now,
+		updatedAt: updatedAt ?? now,
 	};
 	const result = await db.transaction(async (tx) => {
 		// Locked, so the check still holds when the row is written.
@@ -102,7 +115,9 @@ async function save(request: Request, action: 'publish' | 'update') {
 			// An edit keeps the first publish date unless the post names one.
 			publishedAt: publishedAt ?? current?.publishedAt ?? firstPublished,
 		};
-		if (current && isSaved(next, current)) return { saved: current };
+		if (current && isSaved(next, current, updatedAt)) {
+			return { saved: current };
+		}
 
 		const refused = refusal(action, post, current);
 		if (refused) return { refused, status: current ? 409 : 404 };
@@ -139,5 +154,6 @@ async function save(request: Request, action: 'publish' | 'update') {
 		slug: saved.slug,
 		status: saved.status,
 		version: versionOf(saved),
+		updatedAt: saved.updatedAt.toISOString(),
 	});
 }
