@@ -1,0 +1,1213 @@
+---
+title: "SOLAPI API: Templates"
+sidebarTitle: "Templates"
+description: "SOLAPI API reference for Templates: 11 `solapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SOLAPI API reference](/plugins/solapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelReview
+
+`templates.cancelReview`
+
+Take an AlimTalk template back from review, to edit it. templates.requestReview sends it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.solapi.api.templates.cancelReview({ templateId: 'TP01ABC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`templates.create`
+
+Write an AlimTalk template for a channel or a channel group. Kakao has to approve it before it can be sent: templates.requestReview asks for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.solapi.api.templates.create({
+	body: {
+		channelId: 'KA01PF230101000000001',
+		name: 'Order notification',
+		content: '#{name}, your order has been completed.',
+		categoryCode: '003001',
+		buttons: [{
+			buttonType: 'WL',
+			buttonName: 'View order',
+			linkMo: 'https://example.com/orders',
+			linkPc: 'https://example.com/orders',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channelId?: string,
+  channelGroupId?: string,
+  name: string,
+  content: string,
+  categoryCode: string,
+  buttons?: {
+    buttonName: string,
+    buttonType: string,
+    linkMo?: string | null,
+    linkPc?: string | null,
+    linkAnd?: string | null,
+    linkIos?: string | null,
+    chatExtra?: string | null,
+    targetOut?: boolean
+  }[],
+  quickReplies?: {
+    name: string,
+    linkType: string,
+    linkMo?: string | null,
+    linkPc?: string | null,
+    linkAnd?: string | null,
+    linkIos?: string | null,
+    chatExtra?: string | null,
+    targetOut?: boolean
+  }[],
+  messageType?: BA | EX | AD | MI,
+  emphasizeType?: NONE | TEXT | IMAGE | ITEM_LIST,
+  header?: string | null,
+  highlight?: {
+    title?: string | null,
+    description?: string | null,
+    imageId?: string | null
+  },
+  item?: {
+    list?: {
+      title?: string,
+      description: string
+    }[] | null,
+    summary?: {
+      title?: string,
+      description?: string
+    } | null
+  },
+  extra?: string | null,
+  ad?: string | null,
+  emphasizeTitle?: string | null,
+  emphasizeSubtitle?: string | null,
+  securityFlag?: boolean,
+  imageId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete an AlimTalk template for good. Messages can no longer use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.templates.delete({ templateId: 'TP01ABC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Read one AlimTalk template with its variables, its review status and comments from the review.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.templates.get({ templateId: 'TP01ABC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List AlimTalk templates with their text and review status. Pass nextKey back as startKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.templates.list({ status: 'APPROVED', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string` | No | nextKey of the page before. |
+| `limit` | `number` | No | 20 by default. |
+| `createdFrom` | `string` | No | Made at this time or later. |
+| `createdTo` | `string` | No | Made at this time or earlier. |
+| `channelId` | `string` | No | — |
+| `name` | `string` | No | — |
+| `status` | `PENDING \| INSPECTING \| APPROVED \| REJECTED` | No | — |
+| `isHidden` | `boolean` | No | — |
+| `isMine` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateList` | `object[]` | Yes | — |
+| `startKey` | `string \| null` | No | — |
+| `nextKey` | `string \| null` | No | Pass it as startKey for the next page. Missing on the last one. |
+| `limit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templateList full type">
+
+```text
+{
+  templateId?: number | string | null,
+  name?: string | null,
+  channelId?: number | string | null,
+  channelGroupId?: JsonValue | null,
+  assignType?: string | null,
+  accountId?: number | string | null,
+  securityFlag?: boolean | null,
+  categoryCode?: string | null,
+  isHidden?: boolean | null,
+  isDeleted?: boolean | null,
+  content?: string | null,
+  buttons?: {
+    buttonType?: string | null,
+    buttonName?: string | null,
+    linkMo?: string | null,
+    linkPc?: string | null,
+    linkAnd?: string | null,
+    linkIos?: string | null,
+    chatExtra?: JsonValue | null,
+    targetOut?: boolean | null
+  }[] | null,
+  quickReplies?: JsonValue[] | null,
+  highlight?: Record<string, JsonValue> | null,
+  item?: {
+    list?: {
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    summary?: {
+      title?: string | null,
+      description?: string | null
+    } | null
+  } | null,
+  comments?: {
+    content?: string | null,
+    dateCreated?: string | null
+  }[] | null,
+  code?: string | null,
+  commentable?: boolean | null,
+  status?: string | null,
+  messageType?: string | null,
+  emphasizeType?: string | null,
+  extra?: string | null,
+  ad?: string | null,
+  emphasizeTitle?: string | null,
+  emphasizeSubtitle?: string | null,
+  imageId?: number | string | null,
+  header?: string | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  variables?: {
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`templates.listCategories`
+
+List the category codes for templates.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.templates.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSendable
+
+`templates.listSendable`
+
+List the AlimTalk templates that can be sent now: approved, and not dormant or hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.templates.listSendable({ channelId: 'KA01PF230101000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | No | — |
+| `templateId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  templateId?: number | string | null,
+  name?: string | null,
+  channelId?: number | string | null,
+  channelGroupId?: JsonValue | null,
+  assignType?: string | null,
+  accountId?: number | string | null,
+  securityFlag?: boolean | null,
+  categoryCode?: string | null,
+  isHidden?: boolean | null,
+  isDeleted?: boolean | null,
+  content?: string | null,
+  buttons?: {
+    buttonType?: string | null,
+    buttonName?: string | null,
+    linkMo?: string | null,
+    linkPc?: string | null,
+    linkAnd?: string | null,
+    linkIos?: string | null,
+    chatExtra?: JsonValue | null,
+    targetOut?: boolean | null
+  }[] | null,
+  quickReplies?: JsonValue[] | null,
+  highlight?: Record<string, JsonValue> | null,
+  item?: {
+    list?: {
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    summary?: {
+      title?: string | null,
+      description?: string | null
+    } | null
+  } | null,
+  comments?: {
+    content?: string | null,
+    dateCreated?: string | null
+  }[] | null,
+  code?: string | null,
+  commentable?: boolean | null,
+  status?: string | null,
+  messageType?: string | null,
+  emphasizeType?: string | null,
+  extra?: string | null,
+  ad?: string | null,
+  emphasizeTitle?: string | null,
+  emphasizeSubtitle?: string | null,
+  imageId?: number | string | null,
+  header?: string | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  variables?: {
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reactivate
+
+`templates.reactivate`
+
+Wake up an approved AlimTalk template that Kakao put to sleep because nobody used it.
+
+**Risk:** `write`
+
+```ts
+await corsair.solapi.api.templates.reactivate({ templateId: 'TP01ABC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`templates.rename`
+
+Rename an AlimTalk template. It stays approved.
+
+**Risk:** `write`
+
+```ts
+await corsair.solapi.api.templates.rename({
+	templateId: 'TP01ABC',
+	body: { name: 'Order completed notification v2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestReview
+
+`templates.requestReview`
+
+Send an AlimTalk template to Kakao for review, which takes one to three working days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.templates.requestReview({
+	templateId: 'TP01ABC',
+	body: { comment: 'Please review this template.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Change an AlimTalk template. It cannot be sent again until Kakao has approved the new version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.templates.update({
+	templateId: 'TP01ABC',
+	body: { content: '#{name}, your order is on its way.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  content?: string,
+  categoryCode?: string,
+  buttons?: {
+    buttonName: string,
+    buttonType: string,
+    linkMo?: string | null,
+    linkPc?: string | null,
+    linkAnd?: string | null,
+    linkIos?: string | null,
+    chatExtra?: string | null,
+    targetOut?: boolean
+  }[],
+  quickReplies?: {
+    name: string,
+    linkType: string,
+    linkMo?: string | null,
+    linkPc?: string | null,
+    linkAnd?: string | null,
+    linkIos?: string | null,
+    chatExtra?: string | null,
+    targetOut?: boolean
+  }[],
+  messageType?: BA | EX | AD | MI,
+  emphasizeType?: NONE | TEXT | IMAGE | ITEM_LIST,
+  header?: string | null,
+  highlight?: {
+    title?: string | null,
+    description?: string | null,
+    imageId?: string | null
+  },
+  item?: {
+    list?: {
+      title?: string,
+      description: string
+    }[] | null,
+    summary?: {
+      title?: string,
+      description?: string
+    } | null
+  },
+  extra?: string | null,
+  ad?: string | null,
+  emphasizeTitle?: string | null,
+  emphasizeSubtitle?: string | null,
+  securityFlag?: boolean,
+  imageId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `channelId` | `number \| string \| null` | No | — |
+| `channelGroupId` | `JsonValue \| null` | No | — |
+| `assignType` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `securityFlag` | `boolean \| null` | No | — |
+| `categoryCode` | `string \| null` | No | — |
+| `isHidden` | `boolean \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `buttons` | `object[] \| null` | No | — |
+| `quickReplies` | `JsonValue[] \| null` | No | — |
+| `highlight` | `Record<string, JsonValue> \| null` | No | — |
+| `item` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `commentable` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `emphasizeType` | `string \| null` | No | — |
+| `extra` | `string \| null` | No | — |
+| `ad` | `string \| null` | No | — |
+| `emphasizeTitle` | `string \| null` | No | — |
+| `emphasizeSubtitle` | `string \| null` | No | — |
+| `imageId` | `number \| string \| null` | No | — |
+| `header` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttonType?: string | null,
+  buttonName?: string | null,
+  linkMo?: string | null,
+  linkPc?: string | null,
+  linkAnd?: string | null,
+  linkIos?: string | null,
+  chatExtra?: JsonValue | null,
+  targetOut?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  list?: {
+    title?: string | null,
+    description?: string | null
+  }[] | null,
+  summary?: {
+    title?: string | null,
+    description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content?: string | null,
+  dateCreated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

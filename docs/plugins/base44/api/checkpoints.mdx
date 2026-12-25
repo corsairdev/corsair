@@ -1,0 +1,290 @@
+---
+title: "Base44 API: Checkpoints"
+sidebarTitle: "Checkpoints"
+description: "Base44 API reference for Checkpoints: 5 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkpoints.create`
+
+Save the current state of an app as a version you can return to.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.checkpoints.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { name: 'Before pricing rework' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean \| null` | No | — |
+| `checkpoint_id` | `string \| number \| null \| null` | No | — |
+| `reason` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getFiles
+
+`checkpoints.getFiles`
+
+Read the source files of a saved version.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.checkpoints.getFiles({ checkpoint_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| number` | Yes | ID of the checkpoint, as returned in `id` by List checkpoints. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `Record<string, string \| Record<string, JsonValue> \| null> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`checkpoints.list`
+
+List the saved versions of an app, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.checkpoints.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `limit` | `number` | No | Maximum number of checkpoints to return, between 1 and 10000. Omit to return all of them. |
+| `skip` | `number` | No | Number of checkpoints to skip before the page starts, 0 or greater. Combine with `limit` to page through results. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | null | null,
+  changes?: string | null | null,
+  preview_status?: string | null | null,
+  build_error?: {
+    message?: string | null,
+    in_app_code?: boolean | null | null
+  } | null,
+  created_by?: string | null | null,
+  created_date?: string | null | null,
+  last_deployed_at?: string | null | null,
+  git_commit_hash?: string | null | null,
+  preview_url?: string | null | null,
+  is_github_sync?: boolean | null | null,
+  archived_before?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`checkpoints.restore`
+
+Put the code of an app back to a saved version. Later versions stay in the list, but chat messages after this one are dropped and do not come back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.checkpoints.restore({ checkpoint_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| number` | Yes | ID of the checkpoint, as returned in `id` by List checkpoints. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `organization_id` | `string \| number \| null \| null` | No | — |
+| `app_type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+| `social_image_url` | `string \| null \| null` | No | — |
+| `public_settings` | `string \| null` | No | — |
+| `auth_config` | `object \| null` | No | — |
+| `hide_entity_created_by` | `boolean \| null` | No | — |
+| `imported_project_kind` | `string \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `is_remixable` | `boolean \| null` | No | — |
+| `main_branch_protected` | `boolean \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `is_unpublished` | `boolean \| null` | No | — |
+| `last_deployed_at` | `string \| null \| null` | No | — |
+| `last_deployed_restore` | `object \| null` | No | — |
+| `screenshot_url` | `string \| null \| null` | No | — |
+| `preview_screenshot_url` | `string \| null \| null` | No | — |
+| `cover_url` | `string \| null \| null` | No | — |
+| `owner_id` | `string \| number \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `dev_environment_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth_config full type">
+
+```text
+{
+  mfa_policy?: string | null,
+  enable_username_password?: boolean | null,
+  enable_email_code_login?: boolean | null,
+  enable_google_login?: boolean | null,
+  enable_microsoft_login?: boolean | null,
+  enable_facebook_login?: boolean | null,
+  enable_apple_login?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_deployed_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryBuild
+
+`checkpoints.retryBuild`
+
+Build the preview of a saved version again.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.checkpoints.retryBuild({ checkpoint_id: '6886b8d390dc7e2f4a2c91b3', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| number` | Yes | ID of the checkpoint, as returned in `id` by List checkpoints. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `git_commit_hash` | `string \| null` | No | — |
+
+
+
+---
+
