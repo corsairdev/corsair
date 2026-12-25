@@ -812,6 +812,7 @@ export const BaseProviders = [
 	'systemeio',
 	'tawkto',
 	'teamupcalendar',
+	'temporal',
 	'tidio',
 	'typesense',
 	'unifi',
@@ -2688,6 +2689,7 @@ export const ProviderDisplayNames = {
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
+	temporal: 'Temporal',
 	tidio: 'Tidio',
 	typesense: 'Typesense',
 	unifi: 'UniFi',
@@ -4571,6 +4573,7 @@ export type AllProviders =
 	| 'systemeio'
 	| 'tawkto'
 	| 'teamupcalendar'
+	| 'temporal'
 	| 'tidio'
 	| 'typesense'
 	| 'unifi'
