@@ -2446,7 +2446,7 @@ export interface RetrieveActivitiesReply
 const retrieveActivitiesReply: z.ZodType<RetrieveActivitiesReply> =
 	retrieveActivitiesReplySchema;
 const crelateErrorDetailsReply = z.looseObject({
-	AdditionalData: z.record(z.string(), open).nullish(),
+	AdditionalData: z.record(z.string(), open.nullable()).nullish(),
 	Code: count.nullish(),
 	HelpLink: text.nullish(),
 	Message: text.nullish(),
@@ -4220,10 +4220,12 @@ export const crelateEndpointInputSchemas = {
 			.describe('The announcement status to filter on.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Activities to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		limit: z
@@ -4249,10 +4251,12 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		parent_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Parent Ids to filter on.'),
 		pinned: z.boolean().optional().describe('The pinned status to filter on.'),
@@ -4266,16 +4270,19 @@ export const crelateEndpointInputSchemas = {
 			),
 		regarding_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Regarding Ids to filter on.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
 			),
 		verb_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Verb Ids to filter on.'),
 		when_after: instant
@@ -4286,6 +4293,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Activities whose own activity date is before this date.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4415,6 +4423,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4497,6 +4506,7 @@ export const crelateEndpointInputSchemas = {
 	'activityTypes.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Activity Types to retrieve.'),
 		limit: z
@@ -4530,6 +4540,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
@@ -4542,6 +4553,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4573,6 +4585,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Filters to Email activities created by a user.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Emails to filter on.'),
 		from: z
@@ -4581,6 +4594,7 @@ export const crelateEndpointInputSchemas = {
 			.describe("The sender's email address to filter on."),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		limit: z
@@ -4606,6 +4620,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		parent_id: id
@@ -4622,12 +4637,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		regarding_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated Ids the Email should be regarded by to filter on.',
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction, e.g. "FirstName asc". Default direction of ascending if not provided',
@@ -4646,6 +4663,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4715,6 +4733,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the Email activity to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4746,10 +4765,12 @@ export const crelateEndpointInputSchemas = {
 			.describe('Filters to Notes created by a user.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Notes to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		limit: z
@@ -4775,6 +4796,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		parent_id: id
@@ -4789,6 +4811,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Notes that have been modified in the last recent minutes.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
@@ -4804,6 +4827,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Notes whose own activity date is before this date.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4856,6 +4880,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The GUID of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -4921,10 +4946,12 @@ export const crelateEndpointInputSchemas = {
 			),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Tasks to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		limit: z
@@ -4951,6 +4978,7 @@ export const crelateEndpointInputSchemas = {
 		owner_id: id.optional().describe('The owner of the Tasks.'),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		owner_is_primary: z
@@ -4971,6 +4999,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Tasks that have been modified in the last recent minutes.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
@@ -4986,6 +5015,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Tasks whose own activity date is before this date.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5033,6 +5063,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The GUID of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5090,10 +5121,12 @@ export const crelateEndpointInputSchemas = {
 	'users.list': z.strictObject({
 		emails: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated email addresses to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		limit: z
@@ -5113,22 +5146,26 @@ export const crelateEndpointInputSchemas = {
 			),
 		phone_numbers: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated phone numbers to filter on.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		states: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated states to filter on. Possible values are: Active: An active that can log in. Disabled: A disabled User that cannot log in.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5148,6 +5185,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5168,6 +5206,7 @@ export const crelateEndpointInputSchemas = {
 		userId: id.optional(),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5204,6 +5243,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5226,6 +5266,7 @@ export const crelateEndpointInputSchemas = {
 	'academicHonors.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Academic Honors to retrieve.'),
 		limit: z
@@ -5243,6 +5284,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Academic Honors that have been modified before this date.'),
 		names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Filter the results by the following Academic Honors names.'),
 		offset: z
@@ -5263,12 +5305,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "CreatedOn asc". Default direction of ascending if not provided',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5294,6 +5338,7 @@ export const crelateEndpointInputSchemas = {
 	'accreditations.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Accreditations to retrieve.'),
 		limit: z
@@ -5327,16 +5372,19 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "CreatedOn asc". Default direction of ascending if not provided.',
 			),
 		values: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Filter the results by the following Accreditation values.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5362,6 +5410,7 @@ export const crelateEndpointInputSchemas = {
 	'accreditingInstitutions.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Accrediting Institutions to retrieve.'),
 		limit: z
@@ -5383,6 +5432,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Filter the results by the following Accrediting Institution names.',
@@ -5405,12 +5455,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "CreatedOn asc". Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5442,17 +5494,24 @@ export const crelateEndpointInputSchemas = {
 			.describe('Companies created before this date.'),
 		departments: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated departments to filter on.'),
 		emails: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated email addresses to filter on.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Companies to filter on.'),
-		ids: z.array(id).optional().describe('The Ids of Companies to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Companies to retrieve.'),
 		last_activity_or_modified_after: instant
 			.optional()
 			.describe(
@@ -5482,6 +5541,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Company names to filter on.'),
 		offset: z
@@ -5494,14 +5554,17 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		parent_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated parent comapny Ids to filter on.'),
 		phone_numbers: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated phone numbers to filter on.'),
 		recent: z
@@ -5514,30 +5577,36 @@ export const crelateEndpointInputSchemas = {
 			),
 		record_types: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated record types to filter on. Possible values are: none: No type customer: Customer potential: Potential Customer department: Department',
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
 			),
 		statuses: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated status Ids to filter on.'),
 		tag_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag Ids to filter on.'),
 		tag_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag names to filter on.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5796,30 +5865,36 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of Crelate User Ids to filter Contacts by owner.'),
 		record_types: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated record types to filter on. Possible values are: candidate: Candidate sales: Sales/Client Contact lead: Lead Contact employee: Employee time_approver: Time Approver',
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		statuses: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated record status values to filter on.'),
 		tag_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag Ids to filter on.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -5839,6 +5914,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -6177,12 +6253,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -6222,6 +6300,7 @@ export const crelateEndpointInputSchemas = {
 	'companySources.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Company Sources to retrieve.'),
 		limit: z
@@ -6241,12 +6320,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -6265,10 +6346,12 @@ export const crelateEndpointInputSchemas = {
 	'contactSources.list': z.strictObject({
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Contact Sources to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Contact Sources to retrieve.'),
 		limit: z
@@ -6286,6 +6369,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Contact Sources that have been modified before this date.'),
 		names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Contact Source names to filter on.'),
 		offset: z
@@ -6306,12 +6390,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -6345,6 +6431,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -6386,6 +6473,7 @@ export const crelateEndpointInputSchemas = {
 	'contacts.list': z.strictObject({
 		cities: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated cities to filter on. Matches exactly, ignoring case.',
@@ -6398,15 +6486,22 @@ export const crelateEndpointInputSchemas = {
 			.describe('Contacts created before this date.'),
 		emails: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated email addresses to filter on.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Contacts to filter on.'),
-		ids: z.array(id).optional().describe('The Ids of Contacts to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Contacts to retrieve.'),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated job Ids to filter on.'),
 		last_activity_or_modified_after: instant
@@ -6452,10 +6547,12 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		phone_numbers: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated phone numbers to filter on.'),
 		radius: z
@@ -6481,42 +6578,50 @@ export const crelateEndpointInputSchemas = {
 			.describe('Contacts that have been modified in the last recent minutes.'),
 		record_types: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated record types to filter on. Possible values are: candidate: Candidate sales: Sales/Client Contact lead: Lead Contact employee: Employee time_approver: Time Approver',
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
 			),
 		states: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated states or provinces to filter on, as a two-letter abbreviation or full name. Either form matches addresses saved with the other.',
 			),
 		statuses: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated status Ids to filter on.'),
 		tag_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag Ids to filter on.'),
 		tag_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag names to filter on.'),
 		zip_codes: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated ZIP or postal codes to filter on. Matches exactly.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -6961,6 +7066,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7493,6 +7599,7 @@ export const crelateEndpointInputSchemas = {
 	'contacts.listStageHistory': z.strictObject({
 		contact_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'An optional comma-separated list of Contacts to get stage change history for.',
@@ -7515,6 +7622,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'An optional comma-separated list of Jobs to get stage change history for.',
@@ -7554,6 +7662,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
@@ -7579,12 +7688,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7622,7 +7733,11 @@ export const crelateEndpointInputSchemas = {
 			),
 	}),
 	'countries.list': z.strictObject({
-		ids: z.array(id).optional().describe('The Ids of Countries to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Countries to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -7644,12 +7759,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7671,10 +7788,12 @@ export const crelateEndpointInputSchemas = {
 			.describe('The custom picklist set to get picklist items for.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Custom Picklist Items to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Custom Picklist Items to retrieve.'),
 		limit: z
@@ -7712,12 +7831,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7777,10 +7898,12 @@ export const crelateEndpointInputSchemas = {
 	'picklists.list': z.strictObject({
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Custom Picklist Sets to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Custom Picklist Sets to retrieve.'),
 		limit: z
@@ -7818,12 +7941,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7840,7 +7965,11 @@ export const crelateEndpointInputSchemas = {
 			),
 	}),
 	'jobTitles.list': z.strictObject({
-		ids: z.array(id).optional().describe('The Ids of Job Titles to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Job Titles to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -7872,12 +8001,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7894,7 +8025,11 @@ export const crelateEndpointInputSchemas = {
 			),
 	}),
 	'jobTypes.list': z.strictObject({
-		ids: z.array(id).optional().describe('The Ids of Job Types to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Job Types to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -7924,12 +8059,14 @@ export const crelateEndpointInputSchemas = {
 			.describe('Job Types that have been modified in the last recent minutes'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -7948,12 +8085,14 @@ export const crelateEndpointInputSchemas = {
 	'jobs.list': z.strictObject({
 		assignment_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'Filter jobs to those that have active assignments matching these IDs.',
 			),
 		candidate_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated contact Ids to filter on where returned Jobs have any of the provided contacts as candidates.',
@@ -7966,22 +8105,27 @@ export const crelateEndpointInputSchemas = {
 			.describe('Jobs whose user-set close date is before this date.'),
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Company Ids to filter on.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Jobs to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		job_codes: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Job codes to filter on.'),
 		job_numbers: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Job Numbers to filter on.'),
 		last_activity_or_modified_after: instant
@@ -8039,10 +8183,12 @@ export const crelateEndpointInputSchemas = {
 			.describe('Jobs whose user-set open date is before this date.'),
 		opportunity_type_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Opportunity Type Ids to filter on.'),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		published: z
@@ -8059,30 +8205,36 @@ export const crelateEndpointInputSchemas = {
 			.describe('Jobs that have been modified in the last recent minutes.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma-separated sort options. Each option is a field name with an optional direction, e.g. "UserOpenDate desc". Default direction of ascending if not provided. A field can be sorted on when its ValidFor list in the jobs metadata (GET /jobs/info) includes "sort". When paging with offset, end with JobNum so jobs sharing a sort value are less likely to be repeated or skipped between pages, e.g.',
 			),
 		statuses: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated Sales Workflow Status Ids to filter on.',
 			),
 		tag_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag Ids to filter on.'),
 		tag_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated tag names to filter on.'),
 		zip_codes: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated ZIP codes to filter on.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -8473,6 +8625,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -8985,6 +9138,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
@@ -9124,6 +9278,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
@@ -9149,12 +9304,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9173,6 +9330,7 @@ export const crelateEndpointInputSchemas = {
 	'jobs.searchPostings': z.strictObject({
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9222,6 +9380,7 @@ export const crelateEndpointInputSchemas = {
 	'lossReasons.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Loss Reason Types to retrieve.'),
 		limit: z
@@ -9255,16 +9414,19 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		values: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Filter the results by the following Loss Reason Type values.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9283,6 +9445,7 @@ export const crelateEndpointInputSchemas = {
 	'opportunityTypes.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Opportunity Types to retrieve.'),
 		limit: z
@@ -9316,12 +9479,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9340,6 +9505,7 @@ export const crelateEndpointInputSchemas = {
 	'passReasons.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Pass Reason Types to retrieve.'),
 		limit: z
@@ -9373,6 +9539,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
@@ -9380,10 +9547,12 @@ export const crelateEndpointInputSchemas = {
 		values: z
 			.array(z.string())
 			.max(10)
+			.min(1)
 			.optional()
 			.describe('Filter the results by the following Pass Reason Type values.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9402,27 +9571,37 @@ export const crelateEndpointInputSchemas = {
 	'placements.list': z.strictObject({
 		candidate_source_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Candidate Source Ids to filter on.'),
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Company Ids to filter on.'),
 		contact_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Contact Ids to filter on'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Placements to filter on.'),
-		ids: z.array(id).optional().describe('The Ids of Placements to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Placements to retrieve.'),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Job Ids to filter on.'),
 		lead_source_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Lead Source Ids to filter on.'),
 		limit: z
@@ -9448,6 +9627,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		recent: z
@@ -9460,16 +9640,19 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is a field name with an optional direction (e.g., "When desc"). Default direction of ascending if not provided. A field can be sorted on when its ValidFor list in the placements metadata (GET /placements/info) includes "sort".',
 			),
 		statuses: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated statuses to filter on.'),
 		verb_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated Verb (activity type) Ids to filter on. Each placement-type activity creates its own placement, so one hire can have several placements. To count hires, filter to the activity type the organization counts as the hire.',
@@ -9482,6 +9665,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Placements whose own placement date is before this date.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9501,6 +9685,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9597,6 +9782,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		parent_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'Optional. Only return relationships whose parent (owning) record matches one of these ids, up to 200 ids. Cannot be combined with parent_id.',
@@ -9623,12 +9809,14 @@ export const crelateEndpointInputSchemas = {
 	'artifactTypes.list': z.strictObject({
 		allowed_entity_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'A whitelist of entity types allowed as parents for the returned Artifact Types.',
 			),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of AttachmentTypeEntity to retrieve.'),
 		limit: z
@@ -9658,6 +9846,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
@@ -9670,6 +9859,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9688,21 +9878,29 @@ export const crelateEndpointInputSchemas = {
 	'artifacts.list': z.strictObject({
 		artifact_type_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Filter Artifacts by the specified Artifact types.'),
 		content_types: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Artifacts with matching content types.'),
 		file_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Artifacts with matching file names.'),
 		form_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Filter Artifacts by completed form IDs.'),
-		ids: z.array(id).optional().describe('The Ids of Artifacts to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Artifacts to retrieve.'),
 		is_document: z
 			.boolean()
 			.optional()
@@ -9738,10 +9936,12 @@ export const crelateEndpointInputSchemas = {
 			),
 		owners_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Artifacts owned by the specified users.'),
 		parent_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Artifacts for the specified parents.'),
 		recent: z
@@ -9754,12 +9954,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9790,6 +9992,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment,
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9814,7 +10017,7 @@ export const crelateEndpointInputSchemas = {
 			.literal([0, 1, 2, 4])
 			.optional()
 			.describe(
-				'Which version of the file to return, given by name or by integer value: Original (0) is the uploaded file, Preview (1) the generated PDF, Thumbnail (2) a JPEG thumbnail image, and PreviewText (4) the text of the document. Preview and PreviewText are produced only for document files, and Thumbnail only for document and image files. 0 = Original 1 = Preview 2 = Thumbnail 4 = PreviewText',
+				'Which version of the file: 0 the uploaded file, 1 the PDF made from it, 2 a JPEG thumbnail, 4 the text of the document. 1 and 4 exist for documents only.',
 			),
 	}),
 	'artifacts.uploadPrimaryImage': z.strictObject({
@@ -9843,24 +10046,29 @@ export const crelateEndpointInputSchemas = {
 		amount: z.string().optional().describe('The amount of the Billable Item.'),
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated company Ids to filter on.'),
 		delivery_type_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated delivery type Ids to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of BillableItemEntity to retrieve.'),
 		invoice_numbers: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated invoice numbers (not Ids) to filter on.',
 			),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated job Ids to filter on..'),
 		limit: z
@@ -9899,6 +10107,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
@@ -9909,6 +10118,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('The date and time of when this transaction occurred.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9927,6 +10137,7 @@ export const crelateEndpointInputSchemas = {
 	'expenseTypes.list': z.strictObject({
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Expense Types to retrieve.'),
 		limit: z
@@ -9960,12 +10171,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -9984,6 +10197,7 @@ export const crelateEndpointInputSchemas = {
 	'invoices.list': z.strictObject({
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated job Ids to filter on.'),
 		due_after: instant
@@ -9994,6 +10208,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Filter invoices that are due before this date.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of InvoiceEntity to retrieve.'),
 		invoiced_after: instant
@@ -10004,6 +10219,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Filter invoices that are invoiced before this date.'),
 		invoice_numbers: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated Invoice Numbers/InvoiceId Titles to retrieve records for (Not the PrimaryId).',
@@ -10043,6 +10259,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		recipient_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Recipient Contact Ids to filter on.'),
 		sent_after: instant
@@ -10053,16 +10270,19 @@ export const crelateEndpointInputSchemas = {
 			.describe('Filter invoices that are first sent before this date.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		statuses: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated status Ids to filter on.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10082,6 +10302,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10100,22 +10321,26 @@ export const crelateEndpointInputSchemas = {
 	'ledgers.listAccounts': z.strictObject({
 		account_types: z
 			.array(z.literal([0, 1, 2, 3, 4, 5, 6]))
+			.min(1)
 			.optional()
 			.describe('List of comma-separated account types to filter on."/>'),
 		codes: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated codes to filter on. Generally a number, but could include other alpha characters."/>',
 			),
 		contra_account_types: z
 			.array(z.literal([0, 1, 2, 3, 4, 5, 6]))
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated contra accounts types to filter on."/>',
 			),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Ledger Accounts to retrieve.'),
 		limit: z
@@ -10133,6 +10358,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Ledger Accounts that have been modified before this date.'),
 		names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated names to filter on."/>'),
 		offset: z
@@ -10153,12 +10379,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10177,6 +10405,7 @@ export const crelateEndpointInputSchemas = {
 	'ledgers.list': z.strictObject({
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated compoany Ids to filter on.'),
 		credit_amount: z
@@ -10189,16 +10418,19 @@ export const crelateEndpointInputSchemas = {
 			.describe('The debit amount for the record.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		invoice_numbers: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'List of comma-separated Invoice Numbers/InvoiceId Titles to retrieve records for (Not the PrimaryId).',
 			),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Job Ids to filter on.'),
 		ledger_date: instant
@@ -10241,6 +10473,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
@@ -10250,6 +10483,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('The date and time of when this transaction occurred.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10268,13 +10502,19 @@ export const crelateEndpointInputSchemas = {
 	'payments.list': z.strictObject({
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated compoany Ids to filter on.'),
 		debit_account_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated debit account Ids to filter on.'),
-		ids: z.array(id).optional().describe('The Ids of Payments to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Payments to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -10298,10 +10538,12 @@ export const crelateEndpointInputSchemas = {
 			),
 		payment_methods: z
 			.array(z.literal([0, 1, 2, 3, 4, 50, 51]))
+			.min(1)
 			.optional()
 			.describe('List of comma-separated PaymentMethodOption to filter on.'),
 		payment_types: z
 			.array(z.literal([0, 1]))
+			.min(1)
 			.optional()
 			.describe('List of comma-separated PaymentTypeOption to filter on.'),
 		recent: z
@@ -10312,12 +10554,14 @@ export const crelateEndpointInputSchemas = {
 			.describe('Payments that have been modified in the last recent minutes.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10372,7 +10616,11 @@ export const crelateEndpointInputSchemas = {
 		),
 	}),
 	'timeTypes.list': z.strictObject({
-		ids: z.array(id).optional().describe('The Ids of Time Types to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Time Types to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -10404,12 +10652,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10433,6 +10683,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Whether the form layout should be included in the response.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10500,6 +10751,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10522,13 +10774,19 @@ export const crelateEndpointInputSchemas = {
 		completed: z.boolean().optional().describe('Forms that are completed.'),
 		form_definition_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Forms that use these Form definitions.'),
 		form_type_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Forms that use Form definitions of these types.'),
-		ids: z.array(id).optional().describe('The Ids of Forms to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Forms to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -10552,6 +10810,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		parent_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Forms that are parented by these records.'),
 		recent: z
@@ -10562,16 +10821,19 @@ export const crelateEndpointInputSchemas = {
 			.describe('Forms that have been modified in the last recent minutes.'),
 		regarding_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('Forms that regard these records.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10591,9 +10853,14 @@ export const crelateEndpointInputSchemas = {
 		account_id: id.optional().describe('Work sites for the specified account.'),
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Work sites to filter on.'),
-		ids: z.array(id).optional().describe('The Ids of work sites to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of work sites to retrieve.'),
 		is_address_verified: z
 			.boolean()
 			.optional()
@@ -10629,12 +10896,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10724,6 +10993,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10782,9 +11052,14 @@ export const crelateEndpointInputSchemas = {
 	'lists.list': z.strictObject({
 		entity_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Lists that contains records of the requested types.'),
-		ids: z.array(id).optional().describe('The Ids of Lists to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of Lists to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -10808,6 +11083,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		recent: z
@@ -10818,12 +11094,14 @@ export const crelateEndpointInputSchemas = {
 			.describe('Lists that have been modified in the last recent minutes'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10842,9 +11120,14 @@ export const crelateEndpointInputSchemas = {
 	'savedSearches.list': z.strictObject({
 		entity_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Queries that return records of the requested types.'),
-		ids: z.array(id).optional().describe('The Ids of queries to retrieve.'),
+		ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The Ids of queries to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -10868,6 +11151,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		owner_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated owner (user) Ids to filter on.'),
 		recent: z
@@ -10878,12 +11162,14 @@ export const crelateEndpointInputSchemas = {
 			.describe('Queries that have been modified in the last recent minutes'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -10903,18 +11189,22 @@ export const crelateEndpointInputSchemas = {
 	'applications.list': z.strictObject({
 		contact_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated contact Ids to filter on.'),
 		emails: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated email addresses to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of Application Ids to filter on.'),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated job Ids to filter on.'),
 		limit: z
@@ -10944,6 +11234,7 @@ export const crelateEndpointInputSchemas = {
 			),
 		phone_numbers: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('List of comma-separated phone numbers to filter on.'),
 		recent: z
@@ -10956,16 +11247,19 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma-sepoarated list of sort fields and their optional sort direction. The sort direction, if present, is separated by a space from its field,and defaults to asc. If no sort_by is specified, then "ModifiedOn desc" is used.',
 			),
 		status_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated status Ids to filter on.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11053,6 +11347,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11072,18 +11367,22 @@ export const crelateEndpointInputSchemas = {
 	'losses.list': z.strictObject({
 		activity_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Activity Ids to filter on.'),
 		company_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated compoany Ids to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Ids to filter on.'),
 		job_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated job Ids to filter on.'),
 		limit: z
@@ -11095,6 +11394,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Records per page, at most 200. Default: 100.'),
 		loss_reason_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of comma-separated Loss Reason Type Ids to filter on.'),
 		modified_after: instant
@@ -11119,6 +11419,7 @@ export const crelateEndpointInputSchemas = {
 			.describe('Losses that have been modified in the last recent minutes.'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided',
@@ -11126,6 +11427,7 @@ export const crelateEndpointInputSchemas = {
 		when: instant.optional().describe('The date/time this Loss has occured.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11145,6 +11447,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11163,10 +11466,12 @@ export const crelateEndpointInputSchemas = {
 	'tagCategories.list': z.strictObject({
 		entity_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Tag Categories that are available for these entity types.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Tag Categories to retrieve.'),
 		limit: z
@@ -11200,12 +11505,14 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11244,6 +11551,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11262,11 +11570,12 @@ export const crelateEndpointInputSchemas = {
 	'tags.list': z.strictObject({
 		category_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
 				'Tags that belong to the requested categories. To specify Tags without a category,provide an empty GUID (00000000-0000-0000-0000-000000000000).',
 			),
-		ids: z.array(id).optional().describe('The Ids of Tags to retrieve.'),
+		ids: z.array(id).min(1).optional().describe('The Ids of Tags to retrieve.'),
 		limit: z
 			.number()
 			.int()
@@ -11302,12 +11611,14 @@ export const crelateEndpointInputSchemas = {
 			.describe('Tags that have been modified in the last recent minutes'),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "Name asc"). Default direction of ascending if not provided.',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11336,6 +11647,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11383,10 +11695,12 @@ export const crelateEndpointInputSchemas = {
 	'workflowStatuses.list': z.strictObject({
 		external_primary_keys: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('External Primary Keys of Workflow Statuses to filter on.'),
 		ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('The Ids of Workflow Statuses to retrieve.'),
 		limit: z
@@ -11420,18 +11734,21 @@ export const crelateEndpointInputSchemas = {
 			),
 		sort_by: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided.',
 			),
 		workflow_type_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe(
-				'The Workflow type to limit results to.Possible values are: Recruiting = F6EF012F-998D-4132-B38B-A17A00B2B958c> EmploymentSearch = 07DF70FE-C56E-4EC5-B656-A22000D149EF Sales = 56544447-B7A1-40D9-BAAF-A6B000FACCC7 BusinessDevelopment = 0027E210-1E59-4715-A19C-B13B00EB4FB0',
+				'The Workflow type to limit results to.Possible values are: Recruiting = F6EF012F-998D-4132-B38B-A17A00B2B958 EmploymentSearch = 07DF70FE-C56E-4EC5-B656-A22000D149EF Sales = 56544447-B7A1-40D9-BAAF-A6B000FACCC7 BusinessDevelopment = 0027E210-1E59-4715-A19C-B13B00EB4FB0',
 			),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
@@ -11451,6 +11768,7 @@ export const crelateEndpointInputSchemas = {
 		id: segment.describe('The Id of the record to retrieve.'),
 		fields: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe(
 				'Names of the fields to return. Left out, all of them come back.',
