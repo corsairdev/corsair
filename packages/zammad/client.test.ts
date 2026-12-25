@@ -114,6 +114,16 @@ describe('a refused call', () => {
 		expect(found.message).toContain(words);
 		expect(found.message).not.toContain('private');
 	});
+	test('keeps the time to wait', async () => {
+		const body = JSON.stringify({ error: 'Authentication required' });
+		replies = [
+			new Response(body, { status: 403, headers: { 'Retry-After': '7' } }),
+		];
+		expect(await failure(send(options, 'users.getMe', {}))).toMatchObject({
+			status: 401,
+			retryAfter: 7000,
+		});
+	});
 	test('names the ticket that stopped a change of several', async () => {
 		replies = [json({ error: true, ticket_id: 8 }, 422)];
 		const found = await failure(
@@ -125,7 +135,7 @@ describe('a refused call', () => {
 
 describe('a new ticket', () => {
 	const article = { body: 'Late order' };
-	test('is a note of an agent and not an email', async () => {
+	test('starts with a note that only agents see', async () => {
 		expect(
 			await body('tickets.create', {
 				title: 'a',
@@ -137,17 +147,12 @@ describe('a new ticket', () => {
 			title: 'a',
 			customer_id: 'guess:sam@example.org',
 			tags: 'a,b',
-			article: { type: 'note', sender: 'Agent', internal: false, ...article },
+			article: { type: 'note', sender: 'Agent', internal: true, ...article },
 		});
 		expect(
-			await body('tickets.create', {
+			await body('tickets.createPublic', {
 				customer_id: '11',
-				article: {
-					...article,
-					type: 'phone',
-					sender: 'Customer',
-					internal: true,
-				},
+				article: { ...article, type: 'phone', sender: 'Customer' },
 			}),
 		).toEqual({
 			customer_id: '11',
@@ -155,7 +160,7 @@ describe('a new ticket', () => {
 				...article,
 				type: 'phone',
 				sender: 'Customer',
-				internal: true,
+				internal: false,
 			},
 		});
 	});
@@ -270,6 +275,13 @@ describe('a merge', () => {
 	});
 });
 
+test('finds users with one of several roles', async () => {
+	await send(options, 'users.search', { query: 'a', role_ids: ['1', '2'] });
+	expect(decodeURIComponent(calls[0]!.url)).toContain(
+		'role_ids[]=1&role_ids[]=2',
+	);
+});
+
 test('a summary that could not be made is an error', async () => {
 	replies = [json({ result: null, error: true }), json({ result: null })];
 	expect(
@@ -325,8 +337,53 @@ describe('secrets', () => {
 			value_to: null,
 		});
 	});
+	// https://github.com/zammad/zammad/blob/stable/app/models/object_manager/attribute.rb
+	const source = {
+		search_url: 'https://example.org/find?key=hidden&q=#{search.term}',
+		http_basic_auth_username: 'sam',
+		http_basic_auth_password: 'hidden',
+		http_basic_auth_password_confirm: 'hidden',
+		bearer_token_auth: 'hidden',
+		verify_ssl: true,
+		options: [{ api_key: 'hidden', note: 'token: a' }],
+	};
+	const open = {
+		search_url: 'https://example.org/find?key=[set]&q=[set]',
+		http_basic_auth_username: 'sam',
+		http_basic_auth_password: '**********',
+		http_basic_auth_password_confirm: '**********',
+		bearer_token_auth: '**********',
+		verify_ssl: true,
+		options: [{ api_key: '**********', note: 'token: a' }],
+	};
+	test('of fields are masked, in the history too', async () => {
+		const row = { id: 1, data_option: source, data_option_new: source };
+		const shown = { id: 1, data_option: open, data_option_new: open };
+		for (const id of [
+			'objects.get',
+			'objects.create',
+			'objects.update',
+		] as const) {
+			replies = [json(row)];
+			await expect(send(options, id, { id: 1 })).resolves.toEqual(shown);
+		}
+		replies = [json([row]), json({ id: 1, value_from: row, value_to: row })];
+		await expect(send(options, 'objects.list', {})).resolves.toEqual([shown]);
+		await expect(send(options, 'auditLogs.get', { id: 1 })).resolves.toEqual({
+			id: 1,
+			value_from: shown,
+			value_to: shown,
+		});
+	});
 	test('are not replaced by their mask', async () => {
 		for (const [id, args] of [
+			['objects.create', { data_option: { bearer_token_auth: '**********' } }],
+			['objects.update', { id: 1, data_option: open }],
+			['objects.update', { id: 1, data_option: { a: [{ b: '**********' }] } }],
+			[
+				'objects.update',
+				{ id: 1, data_option: { search_url: open.search_url } },
+			],
 			['webhooks.create', { endpoint: shown.endpoint }],
 			['webhooks.update', { id: 1, signature_token: '**********' }],
 			['webhooks.update', { id: 1, basic_auth_password: '**********' }],
@@ -357,7 +414,7 @@ test('knowledge base texts and rights go where Zammad looks for them', async () 
 		],
 	});
 	expect(
-		await body('kbCategories.reorderRoot', { kb: 1, ordered_ids: [2, 1] }),
+		await body('kbCategories.reorderRoot', { kb: 1, ordered_ids: ['2', 1] }),
 	).toEqual({ ordered_ids: [2, 1], sorting_mode: 'manual' });
 	expect(
 		await body('kbCategories.setPermissions', {

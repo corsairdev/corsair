@@ -4,6 +4,24 @@ import { zammadEndpointInputSchemas as inputs } from './index';
 const good = (id: keyof typeof inputs, value: object) =>
 	(inputs[id] as z.ZodType).safeParse(value).success;
 
+const ticket = { title: 'a', group: 'Sales', customer_id: '1' };
+const sms = { ticket_id: '5', type: 'sms', to: '+14155550100' };
+
+test.each([
+	['articles.sendMessage', { ...sms, body: 'a'.repeat(160) }],
+	[
+		'articles.sendMessage',
+		{ ticket_id: '5', type: 'whatsapp message', body: 'a'.repeat(161) },
+	],
+	[
+		'tickets.createPublic',
+		{ ...ticket, article: { body: 'b', sender: 'Customer', type: 'web' } },
+	],
+	['organizations.setSharing', { id: '5', domain: 'example.org' }],
+] as const)('%s takes %j', (id, value) => {
+	expect(good(id, value)).toBe(true);
+});
+
 test.each([
 	['tickets.create', { customer_id: '1' }, true],
 	['tickets.create', {}, false],
@@ -37,6 +55,16 @@ test.each([
 	['users.update', { id: '5', role_ids: ['1'] }],
 	['users.create', { firstname: 'Sam', role_ids: ['1'] }],
 	['organizations.update', { id: '5', shared: true }],
+	['organizations.update', { id: '5', domain: 'example.org' }],
+	['tickets.create', { ...ticket, article: { body: 'b', sender: 'Customer' } }],
+	['tickets.create', { ...ticket, article: { body: 'b', internal: false } }],
+	['tickets.create', { ...ticket, article: { body: 'b', type: 'web' } }],
+	[
+		'tickets.createPublic',
+		{ ...ticket, article: { body: 'b', type: 'email' } },
+	],
+	['tickets.summarize', { id: '5', body: { regeneration_of_id: 7 } }],
+	['articles.sendMessage', { ...sms, body: 'a'.repeat(161) }],
 	// Nothing to do, or everything at once.
 	['tickets.update', { id: '5' }],
 	['tickets.updateMany', { ticket_ids: ['5'], attributes: {} }],

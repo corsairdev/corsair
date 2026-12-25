@@ -1,7 +1,7 @@
 ---
 title: "Zammad API: Tickets"
 sidebarTitle: "Tickets"
-description: "Zammad API reference for Tickets: 17 `zammad.api.*` operations with input and output types."
+description: "Zammad API reference for Tickets: 18 `zammad.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -48,14 +48,121 @@ await corsair.zammad.api.tickets.applyMacro({
 
 `tickets.create`
 
-Create a ticket with its first entry. This sends no email to the customer by itself. A customer_email that no user has yet adds a new user. The account's automations may message the customer.
+Create a ticket with a first entry that only agents see. The customer can see the ticket itself. A customer_email that no user has yet adds a new user. When the user of the token may not change tickets of that group, or is a customer, Zammad makes it an entry of the customer that they can read. The account's automations may message the customer.
 
 **Risk:** `write`
 
 ```ts
 await corsair.zammad.api.tickets.create({
 	title: 'Order 4711 is late',
-	article: { body: 'Sam called and asked where the order is.', type: 'phone', internal: false },
+	article: { body: 'Sam called and asked where the order is.', type: 'phone' },
+	group: 'Sales',
+	customer_email: 'sam@example.org',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `group` | `string` | No | Name of the group that works on it, with its parents for a subgroup |
+| `group_id` | `string \| number` | No | Alternative to group |
+| `customer_id` | `string \| number` | No | Id of the user it is for |
+| `customer_email` | `string` | No | Alternative to customer_id |
+| `article` | `object` | Yes | — |
+| `state` | `string` | No | Name of the state from states.list |
+| `state_id` | `string \| number` | No | Alternative to state |
+| `priority` | `string` | No | Name of the priority from priorities.list |
+| `priority_id` | `string \| number` | No | Alternative to priority |
+| `owner_id` | `string \| number` | No | Agent who works on it. 1 means nobody |
+| `pending_time` | `string` | No | Reminder or closing time, needed for a pending state. ISO 8601 with a time zone, such as 2027-01-15T09:00:00Z |
+| `tags` | `string[]` | No | Tags without a comma |
+| `type` | `string` | No | Ticket type, when the account uses types |
+| `note` | `string` | No | Short note on the ticket itself |
+| `custom_fields` | `Record<string, JsonValue>` | No | Values of your own fields, by their internal name, as listed by objects.list |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  body: string,
+  subject?: string,
+  type?: note | phone,
+  content_type?: text/plain | text/html,
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[],
+  time_unit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group` | `string \| number \| null` | No | — |
+| `state_id` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `priority_id` | `string \| number \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `customer` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `pending_time` | `string \| number \| null` | No | — |
+| `escalation_at` | `string \| number \| null` | No | — |
+| `first_response_at` | `string \| number \| null` | No | — |
+| `close_at` | `string \| number \| null` | No | — |
+| `last_contact_at` | `string \| number \| null` | No | — |
+| `last_contact_agent_at` | `string \| number \| null` | No | — |
+| `last_contact_customer_at` | `string \| number \| null` | No | — |
+| `article_count` | `number \| string \| null` | No | — |
+| `article_ids` | `JsonValue[] \| null` | No | — |
+| `time_unit` | `number \| string \| null` | No | — |
+| `create_article_type` | `string \| number \| null` | No | — |
+| `create_article_sender` | `string \| number \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createPublic
+
+`tickets.createPublic`
+
+Create a ticket whose first entry the customer can read, also one in the name of the customer. With sender Customer and type phone or web, the standard trigger of Zammad emails them that the request was received. A customer_email that no user has yet adds a new user. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.tickets.createPublic({
+	title: 'Order 4711 is late',
+	article: { body: 'Sam called and asked where the order is.', type: 'phone', sender: 'Customer' },
 	group: 'Sales',
 	customer_email: 'sam@example.org',
 });
@@ -91,7 +198,6 @@ await corsair.zammad.api.tickets.create({
   subject?: string,
   type?: note | phone | web,
   sender?: Agent | Customer,
-  internal?: boolean,
   content_type?: text/plain | text/html,
   attachments?: (string | {
     url: string,
@@ -936,15 +1042,12 @@ await corsair.zammad.api.tickets.setCustomer({ id: '5', customer_id: 'abc123' })
 
 `tickets.summarize`
 
-Get the AI summary of a ticket. Without one, this starts it with the AI provider of the account and result is null: ask again after 30 seconds.
+Get the AI summary of a ticket. Without one, this sends the text of the ticket to the AI provider of the account, which can cost money, and result is null: ask again after 30 seconds.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.zammad.api.tickets.summarize({
-	id: '5',
-	body: {},
-});
+await corsair.zammad.api.tickets.summarize({ id: '5' });
 ```
 
 **Input**
@@ -952,7 +1055,6 @@ await corsair.zammad.api.tickets.summarize({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `body` | `Record<string, JsonValue>` | Yes | — |
 
 
 

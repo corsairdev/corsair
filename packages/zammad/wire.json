@@ -99,8 +99,7 @@
       "customer_email": "sam@example.org",
       "article": {
         "body": "Sam called and asked where the order is.",
-        "type": "phone",
-        "internal": false
+        "type": "phone"
       },
       "state": "open",
       "priority": "2 normal",
@@ -120,7 +119,7 @@
       "article": {
         "type": "phone",
         "sender": "Agent",
-        "internal": false,
+        "internal": true,
         "body": "Sam called and asked where the order is."
       },
       "state": "open",
@@ -178,6 +177,94 @@
       "ticket_time_accounting_ids": []
     },
     "risk": "write"
+  },
+  {
+    "id": "tickets.createPublic",
+    "args": {
+      "title": "Order 4711 is late",
+      "group": "Sales",
+      "customer_email": "sam@example.org",
+      "article": {
+        "body": "Sam called and asked where the order is.",
+        "type": "phone",
+        "sender": "Customer"
+      },
+      "state": "open",
+      "priority": "2 normal",
+      "owner_id": "abc123",
+      "pending_time": "2027-01-15T09:00:00Z",
+      "tags": ["billing"],
+      "type": "Incident",
+      "note": "example",
+      "custom_fields": { "order_number": "4711" }
+    },
+    "method": "POST",
+    "path": "/api/v1/tickets",
+    "query": [["expand", "true"]],
+    "body": {
+      "title": "Order 4711 is late",
+      "group": "Sales",
+      "article": {
+        "type": "phone",
+        "sender": "Customer",
+        "internal": false,
+        "body": "Sam called and asked where the order is."
+      },
+      "state": "open",
+      "priority": "2 normal",
+      "owner_id": "abc123",
+      "pending_time": "2027-01-15T09:00:00Z",
+      "tags": "billing",
+      "type": "Incident",
+      "note": "example",
+      "order_number": "4711",
+      "customer_id": "guess:sam@example.org"
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 19,
+      "group_id": 2,
+      "priority_id": 2,
+      "state_id": 1,
+      "organization_id": null,
+      "number": "22019",
+      "title": "Help me!",
+      "owner_id": 1,
+      "customer_id": 10,
+      "note": null,
+      "first_response_at": null,
+      "first_response_escalation_at": null,
+      "first_response_in_min": null,
+      "first_response_diff_in_min": null,
+      "close_at": null,
+      "close_escalation_at": null,
+      "close_in_min": null,
+      "close_diff_in_min": null,
+      "update_escalation_at": null,
+      "update_in_min": null,
+      "update_diff_in_min": null,
+      "last_contact_at": null,
+      "last_contact_agent_at": null,
+      "last_contact_customer_at": null,
+      "last_owner_update_at": null,
+      "create_article_type_id": 10,
+      "create_article_sender_id": 2,
+      "article_count": 1,
+      "escalation_at": null,
+      "pending_time": null,
+      "type": null,
+      "time_unit": null,
+      "preferences": {},
+      "updated_by_id": 3,
+      "created_by_id": 3,
+      "created_at": "2021-11-08T14:17:41.913Z",
+      "updated_at": "2021-11-08T14:17:41.994Z",
+      "article_ids": [30],
+      "ticket_time_accounting_ids": []
+    },
+    "risk": "destructive"
   },
   {
     "id": "tickets.createWithEmail",
@@ -765,7 +852,7 @@
   },
   {
     "id": "tickets.summarize",
-    "args": { "id": "5", "body": {} },
+    "args": { "id": "5" },
     "method": "POST",
     "path": "/api/v1/tickets/5/summarize",
     "query": [],
@@ -780,7 +867,7 @@
         "open_questions": []
       }
     },
-    "risk": "write",
+    "risk": "destructive",
     "unconfirmed": true
   },
   {
@@ -2298,29 +2385,6 @@
     "unconfirmed": true
   },
   {
-    "id": "timeTypes.get",
-    "args": { "id": "5" },
-    "method": "GET",
-    "path": "/api/v1/time_accounting/types/5",
-    "query": [],
-    "body": null,
-    "encode": "",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "id": "abc123",
-      "name": "Example",
-      "active": true,
-      "note": "example",
-      "updated_by_id": "abc123",
-      "created_by_id": "abc123",
-      "created_at": "example",
-      "updated_at": "example"
-    },
-    "risk": "read",
-    "unconfirmed": true
-  },
-  {
     "id": "timeTypes.update",
     "args": { "id": "5", "name": "Travel", "active": true, "note": "example" },
     "method": "PUT",
@@ -3298,7 +3362,7 @@
     "path": "/api/v1/users/search",
     "query": [
       ["query", "welcome"],
-      ["role_ids", "2"],
+      ["role_ids[]", "2"],
       ["page", "1"],
       ["per_page", "50"],
       ["sort_by", "updated_at"],
@@ -3903,19 +3967,19 @@
     "id": "organizations.create",
     "args": {
       "name": "Example Ltd",
-      "domain": "example.org",
       "vip": true,
       "note": "example",
-      "custom_fields": { "order_number": "4711" }
+      "custom_fields": { "order_number": "4711" },
+      "domain": "example.org"
     },
     "method": "POST",
     "path": "/api/v1/organizations",
     "query": [["expand", "true"]],
     "body": {
       "name": "Example Ltd",
-      "domain": "example.org",
       "vip": true,
       "note": "example",
+      "domain": "example.org",
       "shared": false,
       "order_number": "4711"
     },
@@ -4023,7 +4087,6 @@
     "args": {
       "id": "5",
       "name": "Example",
-      "domain": "example.org",
       "vip": true,
       "note": "Prefers phone calls",
       "custom_fields": { "order_number": "4711" }
@@ -4033,7 +4096,6 @@
     "query": [["expand", "true"]],
     "body": {
       "name": "Example",
-      "domain": "example.org",
       "vip": true,
       "note": "Prefers phone calls",
       "order_number": "4711"
@@ -4061,11 +4123,20 @@
   },
   {
     "id": "organizations.setSharing",
-    "args": { "id": "5", "shared": false, "domain_assignment": true },
+    "args": {
+      "id": "5",
+      "domain": "example.org",
+      "shared": false,
+      "domain_assignment": true
+    },
     "method": "PUT",
     "path": "/api/v1/organizations/5",
     "query": [["expand", "true"]],
-    "body": { "shared": false, "domain_assignment": true },
+    "body": {
+      "domain": "example.org",
+      "shared": false,
+      "domain_assignment": true
+    },
     "encode": "json",
     "accept": "application/json",
     "status": 200,
@@ -8256,7 +8327,7 @@
       "created_at": "2021-11-12T18:18:23.208Z",
       "updated_at": "2021-11-12T19:30:20.883Z"
     },
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "objects.delete",
@@ -10388,7 +10459,7 @@
         }
       }
     },
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "sharedDrafts.delete",

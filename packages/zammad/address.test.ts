@@ -8,6 +8,9 @@ test.each([
 	],
 	['https://user:pass@example.org/a', 'https://[set]@example.org/a'],
 	['https://user:pa@ss@example.org/a@b', 'https://[set]@example.org/a@b'],
+	['https:user:pass@example.org/a', 'https:[set]@example.org/a'],
+	['https:\\\\user:pass@example.org\\a', 'https:\\\\[set]@example.org\\a'],
+	['user:pass@example.org', '[set]@example.org'],
 	[undefined, undefined],
 ])('shows %s as %s', (raw, shown) => {
 	expect(hidden(raw)).toBe(shown);

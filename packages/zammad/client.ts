@@ -149,6 +149,7 @@ export async function send(
 				body: undefined,
 			},
 			error.message.replace(`(${error.status})`, `(${status})`),
+			{ retryAfter: error.retryAfter },
 		);
 	}
 }
@@ -205,13 +206,23 @@ function own(id: string, value: unknown): Loose {
 
 const MASK = '**********';
 const SECRETS = ['signature_token', 'bearer_token', 'basic_auth_password'];
+/** A mask at any depth of what is to be saved. */
+const masks = (value: unknown): boolean =>
+	value === MASK ||
+	(typeof value === 'object' &&
+		value !== null &&
+		Object.values(value).some(masks));
+
+const masked = (id: string) =>
+	refusal(id, `${MASK} stands for a secret this plugin does not show.`);
 
 async function prepare(id: string, given: Loose): Promise<Loose> {
 	const { custom_fields, attachments, translations, ...args } = given;
 	const files = await attached(id, attachments);
 	const [group, verb = ''] = id.split('.');
 	switch (id) {
-		case 'tickets.create': {
+		case 'tickets.create':
+		case 'tickets.createPublic': {
 			const { customer_email, tags, article, ...ticket } = args;
 			// The input schema holds the first entry here.
 			const { attachments: first, ...entry } = article as Loose;
@@ -224,9 +235,9 @@ async function prepare(id: string, given: Loose): Promise<Loose> {
 				article: {
 					type: 'note',
 					sender: 'Agent',
-					internal: false,
 					...entry,
 					...(await attached(id, first)),
+					internal: id === 'tickets.create',
 				},
 			};
 		}
@@ -283,15 +294,22 @@ async function prepare(id: string, given: Loose): Promise<Loose> {
 	}
 	if (group === 'webhooks' && route(id) !== 'read') {
 		refuseHidden(args.endpoint);
-		if (SECRETS.some((name) => args[name] === MASK))
-			throw refusal(
-				id,
-				`${MASK} stands for a secret this plugin does not show.`,
-			);
+		if (SECRETS.some((name) => args[name] === MASK)) throw masked(id);
+	}
+	if (group === 'objects') {
+		refuseHidden(Object(args.data_option).search_url);
+		if (masks(args.data_option)) throw masked(id);
 	}
 	if (group === 'calendars') refuseHidden(args.ical_url);
 	if (group === 'kbCategories' && verb.startsWith('reorder'))
-		return { ...args, sorting_mode: 'manual' };
+		return {
+			...args,
+			// Zammad compares them with its own ids, which are numbers.
+			ordered_ids: Array.isArray(args.ordered_ids)
+				? args.ordered_ids.map(Number)
+				: undefined,
+			sorting_mode: 'manual',
+		};
 	if (Array.isArray(translations))
 		return {
 			...args,
@@ -324,14 +342,23 @@ function clean(value: unknown): unknown {
 			]),
 	);
 }
-/** Saved addresses can carry a key of their own. */
+// Zammad gives settings of fields and old values as they are stored. These are
+// the words of its own lists of secrets (SENSITIVE_* in its models).
+const SECRET =
+	/passw|passphrase|secret|token|credential|bind_pw|(private|api|access|auth|signing|master|endpoint)_key/;
+const ADDRESSES = ['endpoint', 'ical_url', 'search_url'];
+/** Settings and their history: keys, and addresses that carry one. */
 function closed(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(closed);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value).map(([name, item]) => [
 			name,
-			['endpoint', 'ical_url'].includes(name) ? hidden(item) : closed(item),
+			ADDRESSES.includes(name)
+				? hidden(item)
+				: SECRET.test(name) && item && typeof item === 'string'
+					? MASK
+					: closed(item),
 		]),
 	);
 }
@@ -348,5 +375,7 @@ function finish(id: string, reply: unknown): unknown {
 				: 'the answer does not say that the tickets were merged.',
 		);
 	const shown = clean(reply);
-	return /^(webhooks|calendars|auditLogs)\./.test(id) ? closed(shown) : shown;
+	return /^(webhooks|calendars|auditLogs|objects)\./.test(id)
+		? closed(shown)
+		: shown;
 }

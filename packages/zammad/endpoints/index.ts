@@ -80,6 +80,7 @@ export const endpoints = {
 	tickets: {
 		list: operation('tickets.list'),
 		create: operation('tickets.create'),
+		createPublic: operation('tickets.createPublic'),
 		createWithEmail: operation('tickets.createWithEmail'),
 		search: operation('tickets.search'),
 		filter: operation('tickets.filter'),
@@ -144,7 +145,6 @@ export const endpoints = {
 	timeTypes: {
 		list: operation('timeTypes.list'),
 		create: operation('timeTypes.create'),
-		get: operation('timeTypes.get'),
 		update: operation('timeTypes.update'),
 	},
 	users: {

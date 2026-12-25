@@ -32,6 +32,28 @@ const firstArticleInput = z.strictObject({
 	body: z.string(),
 	subject: z.string().optional(),
 	type: z
+		.enum(['note', 'phone'])
+		.optional()
+		.describe('How it came in. note without it'),
+	content_type: z
+		.enum(['text/plain', 'text/html'])
+		.optional()
+		.describe('Kind of text in body. text/plain without it'),
+	attachments: z
+		.array(FileInputSchema)
+		.min(1)
+		.max(10)
+		.optional()
+		.describe('Files to attach, 20 MB in total at most'),
+	time_unit: z
+		.number()
+		.optional()
+		.describe('Time spent, in the unit of the account'),
+});
+const firstPublicArticleInput = z.strictObject({
+	body: z.string(),
+	subject: z.string().optional(),
+	type: z
 		.enum(['note', 'phone', 'web'])
 		.optional()
 		.describe('How it came in. note without it'),
@@ -39,12 +61,6 @@ const firstArticleInput = z.strictObject({
 		.enum(['Agent', 'Customer'])
 		.optional()
 		.describe('Who wrote it. Agent without it'),
-	internal: z
-		.boolean()
-		.optional()
-		.describe(
-			'Only agents see it. false without it, so the customer can read it',
-		),
 	content_type: z
 		.enum(['text/plain', 'text/html'])
 		.optional()
@@ -718,6 +734,65 @@ export const zammadEndpointInputSchemas = {
 				(value.customer_email === undefined),
 			'Give customer_id or customer_email',
 		),
+	'tickets.createPublic': z
+		.strictObject({
+			title: z.string(),
+			group: z
+				.string()
+				.optional()
+				.describe(
+					'Name of the group that works on it, with its parents for a subgroup',
+				),
+			group_id: id.optional().describe('Alternative to group'),
+			customer_id: id.optional().describe('Id of the user it is for'),
+			customer_email: z
+				.email()
+				.optional()
+				.describe('Alternative to customer_id'),
+			article: firstPublicArticleInput,
+			state: z
+				.string()
+				.optional()
+				.describe('Name of the state from states.list'),
+			state_id: id.optional().describe('Alternative to state'),
+			priority: z
+				.string()
+				.optional()
+				.describe('Name of the priority from priorities.list'),
+			priority_id: id.optional().describe('Alternative to priority'),
+			owner_id: id.optional().describe('Agent who works on it. 1 means nobody'),
+			pending_time: z.iso
+				.datetime({ offset: true })
+				.optional()
+				.describe(
+					'Reminder or closing time, needed for a pending state. ISO 8601 with a time zone, such as 2027-01-15T09:00:00Z',
+				),
+			tags: z
+				.array(z.string().min(1))
+				.min(1)
+				.optional()
+				.describe('Tags without a comma'),
+			type: z
+				.string()
+				.optional()
+				.describe('Ticket type, when the account uses types'),
+			note: z.string().optional().describe('Short note on the ticket itself'),
+			custom_fields: map
+				.optional()
+				.describe(
+					'Values of your own fields, by their internal name, as listed by objects.list',
+				),
+		})
+		.refine(
+			(value) => (value.group === undefined) !== (value.group_id === undefined),
+			'Give group or group_id',
+		)
+		.refine(
+			(value) =>
+				(value.customer_id === undefined) !==
+				(value.customer_email === undefined),
+			'Give customer_id or customer_email',
+		),
 	'tickets.createWithEmail': z
 		.strictObject({
 			title: z.string().describe('Also the subject of the email'),
@@ -900,7 +975,7 @@ export const zammadEndpointInputSchemas = {
 			'Number, not id, of the ticket that stays',
 		),
 	}),
-	'tickets.summarize': z.strictObject({ id: segment, body: map }),
+	'tickets.summarize': z.strictObject({ id: segment }),
 	'articles.listByTicket': z.strictObject({
 		id: segment.describe('Id of the ticket, not its number'),
 	}),
@@ -992,6 +1067,10 @@ export const zammadEndpointInputSchemas = {
 		.refine(
 			({ type, to }) => (type === 'sms') === (to !== undefined),
 			'Give to for sms, and leave it out otherwise',
+		)
+		.refine(
+			({ type, body }) => type !== 'sms' || body.length <= 160,
+			'An SMS has 160 characters at most',
 		),
 	'articles.getAttachment': z.strictObject({
 		ticket_id: segment,
@@ -1152,7 +1231,6 @@ export const zammadEndpointInputSchemas = {
 		active: z.boolean().optional(),
 		note: z.string().optional(),
 	}),
-	'timeTypes.get': z.strictObject({ id: segment }),
 	'timeTypes.update': z
 		.strictObject({
 			id: segment,
@@ -1329,7 +1407,6 @@ export const zammadEndpointInputSchemas = {
 	}),
 	'organizations.create': z.strictObject({
 		name: z.string(),
-		domain: z.string().optional().describe('Email domain of its people'),
 		vip: z.boolean().optional(),
 		note: z.string().optional(),
 		custom_fields: map
@@ -1337,6 +1414,7 @@ export const zammadEndpointInputSchemas = {
 			.describe(
 				'Values of your own fields, by their internal name, as listed by objects.list',
 			),
+		domain: z.string().optional().describe('Email domain of its people'),
 	}),
 	'organizations.search': z.strictObject({
 		query: z.string().describe('Text to look for'),
@@ -1356,7 +1434,6 @@ export const zammadEndpointInputSchemas = {
 		.strictObject({
 			id: segment,
 			name: z.string().optional(),
-			domain: z.string().optional().describe('Email domain of its people'),
 			vip: z.boolean().optional(),
 			note: z.string().optional(),
 			custom_fields: map
@@ -1376,6 +1453,7 @@ export const zammadEndpointInputSchemas = {
 	'organizations.setSharing': z
 		.strictObject({
 			id: segment,
+			domain: z.string().optional().describe('Email domain of its people'),
 			shared: z
 				.boolean()
 				.optional()
@@ -1895,10 +1973,7 @@ export const zammadEndpointInputSchemas = {
 			disable_notification: z.boolean().optional(),
 			localization: z.string().optional(),
 			timezone: z.string().optional(),
-			active: z
-				.boolean()
-				.optional()
-				.describe('true without it, so it starts at once'),
+			active: z.boolean().optional(),
 			note: z.string().optional(),
 		})
 		.refine(
@@ -1984,7 +2059,7 @@ export const zammadEndpointInputSchemas = {
 			disable_notification: z.boolean().optional(),
 			localization: z.string().optional(),
 			timezone: z.string().optional(),
-			active: z.boolean().optional().describe('false without it'),
+			active: z.boolean().optional(),
 			note: z.string().optional(),
 		})
 		.refine(
@@ -2075,7 +2150,7 @@ export const zammadEndpointInputSchemas = {
 			condition: map
 				.optional()
 				.describe(
-					'Which tickets it is for. Without it, all tickets that no other SLA covers. Fields with an operator and a value',
+					'Which tickets it is for. Fields with an operator and a value',
 				),
 		})
 		.refine(
@@ -2303,10 +2378,7 @@ export const zammadEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('Secret that signs each delivery'),
-			ssl_verify: z
-				.boolean()
-				.optional()
-				.describe('Check the certificate. true without it'),
+			ssl_verify: z.boolean().optional().describe('Check the certificate'),
 			basic_auth_username: z.string().optional(),
 			basic_auth_password: z.string().optional(),
 			bearer_token: z.string().optional(),
@@ -3023,6 +3095,42 @@ export const zammadEndpointOutputSchemas = {
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
 	}),
+	'tickets.createPublic': z.looseObject({
+		id: id,
+		number: text.nullish(),
+		title: text.nullish(),
+		group_id: id.nullish(),
+		group: text.nullish(),
+		state_id: id.nullish(),
+		state: text.nullish(),
+		priority_id: id.nullish(),
+		priority: text.nullish(),
+		owner_id: id.nullish(),
+		owner: text.nullish(),
+		customer_id: id.nullish(),
+		customer: text.nullish(),
+		organization_id: id.nullish(),
+		organization: text.nullish(),
+		note: text.nullish(),
+		type: text.nullish(),
+		pending_time: text.nullish(),
+		escalation_at: text.nullish(),
+		first_response_at: text.nullish(),
+		close_at: text.nullish(),
+		last_contact_at: text.nullish(),
+		last_contact_agent_at: text.nullish(),
+		last_contact_customer_at: text.nullish(),
+		article_count: count.nullish(),
+		article_ids: z.array(open).nullish(),
+		time_unit: count.nullish(),
+		create_article_type: text.nullish(),
+		create_article_sender: text.nullish(),
+		preferences: open.nullish(),
+		updated_by_id: id.nullish(),
+		created_by_id: id.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'tickets.createWithEmail': z.looseObject({
 		id: id,
 		number: text.nullish(),
@@ -3476,16 +3584,6 @@ export const zammadEndpointOutputSchemas = {
 	'timeReports.byOrganization': z.array(byOrganizationReply),
 	'timeTypes.list': z.array(timeTypeReply),
 	'timeTypes.create': z.looseObject({
-		id: id,
-		name: text.nullish(),
-		active: flag.nullish(),
-		note: text.nullish(),
-		updated_by_id: id.nullish(),
-		created_by_id: id.nullish(),
-		created_at: text.nullish(),
-		updated_at: text.nullish(),
-	}),
-	'timeTypes.get': z.looseObject({
 		id: id,
 		name: text.nullish(),
 		active: flag.nullish(),

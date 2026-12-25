@@ -2,11 +2,11 @@ const MARK = '[set]';
 const MARKED = /\[set\]/i;
 
 /** Undoes the encoding of an address, also when it was encoded more than once. */
-function decoded(text: string): string {
+function decoded(text: string, rounds = 10): string {
 	const plain = text.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
 		String.fromCharCode(Number.parseInt(code, 16)),
 	);
-	return plain === text ? text : decoded(plain);
+	return plain === text || !rounds ? plain : decoded(plain, rounds - 1);
 }
 
 /**
@@ -18,7 +18,11 @@ export function hidden(raw: unknown) {
 	if (typeof raw !== 'string') return raw;
 	const [address = '', ...rest] = raw.split('#')[0]!.split('?');
 	// A password can hold an @ itself, so the last one before the path counts.
-	const open = address.replace(/\/\/[^/]*@/, `//${MARK}@`);
+	// The slashes can be missing or turned, which an address reader accepts.
+	const open = address.replace(
+		/^(\s*https?:)?([\\/]*)[^\\/]*@/i,
+		(_, scheme = '', slashes) => `${scheme}${slashes}${MARK}@`,
+	);
 	if (!rest.length) return open;
 	const query = rest
 		.join('?')

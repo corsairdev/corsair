@@ -328,7 +328,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'timeReports.byTicket': ['year', 'month'],
 	'timeReports.byCustomer': ['year', 'month'],
 	'timeReports.byOrganization': ['year', 'month'],
-	'timeTypes.get': ['id'],
 	'timeTypes.update': ['id'],
 	'users.get': ['id'],
 	'users.update': ['id'],

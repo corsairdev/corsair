@@ -16,7 +16,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Create a ticket with its first entry. This sends no email to the customer by itself. A customer_email that no user has yet adds a new user. The account's automations may message the customer.",
+			"Create a ticket with a first entry that only agents see. The customer can see the ticket itself. A customer_email that no user has yet adds a new user. When the user of the token may not change tickets of that group, or is a customer, Zammad makes it an entry of the customer that they can read. The account's automations may message the customer.",
+	},
+	'tickets.createPublic': {
+		method: 'POST',
+		path: '/tickets?expand=true',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			"Create a ticket whose first entry the customer can read, also one in the name of the customer. With sender Customer and type phone or web, the standard trigger of Zammad emails them that the request was received. A customer_email that no user has yet adds a new user. The account's automations may message the customer.",
 	},
 	'tickets.createWithEmail': {
 		method: 'POST',
@@ -132,10 +140,9 @@ export const routes = {
 		method: 'POST',
 		path: '/tickets/{id}/summarize',
 		body: 'json',
-		whole: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Get the AI summary of a ticket. Without one, this starts it with the AI provider of the account and result is null: ask again after 30 seconds.',
+			'Get the AI summary of a ticket. Without one, this sends the text of the ticket to the AI provider of the account, which can cost money, and result is null: ask again after 30 seconds.',
 	},
 	'articles.listByTicket': {
 		method: 'GET',
@@ -173,7 +180,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Add an internal note, or the record of a phone call, that only agents see. With the token of a customer, the customer sees it too. The account's automations may message the customer.",
+			"Add an internal note, or the record of a phone call, that only agents see. When the user of the token may not change tickets of that group, or is a customer, Zammad makes it an entry of the customer that they can read. The account's automations may message the customer.",
 	},
 	'articles.addPublic': {
 		method: 'POST',
@@ -199,7 +206,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Send an SMS, or a WhatsApp or Telegram message in a ticket that came in that way. The account's automations may message the customer.",
+			"Send an SMS, or a WhatsApp or Telegram message, in a ticket that came in that way. In any other ticket the entry is saved, but nothing is sent. An SMS has 160 characters at most, because Zammad cuts off the rest. The account's automations may message the customer.",
 	},
 	'articles.getAttachment': {
 		method: 'GET',
@@ -404,12 +411,6 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add an activity type.',
 	},
-	'timeTypes.get': {
-		method: 'GET',
-		path: '/time_accounting/types/{id}',
-		riskLevel: 'read',
-		description: 'Get one activity type.',
-	},
 	'timeTypes.update': {
 		method: 'PUT',
 		path: '/time_accounting/types/{id}',
@@ -451,7 +452,7 @@ export const routes = {
 	'users.search': {
 		method: 'GET',
 		path: '/users/search?expand=true&with_total_count=true',
-		query: ['query', 'role_ids', 'page', 'per_page', 'sort_by', 'order_by'],
+		query: ['query', 'role_ids[]', 'page', 'per_page', 'sort_by', 'order_by'],
 		riskLevel: 'read',
 		description: 'Find users by name, email or phone number.',
 	},
@@ -498,7 +499,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set all groups of an agent and what they may do in each. Groups you leave out are taken away, and an empty group_ids takes away all.',
+			'Set all groups of an agent and what they may do in each. This replaces the groups set on the user, and an empty group_ids takes them all away. Groups that a role gives stay.',
 	},
 	'users.setOrganizations': {
 		method: 'PUT',
@@ -565,7 +566,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Decide whether the members see the tickets of each other, and whether new users with its email domain join by themselves.',
+			'Decide whether the members see the tickets of each other, and which new users join by themselves: with domain_assignment on, everyone with an address at domain does, and sees shared tickets.',
 	},
 	'organizations.setMembers': {
 		method: 'PUT',
@@ -1350,9 +1351,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/object_manager_attributes/{id}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Prepare a change of a field. Zammad finds the field by object and name, and replaces its options and screens. It counts once objects.applyChanges runs.',
+			'Change a field of the forms. Label, screens, position and active change at once for everyone. Only data_option waits for objects.applyChanges. Zammad finds the field by object and name, and replaces its options and screens. A secret in data_option is shown as ********** and has to be given again.',
 	},
 	'objects.delete': {
 		method: 'DELETE',
@@ -1377,7 +1378,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Throw away all prepared changes of fields, also those of other people.',
+			'Throw away all prepared changes of fields, also those of other people. The label, screens, position and active of objects.update were saved at once and stay as they are.',
 	},
 	'notifications.list': {
 		method: 'GET',
@@ -1536,9 +1537,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/tickets/{ticket_id}/shared_draft',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Save the draft answer of a ticket for all its agents. It is not sent. A draft that is there already is replaced.',
+			'Save the draft answer of a ticket for all its agents. It is not sent. A draft that is there already, also of someone else, is replaced for good.',
 	},
 	'sharedDrafts.delete': {
 		method: 'DELETE',
