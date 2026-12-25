@@ -1,0 +1,3111 @@
+{
+  "id": "logfire",
+  "displayName": "Pydantic Logfire",
+  "description": "Query traces, logs and metrics, and manage alerts, dashboards and projects in Pydantic Logfire.",
+  "npmPackageName": "@corsair-dev/logfire",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 50,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://pydantic.dev/docs/logfire",
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region", "read_token"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "read_token"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      },
+      "region": {
+        "label": "Data region (us or eu), only for a key that does not name it",
+        "placeholder": "us"
+      },
+      "read_token": {
+        "label": "Read token of a project, only to run queries",
+        "placeholder": "pylf_v1_us_..."
+      }
+    },
+    "check": {
+      "op": "projects.list"
+    }
+  },
+  "api": [
+    {
+      "path": "logfire.api.alerts.create",
+      "shortPath": "alerts.create",
+      "description": "Create an alert that runs an SQL query again and again. It runs by itself and notifies the people behind its channels. With active false it waits until you turn it on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, query: string, time_window: string, frequency: string, watermark: string, active: boolean, channel_assignments: { channel_id: string, schedule_id?: string | null }[], notify_when: has_matches | has_matches_changed | matches_changed | starts_having_matches | instances_changed, description?: string, environments?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "watermark",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "channels",
+            "optional": false,
+            "type": "{ id?: number | string | null, organization_id?: number | string | null, label?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, config?: { type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null, schedule_id?: number | string | null }[]"
+          },
+          {
+            "key": "channel_assignments",
+            "optional": false,
+            "type": "{ channel_id?: number | string | null, schedule_id?: number | string | null }[]"
+          },
+          {
+            "key": "notify_when",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "routes",
+            "optional": true,
+            "type": "{ position?: number | string | null, conditions?: JsonValue | null, match?: string | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null, label?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "slo_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "instance_policy",
+            "optional": true,
+            "type": "{ identity_columns?: string[] | null, pending_runs?: number | string | null, missing_runs?: number | string | null, missing_behavior?: string | null, continuity_runs?: number | string | null } | null"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule_warning",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slo_tier",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "slo_tier_viable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "slo_bucket_tier",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "snoozed_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "suppression",
+            "optional": true,
+            "type": "{ reason?: string | null, until?: string | null, evaluated?: boolean | null } | null"
+          },
+          {
+            "key": "query_check",
+            "optional": true,
+            "type": "{ status?: string | null, duration_ms?: number | string | null, timed_out?: boolean | null, message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.alerts.delete",
+      "shortPath": "alerts.delete",
+      "description": "Delete an alert. Nobody is told about the problem any more.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Read one alert with its query and channels, without the keys of the channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "watermark",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "channels",
+            "optional": false,
+            "type": "{ id?: number | string | null, organization_id?: number | string | null, label?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, config?: { type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null, schedule_id?: number | string | null }[]"
+          },
+          {
+            "key": "channel_assignments",
+            "optional": false,
+            "type": "{ channel_id?: number | string | null, schedule_id?: number | string | null }[]"
+          },
+          {
+            "key": "notify_when",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "routes",
+            "optional": true,
+            "type": "{ position?: number | string | null, conditions?: JsonValue | null, match?: string | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null, label?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "slo_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "instance_policy",
+            "optional": true,
+            "type": "{ identity_columns?: string[] | null, pending_runs?: number | string | null, missing_runs?: number | string | null, missing_behavior?: string | null, continuity_runs?: number | string | null } | null"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule_warning",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slo_tier",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "slo_tier_viable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "slo_bucket_tier",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "snoozed_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "suppression",
+            "optional": true,
+            "type": "{ reason?: string | null, until?: string | null, evaluated?: boolean | null } | null"
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_matches",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "fired",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "has_errors",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "result_length",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "Record<string, Record<string, Record<string, Record<string, JsonValue> | JsonValue[] | JsonValue> | (Record<string, JsonValue> | JsonValue[] | JsonValue)[] | string | number | string | boolean | null> | (Record<string, Record<string, JsonValue> | JsonValue[] | JsonValue> | (Record<string, JsonValue> | JsonValue[] | JsonValue)[] | string | number | string | boolean | null)[] | string | number | string | boolean | null> | (Record<string, Record<string, Record<string, JsonValue> | JsonValue[] | JsonValue> | (Record<string, JsonValue> | JsonValue[] | JsonValue)[] | string | number | string | boolean | null> | (Record<string, Record<string, JsonValue> | JsonValue[] | JsonValue> | (Record<string, JsonValue> | JsonValue[] | JsonValue)[] | string | number | string | boolean | null)[] | string | number | string | boolean | null)[] | string | number | string | boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List the alerts of a project. Of their channels, keys are left out and only the host of each address shows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, organization_id?: number | string | null, project_id?: number | string | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, name?: string | null, description?: string | null, query?: string | null, time_window?: string | null, frequency?: string | null, watermark?: string | null, environments?: string[] | null, channels?: { id?: number | string | null, organization_id?: number | string | null, label?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, config?: { type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null, schedule_id?: number | string | null }[] | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null, notify_when?: string | null, active?: boolean | null, routes?: { position?: number | string | null, conditions?: JsonValue | null, match?: string | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null, label?: string | null }[] | null }[] | null, slo_id?: number | string | null, instance_policy?: { identity_columns?: string[] | null, pending_runs?: number | string | null, missing_runs?: number | string | null, missing_behavior?: string | null, continuity_runs?: number | string | null } | null, integration_id?: number | string | null, schedule_warning?: string | null, slo_tier?: number | string | null, slo_tier_viable?: boolean | null, slo_bucket_tier?: number | string | null, snoozed_until?: string | null, suppression?: { reason?: string | null, until?: string | null, evaluated?: boolean | null } | null, last_run?: string | null, has_matches?: boolean | null, fired?: boolean | null, has_errors?: boolean | null, result_length?: number | string | null, result?: Record<string, Record<string, Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null> | (Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null)[] | string | number | string | boolean | null> | (Record<string, Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null> | (Record<string, JsonValue> | JsonValue[] | string | number | string | boolean | null)[] | string | number | string | boolean | null)[] | string | number | string | boolean | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.alerts.update",
+      "shortPath": "alerts.update",
+      "description": "Change an alert, or turn it on or off. Fields you leave out stay. To silence an alert, set active to false: an alert with routes still notifies the channels of its routes when channel_assignments is empty. It runs by itself and notifies the people behind its channels.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, query?: string, time_window?: string, frequency?: string, watermark?: string, active?: boolean, channel_assignments?: { channel_id: string, schedule_id?: string | null }[], notify_when?: has_matches | has_matches_changed | matches_changed | starts_having_matches | instances_changed, description?: string, environments?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "watermark",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "channels",
+            "optional": false,
+            "type": "{ id?: number | string | null, organization_id?: number | string | null, label?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, config?: { type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null, schedule_id?: number | string | null }[]"
+          },
+          {
+            "key": "channel_assignments",
+            "optional": false,
+            "type": "{ channel_id?: number | string | null, schedule_id?: number | string | null }[]"
+          },
+          {
+            "key": "notify_when",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "routes",
+            "optional": true,
+            "type": "{ position?: number | string | null, conditions?: JsonValue | null, match?: string | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null, label?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "slo_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "instance_policy",
+            "optional": true,
+            "type": "{ identity_columns?: string[] | null, pending_runs?: number | string | null, missing_runs?: number | string | null, missing_behavior?: string | null, continuity_runs?: number | string | null } | null"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule_warning",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slo_tier",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "slo_tier_viable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "slo_bucket_tier",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "snoozed_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "suppression",
+            "optional": true,
+            "type": "{ reason?: string | null, until?: string | null, evaluated?: boolean | null } | null"
+          },
+          {
+            "key": "query_check",
+            "optional": true,
+            "type": "{ status?: string | null, duration_ms?: number | string | null, timed_out?: boolean | null, message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.channels.create",
+      "shortPath": "channels.create",
+      "description": "Create a channel. Alerts that use it send what they find to it, and that can be data of the app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label: string, config: { type: webhook, format: auto | slack-blockkit | slack-legacy | raw-data, url: string } | { type: email, recipients: string[] } | { type: slack-integration, install_id: string, channel_id: string, include_agent_prompt?: boolean } | { type: pagerduty-integration, install_id: string, service_id: string } | { type: notification, recipients: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.channels.delete",
+      "shortPath": "channels.delete",
+      "description": "Delete a channel. Alerts that use it no longer reach anyone through it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Read one notification channel, without its keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List the notification channels, such as Slack, email and webhooks. Keys are left out, and only the host of each address shows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, organization_id?: number | string | null, label?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, config?: { type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.channels.update",
+      "shortPath": "channels.update",
+      "description": "Change a channel, or turn it on or off. A config replaces the old one. While it is off, its alerts tell nobody.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label?: string, config?: { type: webhook, format: auto | slack-blockkit | slack-legacy | raw-data, url: string } | { type: email, recipients: string[] } | { type: slack-integration, install_id: string, channel_id: string, include_agent_prompt?: boolean } | { type: pagerduty-integration, install_id: string, service_id: string } | { type: notification, recipients: string[] }, active?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type?: string | null, format?: string | null, url?: string | null } | { type?: string | null, auth_key?: string | null, base_url?: string | null } | { type?: string | null, routing_key?: string | null, region?: string | null } | { type?: string | null, install_id?: number | string | null, service_id?: number | string | null } | { type?: string | null, recipients?: string[] | null } | { type?: string | null, install_id?: number | string | null, channel_id?: number | string | null, include_agent_prompt?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.create",
+      "shortPath": "dashboards.create",
+      "description": "Create a dashboard from a definition.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, slug: string, definition: { kind: Dashboard, metadata?: Record<string, JsonValue>, spec: { layouts: { kind: Grid }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dashboard_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dashboard_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managed_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managed_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managed_allow_edits",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.delete",
+      "shortPath": "dashboards.delete",
+      "description": "Delete a dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.get",
+      "shortPath": "dashboards.get",
+      "description": "Read one dashboard with its panels and queries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": true,
+            "type": "{ kind?: string | null, metadata?: { name?: string | null, createdAt?: string | null, updatedAt?: string | null, version?: number | string | null, project?: string | null, managedBy?: string | null, managedByName?: string | null, managedAllowEdits?: boolean | null, layoutUpdatedAt?: string | null } | null, spec?: { display?: { name?: string | null, description?: string | null } | null, datasources?: Record<string, { display?: { name?: JsonValue | null, description?: JsonValue | null } | null, default?: boolean | null, plugin?: { kind?: string | null, spec?: JsonValue | null } | null }> | null, variables?: ({ kind?: string | null, spec?: { name?: string | null, display?: { name?: JsonValue | null, description?: JsonValue | null, hidden?: JsonValue | null } | null, value?: string | null, constant?: boolean | null } | null } | { kind?: string | null, spec?: { name?: string | null, display?: { name?: JsonValue | null, description?: JsonValue | null, hidden?: JsonValue | null } | null, defaultValue?: JsonValue | JsonValue[] | null, allowMultiple?: boolean | null, allowAllValue?: boolean | null, customAllValue?: string | null, capturingRegexp?: string | null, sort?: string | null, plugin?: { kind?: JsonValue | null, spec?: JsonValue | null } | null } | null })[] | null, panels?: Record<string, { kind?: string | null, spec?: { display?: { name?: JsonValue | null, description?: JsonValue | null } | null, plugin?: { kind?: JsonValue | null, spec?: JsonValue | null } | null, queries?: { kind?: JsonValue | null, spec?: JsonValue | null }[] | null, links?: { name?: JsonValue | null, url?: JsonValue | null, tooltip?: JsonValue | null, renderVariables?: JsonValue | null, targetBlank?: JsonValue | null }[] | null, variables?: JsonValue[] | null } | null }> | null, layouts?: { kind?: string | null, spec?: { display?: { title?: string | null, collapse?: { open?: JsonValue | null } | null } | null, items?: { x?: JsonValue | null, y?: JsonValue | null, width?: JsonValue | null, height?: JsonValue | null, content?: { $ref?: JsonValue | null } | null }[] | null } | null }[] | null, duration?: string | null, refreshInterval?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.getVersion",
+      "shortPath": "dashboards.getVersion",
+      "description": "Read an earlier version of a dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dashboard_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "saved_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "saved_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.list",
+      "shortPath": "dashboards.list",
+      "description": "List the dashboards of a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, project_id?: number | string | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, dashboard_name?: string | null, dashboard_slug?: string | null, version?: number | string | null, managed_by?: string | null, managed_by_name?: string | null, managed_allow_edits?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.listVersions",
+      "shortPath": "dashboards.listVersions",
+      "description": "List the earlier versions of a dashboard. Logfire keeps at most 50. When one person saves several times within 5 minutes, only the version from before the first save stays.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ version?: number | string | null, dashboard_name?: string | null, saved_at?: string | null, saved_by_name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.restoreVersion",
+      "shortPath": "dashboards.restoreVersion",
+      "description": "Make an earlier version of a dashboard the current one. The present one stays in the versions. Saved panel positions are lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ version: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dashboard_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dashboard_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managed_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managed_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managed_allow_edits",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.dashboards.update",
+      "shortPath": "dashboards.update",
+      "description": "Change the name or the whole definition of a dashboard. A definition replaces the old one, also on a dashboard that Terraform or another tool manages. Send the version you read, so that you do not overwrite a newer one. dashboards.restoreVersion takes it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "replace_layout",
+            "optional": true,
+            "type": "boolean",
+            "description": "Replace saved panel positions and visibility with the supplied definition. The default is false."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, definition?: { kind: Dashboard, metadata?: Record<string, JsonValue>, spec: { layouts: { kind: Grid }[] } }, version: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dashboard_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dashboard_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managed_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managed_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managed_allow_edits",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Make a link with which people can join the organization. Anyone who has it can use it, up to max_usage_count people.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ role: admin | member | guest | billing, expiration: string, max_usage_count: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invite_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "List the open invitations. Their links are left out, because anyone who has one can join.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, organization_id?: number | string | null, invite_url?: string | null, expiration?: string | null, max_usage_count?: number | string | null, role_id?: number | string | null, usage_count?: number | string | null, created_at?: string | null, last_used_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.members.list",
+      "shortPath": "members.list",
+      "description": "List the members of the organization with their role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, email?: string | null, role_id?: number | string | null, member_since?: string | null, github_username?: string | null, avatar?: string | null, role?: string | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.members.remove",
+      "shortPath": "members.remove",
+      "description": "Remove a member from the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.members.setRole",
+      "shortPath": "members.setRole",
+      "description": "Change the role of a member. An admin can do everything.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ role: admin | member | guest | billing }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.notificationWindows.create",
+      "shortPath": "notificationWindows.create",
+      "description": "Create a notification window. It counts once an alert uses it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label: string, timezone: string, windows: { days: number[], start_time: string, end_time: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "windows",
+            "optional": false,
+            "type": "{ days?: (number | string)[] | null, start_time?: string | null, end_time?: string | null }[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.notificationWindows.delete",
+      "shortPath": "notificationWindows.delete",
+      "description": "Delete a notification window. Alerts that used it then notify at all times.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.notificationWindows.get",
+      "shortPath": "notificationWindows.get",
+      "description": "Read a notification window, the hours in which a channel may be used. Alerts show the IDs as schedule_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "windows",
+            "optional": false,
+            "type": "{ days?: (number | string)[] | null, start_time?: string | null, end_time?: string | null }[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.notificationWindows.update",
+      "shortPath": "notificationWindows.update",
+      "description": "Change a notification window. Alerts outside the new hours do not notify through it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label?: string, timezone?: string, windows?: { days: number[], start_time: string, end_time: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "windows",
+            "optional": false,
+            "type": "{ days?: (number | string)[] | null, start_time?: string | null, end_time?: string | null }[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.organization.get",
+      "shortPath": "organization.get",
+      "description": "Read the organization this connection belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_admin_panel",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "github_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ url?: string | null, icon?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spending_cap",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "spending_cap_reached_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "planless_grace_period_ends_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gateway_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ai_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ai_training_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a project. A public project can be seen by everyone in the organization, so say which one it is.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_name: string, description?: string, visibility: private | public }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project with its data, alerts, dashboards and tokens. Apps that send data to it lose their target.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_role_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List the projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, project_name?: string | null, created_at?: string | null, description?: string | null, organization_name?: string | null, visibility?: string | null, updated_at?: string | null, organization_role_name?: string | null, project_role_name?: string | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Rename a project, or change its description or who can see it. A new name changes its address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project_name?: string, description?: string, visibility?: private | public }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.query.run",
+      "shortPath": "query.run",
+      "description": "Read traces, logs and metrics with SQL. The tables are records for spans and logs, and metrics. Write a query that reads, in the PostgreSQL style: anything that changes data is refused. It needs the read token of a project, or a key or sign-in for one project that may query telemetry. An organization-wide one cannot query. Each plan has a daily budget for queries, so keep the period short. Rows can hold what users of the app typed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sql: string, min_timestamp: string, max_timestamp?: string, limit?: number, timezone?: string, deployment_environment?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ fields: { name: string, data_type: JsonValue, nullable?: boolean | null }[] } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "may_have_more",
+            "optional": true,
+            "type": "true",
+            "description": "Added by this plugin: as many rows as the limit came back. Raise the limit or narrow the period."
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.readTokens.create",
+      "shortPath": "readTokens.create",
+      "description": "Make a token that can read all data of a project. The reply shows it once, and whoever has it can use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expires_at: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.readTokens.list",
+      "shortPath": "readTokens.list",
+      "description": "List the tokens that read all data of a project. The tokens themselves are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, project_id?: number | string | null, created_at?: string | null, description?: string | null, expires_at?: string | null, created_by_name?: string | null, project_name?: string | null, token_prefix?: string | null, active?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.readTokens.revoke",
+      "shortPath": "readTokens.revoke",
+      "description": "End a token at once. Everything that uses it stops working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "token_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.slos.create",
+      "shortPath": "slos.create",
+      "description": "Create an SLO, a target such as 99.9 percent of requests without an error. It counts spans: one on metrics has to be made in Logfire. Logfire makes three alerts for it. It runs by itself and notifies the people behind its channels.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scope_kind: service | provider, scope_value: string, name: string, description?: string | null, total_query: string, bad_query: string, target_percent: string, rolling_window_seconds: number, environments?: string[], alerts?: { fast?: { channel_assignments: { channel_id: string, schedule_id?: string | null }[] }, medium?: { channel_assignments: { channel_id: string, schedule_id?: string | null }[] }, slow?: { channel_assignments: { channel_id: string, schedule_id?: string | null }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scope_kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope_value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metric_aggregation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bad_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threshold",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comparison",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rolling_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_sli_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget_remaining_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_checked_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "predicate_version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "{ fast?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, medium?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, slow?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.slos.delete",
+      "shortPath": "slos.delete",
+      "description": "Delete an SLO with its alerts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "slo_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.slos.get",
+      "shortPath": "slos.get",
+      "description": "Read one SLO.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "slo_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scope_kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope_value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metric_aggregation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bad_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threshold",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comparison",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rolling_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_sli_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget_remaining_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_checked_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "predicate_version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "{ fast?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, medium?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, slow?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.slos.list",
+      "shortPath": "slos.list",
+      "description": "List the service level objectives (SLOs) of a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "scope_kind",
+            "optional": true,
+            "type": "service | provider | null"
+          },
+          {
+            "key": "scope_value",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, project_id?: number | string | null, scope_kind?: string | null, scope_value?: string | null, name?: string | null, description?: string | null, source?: string | null, metric_aggregation?: string | null, total_query?: string | null, bad_query?: string | null, threshold?: string | null, comparison?: string | null, target_percent?: string | null, rolling_window?: string | null, environments?: string[] | null, created_at?: string | null, updated_at?: string | null, created_by_name?: string | null, updated_by_name?: string | null, current_sli_percent?: string | null, budget_remaining_percent?: string | null, last_checked_at?: string | null, predicate_version?: number | string | null, alerts?: { fast?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, medium?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, slow?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null } | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.slos.update",
+      "shortPath": "slos.update",
+      "description": "Change an SLO. Logfire makes its three alerts again. It runs by itself and notifies the people behind its channels. Fields you leave out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "slo_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null, total_query?: string, bad_query?: string, alerts?: { fast?: { channel_assignments: { channel_id: string, schedule_id?: string | null }[] }, medium?: { channel_assignments: { channel_id: string, schedule_id?: string | null }[] }, slow?: { channel_assignments: { channel_id: string, schedule_id?: string | null }[] } }, target_percent?: string, rolling_window_seconds?: number, environments?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scope_kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope_value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metric_aggregation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bad_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threshold",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comparison",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rolling_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_sli_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget_remaining_percent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_checked_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "predicate_version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "{ fast?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, medium?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null, slow?: { alert_id?: number | string | null, severity?: string | null, viable?: boolean | null, channel_assignments?: { channel_id?: number | string | null, schedule_id?: number | string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.variables.create",
+      "shortPath": "variables.create",
+      "description": "Create a managed variable. An app whose code already asks for this name takes the value over the default in its code, at once when it is connected or at its next check.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description: string | null, json_schema: Record<string, JsonValue> | null, rollout: { labels: Record<string, number>, latest_weight?: number }, overrides: { name?: string | null, description?: string | null, conditions: Record<string, JsonValue>[], rollout: { labels: Record<string, number>, latest_weight?: number } }[], initial_serialized_value?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "json_schema",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "template_inputs_schema",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "latest_version",
+            "optional": true,
+            "type": "{ id?: number | string | null, variable_definition_id?: number | string | null, version?: number | string | null, serialized_value?: string | null, description?: string | null, created_at?: string | null, created_by?: string | null, created_by_name?: string | null } | null"
+          },
+          {
+            "key": "rollout",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "example",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.variables.delete",
+      "shortPath": "variables.delete",
+      "description": "Delete a managed variable. Apps that read it fall back to the value in their code.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "logfire.api.variables.get",
+      "shortPath": "variables.get",
+      "description": "Read one managed variable with its versions and rollout.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "latest_version",
+            "optional": true,
+            "type": "{ version?: number | string | null, serialized_value?: string | null } | null"
+          },
+          {
+            "key": "rollout",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "json_schema",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "template_inputs_schema",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "type_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "example",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt_slug",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.variables.list",
+      "shortPath": "variables.list",
+      "description": "List the managed variables of a project, such as prompts and settings that running apps read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, kind?: string | null, labels?: JsonValue | null, latest_version?: { version?: number | string | null, serialized_value?: string | null } | null, rollout?: JsonValue | null, overrides?: JsonValue | null, description?: string | null, json_schema?: JsonValue | null, template_inputs_schema?: JsonValue | null, type_name?: string | null, aliases?: string[] | null, example?: string | null, display_name?: string | null, prompt_slug?: string | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.variables.setRollout",
+      "shortPath": "variables.setRollout",
+      "description": "Replace which versions of a variable apps get, and how often. Labels and a latest_weight that you leave out are gone. Without any share, every app falls back to the default in its code: that needs confirmReset. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rollout: { labels: Record<string, number>, latest_weight?: number } }"
+          },
+          {
+            "key": "confirmReset",
+            "optional": true,
+            "type": "true",
+            "description": "Only to take the variable away from every app. It is not sent to Logfire."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "json_schema",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "template_inputs_schema",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "latest_version",
+            "optional": true,
+            "type": "{ id?: number | string | null, variable_definition_id?: number | string | null, version?: number | string | null, serialized_value?: string | null, description?: string | null, created_at?: string | null, created_by?: string | null, created_by_name?: string | null } | null"
+          },
+          {
+            "key": "rollout",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "example",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.writeTokens.create",
+      "shortPath": "writeTokens.create",
+      "description": "Make a token that can send data to a project. The reply shows it once, and whoever has it can use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expires_at: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logfire.api.writeTokens.list",
+      "shortPath": "writeTokens.list",
+      "description": "List the tokens that send data to a project. The tokens themselves are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, project_id?: number | string | null, created_at?: string | null, description?: string | null, expires_at?: string | null, project_name?: string | null, created_by_name?: string | null, token_prefix?: string | null, active?: boolean | null, frontend_application_id?: number | string | null, frontend_application_name?: string | null, frontend_application_deleted?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "logfire.api.writeTokens.revoke",
+      "shortPath": "writeTokens.revoke",
+      "description": "End a token at once. Everything that uses it stops working. Logfire refuses for the token of a frontend application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "token_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
