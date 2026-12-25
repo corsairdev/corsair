@@ -329,6 +329,7 @@ export const BaseProviders = [
 	'clover',
 	'cloze',
 	'coassemble',
+	'cobot',
 	'cockroachdb',
 	'coda',
 	'codacy',
@@ -387,6 +388,7 @@ export const BaseProviders = [
 	'crawlbase',
 	'creatomate',
 	'creem',
+	'crelate',
 	'crisp',
 	'cronitor',
 	'crossref',
@@ -575,6 +577,7 @@ export const BaseProviders = [
 	'feathery',
 	'fellow',
 	'felt',
+	'fergus',
 	'fiberai',
 	'fibery',
 	'fidel',
@@ -775,6 +778,7 @@ export const BaseProviders = [
 	'inngest',
 	'invoiceninja',
 	'jobtread',
+	'kisi',
 	'karbon',
 	'krisp',
 	'learndash',
@@ -788,6 +792,7 @@ export const BaseProviders = [
 	'memberpress',
 	'meraki',
 	'metricool',
+	'nifty',
 	'officernd',
 	'novu',
 	'onepagecrm',
@@ -799,6 +804,7 @@ export const BaseProviders = [
 	'pipefy',
 	'planday',
 	'plugandpay',
+	'repairdesk',
 	'prefect',
 	'productive',
 	'publer',
@@ -808,6 +814,7 @@ export const BaseProviders = [
 	'sakari',
 	'saleor',
 	'samcart',
+	'seam',
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
@@ -821,6 +828,7 @@ export const BaseProviders = [
 	'teamupcalendar',
 	'temporal',
 	'tidio',
+	'trengo',
 	'typesense',
 	'unifi',
 	'hevy',
@@ -2217,6 +2225,7 @@ export const ProviderDisplayNames = {
 	clover: 'Clover',
 	cloze: 'Cloze',
 	coassemble: 'Coassemble',
+	cobot: 'Cobot',
 	cockroachdb: 'CockroachDB',
 	coda: 'Coda',
 	codacy: 'Codacy',
@@ -2275,6 +2284,7 @@ export const ProviderDisplayNames = {
 	crawlbase: 'Crawlbase',
 	creatomate: 'Creatomate',
 	creem: 'Creem',
+	crelate: 'Crelate',
 	crisp: 'Crisp',
 	cronitor: 'Cronitor',
 	crossref: 'Crossref',
@@ -2463,6 +2473,7 @@ export const ProviderDisplayNames = {
 	feathery: 'Feathery',
 	fellow: 'Fellow',
 	felt: 'Felt',
+	fergus: 'Fergus',
 	fiberai: 'Fiber AI',
 	fibery: 'Fibery',
 	fidel: 'Fidel',
@@ -2663,6 +2674,7 @@ export const ProviderDisplayNames = {
 	inngest: 'Inngest',
 	invoiceninja: 'Invoice Ninja',
 	jobtread: 'JobTread',
+	kisi: 'Kisi',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
 	learndash: 'LearnDash',
@@ -2676,6 +2688,7 @@ export const ProviderDisplayNames = {
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
+	nifty: 'Nifty',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
@@ -2687,6 +2700,7 @@ export const ProviderDisplayNames = {
 	pipefy: 'Pipefy',
 	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
+	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
 	publer: 'Publer',
@@ -2696,6 +2710,7 @@ export const ProviderDisplayNames = {
 	sakari: 'Sakari',
 	saleor: 'Saleor',
 	samcart: 'SamCart',
+	seam: 'Seam',
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
@@ -2709,6 +2724,7 @@ export const ProviderDisplayNames = {
 	teamupcalendar: 'Teamup Calendar',
 	temporal: 'Temporal',
 	tidio: 'Tidio',
+	trengo: 'Trengo',
 	typesense: 'Typesense',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
@@ -4112,6 +4128,7 @@ export type AllProviders =
 	| 'clover'
 	| 'cloze'
 	| 'coassemble'
+	| 'cobot'
 	| 'cockroachdb'
 	| 'coda'
 	| 'codacy'
@@ -4170,6 +4187,7 @@ export type AllProviders =
 	| 'crawlbase'
 	| 'creatomate'
 	| 'creem'
+	| 'crelate'
 	| 'crisp'
 	| 'cronitor'
 	| 'crossref'
@@ -4358,6 +4376,7 @@ export type AllProviders =
 	| 'feathery'
 	| 'fellow'
 	| 'felt'
+	| 'fergus'
 	| 'fiberai'
 	| 'fibery'
 	| 'fidel'
@@ -4558,6 +4577,7 @@ export type AllProviders =
 	| 'inngest'
 	| 'invoiceninja'
 	| 'jobtread'
+	| 'kisi'
 	| 'karbon'
 	| 'krisp'
 	| 'learndash'
@@ -4571,6 +4591,7 @@ export type AllProviders =
 	| 'memberpress'
 	| 'meraki'
 	| 'metricool'
+	| 'nifty'
 	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
@@ -4582,6 +4603,7 @@ export type AllProviders =
 	| 'pipefy'
 	| 'planday'
 	| 'plugandpay'
+	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
 	| 'publer'
@@ -4591,6 +4613,7 @@ export type AllProviders =
 	| 'sakari'
 	| 'saleor'
 	| 'samcart'
+	| 'seam'
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
@@ -4604,6 +4627,7 @@ export type AllProviders =
 	| 'teamupcalendar'
 	| 'temporal'
 	| 'tidio'
+	| 'trengo'
 	| 'typesense'
 	| 'unifi'
 	| 'hevy'

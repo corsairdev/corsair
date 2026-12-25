@@ -1,0 +1,193 @@
+---
+title: "Nifty API: Notifications"
+sidebarTitle: "Notifications"
+description: "Nifty API reference for Notifications: 4 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countUnread
+
+`notifications.countUnread`
+
+Count your unread notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.notifications.countUnread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Count only the unread notifications about this project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`notifications.get`
+
+Get one notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.notifications.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Notification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `isRead` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `triggeredById` | `string \| number \| null` | No | — |
+| `associationType` | `string \| number \| null` | No | — |
+| `associationId` | `string \| number \| null` | No | — |
+| `agentId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List your own notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `createdAt \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `isRead` | `boolean` | No | — |
+| `type` | `string` | No | — |
+| `typeIn` | `string[]` | No | One or more of these. |
+| `action` | `string` | No | — |
+| `actionIn` | `string[]` | No | One or more of these. |
+| `projectId` | `string \| number` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `associationType` | `string` | No | — |
+| `associationId` | `string \| number` | No | — |
+| `associationIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `agentId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  action?: string | number | null,
+  title?: string | number | null,
+  message?: string | number | null,
+  url?: string | number | null,
+  isRead?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  projectId?: string | number | null,
+  triggeredById?: string | number | null,
+  associationType?: string | number | null,
+  associationId?: string | number | null,
+  agentId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`notifications.markRead`
+
+Mark your own notifications read: up to 100 by ids, or all of them.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.notifications.markRead({
+	ids: ['KfS0ha8P'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Ids of your notifications to mark read, 1 to 100. Ids that are not yours or not in this workspace are ignored. Send this or all, not both. |
+| `all` | `boolean` | No | Mark all your unread notifications in this workspace read. Send this or ids, not both. |
+| `projectId` | `string \| number` | No | With all: mark read only your notifications about this project. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotentReplay` | `boolean \| number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
