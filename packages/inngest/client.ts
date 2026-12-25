@@ -73,7 +73,9 @@ export async function send(
 				headers,
 				body,
 				redirect: 'error',
-				signal: AbortSignal.timeout(60000),
+				signal: AbortSignal.timeout(
+					id === 'sandboxes.exec' || id === 'processes.wait' ? 330000 : 60000,
+				),
 			});
 			accepted = res.ok && route.riskLevel !== 'read';
 			if (res.ok && 'reply' in route && route.reply === 'file')

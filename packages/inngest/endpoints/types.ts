@@ -8,6 +8,8 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Vendors send an empty ID where there is none.
+const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true, local: true });
 const name = z
 	.string()
@@ -18,7 +20,7 @@ const name = z
 const v2AccountRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	email: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
@@ -67,7 +69,7 @@ const v2AppRecord = z.looseObject({
 	archivedAt: z.string().nullish(),
 	createdAt: z.string().nullish(),
 	functionCount: z.union([z.number(), z.string()]).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	isArchived: z.boolean().nullish(),
 	latestSync: v2AppSyncRecord.nullish(),
 	method: z.string().nullish(),
@@ -83,24 +85,24 @@ const v2SyncAppErrorRecord = z.looseObject({
 	message: z.string().nullish(),
 });
 const v2SyncRecord = z.looseObject({
-	appId: identifier.nullish(),
+	appId: anyId.nullish(),
 	appVersion: z.string().nullish(),
 	createdAt: z.string().nullish(),
 	error: v2SyncAppErrorRecord.nullish(),
 	framework: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	sdkLanguage: z.string().nullish(),
 	sdkVersion: z.string().nullish(),
 	status: z.string().nullish(),
 	url: z.string().nullish(),
 });
 const v2SyncAppDataRecord = z.looseObject({
-	appId: identifier.nullish(),
+	appId: anyId.nullish(),
 	error: v2SyncAppErrorRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	status: z.string().nullish(),
 });
-const v2FunctionAppRecord = z.looseObject({ id: identifier.nullish() });
+const v2FunctionAppRecord = z.looseObject({ id: anyId.nullish() });
 const v2FunctionCancellationConfigurationRecord = z.looseObject({
 	condition: z.string().nullish(),
 	event: z.string().nullish(),
@@ -163,11 +165,12 @@ const v2FunctionTriggerRecord = z.looseObject({
 	type: z.string().nullish(),
 	value: z.string().nullish(),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const v2FunctionRecord = z.looseObject({
 	app: v2FunctionAppRecord.nullish(),
 	configuration: v2FunctionConfigurationRecord.nullish(),
 	failureHandler: v2FunctionFailureHandlerRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	isArchived: z.boolean().nullish(),
 	isPaused: z.boolean().nullish(),
 	metadata: z.record(z.string(), z.json()).nullish(),
@@ -180,7 +183,7 @@ const v2InvokeFunctionDataRecord = z.looseObject({
 	error: z.string().nullish(),
 	queuedAt: z.string().nullish(),
 	result: z.string().nullish(),
-	runId: identifier.nullish(),
+	runId: anyId.nullish(),
 	startedAt: z.string().nullish(),
 });
 const v2ErrorRecord = z.looseObject({
@@ -190,42 +193,45 @@ const v2ErrorRecord = z.looseObject({
 const v2FunctionPauseResultRecord = z.looseObject({
 	error: v2ErrorRecord.nullish(),
 	function: v2FunctionRecord.nullish(),
-	functionId: identifier.nullish(),
+	functionId: anyId.nullish(),
 });
+// Open JSON in state: the API leaves the shape to the customer or does not document it.
 const v2ObjectStateRecord = z.looseObject({
 	state: z.json().nullish(),
 	unchanged: z.boolean().nullish(),
 	version: z.string().nullish(),
 });
+// Open JSON in event: the API leaves the shape to the customer or does not document it.
 const v2ObjectInboxEventRecord = z.looseObject({
 	event: z.record(z.string(), z.json()).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 });
-const v2AppRefRecord = z.looseObject({ id: identifier.nullish() });
+const v2AppRefRecord = z.looseObject({ id: anyId.nullish() });
 const v2RunDeferredFromRecord = z.looseObject({
 	functionName: z.string().nullish(),
 	functionSlug: z.string().nullish(),
 });
 const v2FunctionRefRecord = z.looseObject({
 	app: v2AppRefRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 });
 const v2RunTriggerRecord = z.looseObject({
-	batchId: identifier.nullish(),
+	batchId: anyId.nullish(),
 	cronSchedule: z.string().nullish(),
 	eventIds: z.array(z.string().nullable()).nullish(),
 	eventName: z.string().nullish(),
 	isBatch: z.boolean().nullish(),
 });
+// Open JSON in output: the API leaves the shape to the customer or does not document it.
 const v2FunctionRunRecord = z.looseObject({
 	app: v2AppRefRecord.nullish(),
 	deferredFrom: v2RunDeferredFromRecord.nullish(),
 	durationMs: z.string().nullish(),
 	endedAt: z.string().nullish(),
 	function: v2FunctionRefRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	isDeferred: z.boolean().nullish(),
 	output: z.record(z.string(), z.json()).nullish(),
 	queuedAt: z.string().nullish(),
@@ -240,12 +246,13 @@ const v2TraceSpanMetadataRecord = z.looseObject({
 	updatedAt: z.string().nullish(),
 	values: z.record(z.string(), z.string()).nullish(),
 });
+// Open JSON in children, input, output: the API leaves the shape to the customer or does not document it.
 const v2TraceSpanRecord = z.looseObject({
 	children: z.array(z.json()).nullish(),
 	durationMs: z.string().nullish(),
 	endedAt: z.string().nullish(),
 	groupKind: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	input: z.record(z.string(), z.json()).nullish(),
 	metadata: z.array(v2TraceSpanMetadataRecord).nullish(),
 	name: z.string().nullish(),
@@ -254,15 +261,16 @@ const v2TraceSpanRecord = z.looseObject({
 	queuedAt: z.string().nullish(),
 	startedAt: z.string().nullish(),
 	status: z.string().nullish(),
-	stepId: identifier.nullish(),
+	stepId: anyId.nullish(),
 	stepOp: z.string().nullish(),
 	stepType: z.string().nullish(),
 });
 const v2FunctionTraceRecord = z.looseObject({
 	rootSpan: v2TraceSpanRecord.nullish(),
-	runId: identifier.nullish(),
+	runId: anyId.nullish(),
 });
-const v2CancelRunDataRecord = z.looseObject({ runId: identifier.nullish() });
+const v2CancelRunDataRecord = z.looseObject({ runId: anyId.nullish() });
+// Open JSON in input: the API leaves the shape to the customer or does not document it.
 const v2RerunFromStepInput = z.strictObject({
 	input: z
 		.array(z.record(z.string(), z.json()))
@@ -272,11 +280,12 @@ const v2RerunFromStepInput = z.strictObject({
 		.optional()
 		.describe('User-defined step name to rerun from'),
 });
-const v2RerunDataRecord = z.looseObject({ runId: identifier.nullish() });
+const v2RerunDataRecord = z.looseObject({ runId: anyId.nullish() });
 const v2ScoreExperimentInput = z.strictObject({
 	id: identifier.optional().describe('Experiment ID'),
 	variant: z.string().optional().describe('Experiment variant'),
 });
+// Open JSON in value: the API leaves the shape to the customer or does not document it.
 const v2CreateScoreInputInput = z.strictObject({
 	experiment: v2ScoreExperimentInput.optional(),
 	name: z
@@ -294,22 +303,23 @@ const v2CreateScoreInputInput = z.strictObject({
 		.describe('Score value; must be a finite number or a boolean'),
 });
 const v2ScoreExperimentRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	variant: z.string().nullish(),
 });
+// Open JSON in value: the API leaves the shape to the customer or does not document it.
 const v2ScoreRecord = z.looseObject({
 	experiment: v2ScoreExperimentRecord.nullish(),
 	name: z.string().nullish(),
-	runId: identifier.nullish(),
-	stepId: identifier.nullish(),
+	runId: anyId.nullish(),
+	stepId: anyId.nullish(),
 	value: z.json().nullish(),
 });
 const v2CancellationRecord = z.looseObject({
-	appId: identifier.nullish(),
+	appId: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	from: z.string().nullish(),
-	functionId: identifier.nullish(),
-	id: identifier.nullish(),
+	functionId: anyId.nullish(),
+	id: anyId.nullish(),
 	if: z.string().nullish(),
 	name: z.string().nullish(),
 	until: z.string().nullish(),
@@ -317,18 +327,19 @@ const v2CancellationRecord = z.looseObject({
 const v2ReplayRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	from: z.string().nullish(),
-	functionId: identifier.nullish(),
-	id: identifier.nullish(),
+	functionId: anyId.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	statuses: z.array(z.string().nullable()).nullish(),
 	until: z.string().nullish(),
 });
 const v2EventSourceRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 });
+// Open JSON in payload: the API leaves the shape to the customer or does not document it.
 const v2EventRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	idempotencyKey: z.string().nullish(),
 	name: z.string().nullish(),
 	occurredAt: z.string().nullish(),
@@ -337,7 +348,8 @@ const v2EventRecord = z.looseObject({
 	source: v2EventSourceRecord.nullish(),
 	version: z.string().nullish(),
 });
-const v2SendEventDataRecord = z.looseObject({ eventId: identifier.nullish() });
+const v2SendEventDataRecord = z.looseObject({ eventId: anyId.nullish() });
+// Open JSON in schema: the API leaves the shape to the customer or does not document it.
 const v2InsightsEventSchemaRecord = z.looseObject({
 	name: z.string().nullish(),
 	schema: z.record(z.string(), z.json()).nullish(),
@@ -381,6 +393,7 @@ const v2InsightsQueryInfoRecord = z.looseObject({
 	primaryTable: z.string().nullish(),
 	tables: z.array(z.string().nullable()).nullish(),
 });
+// Open JSON in values: the API leaves the shape to the customer or does not document it.
 const v2InsightsRowRecord = z.looseObject({
 	values: z.array(z.json()).nullish(),
 });
@@ -393,7 +406,7 @@ const v2QueryInsightsDataRecord = z.looseObject({
 const v2ExperimentRecord = z.looseObject({
 	firstSeen: z.string().nullish(),
 	function: v2FunctionRefRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastSeen: z.string().nullish(),
 	selectionStrategy: z.string().nullish(),
 	totalRuns: z.union([z.number(), z.string()]).nullish(),
@@ -417,7 +430,7 @@ const v2ExperimentVariantMetricsRecord = z.looseObject({
 });
 const v2ExperimentDetailRecord = z.looseObject({
 	firstSeen: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastSeen: z.string().nullish(),
 	selectionStrategy: z.string().nullish(),
 	variantWeights: z.array(v2ExperimentVariantWeightRecord).nullish(),
@@ -425,13 +438,13 @@ const v2ExperimentDetailRecord = z.looseObject({
 });
 const v2SessionKeyRecord = z.looseObject({
 	createdAt: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 });
 const v2SessionGroupRecord = z.looseObject({
 	failedRunCount: z.union([z.number(), z.string()]).nullish(),
 	failureRate: z.union([z.number(), z.string()]).nullish(),
 	functions: z.array(v2FunctionRefRecord).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	lastActiveAt: z.string().nullish(),
 	runCount: z.union([z.number(), z.string()]).nullish(),
 });
@@ -439,14 +452,14 @@ const v2SessionRunRecord = z.looseObject({
 	endedAt: z.string().nullish(),
 	eventName: z.string().nullish(),
 	function: v2FunctionRefRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	queuedAt: z.string().nullish(),
 	startedAt: z.string().nullish(),
 	status: z.string().nullish(),
 });
 const v2EnvRecord = z.looseObject({
 	createdAt: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	isArchived: z.boolean().nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
@@ -459,7 +472,7 @@ const v2WebhookRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	environment: z.string().nullish(),
 	eventFilter: v2EventFilterRecord.nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	response: z.string().nullish(),
 	transform: z.string().nullish(),
@@ -478,20 +491,20 @@ const v2EventFilterInput = z.strictObject({
 const v2EventKeyRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	environment: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	key: z.string().nullish(),
 	name: z.string().nullish(),
 });
 const v2SigningKeyRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	environment: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	key: z.string().nullish(),
 	name: z.string().nullish(),
 });
 const v2ComputeLogLineRecord = z.looseObject({
 	body: z.string().nullish(),
-	instanceId: identifier.nullish(),
+	instanceId: anyId.nullish(),
 	kind: z.string().nullish(),
 	partial: z.boolean().nullish(),
 	stream: z.string().nullish(),
@@ -503,7 +516,7 @@ const v2BuildRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	error: z.string().nullish(),
 	finishedAt: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	status: z.string().nullish(),
 	tag: z.string().nullish(),
@@ -520,7 +533,7 @@ const v2DeployRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	error: z.string().nullish(),
 	finishedAt: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
 	status: z.string().nullish(),
 	sync: v2DeploySyncRecord.nullish(),
@@ -535,14 +548,14 @@ const v2SandboxRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	endedAt: z.string().nullish(),
 	error: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	imageDigest: z.string().nullish(),
 	imageRef: z.string().nullish(),
 	name: z.string().nullish(),
 	resources: v2SandboxResourceSpecRecord.nullish(),
 	startedAt: z.string().nullish(),
 	status: z.string().nullish(),
-	vpcId: identifier.nullish(),
+	vpcId: anyId.nullish(),
 });
 const v2SandboxResponseMetadataRecord = z.looseObject({
 	fetchedAt: z.string().nullish(),
@@ -574,7 +587,7 @@ const v2SandboxProcessRecord = z.looseObject({
 	command: z.array(z.string().nullable()).nullish(),
 	endedAt: z.string().nullish(),
 	exitCode: z.union([z.number(), z.string()]).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	pid: z.union([z.number(), z.string()]).nullish(),
 	startedAt: z.string().nullish(),
 	state: z.string().nullish(),
@@ -590,16 +603,16 @@ const v2GetSandboxProcessOutputDataRecord = z.looseObject({
 	chunks: z.array(v2SandboxLogChunkRecord).nullish(),
 });
 const v2SandboxSnapshotRecord = z.looseObject({
-	compatibilityId: identifier.nullish(),
+	compatibilityId: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	diskPackCount: z.union([z.number(), z.string()]).nullish(),
 	error: z.string().nullish(),
 	expiresAt: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	memoryPackCount: z.union([z.number(), z.string()]).nullish(),
 	name: z.string().nullish(),
 	resources: v2SandboxResourceSpecRecord.nullish(),
-	sourceImageId: identifier.nullish(),
+	sourceImageId: anyId.nullish(),
 	status: z.string().nullish(),
 	storedBytes: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -770,6 +783,7 @@ export const inngestEndpointInputSchemas = {
 				'The environment or branch name, such as production or staging. Production when you leave it out.',
 			),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'functions.invoke': z.strictObject({
 		appId: name.describe('The ID of the app containing the function'),
 		functionId: name.describe('The ID of the function to invoke'),
@@ -1258,6 +1272,7 @@ export const inngestEndpointInputSchemas = {
 				'The environment or branch name, such as production or staging. Production when you leave it out.',
 			),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'events.send': z.strictObject({
 		body: z.strictObject({
 			data: z
@@ -2041,10 +2056,14 @@ export const inngestEndpointOutputSchemas = {
 		data: v2FunctionRecord.nullish(),
 		metadata: v2ResponseMetadataRecord.nullish(),
 	}),
-	'functions.invoke': z.looseObject({
-		data: v2InvokeFunctionDataRecord.nullish(),
-		metadata: v2ResponseMetadataRecord.nullish(),
-	}),
+	'functions.invoke': z
+		.looseObject({
+			data: v2InvokeFunctionDataRecord.nullish(),
+			metadata: v2ResponseMetadataRecord.nullish(),
+		})
+		.refine((reply) => Boolean(reply.data?.runId), {
+			message: 'No runId in the reply',
+		}),
 	'functions.pause': z.looseObject({
 		data: v2FunctionRecord.nullish(),
 		metadata: v2ResponseMetadataRecord.nullish(),
@@ -2099,10 +2118,14 @@ export const inngestEndpointOutputSchemas = {
 		data: v2CancelRunDataRecord.nullish(),
 		metadata: v2ResponseMetadataRecord.nullish(),
 	}),
-	'runs.rerun': z.looseObject({
-		data: v2RerunDataRecord.nullish(),
-		metadata: v2ResponseMetadataRecord.nullish(),
-	}),
+	'runs.rerun': z
+		.looseObject({
+			data: v2RerunDataRecord.nullish(),
+			metadata: v2ResponseMetadataRecord.nullish(),
+		})
+		.refine((reply) => Boolean(reply.data?.runId), {
+			message: 'No runId in the reply',
+		}),
 	'runs.addScores': z.looseObject({
 		data: z.array(v2ScoreRecord),
 		metadata: v2ResponseMetadataRecord.nullish(),
@@ -2129,10 +2152,14 @@ export const inngestEndpointOutputSchemas = {
 		metadata: v2ResponseMetadataRecord.nullish(),
 		page: v2PageRecord.nullish(),
 	}),
-	'events.send': z.looseObject({
-		data: v2SendEventDataRecord.nullish(),
-		metadata: v2ResponseMetadataRecord.nullish(),
-	}),
+	'events.send': z
+		.looseObject({
+			data: v2SendEventDataRecord.nullish(),
+			metadata: v2ResponseMetadataRecord.nullish(),
+		})
+		.refine((reply) => Boolean(reply.data?.eventId), {
+			message: 'No eventId in the reply',
+		}),
 	'insights.listEventSchemas': z.looseObject({
 		data: z.array(v2InsightsEventSchemaRecord),
 		metadata: v2ResponseMetadataRecord.nullish(),
@@ -2193,10 +2220,14 @@ export const inngestEndpointOutputSchemas = {
 		metadata: v2ResponseMetadataRecord.nullish(),
 		page: v2PageRecord.nullish(),
 	}),
-	'webhooks.create': z.looseObject({
-		data: v2WebhookRecord.nullish(),
-		metadata: v2ResponseMetadataRecord.nullish(),
-	}),
+	'webhooks.create': z
+		.looseObject({
+			data: v2WebhookRecord.nullish(),
+			metadata: v2ResponseMetadataRecord.nullish(),
+		})
+		.refine((reply) => Boolean(reply.data?.url), {
+			message: 'No url in the reply',
+		}),
 	'webhooks.update': z.looseObject({
 		data: v2WebhookRecord.nullish(),
 		metadata: v2ResponseMetadataRecord.nullish(),
@@ -2273,6 +2304,7 @@ export const inngestEndpointOutputSchemas = {
 		data: v2GetSandboxProcessOutputDataRecord.nullish(),
 		metadata: v2SandboxResponseMetadataRecord.nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'processes.signal': z.record(z.string(), z.json()),
 	'processes.wait': z.looseObject({
 		data: v2SandboxProcessRecord.nullish(),
@@ -2291,5 +2323,6 @@ export const inngestEndpointOutputSchemas = {
 		data: v2SandboxSnapshotRecord.nullish(),
 		metadata: v2SandboxResponseMetadataRecord.nullish(),
 	}),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'snapshots.remove': z.record(z.string(), z.json()),
 };

@@ -33,14 +33,14 @@ pnpm add @corsair-dev/inngest
 | `events.get` | `inngest.api.events.get` | `read` | Get one event by its internal ID. Pass include with payload for the data. |
 | `events.list` | `inngest.api.events.list` | `read` | List received events. Covers the last hour unless you set from. Pass include with payload for the data, at most 5 at a time. |
 | `events.listRuns` | `inngest.api.events.listRuns` | `read` | List the runs an event started. |
-| `events.send` | `inngest.api.events.send` | `destructive` | Send an event. Every function that listens for it starts. Send id so a repeated call can't start them twice. |
+| `events.send` | `inngest.api.events.send` | `destructive` | Send an event. Every function that listens for it starts. With an id, sending the same event again within 24 hours starts nothing. |
 | `experiments.get` | `inngest.api.experiments.get` | `read` | Compare the variants of an experiment by runs and scores. |
 | `experiments.list` | `inngest.api.experiments.list` | `read` | List the experiments in an environment. |
 | `experiments.listByFunction` | `inngest.api.experiments.listByFunction` | `read` | List one function's experiments. |
 | `functions.archive` | `inngest.api.functions.archive` | `destructive` | Archive a function, so events and schedules no longer start it. Runs in progress continue. functions.unarchive or a sync that still has the function brings it back. |
 | `functions.get` | `inngest.api.functions.get` | `read` | Get one function with its triggers and limits. |
 | `functions.getObjectState` | `inngest.api.functions.getObjectState` | `read` | Read the stored state of a durable object by its key. |
-| `functions.invoke` | `inngest.api.functions.invoke` | `destructive` | Start one function directly with your own data. The reply holds the run ID. Send idempotencyKey, so a repeated call is refused with 409 instead of starting a second run. |
+| `functions.invoke` | `inngest.api.functions.invoke` | `destructive` | Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run. For events that is 24 hours. |
 | `functions.list` | `inngest.api.functions.list` | `read` | List the functions of an environment with their triggers and limits. |
 | `functions.listByApp` | `inngest.api.functions.listByApp` | `read` | List one app's functions with their triggers and limits. |
 | `functions.pause` | `inngest.api.functions.pause` | `destructive` | Pause a function. New runs are skipped until functions.resume and are not made up later. Runs that are still unfinished after 7 days paused are cancelled. |
@@ -58,7 +58,7 @@ pnpm add @corsair-dev/inngest
 | `processes.list` | `inngest.api.processes.list` | `read` | List the processes started in a sandbox. |
 | `processes.signal` | `inngest.api.processes.signal` | `destructive` | Send a signal such as 15 to a process, which can end it. |
 | `processes.start` | `inngest.api.processes.start` | `destructive` | Start a process in a sandbox without waiting for it. |
-| `processes.wait` | `inngest.api.processes.wait` | `read` | Wait for a process to end and get its exit code. |
+| `processes.wait` | `inngest.api.processes.wait` | `read` | Wait for a process to end and get its exit code, up to 5 minutes. |
 | `runs.addScores` | `inngest.api.runs.addScores` | `write` | Save named scores for a run or its steps, for comparing experiments. |
 | `runs.cancel` | `inngest.api.runs.cancel` | `destructive` | Cancel a run. No new steps start. |
 | `runs.cancelMany` | `inngest.api.runs.cancelMany` | `destructive` | Cancel every run of a function queued between two times. There is no limit on the range, so narrow it with an if expression over the event where you can. |
@@ -70,7 +70,7 @@ pnpm add @corsair-dev/inngest
 | `runs.replay` | `inngest.api.runs.replay` | `destructive` | Run a function again for every past run in a time range with the statuses you name. It can start many runs, and calling it twice replays them twice. |
 | `runs.rerun` | `inngest.api.runs.rerun` | `destructive` | Start a new run with the same event. fromStep starts from one step instead, with other input if you give it. |
 | `sandboxes.create` | `inngest.api.sandboxes.create` | `destructive` | Start a sandbox from the default image, your own image or a snapshot. It uses the account's compute until you remove or pause it. |
-| `sandboxes.exec` | `inngest.api.sandboxes.exec` | `destructive` | Run a command in a sandbox and wait for its output and exit code. |
+| `sandboxes.exec` | `inngest.api.sandboxes.exec` | `destructive` | Run a command in a sandbox and wait up to 5 minutes for its output and exit code. For longer ones use processes.start. |
 | `sandboxes.get` | `inngest.api.sandboxes.get` | `read` | Get one sandbox with its status. |
 | `sandboxes.list` | `inngest.api.sandboxes.list` | `read` | List sandboxes. Sandboxes are in beta. |
 | `sandboxes.pause` | `inngest.api.sandboxes.pause` | `destructive` | Pause a sandbox. Its processes stop until sandboxes.resume. |

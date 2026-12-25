@@ -100,7 +100,7 @@ export const routes = {
 		path: '/apps/{appId}/functions/{functionId}/invoke',
 		query: [],
 		description:
-			'Start one function directly with your own data. The reply holds the run ID. Send idempotencyKey, so a repeated call is refused with 409 instead of starting a second run.',
+			'Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run. For events that is 24 hours.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -316,7 +316,7 @@ export const routes = {
 		path: '/events',
 		query: [],
 		description:
-			"Send an event. Every function that listens for it starts. Send id so a repeated call can't start them twice.",
+			'Send an event. Every function that listens for it starts. With an id, sending the same event again within 24 hours starts nothing.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -605,7 +605,7 @@ export const routes = {
 		path: '/sandboxes/{sandboxId}/exec',
 		query: [],
 		description:
-			'Run a command in a sandbox and wait for its output and exit code.',
+			'Run a command in a sandbox and wait up to 5 minutes for its output and exit code. For longer ones use processes.start.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -673,7 +673,8 @@ export const routes = {
 		method: 'POST',
 		path: '/sandboxes/{sandboxId}/processes/{processId}/wait',
 		query: ['timeout'],
-		description: 'Wait for a process to end and get its exit code.',
+		description:
+			'Wait for a process to end and get its exit code, up to 5 minutes.',
 		riskLevel: 'read',
 		empty: false,
 	},

@@ -233,6 +233,33 @@ it('reads a reply without data as an empty list only when it is a real reply', a
 		'Invalid or empty',
 	);
 });
+it('says a change was accepted when its receipt is missing', async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () =>
+		Response.json({
+			data: {},
+			metadata: { fetchedAt: '2026-12-25T05:48:36Z' },
+		}),
+	);
+	for (const [id, args] of [
+		['events.send', { body: { name: 'x' } }],
+		['functions.invoke', { appId: 'a', functionId: 'f', body: {} }],
+		['webhooks.create', { env: 'production', body: { name: 'x' } }],
+	] as const)
+		await expect(call(id, args)).rejects.toThrow('Inngest accepted ' + id);
+});
+it('waits longer than a minute only for commands that may take that long', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	const mock = intercept();
+	mock.mockImplementation(async () => Response.json({ data: {} }));
+	await call('sandboxes.exec', {
+		sandboxId: 's',
+		body: { command: ['true'], timeout: '5m' },
+	});
+	await call('sandboxes.get', { sandboxId: 's' });
+	expect(timeout.mock.calls).toEqual([[330000], [60000]]);
+	timeout.mockRestore();
+});
 it('sends an ID that holds a slash as one path part', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(Response.json({ data: { id: 'a/b' } }));
