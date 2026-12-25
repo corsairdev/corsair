@@ -194,6 +194,10 @@ it('leaves the keys of a channel and invitation links out', async () => {
 		channel({ type: 'opsgenie', auth_key: 'private' }),
 		channel({ type: 'pagerduty', routing_key: 'private' }),
 		channel({
+			type: 'opsgenie',
+			base_url: 'https://api.example.org/private?key=private',
+		}),
+		channel({
 			type: 'webhook',
 			format: 'auto',
 			url: 'https://hooks.example.org/private',

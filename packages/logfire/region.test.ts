@@ -159,6 +159,8 @@ it('accepts a query that reads', async () => {
 		'SELECT message FROM records WHERE is_exception AND (call IS NULL)',
 		'SELECT message FROM records WHERE (merge IN (1, 2))',
 		'EXPLAIN ANALYZE SELECT 1',
+		'SELECT $1, cost$ FROM records',
+		"SELECT 1 -- it's fine\nFROM records",
 		'SELECT $$drop table x; delete from y$$ FROM records',
 		"SELECT E'it\\'s; fine' FROM records",
 		'SELECT max(updated) AS update_time, count(*) AS created FROM records',
@@ -188,9 +190,20 @@ it('accepts a query that reads', async () => {
 		"SELECT 1 /* /* */ ' */ ; DELETE FROM records --'",
 		"SELECT 1 -- it's\n; DROP TABLE records --'",
 		"SELECT 1 /* it's */; DELETE FROM records --'",
+		'SELECT 1 AS a$x$; DELETE FROM records; SELECT 1 AS b$x$',
+		'SELECT $a$ $b$; DELETE FROM records',
+		"SELECT 'open",
+		'SELECT 1 /* open',
+		'SELECT 1 ' + 'a'.repeat(100_000),
+		// Each of these took seconds when every opening was looked up to the end.
+		'SELECT ' +
+			Array.from({ length: 14_000 }, (_, i) => '$t' + i + '$').join(' '),
+		'SELECT 1 ' + 'update '.repeat(14_000) + 'set',
 		"SELECT 'a\\'; DELETE FROM records --'",
 	];
+	const start = performance.now();
 	for (const sql of bad)
 		await expect(run(sql)).rejects.toThrow('input at body.sql');
+	expect(performance.now() - start).toBeLessThan(2_000);
 	expect(spy).toHaveBeenCalledTimes(good.length);
 });

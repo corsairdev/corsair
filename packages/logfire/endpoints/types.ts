@@ -47,58 +47,99 @@ const some = <T extends z.ZodType>(schema: T) =>
 	);
 // The query route only reads, and this keeps it that way whatever the server would allow:
 // one statement that starts as a read, and no statement that changes something inside it.
-// Texts and comments are taken out in one pass, in the order in which they start, so a
-// quote inside a comment can't hide a statement. A comment inside a comment can end in
-// two places, so it is refused.
-const bare = (sql: string) =>
-	sql
-		.replace(
-			/\be'(?:[^'\\]|\\[\s\S]|'')*'|'(?:[^']|'')*'|"(?:[^"]|"")*"|\$(\w*)\$[\s\S]*?\$\1\$|--[^\r\n]*|\/\*[\s\S]*?\*\//gi,
-			(part) =>
-				part.startsWith('/*')
-					? part.includes('/*', 2)
-						? ';;'
-						: ' '
-					: part.startsWith('--')
-						? ' '
-						: "''",
-		)
-		.trim()
-		.replace(/;\s*$/, '');
+// Gives a query without its texts and comments, taken out in the order in which they
+// start, so a quote inside a comment can't hide a statement. Nothing comes back when it
+// is not certain where one of them ends.
+const NAME = /[\w$\u0080-\uffff]/;
+function bare(sql: string): string | undefined {
+	const tag = /\$(?:[A-Za-z_\u0080-\uffff][\w\u0080-\uffff]*)?\$/y;
+	let out = '';
+	let at = 0;
+	while (at < sql.length) {
+		const char = sql.charAt(at);
+		if (sql.startsWith('--', at)) {
+			while (at < sql.length && !/[\r\n]/.test(sql.charAt(at))) at++;
+			out += ' ';
+		} else if (sql.startsWith('/*', at)) {
+			const end = sql.indexOf('*/', at + 2);
+			// A comment inside a comment can end in two places.
+			if (end < 0 || sql.slice(at + 2, end).includes('/*')) return;
+			at = end + 2;
+			out += ' ';
+		} else if (char === "'" || char === '"') {
+			// E'…' is the one kind of text in which a backslash counts.
+			const escapes = char === "'" && /(^|[^\w$])e$/i.test(out.slice(-2));
+			at++;
+			while (sql.charAt(at) !== char || sql.charAt(at + 1) === char) {
+				if (at >= sql.length) return;
+				at +=
+					sql.charAt(at) === char || (escapes && sql.charAt(at) === '\\')
+						? 2
+						: 1;
+			}
+			at++;
+			out += "''";
+		} else if (char === '$') {
+			tag.lastIndex = at;
+			const mark = tag.exec(sql)?.[0];
+			if (mark) {
+				// In a$x$ it can be a part of the name or the start of a text.
+				const end = sql.indexOf(mark, at + mark.length);
+				if (end < 0 || NAME.test(sql.charAt(at - 1))) return;
+				at = end + mark.length;
+				out += "''";
+			} else {
+				at++;
+				out += char;
+			}
+		} else {
+			at++;
+			out += char;
+		}
+	}
+	return out.replace(/\s+/g, ' ').trim().replace(/ ?;$/, '');
+}
 // INTO only stands in a statement that writes. The second group is a statement that
 // starts after a bracket or after EXPLAIN.
 const CHANGES =
-	/\b(into|update\s[\s\S]*?\bset|delete\s+from|(create|drop|alter|truncate)\s+(or\s+replace\s+)?(\w+\s+)?(table|view|schema|database|function|index|catalog|role|user)|copy\s*(\(|\S+\s+to)|grant\s+\w+\s+on|revoke\s+\w+\s+on)\b|([()]|\bexplain|\banaly[sz]e|\bverbose)\s*(insert|update|delete|merge|create|drop|alter|truncate|copy|grant|revoke|call|execute)\s+(?!(is|in|not|and|or|like|ilike|between|as|asc|desc|then|else|end)\b)\w/i;
+	/\b(into|delete from|(create|drop|alter|truncate) (or replace )?(\w+ )?(table|view|schema|database|function|index|catalog|role|user)|copy ?(\(|\S{1,500} to)|grant \w+ on|revoke \w+ on)\b|([()]|\bexplain|\banaly[sz]e|\bverbose) ?(insert|update|delete|merge|create|drop|alter|truncate|copy|grant|revoke|call|execute) (?!(is|in|not|and|or|like|ilike|between|as|asc|desc|then|else|end)\b)\w/i;
+const onlyReads = (text: string) => {
+	const update = text.search(/\bupdate /i);
+	return (
+		!text.includes(';') &&
+		!CHANGES.test(text) &&
+		!(update >= 0 && /\bset\b/i.test(text.slice(update)))
+	);
+};
 const select = z
 	.string()
 	.min(1)
-	.max(100_000)
-	.refine(
-		(sql) => /^\(*\s*(select|with|show|describe|explain)\b/i.test(bare(sql)),
-		'Only a query that reads is accepted',
-	)
-	.refine(
-		(sql) => !bare(sql).includes(';') && !CHANGES.test(bare(sql)),
-		'Only one query that reads is accepted',
-	);
+	// A longer one is refused before anything looks at its text.
+	.max(100_000, { abort: true })
+	.refine((sql) => {
+		const text = bare(sql);
+		return (
+			text !== undefined &&
+			/^[( ]*(select|with|show|describe|explain)\b/i.test(text) &&
+			onlyReads(text)
+		);
+	}, 'Only one query that reads is accepted');
 // Logfire puts this into a query of its own, so it has to stay one expression.
 const condition = z
 	.string()
 	.min(1)
+	.max(20_000, { abort: true })
 	.refine((sql) => {
 		const text = bare(sql);
+		// A comment could take the rest of the query around it along.
+		if (text === undefined || /--|\/\*/.test(sql.replace(/'[^']*'/g, "''")))
+			return false;
 		let depth = 0;
 		for (const char of text) {
 			if (char === '(') depth++;
 			if (char === ')' && --depth < 0) return false;
 		}
-		return (
-			depth === 0 &&
-			!/--|\/\*/.test(sql.replace(/'(?:[^']|'')*'/g, "''")) &&
-			!text.includes(';') &&
-			!CHANGES.test(text) &&
-			!/\b(select|union)\b/i.test(text)
-		);
+		return depth === 0 && onlyReads(text) && !/\b(select|union)\b/i.test(text);
 	}, 'Only a condition such as is_exception is accepted');
 // ISO 8601, such as PT5M.
 const duration = z

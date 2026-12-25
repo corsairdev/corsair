@@ -192,7 +192,7 @@ export const routes = {
 		description:
 			'List the alerts of a project. Of their channels, keys are left out and only the host of each address shows.',
 		hide: ['*.channels.*.config.auth_key', '*.channels.*.config.routing_key'],
-		maskUrls: ['*.channels.*.config.url'],
+		maskUrls: ['*.channels.*.config.url', '*.channels.*.config.base_url'],
 	},
 	'alerts.get': {
 		method: 'GET',
@@ -202,7 +202,7 @@ export const routes = {
 		description:
 			'Read one alert with its query and channels, without the keys of the channels.',
 		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
-		maskUrls: ['channels.*.config.url'],
+		maskUrls: ['channels.*.config.url', 'channels.*.config.base_url'],
 	},
 	'alerts.create': {
 		method: 'POST',
@@ -212,7 +212,7 @@ export const routes = {
 		description:
 			'Create an alert that runs an SQL query again and again. It runs by itself and notifies the people behind its channels. With active false it waits until you turn it on.',
 		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
-		maskUrls: ['channels.*.config.url'],
+		maskUrls: ['channels.*.config.url', 'channels.*.config.base_url'],
 		tells: ['id', 'organization_id', 'project_id', 'slo_id', 'integration_id'],
 	},
 	'alerts.update': {
@@ -223,7 +223,7 @@ export const routes = {
 		description:
 			'Change an alert, or turn it on or off. Fields you leave out stay. To silence an alert, set active to false: an alert with routes still notifies the channels of its routes when channel_assignments is empty. It runs by itself and notifies the people behind its channels.',
 		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
-		maskUrls: ['channels.*.config.url'],
+		maskUrls: ['channels.*.config.url', 'channels.*.config.base_url'],
 		tells: ['id', 'organization_id', 'project_id', 'slo_id', 'integration_id'],
 	},
 	'alerts.delete': {
@@ -282,7 +282,7 @@ export const routes = {
 		description:
 			'List the notification channels, such as Slack, email and webhooks. Keys are left out, and only the host of each address shows.',
 		hide: ['*.config.auth_key', '*.config.routing_key'],
-		maskUrls: ['*.config.url'],
+		maskUrls: ['*.config.url', '*.config.base_url'],
 	},
 	'channels.get': {
 		method: 'GET',
@@ -291,7 +291,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Read one notification channel, without its keys.',
 		hide: ['config.auth_key', 'config.routing_key'],
-		maskUrls: ['config.url'],
+		maskUrls: ['config.url', 'config.base_url'],
 	},
 	'channels.create': {
 		method: 'POST',
@@ -301,7 +301,7 @@ export const routes = {
 		description:
 			'Create a channel. Alerts that use it send what they find to it, and that can be data of the app.',
 		hide: ['config.auth_key', 'config.routing_key'],
-		maskUrls: ['config.url'],
+		maskUrls: ['config.url', 'config.base_url'],
 		tells: ['id', 'organization_id', 'label', 'active', 'created_at'],
 	},
 	'channels.update': {
@@ -312,7 +312,7 @@ export const routes = {
 		description:
 			'Change a channel, or turn it on or off. A config replaces the old one. While it is off, its alerts tell nobody.',
 		hide: ['config.auth_key', 'config.routing_key'],
-		maskUrls: ['config.url'],
+		maskUrls: ['config.url', 'config.base_url'],
 		tells: ['id', 'organization_id', 'label', 'active', 'created_at'],
 	},
 	'channels.delete': {
