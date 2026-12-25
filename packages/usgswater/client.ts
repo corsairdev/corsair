@@ -192,8 +192,9 @@ async function send(
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
-	// The first line of a table names its columns. A web page is not one, even in a 200.
-	if (file && !/^\uFEFF?[\w"]/.test(bytes.subarray(0, 10).toString('utf8')))
+	// The first line of a table names its columns. A web page or a message is not one, even in a 200.
+	const isTable = /^\uFEFF?(?:"[^"\n]*"|\w+),[\w"]/;
+	if (file && !isTable.test(bytes.subarray(0, 500).toString('utf8')))
 		throw new Error('USGS Water did not send a table. Try again later.');
 	if (file)
 		return toFileOutput(bytes, 'text/csv', {

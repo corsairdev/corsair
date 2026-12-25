@@ -183,7 +183,7 @@ describe('names', () => {
 		expect(query().get('state_name')).toBe(expected);
 	});
 	it('sends groups, media and kinds of data in the capitals of USGS', async () => {
-		replies('Org_Identifier\nUSGS\n');
+		replies('Org_Identifier,Org_FormalName\nUSGS,U.S. Geological Survey\n');
 		const place = { location_ids: ['USGS-04183500'] };
 		await quality.getResults({
 			...place,
