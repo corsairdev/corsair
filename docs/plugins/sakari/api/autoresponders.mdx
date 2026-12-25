@@ -1,0 +1,262 @@
+---
+title: "Sakari API: Autoresponders"
+sidebarTitle: "Autoresponders"
+description: "Sakari API reference for Autoresponders: 5 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`autoresponders.create`
+
+Create an automatic reply. From then on Sakari texts it to everyone whose message matches, which uses the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.autoresponders.create({ match: 'HOURS', response: 'We are open 9 to 5.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `match` | `string` | Yes | What an incoming message has to match |
+| `response` | `string` | Yes | Text that is sent back |
+| `advanced` | `boolean` | No | False without it |
+| `scheduleType` | `OOO \| in office \| custom` | No | When it answers. OOO is out of office |
+| `customObject` | `Record<string, JsonValue>` | No | The schedule for custom. Copy its form from autoresponders.get, as Sakari does not document it |
+| `group` | `string` | No | Id of the group whose numbers it answers for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  match?: string | number | null,
+  response?: string | number | null,
+  advanced?: boolean | number | string | null,
+  scheduleType?: string | number | null,
+  customObject?: Record<string, JsonValue> | null,
+  group?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`autoresponders.delete`
+
+Delete an automatic reply, so matching messages get no answer from it any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.autoresponders.delete({ autoresponderId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoresponderId` | `string \| number` | Yes | Id of the autoresponder, from autoresponders.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`autoresponders.get`
+
+Get one automatic reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.autoresponders.get({ autoresponderId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoresponderId` | `string \| number` | Yes | Id of the autoresponder, from autoresponders.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  match?: string | number | null,
+  response?: string | number | null,
+  advanced?: boolean | number | string | null,
+  scheduleType?: string | number | null,
+  customObject?: Record<string, JsonValue> | null,
+  group?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`autoresponders.list`
+
+List the automatic replies of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.autoresponders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  match?: string | number | null,
+  response?: string | number | null,
+  advanced?: boolean | number | string | null,
+  scheduleType?: string | number | null,
+  customObject?: Record<string, JsonValue> | null,
+  group?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`autoresponders.update`
+
+Change an automatic reply. People get the new text from then on. Give every value you want to keep, as Sakari does not say whether left-out ones stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.autoresponders.update({ autoresponderId: 'abc123', match: 'HOURS', response: 'We are open 9 to 5.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoresponderId` | `string \| number` | Yes | Id of the autoresponder, from autoresponders.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `match` | `string` | Yes | What an incoming message has to match |
+| `response` | `string` | Yes | Text that is sent back |
+| `advanced` | `boolean` | No | False without it |
+| `scheduleType` | `OOO \| in office \| custom` | No | When it answers. OOO is out of office |
+| `customObject` | `Record<string, JsonValue>` | No | The schedule for custom. Copy its form from autoresponders.get, as Sakari does not document it |
+| `group` | `string` | No | Id of the group whose numbers it answers for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  match?: string | number | null,
+  response?: string | number | null,
+  advanced?: boolean | number | string | null,
+  scheduleType?: string | number | null,
+  customObject?: Record<string, JsonValue> | null,
+  group?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

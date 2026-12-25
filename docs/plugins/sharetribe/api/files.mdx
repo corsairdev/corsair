@@ -1,0 +1,268 @@
+---
+title: "Sharetribe API: Files"
+sidebarTitle: "Files"
+description: "Sharetribe API reference for Files: 3 `sharetribe.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDownloadUrl
+
+`files.getDownloadUrl`
+
+Get a link to download a file. It works for a short time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.files.getDownloadUrl({
+	body: { fileId: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    fileId?: number | string | null,
+    url?: string | null,
+    expiresAt?: string | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files with the result of their malware check.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.files.list({ ownerId: '3c073fae-6172-4e75-8b92-f560d58cd47c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `ownerId` | `string` | No | — |
+| `createdAtStart` | `string` | No | — |
+| `createdAtEnd` | `string` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | 100 by default. |
+| `include` | `string[]` | No | Related resources to return too, such as owner. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    name?: string | null,
+    size?: number | string | null,
+    state?: string | null,
+    verificationChecks?: {
+      type?: string | null,
+      result?: string | null
+    }[] | null,
+    requiredVerificationChecks?: string[] | null,
+    createdAt?: string | null,
+    stateUpdatedAt?: string | null,
+    deleted?: boolean | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file for a user and get its ID, to attach it to a listing or the user within an hour. Sharetribe checks it for malware first, so it can be used once files.list shows the state available.
+
+**Risk:** `write`
+
+```ts
+await corsair.sharetribe.api.files.upload({
+	ownerId: '3c073fae-6172-4e75-8b92-f560d58cd47c',
+	file: { url: 'https://example.org/manual.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `string` | Yes | The user who will own the file. |
+| `file` | `string \| object` | Yes | Up to 25 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `attributes` | `object \| null` | No | — |
+| `relationships` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string | null,
+  size?: number | string | null,
+  state?: string | null,
+  verificationChecks?: {
+    type?: string | null,
+    result?: string | null
+  }[] | null,
+  requiredVerificationChecks?: string[] | null,
+  createdAt?: string | null,
+  stateUpdatedAt?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+Record<string, {
+  data?: JsonValue
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

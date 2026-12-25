@@ -1,0 +1,432 @@
+---
+title: "Crelate API: Emails"
+sidebarTitle: "Emails"
+description: "Crelate API reference for Emails: 3 `crelate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Crelate API reference](/plugins/crelate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emails.create`
+
+Record an email in the history of a contact. Crelate files it as received or sent, by whether From or To is an address of the contact. Do not use it to write to someone.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.emails.create({
+	To: 'ana@example.com',
+	From: 'sam@example.org',
+	Subject: 'Your interview',
+	ParentId: { EntityName: 'Contacts', Id: '62bae789-24c8-4407-3f13-deab8172db08' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BCC` | `string \| null` | No | The blind carbon copy recipients of an email. |
+| `CC` | `string \| null` | No | The carbon copy recipients of an email. |
+| `Display` | `string \| null` | No | Plaintext email content. One of Display or Html may be provided. |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `From` | `string \| null` | No | Who sent an email. |
+| `Html` | `string \| null` | No | HTML email content. One of Display or Html may be provided. |
+| `ParentId` | `object \| null` | No | The parent record an email is associated with. |
+| `RegardingId` | `object \| null` | No | The job an email is regarding. |
+| `Subject` | `string \| null` | No | The subject line of an email. |
+| `To` | `string` | Yes | Who an email was sent to. |
+| `When` | `string \| string \| null` | No | Records the date and time an event occured. |
+
+<AccordionGroup>
+<Accordion title="ParentId full type">
+
+```text
+{
+  EntityName: string,
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RegardingId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Get one email.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.emails.get({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the Email activity to retrieve. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  BCC?: string | number | null,
+  CC?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  Display?: string | number | null,
+  EmailAttachmentIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  ExternalPrimaryKey?: string | number | null,
+  From?: string | number | null,
+  Html?: string | number | null,
+  Id?: string | number | null,
+  ModifiedOn?: string | number | null,
+  ParentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  RegardingId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Subject?: string | number | null,
+  To?: string | number | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerbId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  When?: string | number | null,
+  WhoAttendeeIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoBccIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoCcIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List recorded emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announced` | `boolean` | No | The announcement status to filter on. |
+| `completed` | `boolean` | No | Whether only incomplete or only complete Email should be retrieved. |
+| `created_by_id` | `string \| number` | No | Filters to Email activities created by a user. |
+| `external_primary_keys` | `string[]` | No | External Primary Keys of Emails to filter on. |
+| `from` | `string` | No | The sender's email address to filter on. |
+| `ids` | `(string \| number)[]` | No | List of comma-separated Ids to filter on. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | Email activities that have been modified after this date. |
+| `modified_before` | `string \| string` | No | Email activities that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. Highly recommended to set a sort_by if setting this. |
+| `owner_ids` | `(string \| number)[]` | No | List of comma-separated owner (user) Ids to filter on. |
+| `parent_id` | `string \| number` | No | The Id of the records this Email is parented to. |
+| `pinned` | `boolean` | No | The pinned status to filter on. |
+| `recent` | `number` | No | Email activities that have been modified in the last recent minutes. |
+| `regarding_ids` | `(string \| number)[]` | No | List of comma-separated Ids the Email should be regarded by to filter on. |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction, e.g. "FirstName asc". Default direction of ascending if not provided |
+| `to` | `string` | No | The recipient's email address to filter on. |
+| `when_after` | `string \| string` | No | Email activities whose own activity date is after this date. |
+| `when_before` | `string \| string` | No | Email activities whose own activity date is before this date. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  BCC?: string | number | null,
+  CC?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  Display?: string | number | null,
+  EmailAttachmentIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  ExternalPrimaryKey?: string | number | null,
+  From?: string | number | null,
+  Html?: string | number | null,
+  Id?: string | number | null,
+  ModifiedOn?: string | number | null,
+  ParentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  RegardingId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Subject?: string | number | null,
+  To?: string | number | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerbId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  When?: string | number | null,
+  WhoAttendeeIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoBccIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoCcIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

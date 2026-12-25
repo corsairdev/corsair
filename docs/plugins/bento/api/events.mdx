@@ -1,0 +1,151 @@
+---
+title: "Bento API: Events"
+sidebarTitle: "Events"
+description: "Bento API reference for Events: 2 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`events.export`
+
+List every event of one type, page by page. Pass meta.next_cursor back as cursor with the same filters, until it is empty. Split the period when truncated is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.events.export({ type: '$purchase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.next_cursor of the page before. |
+| `limit` | `number` | No | Rows per page. |
+| `type` | `string` | Yes | — |
+| `created_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `created_from` | `string` | No | From this moment, such as 2027-06-01T00:00:00Z. |
+| `created_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `created_until` | `string` | No | Until this moment, such as 2027-06-01T00:00:00Z. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    uuid?: string | number | null,
+    type?: string | number | null,
+    email?: string | number | null,
+    visitor_uuid?: string | number | null,
+    created_at?: string | number | null,
+    happened_at?: string | number | null,
+    data?: Record<string, JsonValue> | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | number | null,
+  limit?: number | string | null,
+  truncated?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`events.track`
+
+Record up to 1000 events for people. An event can add a person, change fields and start workflows, which may email them. The reply names the events that were refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.events.track({
+	events: [{
+		type: 'crm.deal_won',
+		email: 'customer@example.com',
+		fields: { plan: 'growth', customer: true },
+		details: {
+			deal_id: 'deal_123',
+			value: { currency: 'USD', amount: 3000 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  type: string,
+  email: string,
+  fields?: Record<string, string | number | boolean | null>,
+  details?: {
+    value?: {
+      amount: number | string,
+      currency: string
+    }
+  },
+  date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `OK \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+OK | {
+  results: number | string,
+  failed?: number | string | null,
+  errors?: {
+    index?: number | string | null,
+    error?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

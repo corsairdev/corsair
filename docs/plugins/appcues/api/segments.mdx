@@ -1,0 +1,427 @@
+---
+title: "Appcues API: Segments"
+sidebarTitle: "Segments"
+description: "Appcues API reference for Segments: 9 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUsers
+
+`segments.addUsers`
+
+Add users to a segment by ID. Users who are already in it are left alone. Live experiences that target the segment can start showing to them. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.segments.addUsers({
+	segment_id: '-MEK2A2q927bUIuhpIFT',
+	body: {
+		user_ids: ['some-id-here', 'another-user-id', 'a-third-user'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_ids: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`segments.create`
+
+Create an empty segment. Fill it with segments.addUsers.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.segments.create({
+	body: { name: 'My best friends', description: 'A complete list of my best friends' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## emailMembers
+
+`segments.emailMembers`
+
+Export the members of a segment and email a link to the file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.segments.emailMembers({
+	segment_id: '-MEK2A2q927bUIuhpIFT',
+	body: {
+		email: 'captaincues@appcues.net',
+		property_names: ['email', 'plan'],
+		format: 'json',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  property_names?: string[],
+  format?: csv | json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## exportMembers
+
+`segments.exportMembers`
+
+Export the members of a segment to a file. No email is sent. Runs in the background: get the file from jobs.get with the returned job_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.segments.exportMembers({
+	segment_id: '-MEK2A2q927bUIuhpIFT',
+	body: {
+		property_names: ['email', 'plan'],
+		format: 'json',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  property_names?: string[],
+  format?: csv | json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get one segment. Its members come from segments.exportMembers.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.segments.get({ segment_id: '-MEK2A2q927bUIuhpIFT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List user segments with their names and descriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.segments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: string | number | null,
+  description?: string | null,
+  id: string | number,
+  name?: string | null,
+  updated_at?: string | null,
+  updated_by?: string | number | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`segments.remove`
+
+Permanently delete a segment. Check first which experiences target it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.segments.remove({ segment_id: '-MEK2A2q927bUIuhpIFT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## removeUsers
+
+`segments.removeUsers`
+
+Take users out of a segment that were added by ID. Users who match the segment by its rules stay in it. Runs in the background: check jobs.get with the returned job_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.segments.removeUsers({
+	segment_id: '-MEK2A2q927bUIuhpIFT',
+	body: {
+		user_ids: ['some-id-here', 'another-user-id', 'a-third-user'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_ids: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Rename a segment or change its description. Who is in it stays the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.appcues.api.segments.update({
+	segment_id: '-MEK2A2q927bUIuhpIFT',
+	body: { description: 'An incomplete list of my best friends' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment ID, from segments.list. |
+| `body` | `object` | Yes | Send a name, a description or both. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
