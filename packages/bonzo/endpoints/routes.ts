@@ -293,7 +293,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a saved list.',
+		description:
+			'Delete a saved list. Bonzo does not say what happens to a broadcast that still uses it: check first.',
 	},
 	'lists.setPinned': {
 		method: 'POST',
@@ -424,7 +425,8 @@ export const routes = {
 		path: '/v3/broadcast-voicemails/{voicemail}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a voicemail made for a broadcast.',
+		description:
+			'Delete a voicemail made for a broadcast. Bonzo does not say what happens to a campaign or broadcast that still uses it: check first.',
 	},
 	'voicemails.list': {
 		method: 'GET',
@@ -445,7 +447,8 @@ export const routes = {
 		path: '/v3/prerecorded-voicemails/{voicemail}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a recorded voicemail.',
+		description:
+			'Delete a recorded voicemail. Bonzo does not say what happens to a campaign or broadcast that still uses it: check first.',
 	},
 	'messages.sendEmail': {
 		method: 'POST',
@@ -467,6 +470,7 @@ export const routes = {
 		path: '/v3/attachments/sms',
 		body: 'multipart',
 		files: ['attachment'],
+		maxFile: 4,
 		riskLevel: 'write',
 		description:
 			'Upload a file, up to 4 MB, for a text. The reply has its path.',
@@ -833,7 +837,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a status for prospects.',
+		description:
+			'Delete a status for prospects. Bonzo does not say what happens to prospects that have it: check first.',
 	},
 	'prospectStatuses.createSubStatus': {
 		method: 'POST',
@@ -1198,7 +1203,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a template.',
+		description:
+			'Delete a template. Bonzo does not say what happens to a campaign or pipeline stage that still uses it: check first.',
 	},
 	'templates.addSmsAttachment': {
 		method: 'POST',
@@ -1400,7 +1406,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber are switched off unless you send true.',
+			'Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber have to be sent, so that an update never switches off the do-not-call check by itself.',
 	},
 	'leadWebhooks.delete': {
 		method: 'DELETE',

@@ -11,6 +11,8 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** The most a file may weigh here, in MB. A larger one is refused before it is read. */
+	maxFile?: number;
 	/** Values this operation always sends. */
 	fixed?: Readonly<Record<string, string | number | boolean | null>>;
 	/** Path fields the body carries as well. */
@@ -98,6 +100,17 @@ function parse(text: string) {
 	}
 }
 
+/** Whether a reply is a saved record: one with an id. The id of the call itself is not one. */
+// The reply has passed no schema yet.
+const isRecord = (data: unknown) =>
+	Object.entries(Object(data)).some(
+		([name, value]) =>
+			/^id$|_id$|[a-z]I[dD]$/.test(name) &&
+			!/(request|trace|correlation)_?id$/i.test(name) &&
+			['string', 'number'].includes(typeof value) &&
+			Boolean(value),
+	);
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
@@ -105,9 +118,10 @@ function refused(route: Route, data: unknown) {
 	return (
 		success === false ||
 		ok === false ||
-		// In a read, a status can be that of the record.
+		// Beside an id, or in a read, the status is that of the record: a task can be saved as "Failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
+			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
+			!isRecord(data)) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
@@ -116,10 +130,11 @@ function refused(route: Route, data: unknown) {
 // Arguments are typed per operation; here they are looked up by name.
 function segment(name: string, value: unknown) {
 	const text = String(value ?? '');
+	const wrong = /^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/;
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(text)
+		wrong.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -162,7 +177,7 @@ async function encode(
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
+			maxBytes: (route.maxFile ?? 100) * MB,
 			httpsOnly: true,
 		});
 		headers['Content-Type'] = file.contentType;
@@ -187,7 +202,7 @@ async function encode(
 				// The input schema for a file field is FileInputSchema.
 				(
 					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
+						maxBytes: (route.maxFile ?? 100) * MB,
 						httpsOnly: true,
 					})
 				).file,

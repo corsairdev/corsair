@@ -91,8 +91,8 @@ pnpm add @corsair-dev/bonzo
 | `leadWebhooks.get` | `bonzo.api.leadWebhooks.get` | `read` | Get one webhook that takes in leads. |
 | `leadWebhooks.getOrCreate` | `bonzo.api.leadWebhooks.getOrCreate` | `destructive` | Get the webhook that takes in leads for an integration, or create it when there is none. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
 | `leadWebhooks.list` | `bonzo.api.leadWebhooks.list` | `read` | List the webhooks that take in leads from other systems. |
-| `leadWebhooks.update` | `bonzo.api.leadWebhooks.update` | `destructive` | Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber are switched off unless you send true. |
-| `lists.delete` | `bonzo.api.lists.delete` | `destructive` | Delete a saved list. |
+| `leadWebhooks.update` | `bonzo.api.leadWebhooks.update` | `destructive` | Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber have to be sent, so that an update never switches off the do-not-call check by itself. |
+| `lists.delete` | `bonzo.api.lists.delete` | `destructive` | Delete a saved list. Bonzo does not say what happens to a broadcast that still uses it: check first. |
 | `lists.list` | `bonzo.api.lists.list` | `read` | List saved lists. For type the reference gives numbers without names: read an existing record to see which one you need. |
 | `lists.setPinned` | `bonzo.api.lists.setPinned` | `write` | Pin a saved list, or unpin it. |
 | `messages.call` | `bonzo.api.messages.call` | `destructive` | Call the prospect with this phone number. |
@@ -147,7 +147,7 @@ pnpm add @corsair-dev/bonzo
 | `prospects.update` | `bonzo.api.prospects.update` | `destructive` | Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person. Tags cannot be sent here: look at them afterwards. Bonzo does not say whether an opt-out survives a new phone number or email: check do-not-contact afterwards. |
 | `prospectStatuses.create` | `bonzo.api.prospectStatuses.create` | `write` | Create a status for prospects, with sub-statuses if you like. |
 | `prospectStatuses.createSubStatus` | `bonzo.api.prospectStatuses.createSubStatus` | `write` | Add a sub-status to a status. |
-| `prospectStatuses.delete` | `bonzo.api.prospectStatuses.delete` | `destructive` | Delete a status for prospects. |
+| `prospectStatuses.delete` | `bonzo.api.prospectStatuses.delete` | `destructive` | Delete a status for prospects. Bonzo does not say what happens to prospects that have it: check first. |
 | `prospectStatuses.deleteSubStatus` | `bonzo.api.prospectStatuses.deleteSubStatus` | `destructive` | Delete a sub-status. |
 | `prospectStatuses.list` | `bonzo.api.prospectStatuses.list` | `read` | List the statuses of prospects with their sub-statuses. |
 | `prospectStatuses.update` | `bonzo.api.prospectStatuses.update` | `write` | Rename a status for prospects. Send every value you want to keep, because Bonzo does not say what happens to those left out. business_tag is one of them. |
@@ -182,7 +182,7 @@ pnpm add @corsair-dev/bonzo
 | `templates.copyVoicemail` | `bonzo.api.templates.copyVoicemail` | `destructive` | Put the recording of one voicemail template in another. It takes the place of the recording there. |
 | `templates.create` | `bonzo.api.templates.create` | `write` | Create a template that is not public. templates.update can share it. For target_type the reference gives numbers without names: read an existing record to see which one you need. |
 | `templates.createFolder` | `bonzo.api.templates.createFolder` | `write` | Create a folder for templates. |
-| `templates.delete` | `bonzo.api.templates.delete` | `destructive` | Delete a template. |
+| `templates.delete` | `bonzo.api.templates.delete` | `destructive` | Delete a template. Bonzo does not say what happens to a campaign or pipeline stage that still uses it: check first. |
 | `templates.deleteFolder` | `bonzo.api.templates.deleteFolder` | `destructive` | Delete a folder of templates. Bonzo does not say what happens to the templates in it. |
 | `templates.list` | `bonzo.api.templates.list` | `read` | List message and task templates. For target_type and visibility the reference gives numbers without names: read an existing record to see which one you need. |
 | `templates.listFolders` | `bonzo.api.templates.listFolders` | `read` | List the folders of templates. The reference gives numbers without names: read an existing record to see which one you need. |
@@ -202,8 +202,8 @@ pnpm add @corsair-dev/bonzo
 | `videos.listFolders` | `bonzo.api.videos.listFolders` | `read` | List the folders of videos. |
 | `videos.renameFolder` | `bonzo.api.videos.renameFolder` | `write` | Rename a folder of videos. |
 | `videos.update` | `bonzo.api.videos.update` | `destructive` | Change a video. is_public and the share fields decide who can watch it. Send every value you want to keep, because Bonzo does not say what happens to those left out. |
-| `voicemails.delete` | `bonzo.api.voicemails.delete` | `destructive` | Delete a recorded voicemail. |
-| `voicemails.deleteBroadcast` | `bonzo.api.voicemails.deleteBroadcast` | `destructive` | Delete a voicemail made for a broadcast. |
+| `voicemails.delete` | `bonzo.api.voicemails.delete` | `destructive` | Delete a recorded voicemail. Bonzo does not say what happens to a campaign or broadcast that still uses it: check first. |
+| `voicemails.deleteBroadcast` | `bonzo.api.voicemails.deleteBroadcast` | `destructive` | Delete a voicemail made for a broadcast. Bonzo does not say what happens to a campaign or broadcast that still uses it: check first. |
 | `voicemails.list` | `bonzo.api.voicemails.list` | `read` | List your recorded voicemails. |
 | `voicemails.update` | `bonzo.api.voicemails.update` | `write` | Rename a recorded voicemail. Whether it is shown (is_visible) cannot be sent here: look at it afterwards. |
 | `voicemails.updateBroadcast` | `bonzo.api.voicemails.updateBroadcast` | `write` | Rename a voicemail made for a broadcast. Whether it is shown (is_visible) cannot be sent here: look at it afterwards. |

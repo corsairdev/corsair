@@ -1,7 +1,11 @@
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { bonzo, bonzoEndpointInputSchemas as inputs } from './index';
 
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return { ...actual, resolveFileInput: jest.fn(actual.resolveFileInput) };
+});
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
 	mock.mockReset().mockRejectedValue(new Error('offline'));
@@ -99,6 +103,8 @@ test('hides what a callback address can hold and refuses the mark', async () => 
 			enabled: true,
 			update_duplicates: false,
 			reattach_duplicates: false,
+			run_enrichment: false,
+			run_scrubber: true,
 			callback_url: 'https://crm.example/[set]',
 		}),
 	).rejects.toThrow('Give the whole value');
@@ -156,7 +162,10 @@ test('a lead webhook says what happens to people who are there already', async (
 	for (const [id, more] of [
 		['leadWebhooks.create', {}],
 		['leadWebhooks.getOrCreate', {}],
-		['leadWebhooks.update', { webhook: '41' }],
+		[
+			'leadWebhooks.update',
+			{ webhook: '41', run_enrichment: false, run_scrubber: true },
+		],
 	] as const) {
 		expect(inputs[id].safeParse({ ...base, ...more, ...choices }).success).toBe(
 			true,
@@ -184,6 +193,7 @@ test('a lead webhook says what happens to people who are there already', async (
 });
 
 test('optional parts of a path take one record only', () => {
+	// Any value goes in, to see what the schema refuses.
 	const send = (conversation: unknown) =>
 		inputs['conversations.sendToGroup'].safeParse({
 			prospect: 1042,
@@ -231,4 +241,58 @@ test('a refused purchase is not a bought number', async () => {
 	}
 	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	await expect(api.team.deleteMember({ user: 12 })).resolves.toBeNull();
+});
+
+test('a picture for a text stops at 4 MB, before it is read or sent', async () => {
+	const MB = 1024 * 1024;
+	const attachment = (bytes: number) => ({
+		base64: Buffer.alloc(bytes).toString('base64'),
+		filename: 'rates.png',
+		contentType: 'image/png',
+	});
+	await expect(
+		api.messages.uploadSmsAttachment({ attachment: attachment(4 * MB + 1) }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ path: 'sms/1.png' }));
+	await expect(
+		api.messages.uploadSmsAttachment({ attachment: attachment(4 * MB) }),
+	).resolves.toEqual({ path: 'sms/1.png' });
+	// The download of an address gets the same limit, so a larger file is refused by its stated size.
+	const file = jest.mocked(resolveFileInput);
+	file.mockClear();
+	file.mockRejectedValueOnce(new Error('too large'));
+	const url = 'https://example.org/large.png';
+	await expect(
+		api.messages.uploadSmsAttachment({ attachment: { url } }),
+	).rejects.toThrow('too large');
+	expect(file).toHaveBeenCalledWith(
+		{ url },
+		{ maxBytes: 4 * MB, httpsOnly: true },
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+test('an update of a lead webhook never switches off the do-not-call check by itself', () => {
+	const args = {
+		webhook: '41',
+		name: 'Form',
+		business_id: '77',
+		enabled: true,
+		update_duplicates: false,
+		reattach_duplicates: false,
+		run_enrichment: false,
+		run_scrubber: true,
+	};
+	const update = (more: object) =>
+		inputs['leadWebhooks.update'].safeParse({ ...args, ...more });
+	expect(update({}).data).toMatchObject({
+		run_enrichment: false,
+		run_scrubber: true,
+	});
+	for (const name of ['run_scrubber', 'run_enrichment'])
+		expect([name, update({ [name]: undefined }).success]).toEqual([
+			name,
+			false,
+		]);
 });

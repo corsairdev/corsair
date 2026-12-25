@@ -2949,15 +2949,13 @@ export const bonzoEndpointInputSchemas = {
 			.describe('Address Bonzo calls back.'),
 		run_scrubber: z
 			.boolean()
-			.default(false)
 			.describe(
-				'Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Off unless you say true.',
+				'Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Send the value it has now, unless you want to change it: false lets leads in without the check.',
 			),
 		run_enrichment: z
 			.boolean()
-			.default(false)
 			.describe(
-				'Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Off unless you say true.',
+				'Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Send the value it has now, unless you want to change it.',
 			),
 		fields: z.array(z.string().max(32)).nullable().optional(),
 	}),

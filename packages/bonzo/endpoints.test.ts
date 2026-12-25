@@ -237,6 +237,17 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			expect(error.message).toContain('Check the outcome before retrying.');
 			expect(error.message).not.toContain('private');
 		}
+		// Even beside an id, a failure is no success where nothing should come back.
+		const record = { id: 7, status: 'failed' };
+		if (
+			!(bonzoEndpointSchemas[c.id].output as z.ZodType).safeParse(record)
+				.success
+		) {
+			mock.mockResolvedValueOnce(Response.json(record));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
 	}
 });
 
@@ -294,6 +305,28 @@ it('takes no refusal inside a good status for a result', async () => {
 			expect(error.message).toContain('the answer reports an error');
 			expect(error.message).not.toContain('private');
 		}
+	}
+});
+
+it('tells a refused change from a record whose own status is "Failed"', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		for (const status of ['error', 'failed'])
+			for (const more of [{}, { request_id: 'r1' }, { id: null }]) {
+				mock.mockResolvedValueOnce(Response.json({ status, ...more }));
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					'the answer reports an error',
+				);
+			}
+		mock.mockResolvedValueOnce(Response.json({ id: 7, status: 'Failed' }));
+		const words = await call(c.id, c.args).then(
+			() => 'done',
+			(e: Error) => e.message,
+		);
+		expect(words).not.toContain('the answer reports an error');
 	}
 });
 
