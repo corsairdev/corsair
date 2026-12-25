@@ -61,8 +61,11 @@ it('signs in once for calls that arrive together and keeps the token', async () 
 		String(url) === TOKEN_URL ? token('first') : Response.json(good),
 	);
 	const api = client('client-1', 'secret');
-	await Promise.all([api.companies.list({}), api.companies.list({})]);
-	await api.companies.list({});
+	await Promise.all([
+		api.companies.list({ offset: 0, limit: 100 }),
+		api.companies.list({ offset: 0, limit: 100 }),
+	]);
+	await api.companies.list({ offset: 0, limit: 100 });
 	expect(signIns(spy)).toHaveLength(1);
 	const [call] = signIns(spy);
 	expect(call![1]?.method).toBe('POST');
@@ -101,7 +104,7 @@ it('replaces a refused token once and gives up on the second refusal', async () 
 				);
 	});
 	const api = client('client-2', 'secret');
-	await api.companies.list({});
+	await api.companies.list({ offset: 0, limit: 100 });
 	expect(seen).toEqual(['Bearer t1', 'Bearer t2']);
 	mock().mockImplementation(async (url) =>
 		String(url) === TOKEN_URL
@@ -122,7 +125,7 @@ it('replaces a refused token once and gives up on the second refusal', async () 
 				),
 	);
 	await expect(
-		client('client-3', 'secret').companies.list({}),
+		client('client-3', 'secret').companies.list({ offset: 0, limit: 100 }),
 	).rejects.toMatchObject({ status: 401 });
 });
 it.each([
@@ -133,7 +136,7 @@ it.each([
 		Response.json({ error, error_description: 'private' }, { status }),
 	);
 	const refused = await client('client-bad' + status, 'secret')
-		.companies.list({})
+		.companies.list({ offset: 0, limit: 100 })
 		.catch((e) => e);
 	expect(refused).toMatchObject({ status: 401 });
 	expect(refused.message).toContain('Check the client ID and client secret');
@@ -141,38 +144,57 @@ it.each([
 });
 it('names what is missing or malformed before a request, without repeating it', async () => {
 	const spy = mock();
-	await expect(client('client').companies.list({})).rejects.toThrow('api_key');
-	await expect(client(undefined, 'secret').companies.list({})).rejects.toThrow(
-		'client_id',
-	);
+	await expect(
+		client('client').companies.list({ offset: 0, limit: 100 }),
+	).rejects.toThrow('api_key');
+	await expect(
+		client(undefined, 'secret').companies.list({ offset: 0, limit: 100 }),
+	).rejects.toThrow('client_id');
 	const error = await client('client', 'bad\nsecret')
-		.companies.list({})
+		.companies.list({ offset: 0, limit: 100 })
 		.catch((e) => e);
 	expect(String(error)).toContain('api_key');
 	expect(String(error)).not.toContain('bad');
 	expect(spy).not.toHaveBeenCalled();
 });
-it('takes the secret and the client ID each from where it is saved', async () => {
-	const db = createTestDatabase();
-	const spy = mock().mockImplementation(async (url) =>
-		String(url) === TOKEN_URL ? token('mixed') : Response.json(good),
-	);
-	try {
-		await createIntegrationAndAccount(db.db, 'paychex', 'default');
-		const app = createCorsair({
-			plugins: [paychex({ key: 'option', clientId: 'from-options' })],
-			database: db.db,
-			kek: randomBytes(32).toString('base64'),
-		});
-		await app.keys.paychex.issue_new_dek();
-		await app.paychex.keys.issue_new_dek();
-		await app.paychex.keys.set_api_key('stored');
-		await app.paychex.api.companies.list({});
-		expect(form(signIns(spy)[0]!)).toMatchObject({
-			client_id: 'from-options',
-			client_secret: 'stored',
-		});
-	} finally {
-		db.cleanup();
-	}
-});
+it.each(['api_key', 'client_id'] as const)(
+	'uses no option beside a saved %s',
+	async (saved) => {
+		const db = createTestDatabase();
+		const spy = mock().mockImplementation(async (url) =>
+			String(url) === TOKEN_URL ? token('mixed') : Response.json(good),
+		);
+		try {
+			await createIntegrationAndAccount(db.db, 'paychex', 'default');
+			const app = createCorsair({
+				plugins: [paychex({ key: 'option', clientId: 'for-' + saved })],
+				database: db.db,
+				kek: randomBytes(32).toString('base64'),
+			});
+			await app.keys.paychex.issue_new_dek();
+			const { keys, api } = app.paychex;
+			await keys.issue_new_dek();
+			await api.companies.list({ offset: 0, limit: 100 });
+			expect(form(signIns(spy)[0]!)).toMatchObject({
+				client_id: 'for-' + saved,
+				client_secret: 'option',
+			});
+			spy.mockClear();
+			if (saved === 'api_key') await keys.set_api_key('stored');
+			else await keys.set_client_id('stored');
+			await expect(
+				api.companies.list({ offset: 0, limit: 100 }),
+			).rejects.toThrow(saved === 'api_key' ? 'client_id' : 'api_key');
+			expect(spy).not.toHaveBeenCalled();
+			await keys.set_api_key('stored');
+			await keys.set_client_id('stored-' + saved);
+			await api.companies.list({ offset: 0, limit: 100 });
+			expect(form(signIns(spy)[0]!)).toMatchObject({
+				client_id: 'stored-' + saved,
+				client_secret: 'stored',
+			});
+		} finally {
+			db.cleanup();
+		}
+	},
+);

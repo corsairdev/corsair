@@ -14,7 +14,7 @@ import { errorHandlers } from './error-handlers';
 // auth.ts has tests of its own.
 jest.mock('./auth', () => ({
 	accessToken: async () => 'mock-access',
-	forget: async () => undefined,
+	forget: () => undefined,
 }));
 
 // Requests and replies differ by operation. Each one goes through its own schema.
@@ -191,16 +191,16 @@ it('keeps the status and the wait of an error whose text breaks off', async () =
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).not.toContain('private');
 });
-it('names the refused fields and keeps their messages out', async () => {
-	mock().mockResolvedValueOnce(
-		Response.json(
-			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
-			{ status: 422 },
-		),
-	);
-	const { message } = await refusal(byRisk('destructive'));
-	expect(message).toContain('Fields: items.4.name.');
-	expect(message).not.toContain('private');
+it('repeats nothing of an error but a code of the reference', async () => {
+	for (const code of ['432066789', 'sam@example.org', 'API-40x', 'W1'])
+		for (const body of [
+			{ errors: [{ code, description: 'private' }] },
+			{ error: code },
+		]) {
+			mock().mockResolvedValueOnce(Response.json(body, { status: 400 }));
+			const { message } = await refusal(byRisk('destructive'));
+			expect(message).toMatch(/Check the request fields\.$/);
+		}
 });
 it('does not take an empty answer or a refused token for a working sign-in', async () => {
 	const check = cases.find((c) => c.id === 'companies.list')!;
@@ -266,6 +266,40 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			expect(error.message).not.toContain('private');
 		}
 });
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"success":"false"}',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		else if (!mayBeEmpty) words.push('{}');
+		for (const body of words) {
+			mock().mockResolvedValueOnce(new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+it('keeps a saved record whose own status is a failure', async () => {
+	const saved = cases.filter(
+		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+	);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		// Every reply here is an object, which the filter above can't tell TypeScript.
+		const { status: _, ...record } = c.response as Json;
+		mock().mockResolvedValueOnce(Response.json({ ...record, state: 'failed' }));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+	}
+});
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
 	'checks.createForWorker',
@@ -275,7 +309,8 @@ it.each([
 	'workerPayComponents.create',
 	'workers.setStatus',
 	'federalTax.update',
-	'stateTaxes.add',
+	'stateTaxes.update',
+	'workers.create',
 	'checks.deleteAllFromApp',
 ] as const)('%s needs approval', (id) => {
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
@@ -310,7 +345,7 @@ it.each<[string, Json, string]>([
 	[
 		'directDeposits.update',
 		{ workerId: 'a', directDepositId: 'b', body: { accountNumber: '1' } },
-		'body',
+		'body. It does not take accountNumber',
 	],
 	[
 		'workers.create',
@@ -319,7 +354,7 @@ it.each<[string, Json, string]>([
 			body: [
 				{
 					workerType: 'EMPLOYEE',
-					name: { familyName: 'Lee' },
+					name: { givenName: 'Ann', familyName: 'Lee' },
 					legalId: { legalIdType: 'SSN', legalIdValue: '***6789' },
 				},
 			],
@@ -329,7 +364,7 @@ it.each<[string, Json, string]>([
 	[
 		'directDeposits.updateMany',
 		{ workerId: 'a', body: [{ directDepositId: 'b', accountNumber: '1' }] },
-		'body.0',
+		'body.0. It does not take accountNumber',
 	],
 	[
 		'workers.setStatus',
@@ -337,12 +372,907 @@ it.each<[string, Json, string]>([
 			workerId: 'a',
 			body: { currentStatus: { effectiveDate: '2026-01-01T00:00:00Z' } },
 		},
-		'body.currentStatus.statusType',
+		'body.currentStatus.statusType. Needed',
 	],
 	[
-		'payRates.create',
-		{ workerId: 'a', body: { rateType: 'HOURLY_RATE', amount: '$1,000' } },
-		'body.amount',
+		'workers.setStatus',
+		{ workerId: 'a', body: { currentStatus: { statusType: 'TERMINATED' } } },
+		'body.currentStatus.effectiveDate. Needed',
+	],
+	['workers.create', { companyId: 'a', body: [] }, 'body'],
+	[
+		'workers.create',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerType: 'EMPLOYEE',
+					name: { givenName: 'Ann', familyName: 'Lee' },
+				},
+				{
+					workerType: 'EMPLOYEE',
+					name: { givenName: 'Ann', familyName: 'Lee' },
+				},
+			],
+		},
+		'body.0.workerCorrelationId. Needed when there are several',
+	],
+	[
+		'workers.create',
+		{
+			companyId: 'a',
+			body: [{ workerType: 'EMPLOYEE', name: { familyName: 'Lee' } }],
+		},
+		'body.0.name.givenName. Needed',
+	],
+	[
+		'workers.create',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerType: 'CONTRACTOR',
+					name: { givenName: 'Ann', familyName: 'Lee' },
+				},
+			],
+		},
+		'body.0.workerType',
+	],
+	[
+		'workers.create',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerType: 'EMPLOYEE',
+					name: { givenName: 'Ann', familyName: 'Lee' },
+					currentStatus: { statusType: 'ACTIVE' },
+				},
+			],
+		},
+		'body.0. It does not take currentStatus',
+	],
+	[
+		'workers.update',
+		{ workerId: 'a', body: { currentStatus: { statusType: 'TERMINATED' } } },
+		'body. It does not take currentStatus',
+	],
+	[
+		'workers.update',
+		{ workerId: 'a', body: {} },
+		'body. Give at least one field',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: { earnings: [{ componentId: '1', payAmount: '10.00' }] },
+		},
+		'body.payPeriodId',
+	],
+	[
+		'checks.createForWorker',
+		{ workerId: 'a', body: { payPeriodId: '1', earnings: [] } },
+		'body.earnings',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: { payPeriodId: '1', earnings: [{ payAmount: '5' }] },
+		},
+		'body.earnings.0.componentId',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: { payPeriodId: '1', earnings: [{ componentId: '1' }] },
+		},
+		'body.earnings.0. Say how it is paid with payHours, payUnits, payAmount or payRateId',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payRate: '20' }],
+			},
+		},
+		'body.earnings.0. payRate needs payHours or payUnits',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payAmount: '80', payHours: '2' }],
+			},
+		},
+		'body.earnings.0. payHours or payUnits beside payAmount need memoed true',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [
+					{ componentId: '1', payAmount: '80', payHours: '2', payRate: '40' },
+				],
+			},
+		},
+		'body.earnings.0. payAmount takes no payRate and no payRateId',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payHours: '2', payUnits: '3' }],
+			},
+		},
+		'body.earnings.0. Give payHours or payUnits, not both',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [
+					{ componentId: '1', payHours: '2', payRate: '3', payRateId: '4' },
+				],
+			},
+		},
+		'body.earnings.0. Give payRate or payRateId, not both',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payHours: '2', memoed: true }],
+			},
+		},
+		'body.earnings.0. memoed goes with payAmount, or with payHours and the payRateId of a salary',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payAmount: '-500' }],
+			},
+		},
+		'body.earnings.0.payAmount',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payAmount: '50000' }],
+			},
+		},
+		'body.earnings.0.payAmount',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payHours: '-1' }],
+			},
+		},
+		'body.earnings.0.payHours',
+	],
+	[
+		'checks.createForWorker',
+		{
+			workerId: 'a',
+			body: {
+				payPeriodId: '1',
+				earnings: [{ componentId: '1', payAmount: '10.00' }],
+				deductions: [{ componentId: '1' }],
+			},
+		},
+		'body.deductions.0. Say how it is paid with payHours, payUnits, payAmount or payRateId',
+	],
+	[
+		'checks.createForCompany',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '0',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '2',
+					checkCorrelationId: '1',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+			],
+		},
+		'body.1.payPeriodId. All checks of one call need the same pay period',
+	],
+	[
+		'checks.createForCompany',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: 'x',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: 'x',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+			],
+		},
+		'body.1.checkCorrelationId. Used twice',
+	],
+	[
+		'checks.createForCompany',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '0',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '1',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '2',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '3',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '4',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '5',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '6',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '7',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '8',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '9',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '10',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '11',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '12',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '13',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '14',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '15',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '16',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '17',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '18',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '19',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '20',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '21',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '22',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '23',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '24',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '25',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '26',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '27',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '28',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '29',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '30',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '31',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '32',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '33',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '34',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '35',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '36',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '37',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '38',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '39',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '40',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '41',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '42',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '43',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '44',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '45',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '46',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '47',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '48',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '49',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '50',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '51',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '52',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '53',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '54',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '55',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '56',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '57',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '58',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '59',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '60',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '61',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '62',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '63',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '64',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '65',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '66',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '67',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '68',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '69',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '70',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '71',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '72',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '73',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '74',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '75',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '76',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '77',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '78',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '79',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '80',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '81',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '82',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '83',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '84',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '85',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '86',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '87',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '88',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '89',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '90',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '91',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '92',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '93',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '94',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '95',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '96',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '97',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '98',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '99',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '100',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+			],
+		},
+		'body',
+	],
+	[
+		'checks.createForCompany',
+		{
+			companyId: 'a',
+			body: [
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '0',
+					earnings: [{ componentId: '1', payAmount: '10.00' }],
+				},
+				{
+					workerId: 'w',
+					payPeriodId: '1',
+					checkCorrelationId: '1',
+					earnings: [{ componentId: '1', payRate: '9' }],
+				},
+			],
+		},
+		'body.1.earnings.0. payRate needs payHours or payUnits',
+	],
+	[
+		'checks.addComponent',
+		{ checkId: 'a', body: { componentId: '1' } },
+		'body. Say how it is paid with payHours, payUnits, payAmount or payRateId',
+	],
+	[
+		'checks.updateComponent',
+		{ checkId: 'a', checkComponentId: 'b', body: { payRate: '9' } },
+		'body. payRate needs payHours or payUnits',
 	],
 	[
 		'directDeposits.create',
@@ -355,44 +1285,410 @@ it.each<[string, Json, string]>([
 				accountNumber: '1',
 			},
 		},
-		'body.value',
+		'body.value. Needed with the type',
 	],
-	['jobs.list', { companyId: 'a', asof: '2026-02-30T00:00:00Z' }, 'asof'],
-	['workers.create', { companyId: 'a', body: [] }, 'body'],
 	[
-		'workers.create',
+		'directDeposits.create',
 		{
-			companyId: 'a',
+			workerId: 'a',
+			body: {
+				paymentType: 'REMAINDER',
+				accountType: 'CHECKING',
+				routingNumber: '122100024',
+				accountNumber: '1',
+				value: 5,
+			},
+		},
+		'body.value. REMAINDER takes no value',
+	],
+	[
+		'directDeposits.update',
+		{
+			workerId: 'a',
+			directDepositId: 'b',
+			body: { paymentType: 'PERCENTAGE', value: 500 },
+		},
+		'body.value. A percentage is 0 to 100',
+	],
+	[
+		'directDeposits.update',
+		{
+			workerId: 'a',
+			directDepositId: 'b',
+			body: { paymentType: 'FLAT_DOLLAR_AMOUNT', value: -5 },
+		},
+		'body.value. Use a plain number, such as 75 or 100.50',
+	],
+	[
+		'directDeposits.update',
+		{
+			workerId: 'a',
+			directDepositId: 'b',
+			body: { paymentType: 'FLAT_DOLLAR_AMOUNT', value: 0 },
+		},
+		'body.value. Has to be above 0',
+	],
+	[
+		'directDeposits.update',
+		{
+			workerId: 'a',
+			directDepositId: 'b',
+			body: { paymentType: 'FLAT_DOLLAR_AMOUNT', value: 'one hundred' },
+		},
+		'body.value. Use a plain number, such as 75 or 100.50',
+	],
+	[
+		'directDeposits.update',
+		{
+			workerId: 'a',
+			directDepositId: 'b',
+			body: { paymentType: 'FLAT_DOLLAR_AMOUNT', value: '' },
+		},
+		'body.value. Use a plain number, such as 75 or 100.50',
+	],
+	[
+		'directDeposits.update',
+		{
+			workerId: 'a',
+			directDepositId: 'b',
+			body: { paymentType: 'PERCENTAGE' },
+		},
+		'body.value. Needed with the type',
+	],
+	[
+		'directDeposits.update',
+		{ workerId: 'a', directDepositId: 'b', body: { value: 75 } },
+		'body.paymentType. Needed with value: dollars or percent',
+	],
+	[
+		'directDeposits.updateMany',
+		{
+			workerId: 'a',
 			body: [
-				{ workerType: 'EMPLOYEE', name: { familyName: 'Lee' } },
-				{ workerType: 'EMPLOYEE', name: { familyName: 'Lee' } },
+				{ directDepositId: 'b', paymentType: 'PERCENTAGE', value: 60 },
+				{ directDepositId: 'c', paymentType: 'PERCENTAGE', value: 50 },
 			],
 		},
-		'body.workerCorrelationId',
+		'body. The percentages add up to more than 100',
 	],
 	[
-		'workers.update',
-		{ workerId: 'a', body: { currentStatus: { statusType: 'TERMINATED' } } },
-		'body',
+		'directDeposits.updateMany',
+		{
+			workerId: 'a',
+			body: [
+				{ directDepositId: 'b', paymentType: 'REMAINDER' },
+				{ directDepositId: 'b', nickname: 'x' },
+			],
+		},
+		'body.1.directDepositId. Used twice',
 	],
-	['workers.update', { workerId: 'a', body: {} }, 'body'],
 	[
-		'checks.createForWorker',
-		{ workerId: 'a', body: { earnings: [] } },
-		'body.payPeriodId',
+		'directDeposits.updateMany',
+		{ workerId: 'a', body: [{ directDepositId: 'b' }] },
+		'body.0. Give at least one field to change',
+	],
+	[
+		'workerPayComponents.update',
+		{
+			workerId: 'a',
+			workerComponentId: 'b',
+			body: { calculationType: 'PERCENTAGE', calculationBaseId: 'c' },
+		},
+		'body.value. Needed with the type',
+	],
+	[
+		'workerPayComponents.update',
+		{ workerId: 'a', workerComponentId: 'b', body: { value: 250 } },
+		'body.calculationType. Needed with value: dollars or percent',
+	],
+	[
+		'workerPayComponents.update',
+		{
+			workerId: 'a',
+			workerComponentId: 'b',
+			body: { calculationType: 'PERCENTAGE', value: 5 },
+		},
+		'body.calculationBaseId. Needed unless calculationType is FLAT_DOLLAR_AMOUNT',
+	],
+	[
+		'workerPayComponents.updateMany',
+		{ workerId: 'a', body: [{ workerComponentId: 'b' }] },
+		'body.0. Give at least one field to change',
+	],
+	[
+		'workerPayComponents.create',
+		{
+			workerId: 'a',
+			body: { componentId: '1', value: 5, startDate: '2026-01-01T00:00:00Z' },
+		},
+		'body.calculationType',
 	],
 	[
 		'payRates.create',
 		{ workerId: 'a', body: { rateType: 'HOURLY_RATE' } },
 		'body.amount',
 	],
-	['payPeriods.list', { companyId: 'a', from: '2026-01-01T00:00:00Z' }, 'to'],
+	[
+		'payRates.create',
+		{ workerId: 'a', body: { rateType: 'HOURLY_RATE', amount: '$1,000' } },
+		'body.amount',
+	],
+	[
+		'payRates.create',
+		{ workerId: 'a', body: { rateType: 'HOURLY_RATE', amount: '-40' } },
+		'body.amount',
+	],
+	[
+		'payRates.create',
+		{ workerId: 'a', body: { rateType: 'HOURLY_RATE', amount: '0.00' } },
+		'body.amount',
+	],
+	[
+		'payRates.create',
+		{
+			workerId: 'a',
+			body: {
+				rateType: 'HOURLY_RATE',
+				amount: '40',
+				effectiveDate: 'next monday',
+			},
+		},
+		'body.effectiveDate',
+	],
+	[
+		'payRates.update',
+		{ workerId: 'a', rateId: 'b', body: { rateType: 'ANNUAL_SALARY' } },
+		'body.amount. Give rateType and amount together',
+	],
+	[
+		'federalTax.update',
+		{ workerId: 'a', body: { extraWithholdingAmount: 'lots' } },
+		'body.extraWithholdingAmount',
+	],
+	[
+		'federalTax.update',
+		{
+			workerId: 'a',
+			body: { extraWithholdingAmount: '5', overrideWithholdingAmount: '9' },
+		},
+		'body. An override amount goes with no other extra withholding',
+	],
+	[
+		'federalTax.update',
+		{ workerId: 'a', body: { extraWithholdingPercentage: '500' } },
+		'body.extraWithholdingPercentage',
+	],
+	['jobs.list', { companyId: 'a', asof: '2026-02-30T00:00:00Z' }, 'asof'],
+	[
+		'payPeriods.list',
+		{ companyId: 'a', from: '2026-01-01T00:00:00Z' },
+		'to. Give from and to together',
+	],
+	[
+		'workers.list',
+		{ companyId: 'a', limit: 100 },
+		'offset. Give offset and limit together',
+	],
+	[
+		'workers.list',
+		{ companyId: 'a', offset: 0, limit: 100, familyname: 'Lee' },
+		'offset. Paychex does not take this together with givenname, familyname, legallastfour',
+	],
+	[
+		'workers.list',
+		{ companyId: 'a', employeeid: '7', locationid: '8' },
+		'locationid. Paychex does not take this together with employeeid',
+	],
+	['companies.list', { offset: 0 }, 'limit. Give offset and limit together'],
+	[
+		'checks.listForCompany',
+		{
+			companyId: 'a',
+			payperiodid: '1',
+			processed: false,
+			offset: 0,
+			limit: 50,
+		},
+		'limit. Only processed checks come in pages',
+	],
+	['checks.listForWorker', { workerId: 'a', payperiodid: '1' }, 'processed'],
 	['checks.deleteAllFromApp', {}, 'payperiodid'],
-	['stateTaxes.update', { workerId: 'a', workerTaxId: 'b', body: {} }, 'body'],
 	[
 		'stateTaxes.update',
-		{ workerId: 'a', workerTaxId: 'b/c', body: { isResidentState: true } },
-		'workerTaxId',
+		{ workerId: 'a', body: {} },
+		'body. Give add, change or both',
+	],
+	[
+		'stateTaxes.update',
+		{ workerId: 'a', body: { change: [{ workerTaxId: 'b' }] } },
+		'body.change.0. Give at least one field to change',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: { change: [{ workerTaxId: 'b/c', isResidentState: true }] },
+		},
+		'body.change.0.workerTaxId',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+					},
+				],
+				change: [{ workerTaxId: 'b', stateAllocationPercent: 80 }],
+			},
+		},
+		'body. The shares add up to more than 100',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: true,
+					},
+				],
+				change: [{ workerTaxId: 'b', isResidentState: true }],
+			},
+		},
+		'body. A worker is a resident of one state',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'MD',
+						stateAllocationPercent: 30,
+						isResidentState: true,
+					},
+				],
+			},
+		},
+		'body.add.0.countyName. Needed for a resident of Maryland',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+						countyName: 'Kent',
+					},
+				],
+			},
+		},
+		'body.add.0.countyName. Only for MD',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+						taxStatusType: 'EXEMPT',
+					},
+				],
+			},
+		},
+		'body.add.0.exemptionReasonDescription. Needed with EXEMPT',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+						taxStatusType: 'EXEMPT',
+						exemptionReasonDescription: 'x',
+						additionalAmount: 5,
+					},
+				],
+			},
+		},
+		'body.add.0.additionalAmount. Paychex does not take this with EXEMPT',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+						taxStatusType: 'EXEMPT_FROM_WITHHOLDING',
+					},
+				],
+			},
+		},
+		'body.add.0.taxStatusType',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+					},
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+					},
+				],
+			},
+		},
+		'body.add.1.countrySubdivisionCode. Used twice',
+	],
+	[
+		'stateTaxes.update',
+		{
+			workerId: 'a',
+			body: {
+				add: [
+					{
+						countrySubdivisionCode: 'OH',
+						stateAllocationPercent: 30,
+						isResidentState: false,
+						additionalAmount: 5,
+						flatDollarOverride: 9,
+					},
+				],
+			},
+		},
+		'body.add.0.additionalAmount. An override amount goes with no other extra withholding',
 	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
@@ -400,13 +1696,19 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
+it('takes a blank answer where the reply says nothing', async () => {
 	const change = cases.find((c) => byId[c.id]!.empty)!;
-	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
+	for (const body of ['', ' ', '{}', 'true', 'null']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
 	}
-	for (const body of ['false', '0', '"Failed"']) {
+	for (const body of [
+		'false',
+		'0',
+		'"Failed"',
+		'{"id":1}',
+		'{"status":"rejected"}',
+	]) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect((await refusal(change)).message).toContain(
 			'in a way it does not document. Check the outcome before retrying',
@@ -434,6 +1736,158 @@ it.each([
 			links: [],
 		},
 		'Nothing was found. Either there is none yet, or an ID is wrong',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-43', description: 'private' }],
+			links: [],
+		},
+		'Nothing was found for these filters',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-10', description: 'private' }],
+			links: [],
+		},
+		'The company is locked because another user or process is updating it. Nothing was changed, so try again later',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-19', description: 'private' }],
+			links: [],
+		},
+		'The worker or the check is in a status that does not allow this',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-28', description: 'private' }],
+			links: [],
+		},
+		'The amount is not accepted. On a check it has to be 0.00 to 9999.99',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-38', description: 'private' }],
+			links: [],
+		},
+		'REMAINDER can be used once for each worker',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-51', description: 'private' }],
+			links: [],
+		},
+		'The pay period no longer lets its checks be changed',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-53', description: 'private' }],
+			links: [],
+		},
+		'All checks of one call need the same pay period',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-56', description: 'private' }],
+			links: [],
+		},
+		'A correlation ID was used twice',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-60', description: 'private' }],
+			links: [],
+		},
+		'An earning cannot use a component that reduces the pay',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-67', description: 'private' }],
+			links: [],
+		},
+		'A worker who supervises others cannot be terminated',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-70', description: 'private' }],
+			links: [],
+		},
+		'This worker has no default pay rate, so give payRate or payRateId',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'API-73', description: 'private' }],
+			links: [],
+		},
+		'It cannot be deleted today. Paychex asks to try again tomorrow',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX111', description: 'private' }],
+			links: [],
+		},
+		'One state has to be the state of residence',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX112', description: 'private' }],
+			links: [],
+		},
+		'Only one state can be the state of residence',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX114', description: 'private' }],
+			links: [],
+		},
+		'The shares of all states have to add up to 100. Send every share that changes in one call',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX116', description: 'private' }],
+			links: [],
+		},
+		'These kinds of extra withholding cannot be combined',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX122', description: 'private' }],
+			links: [],
+		},
+		'The worker has this state already, so change it instead',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX147', description: 'private' }],
+			links: [],
+		},
+		'Unprocessed checks of this worker block changes to the taxes',
+	],
+	[
+		{
+			content: [],
+			errors: [{ code: 'TAX167', description: 'private' }],
+			links: [],
+		},
+		'The company has no tax set up for this state',
 	],
 ])('explains %j', async (body, text) => {
 	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
@@ -478,6 +1932,93 @@ it('returns the end of tax IDs and bank details only', async () => {
 		],
 	});
 });
+it('hides the tax IDs of related companies and in the text of a partial refusal', async () => {
+	const lineage = (id: Json) => ({
+		lineage: { successors: [{ companyId: 'C2', ...id }] },
+	});
+	mock()
+		.mockResolvedValueOnce(
+			Response.json({
+				content: [
+					lineage({
+						taxPayerIdentification: { id: '933340406', type: 'FEIN' },
+					}),
+					lineage({ legalId: { legalId: '933340406', legalType: 'FEIN' } }),
+				],
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				content: [{ workerId: 'W1' }],
+				errors: [
+					{
+						code: 'API-40',
+						description: 'Refused 432-06-6789 and 12-3456789 of W2',
+					},
+				],
+			}),
+		);
+	expect(
+		await call('companies.get', { companyId: 'C1', includelineage: true }),
+	).toEqual({
+		content: [
+			lineage({ taxPayerIdentification: { id: '***0406', type: 'FEIN' } }),
+			lineage({ legalId: { legalId: '***0406', legalType: 'FEIN' } }),
+		],
+	});
+	const c = cases.find(({ id }) => id === 'workers.create')!;
+	expect(JSON.stringify(await call(c.id, c.args))).toContain(
+		'Refused ***6789 and ***6789 of W2',
+	);
+});
+it('names every change, and keeps the name when it is sent again', async () => {
+	const c = cases.find(({ id }) => id === 'checks.createForWorker')!;
+	const name = (init?: RequestInit) =>
+		new Headers(init?.headers).get('X-payx-client-correlationId');
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+		.mockRejectedValueOnce(new Error('private'))
+		.mockImplementation(async () => Response.json(c.response));
+	const error = await refusal(c);
+	const [first, second] = spy.mock.calls.map(([, init]) => name(init));
+	expect(first).toMatch(/^[\w-]{36}$/);
+	expect(second).toBe(first);
+	expect(error.message).toContain(
+		'To send the same request again, use requestId ' + first,
+	);
+	await call(c.id, { ...c.args, requestId: first! });
+	expect(name(spy.mock.calls[2]![1])).toBe(first);
+	for (const other of cases.filter(({ id }) => byId[id]!.riskLevel !== 'read'))
+		expect(byId[other.id]!.headers).toEqual({
+			'X-payx-client-correlationId': 'requestId',
+		});
+});
+it.each(['checks.listForCompany', 'checks.listForWorker', 'checks.get'])(
+	'%s asks for the version that fits the pay period',
+	async (id) => {
+		const c = cases.find((one) => one.id === id)!;
+		const spy = mock().mockImplementation(async () =>
+			Response.json(c.response),
+		);
+		await call(id, { ...c.args, processed: true });
+		await call(id, { ...c.args, processed: false });
+		const [open, closed] = spy.mock.calls
+			.map(([, init]) => new Headers(init?.headers).get('Accept'))
+			.reverse();
+		expect(closed).toMatch(/vnd\.paychex\.payroll\.processedchecks?\.v1/);
+		expect(open).toMatch(/vnd\.paychex\.payroll\.checks?\.v1/);
+	},
+);
+it('takes a list without a record for no change', async () => {
+	for (const c of cases.filter(({ id }) =>
+		byId[id]!.tells?.includes('content'),
+	)) {
+		mock().mockResolvedValueOnce(Response.json({ content: [], links: [] }));
+		expect((await refusal(c)).message).toContain(
+			'Check the outcome before retrying',
+		);
+	}
+});
 it('returns what a batch did when a part of it failed', async () => {
 	const c = cases.find(({ id }) => id === 'workers.create')!;
 	const body = {
@@ -498,4 +2039,17 @@ it('reads the refusal in an answer that holds nothing else', async () => {
 	const { message } = await refusal(c);
 	expect(message).toContain('(API-100)');
 	expect(message).not.toContain('private');
+});
+
+it('says which rows of a batch were refused', () => {
+	for (const id of ['workers.create', 'checks.createForCompany'] as const) {
+		const { shape } = endpointSchemas[id].output;
+		expect(Object.keys(shape)).toEqual(
+			expect.arrayContaining(['content', 'errors']),
+		);
+	}
+	const lines = endpointSchemas['checks.addComponent'].output;
+	expect(lines.safeParse({ content: { payAmount: '1' } }).success).toBe(false);
+	const contact = endpointSchemas['contacts.update'].output;
+	expect(contact.safeParse({ relationship: 'text' }).success).toBe(false);
 });

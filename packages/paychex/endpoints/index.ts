@@ -31,6 +31,19 @@ const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 	);
 };
 
+// What is wrong, in our own words. Values and the messages about them stay out.
+const reason = (issue?: z.core.$ZodIssue) => {
+	if (issue?.code === 'custom' && issue.message !== 'Invalid input')
+		return ' ' + issue.message + '.';
+	if (issue?.code !== 'unrecognized_keys') return '';
+	const names = issue.keys.filter((name) =>
+		/^[A-Za-z][A-Za-z_]{1,40}$/.test(name),
+	);
+	return names.length
+		? ' It does not take ' + names.slice(0, 5).join(', ') + '.'
+		: '';
+};
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<PaychexContext, Input<K>, Output<K>> {
@@ -42,7 +55,8 @@ function operation<K extends Id>(
 					id +
 					' input at ' +
 					place(inputs[id], input.error.issues[0]) +
-					'.',
+					'.' +
+					reason(input.error.issues[0]),
 			);
 		const raw = await sendAuthorized(
 			ctx,
@@ -221,7 +235,6 @@ export const endpoints = {
 	},
 	stateTaxes: {
 		list: operation('stateTaxes.list'),
-		add: operation('stateTaxes.add'),
 		update: operation('stateTaxes.update'),
 	},
 	checks: {

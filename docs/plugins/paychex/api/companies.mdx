@@ -13,7 +13,7 @@ Part of the [Paychex API reference](/plugins/paychex/api), which lists every ope
 
 `companies.get`
 
-Read one company with address, contacts and tax ID.
+Read one company with address, contacts and tax ID. includelineage adds the companies it came from and those it became. Tax IDs come back as their last 4 digits.
 
 **Risk:** `read`
 
@@ -102,12 +102,12 @@ await corsair.paychex.api.companies.get({ companyId: '00H2A1IUK695XL45NDO6' });
 
 `companies.list`
 
-List the companies this app can reach, with their IDs. Every other call starts from one of these.
+List the companies this app can reach, with their IDs. Every other call starts from one of these. Give offset and limit to read them in pages: metadata.pagination.itemCount is the number of all.
 
 **Risk:** `read`
 
 ```ts
-await corsair.paychex.api.companies.list({});
+await corsair.paychex.api.companies.list({ offset: 0, limit: 100 });
 ```
 
 **Input**
@@ -115,6 +115,8 @@ await corsair.paychex.api.companies.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `displayid` | `string` | No | The client account number used for identification purposes. (no dash or spaces allowed, only the last 8 characters of the ID) |
+| `offset` | `number` | No | How many records to skip: 0 for the first page. |
+| `limit` | `number` | No | Records on a page. Paychex recommends 100. |
 
 
 

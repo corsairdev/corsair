@@ -29,6 +29,10 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** A finished change answers with at least one of these fields. */
+	tells?: readonly string[];
+	/** The list a finished delete answers with, empty or not. */
+	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -39,8 +43,10 @@ export type Route = {
 	/** The version of the reply and of the request that the reference documents. */
 	media?: string;
 	sends?: string;
+	/** The version for checks that are processed, when the input says so. */
+	processed?: string;
 	/** State taxes change through a JSON Patch, which the client makes. */
-	stateTax?: 'add' | 'change';
+	stateTax?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -49,10 +55,10 @@ export const routes = {
 	'companies.list': {
 		method: 'GET',
 		path: '/companies',
-		query: ['displayid'],
+		query: ['displayid', 'offset', 'limit'],
 		riskLevel: 'read',
 		description:
-			'List the companies this app can reach, with their IDs. Every other call starts from one of these.',
+			'List the companies this app can reach, with their IDs. Every other call starts from one of these. Give offset and limit to read them in pages: metadata.pagination.itemCount is the number of all.',
 		media: 'application/vnd.paychex.companies.v1+json',
 	},
 	'companies.get': {
@@ -60,7 +66,8 @@ export const routes = {
 		path: '/companies/{companyId}',
 		query: ['includelineage'],
 		riskLevel: 'read',
-		description: 'Read one company with address, contacts and tax ID.',
+		description:
+			'Read one company with address, contacts and tax ID. includelineage adds the companies it came from and those it became. Tax IDs come back as their last 4 digits.',
 		media: 'application/vnd.paychex.company.v1+json',
 	},
 	'jobs.list': {
@@ -173,6 +180,8 @@ export const routes = {
 			'Add a job that hours and pay can be booked to. When the company splits job numbers into segments, jobs.getSegments has their number and length.',
 		media: 'application/vnd.paychex.company.jobs.v1+json',
 		sends: 'application/vnd.paychex.company.jobs.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'jobs.update': {
 		method: 'PATCH',
@@ -182,6 +191,8 @@ export const routes = {
 		description: 'Change the name, number or dates of a job.',
 		media: 'application/vnd.paychex.company.jobs.v1+json',
 		sends: 'application/vnd.paychex.company.jobs.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'jobs.getSegments': {
 		method: 'GET',
@@ -300,6 +311,8 @@ export const routes = {
 			'Add a field to worker records. checkStub prints it on the pay stub.',
 		media: 'application/vnd.paychex.company.customfields.v1+json',
 		sends: 'application/vnd.paychex.company.customfields.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'customFields.update': {
 		method: 'PATCH',
@@ -309,6 +322,8 @@ export const routes = {
 		description: 'Change a field of worker records.',
 		media: 'application/vnd.paychex.company.customfield.v1+json',
 		sends: 'application/vnd.paychex.company.customfield.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'customFields.delete': {
 		method: 'DELETE',
@@ -317,6 +332,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a field of worker records.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'customFieldCategories.list': {
 		method: 'GET',
@@ -342,6 +358,8 @@ export const routes = {
 		description: 'Add a category for custom fields.',
 		media: 'application/vnd.paychex.company.customfieldscategories.v1+json',
 		sends: 'application/vnd.paychex.company.customfieldscategories.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'customFieldCategories.update': {
 		method: 'PATCH',
@@ -351,6 +369,8 @@ export const routes = {
 		description: 'Rename a category of custom fields.',
 		media: 'application/vnd.paychex.company.customfieldscategories.v1+json',
 		sends: 'application/vnd.paychex.company.customfieldscategory.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'customFieldCategories.delete': {
 		method: 'DELETE',
@@ -359,6 +379,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a category of custom fields.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'workers.list': {
 		method: 'GET',
@@ -372,10 +393,12 @@ export const routes = {
 			'to',
 			'locationid',
 			'status',
+			'offset',
+			'limit',
 		],
 		riskLevel: 'read',
 		description:
-			'List the workers of a company, or find one by name, employee ID, status or the last 4 digits of the tax ID. From and to look at the day the record was made. The reply holds personal data: repeat only what was asked for.',
+			'List the workers of a company. A large company can take too long in one call, so give offset and limit: 100 a page is what Paychex recommends, and metadata.pagination.itemCount is the number of all. Or find workers by one kind of filter: name with the last 4 digits of the tax ID, the days the record was made (from and to), employee ID, location or status. Paychex takes no other mix, and no filter beside offset and limit. The reply holds personal data: repeat only what was asked for.',
 		media: 'application/vnd.paychex.workers.v1+json',
 	},
 	'workers.get': {
@@ -392,18 +415,21 @@ export const routes = {
 		path: '/workers/{workerId}/status',
 		query: [],
 		riskLevel: 'read',
-		description: 'List the past, present and future statuses of a worker.',
+		description:
+			'List the past, present and future statuses of a worker. A reason can say that someone is on medical or disability leave. The reply holds personal data: repeat only what was asked for.',
 		media: 'application/vnd.paychex.company.workerstatuses.v1+json',
 	},
 	'workers.create': {
 		method: 'POST',
 		path: '/companies/{companyId}/workers',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add one or more workers as IN_PROGRESS. They are not paid until someone completes them in Paychex Flex. Give each a workerCorrelationId when you add several: some can fail while others are added.',
+			'Add one or more workers as IN_PROGRESS. Paychex contacts each new person by itself: when communications has an EMAIL (BUSINESS first, then PERSONAL) or else a BUSINESS MOBILE_PHONE, it sends an invitation there to finish onboarding in Flex. Tell the approver who gets one, or leave those out and nobody is contacted. New workers are not paid until all their details are complete. Give each a workerCorrelationId when you add several: some can fail while others are added.',
 		media: 'application/vnd.paychex.workers.v1+json',
 		sends: 'application/vnd.paychex.workers.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workers.update': {
 		method: 'PATCH',
@@ -414,6 +440,8 @@ export const routes = {
 			'Change the record of a worker, such as name, job or supervisor. The tax ID of an active worker cannot be changed. Use workers.setStatus for the status.',
 		media: 'application/vnd.paychex.worker.v1+json',
 		sends: 'application/vnd.paychex.worker.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workers.setStatus': {
 		method: 'PATCH',
@@ -421,9 +449,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the status of a worker, such as TERMINATED or ACTIVE, from a date. Someone who is terminated is no longer paid in regular payrolls. Their direct deposits end unless keepDirectDeposits is true.',
+			'Change the status of a worker, such as TERMINATED or ACTIVE, from a date. Someone who is terminated is no longer paid in regular payrolls. A supervisor cannot be terminated. Their direct deposits end unless keepDirectDeposits is true. The status counts from effectiveDate on.',
 		media: 'application/vnd.paychex.worker.v1+json',
 		sends: 'application/vnd.paychex.worker.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workers.deleteInProgress': {
 		method: 'DELETE',
@@ -433,13 +463,15 @@ export const routes = {
 		description:
 			'Delete a worker who is still in progress. Active workers cannot be deleted.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'workers.getI9Status': {
 		method: 'GET',
 		path: '/workers/{workerId}/i-nine/status',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read whether the I-9 form of a worker is done.',
+		description:
+			'Read whether the I-9 form of a worker is done. The reply holds personal data: repeat only what was asked for.',
 	},
 	'workers.listTimeOff': {
 		method: 'GET',
@@ -447,7 +479,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the time off balances of a worker, one for each kind of leave.',
+			'List the time off balances of a worker, one for each kind of leave, which can include sick leave. The reply holds personal data: repeat only what was asked for.',
 		media: 'application/vnd.paychex.worker.timeoff.v1+json',
 	},
 	'workers.listAssignmentDistributions': {
@@ -486,6 +518,8 @@ export const routes = {
 			'Add an address, phone number or email address to a worker. Pay papers can go to a mailing address, and the home address can change which taxes apply.',
 		media: 'application/vnd.paychex.worker.communication.v1+json',
 		sends: 'application/vnd.paychex.worker.communication.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'communications.update': {
 		method: 'PATCH',
@@ -496,6 +530,8 @@ export const routes = {
 			'Change an address, phone number or email address of a worker. Pay papers can go to a mailing address, and the home address can change which taxes apply.',
 		media: 'application/vnd.paychex.worker.communication.v1+json',
 		sends: 'application/vnd.paychex.worker.communication.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'communications.delete': {
 		method: 'DELETE',
@@ -505,6 +541,8 @@ export const routes = {
 		description:
 			'Remove a phone number or email address of a worker. A street address or PO box cannot be removed.',
 		media: 'application/vnd.paychex.worker.communications.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'contacts.list': {
 		method: 'GET',
@@ -533,6 +571,8 @@ export const routes = {
 			'Add contacts to a worker, each a person or an organization with a phone number, address or email address. One contact of each type is primary: a new primary one replaces the old one.',
 		media: 'application/vnd.paychex.worker.contacts.v1+json',
 		sends: 'application/vnd.paychex.worker.contacts.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'contacts.update': {
 		method: 'PATCH',
@@ -542,6 +582,8 @@ export const routes = {
 		description: 'Change a contact of a worker.',
 		media: 'application/vnd.paychex.worker.contacts.v1+json',
 		sends: 'application/vnd.paychex.worker.contacts.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content', 'relationship'],
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -550,6 +592,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a contact of a worker.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'workerCustomFields.list': {
 		method: 'GET',
@@ -557,7 +600,7 @@ export const routes = {
 		query: ['asof'],
 		riskLevel: 'read',
 		description:
-			'List the values of custom fields on a worker. asof shows it as it was on a date.',
+			'List the values of custom fields on a worker. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.',
 		media: 'application/vnd.paychex.worker.customfields.v1+json',
 	},
 	'workerCustomFields.get': {
@@ -566,7 +609,7 @@ export const routes = {
 		query: ['asof'],
 		riskLevel: 'read',
 		description:
-			'Read one custom field value of a worker. asof shows it as it was on a date.',
+			'Read one custom field value of a worker. asof shows it as it was on a date. The reply holds personal data: repeat only what was asked for.',
 		media: 'application/vnd.paychex.worker.customfield.v1+json',
 	},
 	'workerCustomFields.create': {
@@ -577,6 +620,8 @@ export const routes = {
 		description: 'Set a custom field on a worker.',
 		media: 'application/vnd.paychex.worker.customfields.v1+json',
 		sends: 'application/vnd.paychex.worker.customfields.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workerCustomFields.update': {
 		method: 'PATCH',
@@ -586,6 +631,8 @@ export const routes = {
 		description: 'Change a custom field value of a worker.',
 		media: 'application/vnd.paychex.worker.customfield.v1+json',
 		sends: 'application/vnd.paychex.worker.customfield.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workerCustomFields.delete': {
 		method: 'DELETE',
@@ -594,6 +641,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Remove a custom field value from a worker.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'payRates.list': {
 		method: 'GET',
@@ -622,6 +670,8 @@ export const routes = {
 			'Add a pay rate for a worker. The worker is paid with it from its start date. amount is in US dollars, for the period that rateType names.',
 		media: 'application/vnd.paychex.payroll.compensation.payrate.v1+json',
 		sends: 'application/vnd.paychex.payroll.compensation.payrate.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'payRates.update': {
 		method: 'PATCH',
@@ -632,6 +682,8 @@ export const routes = {
 			'Change what a worker is paid. amount is in US dollars, for the period that rateType names.',
 		media: 'application/vnd.paychex.payroll.compensation.payrate.v1+json',
 		sends: 'application/vnd.paychex.payroll.compensation.payrate.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'payRates.delete': {
 		method: 'DELETE',
@@ -640,6 +692,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Remove a pay rate from a worker.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'payRates.getCompensation': {
 		method: 'GET',
@@ -683,9 +736,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add a repeating deduction or addition to an active worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes the checks of every pay period from startDate on, so read payPeriods.list and tell the person the first one.',
+			'Add a repeating deduction or addition to an active worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It counts from startDate to endDate, on the checks that its frequency and check limit cover, so read payPeriods.list and tell the person the first pay period.',
 		media: 'application/vnd.paychex.payroll.paycomponents.v1+json',
 		sends: 'application/vnd.paychex.payroll.paycomponents.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workerPayComponents.update': {
 		method: 'PATCH',
@@ -693,9 +748,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a repeating deduction or addition of a worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes the checks of every pay period from startDate on, so read payPeriods.list and tell the person the first one.',
+			'Change a repeating deduction or addition of a worker. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. To change the value, give it with its type, so that dollars cannot be read as percent. It counts from startDate to endDate, on the checks that its frequency and check limit cover, so read payPeriods.list and tell the person the first pay period.',
 		media: 'application/vnd.paychex.payroll.paycomponent.v1+json',
 		sends: 'application/vnd.paychex.payroll.paycomponent.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workerPayComponents.updateMany': {
 		method: 'PATCH',
@@ -703,9 +760,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change several repeating deductions or additions of one worker in one call. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. It changes every coming check.',
+			'Change several repeating deductions or additions of one worker in one call. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. To change the value, give it with its type, so that dollars cannot be read as percent. Each counts on coming checks within its dates, frequency and check limit.',
 		media: 'application/vnd.paychex.payroll.paycomponents.v1+json',
 		sends: 'application/vnd.paychex.payroll.paycomponents.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'workerPayComponents.delete': {
 		method: 'DELETE',
@@ -715,6 +774,7 @@ export const routes = {
 		description:
 			'Remove a repeating deduction or addition from a worker. Coming checks no longer have it.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'directDeposits.list': {
 		method: 'GET',
@@ -743,6 +803,8 @@ export const routes = {
 			'Send pay of a worker to one more bank account. Real wages go there on coming checks. Confirm the numbers with the person first: a request to change bank details is a common fraud. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. REMAINDER takes what is left.',
 		media: 'application/vnd.paychex.payroll.directdeposit.v1+json',
 		sends: 'application/vnd.paychex.payroll.directdeposit.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'directDeposits.update': {
 		method: 'PATCH',
@@ -750,9 +812,11 @@ export const routes = {
 		query: ['effectivitydate'],
 		riskLevel: 'destructive',
 		description:
-			'Change the share of pay that goes to one bank account of a worker. Real wages follow it. The account itself cannot be changed: add the new one and delete the old one. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %.',
+			'Change the share of pay that goes to one bank account of a worker. Real wages follow it. The account itself cannot be changed: add the new one and delete the old one. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. To change the value, give it with its type, so that dollars cannot be read as percent.',
 		media: 'application/vnd.paychex.payroll.directdeposit.v1+json',
 		sends: 'application/vnd.paychex.payroll.directdeposit.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'directDeposits.updateMany': {
 		method: 'PATCH',
@@ -760,17 +824,21 @@ export const routes = {
 		query: ['effectivitydate'],
 		riskLevel: 'destructive',
 		description:
-			'Change how the pay of a worker is split over several bank accounts in one call, or swap their priority. Real wages follow it on coming checks. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %.',
+			'Change how the pay of a worker is split over several bank accounts in one call, or swap their priority. Real wages follow it on coming checks. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. To change the value, give it with its type, so that dollars cannot be read as percent.',
 		media: 'application/vnd.paychex.payroll.directdeposits.v1+json',
 		sends: 'application/vnd.paychex.payroll.directdeposits.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'directDeposits.delete': {
 		method: 'DELETE',
 		path: '/workers/{workerId}/directdeposits/{directDepositId}',
 		query: ['effectivitydate'],
 		riskLevel: 'destructive',
-		description: 'Stop paying a worker into one bank account.',
+		description:
+			'Stop paying a worker into one bank account. Read directDeposits.list first: the share of this account has to go to another one.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'federalTax.get': {
 		method: 'GET',
@@ -787,9 +855,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the W-4 settings of a worker. The tax withheld from coming checks changes. Amounts are in US dollars. The values have to come from a W-4 the worker signed.',
+			'Change the W-4 settings of a worker. The tax withheld from coming checks changes. Amounts are in US dollars. The values have to come from a W-4 the worker signed. taxesWithheld false stops the withholding. An override amount cannot be combined with an extra amount or a percentage, and entering one kind removes what was saved of the other.',
 		media: 'application/vnd.paychex.worker.federaltax2020.v1+json',
 		sends: 'application/vnd.paychex.worker.federaltax2020.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'stateTaxes.list': {
 		method: 'GET',
@@ -797,7 +867,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the state tax settings of a worker, with the workerTaxId that stateTaxes.update needs. The reply holds personal data: repeat only what was asked for.',
+			'List the state tax settings of a worker: the share of the pay taxed in each state, the state of residence, and the workerTaxId that stateTaxes.update needs. The reply holds personal data: repeat only what was asked for.',
 	},
 	'checks.listForCompany': {
 		method: 'GET',
@@ -805,8 +875,9 @@ export const routes = {
 		query: ['payperiodid', 'offset', 'limit', 'filterbyuserid'],
 		riskLevel: 'read',
 		description:
-			'List the checks of a company in one pay period, processed or not. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.',
+			'List the checks of a company in one pay period. processed has to match the period: Paychex answers in another form once it has processed one. Only processed checks come in pages, with offset and limit. filterbyuserid true shows only the checks this app added. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.',
 		media: 'application/vnd.paychex.payroll.checks.v1+json',
+		processed: 'application/vnd.paychex.payroll.processedchecks.v1+json',
 	},
 	'checks.listForWorker': {
 		method: 'GET',
@@ -814,8 +885,9 @@ export const routes = {
 		query: ['payperiodid', 'filterbyuserid'],
 		riskLevel: 'read',
 		description:
-			'List the checks of a worker in one pay period, processed or not. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.',
-		media: 'application/vnd.paychex.payroll.processedchecks.v1+json',
+			'List the checks of a worker in one pay period. processed has to match the period: Paychex answers in another form once it has processed one. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.',
+		media: 'application/vnd.paychex.payroll.checks.v1+json',
+		processed: 'application/vnd.paychex.payroll.processedchecks.v1+json',
 	},
 	'checks.get': {
 		method: 'GET',
@@ -823,8 +895,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read one check of a worker with earnings, deductions and taxes. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.',
-		media: 'application/vnd.paychex.payroll.processedcheck.v1+json',
+			'Read one check of a worker with earnings, deductions and taxes. processed has to match its pay period. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.',
+		media: 'application/vnd.paychex.payroll.check.v1+json',
+		processed: 'application/vnd.paychex.payroll.processedcheck.v1+json',
 	},
 	'checks.createForWorker': {
 		method: 'POST',
@@ -832,9 +905,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add a check for a worker to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Hours are payHours, amounts are US dollars.',
+			'Add a check for a worker to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Amounts are US dollars. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only. If the answer gets lost, read checks.listForWorker for that pay period before you repeat it, and repeat it with the same requestId, or the worker can be paid twice.',
 		media: 'application/vnd.paychex.payroll.check.v1+json',
 		sends: 'application/vnd.paychex.payroll.check.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'checks.createForCompany': {
 		method: 'POST',
@@ -842,9 +917,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add checks for several workers to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Hours are payHours, amounts are US dollars. Give each a checkCorrelationId: some can fail while others are added.',
+			'Add checks for several workers to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Amounts are US dollars. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only. If the answer gets lost, read checks.listForWorker for that pay period before you repeat it, and repeat it with the same requestId, or the worker can be paid twice. Give each a checkCorrelationId: some can fail while others are added. Up to 100 checks, all for one pay period.',
 		media: 'application/vnd.paychex.payroll.checks.v1+json',
 		sends: 'application/vnd.paychex.payroll.checks.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'checks.delete': {
 		method: 'DELETE',
@@ -854,6 +931,8 @@ export const routes = {
 		description:
 			'Remove a check of a worker that has not been processed. The worker is not paid with it.',
 		media: 'application/vnd.paychex.payroll.check.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		emptied: 'content',
 	},
 	'checks.deleteAllFromApp': {
 		method: 'DELETE',
@@ -861,8 +940,9 @@ export const routes = {
 		query: ['payperiodid'],
 		riskLevel: 'destructive',
 		description:
-			'Remove every check this app added to a pay period that has not been processed, for all workers.',
+			'Remove every check this app added to a pay period that has not been processed, for all workers. That includes the checks other tools added with the same app. Read checks.listForCompany with processed false and filterbyuserid true first, and show what goes.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'checks.addComponent': {
 		method: 'POST',
@@ -870,9 +950,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add an earning or a deduction to a check that has not been processed. The worker is paid with it in the pay period of that check. payAmount and payRate are in US dollars.',
+			'Add an earning or a deduction to a check that has not been processed. The worker is paid with it in the pay period of that check. payAmount and payRate are in US dollars. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only. If the answer gets lost, read the check before you repeat it, and repeat it with the same requestId.',
 		media: 'application/vnd.paychex.payroll.check.checkcomponent.v1+json',
 		sends: 'application/vnd.paychex.payroll.check.checkcomponent.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'checks.updateComponent': {
 		method: 'PATCH',
@@ -880,9 +962,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an earning or a deduction on a check that has not been processed. payAmount and payRate are in US dollars.',
+			'Change an earning or a deduction on a check that has not been processed. payAmount and payRate are in US dollars. To change the pay, give the whole new way. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only.',
 		media: 'application/vnd.paychex.payroll.check.checkcomponent.v1+json',
 		sends: 'application/vnd.paychex.payroll.check.checkcomponent.v1+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 	},
 	'checks.removeComponent': {
 		method: 'DELETE',
@@ -892,6 +976,7 @@ export const routes = {
 		description:
 			'Remove an earning or a deduction from a check that has not been processed.',
 		empty: true,
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'documents.list': {
 		method: 'GET',
@@ -899,7 +984,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the documents of a worker with name, category and whether the worker can see them.',
+			'List the documents of a worker with name, category and whether the worker can see them. The reply holds personal data: repeat only what was asked for.',
 	},
 	'documents.delete': {
 		method: 'DELETE',
@@ -908,16 +993,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a document of a worker.',
 		empty: true,
-	},
-	'stateTaxes.add': {
-		method: 'PATCH',
-		path: '/workers/{workerId}/statetaxes',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Add the income tax settings of one more state to a worker. The tax withheld from coming checks changes.',
-		stateTax: 'add',
-		sends: 'application/json-patch+json',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
 	},
 	'stateTaxes.update': {
 		method: 'PATCH',
@@ -925,8 +1001,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the income tax settings a worker has for one state. The tax withheld from coming checks changes. Fields you leave out stay.',
-		stateTax: 'change',
+			'Change the state income tax settings of a worker: add states, change saved ones, or both in one call. The tax withheld from coming checks changes. Read stateTaxes.list first. After the change the shares of all states have to add up to 100 and one state is the residence, or Paychex refuses it, so send every share that moves in the same call, such as add OH with 30 and change MI from 100 to 70. A new state starts with its allowances at 0, which a second call can change.',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		stateTax: true,
 		sends: 'application/json-patch+json',
+		tells: ['content'],
 	},
 } as const satisfies Record<string, Route>;

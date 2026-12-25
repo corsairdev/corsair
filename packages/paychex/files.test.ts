@@ -91,8 +91,10 @@ it('refuses an http link, a bad ID and an unknown field before any request', asy
 it('says to check when the upload may have worked', async () => {
 	mock()
 		.mockResolvedValueOnce(Response.json({ content: 'text' }))
+		.mockResolvedValueOnce(Response.json({ status: 'rejected' }))
+		.mockResolvedValueOnce(Response.json({ content: [] }))
 		.mockRejectedValueOnce(new Error('private'));
-	for (let i = 0; i < 2; i++)
+	for (let i = 0; i < 4; i++)
 		await expect(endpoints.documents.upload(ctx, upload)).rejects.toThrow(
 			'Check the outcome before retrying',
 		);

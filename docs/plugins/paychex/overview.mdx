@@ -8,21 +8,25 @@ Use **Paychex** through Corsair: one client, typed API calls.
 
 In Paychex Flex, open **Company Settings**, then **Integrated Apps**, and create an app of your own. You need the Super Admin or Security Admin role. Choose the access the app gets, and copy its API key (the client ID) and its secret.
 
-Start with `companies.list`: almost every call needs a `companyId`. `workers.list` finds a worker by name, employee ID or the last 4 digits of the tax ID.
+Start with `companies.list`: almost every call needs a `companyId`. `workers.list` finds a worker by name, employee ID or the last 4 digits of the tax ID. For everyone in a large company, read it in pages of 100 with `offset` and `limit`.
 
 **This is real payroll.** Checks, pay rates, deductions and bank accounts change what people are paid. A check lands in the pay period you name, so read `payPeriods.get` first and look at its dates and status. Repeating deductions and additions apply from their start date on.
 
-Tax IDs, bank account numbers and routing numbers come back as their last 4 digits only, such as `***6789`. Such a value can't be saved back. Birth dates, addresses and pay are returned in full.
+**If an answer gets lost,** look before you send a check, a pay rate or a bank account again: the first call may have worked. The error names a `requestId`. Send the same one when you repeat the call.
+
+Tax IDs (also those of related companies), bank account numbers and routing numbers come back as their last 4 digits only, such as `***6789`. Such a value can't be saved back. Birth dates, addresses and pay are returned in full.
 
 All amounts are US dollars, written as `40.20`. A percentage of `5` is 5 %.
 
-New workers start as IN_PROGRESS. Someone has to complete them in Flex before they are paid.
+New workers start as IN_PROGRESS and are not paid until their details are complete. **Paychex invites them by itself** when `communications` holds an email address or a business mobile number. Leave those out and nobody is contacted.
+
+State income tax is set for all states in one call. The shares have to add up to 100 and one state is the residence.
 
 When a list is empty, Paychex can answer that nothing was found. The error says so.
 
 **What you get:**
 
-- 100 typed API operations
+- 99 typed API operations
 
 ## Setup
 
@@ -112,7 +116,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.paychex.api.companies.list({});
+await tenant.paychex.api.companies.list({ offset: 0, limit: 100 });
 ```
 
 
@@ -121,7 +125,7 @@ await tenant.paychex.api.companies.list({});
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.paychex.api.jobs.create({
-	companyId: '00H2A1IUK695XL45NDO6',
+	companyId: 'example-company-id',
 	body: {
 		jobName: 'My job A',
 		jobNumber: { segment1: 'A-12345678' },

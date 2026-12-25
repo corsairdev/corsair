@@ -19,21 +19,30 @@ overviewNote: 'In Paychex Flex, open **Company Settings**, then **Integrated App
   the access the app gets, and copy its API key (the client ID) and its secret.
 
 
-  Start with `companies.list`: almost every call needs a `companyId`. `workers.list` finds a worker by name, employee ID or the last 4 digits of the tax ID.
+  Start with `companies.list`: almost every call needs a `companyId`. `workers.list` finds a worker by name, employee ID or the last 4 digits of the tax ID. For everyone in
+  a large company, read it in pages of 100 with `offset` and `limit`.
 
 
   **This is real payroll.** Checks, pay rates, deductions and bank accounts change what people are paid. A check lands in the pay period you name, so read `payPeriods.get`
   first and look at its dates and status. Repeating deductions and additions apply from their start date on.
 
 
-  Tax IDs, bank account numbers and routing numbers come back as their last 4 digits only, such as `***6789`. Such a value can''t be saved back. Birth dates, addresses and
-  pay are returned in full.
+  **If an answer gets lost,** look before you send a check, a pay rate or a bank account again: the first call may have worked. The error names a `requestId`. Send the same
+  one when you repeat the call.
+
+
+  Tax IDs (also those of related companies), bank account numbers and routing numbers come back as their last 4 digits only, such as `***6789`. Such a value can''t be saved
+  back. Birth dates, addresses and pay are returned in full.
 
 
   All amounts are US dollars, written as `40.20`. A percentage of `5` is 5 %.
 
 
-  New workers start as IN_PROGRESS. Someone has to complete them in Flex before they are paid.
+  New workers start as IN_PROGRESS and are not paid until their details are complete. **Paychex invites them by itself** when `communications` holds an email address or a business
+  mobile number. Leave those out and nobody is contacted.
+
+
+  State income tax is set for all states in one call. The shares have to add up to 100 and one state is the residence.
 
 
   When a list is empty, Paychex can answer that nothing was found. The error says so.'
@@ -41,17 +50,23 @@ examples:
   read:
     path: companies.list
     title: List the companies this app can reach, with their IDs
-    args: {}
+    args:
+      offset: 0
+      limit: 100
   write:
     path: jobs.create
     title: Add a job that hours and pay can be booked to
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       body:
         jobName: My job A
         jobNumber:
           segment1: A-12345678
 apiExamples:
+  companies.list:
+    args:
+      offset: 0
+      limit: 100
   companies.get:
     args:
       companyId: 00H2A1IUK695XL45NDO6
@@ -99,15 +114,15 @@ apiExamples:
       workerStatusId: '970004186138361'
   jobs.create:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       body:
         jobName: My job A
         jobNumber:
           segment1: A-12345678
   jobs.update:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
-      jobId: '970001557916904'
+      companyId: example-company-id
+      jobId: example-job-id
       body:
         jobName: My job B
   jobs.getSegments:
@@ -156,10 +171,10 @@ apiExamples:
       customFieldId: '970004186138361'
   customFields.create:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       body:
         customFieldName: Allowance
-        categoryId: '1040014179116276'
+        categoryId: example-category-id
         required: false
         checkStub: false
         employeeEditable: false
@@ -167,11 +182,11 @@ apiExamples:
         numericValue: 50
   customFields.update:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       customfieldid: '970004186138361'
       body:
         customFieldName: Allowance
-        categoryId: '1040014179116276'
+        categoryId: example-category-id
         required: false
         checkStub: false
         employeeEditable: false
@@ -179,7 +194,7 @@ apiExamples:
         numericValue: 50
   customFields.delete:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       customfieldid: '970004186138361'
   customFieldCategories.list:
     args:
@@ -190,24 +205,24 @@ apiExamples:
       categoryId: '970004186138361'
   customFieldCategories.create:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       body:
         categoryName: Benefits
   customFieldCategories.update:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       categoryid: '970004186138361'
       body:
         categoryName: Benefits
   customFieldCategories.delete:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       categoryid: '970004186138361'
   workers.list:
     args:
       companyId: 00H2A1IUK695XL45NDO6
-      familyname: Bliss
-      status: ACTIVE
+      offset: 0
+      limit: 100
   workers.get:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -216,50 +231,26 @@ apiExamples:
       workerId: 00DCE1NVK4DFN01LEJE5
   workers.create:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       body:
-      - employmentType: PART_TIME
-        hireDate: '2020-12-12T00:00:00Z'
-        exemptionType: NON_EXEMPT
+      - workerCorrelationId: new-1
         workerType: EMPLOYEE
-        sex: MALE
-        employeeId: '11012657'
-        ethnicityCode: ASIAN_OR_PACIFIC_ISLANDER
         name:
-          familyName: Bliss
-          middleName: J
-          givenName: Pluto
-          preferredName: Pluto
-          preferredLastName: Bliss
-          qualificationAffixCode: Sr.
-          titleAffixCode: Dr.
-        profileImageURL: https://cdn.url/demophotoid.jpg
-        legalId:
-          legalIdType: SSN
-          legalIdValue: '432066789'
-        job:
-          jobTitleId: '970003436212358'
-          title: Developer
+          givenName: Sam
+          familyName: Example
         communications:
         - type: EMAIL
           usageType: BUSINESS
-          uri: Pluto_Bliss@amz.com
-        - type: STREET_ADDRESS
-          streetLineOne: 184 Cartwright St
-          city: Marniville
-          postalCode: '14270'
-          postalCodeExtension: '7890'
-          countrySubdivisionCode: HI
-          countryCode: JP
+          uri: sam@example.invalid
   workers.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
-        employeeId: '10'
+        employeeId: example-employee-id
         employmentType: PART_TIME
         birthDate: '1987-06-22T11:36:39Z'
         sex: MALE
-        clockId: '2'
+        clockId: example-clock-id
         name:
           familyName: john
           middleName: A
@@ -270,22 +261,23 @@ apiExamples:
           titleAffixCode: III
           pronoun: He/him/his
         job:
-          jobTitleId: '850002407928162'
+          jobTitleId: example-job-title-id
           title: Archaeologist
         organization:
-          organizationId: '850001539951646'
+          organizationId: example-organization-id
           name: Company
   workers.setStatus:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
         currentStatus:
-          workerStatusId: 00DWS906IMW2JSH8AQJA
+          workerStatusId: example-worker-status-id
           statusType: ACTIVE
           statusReason: RETURN_TO_WORK
+          effectiveDate: '2099-01-01T00:00:00Z'
   workers.deleteInProgress:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
   workers.getI9Status:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -304,7 +296,7 @@ apiExamples:
       communicationId: '970004186138361'
   communications.create:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
         type: STREET_ADDRESS
         usageType: BUSINESS
@@ -316,8 +308,8 @@ apiExamples:
         countryCode: US
   communications.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      communicationId: '970004186138361'
+      workerId: example-worker-id
+      communicationId: example-communication-id
       body:
         streetLineOne: ALCOA RD
         streetLineTwo: SPACE 1122
@@ -326,8 +318,8 @@ apiExamples:
         countryCode: US
   communications.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      communicationId: '970004186138361'
+      workerId: example-worker-id
+      communicationId: example-communication-id
   contacts.list:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -337,13 +329,13 @@ apiExamples:
       contactId: '970004186138361'
   contacts.create:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
       - contactType:
-          contactTypeId: '82450'
+          contactTypeId: example-contact-type-id
         relationship:
           relationshipType:
-            relationshipTypeId: '458810'
+            relationshipTypeId: example-relationship-type-id
           primary: false
           person:
             name:
@@ -368,16 +360,16 @@ apiExamples:
         notifyIfArrestedOrDetained: true
   contacts.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      contactId: '970004186138361'
+      workerId: example-worker-id
+      contactId: example-contact-id
       body:
         relationship:
           entity:
             entityName: Busy Inc.
   contacts.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      contactId: '970004186138361'
+      workerId: example-worker-id
+      contactId: example-contact-id
   workerCustomFields.list:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -387,23 +379,23 @@ apiExamples:
       workerCustomFieldId: '970004186138361'
   workerCustomFields.create:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
-        customFieldId: '970004186138361'
-        dropdownId: '970004186138363'
+        customFieldId: example-custom-field-id
+        dropdownId: example-dropdown-id
         dropdownValue: Football
   workerCustomFields.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      workerCustomFieldId: '970004186138361'
+      workerId: example-worker-id
+      workerCustomFieldId: example-worker-custom-field-id
       body:
-        customFieldId: '970004186138361'
-        dropdownId: '970004186138363'
+        customFieldId: example-custom-field-id
+        dropdownId: example-dropdown-id
         dropdownValue: Football
   workerCustomFields.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      workerCustomFieldId: '970004186138361'
+      workerId: example-worker-id
+      workerCustomFieldId: example-worker-custom-field-id
   payRates.list:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -413,23 +405,23 @@ apiExamples:
       rateId: '850002318509797'
   payRates.create:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
         rateNumber: RATE_1
         rateType: HOURLY_RATE
         amount: '40.20'
   payRates.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      rateId: '850002318509797'
+      workerId: example-worker-id
+      rateId: example-rate-id
       body:
         rateNumber: RATE_1
         rateType: HOURLY_RATE
         amount: '40.20'
   payRates.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      rateId: '850002318509797'
+      workerId: example-worker-id
+      rateId: example-rate-id
   payRates.getCompensation:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -445,11 +437,11 @@ apiExamples:
       workerComponentId: '970000223656831'
   workerPayComponents.create:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
-        componentId: '850001659458001'
+        componentId: example-component-id
         calculationType: PERCENTAGE
-        calculationBaseId: 00DCE1NVJEOMDPV36GDY
+        calculationBaseId: example-calculation-base-id
         value: 5
         startDate: '2026-01-01T00:00:00Z'
         frequency:
@@ -461,25 +453,29 @@ apiExamples:
           effectedChecks: EVERY_CHECK
   workerPayComponents.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      workerComponentId: '970000223656831'
+      workerId: example-worker-id
+      workerComponentId: example-worker-component-id
       body:
+        calculationType: FLAT_DOLLAR_AMOUNT
         value: 6
         startDate: '2026-01-01T00:00:00Z'
   workerPayComponents.updateMany:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
-      - workerComponentId: '970000223656831'
+      - workerComponentId: example-worker-component-id-1
         value: 250.75
-      - workerComponentId: '970000224745559'
+        calculationType: FLAT_DOLLAR_AMOUNT
+      - workerComponentId: example-worker-component-id-2
         value: 5
-      - workerComponentId: '970000223656812'
+        calculationType: FLAT_DOLLAR_AMOUNT
+      - workerComponentId: example-worker-component-id-3
         value: 3
+        calculationType: FLAT_DOLLAR_AMOUNT
   workerPayComponents.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      workerComponentId: '970000223656831'
+      workerId: example-worker-id
+      workerComponentId: example-worker-component-id
   directDeposits.list:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
@@ -489,7 +485,7 @@ apiExamples:
       directDepositId: '1020026420675252'
   directDeposits.create:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
         paymentType: FLAT_DOLLAR_AMOUNT
         accountType: CHECKING
@@ -499,30 +495,30 @@ apiExamples:
         priority: '1'
   directDeposits.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      directDepositId: '1020026420675252'
+      workerId: example-worker-id
+      directDepositId: example-direct-deposit-id
       body:
         paymentType: PERCENTAGE
         value: '50'
   directDeposits.updateMany:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
-      - directDepositId: '1020026420675252'
+      - directDepositId: example-direct-deposit-id-1
         value: 75
         paymentType: PERCENTAGE
-      - directDepositId: '1020026420675254'
+      - directDepositId: example-direct-deposit-id-2
         paymentType: REMAINDER
   directDeposits.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      directDepositId: '1020026420675252'
+      workerId: example-worker-id
+      directDepositId: example-direct-deposit-id
   federalTax.get:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
   federalTax.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
         filingStatus: MARRIED_FILING_JOINTLY
         multipleJobs: 'false'
@@ -539,88 +535,54 @@ apiExamples:
     args:
       companyId: 00H2A1IUK695XL45NDO6
       payperiodid: '970002369233004'
-      offset: 0
-      limit: 50
+      processed: false
   checks.listForWorker:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
       payperiodid: '970002369233004'
+      processed: false
   checks.get:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
       externalCheckId: '970004186138361'
+      processed: false
   checks.createForWorker:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       body:
-        payPeriodId: '970002369233004'
+        payPeriodId: example-pay-period-id
         earnings:
-        - componentId: '970002369232910'
+        - componentId: example-component-id
           effectOnPay: ADDITION
           payAmount: '889.00'
   checks.createForCompany:
     args:
-      companyId: 00H2A1IUK695XL45NDO6
+      companyId: example-company-id
       body:
-      - payPeriodId: '850002407928035'
-        workerId: 00DCE1NVK4DFN01LEJE5
-        checkCorrelationId: '1'
-        blockAutoDistribution: false
+      - checkCorrelationId: line-1
+        workerId: example-worker-id-1
+        payPeriodId: example-pay-period-id
         earnings:
-        - componentId: '850001539952899'
-          payHours: '4'
-        - componentId: '850001539952899'
-          payHours: '5'
-          payRate: '22.50'
-        - componentId: '850001539952899'
-          payHours: '6'
-          payRateId: '850002318509797'
-        - componentId: '850001539952899'
-          payUnits: '7'
-        - componentId: '1020021373899133'
-          payAmount: '100'
-          jobId: '970001557916904'
-        - componentId: '1020021373899133'
-          payAmount: '150'
-          laborAssignmentId: '970001701620720'
-        - componentId: '850001539952899'
-          payUnits: '8'
-          payRate: '7.25'
-        - componentId: '850001539952899'
-          payUnits: '9'
-          payRateId: '850002378335313'
-        - componentId: '850001539952938'
-          payAmount: '300.60'
-      - payPeriodId: '850002407928035'
-        workerId: 00DCE1NVK4DN3TC3ELLE
-        checkCorrelationId: '2'
-        blockAutoDistribution: true
+        - componentId: example-component-id
+          payHours: '8'
+      - checkCorrelationId: line-2
+        workerId: example-worker-id-2
+        payPeriodId: example-pay-period-id
         earnings:
-        - componentId: '850001539952899'
+        - componentId: example-component-id
           payAmount: '250.00'
-        - componentId: '850001539952899'
-          payAmount: '80.00'
-          payHours: '2'
-          lineDate: '2020-09-20T00:00:00Z'
-          memoed: true
-        - componentId: '850001539952899'
-          payAmount: '100'
-          jobId: '850002378235915'
-        - componentId: '850001539952899'
-          payAmount: '150'
-          laborAssignmentId: '850001648338637'
   checks.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      externalCheckId: '970004186138361'
+      workerId: example-worker-id
+      externalCheckId: example-external-check-id
   checks.deleteAllFromApp:
     args:
       payperiodid: '970002369233004'
   checks.addComponent:
     args:
-      checkId: '970002369233010'
+      checkId: example-check-id
       body:
-        componentId: '970002369232910'
+        componentId: example-component-id
         lineDate: '2019-08-24T14:15:22Z'
         name: Bonus
         classificationType: SUPPLEMENTAL
@@ -629,8 +591,8 @@ apiExamples:
         memoed: false
   checks.updateComponent:
     args:
-      checkId: '970002369233010'
-      checkComponentId: '1020026552555441'
+      checkId: example-check-id
+      checkComponentId: example-check-component-id
       body:
         name: Bonus
         classificationType: SUPPLEMENTAL
@@ -640,39 +602,43 @@ apiExamples:
         lineDate: '2019-08-24T00:00:00Z'
   checks.removeComponent:
     args:
-      checkId: '970002369233010'
-      checkComponentId: '1020026552555441'
+      checkId: example-check-id
+      checkComponentId: example-check-component-id
   documents.list:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
   documents.delete:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      documentId: '97155644'
-  stateTaxes.add:
-    args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      body:
-        countrySubdivisionCode: OH
-        isResidentState: true
-        stateAllocationPercent: 30
-        taxStatusType: WITHHOLD
-        flatDollarOverride: 88
+      workerId: example-worker-id
+      documentId: example-document-id
   stateTaxes.update:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
-      workerTaxId: 679952e145cb7f7e11917e18
+      workerId: example-worker-id
       body:
-        isResidentState: false
-        stateAllocationPercent: 70
-        additionalAmount: 25
+        add:
+        - countrySubdivisionCode: OH
+          isResidentState: true
+          stateAllocationPercent: 30
+          taxStatusType: WITHHOLD
+          flatDollarOverride: 88
+        change:
+        - workerTaxId: example-worker-tax-id-1
+          isResidentState: false
+          stateAllocationPercent: 70
+          deductions:
+          - workerTaxDeductionId: example-worker-tax-deduction-id-1
+            quantity: 1
+        - workerTaxId: example-worker-tax-id-2
+          stateAllocationPercent: 0
+        - workerTaxId: example-worker-tax-id-3
+          additionalAmount: 25
   documents.download:
     args:
       workerId: 00DCE1NVK4DFN01LEJE5
       documentId: '97155644'
   documents.upload:
     args:
-      workerId: 00DCE1NVK4DFN01LEJE5
+      workerId: example-worker-id
       file: https://example.org/offer.pdf
       category: '15'
       workerVisible: false

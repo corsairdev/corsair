@@ -13,15 +13,15 @@ Part of the [Paychex API reference](/plugins/paychex/api), which lists every ope
 
 `checks.addComponent`
 
-Add an earning or a deduction to a check that has not been processed. The worker is paid with it in the pay period of that check. payAmount and payRate are in US dollars.
+Add an earning or a deduction to a check that has not been processed. The worker is paid with it in the pay period of that check. payAmount and payRate are in US dollars. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only. If the answer gets lost, read the check before you repeat it, and repeat it with the same requestId.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paychex.api.checks.addComponent({
-	checkId: '970002369233010',
+	checkId: 'example-check-id',
 	body: {
-		componentId: '970002369232910',
+		componentId: 'example-component-id',
 		lineDate: '2019-08-24T14:15:22Z',
 		name: 'Bonus',
 		classificationType: 'SUPPLEMENTAL',
@@ -36,6 +36,7 @@ await corsair.paychex.api.checks.addComponent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `requestId` | `string` | No | Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it. |
 | `checkId` | `number \| string` | Yes | ID associated with desired check. |
 | `body` | `object` | Yes | — |
 
@@ -68,93 +69,81 @@ await corsair.paychex.api.checks.addComponent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workerId` | `number \| string \| null` | No | — |
-| `paycheckId` | `number \| string \| null` | No | — |
-| `payPeriodId` | `number \| string \| null` | No | — |
-| `checkCorrelationId` | `number \| string \| null` | No | — |
-| `blockAutoDistribution` | `boolean \| null` | No | — |
-| `earnings` | `object[] \| null` | No | — |
-| `deductions` | `object[] \| null` | No | — |
-| `informational` | `object[] \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="earnings full type">
+<Accordion title="content full type">
 
 ```text
 {
-  componentId?: number | string | null,
-  checkComponentId?: number | string | null,
-  name?: string | null,
-  classificationType?: string | null,
-  description?: string | null,
-  effectOnPay?: string | null,
-  startDate?: string | null,
-  endDate?: string | null,
-  appliesToWorkerTypes?: string[] | null,
-  jobId?: number | string | null,
-  laborAssignmentId?: number | string | null,
-  payRateId?: number | string | null,
-  payRate?: string | null,
-  payHours?: string | null,
-  payUnits?: string | null,
-  payAmount?: string | null,
-  memoed?: boolean | null,
-  lineDate?: string | null,
-  recurring?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="deductions full type">
-
-```text
-{
-  componentId?: number | string | null,
-  checkComponentId?: number | string | null,
-  name?: string | null,
-  classificationType?: string | null,
-  description?: string | null,
-  effectOnPay?: string | null,
-  startDate?: string | null,
-  endDate?: string | null,
-  appliesToWorkerTypes?: string[] | null,
-  jobId?: number | string | null,
-  laborAssignmentId?: number | string | null,
-  payRateId?: number | string | null,
-  payRate?: string | null,
-  payHours?: string | null,
-  payUnits?: string | null,
-  payAmount?: string | null,
-  memoed?: boolean | null,
-  lineDate?: string | null,
-  recurring?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="informational full type">
-
-```text
-{
-  componentId?: number | string | null,
-  checkComponentId?: number | string | null,
-  name?: string | null,
-  classificationType?: string | null,
-  description?: string | null,
-  effectOnPay?: string | null,
-  startDate?: string | null,
-  endDate?: string | null,
-  appliesToWorkerTypes?: string[] | null,
-  jobId?: number | string | null,
-  laborAssignmentId?: number | string | null,
-  payRateId?: number | string | null,
-  payRate?: string | null,
-  payHours?: string | null,
-  payUnits?: string | null,
-  payAmount?: string | null,
-  memoed?: boolean | null,
-  lineDate?: string | null,
-  recurring?: boolean | null
+  workerId?: number | string | null,
+  paycheckId?: number | string | null,
+  payPeriodId?: number | string | null,
+  checkCorrelationId?: number | string | null,
+  blockAutoDistribution?: boolean | null,
+  earnings?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    memoed?: boolean | null,
+    lineDate?: string | null,
+    recurring?: boolean | null
+  }[] | null,
+  deductions?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    memoed?: boolean | null,
+    lineDate?: string | null,
+    recurring?: boolean | null
+  }[] | null,
+  informational?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    memoed?: boolean | null,
+    lineDate?: string | null,
+    recurring?: boolean | null
+  }[] | null
 }[] | null
 ```
 </Accordion>
@@ -168,31 +157,23 @@ await corsair.paychex.api.checks.addComponent({
 
 `checks.createForCompany`
 
-Add checks for several workers to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Hours are payHours, amounts are US dollars. Give each a checkCorrelationId: some can fail while others are added.
+Add checks for several workers to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Amounts are US dollars. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only. If the answer gets lost, read checks.listForWorker for that pay period before you repeat it, and repeat it with the same requestId, or the worker can be paid twice. Give each a checkCorrelationId: some can fail while others are added. Up to 100 checks, all for one pay period.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paychex.api.checks.createForCompany({
-	companyId: '00H2A1IUK695XL45NDO6',
+	companyId: 'example-company-id',
 	body: [{
-		payPeriodId: '850002407928035',
-		workerId: '00DCE1NVK4DFN01LEJE5',
-		checkCorrelationId: '1',
-		blockAutoDistribution: false,
-		earnings: [{ componentId: '850001539952899', payHours: '4' }, { componentId: '850001539952899', payHours: '5', payRate: '22.50' }, { componentId: '850001539952899', payHours: '6', payRateId: '850002318509797' }, { componentId: '850001539952899', payUnits: '7' }, { componentId: '1020021373899133', payAmount: '100', jobId: '970001557916904' }, { componentId: '1020021373899133', payAmount: '150', laborAssignmentId: '970001701620720' }, { componentId: '850001539952899', payUnits: '8', payRate: '7.25' }, { componentId: '850001539952899', payUnits: '9', payRateId: '850002378335313' }, { componentId: '850001539952938', payAmount: '300.60' }],
+		checkCorrelationId: 'line-1',
+		workerId: 'example-worker-id-1',
+		payPeriodId: 'example-pay-period-id',
+		earnings: [{ componentId: 'example-component-id', payHours: '8' }],
 	}, {
-		payPeriodId: '850002407928035',
-		workerId: '00DCE1NVK4DN3TC3ELLE',
-		checkCorrelationId: '2',
-		blockAutoDistribution: true,
-		earnings: [{ componentId: '850001539952899', payAmount: '250.00' }, {
-			componentId: '850001539952899',
-			payAmount: '80.00',
-			payHours: '2',
-			lineDate: '2020-09-20T00:00:00Z',
-			memoed: true,
-		}, { componentId: '850001539952899', payAmount: '100', jobId: '850002378235915' }, { componentId: '850001539952899', payAmount: '150', laborAssignmentId: '850001648338637' }],
+		checkCorrelationId: 'line-2',
+		workerId: 'example-worker-id-2',
+		payPeriodId: 'example-pay-period-id',
+		earnings: [{ componentId: 'example-component-id', payAmount: '250.00' }],
 	}],
 });
 ```
@@ -201,6 +182,7 @@ await corsair.paychex.api.checks.createForCompany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `requestId` | `string` | No | Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it. |
 | `companyId` | `number \| string` | Yes | ID associated with desired company. |
 | `body` | `object[]` | Yes | — |
 
@@ -214,7 +196,7 @@ await corsair.paychex.api.checks.createForCompany({
   checkCorrelationId?: number | string,
   blockAutoDistribution?: boolean,
   earnings: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     code?: string,
     name?: string,
@@ -242,7 +224,7 @@ await corsair.paychex.api.checks.createForCompany({
     memoed?: boolean
   }[],
   deductions?: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     code?: string,
     name?: string,
@@ -270,7 +252,7 @@ await corsair.paychex.api.checks.createForCompany({
     memoed?: boolean
   }[],
   informational?: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     code?: string,
     name?: string,
@@ -298,7 +280,7 @@ await corsair.paychex.api.checks.createForCompany({
     memoed?: boolean
   }[],
   taxes?: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     code?: string,
     name?: string,
@@ -337,133 +319,143 @@ await corsair.paychex.api.checks.createForCompany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `content` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="content full type">
 
 ```text
-(
-  {
-    workerId?: number | string | null,
-    paycheckId?: number | string | null,
-    payPeriodId?: number | string | null,
-    checkCorrelationId?: number | string | null,
-    blockAutoDistribution?: boolean | null,
-    earnings?: {
-      componentId?: number | string | null,
-      checkComponentId?: number | string | null,
-      code?: string | null,
+{
+  workerId?: number | string | null,
+  paycheckId?: number | string | null,
+  payPeriodId?: number | string | null,
+  checkCorrelationId?: number | string | null,
+  blockAutoDistribution?: boolean | null,
+  earnings?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    calculationType?: string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    organization?: {
+      organizationId?: number | string | null,
       name?: string | null,
-      classificationType?: string | null,
-      description?: string | null,
-      effectOnPay?: string | null,
-      startDate?: string | null,
-      endDate?: string | null,
-      appliesToWorkerTypes?: string[] | null,
-      jobId?: number | string | null,
-      laborAssignmentId?: number | string | null,
-      calculationType?: string | null,
-      payRateId?: number | string | null,
-      payRate?: string | null,
-      payHours?: string | null,
-      payUnits?: string | null,
-      payAmount?: string | null,
-      organization?: {
-        organizationId?: number | string | null,
-        name?: string | null,
-        number?: string | null,
-        level?: string | null
-      } | null,
-      lineDate?: string | null,
-      memoed?: boolean | null
-    }[] | null,
-    deductions?: {
-      componentId?: number | string | null,
-      checkComponentId?: number | string | null,
-      code?: string | null,
+      number?: string | null,
+      level?: string | null
+    } | null,
+    lineDate?: string | null,
+    memoed?: boolean | null
+  }[] | null,
+  deductions?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    calculationType?: string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    organization?: {
+      organizationId?: number | string | null,
       name?: string | null,
-      classificationType?: string | null,
-      description?: string | null,
-      effectOnPay?: string | null,
-      startDate?: string | null,
-      endDate?: string | null,
-      appliesToWorkerTypes?: string[] | null,
-      jobId?: number | string | null,
-      laborAssignmentId?: number | string | null,
-      calculationType?: string | null,
-      payRateId?: number | string | null,
-      payRate?: string | null,
-      payHours?: string | null,
-      payUnits?: string | null,
-      payAmount?: string | null,
-      organization?: {
-        organizationId?: number | string | null,
-        name?: string | null,
-        number?: string | null,
-        level?: string | null
-      } | null,
-      lineDate?: string | null,
-      memoed?: boolean | null
-    }[] | null,
-    checkDate?: string | null,
-    informational?: {
-      componentId?: number | string | null,
-      checkComponentId?: number | string | null,
-      code?: string | null,
+      number?: string | null,
+      level?: string | null
+    } | null,
+    lineDate?: string | null,
+    memoed?: boolean | null
+  }[] | null,
+  checkDate?: string | null,
+  informational?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    calculationType?: string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    organization?: {
+      organizationId?: number | string | null,
       name?: string | null,
-      classificationType?: string | null,
-      description?: string | null,
-      effectOnPay?: string | null,
-      startDate?: string | null,
-      endDate?: string | null,
-      appliesToWorkerTypes?: string[] | null,
-      jobId?: number | string | null,
-      laborAssignmentId?: number | string | null,
-      calculationType?: string | null,
-      payRateId?: number | string | null,
-      payRate?: string | null,
-      payHours?: string | null,
-      payUnits?: string | null,
-      payAmount?: string | null,
-      organization?: {
-        organizationId?: number | string | null,
-        name?: string | null,
-        number?: string | null,
-        level?: string | null
-      } | null,
-      lineDate?: string | null,
-      memoed?: boolean | null
-    }[] | null,
-    taxes?: {
-      componentId?: number | string | null,
-      checkComponentId?: number | string | null,
-      code?: string | null,
+      number?: string | null,
+      level?: string | null
+    } | null,
+    lineDate?: string | null,
+    memoed?: boolean | null
+  }[] | null,
+  taxes?: {
+    componentId?: number | string | null,
+    checkComponentId?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    classificationType?: string | null,
+    description?: string | null,
+    effectOnPay?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    appliesToWorkerTypes?: string[] | null,
+    jobId?: number | string | null,
+    laborAssignmentId?: number | string | null,
+    calculationType?: string | null,
+    payRateId?: number | string | null,
+    payRate?: string | null,
+    payHours?: string | null,
+    payUnits?: string | null,
+    payAmount?: string | null,
+    organization?: {
+      organizationId?: number | string | null,
       name?: string | null,
-      classificationType?: string | null,
-      description?: string | null,
-      effectOnPay?: string | null,
-      startDate?: string | null,
-      endDate?: string | null,
-      appliesToWorkerTypes?: string[] | null,
-      jobId?: number | string | null,
-      laborAssignmentId?: number | string | null,
-      calculationType?: string | null,
-      payRateId?: number | string | null,
-      payRate?: string | null,
-      payHours?: string | null,
-      payUnits?: string | null,
-      payAmount?: string | null,
-      organization?: {
-        organizationId?: number | string | null,
-        name?: string | null,
-        number?: string | null,
-        level?: string | null
-      } | null,
-      lineDate?: string | null,
-      memoed?: boolean | null
-    }[] | null
-  } | JsonValue[] | JsonValue[]
-)[] | null
+      number?: string | null,
+      level?: string | null
+    } | null,
+    lineDate?: string | null,
+    memoed?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  resolution?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -476,16 +468,16 @@ await corsair.paychex.api.checks.createForCompany({
 
 `checks.createForWorker`
 
-Add a check for a worker to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Hours are payHours, amounts are US dollars.
+Add a check for a worker to a pay period that has not been processed. It lands in the pay period you name in payPeriodId and is paid on the check date of that period: read payPeriods.get first and show both dates. Amounts are US dollars. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only. If the answer gets lost, read checks.listForWorker for that pay period before you repeat it, and repeat it with the same requestId, or the worker can be paid twice.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paychex.api.checks.createForWorker({
-	workerId: '00DCE1NVK4DFN01LEJE5',
+	workerId: 'example-worker-id',
 	body: {
-		payPeriodId: '970002369233004',
-		earnings: [{ componentId: '970002369232910', effectOnPay: 'ADDITION', payAmount: '889.00' }],
+		payPeriodId: 'example-pay-period-id',
+		earnings: [{ componentId: 'example-component-id', effectOnPay: 'ADDITION', payAmount: '889.00' }],
 	},
 });
 ```
@@ -494,6 +486,7 @@ await corsair.paychex.api.checks.createForWorker({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `requestId` | `string` | No | Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it. |
 | `workerId` | `number \| string` | Yes | ID associated with desired worker. |
 | `body` | `object` | Yes | — |
 
@@ -506,7 +499,7 @@ await corsair.paychex.api.checks.createForWorker({
   checkCorrelationId?: number | string,
   blockAutoDistribution?: boolean,
   earnings: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     name?: string,
     classificationType?: string,
@@ -531,7 +524,7 @@ await corsair.paychex.api.checks.createForWorker({
     memoed?: boolean
   }[],
   deductions?: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     name?: string,
     classificationType?: string,
@@ -556,7 +549,7 @@ await corsair.paychex.api.checks.createForWorker({
     memoed?: boolean
   }[],
   informational?: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     name?: string,
     classificationType?: string,
@@ -581,7 +574,7 @@ await corsair.paychex.api.checks.createForWorker({
     memoed?: boolean
   }[],
   taxes?: {
-    componentId?: number | string,
+    componentId: number | string,
     checkComponentId?: number | string,
     name?: string,
     classificationType?: string,
@@ -746,7 +739,7 @@ Remove a check of a worker that has not been processed. The worker is not paid w
 **Risk:** `destructive`
 
 ```ts
-await corsair.paychex.api.checks.delete({ workerId: '00DCE1NVK4DFN01LEJE5', externalCheckId: '970004186138361' });
+await corsair.paychex.api.checks.delete({ workerId: 'example-worker-id', externalCheckId: 'example-external-check-id' });
 ```
 
 **Input**
@@ -887,7 +880,7 @@ await corsair.paychex.api.checks.delete({ workerId: '00DCE1NVK4DFN01LEJE5', exte
 
 `checks.deleteAllFromApp`
 
-Remove every check this app added to a pay period that has not been processed, for all workers.
+Remove every check this app added to a pay period that has not been processed, for all workers. That includes the checks other tools added with the same app. Read checks.listForCompany with processed false and filterbyuserid true first, and show what goes.
 
 **Risk:** `destructive`
 
@@ -912,12 +905,12 @@ await corsair.paychex.api.checks.deleteAllFromApp({ payperiodid: '97000236923300
 
 `checks.get`
 
-Read one check of a worker with earnings, deductions and taxes. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.
+Read one check of a worker with earnings, deductions and taxes. processed has to match its pay period. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.
 
 **Risk:** `read`
 
 ```ts
-await corsair.paychex.api.checks.get({ workerId: '00DCE1NVK4DFN01LEJE5', externalCheckId: '970004186138361' });
+await corsair.paychex.api.checks.get({ workerId: '00DCE1NVK4DFN01LEJE5', externalCheckId: '970004186138361', processed: false });
 ```
 
 **Input**
@@ -926,6 +919,7 @@ await corsair.paychex.api.checks.get({ workerId: '00DCE1NVK4DFN01LEJE5', externa
 |------|------|----------|-------------|
 | `workerId` | `number \| string` | Yes | ID associated with desired worker. |
 | `externalCheckId` | `number \| string` | Yes | — |
+| `processed` | `boolean` | Yes | true for a pay period that Paychex has processed, such as one with the status COMPLETED in payPeriods.get. false for one that is still open. |
 
 
 
@@ -1058,17 +1052,12 @@ await corsair.paychex.api.checks.get({ workerId: '00DCE1NVK4DFN01LEJE5', externa
 
 `checks.listForCompany`
 
-List the checks of a company in one pay period, processed or not. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.
+List the checks of a company in one pay period. processed has to match the period: Paychex answers in another form once it has processed one. Only processed checks come in pages, with offset and limit. filterbyuserid true shows only the checks this app added. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.
 
 **Risk:** `read`
 
 ```ts
-await corsair.paychex.api.checks.listForCompany({
-	companyId: '00H2A1IUK695XL45NDO6',
-	payperiodid: '970002369233004',
-	offset: 0,
-	limit: 50,
-});
+await corsair.paychex.api.checks.listForCompany({ companyId: '00H2A1IUK695XL45NDO6', payperiodid: '970002369233004', processed: false });
 ```
 
 **Input**
@@ -1080,6 +1069,7 @@ await corsair.paychex.api.checks.listForCompany({
 | `offset` | `number` | No | The zero based offset of the next page of data to be presented. |
 | `limit` | `number` | No | The maximum number of elements to be returned in a page transition. |
 | `filterbyuserid` | `boolean` | No | Filter by User Id. |
+| `processed` | `boolean` | Yes | true for a pay period that Paychex has processed, such as one with the status COMPLETED in payPeriods.get. false for one that is still open. |
 
 
 
@@ -1241,12 +1231,12 @@ await corsair.paychex.api.checks.listForCompany({
 
 `checks.listForWorker`
 
-List the checks of a worker in one pay period, processed or not. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.
+List the checks of a worker in one pay period. processed has to match the period: Paychex answers in another form once it has processed one. Amounts are in US dollars. The reply holds personal data: repeat only what was asked for.
 
 **Risk:** `read`
 
 ```ts
-await corsair.paychex.api.checks.listForWorker({ workerId: '00DCE1NVK4DFN01LEJE5', payperiodid: '970002369233004' });
+await corsair.paychex.api.checks.listForWorker({ workerId: '00DCE1NVK4DFN01LEJE5', payperiodid: '970002369233004', processed: false });
 ```
 
 **Input**
@@ -1256,6 +1246,7 @@ await corsair.paychex.api.checks.listForWorker({ workerId: '00DCE1NVK4DFN01LEJE5
 | `workerId` | `number \| string` | Yes | ID associated with desired worker. |
 | `payperiodid` | `string` | Yes | The id assigned to the pay period that the check will be within. |
 | `filterbyuserid` | `boolean` | No | Filter by User Id. |
+| `processed` | `boolean` | Yes | true for a pay period that Paychex has processed, such as one with the status COMPLETED in payPeriods.get. false for one that is still open. |
 
 
 
@@ -1409,7 +1400,7 @@ Remove an earning or a deduction from a check that has not been processed.
 **Risk:** `destructive`
 
 ```ts
-await corsair.paychex.api.checks.removeComponent({ checkId: '970002369233010', checkComponentId: '1020026552555441' });
+await corsair.paychex.api.checks.removeComponent({ checkId: 'example-check-id', checkComponentId: 'example-check-component-id' });
 ```
 
 **Input**
@@ -1430,14 +1421,14 @@ await corsair.paychex.api.checks.removeComponent({ checkId: '970002369233010', c
 
 `checks.updateComponent`
 
-Change an earning or a deduction on a check that has not been processed. payAmount and payRate are in US dollars.
+Change an earning or a deduction on a check that has not been processed. payAmount and payRate are in US dollars. To change the pay, give the whole new way. Each line is paid in one of eight ways: payHours alone (at the default hourly rate of the worker), payHours with payRate, payHours with payRateId, payUnits alone (at the default hourly rate), payUnits with payRate, payUnits with payRateId, payAmount alone (a flat amount), or for salaried people payRateId alone or with payHours and memoed true. memoed true also keeps hours or units beside a payAmount for information only.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paychex.api.checks.updateComponent({
-	checkId: '970002369233010',
-	checkComponentId: '1020026552555441',
+	checkId: 'example-check-id',
+	checkComponentId: 'example-check-component-id',
 	body: {
 		name: 'Bonus',
 		classificationType: 'SUPPLEMENTAL',
@@ -1486,25 +1477,36 @@ await corsair.paychex.api.checks.updateComponent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `componentId` | `number \| string \| null` | No | — |
-| `checkComponentId` | `number \| string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `classificationType` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `effectOnPay` | `string \| null` | No | — |
-| `startDate` | `string \| null` | No | — |
-| `endDate` | `string \| null` | No | — |
-| `appliesToWorkerTypes` | `string[] \| null` | No | — |
-| `jobId` | `number \| string \| null` | No | — |
-| `laborAssignmentId` | `number \| string \| null` | No | — |
-| `payRateId` | `number \| string \| null` | No | — |
-| `payRate` | `string \| null` | No | — |
-| `payHours` | `string \| null` | No | — |
-| `payUnits` | `string \| null` | No | — |
-| `payAmount` | `string \| null` | No | — |
-| `memoed` | `boolean \| null` | No | — |
-| `lineDate` | `string \| null` | No | — |
-| `recurring` | `boolean \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  componentId?: number | string | null,
+  checkComponentId?: number | string | null,
+  name?: string | null,
+  classificationType?: string | null,
+  description?: string | null,
+  effectOnPay?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  appliesToWorkerTypes?: string[] | null,
+  jobId?: number | string | null,
+  laborAssignmentId?: number | string | null,
+  payRateId?: number | string | null,
+  payRate?: string | null,
+  payHours?: string | null,
+  payUnits?: string | null,
+  payAmount?: string | null,
+  memoed?: boolean | null,
+  lineDate?: string | null,
+  recurring?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

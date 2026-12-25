@@ -1,4 +1,20 @@
 import { z } from 'zod';
+import {
+	bothOrNone,
+	checkAll,
+	checkComponent,
+	checkComponents,
+	checkDeposit,
+	checkDeposits,
+	checkFederal,
+	checkLine,
+	checkLineChange,
+	checkPay,
+	checkRate,
+	checkStateTaxes,
+	checkWorkerSearch,
+	checkWorkers,
+} from './rules';
 
 // z.json() stands where the reference gives no shape, or where people choose the
 // names of the fields themselves.
@@ -290,34 +306,31 @@ const outStatus = z.looseObject({
 	statusType: z.string().nullish(),
 	statusReason: z.string().nullish(),
 });
-const outWorkerResource = z.union([
-	z.looseObject({
-		workerId: reference.nullish(),
-		employeeId: reference.nullish(),
-		workerType: z.string().nullish(),
-		employmentType: z.string().nullish(),
-		exemptionType: z.string().nullish(),
-		birthDate: z.string().nullish(),
-		sex: z.string().nullish(),
-		ethnicityCode: z.string().nullish(),
-		hireDate: z.string().nullish(),
-		clockId: reference.nullish(),
-		name: outNameResource.nullish(),
-		seniorityDate: z.string().nullish(),
-		profileImageURL: z.string().nullish(),
-		legalId: outLegalIdResource.nullish(),
-		laborAssignmentId: reference.nullish(),
-		jobId: reference.nullish(),
-		locationId: reference.nullish(),
-		job: outJobTitleResource.nullish(),
-		organization: outOrganizationResource.nullish(),
-		supervisor: outSupervisorResource.nullish(),
-		currentStatus: outStatus.nullish(),
-		communications: z.array(outCommunicationResource).nullish(),
-		workerCorrelationId: reference.nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outWorkerResource = z.looseObject({
+	workerId: reference.nullish(),
+	employeeId: reference.nullish(),
+	workerType: z.string().nullish(),
+	employmentType: z.string().nullish(),
+	exemptionType: z.string().nullish(),
+	birthDate: z.string().nullish(),
+	sex: z.string().nullish(),
+	ethnicityCode: z.string().nullish(),
+	hireDate: z.string().nullish(),
+	clockId: reference.nullish(),
+	name: outNameResource.nullish(),
+	seniorityDate: z.string().nullish(),
+	profileImageURL: z.string().nullish(),
+	legalId: outLegalIdResource.nullish(),
+	laborAssignmentId: reference.nullish(),
+	jobId: reference.nullish(),
+	locationId: reference.nullish(),
+	job: outJobTitleResource.nullish(),
+	organization: outOrganizationResource.nullish(),
+	supervisor: outSupervisorResource.nullish(),
+	currentStatus: outStatus.nullish(),
+	communications: z.array(outCommunicationResource).nullish(),
+	workerCorrelationId: reference.nullish(),
+});
 const outCustomEmploymentTypeResource1 = z.looseObject({
 	customEmploymentTypeId: reference.nullish(),
 	customEmploymentTypeName: z.string().nullish(),
@@ -494,21 +507,6 @@ const inSupervisorResource = z.strictObject({
 	workerId: identifier.optional().describe('The supervisor Id'),
 	name: inNameResource.optional().describe('Data elements of a workers name.'),
 });
-const inStatus = z.strictObject({
-	workerStatusId: identifier
-		.optional()
-		.describe(
-			'The unique identifier associated with this status representation.',
-		),
-	statusType: z
-		.enum(['ACTIVE', 'INACTIVE', 'TERMINATED', 'PENDING', 'IN_PROGRESS'])
-		.optional()
-		.describe('The workers current status.'),
-	statusReason: z
-		.string()
-		.optional()
-		.describe('The detailed reason of the workers current status.'),
-});
 const inCommunicationResource = z.strictObject({
 	communicationId: identifier
 		.optional()
@@ -525,7 +523,7 @@ const inCommunicationResource = z.strictObject({
 		])
 		.optional()
 		.describe(
-			'A set of communication types classifying an instruction that the customer, requester, or subject must comply with in order for the screening to go forward. NOTE: - PHONE and EMAIL type supports BUSINESS and PERSONAL usage type only.',
+			'A set of communication types classifying an instruction that the customer, requester, or subject must comply with in order for the screening to go forward. NOTE: - PHONE and EMAIL type supports BUSINESS and PERSONAL usage type only. - MOBILE_PHONE, FAX and PAGER supports BUSINESS usage type only. - When doing a POST of a ‘PO Box’ or ‘Street Address’ here are usage guidelines in Worker Communications. **Using a ‘Street Address’ as a type:** Structure includes street lines, city, state, ZIP code, and country.Associated usage types: Often "Business" and others, as specified in the API documentation. **Using a ‘PO Box’ as a type:** Structure requires PO Box number, city, state, ZIP code, and country.Switching between street address and PO Box is allowed, but requires specific usage type adjustments in the API. **Allowed Usage Types:** Both PO Box and Street Address can have usage types like "Personal" or "Business," depending on context. Address switching in the API: Set either streetLineOne or postOfficeBox, NOT both. Ensure compatibility with usage types like "Personal" or "Business" for processing.',
 		),
 	usageType: z
 		.enum([
@@ -602,7 +600,7 @@ const inNameResource1 = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'A subordinate given name, or initial representing that name, of a worker. <br />NOTE: Please send in just a single character initial for middleName. <br />If sending in more than one character the name will be truncated the first letter of the middleName.',
+			'A subordinate given name, or initial representing that name, of a worker. <br />NOTE: Please send in just a single character initial for middleName. <br />If sending in more than one character the name will be truncated the first letter of the middleName. <br /> A full middle name can be entered directly in Paychex Flex only at this time.',
 		),
 	givenName: z
 		.string()
@@ -706,7 +704,7 @@ const inStatus1 = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			"Only used when PATCHing a worker to a TERMINATED status; ignored for any other status change and never returned on a GET. true = keep the worker's direct deposit accounts active after termination.",
+			"Only used when PATCHing a worker to a TERMINATED status; ignored for any other status change and never returned on a GET. true = keep the worker's direct deposit accounts active after termination. When false or omitted, the worker's direct deposit accounts are ended.",
 		),
 });
 const outI9StatusResource = z.looseObject({
@@ -793,15 +791,12 @@ const outRelationshipResource = z.looseObject({
 	person: outPersonResource.nullish(),
 	entity: outEntityResource.nullish(),
 });
-const outWorkerContactResource = z.union([
-	z.looseObject({
-		contactId: reference.nullish(),
-		contactType: outContactTypeResource1.nullish(),
-		relationship: outRelationshipResource.nullish(),
-		notifyIfArrestedOrDetained: z.boolean().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outWorkerContactResource = z.looseObject({
+	contactId: reference.nullish(),
+	contactType: outContactTypeResource1.nullish(),
+	relationship: outRelationshipResource.nullish(),
+	notifyIfArrestedOrDetained: z.boolean().nullish(),
+});
 const inContactTypeResource1 = z.strictObject({
 	contactTypeId: identifier
 		.optional()
@@ -854,7 +849,7 @@ const inTelecomResource = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'Enum: "PERSONAL", "BUSINESS" A code classifying a designated use associated with a contact method. For example, whether a telephone or email address is one for work communications or one primarily for personal use. This data field cannot be PATCHED.',
+			'Enum: "PERSONAL", "BUSINESS" A code classifying a designated use associated with a contact method. For example, whether a telephone or email address is one for work communications or one primarily for personal use. This data field cannot be PATCHED. Required for POST contacts.',
 		),
 	extension: z.string().optional().describe('The phone extension.'),
 });
@@ -908,7 +903,7 @@ const inEmailResource = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'Enum: "PERSONAL", "BUSINESS" A code classifying a designated use associated with a contact method. For example, whether a telephone or email address is one for work communications or one primarily for personal use. This data field cannot be PATCHED.',
+			'Enum: "PERSONAL", "BUSINESS" A code classifying a designated use associated with a contact method. For example, whether a telephone or email address is one for work communications or one primarily for personal use. This data field cannot be PATCHED. Required for POST contacts.',
 		),
 });
 const inPersonCommunicationResource = z.strictObject({
@@ -1049,27 +1044,24 @@ const outPayComponentFrequencyTypeResource1 = z.looseObject({
 	occurrenceIntervals: outFrequencyIntervalsResource1.nullish(),
 	effectedChecks: z.string().nullish(),
 });
-const outRecurringResource = z.union([
-	z.looseObject({
-		workerComponentId: reference.nullish(),
-		componentId: reference.nullish(),
-		name: z.string().nullish(),
-		calculationType: z.string().nullish(),
-		calculationBaseId: reference.nullish(),
-		value: numeric.nullish(),
-		startDate: z.string().nullish(),
-		effectiveDate: z.string().nullish(),
-		endDate: z.string().nullish(),
-		effectOnPay: z.string().nullish(),
-		classificationType: z.string().nullish(),
-		checkLimit: outCheckLimitResource.nullish(),
-		frequency: outPayComponentFrequencyTypeResource1.nullish(),
-		accountNumber: z.string().nullish(),
-		routingNumber: z.string().nullish(),
-		accountType: z.string().nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outRecurringResource = z.looseObject({
+	workerComponentId: reference.nullish(),
+	componentId: reference.nullish(),
+	name: z.string().nullish(),
+	calculationType: z.string().nullish(),
+	calculationBaseId: reference.nullish(),
+	value: numeric.nullish(),
+	startDate: z.string().nullish(),
+	effectiveDate: z.string().nullish(),
+	endDate: z.string().nullish(),
+	effectOnPay: z.string().nullish(),
+	classificationType: z.string().nullish(),
+	checkLimit: outCheckLimitResource.nullish(),
+	frequency: outPayComponentFrequencyTypeResource1.nullish(),
+	accountNumber: z.string().nullish(),
+	routingNumber: z.string().nullish(),
+	accountType: z.string().nullish(),
+});
 const inCheckLimitResource = z.strictObject({
 	type: z
 		.enum([
@@ -1081,19 +1073,20 @@ const inCheckLimitResource = z.strictObject({
 		])
 		.optional()
 		.describe(
-			'This is used to determine what type of limitations to apply. NONE: This is the default when no check limits exist. STOPS_AT: This is used to stop when a specific amount is reached.',
+			'This is used to determine what type of limitations to apply. NONE: This is the default when no check limits exist. STOPS_AT: This is used to stop when a specific amount is reached. STOPS_AT_NEW_AMOUNT: This is the latest amount that is used to stop when a specific amount is reached. BASED_ON_YTD_CASH_WAGES: This is used to stop when a specific amount is reached within the year against cash wages. AMOUNT_PER_CHECK: This is used to stop when a specific amount is reached on a check.',
 		),
 	startsAt: z
-		.union([z.string(), z.number()])
+		.union([z.string().regex(/^\d+(\.\d+)?$/), z.number()])
 		.optional()
 		.describe('This is the the amount that the calculation will begin with.'),
 	stopsAt: z
 		.string()
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe('This is the upper limit of the amount that can be applied.'),
 	amount: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe('This is the amount that will be taken from each check'),
 });
@@ -1121,7 +1114,7 @@ const inPayComponentFrequencyTypeResource1 = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'Which check(s) within the payrun that the paycomponent will be applied to.FIRST_CHECK: The Pay Component will be applied to the first check for the worker within the pay run.',
+			'Which check(s) within the payrun that the paycomponent will be applied to.FIRST_CHECK: The Pay Component will be applied to the first check for the worker within the pay run. This is used for a pay component that only should be applied once like a health insurance deduction.EVERY_CHECK: The Pay Component will be applied to all of the checks for the worker within the pay run. This is used for a pay component that is applied on all check like a retirement deduction.',
 		),
 });
 const outDirectDepositResourceV2 = z.looseObject({
@@ -1251,11 +1244,9 @@ const outCheckResourceInternal1 = z.looseObject({
 	taxes: z.array(outPayComponentResourceInternal1).nullish(),
 });
 const inPayComponentResource1 = z.strictObject({
-	componentId: identifier
-		.optional()
-		.describe(
-			"The identifier of the pay component to add to the check. An overtime pay component can't be placed on a worker that is OT exempt.",
-		),
+	componentId: identifier.describe(
+		"The identifier of the pay component to add to the check. An overtime pay component can't be placed on a worker that is OT exempt.",
+	),
 	checkComponentId: identifier
 		.optional()
 		.describe(
@@ -1303,31 +1294,31 @@ const inPayComponentResource1 = z.strictObject({
 		.describe('The rate identifier for the workers compensation'),
 	payRate: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe(
-			'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
+			'The rate amount that will be applied for this component. Used in conjunction with Hours or Units. In US dollars.',
 		),
 	payHours: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The number of hours that will be applied for this component. Used in conjunction with rate',
 		),
 	payUnits: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The number of units that will be applied for this component. Used in conjunction with rate.',
 		),
 	payAmount: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d{1,4}(\.\d{1,2})?$/)
 		.optional()
 		.describe(
-			'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
+			'The flat amount to be applied for this component. Not used with Rate, Hours, or Units. In US dollars, 0.00 to 9999.99.',
 		),
 	organization: inOrganizationResource1
 		.optional()
@@ -1376,9 +1367,9 @@ const outCheckResource1 = z.looseObject({
 	taxes: z.array(outPayComponentResource1).nullish(),
 });
 const inPayComponentResource = z.strictObject({
-	componentId: identifier
-		.optional()
-		.describe('The unique identifier used to identify a pay component.'),
+	componentId: identifier.describe(
+		'The unique identifier used to identify a pay component.',
+	),
 	checkComponentId: identifier
 		.optional()
 		.describe(
@@ -1445,31 +1436,31 @@ const inPayComponentResource = z.strictObject({
 		),
 	payRate: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe(
-			'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
+			'The rate amount that will be applied for this component. Used in conjunction with Hours or Units. In US dollars.',
 		),
 	payHours: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The number of hours that will be applied for this component. Used in conjunction with rate.',
 		),
 	payUnits: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d+(\.\d+)?$/)
 		.optional()
 		.describe(
 			'The number of units that will be applied for this component. Used in conjunction with rate.',
 		),
 	payAmount: z
 		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
+		.regex(/^\d{1,4}(\.\d{1,2})?$/)
 		.optional()
 		.describe(
-			'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
+			'The flat amount to be applied for this component. Not used with Rate, Hours, or Units. In US dollars, 0.00 to 9999.99.',
 		),
 	organization: inOrganizationResource
 		.optional()
@@ -1488,21 +1479,18 @@ const inPayComponentResource = z.strictObject({
 			'This is used optionally for memoing the payHours or payUnits so that they are informational when using a payAmount.',
 		),
 });
-const outCheckResource = z.union([
-	z.looseObject({
-		workerId: reference.nullish(),
-		paycheckId: reference.nullish(),
-		payPeriodId: reference.nullish(),
-		checkCorrelationId: reference.nullish(),
-		blockAutoDistribution: z.boolean().nullish(),
-		earnings: z.array(outPayComponentResource).nullish(),
-		deductions: z.array(outPayComponentResource).nullish(),
-		checkDate: z.string().nullish(),
-		informational: z.array(outPayComponentResource).nullish(),
-		taxes: z.array(outPayComponentResource).nullish(),
-	}),
-	z.array(z.json()),
-]);
+const outCheckResource = z.looseObject({
+	workerId: reference.nullish(),
+	paycheckId: reference.nullish(),
+	payPeriodId: reference.nullish(),
+	checkCorrelationId: reference.nullish(),
+	blockAutoDistribution: z.boolean().nullish(),
+	earnings: z.array(outPayComponentResource).nullish(),
+	deductions: z.array(outPayComponentResource).nullish(),
+	checkDate: z.string().nullish(),
+	informational: z.array(outPayComponentResource).nullish(),
+	taxes: z.array(outPayComponentResource).nullish(),
+});
 const outPayComponentResource2 = z.looseObject({
 	componentId: reference.nullish(),
 	checkComponentId: reference.nullish(),
@@ -1546,14 +1534,28 @@ const outDocumentManagementResource = z.looseObject({
 });
 
 export const paychexEndpointInputSchemas = {
-	'companies.list': z.strictObject({
-		displayid: z
-			.string()
-			.optional()
-			.describe(
-				'The client account number used for identification purposes. (no dash or spaces allowed, only the last 8 characters of the ID)',
-			),
-	}),
+	'companies.list': z
+		.strictObject({
+			displayid: z
+				.string()
+				.optional()
+				.describe(
+					'The client account number used for identification purposes. (no dash or spaces allowed, only the last 8 characters of the ID)',
+				),
+			offset: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('How many records to skip: 0 for the first page.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('Records on a page. Paychex recommends 100.'),
+		})
+		.superRefine((v, ctx) => bothOrNone(v, 'offset', 'limit', ctx)),
 	'companies.get': z.strictObject({
 		companyId: segment.describe('The ID of the company.'),
 		includelineage: z.boolean().optional(),
@@ -1631,6 +1633,13 @@ export const paychexEndpointInputSchemas = {
 		workerStatusId: segment.describe('The ID of the worker status.'),
 	}),
 	'jobs.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		companyId: segment.describe('The ID of the company.'),
 		body: z.strictObject({
 			jobName: z.string().describe('The name of the job.'),
@@ -1708,10 +1717,9 @@ export const paychexEndpointInputSchemas = {
 					'The ending of the search date range using the Payperiod end date.',
 				),
 		})
-		.refine((v) => (v.from === undefined) === (v.to === undefined), {
-			path: ['to'],
-			message: 'Give from and to together',
-		}),
+		.superRefine(({ from, to }, ctx) =>
+			bothOrNone({ from, to }, 'from', 'to', ctx),
+		),
 	'payPeriods.get': z.strictObject({
 		companyId: segment.describe(
 			'The id assigned to the company that is being requested for.',
@@ -1773,6 +1781,13 @@ export const paychexEndpointInputSchemas = {
 		customFieldId: segment.describe('ID associated with desired custom field.'),
 	}),
 	'customFields.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		companyId: segment.describe('ID associated with desired company.'),
 		body: z.strictObject({
 			customFieldName: z.string().describe('The name of the custom field'),
@@ -1922,6 +1937,13 @@ export const paychexEndpointInputSchemas = {
 		categoryId: segment.describe('ID associated with desired category.'),
 	}),
 	'customFieldCategories.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		companyId: segment.describe('ID associated with desired company.'),
 		body: z.strictObject({
 			categoryName: z.string().describe('The name of the Category'),
@@ -1943,41 +1965,58 @@ export const paychexEndpointInputSchemas = {
 		companyId: segment.describe('ID associated with desired company.'),
 		categoryid: segment.describe('ID associated with desired category.'),
 	}),
-	'workers.list': z.strictObject({
-		companyId: segment.describe(
-			'The id assigned to the company that workers are being requested for.',
-		),
-		givenname: z
-			.string()
-			.optional()
-			.describe('The given or first name of the workers to search for.'),
-		familyname: z
-			.string()
-			.optional()
-			.describe('The family or last name of the workers to search for.'),
-		legallastfour: z
-			.string()
-			.optional()
-			.describe(
-				'The last 4 digits of the workers federal level taxpayer id number of the worker to search for.',
+	'workers.list': z
+		.strictObject({
+			companyId: segment.describe(
+				'The id assigned to the company that workers are being requested for.',
 			),
-		employeeid: z
-			.string()
-			.optional()
-			.describe('The assigned workers employee ID.'),
-		from: moment
-			.optional()
-			.describe(
-				'The beginning of the search date range using for when the worker was created.',
-			),
-		to: moment
-			.optional()
-			.describe(
-				'The ending of the search date range using for then the worker was created.',
-			),
-		locationid: z.string().optional().describe('The location id of the worker'),
-		status: z.string().optional().describe('The status of the worker'),
-	}),
+			givenname: z
+				.string()
+				.optional()
+				.describe('The given or first name of the workers to search for.'),
+			familyname: z
+				.string()
+				.optional()
+				.describe('The family or last name of the workers to search for.'),
+			legallastfour: z
+				.string()
+				.optional()
+				.describe(
+					'The last 4 digits of the workers federal level taxpayer id number of the worker to search for.',
+				),
+			employeeid: z
+				.string()
+				.optional()
+				.describe('The assigned workers employee ID.'),
+			from: moment
+				.optional()
+				.describe(
+					'The beginning of the search date range using for when the worker was created.',
+				),
+			to: moment
+				.optional()
+				.describe(
+					'The ending of the search date range using for then the worker was created.',
+				),
+			locationid: z
+				.string()
+				.optional()
+				.describe('The location id of the worker'),
+			status: z.string().optional().describe('The status of the worker'),
+			offset: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('How many records to skip: 0 for the first page.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('Records on a page. Paychex recommends 100.'),
+		})
+		.superRefine(checkWorkerSearch),
 	'workers.get': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
 	}),
@@ -1985,6 +2024,13 @@ export const paychexEndpointInputSchemas = {
 		workerId: segment.describe('ID associated with desired worker.'),
 	}),
 	'workers.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		companyId: segment.describe(
 			'The id assigned to the company that workers are being requested for.',
 		),
@@ -1995,7 +2041,7 @@ export const paychexEndpointInputSchemas = {
 						.optional()
 						.describe('The workers employee identification information.'),
 					workerType: z
-						.string()
+						.enum(['EMPLOYEE', 'INDEPENDENT_CONTRACTOR'])
 						.describe(
 							'The types of workers are as follows: - **EMPLOYEE**: Represents a W2 type worker. - **INDEPENDENT_CONTRACTOR**: Represents a 1099 type worker. NOTE: This data field cannot be patched.',
 						),
@@ -2042,12 +2088,6 @@ export const paychexEndpointInputSchemas = {
 							'The clock ID of the worker that can be an identification for other systems.',
 						),
 					name: inNameResource.describe('Data elements of a workers name.'),
-					profileImageURL: z
-						.string()
-						.optional()
-						.describe(
-							'The workers profile image url. This data field cannot be POSTED or PATCHED.',
-						),
 					legalId: inLegalIdResource
 						.optional()
 						.describe(
@@ -2075,12 +2115,7 @@ export const paychexEndpointInputSchemas = {
 					supervisor: inSupervisorResource
 						.optional()
 						.describe(
-							'The workers supervisor information. Supervisor cannot be a TERMINATED, TRANSFERRED or IN_PROGRESS worker. Assigned supervisors who are active employees within the company account will be returned.',
-						),
-					currentStatus: inStatus
-						.optional()
-						.describe(
-							'The workers employment status information. This data field cannot be POSTED or PATCHED for an IN_PROGRESS worker.',
+							'The workers supervisor information. Supervisor cannot be a TERMINATED, TRANSFERRED or IN_PROGRESS worker. Assigned supervisors who are active employees within the company account will be returned. Supervisors that are users who are not workers will not be included in the response.',
 						),
 					communications: z
 						.array(inCommunicationResource)
@@ -2096,14 +2131,7 @@ export const paychexEndpointInputSchemas = {
 				}),
 			)
 			.min(1)
-			.superRefine((v, c) => {
-				if (v.length > 1 && v.some((x) => x.workerCorrelationId === undefined))
-					c.addIssue({
-						code: 'custom',
-						path: ['workerCorrelationId'],
-						message: 'Needed when there are several',
-					});
-			}),
+			.superRefine(checkWorkers),
 	}),
 	'workers.update': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -2154,12 +2182,6 @@ export const paychexEndpointInputSchemas = {
 				name: inNameResource1
 					.optional()
 					.describe('Information about the workers name.'),
-				profileImageURL: z
-					.string()
-					.optional()
-					.describe(
-						'The workers profile image url. This data field cannot be POSTED or PATCHED.',
-					),
 				legalId: inLegalIdResource1
 					.optional()
 					.describe(
@@ -2179,7 +2201,7 @@ export const paychexEndpointInputSchemas = {
 				supervisor: inSupervisorResource1
 					.optional()
 					.describe(
-						'The workers supervisor information.Supervisor cannot be a TERMINATED, TRANSFERRED or IN_PROGRESS worker. Assigned supervisors who are active employees within the company account will be returned.',
+						'The workers supervisor information.Supervisor cannot be a TERMINATED, TRANSFERRED or IN_PROGRESS worker. Assigned supervisors who are active employees within the company account will be returned. Supervisors that are users who are not workers will not be included in the response.',
 					),
 				workerCorrelationId: identifier
 					.optional()
@@ -2204,9 +2226,20 @@ export const paychexEndpointInputSchemas = {
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
 			)
-			.refine((v) => v.currentStatus.statusType !== undefined, {
-				path: ['currentStatus', 'statusType'],
-				message: 'Needed',
+			.superRefine(({ currentStatus: s }, ctx) => {
+				for (const name of ['statusType', 'effectiveDate'] as const)
+					if (!s[name])
+						ctx.addIssue({
+							code: 'custom',
+							path: ['currentStatus', name],
+							message: 'Needed',
+						});
+				if (s.keepDirectDeposits !== undefined && s.statusType !== 'TERMINATED')
+					ctx.addIssue({
+						code: 'custom',
+						path: ['currentStatus', 'keepDirectDeposits'],
+						message: 'Only for TERMINATED',
+					});
 			}),
 	}),
 	'workers.deleteInProgress': z.strictObject({
@@ -2235,6 +2268,13 @@ export const paychexEndpointInputSchemas = {
 		),
 	}),
 	'communications.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe(
 			'The id assigned to the worker that workers are being requested for.',
 		),
@@ -2250,7 +2290,7 @@ export const paychexEndpointInputSchemas = {
 					'PAGER',
 				])
 				.describe(
-					'A set of communication types classifying an instruction that the customer, requester, or subject must comply with in order for the screening to go forward. NOTE: - PHONE and EMAIL type supports BUSINESS and PERSONAL usage type only.',
+					'A set of communication types classifying an instruction that the customer, requester, or subject must comply with in order for the screening to go forward. NOTE: - PHONE and EMAIL type supports BUSINESS and PERSONAL usage type only. - MOBILE_PHONE, FAX and PAGER supports BUSINESS usage type only. - When doing a POST of a ‘PO Box’ or ‘Street Address’ here are usage guidelines in Worker Communications. **Using a ‘Street Address’ as a type:** Structure includes street lines, city, state, ZIP code, and country.Associated usage types: Often "Business" and others, as specified in the API documentation. **Using a ‘PO Box’ as a type:** Structure requires PO Box number, city, state, ZIP code, and country.Switching between street address and PO Box is allowed, but requires specific usage type adjustments in the API. **Allowed Usage Types:** Both PO Box and Street Address can have usage types like "Personal" or "Business," depending on context. Address switching in the API: Set either streetLineOne or postOfficeBox, NOT both. Ensure compatibility with usage types like "Personal" or "Business" for processing.',
 				),
 			usageType: z
 				.enum([
@@ -2389,6 +2429,13 @@ export const paychexEndpointInputSchemas = {
 		contactId: segment.describe('The id of a single Contact.'),
 	}),
 	'contacts.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe('ID associated with desired worker.'),
 		body: z
 			.array(
@@ -2456,6 +2503,13 @@ export const paychexEndpointInputSchemas = {
 			.describe('Returns custom field as of the date used in the request'),
 	}),
 	'workerCustomFields.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe('ID associated with desired worker.'),
 		body: z.strictObject({
 			customFieldId: identifier.describe('client Custom Field Id'),
@@ -2575,6 +2629,13 @@ export const paychexEndpointInputSchemas = {
 			.describe('Returns compensation as of the date used in the request'),
 	}),
 	'payRates.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe('ID associated with desired worker.'),
 		body: z.strictObject({
 			startDate: moment
@@ -2603,18 +2664,18 @@ export const paychexEndpointInputSchemas = {
 				),
 			amount: z
 				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
+				.regex(/^(?!0+(\.0+)?$)\d+(\.\d+)?$/)
 				.describe('The currency amount which this rate is applied.'),
 			standardHours: z
 				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
+				.regex(/^\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'Default standard hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
 				),
 			standardOvertime: z
 				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
+				.regex(/^\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'Default over time hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
@@ -2625,8 +2686,7 @@ export const paychexEndpointInputSchemas = {
 				.describe(
 					'If this rate is the default one to apply on the worker. This data field is not available for an IN_PROGRESS worker and is considered RATE_1.',
 				),
-			effectiveDate: z
-				.string()
+			effectiveDate: moment
 				.optional()
 				.describe(
 					'The date when the pay rate becomes effective for the worker (can be used only in POST/PATCH for an active worker).',
@@ -2665,19 +2725,19 @@ export const paychexEndpointInputSchemas = {
 					),
 				amount: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^(?!0+(\.0+)?$)\d+(\.\d+)?$/)
 					.optional()
 					.describe('The currency amount which this rate is applied.'),
 				standardHours: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'Default standard hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
 					),
 				standardOvertime: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'Default over time hours that this rate is used with a pay frequency. This data field is not available for an IN_PROGRESS worker.',
@@ -2688,8 +2748,7 @@ export const paychexEndpointInputSchemas = {
 					.describe(
 						'If this rate is the default one to apply on the worker. This data field is not available for an IN_PROGRESS worker and is considered RATE_1.',
 					),
-				effectiveDate: z
-					.string()
+				effectiveDate: moment
 					.optional()
 					.describe(
 						'The date when the pay rate becomes effective for the worker (can be used only in POST/PATCH for an active worker).',
@@ -2698,7 +2757,8 @@ export const paychexEndpointInputSchemas = {
 			.refine(
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
-			),
+			)
+			.superRefine(checkRate),
 	}),
 	'payRates.delete': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -2753,52 +2813,62 @@ export const paychexEndpointInputSchemas = {
 			.describe('Returns pay component as of the date used in the request'),
 	}),
 	'workerPayComponents.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe('ID associated with desired worker.'),
-		body: z.strictObject({
-			componentId: identifier.describe(
-				'The unique identifier of the pay component. This data field cannot be PATCHED.',
-			),
-			name: z
-				.string()
-				.optional()
-				.describe(
-					'Name of the pay component. This data field will be populated automatically based on componentId.',
+		body: z
+			.strictObject({
+				componentId: identifier.describe(
+					'The unique identifier of the pay component. This data field cannot be PATCHED.',
 				),
-			calculationType: z
-				.enum([
-					'FLAT_DOLLAR_AMOUNT',
-					'PERCENTAGE',
-					'RATE_X_UNITS',
-					'RATE_X_HOURS',
-				])
-				.optional()
-				.describe(
-					'The type of calculation that will be applied for the pay component . FLAT_DOLLAR_AMOUNT: This is used for a specific dollar amount. RATE_X_UNITS: This is used for apply the rate against units and will need a calculationBaseId to specify what to apply against.',
+				name: z
+					.string()
+					.optional()
+					.describe(
+						'Name of the pay component. This data field will be populated automatically based on componentId.',
+					),
+				calculationType: z
+					.enum([
+						'FLAT_DOLLAR_AMOUNT',
+						'PERCENTAGE',
+						'RATE_X_UNITS',
+						'RATE_X_HOURS',
+					])
+					.describe(
+						'The type of calculation that will be applied for the pay component . FLAT_DOLLAR_AMOUNT: This is used for a specific dollar amount. PERCENTAGE: This is used for when a Percentage will be used to calculate the amount and will need a calculationBaseId to specify what to apply against. RATE_X_UNITS: This is used for apply the rate against units and will need a calculationBaseId to specify what to apply against. RATE_X_HOURS: This is used for apply the rate against hours and will need a calculationBaseId to specify what to apply against.',
+					),
+				calculationBaseId: identifier
+					.optional()
+					.describe(
+						'This is required if you are not using a FLAT_DOLLAR_AMOUNT Calculation Type.',
+					),
+				value: z
+					.number()
+					.describe(
+						'This is used to specify the value that is used against the calculationType.',
+					),
+				startDate: moment.describe(
+					'Date which this pay component will start to be applied during the payruns. This is an optional field that default to current datetime if not provided. This cannot be backdated but can be added to start in the future.',
 				),
-			calculationBaseId: identifier
-				.optional()
-				.describe(
-					'This is required if you are not using a FLAT_DOLLAR_AMOUNT Calculation Type.',
-				),
-			value: z
-				.number()
-				.describe(
-					'This is used to specify the value that is used against the calculationType.',
-				),
-			startDate: moment.describe(
-				'Date which this pay component will start to be applied during the payruns. This is an optional field that default to current datetime if not provided. This cannot be backdated but can be added to start in the future.',
-			),
-			effectiveDate: moment
-				.optional()
-				.describe('Date which this pay component has started for the worker.'),
-			endDate: moment
-				.optional()
-				.describe('Date which this pay component has ended for the worker.'),
-			checkLimit: inCheckLimitResource.optional(),
-			frequency: inPayComponentFrequencyTypeResource1
-				.optional()
-				.describe('Worker pay frequency'),
-		}),
+				effectiveDate: moment
+					.optional()
+					.describe(
+						'Date which this pay component has started for the worker.',
+					),
+				endDate: moment
+					.optional()
+					.describe('Date which this pay component has ended for the worker.'),
+				checkLimit: inCheckLimitResource.optional(),
+				frequency: inPayComponentFrequencyTypeResource1
+					.optional()
+					.describe('Worker pay frequency'),
+			})
+			.superRefine((v, ctx) => checkComponent(v, ctx)),
 	}),
 	'workerPayComponents.update': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -2822,7 +2892,7 @@ export const paychexEndpointInputSchemas = {
 					])
 					.optional()
 					.describe(
-						'The type of calculation that will be applied for the pay component . FLAT_DOLLAR_AMOUNT: This is used for a specific dollar amount. RATE_X_UNITS: This is used for apply the rate against units and will need a calculationBaseId to specify what to apply against.',
+						'The type of calculation that will be applied for the pay component . FLAT_DOLLAR_AMOUNT: This is used for a specific dollar amount. PERCENTAGE: This is used for when a Percentage will be used to calculate the amount and will need a calculationBaseId to specify what to apply against. RATE_X_UNITS: This is used for apply the rate against units and will need a calculationBaseId to specify what to apply against. RATE_X_HOURS: This is used for apply the rate against hours and will need a calculationBaseId to specify what to apply against.',
 					),
 				calculationBaseId: identifier
 					.optional()
@@ -2856,7 +2926,8 @@ export const paychexEndpointInputSchemas = {
 			.refine(
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
-			),
+			)
+			.superRefine((v, ctx) => checkComponent(v, ctx)),
 	}),
 	'workerPayComponents.updateMany': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -2881,7 +2952,7 @@ export const paychexEndpointInputSchemas = {
 						])
 						.optional()
 						.describe(
-							'The type of calculation that will be applied for the pay component . FLAT_DOLLAR_AMOUNT: This is used for a specific dollar amount. RATE_X_UNITS: This is used for apply the rate against units and will need a calculationBaseId to specify what to apply against.',
+							'The type of calculation that will be applied for the pay component . FLAT_DOLLAR_AMOUNT: This is used for a specific dollar amount. PERCENTAGE: This is used for when a Percentage will be used to calculate the amount and will need a calculationBaseId to specify what to apply against. RATE_X_UNITS: This is used for apply the rate against units and will need a calculationBaseId to specify what to apply against. RATE_X_HOURS: This is used for apply the rate against hours and will need a calculationBaseId to specify what to apply against.',
 						),
 					calculationBaseId: identifier
 						.optional()
@@ -2915,7 +2986,8 @@ export const paychexEndpointInputSchemas = {
 						.describe('Worker pay frequency'),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.superRefine(checkComponents),
 	}),
 	'workerPayComponents.delete': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -2940,6 +3012,13 @@ export const paychexEndpointInputSchemas = {
 		effectivitydate: moment.optional().describe('The effectivity date.'),
 	}),
 	'directDeposits.create': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe('ID associated with desired worker.'),
 		body: z
 			.strictObject({
@@ -2976,17 +3055,14 @@ export const paychexEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'The priority order for which the direct deposits will be performed in. When a new direct deposit is added the priority will be assigned. The priority can be modified only by swapping with a different direct deposit using the bulk PATCH.',
+						"The priority order for which the direct deposits will be performed in. When a new direct deposit is added the priority will be assigned. The priority can be modified only by swapping with a different direct deposit using the bulk PATCH. A paymentType of REMAINDER will show a priority of 99 and can't be modified.This data field cannot be PATCHED.",
 					),
 				nickname: z
 					.string()
 					.optional()
 					.describe('The nickname for the direct deposit.'),
 			})
-			.refine((v) => v.paymentType === 'REMAINDER' || v.value !== undefined, {
-				path: ['value'],
-				message: 'Needed unless paymentType is REMAINDER',
-			}),
+			.superRefine((v, ctx) => checkDeposit(v, ctx)),
 	}),
 	'directDeposits.update': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -3016,7 +3092,8 @@ export const paychexEndpointInputSchemas = {
 			.refine(
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
-			),
+			)
+			.superRefine((v, ctx) => checkDeposit(v, ctx)),
 	}),
 	'directDeposits.updateMany': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -3039,7 +3116,7 @@ export const paychexEndpointInputSchemas = {
 						.string()
 						.optional()
 						.describe(
-							'The priority order for which the direct deposits will be performed in. When a new direct deposit is added the priority will be assigned. The priority can be modified only by swapping with a different direct deposit using the bulk PATCH.',
+							"The priority order for which the direct deposits will be performed in. When a new direct deposit is added the priority will be assigned. The priority can be modified only by swapping with a different direct deposit using the bulk PATCH. A paymentType of REMAINDER will show a priority of 99 and can't be modified.This data field cannot be PATCHED.",
 						),
 					nickname: z
 						.string()
@@ -3047,7 +3124,8 @@ export const paychexEndpointInputSchemas = {
 						.describe('The nickname for the direct deposit.'),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.superRefine(checkDeposits),
 	}),
 	'directDeposits.delete': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -3080,14 +3158,17 @@ export const paychexEndpointInputSchemas = {
 					.describe('See federal W-4 instructions.'),
 				dependentsAmount: z
 					.string()
+					.regex(/^\d{1,9}(\.\d{1,2})?$/)
 					.optional()
 					.describe('See federal W-4 instructions.'),
 				otherIncome: z
 					.string()
+					.regex(/^\d{1,9}(\.\d{1,2})?$/)
 					.optional()
 					.describe('See federal W-4 instructions.'),
 				deductionsAmount: z
 					.string()
+					.regex(/^\d{1,9}(\.\d{1,2})?$/)
 					.optional()
 					.describe('See federal W-4 instructions.'),
 				taxesWithheld: z
@@ -3098,24 +3179,28 @@ export const paychexEndpointInputSchemas = {
 					),
 				extraWithholdingAmount: z
 					.string()
+					.regex(/^\d{1,9}(\.\d{1,2})?$/)
 					.optional()
 					.describe(
 						'See federal W-4 instructions. Can be used with extraWithholdingPercentage or overrideWithholdingPercentage. Cannot be used with overrideWithholdingAmount. If extraWithholdingAmount is entered, existing overrideWithholdingAmount data will be removed.',
 					),
 				overrideWithholdingAmount: z
 					.string()
+					.regex(/^\d{1,9}(\.\d{1,2})?$/)
 					.optional()
 					.describe(
 						'See federal W-4 instructions. Cannot be used with extraWithholdingAmount, extraWithholdingPercentage, or overrideWithholdingPercentage. If entered, existing extraWithholdingAmount, extraWithholdingPercentage, and overrideWithholdingPercentage data will be removed.',
 					),
 				extraWithholdingPercentage: z
 					.string()
+					.regex(/^(100(\.0+)?|\d{1,2}(\.\d+)?)$/)
 					.optional()
 					.describe(
 						'See federal W-4 instructions. Can be used with extraWithholdingAmount. Cannot be used with overrideWithholdingAmount or overrideWithholdingPercentage. If entered, existing overrideWithholdingAmount and overrideWithholdingPercentage data will be removed.',
 					),
 				overrideWithholdingPercentage: z
 					.string()
+					.regex(/^(100(\.0+)?|\d{1,2}(\.\d+)?)$/)
 					.optional()
 					.describe(
 						'See federal W-4 instructions. Can be used with extraWithholdingAmount. Cannot be used with overrideWithholdingAmount or extraWithholdingPercentage. If entered, existing overrideWithholdingAmount and extraWithholdingPercentage data will be removed.',
@@ -3124,34 +3209,51 @@ export const paychexEndpointInputSchemas = {
 			.refine(
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
-			),
+			)
+			.superRefine(checkFederal),
 	}),
 	'stateTaxes.list': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
 	}),
-	'checks.listForCompany': z.strictObject({
-		companyId: segment.describe('ID associated with desired company.'),
-		payperiodid: z
-			.string()
-			.describe(
-				'The id assigned to the pay period that the check will be within.',
-			),
-		offset: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The zero based offset of the next page of data to be presented.',
-			),
-		limit: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The maximum number of elements to be returned in a page transition.',
-			),
-		filterbyuserid: z.boolean().optional().describe('Filter by User Id.'),
-	}),
+	'checks.listForCompany': z
+		.strictObject({
+			companyId: segment.describe('ID associated with desired company.'),
+			payperiodid: z
+				.string()
+				.describe(
+					'The id assigned to the pay period that the check will be within.',
+				),
+			offset: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'The zero based offset of the next page of data to be presented.',
+				),
+			limit: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'The maximum number of elements to be returned in a page transition.',
+				),
+			filterbyuserid: z.boolean().optional().describe('Filter by User Id.'),
+			processed: z
+				.boolean()
+				.describe(
+					'true for a pay period that Paychex has processed, such as one with the status COMPLETED in payPeriods.get. false for one that is still open.',
+				),
+		})
+		.superRefine((v, ctx) => {
+			const { offset, limit } = v;
+			bothOrNone({ offset, limit }, 'offset', 'limit', ctx);
+			if (!v.processed && limit !== undefined)
+				ctx.addIssue({
+					code: 'custom',
+					path: ['limit'],
+					message: 'Only processed checks come in pages',
+				});
+		}),
 	'checks.listForWorker': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
 		payperiodid: z
@@ -3160,46 +3262,75 @@ export const paychexEndpointInputSchemas = {
 				'The id assigned to the pay period that the check will be within.',
 			),
 		filterbyuserid: z.boolean().optional().describe('Filter by User Id.'),
+		processed: z
+			.boolean()
+			.describe(
+				'true for a pay period that Paychex has processed, such as one with the status COMPLETED in payPeriods.get. false for one that is still open.',
+			),
 	}),
 	'checks.get': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
 		externalCheckId: segment,
+		processed: z
+			.boolean()
+			.describe(
+				'true for a pay period that Paychex has processed, such as one with the status COMPLETED in payPeriods.get. false for one that is still open.',
+			),
 	}),
 	'checks.createForWorker': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		workerId: segment.describe('ID associated with desired worker.'),
-		body: z.strictObject({
-			payPeriodId: identifier.describe('The id for the unprocessed payperiod.'),
-			checkCorrelationId: identifier
-				.optional()
-				.describe(
-					'Id that you define which is used for error handling/responses. This is not required when sending a single check.',
+		body: z
+			.strictObject({
+				payPeriodId: identifier.describe(
+					'The id for the unprocessed payperiod.',
 				),
-			blockAutoDistribution: z
-				.boolean()
-				.optional()
-				.describe(
-					'This is used optionally for blocking the auto distribution of the earnings on the workers if they are setup for auto distribution.',
-				),
-			earnings: z
-				.array(inPayComponentResource1)
-				.describe(
-					'The earnings to apply to the check.Each earning needs to define as one of the following:1 .payHours: Will use the default hourly rate defined on the worker to apply the hours against. 2. 3. 4. 5. 6. 7.',
-				),
-			deductions: z
-				.array(inPayComponentResource1)
-				.optional()
-				.describe('Deduction pay components on the check.'),
-			informational: z
-				.array(inPayComponentResource1)
-				.optional()
-				.describe('Informational pay components on the check.'),
-			taxes: z
-				.array(inPayComponentResource1)
-				.optional()
-				.describe('Tax pay components on the check.'),
-		}),
+				checkCorrelationId: identifier
+					.optional()
+					.describe(
+						'Id that you define which is used for error handling/responses. This is not required when sending a single check.',
+					),
+				blockAutoDistribution: z
+					.boolean()
+					.optional()
+					.describe(
+						'This is used optionally for blocking the auto distribution of the earnings on the workers if they are setup for auto distribution.',
+					),
+				earnings: z
+					.array(inPayComponentResource1)
+					.min(1)
+					.describe(
+						'The earnings to apply to the check.Each earning needs to define as one of the following:1 .payHours: Will use the default hourly rate defined on the worker to apply the hours against. 2. payHours and payRate: Will allow you to define the monetary rate that the hours will be applied against. 3. payHours and payRateId: Will allow you to define which workers predefined pay rate the hours will be applied against. 4. payUnits: Will use the default hourly rate defined on the worker to apply the units against. 5. payUnits and payRate: Will allow you to define the monetary rate that the units will be applied against. 6. payUnits and payRateId: Will allow you to define which workers predefined pay rate the units will be applied against. 7. payAmount: Will allow you to define straight monetary amount.',
+					),
+				deductions: z
+					.array(inPayComponentResource1)
+					.optional()
+					.describe('Deduction pay components on the check.'),
+				informational: z
+					.array(inPayComponentResource1)
+					.optional()
+					.describe('Informational pay components on the check.'),
+				taxes: z
+					.array(inPayComponentResource1)
+					.optional()
+					.describe('Tax pay components on the check.'),
+			})
+			.superRefine((v, ctx) => checkPay(v, ctx)),
 	}),
 	'checks.createForCompany': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
+			),
 		companyId: segment.describe('ID associated with desired company.'),
 		body: z
 			.array(
@@ -3221,8 +3352,9 @@ export const paychexEndpointInputSchemas = {
 						),
 					earnings: z
 						.array(inPayComponentResource)
+						.min(1)
 						.describe(
-							'The earnings to apply to the check.Each earning needs to define as one of the following:1 .payHours: Will use the default hourly rate defined on the worker to apply the hours against. 2. 3. 4. 5. 6. 7.',
+							'The earnings to apply to the check.Each earning needs to define as one of the following:1 .payHours: Will use the default hourly rate defined on the worker to apply the hours against. 2. payHours and payRate: Will allow you to define the monetary rate that the hours will be applied against. 3. payHours and payRateId: Will allow you to define which workers predefined pay rate the hours will be applied against. 4. payUnits: Will use the default hourly rate defined on the worker to apply the units against. 5. payUnits and payRate: Will allow you to define the monetary rate that the units will be applied against. 6. payUnits and payRateId: Will allow you to define which workers predefined pay rate the units will be applied against. 7. payAmount: Will allow you to define straight monetary amount.',
 						),
 					deductions: z
 						.array(inPayComponentResource)
@@ -3239,14 +3371,8 @@ export const paychexEndpointInputSchemas = {
 				}),
 			)
 			.min(1)
-			.superRefine((v, c) => {
-				if (v.length > 1 && v.some((x) => x.checkCorrelationId === undefined))
-					c.addIssue({
-						code: 'custom',
-						path: ['checkCorrelationId'],
-						message: 'Needed when there are several',
-					});
-			}),
+			.max(100)
+			.superRefine(checkAll),
 	}),
 	'checks.delete': z.strictObject({
 		workerId: segment.describe('ID associated with desired worker.'),
@@ -3256,83 +3382,92 @@ export const paychexEndpointInputSchemas = {
 		payperiodid: identifier.describe('ID of the pay period.'),
 	}),
 	'checks.addComponent': z.strictObject({
-		checkId: segment.describe('ID associated with desired check.'),
-		body: z.strictObject({
-			componentId: identifier.describe(
-				"The identifier of the pay component to add to the check. An overtime pay component can't be placed on a worker that is OT exempt.",
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it.',
 			),
-			name: z
-				.string()
-				.optional()
-				.describe('The name given to the pay component'),
-			classificationType: z
-				.string()
-				.optional()
-				.describe('The category that this component falls into.'),
-			effectOnPay: z
-				.enum([
-					'ADDITION',
-					'ADDITION_WITH_IN_OUT',
-					'EMPLOYER_INFORMATIONAL',
-					'REDUCTION',
-				])
-				.optional()
-				.describe(
-					'The effect that the pay component will have on the check amount.',
+		checkId: segment.describe('ID associated with desired check.'),
+		body: z
+			.strictObject({
+				componentId: identifier.describe(
+					"The identifier of the pay component to add to the check. An overtime pay component can't be placed on a worker that is OT exempt.",
 				),
-			jobId: identifier
-				.optional()
-				.describe(
-					'This is used optionally for overriding a job when it needs to be different then the workers default. This option is only available when the client has job costing.',
-				),
-			laborAssignmentId: identifier
-				.optional()
-				.describe(
-					'This is used optionally for overriding a labor assignment when it needs to be different then the workers assignment distribution. This option is only available when the client has labor assignment.',
-				),
-			payRateId: identifier
-				.optional()
-				.describe('The rate identifier for the workers compensation'),
-			payRate: z
-				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
-				.optional()
-				.describe(
-					'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
-				),
-			payHours: z
-				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
-				.optional()
-				.describe(
-					'The number of hours that will be applied for this component. Used in conjunction with rate.',
-				),
-			payUnits: z
-				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
-				.optional()
-				.describe(
-					'The number of units that will be applied for this component. Used in conjunction with rate.',
-				),
-			payAmount: z
-				.string()
-				.regex(/^-?\d+(\.\d+)?$/)
-				.optional()
-				.describe(
-					'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
-				),
-			memoed: z
-				.boolean()
-				.optional()
-				.describe(
-					'This is used optionally for memoing the payHours or payUnits so that they are informational when using a payAmount.',
-				),
-			lineDate: moment
-				.optional()
-				.describe(
-					'This is used optionally for specifying a date that the pay component was generated on.',
-				),
-		}),
+				name: z
+					.string()
+					.optional()
+					.describe('The name given to the pay component'),
+				classificationType: z
+					.string()
+					.optional()
+					.describe('The category that this component falls into.'),
+				effectOnPay: z
+					.enum([
+						'ADDITION',
+						'ADDITION_WITH_IN_OUT',
+						'EMPLOYER_INFORMATIONAL',
+						'REDUCTION',
+					])
+					.optional()
+					.describe(
+						'The effect that the pay component will have on the check amount.',
+					),
+				jobId: identifier
+					.optional()
+					.describe(
+						'This is used optionally for overriding a job when it needs to be different then the workers default. This option is only available when the client has job costing.',
+					),
+				laborAssignmentId: identifier
+					.optional()
+					.describe(
+						'This is used optionally for overriding a labor assignment when it needs to be different then the workers assignment distribution. This option is only available when the client has labor assignment.',
+					),
+				payRateId: identifier
+					.optional()
+					.describe('The rate identifier for the workers compensation'),
+				payRate: z
+					.string()
+					.regex(/^\d+(\.\d+)?$/)
+					.optional()
+					.describe(
+						'The rate amount that will be applied for this component. Used in conjunction with Hours or Units. In US dollars.',
+					),
+				payHours: z
+					.string()
+					.regex(/^\d+(\.\d+)?$/)
+					.optional()
+					.describe(
+						'The number of hours that will be applied for this component. Used in conjunction with rate.',
+					),
+				payUnits: z
+					.string()
+					.regex(/^\d+(\.\d+)?$/)
+					.optional()
+					.describe(
+						'The number of units that will be applied for this component. Used in conjunction with rate.',
+					),
+				payAmount: z
+					.string()
+					.regex(/^\d{1,4}(\.\d{1,2})?$/)
+					.optional()
+					.describe(
+						'The flat amount to be applied for this component. Not used with Rate, Hours, or Units. In US dollars, 0.00 to 9999.99.',
+					),
+				memoed: z
+					.boolean()
+					.optional()
+					.describe(
+						'This is used optionally for memoing the payHours or payUnits so that they are informational when using a payAmount.',
+					),
+				lineDate: moment
+					.optional()
+					.describe(
+						'This is used optionally for specifying a date that the pay component was generated on.',
+					),
+			})
+			.superRefine(checkLine),
 	}),
 	'checks.updateComponent': z.strictObject({
 		checkId: segment.describe('ID associated with desired check.'),
@@ -3380,31 +3515,31 @@ export const paychexEndpointInputSchemas = {
 					.describe('The rate identifier for the workers compensation'),
 				payRate: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^\d+(\.\d+)?$/)
 					.optional()
 					.describe(
-						'The rate amount that will be applied for this component. Used in conjunction with Hours or Units.',
+						'The rate amount that will be applied for this component. Used in conjunction with Hours or Units. In US dollars.',
 					),
 				payHours: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'The number of hours that will be applied for this component. Used in conjunction with rate.',
 					),
 				payUnits: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^\d+(\.\d+)?$/)
 					.optional()
 					.describe(
 						'The number of units that will be applied for this component. Used in conjunction with rate.',
 					),
 				payAmount: z
 					.string()
-					.regex(/^-?\d+(\.\d+)?$/)
+					.regex(/^\d{1,4}(\.\d{1,2})?$/)
 					.optional()
 					.describe(
-						'The flat amount to be applied for this component. Not used with Rate, Hours, or Units.',
+						'The flat amount to be applied for this component. Not used with Rate, Hours, or Units. In US dollars, 0.00 to 9999.99.',
 					),
 				memoed: z
 					.boolean()
@@ -3421,7 +3556,8 @@ export const paychexEndpointInputSchemas = {
 			.refine(
 				(v) => Object.values(v).some((x) => x !== undefined),
 				'Give at least one field',
-			),
+			)
+			.superRefine(checkLineChange),
 	}),
 	'checks.removeComponent': z.strictObject({
 		checkId: segment.describe('ID associated with desired check.'),
@@ -3436,85 +3572,180 @@ export const paychexEndpointInputSchemas = {
 		workerId: segment.describe('ID associated with desired worker.'),
 		documentId: segment.describe('ID associated with the document.'),
 	}),
-	'stateTaxes.add': z.strictObject({
-		workerId: segment,
-		body: z
-			.strictObject({
-				countrySubdivisionCode: z
-					.string()
-					.regex(/^[A-Z]{2}$/)
-					.describe('The state, such as NY.'),
-				taxStatusType: z
-					.string()
-					.min(1)
-					.describe('Such as WITHHOLD or EXEMPT.'),
-				stateAllocationPercent: z
-					.number()
-					.min(0)
-					.max(100)
-					.describe('Share of the pay that is taxed there, in percent.'),
-				isResidentState: z.boolean(),
-				filingStatusType: z.string().min(1).optional(),
-				additionalAmount: z
-					.number()
-					.min(0)
-					.optional()
-					.describe('In US dollars for each check.'),
-				additionalPercent: z.number().min(0).max(100).optional(),
-				flatDollarOverride: z
-					.number()
-					.min(0)
-					.optional()
-					.describe('In US dollars. Withheld in place of the calculated tax.'),
-				overridePercent: z
-					.number()
-					.min(0)
-					.max(100)
-					.optional()
-					.describe('Withheld in place of the calculated tax.'),
-			})
-			.transform((v) => ({ ...v, regulationType: 'INCOME_TAX' as const })),
-	}),
 	'stateTaxes.update': z.strictObject({
-		workerId: segment,
-		workerTaxId: segment.describe('From stateTaxes.list.'),
+		workerId: segment.describe('ID associated with desired worker.'),
 		body: z
 			.strictObject({
-				taxStatusType: z
-					.string()
+				add: z
+					.array(
+						z.strictObject({
+							countrySubdivisionCode: z
+								.string()
+								.regex(/^[A-Z]{2}$/)
+								.describe('The state, such as NY.'),
+							isResidentState: z
+								.boolean()
+								.describe(
+									'true for the state the worker lives in. Every worker has exactly one.',
+								),
+							stateAllocationPercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.describe(
+									'Share of the pay that is taxed there, in percent. The shares of all states add up to 100.',
+								),
+							taxStatusType: z
+								.enum(['WITHHOLD', 'EXEMPT_FROM_WITHOLDING', 'EXEMPT'])
+								.optional()
+								.describe(
+									'WITHHOLD takes the tax off the pay. EXEMPT_FROM_WITHOLDING (spelled this way) is for someone who is taxable but has no tax withheld. EXEMPT means not taxable at all: Paychex sets the worker to not taxable in Flex, and needs exemptionReasonDescription. When unsure between the two, ask: EXEMPT for someone who is taxable is wrong.',
+								),
+							exemptionReasonDescription: z
+								.string()
+								.min(1)
+								.optional()
+								.describe('Why the worker is not taxable. Needed with EXEMPT.'),
+							filingStatusType: z
+								.string()
+								.min(1)
+								.optional()
+								.describe(
+									'Not used by AZ, AR, IL, IN, KY, MI, OH, PA and VA. Utah takes the federal one when there is none.',
+								),
+							additionalAmount: z
+								.number()
+								.min(0)
+								.optional()
+								.describe('In US dollars, withheld from each check on top.'),
+							additionalPercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Percent withheld on top. Not with overridePercent.'),
+							flatDollarOverride: z
+								.number()
+								.min(0)
+								.optional()
+								.describe(
+									'In US dollars. Withheld in place of the calculated tax. Goes with no other extra.',
+								),
+							overridePercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Percent withheld in place of the calculated tax.'),
+							countyName: z
+								.string()
+								.min(1)
+								.optional()
+								.describe('Maryland only. Needed for a resident.'),
+							withholdingPercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Arizona only.'),
+							reductionalAmount: z
+								.number()
+								.min(0)
+								.optional()
+								.describe('Connecticut only. In US dollars.'),
+						}),
+					)
 					.min(1)
 					.optional()
-					.describe('Such as WITHHOLD or EXEMPT.'),
-				stateAllocationPercent: z
-					.number()
-					.min(0)
-					.max(100)
+					.describe('States the worker does not have yet.'),
+				change: z
+					.array(
+						z.strictObject({
+							workerTaxId: segment.describe('From stateTaxes.list.'),
+							isResidentState: z.boolean().optional(),
+							stateAllocationPercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Share of the pay that is taxed there, in percent.'),
+							taxStatusType: z
+								.enum(['WITHHOLD', 'EXEMPT_FROM_WITHOLDING', 'EXEMPT'])
+								.optional()
+								.describe(
+									'WITHHOLD takes the tax off the pay. EXEMPT_FROM_WITHOLDING (spelled this way) is for someone who is taxable but has no tax withheld. EXEMPT means not taxable at all: Paychex sets the worker to not taxable in Flex, and needs exemptionReasonDescription. When unsure between the two, ask: EXEMPT for someone who is taxable is wrong.',
+								),
+							exemptionReasonDescription: z
+								.string()
+								.min(1)
+								.optional()
+								.describe('Why the worker is not taxable. Needed with EXEMPT.'),
+							filingStatusType: z
+								.string()
+								.min(1)
+								.optional()
+								.describe(
+									'Not used by AZ, AR, IL, IN, KY, MI, OH, PA and VA. Utah takes the federal one when there is none.',
+								),
+							additionalAmount: z
+								.number()
+								.min(0)
+								.optional()
+								.describe('In US dollars, withheld from each check on top.'),
+							additionalPercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Percent withheld on top. Not with overridePercent.'),
+							flatDollarOverride: z
+								.number()
+								.min(0)
+								.optional()
+								.describe(
+									'In US dollars. Withheld in place of the calculated tax. Goes with no other extra.',
+								),
+							overridePercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Percent withheld in place of the calculated tax.'),
+							countyName: z
+								.string()
+								.min(1)
+								.optional()
+								.describe('Maryland only. Needed for a resident.'),
+							withholdingPercent: z
+								.number()
+								.min(0)
+								.max(100)
+								.optional()
+								.describe('Arizona only.'),
+							reductionalAmount: z
+								.number()
+								.min(0)
+								.optional()
+								.describe('Connecticut only. In US dollars.'),
+							deductions: z
+								.array(
+									z.strictObject({
+										workerTaxDeductionId: segment,
+										quantity: z.number().int().min(0),
+									}),
+								)
+								.min(1)
+								.optional()
+								.describe(
+									'Allowances and exemptions, by their IDs from stateTaxes.list.',
+								),
+						}),
+					)
+					.min(1)
 					.optional()
-					.describe('Share of the pay that is taxed there, in percent.'),
-				isResidentState: z.boolean().optional(),
-				filingStatusType: z.string().min(1).optional(),
-				additionalAmount: z
-					.number()
-					.min(0)
-					.optional()
-					.describe('In US dollars for each check.'),
-				additionalPercent: z.number().min(0).max(100).optional(),
-				flatDollarOverride: z
-					.number()
-					.min(0)
-					.optional()
-					.describe('In US dollars. Withheld in place of the calculated tax.'),
-				overridePercent: z
-					.number()
-					.min(0)
-					.max(100)
-					.optional()
-					.describe('Withheld in place of the calculated tax.'),
+					.describe('States the worker has. Fields you leave out stay.'),
 			})
-			.refine(
-				(v) => Object.values(v).some((x) => x !== undefined),
-				'Give at least one field',
-			),
+			.superRefine(checkStateTaxes),
 	}),
 };
 export const paychexEndpointOutputSchemas = {
@@ -3637,7 +3868,7 @@ export const paychexEndpointOutputSchemas = {
 	'customFieldCategories.delete': z.null(),
 	'workers.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z.array(z.union([outWorkerResource, z.array(z.json())])).nullish(),
+		content: z.array(outWorkerResource).nullish(),
 	}),
 	'workers.get': z.looseObject({
 		content: z.array(outWorkerResourceV2).nullish(),
@@ -3647,7 +3878,16 @@ export const paychexEndpointOutputSchemas = {
 		content: z.array(outStatus1).nullish(),
 	}),
 	'workers.create': z.looseObject({
-		content: z.array(z.union([outWorkerResource, z.array(z.json())])).nullish(),
+		content: z.array(outWorkerResource).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					code: z.string().nullish(),
+					description: z.string().nullish(),
+					resolution: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'workers.update': z.looseObject({
 		content: z.array(outWorkerResourceV2).nullish(),
@@ -3685,22 +3925,16 @@ export const paychexEndpointOutputSchemas = {
 	}),
 	'contacts.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.array(z.union([outWorkerContactResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outWorkerContactResource).nullish(),
 	}),
 	'contacts.get': z.looseObject({
-		content: z
-			.array(z.union([outWorkerContactResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outWorkerContactResource).nullish(),
 	}),
 	'contacts.create': z.looseObject({
-		content: z
-			.array(z.union([outWorkerContactResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outWorkerContactResource).nullish(),
 	}),
-	'contacts.update': z.looseObject({
-		content: z.union([outWorkerContactResource, z.array(z.json())]).nullish(),
+	'contacts.update': outWorkerContactResource.extend({
+		content: z.array(outWorkerContactResource).nullish(),
 	}),
 	'contacts.delete': z.null(),
 	'workerCustomFields.list': z.looseObject({
@@ -3738,29 +3972,19 @@ export const paychexEndpointOutputSchemas = {
 	}),
 	'workerPayComponents.list': z.looseObject({
 		metadata: outMetadataResource.nullish(),
-		content: z
-			.array(z.union([outRecurringResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outRecurringResource).nullish(),
 	}),
 	'workerPayComponents.get': z.looseObject({
-		content: z
-			.array(z.union([outRecurringResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outRecurringResource).nullish(),
 	}),
 	'workerPayComponents.create': z.looseObject({
-		content: z
-			.array(z.union([outRecurringResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outRecurringResource).nullish(),
 	}),
 	'workerPayComponents.update': z.looseObject({
-		content: z
-			.array(z.union([outRecurringResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outRecurringResource).nullish(),
 	}),
 	'workerPayComponents.updateMany': z.looseObject({
-		content: z
-			.array(z.union([outRecurringResource, z.array(z.json())]))
-			.nullish(),
+		content: z.array(outRecurringResource).nullish(),
 	}),
 	'workerPayComponents.delete': z.null(),
 	'directDeposits.list': z.looseObject({
@@ -3805,23 +4029,32 @@ export const paychexEndpointOutputSchemas = {
 		content: z.array(outCheckResource1).nullish(),
 	}),
 	'checks.createForCompany': z.looseObject({
-		content: z.array(z.union([outCheckResource, z.array(z.json())])).nullish(),
+		content: z.array(outCheckResource).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					code: z.string().nullish(),
+					description: z.string().nullish(),
+					resolution: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'checks.delete': z.looseObject({
 		content: z.array(outCheckResource1).nullish(),
 	}),
 	'checks.deleteAllFromApp': z.null(),
-	'checks.addComponent': outCheckResource2,
-	'checks.updateComponent': outPayComponentResource2,
+	'checks.addComponent': z.looseObject({
+		content: z.array(outCheckResource2).nullish(),
+	}),
+	'checks.updateComponent': z.looseObject({
+		content: z.array(outPayComponentResource2).nullish(),
+	}),
 	'checks.removeComponent': z.null(),
 	'documents.list': z.looseObject({
 		content: z.array(outDocumentManagementResource).nullish(),
 	}),
 	'documents.delete': z.null(),
-	'stateTaxes.add': z.looseObject({
-		metadata: outMetadataResource.nullish(),
-		content: z.array(outStateTaxResponse).nullish(),
-	}),
 	'stateTaxes.update': z.looseObject({
 		metadata: outMetadataResource.nullish(),
 		content: z.array(outStateTaxResponse).nullish(),

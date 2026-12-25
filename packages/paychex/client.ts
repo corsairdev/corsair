@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { accessToken, forget } from './auth';
@@ -20,11 +21,10 @@ export function retryAfter(headers: Headers) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-// Only a short fixed code goes into an error. Messages can repeat customer data.
-function shortCode(value: Unchecked, key: string) {
+// Only a code of the reference goes into an error. Anything else can repeat customer data.
+function shortCode(value: Unchecked) {
 	return (typeof value === 'string' || typeof value === 'number') &&
-		/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value)) &&
-		!String(value).includes(key)
+		/^(API|TAX)-?\d{1,4}$/.test(String(value))
 		? ' (' + value + ')'
 		: '';
 }
@@ -52,28 +52,55 @@ function errorCode(value: Unchecked): Unchecked {
 	return 'code' in value ? value.code : undefined;
 }
 
-// Which fields were refused. Their names come from the reference. The messages
-// beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
-	if (!value || typeof value !== 'object') return '';
-	const inner = 'error' in value ? value.error : undefined;
-	const all: Record<string, Unchecked> = {
-		...value,
-		...(inner && typeof inner === 'object' ? inner : {}),
-	};
-	const names = ['field_errors', 'fields', 'validation_result', 'errors']
-		.map((name) => all[name])
-		.filter(
-			(group) => group && typeof group === 'object' && !Array.isArray(group),
-		)
-		// The filter above leaves objects only, which TypeScript can't carry over.
-		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
-	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
-}
 // The vendor's code or sentence picks one of these. It is never passed on itself.
 const hints: [RegExp, string][] = [
-	[/API-7"/, 'Nothing was found. Either there is none yet, or an ID is wrong'],
+	[
+		/"code":"API-7"/,
+		'Nothing was found. Either there is none yet, or an ID is wrong',
+	],
+	[/"code":"API-43"/, 'Nothing was found for these filters'],
+	[
+		/"code":"API-10"/,
+		'The company is locked because another user or process is updating it. Nothing was changed, so try again later',
+	],
+	[
+		/"code":"API-19"/,
+		'The worker or the check is in a status that does not allow this',
+	],
+	[
+		/"code":"API-28"/,
+		'The amount is not accepted. On a check it has to be 0.00 to 9999.99',
+	],
+	[/"code":"API-38"/, 'REMAINDER can be used once for each worker'],
+	[/"code":"API-51"/, 'The pay period no longer lets its checks be changed'],
+	[/"code":"API-53"/, 'All checks of one call need the same pay period'],
+	[/"code":"API-56"/, 'A correlation ID was used twice'],
+	[/"code":"API-60"/, 'An earning cannot use a component that reduces the pay'],
+	[/"code":"API-67"/, 'A worker who supervises others cannot be terminated'],
+	[
+		/"code":"API-70"/,
+		'This worker has no default pay rate, so give payRate or payRateId',
+	],
+	[
+		/"code":"API-73"/,
+		'It cannot be deleted today. Paychex asks to try again tomorrow',
+	],
+	[/"code":"TAX111"/, 'One state has to be the state of residence'],
+	[/"code":"TAX112"/, 'Only one state can be the state of residence'],
+	[
+		/"code":"TAX114"/,
+		'The shares of all states have to add up to 100. Send every share that changes in one call',
+	],
+	[/"code":"TAX116"/, 'These kinds of extra withholding cannot be combined'],
+	[
+		/"code":"TAX122"/,
+		'The worker has this state already, so change it instead',
+	],
+	[
+		/"code":"TAX147"/,
+		'Unprocessed checks of this worker block changes to the taxes',
+	],
+	[/"code":"TAX167"/, 'The company has no tax set up for this state'],
 ];
 const hint = (value: Unchecked) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
@@ -103,6 +130,26 @@ function saysNo(value: Unchecked, empty = false) {
 		(empty || Object.keys(bare(value)).every((k) => REFUSAL.includes(k)))
 	);
 }
+// A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route) {
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return !route.empty || value === null || value === true;
+	if (route.emptied) return Array.isArray(Reflect.get(value, route.emptied));
+	const names = Object.entries(value)
+		.filter(
+			([, item]) =>
+				item !== null &&
+				item !== false &&
+				item !== '' &&
+				!(Array.isArray(item) && !item.length),
+		)
+		.map(([name]) => name);
+	if (route.empty || !Object.keys(value).length)
+		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	return !route.tells || names.some((name) => route.tells?.includes(name));
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -112,35 +159,68 @@ function innerStatus(value: Unchecked) {
 	return status >= 400 && status < 600 ? status : 400;
 }
 
-const PRIVATE = ['legalIdValue', 'accountNumber', 'routingNumber'];
+const PRIVATE = ['legalIdValue', 'legalId', 'accountNumber', 'routingNumber'];
+const TAX_ID = /\b(\d{3}-?\d{2}-?|\d{2}-?\d{3})(\d{4})\b/g;
 /** Tax IDs and bank details are returned as their last 4 digits only. */
-function hidden(value: Unchecked): Unchecked {
-	if (Array.isArray(value)) return value.map(hidden);
+function hidden(value: Unchecked, within = ''): Unchecked {
+	if (Array.isArray(value)) return value.map((item) => hidden(item, within));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value).map(([name, item]) => [
-			name,
-			PRIVATE.includes(name) &&
-			(typeof item === 'string' || typeof item === 'number') &&
-			item !== ''
-				? '***' + String(item).slice(-4)
-				: hidden(item),
-		]),
+		Object.entries(value).map(([name, item]) => {
+			if (typeof item !== 'string' && typeof item !== 'number')
+				return [name, hidden(item, name)];
+			if (within === 'errors')
+				return [name, String(item).replace(TAX_ID, '***$2')];
+			const secret =
+				PRIVATE.includes(name) ||
+				(within === 'taxPayerIdentification' && name === 'id');
+			return [
+				name,
+				secret && item !== '' ? '***' + String(item).slice(-4) : item,
+			];
+		}),
 	);
 }
 // Settings a tax always has are replaced, the others are added, as in the reference.
 const ALWAYS = ['taxStatusType', 'stateAllocationPercent', 'isResidentState'];
-function taxPatch(kind: Route['stateTax'], args: Fields) {
-	if (kind === 'add')
-		return [{ op: 'add', path: '/workerTaxes/new', value: args.body }];
-	// The schema of the operation makes body an object with these fields.
-	return Object.entries(args.body as object)
-		.filter(([, value]) => value !== undefined)
-		.map(([name, value]) => ({
-			op: ALWAYS.includes(name) ? 'replace' : 'add',
-			path: '/workerTaxes/' + args.workerTaxId + '/' + name,
-			value,
-		}));
+type Saved = Record<string, Unchecked> & { workerTaxId: string };
+type Deduction = { workerTaxDeductionId: string; quantity: number };
+/** One patch for all states: Paychex checks that their shares add up to 100. */
+function taxPatch(body: Unchecked) {
+	// The schema of the operation gives both lists this shape.
+	const { add = [], change = [] } = body as {
+		add?: (Record<string, Unchecked> & { countrySubdivisionCode: string })[];
+		change?: Saved[];
+	};
+	const at = '/workerTaxes/';
+	return [
+		// Paychex names the entry by this last part when it refuses one.
+		...add.map((tax) => ({
+			op: 'add',
+			path: at + tax.countrySubdivisionCode,
+			value: { ...tax, regulationType: 'INCOME_TAX' },
+		})),
+		...change.flatMap(({ workerTaxId, deductions, ...fields }) => [
+			...Object.entries(fields)
+				.filter(([, value]) => value !== undefined)
+				.map(([name, value]) => ({
+					op: ALWAYS.includes(name) ? 'replace' : 'add',
+					path: at + workerTaxId + '/' + name,
+					value,
+				})),
+			// Checked by the same schema.
+			...((deductions ?? []) as Deduction[]).map((one) => ({
+				op: 'replace',
+				path:
+					at +
+					workerTaxId +
+					'/workerTaxDeductions/' +
+					one.workerTaxDeductionId +
+					'/quantity',
+				value: one.quantity,
+			})),
+		]),
+	];
 }
 
 async function readBody(response: Response) {
@@ -202,7 +282,11 @@ export async function send(
 	}
 	const headers = new Headers({
 		Authorization: 'Bearer ' + key,
-		Accept: route.accept ?? route.media ?? 'application/json',
+		Accept:
+			(args.processed ? route.processed : undefined) ??
+			route.accept ??
+			route.media ??
+			'application/json',
 		'User-Agent': 'Corsair-Paychex/0.1',
 	});
 	for (const [name, field] of Object.entries(route.headers ?? {}))
@@ -218,14 +302,19 @@ export async function send(
 				}
 			: args.body;
 		if (content !== undefined)
-			body = JSON.stringify(
-				route.stateTax ? taxPatch(route.stateTax, args) : content,
-			);
+			body = JSON.stringify(route.stateTax ? taxPatch(content) : content);
 		if (route.method !== 'GET')
 			headers.set('Content-Type', route.sends ?? 'application/json');
 	}
 	const warning =
-		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+		route.riskLevel === 'read'
+			? ''
+			: ' Check the outcome before retrying.' +
+				(route.method === 'POST'
+					? ' To send the same request again, use requestId ' +
+						args.requestId +
+						'.'
+					: '');
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -281,8 +370,7 @@ export async function send(
 				(hint(value) ??
 					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
+				shortCode(errorCode(value)) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response.headers) },
@@ -297,14 +385,11 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
-		if (value !== null && value !== true && typeof value !== 'object')
-			throw new Error(
-				'Paychex answered ' + id + ' in a way it does not document.' + warning,
-			);
-		return null;
-	}
+	if (route.riskLevel !== 'read' && !saysDone(value, route))
+		throw new Error(
+			'Paychex answered ' + id + ' in a way it does not document.' + warning,
+		);
+	if (route.empty) return null;
 
 	return hidden(value);
 }
@@ -325,12 +410,14 @@ export async function sendAuthorized(
 		throw new AuthMissingError('paychex', 'api_key');
 	const credentials = { clientId: client_id, clientSecret: key };
 	const token = await accessToken(credentials);
+	// The same for both tries, so that Paychex can tell them for one request.
+	const sent = { ...args, requestId: args.requestId ?? randomUUID() };
 	try {
-		return await send(token, id, args, route);
+		return await send(token, id, sent, route);
 	} catch (error) {
 		if (!(error instanceof ApiError) || error.status !== 401) throw error;
 		// A refused call never ran, so it can be sent once more with a new token.
-		await forget(credentials, token);
-		return send(await accessToken(credentials), id, args, route);
+		forget(credentials, token);
+		return send(await accessToken(credentials), id, sent, route);
 	}
 }

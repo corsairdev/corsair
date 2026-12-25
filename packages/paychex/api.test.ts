@@ -9,5 +9,7 @@ if (!(key && clientId))
 	);
 (key && clientId ? it : it.skip)('checks a key on one read', async () => {
 	const app = createCorsair({ plugins: [paychex({ key, clientId })] });
-	expect(await app.paychex.api.companies.list({})).toBeDefined();
+	expect(
+		await app.paychex.api.companies.list({ offset: 0, limit: 100 }),
+	).toBeDefined();
 });

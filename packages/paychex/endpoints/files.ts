@@ -18,6 +18,13 @@ const inputs = {
 		documentId: segment.describe('docId from documents.list.'),
 	}),
 	'documents.upload': z.strictObject({
+		requestId: z
+			.string()
+			.regex(/^[\w-]{8,64}$/)
+			.optional()
+			.describe(
+				'Names this request, such as a UUID. Send the same one when you repeat an upload whose answer got lost.',
+			),
 		workerId,
 		file: FileInputSchema,
 		category: z
@@ -71,6 +78,8 @@ export const fileRoutes = {
 		path: PATH,
 		query: [],
 		riskLevel: 'destructive',
+		headers: { 'X-payx-client-correlationId': 'requestId' },
+		tells: ['content'],
 		description:
 			'Add a document, up to 20 MB, to an active or terminated worker. With workerVisible true the worker can open it.',
 	},
@@ -113,7 +122,13 @@ export const upload: CorsairEndpoint<
 	const id = 'documents.upload';
 	const input = inputs[id].safeParse(args);
 	if (!input.success) throw invalid(id, input.error);
-	const { workerId, file: source, notifyWorker, ...metadata } = input.data;
+	const {
+		requestId,
+		workerId,
+		file: source,
+		notifyWorker,
+		...metadata
+	} = input.data;
 	const { file, filename } = await resolveFileInput(source, {
 		maxBytes: 20 * 1024 * 1024,
 		httpsOnly: true,
@@ -128,7 +143,7 @@ export const upload: CorsairEndpoint<
 	const reply = await sendAuthorized(
 		ctx,
 		id,
-		{ workerId, body },
+		{ requestId, workerId, body },
 		fileRoutes[id],
 	);
 	const checked = outputs[id].safeParse(reply);

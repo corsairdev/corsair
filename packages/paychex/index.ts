@@ -94,20 +94,21 @@ export function paychex<const T extends PaychexPluginOptions>(
 			ctx: KeyBuilderContext<PaychexPluginOptions, typeof paychexAuthConfig>,
 			source,
 		) => {
-			// Options are for a single-tenant setup. A stored value always wins.
+			// Options are for a single-tenant setup. A saved account always wins.
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const saved = {
+				key: await stored(() => ctx.keys?.get_api_key?.()),
+				clientId: await stored(() => ctx.keys?.get_client_id?.()),
+			};
+			// Saved values and options are never mixed: options count only when nothing is saved.
+			const inline = fallback && Object.values(saved).every((value) => !value);
+			const { key, clientId } = inline ? options : saved;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('paychex', 'api_key');
-			const client_id =
-				(await stored(() => ctx.keys?.get_client_id?.())) ??
-				(fallback ? options.clientId : undefined);
-			if (!client_id) throw new AuthMissingError('paychex', 'client_id');
-			return JSON.stringify({ key, client_id });
+			if (!clientId) throw new AuthMissingError('paychex', 'client_id');
+			return JSON.stringify({ key, client_id: clientId });
 		},
 	};
 }

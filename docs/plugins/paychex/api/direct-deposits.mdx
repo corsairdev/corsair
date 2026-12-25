@@ -19,7 +19,7 @@ Send pay of a worker to one more bank account. Real wages go there on coming che
 
 ```ts
 await corsair.paychex.api.directDeposits.create({
-	workerId: '00DCE1NVK4DFN01LEJE5',
+	workerId: 'example-worker-id',
 	body: {
 		paymentType: 'FLAT_DOLLAR_AMOUNT',
 		accountType: 'CHECKING',
@@ -35,6 +35,7 @@ await corsair.paychex.api.directDeposits.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `requestId` | `string` | No | Names this request, such as a UUID. Paychex can use it to tell a repeated request from a new one, so send the same one when you repeat a call whose answer got lost. One is made when you leave it out, and an uncertain error names it. |
 | `workerId` | `number \| string` | Yes | ID associated with desired worker. |
 | `body` | `object` | Yes | — |
 
@@ -92,12 +93,12 @@ await corsair.paychex.api.directDeposits.create({
 
 `directDeposits.delete`
 
-Stop paying a worker into one bank account.
+Stop paying a worker into one bank account. Read directDeposits.list first: the share of this account has to go to another one.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.paychex.api.directDeposits.delete({ workerId: '00DCE1NVK4DFN01LEJE5', directDepositId: '1020026420675252' });
+await corsair.paychex.api.directDeposits.delete({ workerId: 'example-worker-id', directDepositId: 'example-direct-deposit-id' });
 ```
 
 **Input**
@@ -239,14 +240,14 @@ await corsair.paychex.api.directDeposits.list({ workerId: '00DCE1NVK4DFN01LEJE5'
 
 `directDeposits.update`
 
-Change the share of pay that goes to one bank account of a worker. Real wages follow it. The account itself cannot be changed: add the new one and delete the old one. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %.
+Change the share of pay that goes to one bank account of a worker. Real wages follow it. The account itself cannot be changed: add the new one and delete the old one. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. To change the value, give it with its type, so that dollars cannot be read as percent.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paychex.api.directDeposits.update({
-	workerId: '00DCE1NVK4DFN01LEJE5',
-	directDepositId: '1020026420675252',
+	workerId: 'example-worker-id',
+	directDepositId: 'example-direct-deposit-id',
 	body: { paymentType: 'PERCENTAGE', value: '50' },
 });
 ```
@@ -309,14 +310,14 @@ await corsair.paychex.api.directDeposits.update({
 
 `directDeposits.updateMany`
 
-Change how the pay of a worker is split over several bank accounts in one call, or swap their priority. Real wages follow it on coming checks. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %.
+Change how the pay of a worker is split over several bank accounts in one call, or swap their priority. Real wages follow it on coming checks. value is US dollars for FLAT_DOLLAR_AMOUNT and percent for PERCENTAGE, where 5 is 5 %. To change the value, give it with its type, so that dollars cannot be read as percent.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.paychex.api.directDeposits.updateMany({
-	workerId: '00DCE1NVK4DFN01LEJE5',
-	body: [{ directDepositId: '1020026420675252', value: 75, paymentType: 'PERCENTAGE' }, { directDepositId: '1020026420675254', paymentType: 'REMAINDER' }],
+	workerId: 'example-worker-id',
+	body: [{ directDepositId: 'example-direct-deposit-id-1', value: 75, paymentType: 'PERCENTAGE' }, { directDepositId: 'example-direct-deposit-id-2', paymentType: 'REMAINDER' }],
 });
 ```
 
