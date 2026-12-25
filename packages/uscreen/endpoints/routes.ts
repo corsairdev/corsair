@@ -219,7 +219,7 @@ export const routes = {
 		query: ['page', 'from', 'to', 'date_field'],
 		riskLevel: 'read',
 		description:
-			'List invoices with amounts in cents, discounts and taxes, 30 a page. Pass nextPage as page for more, until it is missing. total stops at 10,000.',
+			'List invoices with amounts, discounts and taxes, 30 a page. Amounts are in the smallest unit of the currency, such as cents. Pass nextPage as page for more, until it is missing. total stops at 10,000.',
 		paged: true,
 	},
 	'invoices.get': {

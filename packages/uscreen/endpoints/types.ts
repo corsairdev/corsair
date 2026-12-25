@@ -150,7 +150,7 @@ const inCustomerPost = z.strictObject({
 		.array(identifier)
 		.optional()
 		.describe(
-			'Email topic ids to unsubscribe this customer from at creation (see GET /email_topics). Only ever unsubscribes — topics left out of the list are untouched.',
+			'Email topic ids to unsubscribe this customer from at creation (emailTopics.list has them). Only ever unsubscribes — topics left out of the list are untouched.',
 		),
 });
 const outSingleSignOnLink = z.looseObject({ url: z.string().nullish() });
@@ -553,7 +553,7 @@ export const uscreenEndpointInputSchemas = {
 				.array(identifier)
 				.optional()
 				.describe(
-					'Email topic ids to unsubscribe this customer from at creation (see GET /email_topics). Only ever unsubscribes — topics left out of the list are untouched.',
+					'Email topic ids to unsubscribe this customer from at creation (emailTopics.list has them). Only ever unsubscribes — topics left out of the list are untouched.',
 				),
 		}),
 	}),
@@ -609,7 +609,7 @@ export const uscreenEndpointInputSchemas = {
 					.array(identifier)
 					.optional()
 					.describe(
-						'Email topic ids to unsubscribe this customer from (see GET /email_topics). Unlike `tags`, this is NOT a replace operation — it only ever unsubscribes. An empty list and an omitted field are both no-ops.',
+						'Email topic ids to unsubscribe this customer from (emailTopics.list has them). Unlike `tags`, this is NOT a replace operation — it only ever unsubscribes. An empty list and an omitted field are both no-ops.',
 					),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
@@ -892,6 +892,8 @@ export const uscreenEndpointOutputSchemas = {
 	}),
 	'analytics.getWatchTime': outTotalWatchTime,
 	'analytics.summarize': z.looseObject({
+		nextPage: z.number().optional(),
+		total: numeric.optional(),
 		data: z.array(
 			z.looseObject({
 				user_id: reference.nullish(),

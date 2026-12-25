@@ -38,7 +38,7 @@ pnpm add @corsair-dev/uscreen
 | `groups.delete` | `uscreen.api.groups.delete` | `destructive` | Delete a group. |
 | `groups.list` | `uscreen.api.groups.list` | `read` | List the group subscriptions, with their seats. Groups are a paid add-on of Uscreen. Pass nextPage as page for more, until it is missing. |
 | `invoices.get` | `uscreen.api.invoices.get` | `read` | Read one invoice. |
-| `invoices.list` | `uscreen.api.invoices.list` | `read` | List invoices with amounts in cents, discounts and taxes, 30 a page. Pass nextPage as page for more, until it is missing. total stops at 10,000. |
+| `invoices.list` | `uscreen.api.invoices.list` | `read` | List invoices with amounts, discounts and taxes, 30 a page. Amounts are in the smallest unit of the currency, such as cents. Pass nextPage as page for more, until it is missing. total stops at 10,000. |
 | `offers.get` | `uscreen.api.offers.get` | `read` | Read one offer. |
 | `offers.list` | `uscreen.api.offers.list` | `read` | List the published plans, bundles and other offers. subscriptions.create and accesses.grant take their IDs. Pass nextPage as page for more, until it is missing. |
 | `playlistItems.get` | `uscreen.api.playlistItems.get` | `read` | Read one item of a collection. |
