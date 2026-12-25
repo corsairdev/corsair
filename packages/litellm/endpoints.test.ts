@@ -29,6 +29,9 @@ type Case = {
 	/** Answers to what the plugin reads before it sends this. */
 	// Reply bodies differ per operation.
 	first?: { status: number; body: unknown }[];
+	/** Answers to what it reads afterwards. */
+	// Reply bodies differ per operation.
+	after?: unknown[];
 };
 // wire.json is made from the API reference, not from the plugin's routes.
 const wire: Case[] = JSON.parse(
@@ -63,6 +66,12 @@ afterAll(() => {
 const before = (c: Case) => {
 	for (const { status, body } of c.first ?? [])
 		mock.mockResolvedValueOnce(Response.json(body, { status }));
+};
+
+/** Queues the answers to what an operation reads afterwards. */
+const after = (c: Case) => {
+	for (const body of c.after ?? [])
+		mock.mockResolvedValueOnce(Response.json(body));
 };
 
 async function sent(init: RequestInit | undefined) {
@@ -120,9 +129,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 			{ status: c.status, headers: { 'Content-Type': c.accept } },
 		),
 	);
+	after(c);
 	const reply = await call(c.id, c.args);
-	expect(mock).toHaveBeenCalledTimes((c.first?.length ?? 0) + 1);
-	const [address, init] = mock.mock.calls.at(-1)!;
+	const main = c.first?.length ?? 0;
+	expect(mock).toHaveBeenCalledTimes(main + 1 + (c.after?.length ?? 0));
+	const [address, init] = mock.mock.calls[main]!;
 	const url = new URL(String(address));
 	expect(url.origin + url.pathname).toBe(`https://llm.example.org${c.path}`);
 	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
@@ -224,6 +235,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 		]) {
 			before(c);
 			mock.mockResolvedValueOnce(new Response(body));
+			after(c);
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
 		for (const [body, words] of [
@@ -377,7 +389,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'accessGroups.delete': ['access_group_id'],
 };
 const LISTS: readonly Id[] = ['health.listChecks'];
-// Their documented answer is text of any kind.
+// What they read afterwards tells whether it is done.
 const LOOSE: readonly string[] = [];
 // Checked in their own test file.
 const UNSENT: readonly string[] = [];

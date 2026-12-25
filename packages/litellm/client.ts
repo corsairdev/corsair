@@ -167,9 +167,10 @@ const LOG = [
 const plain = (value: string) =>
 	value
 		.replace(/(:\/\/)[^\s/?#]*@/g, `$1${HIDDEN}@`)
-		.replace(
-			/([?&][\w-]*(?:key|secret|token|password|sig|auth)[\w-]*=)[^&\s"']+/gi,
-			`$1${HIDDEN}`,
+		.replace(/([?&])([\w-]+)=[^&\s"']+/g, (part, mark, name) =>
+			/key|secret|token|password|sig|auth/i.test(name)
+				? `${mark}${name}=${HIDDEN}`
+				: part,
 		)
 		.replace(/\b(Bearer\s+)\S+/gi, `$1${HIDDEN}`)
 		.replace(/\bsk-(?!\.\.\.)[\w-]{8,}/g, HIDDEN);
@@ -310,6 +311,35 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				`This one uses a budget that others can have too, so nothing was changed. Change it for everybody with budgets.update${use}.`,
 			);
 	};
+	/** Reads the team again. Somebody else can have taken away its other models in the same moment, and an empty list means every model. */
+	const refill = async (
+		team_id: unknown,
+		models: readonly unknown[],
+		done: string,
+	) => {
+		const { team_info } = Object(
+			await call('teams.get', { team_id }).catch(() => undefined),
+		);
+		const { models: left } = Object(team_info);
+		if (!Array.isArray(left))
+			throw new Error(
+				'The team could not be read after this, so it is not known whether it has a list of models left. LiteLLM reads an empty one as every model. Check the outcome before retrying.',
+			);
+		if (left.length) return;
+		try {
+			// Adding to an empty list would put every model of the server in it.
+			await call('teams.update', { team_id, models });
+		} catch {
+			throw new Error(
+				'The team has an empty list of models now, which LiteLLM reads as every model, and filling it again failed. Give it a list with teams.update, or use teams.block.',
+			);
+		}
+		throw new Error(
+			`Somebody else took away the other models of this team in the same moment. LiteLLM reads an empty list as every model, so ${done} Look at teams.get before you go on.`,
+		);
+	};
+	// What has to be looked at once the change is made.
+	let after: (() => Promise<void>) | undefined;
 	const everything = (models: unknown) =>
 		Array.isArray(models) && models.includes('all-team-models');
 	switch (id) {
@@ -369,6 +399,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'This is the only model of a team. Without it the list of the team is empty, and LiteLLM reads that as every model. Nothing was deleted. Give the team another model first with teams.addModels, or block it.',
 				);
+			if (models.length)
+				after = () =>
+					refill(
+						info.team_id,
+						[info.team_public_model_name],
+						'the name of this one is back in the list. The deployment itself is deleted.',
+					);
 			break;
 		}
 		case 'keys.create':
@@ -410,6 +447,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'The team would have no list of models left, and LiteLLM reads that as every model. Nothing was changed. Use teams.update to give it another list, or teams.block.',
 				);
+			after = () =>
+				refill(
+					args.team_id,
+					models.filter((name) => gone.includes(name)),
+					'the ones this call took away are back in the list.',
+				);
 			break;
 		}
 		case 'guardrails.setFilterRules': {
@@ -436,6 +479,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 	}
 	const reply = await call(id, prepare(id, args));
+	await after?.();
 	if (reply === null && (id === 'budgets.update' || id === 'budgets.delete'))
 		throw new Error(
 			'There is no budget with this name, so nothing was changed.',

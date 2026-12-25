@@ -316,7 +316,8 @@ export const routes = {
 		path: '/team/model/add',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Lets a team use more models.',
+		description:
+			'Lets a team use more models. A team without a list can use every model, and still can afterwards: give that one a list with teams.update.',
 	},
 	'teams.removeModels': {
 		method: 'POST',
@@ -357,7 +358,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Marks customers as blocked. LiteLLM answers their requests all the same, unless the check for blocked users is turned on in its config. A budget of 0, set with budgets.update, stops them too, but only once a request has cost something. An id nobody has is added as a blocked customer.',
+			'Marks customers as blocked. LiteLLM answers their requests all the same, unless the check for blocked users is turned on in its config. A budget of 0 stops them too, but only once a request has cost something. Set it with budgets.update, on a budget that nobody else has. An id nobody has is added as a blocked customer.',
 	},
 	'customers.create': {
 		method: 'POST',
@@ -554,6 +555,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tag/info',
 		body: 'json',
+		mixed: true,
 		riskLevel: 'read',
 		description: 'Gives tags by name with their models and budget.',
 	},

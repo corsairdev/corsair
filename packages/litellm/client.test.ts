@@ -324,9 +324,34 @@ test('the only model of a team is not deleted', async () => {
 	]);
 
 	calls = [];
-	replies = [found.clone(), json({ team_info: { models: ['own', 'demo'] } })];
+	const others = json({ team_info: { models: ['own', 'demo'] } });
+	replies = [
+		found.clone(),
+		others.clone(),
+		json({ message: 'deleted' }),
+		json({ team_info: { models: ['demo'] } }),
+	];
 	await send(options, 'models.delete', { id: 'm1' });
-	expect(paths()[2]).toBe('POST model/delete');
+	expect(paths().slice(2)).toEqual([
+		'POST model/delete',
+		'GET team/info?team_id=t1',
+	]);
+
+	calls = [];
+	replies = [
+		found.clone(),
+		others.clone(),
+		json({ message: 'deleted' }),
+		json({ team_info: { models: [] } }),
+		json({ team_id: 't1' }),
+	];
+	expect(
+		(await failure(send(options, 'models.delete', { id: 'm1' }))).message,
+	).toContain('The deployment itself is deleted');
+	expect(calls[4]).toMatchObject({
+		url: 'team/update',
+		body: { team_id: 't1', models: ['own'] },
+	});
 
 	for (const [unread, reason] of [
 		[{ detail: 'x' }, 'could not be read'],
@@ -445,9 +470,69 @@ test('a team keeps at least one model, an empty list would mean all', async () =
 		expect(calls).toHaveLength(1);
 	}
 	calls = [];
-	replies = [json({ team_info: { models: ['demo', 'other'] } })];
+	const two = json({ team_info: { models: ['demo', 'other'] } });
+	replies = [
+		two.clone(),
+		json({ team_id: 't1' }),
+		json({ team_info: { models: ['other'] } }),
+	];
 	await send(options, 'teams.removeModels', args);
-	expect(paths()[1]).toBe('POST team/model/delete');
+	expect(paths()).toEqual([
+		'GET team/info?team_id=t1',
+		'POST team/model/delete',
+		'GET team/info?team_id=t1',
+	]);
+
+	// Somebody else took away the other one in between.
+	const both = { team_id: 't1', models: ['demo', 'never-there'] };
+	const empty = json({ team_info: { models: [] } });
+	calls = [];
+	replies = [
+		two.clone(),
+		json({ team_id: 't1' }),
+		empty.clone(),
+		json({ team_id: 't1' }),
+	];
+	expect(
+		(await failure(send(options, 'teams.removeModels', both))).message,
+	).toContain('are back in the list');
+	expect(calls[3]).toMatchObject({
+		url: 'team/update',
+		body: { team_id: 't1', models: ['demo'] },
+	});
+
+	replies = [
+		two.clone(),
+		json({ team_id: 't1' }),
+		empty.clone(),
+		json({}, 500),
+	];
+	expect(
+		(await failure(send(options, 'teams.removeModels', args))).message,
+	).toContain('filling it again failed');
+	replies = [two.clone(), json({ team_id: 't1' }), json({}, 500)];
+	expect(
+		(await failure(send(options, 'teams.removeModels', args))).message,
+	).toContain('Check the outcome before retrying');
+});
+
+test('a budget to share has a name, not an id like those LiteLLM makes', () => {
+	const budget_id = '3F2504E0-4f89-11d3-9a0c-0305e82c3301';
+	expect(
+		inputs['budgets.create'].safeParse({ budget_id, max_budget: 5 }).success,
+	).toBe(false);
+	for (const id of ['customers.create', 'customers.update'] as const) {
+		expect(inputs[id].safeParse({ user_id: 'c1', budget_id }).success).toBe(
+			false,
+		);
+		expect(
+			inputs[id].safeParse({ user_id: 'c1', budget_id: 'gold' }).success,
+		).toBe(true);
+	}
+	// One that LiteLLM made can still be changed.
+	expect(
+		inputs['budgets.update'].safeParse({ budget_id, max_budget: 5 }).success,
+	).toBe(true);
 });
 
 test('an unlimited key has to be asked for', () => {
@@ -782,4 +867,35 @@ test('refuses a budget of 0 where LiteLLM would skip it', () => {
 		inputs['budgets.update'].safeParse({ budget_id: 'gold', max_budget: 0 })
 			.success,
 	).toBe(true);
+});
+
+test('reads a tag with the name of an error', async () => {
+	for (const name of ['error', 'errors']) {
+		replies = [json({ [name]: { name, description: 'Failed runs' } })];
+		expect(await send(options, 'tags.get', { names: [name] })).toMatchObject({
+			[name]: { name },
+		});
+	}
+});
+
+test('looks through a long text without delay', async () => {
+	const time = async (note: string) => {
+		replies = [json({ note })];
+		const start = performance.now();
+		await send(options, 'teams.get', { team_id: 't1' });
+		return performance.now() - start;
+	};
+	const size = 100_000;
+	await time('x'.repeat(size));
+	for (const part of ['://a:b', '://', '?key', '&a-key-', 'Bearer ', 'sk-']) {
+		const plain = await time('x'.repeat(size));
+		expect((await time(part.repeat(size / part.length))) - plain).toBeLessThan(
+			100,
+		);
+	}
+	for (const start of ['?', '://a:', 'sk-'])
+		expect(
+			(await time(start + 'key'.repeat(size / 3))) -
+				(await time('x'.repeat(size))),
+		).toBeLessThan(100);
 });

@@ -899,6 +899,10 @@ export const litellmEndpointInputSchemas = {
 			budget_id: z
 				.string()
 				.min(1)
+				.regex(
+					/^(?![0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$)/i,
+					'LiteLLM gives ids in this form to the budgets it makes for one record. Use a budget with a name',
+				)
 				.optional()
 				.describe('Budget to use in place of an own one, from budgets.list'),
 			default_model: z
@@ -924,11 +928,15 @@ export const litellmEndpointInputSchemas = {
 			max_budget: more
 				.optional()
 				.describe(
-					'New limit for what the customer can spend, in US dollars. LiteLLM skips a 0 here: to stop the customer, set the budget_id that customers.get shows to 0 with budgets.update, which stops them once a request has cost something. Refused while the customer has a budget that others can have too: change that with budgets.update, or give another budget_id',
+					'New limit for what the customer can spend, in US dollars. LiteLLM skips a 0 here: to stop the customer, set the budget_id that customers.get shows to 0 with budgets.update, which stops them once a request has cost something. Do that only when the budget is their own, which has an id of digits, letters and dashes that LiteLLM made: with one that has a name you stop everyone who shares it.',
 				),
 			budget_id: z
 				.string()
 				.min(1)
+				.regex(
+					/^(?![0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$)/i,
+					'LiteLLM gives ids in this form to the budgets it makes for one record. Use a budget with a name',
+				)
 				.optional()
 				.describe('Budget to use from now on, from budgets.list'),
 			default_model: z
@@ -1095,6 +1103,10 @@ export const litellmEndpointInputSchemas = {
 		budget_id: z
 			.string()
 			.min(1)
+			.regex(
+				/^(?![0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$)/i,
+				'LiteLLM gives ids in this form to the budgets it makes for one record. Use a budget with a name',
+			)
 			.describe('Name for it, which no other budget has'),
 		max_budget: z
 			.number()
