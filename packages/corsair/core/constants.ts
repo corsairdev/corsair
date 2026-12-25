@@ -808,6 +808,7 @@ export const BaseProviders = [
 	'jobtread',
 	'jumpseller',
 	'karakeep',
+	'kestra',
 	'kisi',
 	'karbon',
 	'krisp',
@@ -2770,6 +2771,7 @@ export const ProviderDisplayNames = {
 	jobtread: 'JobTread',
 	jumpseller: 'Jumpseller',
 	karakeep: 'Karakeep',
+	kestra: 'Kestra',
 	kisi: 'Kisi',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
@@ -4739,6 +4741,7 @@ export type AllProviders =
 	| 'jobtread'
 	| 'jumpseller'
 	| 'karakeep'
+	| 'kestra'
 	| 'kisi'
 	| 'karbon'
 	| 'krisp'

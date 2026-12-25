@@ -1,0 +1,720 @@
+---
+title: "Kestra API: Flows"
+sidebarTitle: "Flows"
+description: "Kestra API reference for Flows: 14 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flows.create`
+
+Creates a flow from its source in YAML. Its triggers start to work right away, and the server may install plugins that the flow names. An expression in the source can show what this plugin hides: a log task with &#123;&#123; vars.password &#125;&#125; writes that value to the log. So read the new source before you approve it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.flows.create({ source: 'id: release\nnamespace: shop.orders\ntasks:\n  - id: tell\n    type: io.kestra.plugin.core.log.Log\n    message: Shipped\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | The whole flow in YAML, with id and namespace. Check it with flows.validate first |
+| `draft` | `boolean` | No | true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft. Left out, false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `draft` | `boolean \| number \| string \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  cron?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Deletes a flow and stops its triggers. Its executions stay, and executions that run now go on. To bring it back later, save its source in Kestra first: this plugin shows passwords in it as marks only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.flows.delete({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteRevisions
+
+`flows.deleteRevisions`
+
+Deletes old revisions of a flow. The newest one is refused, because that would delete the flow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.flows.deleteRevisions({
+	namespace: 'shop.orders',
+	flow_id: 'release',
+	revisions: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `revisions` | `number[]` | Yes | The old revisions, from flows.listRevisions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Gives a flow with its source in YAML. Webhook keys, passwords, tokens and the like in it are shown as __hidden_1_1__, which flows.update puts back. Secrets are found by their names and forms, so one that stands bare in a script can still be shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.get({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `revision` | `number` | No | Revision to show, also of a deleted flow. Left out, the newest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `draft` | `boolean \| number \| string \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  cron?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDependencies
+
+`flows.listDependencies`
+
+Shows which flows a flow starts or waits for, and which ones depend on it.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.listDependencies({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `only_downstream` | `boolean` | No | true leaves out the flows that this one depends on |
+| `all_levels` | `boolean` | No | true follows the dependencies of dependencies as well |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uid?: string | number | null,
+  namespace?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  source?: string | number | null,
+  target?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeprecated
+
+`flows.listDeprecated`
+
+Lists flows that use plugins or properties that will go away.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.listDeprecated({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listNamespaceDependencies
+
+`flows.listNamespaceDependencies`
+
+Shows how the flows of a namespace depend on each other.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.listNamespaceDependencies({ namespace: 'shop.orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uid?: string | number | null,
+  namespace?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  source?: string | number | null,
+  target?: string | number | null,
+  relation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`flows.listRevisions`
+
+Lists the saved revisions of a flow. flows.get shows one of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.listRevisions({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  revision?: number | string | null,
+  updated?: string | number | null,
+  description?: string | number | null,
+  disabled?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  draft?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreRevision
+
+`flows.restoreRevision`
+
+Saves the source of an older revision again as the newest one. Triggers use it right away, unless it is saved as a draft. For a flow that is off, a revision in which it was on is refused, unless it is saved as a draft. A flow that someone else switches off in the same moment is on again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.flows.restoreRevision({ namespace: 'shop.orders', flow_id: 'release', revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `revision` | `number` | Yes | The old revision, from flows.listRevisions |
+| `draft` | `boolean` | No | Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, as the old revision was |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `draft` | `boolean \| number \| string \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  cron?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`flows.search`
+
+Lists flows with their labels, inputs, tasks and triggers. Variables and the source are in flows.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Only this namespace |
+| `include_children` | `boolean` | No | true also looks in the namespaces below it |
+| `q` | `string` | No | Text in the id or namespace |
+| `labels` | `object[]` | No | Only flows with all of these labels |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  namespace?: string | number | null,
+  revision?: number | string | null,
+  updated?: string | number | null,
+  description?: string | number | null,
+  disabled?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  draft?: boolean | number | string | null,
+  labels?: {
+    key?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  concurrency?: {
+    limit?: number | string | null,
+    behavior?: string | number | null
+  } | null,
+  inputs?: JsonValue | null,
+  outputs?: JsonValue | null,
+  tasks?: {
+    id?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  triggers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    cron?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSource
+
+`flows.searchSource`
+
+Finds text in the source of flows and gives the lines. Text inside a hidden password or key is not found, and a flow whose source flows.get leaves out is not either. Kestra looks through 1,000 flows at most, so on a large server give a namespace: nothing found is no proof there.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.searchSource({ q: 'kv(' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Text to find, on one line |
+| `namespace` | `string` | No | Only this namespace and those below it |
+| `case_sensitive` | `boolean` | No | true tells capitals and small letters apart |
+| `whole_word` | `boolean` | No | true finds whole words only |
+| `scope` | `ALL \| TASKS \| TRIGGERS \| INPUTS` | No | Part of the flow to look in. Left out, all of it |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Flows on one page, up to 25. Left out, 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## setEnabled
+
+`flows.setEnabled`
+
+Switches a flow on or off, as a new revision. A flow that is off cannot be started, and its triggers do nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.flows.setEnabled({ namespace: 'shop.orders', flow_id: 'release', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `enabled` | `boolean` | Yes | true switches it on, false off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`flows.update`
+
+Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then, unless it is saved as a draft. Kestra has no check for changes in the same moment: a revision someone else saves right then is replaced, and a flow they switch off right then is on again. An expression in the source can show what this plugin hides: a log task with &#123;&#123; vars.password &#125;&#125; writes that value to the log. So read the new source before you approve it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.flows.update({
+	namespace: 'shop.orders',
+	flow_id: 'release',
+	revision: 2,
+	source: 'id: release\nnamespace: shop.orders\ntasks:\n  - id: tell\n    type: io.kestra.plugin.core.log.Log\n    message: Shipped\n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `revision` | `number` | Yes | The revision this change starts from, from flows.get. When there is a newer one by now, nothing is changed |
+| `source` | `string` | Yes | The whole flow in YAML, with the same id and namespace |
+| `draft` | `boolean` | No | Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `draft` | `boolean \| number \| string \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  cron?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`flows.validate`
+
+Checks the source of flows without saving it. Several flows are split by a line with ---.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.flows.validate({ source: 'id: release\nnamespace: shop.orders\ntasks:\n  - id: tell\n    type: io.kestra.plugin.core.log.Log\n    message: Shipped\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | The YAML to check |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  index?: number | string | null,
+  outdated?: boolean | number | string | null,
+  infos?: JsonValue[] | null,
+  errors?: {
+    detail?: string | number | null,
+    pointer?: string | number | null,
+    path?: string | number | null
+  }[] | null,
+  valid?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
