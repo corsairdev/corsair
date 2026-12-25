@@ -1,0 +1,530 @@
+---
+title: "CallTrackingMetrics API: Contact Lists"
+sidebarTitle: "Contact Lists"
+description: "CallTrackingMetrics API reference for Contact Lists: 10 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`contactLists.addContact`
+
+Add a contact to a list. A dialer or text campaign that uses the list can reach them.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.addContact({
+	contact_list_id: 'CL0123',
+	body: {
+		contact: { number: '+13214005002', first_name: 'Jane' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact: {
+    number: string,
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    street?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    postal_code?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clear
+
+`contactLists.clear`
+
+Take every contact off a list. The list stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.clear({ contact_list_id: 'CL0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contains
+
+`contactLists.contains`
+
+See whether a phone number is on a list. The answer is also false when the list does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.contains({ contact_list_id: 'CL0123', phone_number: '+13214005002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+| `phone_number` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`contactLists.create`
+
+Make a contact list. Names can repeat.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.create({
+	body: {
+		contact_list: { name: 'Customers' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_list: {
+    name: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: {
+    id?: string | number | null,
+    account_id?: string | number | null,
+    name?: string | null,
+    description?: string | null,
+    contacts_count?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contactLists.get`
+
+Get one contact list with its number of contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.get({ contact_list_id: 'CL0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `contacts_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contactLists.list`
+
+List contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `next_page` | `JsonValue \| null` | No | — |
+| `previous_page` | `JsonValue \| null` | No | — |
+| `contact_lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact_lists full type">
+
+```text
+{
+  id?: string | number | null,
+  account_id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  contacts_count?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`contactLists.listContacts`
+
+List the contacts on a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.listContacts({ contact_list_id: 'CL0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`contactLists.remove`
+
+Delete a contact list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.remove({ contact_list_id: 'CL0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: {
+    id?: string | number | null,
+    account_id?: string | number | null,
+    name?: string | null,
+    description?: string | null,
+    contacts_count?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContacts
+
+`contactLists.removeContacts`
+
+Take phone numbers off a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.removeContacts({
+	contact_list_id: 'CL0123',
+	body: {
+		contacts_list: ['+13214005002'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts_list: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contactLists.update`
+
+Rename a contact list or change its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.contactLists.update({
+	contact_list_id: 'CL0123',
+	body: {
+		contact_list: { name: 'Customers' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `contact_list_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_list: {
+    name: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: {
+    id?: string | number | null,
+    account_id?: string | number | null,
+    name?: string | null,
+    description?: string | null,
+    contacts_count?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

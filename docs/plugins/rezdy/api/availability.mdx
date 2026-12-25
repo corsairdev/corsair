@@ -1,0 +1,519 @@
+---
+title: "Rezdy API: Availability"
+sidebarTitle: "Availability"
+description: "Rezdy API reference for Availability: 5 `rezdy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rezdy API reference](/plugins/rezdy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`availability.create`
+
+Open a new session of a product for booking. Only for products that use inventory. Without priceOptions it takes the prices of the product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.availability.create({ productCode: 'PWQF1Y', seats: 10, startTimeLocal: '2027-01-15 09:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string` | Yes | Rezdy unique productCode linked to this session |
+| `startTime` | `string` | No | Start Time of this session. This time should be used when showing customers the booking date/time. It should be sent in BookingItem.startTime when making new bookings |
+| `endTime` | `string` | No | End time of this session. Used to show the customer how long that tour will last |
+| `startTimeLocal` | `string` | No | Start Time of this session in supplier's local timezone. This time should be used when showing customers the booking date/time. It should be sent in BookingItem.startTimeLocal when making new bookings |
+| `endTimeLocal` | `string` | No | End time of this session in supplier's local timezone. Used to show the customer how long that tour will last |
+| `seats` | `number` | Yes | Total number of seats for this session. Does not change after a booking is made |
+| `priceOptions` | `object[]` | No | List of price options attached to this session. Most of the time they'll match the product's price options, but they can be used to change the price of specific dates/times (I.e. high/low season, weekday/weekend, etc.) |
+| `allDay` | `boolean` | No | If true, this session lasts all day and no time should be shown to customers. Technically the session will be from midnight to midnight. |
+
+<AccordionGroup>
+<Accordion title="priceOptions full type">
+
+```text
+{
+  price?: number,
+  label?: string,
+  id?: string | number,
+  seatsUsed?: number,
+  minQuantity?: number,
+  maxQuantity?: number,
+  priceGroupType?: EACH | TOTAL,
+  productCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `session` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | number | null,
+  productCode?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  startTimeLocal?: string | number | null,
+  endTimeLocal?: string | number | null,
+  allDay?: boolean | number | string | null,
+  seats?: number | string | null,
+  seatsAvailable?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`availability.delete`
+
+Delete one session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rezdy.api.availability.delete({ startTimeLocal: '2027-01-15 09:00:00', productCode: 'P12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTimeLocal` | `string` | Yes | Session to delete local start time |
+| `productCode` | `string \| number` | Yes | Product code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`availability.list`
+
+List the sessions of products in a time range, with free seats and prices. A session shared by several products has prices for all of them: use the ones with your productCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.availability.list({
+	productCode: ['P12345', 'P67890'],
+	startTimeLocal: '2027-01-15 09:00:00',
+	endTimeLocal: '2027-01-16 09:00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string[]` | Yes | Product code in format P12345. You can request multiple products productCode=P11111&productCode=P22222&productCode=P33333, which belong to a single supplier. |
+| `startTime` | `string` | No | Start time in ISO 8601 format. It is required to have either startTime or startTimeLocal to define the start of the time window. |
+| `endTime` | `string` | No | End time in ISO 8601 format. It is required to have either endTime or endTimeLocal to define the end of the time window. |
+| `startTimeLocal` | `string` | No | Start time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, for example 2014-03-01 00:00:00. Local times are not supported when querying multiple products from different suppliers. It is required to have either startTime or startTimeLocal to define the start of the time window. |
+| `endTimeLocal` | `string` | No | End time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, for example 2014-04-01 00:00:00. Local times are not supported when querying multiple products from different suppliers. It is required to have either endTime or endTimeLocal to define the end of the time window. |
+| `minAvailability` | `number` | No | only load availability for that quantity |
+| `limit` | `number` | No | limit how many results are returned per request. Maximum is 100, which is also the default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `sessions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  productCode?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  startTimeLocal?: string | number | null,
+  endTimeLocal?: string | number | null,
+  allDay?: boolean | number | string | null,
+  seats?: number | string | null,
+  seatsAvailable?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`availability.update`
+
+Change the seats or prices of one session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.availability.update({ startTimeLocal: '2027-01-15 09:00:00', productCode: 'P12345', seatsAvailable: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTimeLocal` | `string` | Yes | Session to update local start time |
+| `productCode` | `string \| number` | Yes | Product code |
+| `seats` | `number` | No | Update the total number of seats for this session. The total seats does not change after a booking is made. The total number of seats can not be less than 0. |
+| `priceOptions` | `object[]` | No | List of price options, which will override the product level price. Price options have to be a subset of the product price options, thus you can not create new price options, use product update service to do so. |
+| `seatsAvailable` | `number` | No | Update the current availability for this session. The session total number of seats after updating the seats available can not be less than 0. |
+| `allDay` | `boolean` | No | If true, this session lasts all day and no time should be shown to customers. Technically the session will be from midnight to midnight. |
+
+<AccordionGroup>
+<Accordion title="priceOptions full type">
+
+```text
+{
+  price?: number,
+  label?: string,
+  id?: string | number,
+  seatsUsed?: number,
+  minQuantity?: number,
+  maxQuantity?: number,
+  priceGroupType?: EACH | TOTAL,
+  productCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `session` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | number | null,
+  productCode?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  startTimeLocal?: string | number | null,
+  endTimeLocal?: string | number | null,
+  allDay?: boolean | number | string | null,
+  seats?: number | string | null,
+  seatsAvailable?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRange
+
+`availability.updateRange`
+
+Change the seats or prices of all sessions of one product that start in a time range of up to a week. seatsAvailable 0 closes them for booking. When both are given, seatsAvailable wins over seats. priceOptions override the prices of the product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.availability.updateRange({
+	productCode: 'P12345',
+	startTimeLocal: '2027-01-15 09:00:00',
+	endTimeLocal: '2027-01-16 09:00:00',
+	seatsAvailable: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seats` | `number` | No | Update the total number of seats for this session. The total seats does not change after a booking is made. The total number of seats can not be less than 0. |
+| `priceOptions` | `object[]` | No | List of price options, which will override the product level price. Price options have to be a subset of the product price options, thus you can not create new price options, use product update service to do so. |
+| `seatsAvailable` | `number` | No | Update the current availability for this session. The session total number of seats after updating the seats available can not be less than 0. |
+| `allDay` | `boolean` | No | If true, this session lasts all day and no time should be shown to customers. Technically the session will be from midnight to midnight. |
+| `productCode` | `string` | Yes | Rezdy unique productCode linked to this session |
+| `startTime` | `string` | No | Batch update start interval |
+| `endTime` | `string` | No | Batch update end interval |
+| `startTimeLocal` | `string` | No | Batch update start interval in supplier's local timezone. |
+| `endTimeLocal` | `string` | No | Batch update end interval in supplier's local timezone. |
+
+<AccordionGroup>
+<Accordion title="priceOptions full type">
+
+```text
+{
+  price?: number,
+  label?: string,
+  id?: string | number,
+  seatsUsed?: number,
+  minQuantity?: number,
+  maxQuantity?: number,
+  priceGroupType?: EACH | TOTAL,
+  productCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  productCode?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  startTimeLocal?: string | number | null,
+  endTimeLocal?: string | number | null,
+  allDay?: boolean | number | string | null,
+  seats?: number | string | null,
+  seatsAvailable?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

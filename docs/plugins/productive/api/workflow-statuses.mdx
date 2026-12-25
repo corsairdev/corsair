@@ -1,0 +1,380 @@
+---
+title: "Productive API: Workflow Statuses"
+sidebarTitle: "Workflow Statuses"
+description: "Productive API reference for Workflow Statuses: 5 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowStatuses.create`
+
+Add a task status.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.workflowStatuses.create({
+	body: { category_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category_id?: 1 | 2 | 3,
+  color_id?: string | number,
+  name?: string,
+  position?: number,
+  workflow_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    category_id?: string | number | null | null,
+    color_id?: string | number | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflowStatuses.get`
+
+Get a task status.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.workflowStatuses.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    category_id?: string | number | null | null,
+    color_id?: string | number | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflowStatuses.list`
+
+List task statuses with the workflow and category of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.workflowStatuses.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: project_id, category_id, id, name, query, workflow_id. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: name, position. |
+| `include` | `string[]` | No | Linked records to return in full: organization, workflow. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    category_id?: string | number | null | null,
+    color_id?: string | number | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`workflowStatuses.remove`
+
+Delete a task status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.workflowStatuses.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`workflowStatuses.update`
+
+Change a task status. A new category opens or closes every task that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.workflowStatuses.update({
+	id: '120',
+	body: { category_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category_id?: 1 | 2 | 3,
+  color_id?: string | number,
+  name?: string,
+  position?: number,
+  workflow_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    category_id?: string | number | null | null,
+    color_id?: string | number | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

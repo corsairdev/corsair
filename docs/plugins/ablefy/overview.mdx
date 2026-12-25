@@ -1,0 +1,170 @@
+---
+title: "ablefy plugin"
+sidebarTitle: "Overview"
+description: "Sell digital products with ablefy: read orders, customers, access, invoices and deals, refund and cancel, start checkouts, and manage products, pricing plans, affiliates and funnels."
+---
+
+Use **ablefy** through Corsair: one client, typed API calls.
+
+Ask ablefy for Partner API credentials at https://developer.ablefy.io/get-access and save the client ID and secret, or copy the API key and secret of your seller account.
+
+ablefy has two APIs, and each takes its own credentials. Sign in with OAuth, or save client_id and client_secret, for the Partner API: orders, products, order items, customers, access, invoices, deals, the sales team, checkouts and webhook endpoints. Save the API key and secret of a seller account for the operations under classic, which can also create products, give free access and change funnels and affiliates. You can save both. seller_id is only for credentials of a platform that acts for several sellers.
+
+A checkout can take a few seconds to show up as an order: look for your reference_id with orders.list. An order says what was bought and paid, and access.list says who can use a product now. To refund, read the payment lines with orders.get and include order_rate_prices, then call orders.refund; a refund does not stop a subscription, and orders.cancel does not pay money back. Partner API lists take page and page_size, and a page with fewer records than page_size is the last one. ablefy sets the permissions of each application, so an operation can answer that one is missing.
+
+ablefy does not sign its webhooks yet, so this plugin has no events. webhookEndpoints manages the addresses that get them.
+
+[ablefy API reference](https://developer.ablefy.io/docs/api/ablefy-partner-api)
+
+**What you get:**
+
+- 74 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ablefy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ablefy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ablefy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ablefy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ablefy } from '@corsair-dev/ablefy';
+
+export const corsair = createCorsair({
+	plugins: [
+		ablefy({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the ablefy credentials for the selected tenant and account. Supply `client_id`, `client_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+ablefy({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for ablefy. Until both are enabled, use your own OAuth app.
+
+```ts
+ablefy({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Apply for access at https://developer.ablefy.io/get-access. ablefy issues the client ID and secret, registers your callback URL and sets the permissions of your application. The person who signs in must own the seller account.
+
+```ts
+ablefy({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ablefy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List active orders of a customer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ablefy.api.orders.list({
+	payer_email: 'ann@example.com',
+	payment_state: ['paying', 'paid'],
+});
+```
+
+
+**Start a checkout**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ablefy.api.checkout.start({ product_id: 52817, return_url: 'https://yourapp.com/checkout/complete', reference_id: 'member-8812' });
+```
+
+
+See the full list on the [API](/plugins/ablefy/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ablefy/api">
+    Every `ablefy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
