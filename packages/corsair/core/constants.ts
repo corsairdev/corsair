@@ -754,6 +754,7 @@ export const BaseProviders = [
 	'confluent',
 	'hotmart',
 	'immich',
+	'invoiceninja',
 	'jobtread',
 	'krisp',
 	'learndash',
@@ -2582,6 +2583,7 @@ export const ProviderDisplayNames = {
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
 	immich: 'Immich',
+	invoiceninja: 'Invoice Ninja',
 	jobtread: 'JobTread',
 	krisp: 'Krisp',
 	learndash: 'LearnDash',
@@ -4417,6 +4419,7 @@ export type AllProviders =
 	| 'confluent'
 	| 'hotmart'
 	| 'immich'
+	| 'invoiceninja'
 	| 'jobtread'
 	| 'krisp'
 	| 'learndash'
