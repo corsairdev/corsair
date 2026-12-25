@@ -179,10 +179,10 @@ function answer(id: Id, reply: unknown) {
 	}
 	if (id === 'integrations.getSettings' || id === 'integrations.copy')
 		return closed(reply);
-	if (id === 'costs.getUpload')
+	if (id === 'costs.getUpload' && reply && typeof reply === 'object')
 		// A signed address: whoever has it can read the uploaded file.
 		return Object.fromEntries(
-			Object.entries(Object(reply)).filter(
+			Object.entries(reply).filter(
 				([name]) => !/uploaded_request_url/i.test(name),
 			),
 		);

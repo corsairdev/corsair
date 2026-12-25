@@ -250,6 +250,8 @@ export async function run(
 			signal: AbortSignal.timeout(120_000),
 		});
 		if (route.follow && response.status >= 300 && response.status < 400) {
+			// Only the address counts; a body nobody reads keeps the connection open.
+			await response.body?.cancel().catch(() => undefined);
 			const place = new URL(response.headers.get('Location') ?? '', url);
 			// A file is on a named https server, never on an address inside a network.
 			if (
@@ -345,7 +347,8 @@ export async function run(
 	}
 	const text = bytes.toString('utf8');
 	const said = text.trim();
-	if (route.empty && (!said || (warning && said === '{}'))) return null;
+	if (route.empty && (!said || (warning && /^\{\s*\}$/.test(said))))
+		return null;
 	let data = parse(text);
 	if (route.reply === 'text') {
 		checked(data);

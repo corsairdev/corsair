@@ -2052,7 +2052,12 @@ export const appsflyerEndpointInputSchemas = {
 					site_id: z.array(id).min(1).max(100).optional(),
 					af_adset: z.array(z.string()).min(1).max(100).optional(),
 					af_adset_id: z.array(id).min(1).max(100).optional(),
-					geo: z.array(z.string()).min(1).max(100).optional(),
+					geo: z
+						.array(z.string().regex(/^[A-Z]{2}$/))
+						.min(1)
+						.max(100)
+						.optional()
+						.describe('Two-letter country codes'),
 					cohort_type: z
 						.array(z.enum(['user_acquisition', 'retargeting', 'unified']))
 						.min(1)

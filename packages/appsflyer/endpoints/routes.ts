@@ -1066,7 +1066,8 @@ export const routes = {
 		path: 'https://hq1.appsflyer.com/api/incost-uploader/v1/data/app/{app_id}',
 		body: 'json',
 		whole: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'For ad networks and agencies: send what campaigns cost, so that AppsFlyer can show return and cost per install. The reply has a job ID for costs.getUpload. The API has no way to take an upload back, and AppsFlyer does not say whether a second upload for the same day adds to the first or replaces it, so look before sending a day again.',
 	},

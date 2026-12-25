@@ -6,6 +6,15 @@ const good = (id: keyof typeof inputs, value: object) =>
 	(inputs[id] as z.ZodType).safeParse(value).success;
 const span = { app_id: 'a', from: '2026-12-01', to: '2026-12-02' };
 const master = { app_ids: ['a'], groupings: ['pid'], kpis: ['installs'] };
+const cohort = {
+	app_id: 'a',
+	from: '2026-12-01',
+	to: '2026-12-02',
+	kpis: ['users'],
+	groupings: ['pid'],
+	cohort_type: 'user_acquisition',
+	aggregation_type: 'on_day',
+};
 const listed = { platform: 'ios', time_zone: 'UTC', currency: 'USD' };
 const cost = {
 	date: '2026-12-01',
@@ -47,6 +56,7 @@ test.each([
 		'reports.master',
 		{ ...master, app_ids: ['all'], from: '2026-12-01', to: '2026-12-01' },
 	],
+	['reports.cohort', { ...cohort, filters: { geo: ['DE'] } }],
 	['audiences.setPartners', parts(40, 60)],
 	['audiences.setPartners', parts(undefined, undefined)],
 	['apps.create', { ...listed, status: 'pending', app_id: '123456789' }],
@@ -114,6 +124,7 @@ test.each([
 		{ ...session, timestamp: Date.now() - 97 * 3_600_000 },
 	],
 	['events.sendSession', { ...session, timestamp: Date.now() + 3_600_000 }],
+	['reports.cohort', { ...cohort, filters: { geo: ['Germany'] } }],
 	['links.update', link],
 	['links.update', { ...link, ttl: '0d' }],
 	['links.update', { ...link, ttl: '731d' }],

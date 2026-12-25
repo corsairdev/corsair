@@ -15,8 +15,8 @@ afterAll(() => {
 	mock.mockRestore();
 });
 const span = { app_id: 'com.a', from: '2026-12-01', to: '2026-12-02' };
-const moved = (to: string) =>
-	new Response(null, { status: 302, headers: { Location: to } });
+const moved = (to: string, body: ReadableStream | null = null) =>
+	new Response(body, { status: 302, headers: { Location: to } });
 
 it('follows a report to its file without the sign-in', async () => {
 	mock.mockResolvedValueOnce(moved('https://files.example/report.csv?s=1'));
@@ -51,6 +51,43 @@ it.each([
 	mock.mockResolvedValueOnce(moved(place));
 	await expect(app().reports.daily(span)).rejects.toThrow('no answer');
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each(['https://files.example/a', 'http://files.example/a'])(
+	'lets go of the redirect to %s before it goes on',
+	async (to) => {
+		const cancel = jest.fn();
+		const body = new ReadableStream({ cancel });
+		mock.mockResolvedValueOnce(moved(to, body));
+		mock.mockResolvedValueOnce(new Response('a'));
+		await app()
+			.reports.daily(span)
+			.catch(() => undefined);
+		expect(cancel).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('names no customer in an error about a name', async () => {
+	const wrong: Error = await app({ onelinkKey: 'x' })
+		.links.create({
+			onelink_id: 'a',
+			// A name nobody documented, with a value of the wrong kind.
+			data: { pid: 'p', 'sam@example.org': {} } as never,
+		})
+		.then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+	expect(wrong.message).toContain('input at data.…');
+	expect(wrong.message).not.toContain('sam');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('takes a cost upload with no answer about it for no result', async () => {
+	mock.mockResolvedValueOnce(Response.json(null));
+	await expect(
+		app().costs.getUpload({ app_id: 'com.a', job_id: 'b' }),
+	).rejects.toThrow('shape this operation does not know, at the top level');
 });
 
 it('names the key an operation needs', async () => {

@@ -21,7 +21,8 @@ export function hidden(raw: unknown) {
 	}
 	const { protocol, host } = url;
 	if (!/^https?:$/.test(protocol)) return MARK;
-	const bare = url.href === `${protocol}//${host}/`;
+	// Read as it was written: `/TOKEN/..` is gone from the parsed address.
+	const bare = /^https?:\/\/[^/?#@\\\s]+\/?$/i.test(raw);
 	return bare ? raw : `${protocol}//${host}/${MARK}`;
 }
 
