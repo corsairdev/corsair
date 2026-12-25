@@ -1,0 +1,478 @@
+---
+title: "WebinarGeek API: Webinars"
+sidebarTitle: "Webinars"
+description: "WebinarGeek API reference for Webinars: 4 `webinargeek.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WebinarGeek API reference](/plugins/webinargeek/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webinars.get`
+
+Get one webinar with its episodes, broadcasts and registration fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.webinars.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the webinar |
+| `include_past` | `boolean` | No | Include broadcasts from the past |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `boolean \| number \| string \| null` | No | — |
+| `episodes` | `object[] \| null` | No | — |
+| `registration_page` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `view_without_registration_url` | `string \| number \| null` | No | — |
+| `ondemand` | `boolean \| number \| string \| null` | No | — |
+| `maximum_number_of_subscribers` | `number \| string \| null` | No | — |
+| `maximum_number_of_viewers` | `number \| string \| null` | No | — |
+| `metadata_title` | `string \| number \| null` | No | — |
+| `metadata_description` | `string \| number \| null` | No | — |
+| `metadata_image` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `registration_fields` | `object[] \| null` | No | — |
+| `department` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="episodes full type">
+
+```text
+{
+  webinar_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="registration_page full type">
+
+```text
+{
+  title?: string | number | null,
+  image_url?: string | number | null,
+  description_html?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registration_fields full type">
+
+```text
+{
+  name?: string | number | null,
+  label?: string | number | null,
+  input_type?: string | number | null,
+  position?: number | string | null,
+  mandatory?: boolean | number | string | null,
+  extra_field?: boolean | number | string | null,
+  field_options?: {
+    label?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  firstname?: string | number | null,
+  surname?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`webinars.getStatistics`
+
+Retrieve totals and averages for broadcasts from published episodes of a webinar. Includes on-demand broadcasts, stopped scheduled broadcasts, and Yesterday's Replay broadcasts. Dummy and canceled broadcasts are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.webinars.getStatistics({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the webinar. |
+| `include_past` | `boolean` | No | Accepted for webinar requests. This parameter has no effect on the statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinar_id` | `string \| number \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `durations` | `object \| null` | No | — |
+| `rates` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  subscriptions?: number | string | null,
+  viewers?: number | string | null,
+  live_viewers?: number | string | null,
+  replay_viewers?: number | string | null,
+  public_messages?: number | string | null,
+  questions?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="durations full type">
+
+```text
+{
+  duration?: number | string | null,
+  average_watch_time?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rates full type">
+
+```text
+{
+  chat?: number | string | null,
+  public_question?: number | string | null,
+  interaction?: number | string | null,
+  poll?: number | string | null,
+  quiz?: number | string | null,
+  cta?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinars.list`
+
+List webinars with their episodes and registration fields. Set include_past to see broadcasts that have been.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.webinars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_past` | `boolean` | No | Include broadcasts from the past |
+| `series_only` | `boolean` | No | Only include webinars that form a series, i.e. webinars that consist of at least 2 episodes. |
+| `language` | `nl \| en \| de \| fi \| fr \| it \| es \| pl \| sv \| da \| nb \| cs \| sk \| tr \| et \| sl` | No | Only include webinars of language |
+| `type` | `live \| automated \| ondemand` | No | Type of episodes to filter on. You can only filter by 1 type at a time |
+| `user_id` | `string \| number` | No | Filter on webinars created by a certain user |
+| `department_id` | `string \| number` | No | Filter on webinars created in a specific department |
+| `nested_resources` | `string` | No | Related records to include, separated by commas: team_member. |
+| `order` | `created_at` | No | Order of webinars |
+| `sort` | `desc \| asc` | No | Sort direction |
+| `page` | `number` | No | Page number, starting at 1. Zero and negative values return HTTP 400. |
+| `per_page` | `number` | No | Number of resources per page (max 1000) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinars` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webinars full type">
+
+```text
+{
+  published?: boolean | number | string | null,
+  episodes?: {
+    webinar_id?: string | number | null
+  }[] | null,
+  registration_page?: {
+    title?: string | number | null,
+    image_url?: string | number | null,
+    description_html?: string | number | null
+  } | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  language?: string | number | null,
+  url?: string | number | null,
+  view_without_registration_url?: string | number | null,
+  ondemand?: boolean | number | string | null,
+  maximum_number_of_subscribers?: number | string | null,
+  maximum_number_of_viewers?: number | string | null,
+  metadata_title?: string | number | null,
+  metadata_description?: string | number | null,
+  metadata_image?: string | number | null,
+  archived?: boolean | number | string | null,
+  created_at?: number | string | null,
+  registration_fields?: {
+    name?: string | number | null,
+    label?: string | number | null,
+    input_type?: string | number | null,
+    position?: number | string | null,
+    mandatory?: boolean | number | string | null,
+    extra_field?: boolean | number | string | null,
+    field_options?: {
+      label?: JsonValue | null
+    }[] | null
+  }[] | null,
+  department?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    firstname?: string | number | null,
+    surname?: string | number | null,
+    email?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`webinars.subscribe`
+
+Register someone for a whole webinar series, one broadcast per episode. WebinarGeek emails them a confirmation unless skip_confirmation_mail is true, and reminders follow. Leave broadcasts out to take the first open broadcast of each episode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webinargeek.api.webinars.subscribe({ id: 25, firstname: 'example', email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the webinar |
+| `firstname` | `string` | Yes | First name of the subscribing user |
+| `surname` | `string` | No | Surname of the user |
+| `company` | `string` | No | Company that the user belongs to |
+| `job_title` | `string` | No | Job title |
+| `email` | `string` | Yes | Email address |
+| `street` | `string` | No | Street address |
+| `house_number` | `string` | No | House number |
+| `city` | `string` | No | City |
+| `postcode` | `string` | No | Zipcode or postal code |
+| `province` | `string` | No | State or province |
+| `country` | `string` | No | ISO Country code of the user's residence |
+| `phone` | `string` | No | Phone number in any format |
+| `webinar_discount_code` | `string` | No | Discount code for a paid webinar. Use an unexpired code created for this webinar. The discount applies to the webinar payment. When the discount-code registration field exists, an invalid or expired code returns HTTP 422. Without that field, invalid or expired codes are ignored. Omitting the code applies no discount. |
+| `question_to_presenter` | `string` | No | Question submitted before the webinar. A pre-submitted question is created only when the question-to-presenter registration field exists. |
+| `external_id` | `string \| number` | No | ID used by end-user to identify themselves in their organization |
+| `time_zone` | `string` | No | Time zone |
+| `extra_fields` | `object` | No | Additional webinar registration fields defined inside of the application |
+| `consent_fields` | `object` | No | Key value pairs of your privacy consent fields |
+| `custom_field` | `string` | No | Custom field to store additional information |
+| `registration_ip` | `string` | No | IP address of the client machine from where the subscription took place |
+| `skip_confirmation_mail` | `boolean` | No | Allows to skip confirmation email for a subscription. If not explicitly set to true, every subscription will trigger a confirmation email sending. |
+| `broadcasts` | `number[]` | No | Optional unique broadcast identifiers to subscribe to. If provided, it must be exactly 1 broadcast per episode and match a broadcast in every episode. |
+| `auto_subscribe` | `boolean` | No | Enables auto-subscribing, which automatically subscribes the user to new broadcasts of the webinar when they are created. This value is only used when the webinar's auto subscribing setting leaves the choice per subscriber. When the webinar is set to "always subscribe", auto_subscribe will be true regardless of the submitted value. |
+| `subscription_utm_tag_attributes` | `object` | No | UTM tracking tags stored on the subscriber. Send tags nested inside this object when creating a subscription; responses return them as flat top-level fields on the subscription. |
+
+<AccordionGroup>
+<Accordion title="extra_fields full type">
+
+```text
+{
+  extra_field_123?: string
+}
+```
+</Accordion>
+
+<Accordion title="consent_fields full type">
+
+```text
+{
+  Privacy policy?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription_utm_tag_attributes full type">
+
+```text
+{
+  utm_source?: string,
+  utm_medium?: string,
+  utm_campaign?: string,
+  utm_term?: string,
+  utm_content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  episode?: {
+    webinar_id?: string | number | null
+  } | null,
+  id?: string | number | null,
+  firstname?: string | number | null,
+  surname?: string | number | null,
+  company?: string | number | null,
+  job_title?: string | number | null,
+  email?: string | number | null,
+  country?: string | number | null,
+  phone?: string | number | null,
+  external_id?: string | number | null,
+  extra_fields?: Record<string, JsonValue> | null,
+  consent_fields?: Record<string, JsonValue> | null,
+  custom_field?: string | number | null,
+  registration_ip?: string | number | null,
+  registration_source?: string | number | null,
+  auto_subscribe?: boolean | number | string | null,
+  utm_source?: string | number | null,
+  utm_medium?: string | number | null,
+  utm_campaign?: string | number | null,
+  utm_term?: string | number | null,
+  utm_content?: string | number | null,
+  watch_link?: string | number | null,
+  watched?: boolean | number | string | null,
+  watched_true_set_at?: number | string | null,
+  watch_start?: number | string | null,
+  watch_end?: number | string | null,
+  watch_duration?: number | string | null,
+  watched_live?: boolean | number | string | null,
+  watched_replay?: boolean | number | string | null,
+  watch_start_replay?: number | string | null,
+  watch_end_replay?: number | string | null,
+  watch_duration_replay?: number | string | null,
+  captions_language?: string | number | null,
+  viewer_limit_hit_reason?: string | number | null,
+  given_access_after_viewer_limit?: boolean | number | string | null,
+  payment_to_watch_completed?: boolean | number | string | null,
+  eligible_to_watch?: boolean | number | string | null,
+  unsubscribed?: boolean | number | string | null,
+  time_zone?: string | number | null,
+  browser_language?: string | number | null,
+  created_at?: number | string | null,
+  email_updated_at?: number | string | null,
+  email_verified?: boolean | number | string | null,
+  email_verified_at?: number | string | null,
+  broadcast?: {
+    id?: string | number | null,
+    date?: number | string | null,
+    has_ended?: boolean | number | string | null,
+    cancelled?: boolean | number | string | null,
+    started_at?: number | string | null,
+    ended_at?: number | string | null,
+    duration?: number | string | null,
+    subscriptions_count?: number | string | null,
+    viewers_count?: number | string | null,
+    live_viewers_count?: number | string | null,
+    replay_viewers_count?: number | string | null,
+    active_yesterdays_replay?: boolean | number | string | null,
+    active_jit?: boolean | number | string | null,
+    enrichments?: {
+      summaries?: {
+        short?: {
+          en?: JsonValue | null
+        } | null,
+        long?: {
+          en?: JsonValue | null
+        } | null
+      } | null
+    } | null,
+    public_replay_viewers_count?: number | string | null
+  } | null,
+  webinar?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    internal_title?: string | number | null,
+    url?: string | number | null,
+    ondemand?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
