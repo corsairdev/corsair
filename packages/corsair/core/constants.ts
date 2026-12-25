@@ -1515,6 +1515,7 @@ export const BaseProviders = [
 	'smartlead',
 	'smartrecruiters',
 	'smartsheet',
+	'smartsuite',
 	'smolmachines',
 	'smsalert',
 	'smtp2go',
@@ -3352,6 +3353,7 @@ export const ProviderDisplayNames = {
 	smartlead: 'Smartlead',
 	smartrecruiters: 'SmartRecruiters',
 	smartsheet: 'Smartsheet',
+	smartsuite: 'SmartSuite',
 	smolmachines: 'SmolMachines',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
@@ -5196,6 +5198,7 @@ export type AllProviders =
 	| 'smartlead'
 	| 'smartrecruiters'
 	| 'smartsheet'
+	| 'smartsuite'
 	| 'smolmachines'
 	| 'smsalert'
 	| 'smtp2go'
