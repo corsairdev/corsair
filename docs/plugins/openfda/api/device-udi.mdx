@@ -1,0 +1,247 @@
+---
+title: "openFDA API: Device Udi"
+sidebarTitle: "Device Udi"
+description: "openFDA API reference for Device Udi: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`deviceUdi.count`
+
+Count the device identification database (GUDID): one record for each device model, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.deviceUdi.count({ count: 'mri_safety.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as mri_safety.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`deviceUdi.search`
+
+Search the device identification database (GUDID): one record for each device model.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.deviceUdi.search({ search: 'brand_name:"pacemaker"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: brand_name, company_name, identifiers.id, product_codes.code, mri_safety. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  has_donation_id_number?: string | null,
+  mri_safety?: string | null,
+  record_status?: string | null,
+  is_labeled_as_nrl?: string | null,
+  is_rx?: string | null,
+  commercial_distribution_status?: string | null,
+  device_description?: string | null,
+  public_device_record_key?: string | null,
+  has_serial_number?: string | null,
+  public_version_date?: string | null,
+  sterilization?: {
+    is_sterile?: string | null,
+    is_sterilization_prior_use?: string | null,
+    sterilization_methods?: string | string[] | null
+  } | null,
+  is_direct_marking_exempt?: string | null,
+  public_version_number?: string | null,
+  labeler_duns_number?: string | null,
+  is_labeled_as_no_nrl?: string | null,
+  identifiers?: {
+    id?: string | null,
+    type?: string | null,
+    issuing_agency?: string | null,
+    unit_of_use_id?: string | null,
+    quantity_per_package?: string | null,
+    package_status?: string | null,
+    package_type?: string | null,
+    package_discontinue_date?: string | null
+  }[] | null,
+  is_single_use?: string | null,
+  is_otc?: string | null,
+  version_or_model_number?: string | null,
+  has_manufacturing_date?: string | null,
+  brand_name?: string | null,
+  is_combination_product?: string | null,
+  is_kit?: string | null,
+  product_codes?: {
+    code?: string | null,
+    name?: string | null,
+    openfda?: {
+      application_number?: string | string[] | null,
+      brand_name?: string | string[] | null,
+      generic_name?: string | string[] | null,
+      manufacturer_name?: string | string[] | null,
+      product_ndc?: string | string[] | null,
+      product_type?: string | string[] | null,
+      route?: string | string[] | null,
+      substance_name?: string | string[] | null,
+      rxcui?: string | string[] | null,
+      spl_id?: string | string[] | null,
+      spl_set_id?: string | string[] | null,
+      package_ndc?: string | string[] | null,
+      original_packager_product_ndc?: string | string[] | null,
+      unii?: string | string[] | null,
+      is_original_packager?: boolean[] | null,
+      upc?: string | string[] | null,
+      nui?: string | string[] | null,
+      pharm_class_epc?: string | string[] | null,
+      pharm_class_cs?: string | string[] | null,
+      pharm_class_moa?: string | string[] | null,
+      pharm_class_pe?: string | string[] | null,
+      k_number?: string | string[] | null,
+      registration_number?: string | string[] | null,
+      fei_number?: string | string[] | null,
+      pma_number?: string | string[] | null,
+      device_name?: string | string[] | null,
+      medical_specialty_description?: string | string[] | null,
+      regulation_number?: string | string[] | null,
+      device_class?: string | string[] | null
+    } | null
+  }[] | null,
+  device_count_in_base_package?: string | null,
+  is_pm_exempt?: string | null,
+  has_lot_or_batch_number?: string | null,
+  customer_contacts?: {
+    phone?: string | null,
+    email?: string | null,
+    ext?: string | null
+  }[] | null,
+  catalog_number?: string | null,
+  company_name?: string | null,
+  public_version_status?: string | null,
+  has_expiration_date?: string | null,
+  is_hct_p?: string | null,
+  gmdn_terms?: {
+    code?: string | null,
+    name?: string | null,
+    definition?: string | null,
+    implantable?: string | null,
+    code_status?: string | null
+  }[] | null,
+  publish_date?: string | null,
+  premarket_submissions?: {
+    submission_number?: string | null,
+    supplement_number?: string | null
+  }[] | null,
+  device_sizes?: {
+    type?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    text?: string | null
+  }[] | null,
+  storage?: {
+    type?: string | null,
+    special_conditions?: string | null,
+    high?: {
+      unit?: string | null,
+      value?: string | null
+    } | null,
+    low?: {
+      unit?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  commercial_distribution_end_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

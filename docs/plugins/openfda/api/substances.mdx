@@ -1,0 +1,498 @@
+---
+title: "openFDA API: Substances"
+sidebarTitle: "Substances"
+description: "openFDA API reference for Substances: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`substances.count`
+
+Count the substance registry: names, codes, structures and relationships of ingredients, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.substances.count({ count: 'substance_class', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by, such as substance_class. Text fields need .exact at the end to count whole phrases. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`substances.search`
+
+Search the substance registry: names, codes, structures and relationships of ingredients.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.substances.search({ search: 'names.name:"CAFFEINE"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: names.name, unii, substance_class, codes.code. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  codes?: {
+    uuid?: string | null,
+    code?: string | null,
+    type?: string | null,
+    code_system?: string | null,
+    url?: string | null,
+    references?: string[] | null,
+    comments?: string | null
+  }[] | null,
+  relationships?: {
+    uuid?: string | null,
+    amount?: {
+      uuid?: string | null,
+      average?: number | null,
+      units?: string | null,
+      high?: number | null,
+      low?: number | null,
+      type?: string | null,
+      high_limit?: number | null
+    } | null,
+    type?: string | null,
+    references?: string[] | null,
+    related_substance?: {
+      uuid?: string | null,
+      refuuid?: string | null,
+      name?: string | null,
+      unii?: string | null,
+      linking_id?: string | null,
+      ref_pname?: string | null,
+      substance_class?: string | null
+    } | null,
+    interaction_type?: string | null,
+    qualification?: string | null,
+    comments?: string | null
+  }[] | null,
+  substance_class?: string | null,
+  names?: {
+    uuid?: string | null,
+    name?: string | null,
+    stdName?: string | null,
+    type?: string | null,
+    languages?: string[] | null,
+    preferred?: boolean | null,
+    references?: string[] | null,
+    display_name?: boolean | null,
+    domains?: string[] | null,
+    name_orgs?: {
+      uuid?: string | null,
+      name_org?: string | null
+    }[] | null
+  }[] | null,
+  references?: {
+    uuid?: string | null,
+    citation?: string | null,
+    doc_type?: string | null,
+    public_domain?: boolean | null,
+    tags?: string[] | null,
+    document_date?: number | null,
+    url?: string | null
+  }[] | null,
+  definition_type?: string | null,
+  definition_level?: string | null,
+  uuid?: string | null,
+  version?: string | null,
+  structurally_diverse?: {
+    uuid?: string | null,
+    fraction_name?: string | null,
+    parent_substance?: {
+      uuid?: string | null,
+      refuuid?: string | null,
+      name?: string | null,
+      unii?: string | null,
+      linking_id?: string | null,
+      ref_pname?: string | null,
+      substance_class?: string | null
+    } | null,
+    part?: string[] | null,
+    references?: string[] | null,
+    source_material_class?: string | null,
+    source_material_type?: string | null,
+    organism_author?: string | null,
+    organism_family?: string | null,
+    organism_genus?: string | null,
+    organism_species?: string | null,
+    infra_specific_name?: string | null,
+    infra_specific_type?: string | null,
+    source_material_state?: string | null
+  } | null,
+  modifications?: {
+    uuid?: string | null,
+    agent_modifications?: {
+      uuid?: string | null,
+      agent_modification_process?: string | null,
+      agent_modification_type?: string | null,
+      agent_substance?: {
+        uuid?: string | null,
+        refuuid?: string | null,
+        name?: string | null,
+        unii?: string | null,
+        linking_id?: string | null,
+        ref_pname?: string | null,
+        substance_class?: string | null
+      } | null,
+      agent_modification_role?: string | null
+    }[] | null,
+    structural_modifications?: {
+      uuid?: string | null,
+      extent?: string | null,
+      sites?: {
+        residue_index?: number | null,
+        subunit_index?: number | null
+      }[] | null,
+      molecular_fragment?: {
+        uuid?: string | null,
+        refuuid?: string | null,
+        name?: string | null,
+        unii?: string | null,
+        linking_id?: string | null,
+        ref_pname?: string | null,
+        substance_class?: string | null
+      } | null,
+      structural_modification_type?: string | null,
+      residue_modified?: string | null,
+      location_type?: string | null,
+      extent_amount?: {
+        uuid?: string | null,
+        references?: any[] | null,
+        non_numeric_value?: string | null
+      } | null
+    }[] | null,
+    physical_modifications?: {
+      uuid?: string | null,
+      parameters?: {
+        uuid?: string | null,
+        amount?: {
+          uuid?: string | null,
+          units?: string | null,
+          low_limit?: number | null
+        } | null,
+        parameter_name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  unii?: string | null,
+  moieties?: {
+    uuid?: string | null,
+    id?: string | null,
+    molfile?: string | null,
+    smiles?: string | null,
+    formula?: string | null,
+    atropisomerism?: string | null,
+    charge?: number | null,
+    count?: number | null,
+    stereochemistry?: string | null,
+    count_amount?: {
+      type?: string | null,
+      average?: number | null,
+      units?: string | null,
+      uuid?: string | null
+    } | null,
+    defined_stereo?: number | null,
+    ez_centers?: number | null,
+    molecular_weight?: string | null,
+    optical_activity?: string | null,
+    stereo_centers?: number | null
+  }[] | null,
+  structure?: {
+    id?: string | null,
+    molfile?: string | null,
+    smiles?: string | null,
+    formula?: string | null,
+    atropisomerism?: string | null,
+    charge?: number | null,
+    count?: number | null,
+    stereochemistry?: string | null,
+    defined_stereo?: number | null,
+    ez_centers?: number | null,
+    molecular_weight?: string | null,
+    optical_activity?: string | null,
+    references?: string[] | null,
+    stereo_centers?: number | null
+  } | null,
+  protein?: {
+    uuid?: string | null,
+    glycosylation?: {
+      uuid?: string | null,
+      glycosylation_type?: string | null,
+      n_glycosylation_sites?: {
+        residue_index?: number | null,
+        subunit_index?: number | null
+      }[] | null
+    } | null,
+    subunits?: {
+      uuid?: string | null,
+      sequence?: string | null,
+      subunit_index?: number | null
+    }[] | null,
+    references?: string[] | null,
+    protein_sub_type?: string | null,
+    sequence_type?: string | null,
+    other_links?: {
+      uuid?: string | null,
+      sites?: {
+        residue_index?: number | null,
+        subunit_index?: number | null
+      }[] | null,
+      linkage_type?: string | null
+    }[] | null,
+    protein_type?: string | null,
+    sequence_origin?: string | null,
+    disulfide_links?: {
+      sites?: {
+        residue_index?: number | null,
+        subunit_index?: number | null
+      }[] | null
+    }[] | null
+  } | null,
+  properties?: {
+    uuid?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: {
+      uuid?: string | null,
+      units?: string | null,
+      type?: string | null,
+      non_numeric_value?: string | null,
+      average?: number | null
+    } | null,
+    defining?: boolean | null,
+    property_type?: string | null,
+    referencedSubstance?: {
+      uuid?: string | null,
+      refPname?: string | null,
+      refuuid?: string | null,
+      substanceClass?: string | null,
+      linkingID?: string | null,
+      name?: string | null,
+      references?: any[] | null
+    } | null,
+    references?: string[] | null
+  }[] | null,
+  nucleic_acid?: {
+    uuid?: string | null,
+    linkages?: {
+      uuid?: string | null,
+      linkage?: string | null,
+      sites?: {
+        residue_index?: number | null,
+        subunit_index?: number | null
+      }[] | null,
+      references?: any[] | null
+    }[] | null,
+    subunits?: {
+      uuid?: string | null,
+      sequence?: string | null,
+      subunit_index?: number | null
+    }[] | null,
+    sugars?: {
+      uuid?: string | null,
+      sugar?: string | null,
+      sites?: {
+        residue_index?: number | null,
+        subunit_index?: number | null
+      }[] | null
+    }[] | null,
+    references?: string[] | null,
+    nucleic_acid_type?: string | null,
+    sequence_origin?: string | null,
+    sequence_type?: string | null
+  } | null,
+  specifiedSubstance?: {
+    uuid?: string | null,
+    constituents?: any[] | null,
+    references?: string[] | null
+  } | null,
+  mixture?: {
+    uuid?: string | null,
+    components?: {
+      uuid?: string | null,
+      type?: string | null,
+      substance?: {
+        uuid?: string | null,
+        refuuid?: string | null,
+        name?: string | null,
+        unii?: string | null,
+        linking_id?: string | null,
+        ref_pname?: string | null,
+        substance_class?: string | null
+      } | null,
+      references?: any[] | null
+    }[] | null,
+    references?: string[] | null
+  } | null,
+  polymer?: {
+    uuid?: string | null,
+    classification?: {
+      uuid?: string | null,
+      parent_substance?: {
+        uuid?: string | null,
+        refuuid?: string | null,
+        name?: string | null,
+        references?: any[] | null,
+        unii?: string | null,
+        linking_id?: string | null,
+        ref_pname?: string | null,
+        substance_class?: string | null
+      } | null,
+      polymer_class?: string | null,
+      polymer_geometry?: string | null,
+      polymer_subclass?: string[] | null,
+      source_type?: string | null
+    } | null,
+    monomers?: {
+      uuid?: string | null,
+      amount?: {
+        uuid?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null,
+      defining?: boolean | null,
+      monomer_substance?: {
+        uuid?: string | null,
+        refuuid?: string | null,
+        name?: string | null,
+        linking_id?: string | null,
+        ref_pname?: string | null,
+        substance_class?: string | null,
+        unii?: string | null
+      } | null
+    }[] | null,
+    references?: string[] | null,
+    display_structure?: {
+      id?: string | null,
+      molfile?: string | null,
+      atropisomerism?: string | null,
+      charge?: number | null,
+      count?: number | null,
+      stereochemistry?: string | null,
+      hash?: string | null,
+      defined_stereo?: number | null,
+      ez_centers?: number | null,
+      molecular_weight?: number | null,
+      optical_activity?: string | null,
+      stereo_centers?: number | null
+    } | null,
+    idealized_structure?: {
+      id?: string | null,
+      molfile?: string | null,
+      atropisomerism?: string | null,
+      charge?: number | null,
+      count?: number | null,
+      stereochemistry?: string | null,
+      references?: any[] | null,
+      hash?: string | null,
+      defined_stereo?: number | null,
+      ez_centers?: number | null,
+      molecular_weight?: number | null,
+      optical_activity?: string | null,
+      stereo_centers?: number | null
+    } | null
+  } | null,
+  notes?: {
+    note?: string | null,
+    references?: any[] | null,
+    uuid?: any | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

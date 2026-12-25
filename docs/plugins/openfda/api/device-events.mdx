@@ -1,0 +1,303 @@
+---
+title: "openFDA API: Device Events"
+sidebarTitle: "Device Events"
+description: "openFDA API reference for Device Events: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`deviceEvents.count`
+
+Count medical device reports of injuries, deaths and malfunctions (MAUDE), by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.deviceEvents.count({ count: 'event_type.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as event_type.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`deviceEvents.search`
+
+Search medical device reports of injuries, deaths and malfunctions (MAUDE). A report does not prove that the device caused the event.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.deviceEvents.search({ search: 'device.generic_name:"insulin pump" AND event_type:"Injury"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: device.brand_name, device.generic_name, event_type, date_received, product_problems. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  manufacturer_contact_zip_ext?: string | null,
+  manufacturer_g1_address_2?: string | null,
+  event_location?: string | null,
+  report_to_fda?: string | null,
+  manufacturer_contact_t_name?: string | null,
+  manufacturer_contact_state?: string | null,
+  manufacturer_link_flag?: string | null,
+  manufacturer_contact_address_2?: string | null,
+  manufacturer_g1_city?: string | null,
+  manufacturer_contact_address_1?: string | null,
+  manufacturer_contact_pcity?: string | null,
+  event_type?: string | null,
+  report_number?: string | null,
+  type_of_report?: string[] | null,
+  product_problem_flag?: string | null,
+  date_received?: string | null,
+  manufacturer_address_2?: string | null,
+  pma_pmn_number?: string | null,
+  date_of_event?: string | null,
+  reprocessed_and_reused_flag?: string | null,
+  manufacturer_address_1?: string | null,
+  exemption_number?: string | null,
+  manufacturer_contact_zip_code?: string | null,
+  reporter_occupation_code?: string | null,
+  manufacturer_contact_plocal?: string | null,
+  noe_summarized?: string | null,
+  manufacturer_contact_l_name?: string | null,
+  source_type?: string[] | null,
+  distributor_zip_code_ext?: string | null,
+  manufacturer_g1_postal_code?: string | null,
+  manufacturer_g1_state?: string | null,
+  reporter_country_code?: string | null,
+  manufacturer_contact_area_code?: string | null,
+  date_added?: string | null,
+  manufacturer_contact_f_name?: string | null,
+  previous_use_code?: string | null,
+  device?: {
+    device_event_key?: string | null,
+    implant_flag?: string | null,
+    date_removed_flag?: string | null,
+    device_sequence_number?: string | null,
+    implant_date_year?: string | null,
+    date_removed_year?: string | null,
+    serviced_by_3rd_party_flag?: string | null,
+    date_received?: string | null,
+    brand_name?: string | null,
+    generic_name?: string | null,
+    manufacturer_d_name?: string | null,
+    manufacturer_d_address_1?: string | null,
+    manufacturer_d_address_2?: string | null,
+    manufacturer_d_city?: string | null,
+    manufacturer_d_state?: string | null,
+    manufacturer_d_zip_code?: string | null,
+    manufacturer_d_zip_code_ext?: string | null,
+    manufacturer_d_country?: string | null,
+    manufacturer_d_postal_code?: string | null,
+    device_operator?: string | null,
+    expiration_date_of_device?: string | null,
+    model_number?: string | null,
+    catalog_number?: string | null,
+    lot_number?: string | null,
+    other_id_number?: string | null,
+    device_availability?: string | null,
+    date_returned_to_manufacturer?: string | null,
+    device_report_product_code?: string | null,
+    device_age_text?: string | null,
+    device_evaluated_by_manufacturer?: string | null,
+    combination_product_flag?: string | null,
+    udi_di?: string | null,
+    udi_public?: string | null,
+    openfda?: {
+      application_number?: string | string[] | null,
+      brand_name?: string | string[] | null,
+      generic_name?: string | string[] | null,
+      manufacturer_name?: string | string[] | null,
+      product_ndc?: string | string[] | null,
+      product_type?: string | string[] | null,
+      route?: string | string[] | null,
+      substance_name?: string | string[] | null,
+      rxcui?: string | string[] | null,
+      spl_id?: string | string[] | null,
+      spl_set_id?: string | string[] | null,
+      package_ndc?: string | string[] | null,
+      original_packager_product_ndc?: string | string[] | null,
+      unii?: string | string[] | null,
+      is_original_packager?: boolean[] | null,
+      upc?: string | string[] | null,
+      nui?: string | string[] | null,
+      pharm_class_epc?: string | string[] | null,
+      pharm_class_cs?: string | string[] | null,
+      pharm_class_moa?: string | string[] | null,
+      pharm_class_pe?: string | string[] | null,
+      k_number?: string | string[] | null,
+      registration_number?: string | string[] | null,
+      fei_number?: string | string[] | null,
+      pma_number?: string | string[] | null,
+      device_name?: string | string[] | null,
+      medical_specialty_description?: string | string[] | null,
+      regulation_number?: string | string[] | null,
+      device_class?: string | string[] | null
+    } | null
+  }[] | null,
+  product_problems?: (string | null)[] | null,
+  reporter_state_code?: string | null,
+  manufacturer_zip_code?: string | null,
+  suppl_dates_mfr_received?: string | null,
+  mfr_report_type?: string | null,
+  manufacturer_contact_country?: string | null,
+  date_changed?: string | null,
+  health_professional?: string | null,
+  summary_report_flag?: string | null,
+  manufacturer_g1_zip_code_ext?: string | null,
+  manufacturer_contact_extension?: string | null,
+  manufacturer_city?: string | null,
+  manufacturer_contact_phone_number?: string | null,
+  patient?: {
+    patient_sequence_number?: string | null,
+    date_received?: string | null,
+    sequence_number_treatment?: string[] | null,
+    sequence_number_outcome?: string[] | null,
+    patient_age?: string | null,
+    patient_sex?: string | null,
+    patient_weight?: string | null,
+    patient_ethnicity?: string | null,
+    patient_race?: string | null,
+    patient_problems?: string[] | null
+  }[] | null,
+  distributor_city?: string | null,
+  date_report?: string | null,
+  initial_report_to_fda?: string | null,
+  distributor_state?: string | null,
+  event_key?: string | null,
+  manufacturer_g1_country?: string | null,
+  manufacturer_contact_city?: string | null,
+  mdr_report_key?: string | null,
+  removal_correction_number?: string | null,
+  number_devices_in_event?: string | null,
+  date_manufacturer_received?: string | null,
+  manufacturer_name?: string | null,
+  report_source_code?: string | null,
+  remedial_action?: string[] | null,
+  manufacturer_g1_zip_code?: string | null,
+  report_to_manufacturer?: string | null,
+  manufacturer_zip_code_ext?: string | null,
+  manufacturer_g1_name?: string | null,
+  adverse_event_flag?: string | null,
+  distributor_address_1?: string | null,
+  manufacturer_state?: string | null,
+  distributor_address_2?: string | null,
+  manufacturer_postal_code?: string | null,
+  single_use_flag?: string | null,
+  manufacturer_country?: string | null,
+  mdr_text?: {
+    mdr_text_key?: string | null,
+    text_type_code?: string | null,
+    patient_sequence_number?: string | null,
+    text?: string | null
+  }[] | null,
+  number_patients_in_event?: string | null,
+  distributor_name?: string | null,
+  manufacturer_g1_address_1?: string | null,
+  distributor_zip_code?: string | null,
+  manufacturer_contact_postal_code?: string | null,
+  manufacturer_contact_exchange?: string | null,
+  manufacturer_contact_pcountry?: string | null,
+  suppl_dates_fda_received?: string | null,
+  report_date?: string | null,
+  date_facility_aware?: string | null,
+  date_report_to_manufacturer?: string | null,
+  device_date_of_manufacturer?: string | null,
+  date_report_to_fda?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

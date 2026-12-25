@@ -1,0 +1,243 @@
+---
+title: "openFDA API: Drug Events"
+sidebarTitle: "Drug Events"
+description: "openFDA API reference for Drug Events: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`drugEvents.count`
+
+Count side effect and medication error reports for medicines (FAERS), by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.drugEvents.count({ count: 'patient.reaction.reactionmeddrapt.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as patient.reaction.reactionmeddrapt.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`drugEvents.search`
+
+Search side effect and medication error reports for medicines (FAERS). A report does not prove that the medicine caused the reaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.drugEvents.search({ search: 'patient.drug.medicinalproduct:"ibuprofen" AND serious:1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: patient.drug.medicinalproduct, patient.reaction.reactionmeddrapt, receivedate, serious, occurcountry. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  safetyreportversion?: string | null,
+  safetyreportid?: string | null,
+  primarysourcecountry?: string | null,
+  occurcountry?: string | null,
+  transmissiondateformat?: string | null,
+  transmissiondate?: string | null,
+  reporttype?: string | null,
+  serious?: string | null,
+  receivedateformat?: string | null,
+  receivedate?: string | null,
+  receiptdateformat?: string | null,
+  receiptdate?: string | null,
+  fulfillexpeditecriteria?: string | null,
+  companynumb?: string | null,
+  duplicate?: string | null,
+  reportduplicate?: {
+    duplicatesource?: string | null,
+    duplicatenumb?: string | null
+  } | null,
+  primarysource?: {
+    reportercountry?: string | null,
+    qualification?: string | null
+  } | null,
+  sender?: {
+    sendertype?: string | null,
+    senderorganization?: string | null
+  } | null,
+  receiver?: {
+    receivertype?: string | null,
+    receiverorganization?: string | null
+  } | null,
+  patient?: {
+    patientonsetage?: string | null,
+    patientonsetageunit?: string | null,
+    patientweight?: string | null,
+    patientsex?: string | null,
+    reaction?: {
+      reactionmeddraversionpt?: string | null,
+      reactionmeddrapt?: string | null,
+      reactionoutcome?: string | null
+    }[] | null,
+    drug?: {
+      drugcharacterization?: string | null,
+      medicinalproduct?: string | null,
+      drugbatchnumb?: string | null,
+      drugauthorizationnumb?: string | null,
+      drugstructuredosagenumb?: string | null,
+      drugstructuredosageunit?: string | null,
+      drugseparatedosagenumb?: string | null,
+      drugintervaldosageunitnumb?: string | null,
+      drugintervaldosagedefinition?: string | null,
+      drugdosagetext?: string | null,
+      drugdosageform?: string | null,
+      drugadministrationroute?: string | null,
+      drugindication?: string | null,
+      drugstartdateformat?: string | null,
+      drugstartdate?: string | null,
+      drugenddateformat?: string | null,
+      drugenddate?: string | null,
+      drugrecurreadministration?: string | null,
+      openfda?: {
+        application_number?: string | string[] | null,
+        brand_name?: string | string[] | null,
+        generic_name?: string | string[] | null,
+        manufacturer_name?: string | string[] | null,
+        product_ndc?: string | string[] | null,
+        product_type?: string | string[] | null,
+        route?: string | string[] | null,
+        substance_name?: string | string[] | null,
+        rxcui?: string | string[] | null,
+        spl_id?: string | string[] | null,
+        spl_set_id?: string | string[] | null,
+        package_ndc?: string | string[] | null,
+        original_packager_product_ndc?: string | string[] | null,
+        unii?: string | string[] | null,
+        is_original_packager?: boolean[] | null,
+        upc?: string | string[] | null,
+        nui?: string | string[] | null,
+        pharm_class_epc?: string | string[] | null,
+        pharm_class_cs?: string | string[] | null,
+        pharm_class_moa?: string | string[] | null,
+        pharm_class_pe?: string | string[] | null,
+        k_number?: string | string[] | null,
+        registration_number?: string | string[] | null,
+        fei_number?: string | string[] | null,
+        pma_number?: string | string[] | null,
+        device_name?: string | string[] | null,
+        medical_specialty_description?: string | string[] | null,
+        regulation_number?: string | string[] | null,
+        device_class?: string | string[] | null
+      } | null,
+      actiondrug?: string | null,
+      drugcumulativedosagenumb?: string | null,
+      drugcumulativedosageunit?: string | null,
+      activesubstance?: {
+        activesubstancename?: string | null
+      } | null,
+      drugadditional?: string | null,
+      drugtreatmentduration?: string | null,
+      drugtreatmentdurationunit?: string | null
+    }[] | null,
+    summary?: {
+      narrativeincludeclinical?: string | null
+    } | null,
+    patientagegroup?: string | null
+  } | null,
+  seriousnesshospitalization?: string | null,
+  seriousnessother?: string | null,
+  seriousnessdeath?: string | null,
+  seriousnessdisabling?: string | null,
+  seriousnesslifethreatening?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

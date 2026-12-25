@@ -1,0 +1,152 @@
+displayName: "openFDA"
+domain: open.fda.gov
+category: data
+description: "Search FDA data on drugs, medical devices, food, cosmetics, tobacco and animal medicines: labels, side effects, recalls, approvals and shortages."
+readmeAuthLine: "Works without credentials. A free openFDA key raises the daily limit from 1,000 to 120,000 calls."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: openFDA API key, needed_for: 'more than 1,000 calls a day' }
+  check:
+    op: drugShortages.count
+    args: { count: status, limit: 1 }
+overviewNote: |
+  [openFDA](https://open.fda.gov/apis/) serves public data of the U.S. Food and Drug Administration. The plugin covers all 31 of its datasets. Each one has a `search` operation for records and a `count` operation for totals by one field.
+
+  **No key is needed.** Without one, openFDA allows 1,000 calls a day for each IP address, and many people can share an address on a hosted service. A [free key](https://open.fda.gov/apis/authentication/) raises that to 120,000 a day. Both allow 240 calls a minute.
+
+  Write searches as `field:term`. Put phrases in double quotes, join terms with `AND`, `OR` and `NOT`, and write ranges as `receivedate:[20240101 TO 20241231]`. The [dataset pages](https://open.fda.gov/apis/) list every field. A search that matches nothing returns an empty `results` list.
+
+  `limit` goes up to 1,000. The next page is `skip` plus `limit`, up to 25,000 records. To go further, pass the `search_after` value of one reply to the next call.
+
+  Most of the data is in the public domain ([CC0](https://open.fda.gov/terms/)). Device names and definitions from the GMDN Agency are not: building a product on them or training AI with them needs a license from the agency. FDA asks for credit: "Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)". Don't use the data to decide on medical care. FDA does not endorse Corsair.
+examples:
+  read:
+    path: drugLabels.search
+    title: "Find the label of a medicine"
+    args: {"search": "openfda.generic_name:\"metformin\" AND drug_interactions:\"alcohol\"", "limit": 1}
+apiExamples:
+  drugEvents.search:
+    args: {"search": "patient.drug.medicinalproduct:\"ibuprofen\" AND serious:1", "limit": 1}
+  drugEvents.count:
+    args: {"count": "patient.reaction.reactionmeddrapt.exact", "limit": 3}
+  drugLabels.search:
+    args: {"search": "openfda.generic_name:\"metformin\" AND drug_interactions:\"alcohol\"", "limit": 1}
+  drugLabels.count:
+    args: {"count": "openfda.manufacturer_name.exact", "limit": 3}
+  drugNdc.search:
+    args: {"search": "brand_name:\"tylenol\"", "limit": 1}
+  drugNdc.count:
+    args: {"count": "dosage_form.exact", "limit": 3}
+  drugEnforcement.search:
+    args: {"search": "classification:\"Class I\" AND status:\"Ongoing\"", "limit": 1}
+  drugEnforcement.count:
+    args: {"count": "classification.exact", "limit": 3}
+  drugApprovals.search:
+    args: {"search": "products.brand_name:\"HUMIRA\"", "limit": 1}
+  drugApprovals.count:
+    args: {"count": "sponsor_name", "limit": 3}
+  drugShortages.search:
+    args: {"search": "status:\"Current\"", "limit": 1}
+  drugShortages.count:
+    args: {"count": "status", "limit": 3}
+  drugOrangeBook.search:
+    args: {"search": "products.brand_name:\"ELIQUIS\"", "limit": 1}
+  drugOrangeBook.count:
+    args: {"count": "products.dosage_form.exact", "limit": 3}
+  deviceEvents.search:
+    args: {"search": "device.generic_name:\"insulin pump\" AND event_type:\"Injury\"", "limit": 1}
+  deviceEvents.count:
+    args: {"count": "event_type.exact", "limit": 3}
+  deviceClassifications.search:
+    args: {"search": "device_name:\"catheter\" AND device_class:3", "limit": 1}
+  deviceClassifications.count:
+    args: {"count": "medical_specialty_description.exact", "limit": 3}
+  device510k.search:
+    args: {"search": "applicant:\"medtronic\"", "limit": 1}
+  device510k.count:
+    args: {"count": "advisory_committee_description.exact", "limit": 3}
+  deviceEnforcement.search:
+    args: {"search": "classification:\"Class I\" AND product_description:\"pump\"", "limit": 1}
+  deviceEnforcement.count:
+    args: {"count": "classification.exact", "limit": 3}
+  deviceRecalls.search:
+    args: {"search": "root_cause_description:\"Software\"", "limit": 1}
+  deviceRecalls.count:
+    args: {"count": "root_cause_description.exact", "limit": 3}
+  deviceRegistrations.search:
+    args: {"search": "registration.iso_country_code:\"JP\"", "limit": 1}
+  deviceRegistrations.count:
+    args: {"count": "registration.iso_country_code", "limit": 3}
+  deviceUdi.search:
+    args: {"search": "brand_name:\"pacemaker\"", "limit": 1}
+  deviceUdi.count:
+    args: {"count": "mri_safety.exact", "limit": 3}
+  devicePma.search:
+    args: {"search": "trade_name:\"stent\"", "limit": 1}
+  devicePma.count:
+    args: {"count": "advisory_committee_description.exact", "limit": 3}
+  covidSerologyTests.search:
+    args: {"search": "antibody_truth:\"Positive\"", "limit": 1}
+  covidSerologyTests.count:
+    args: {"count": "manufacturer.exact", "limit": 3}
+  foodEnforcement.search:
+    args: {"search": "reason_for_recall:\"listeria\" AND status:\"Ongoing\"", "limit": 1}
+  foodEnforcement.count:
+    args: {"count": "classification.exact", "limit": 3}
+  foodEvents.search:
+    args: {"search": "products.industry_name:\"vit\"", "limit": 1}
+  foodEvents.count:
+    args: {"count": "reactions.exact", "limit": 3}
+  cosmeticEvents.search:
+    args: {"search": "reactions:\"rash\"", "limit": 1}
+  cosmeticEvents.count:
+    args: {"count": "reactions.exact", "limit": 3}
+  animalEvents.search:
+    args: {"search": "animal.species:\"Dog\" AND reaction.veddra_term_name:\"Vomiting\"", "limit": 1}
+  animalEvents.count:
+    args: {"count": "animal.species", "limit": 3}
+  tobaccoProblems.search:
+    args: {"search": "tobacco_products:\"cigarette\"", "limit": 1}
+  tobaccoProblems.count:
+    args: {"count": "tobacco_products.exact", "limit": 3}
+  completeResponseLetters.search:
+    args: {"search": "text:\"bioequivalence\"", "limit": 1}
+  completeResponseLetters.count:
+    args: {"count": "letter_year", "limit": 3}
+  substances.search:
+    args: {"search": "names.name:\"CAFFEINE\"", "limit": 1}
+  substances.count:
+    args: {"count": "substance_class", "limit": 3}
+  unii.search:
+    args: {"search": "substance_name:\"ASPIRIN\"", "limit": 1}
+  unii.count:
+    args: {"count": "substance_name.exact", "limit": 3}
+  ndcMarketing.search:
+    args: {"search": "proprietary_name:\"Advil\"", "limit": 1}
+  ndcMarketing.count:
+    args: {"count": "dosage_form", "limit": 3}
+  historicalDocuments.search:
+    args: {"search": "text:\"thalidomide\"", "limit": 1}
+  historicalDocuments.count:
+    args: {"count": "year", "limit": 3}
+  tobaccoDigitalAds.search:
+    args: {"limit": 1}
+  tobaccoDigitalAds.count:
+    args: {"count": "channel_or_format.exact", "limit": 3}
+  tobaccoPreventionAds.search:
+    args: {"limit": 1}
+  tobaccoPreventionAds.count:
+    args: {"count": "study_name.exact", "limit": 3}
+  mentholSurvey.search:
+    args: {"limit": 1}
+  mentholSurvey.count:
+    args: {"count": "relative_addiction_menthol.exact", "limit": 3}
+  smokefreeTraffic.search:
+    args: {"limit": 1}
+  smokefreeTraffic.count:
+    args: {"count": "metric.exact", "limit": 3}
+  covidMirna.search:
+    args: {"limit": 1}
+  covidMirna.count:
+    args: {"count": "severity.exact", "limit": 3}

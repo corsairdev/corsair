@@ -1,0 +1,133 @@
+---
+title: "openFDA plugin"
+sidebarTitle: "Overview"
+description: "Search FDA data on drugs, medical devices, food, cosmetics, tobacco and animal medicines: labels, side effects, recalls, approvals and shortages."
+---
+
+Use **openFDA** through Corsair: one client, typed API calls.
+
+[openFDA](https://open.fda.gov/apis/) serves public data of the U.S. Food and Drug Administration. The plugin covers all 31 of its datasets. Each one has a `search` operation for records and a `count` operation for totals by one field.
+
+**No key is needed.** Without one, openFDA allows 1,000 calls a day for each IP address, and many people can share an address on a hosted service. A [free key](https://open.fda.gov/apis/authentication/) raises that to 120,000 a day. Both allow 240 calls a minute.
+
+Write searches as `field:term`. Put phrases in double quotes, join terms with `AND`, `OR` and `NOT`, and write ranges as `receivedate:[20240101 TO 20241231]`. The [dataset pages](https://open.fda.gov/apis/) list every field. A search that matches nothing returns an empty `results` list.
+
+`limit` goes up to 1,000. The next page is `skip` plus `limit`, up to 25,000 records. To go further, pass the `search_after` value of one reply to the next call.
+
+Most of the data is in the public domain ([CC0](https://open.fda.gov/terms/)). Device names and definitions from the GMDN Agency are not: building a product on them or training AI with them needs a license from the agency. FDA asks for credit: "Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)". Don't use the data to decide on medical care. FDA does not endorse Corsair.
+
+**What you get:**
+
+- 62 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openfda better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openfda better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openfda better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openfda better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openfda } from '@corsair-dev/openfda';
+
+export const corsair = createCorsair({
+	plugins: [
+		openfda({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+See [API key auth](/concepts/api-key) for connection options. Keep secrets out of shell arguments.
+
+```ts
+openfda({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openfda',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find the label of a medicine**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openfda.api.drugLabels.search({ search: 'openfda.generic_name:"metformin" AND drug_interactions:"alcohol"', limit: 1 });
+```
+
+
+See the full list on the [API](/plugins/openfda/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openfda/api">
+    Every `openfda.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

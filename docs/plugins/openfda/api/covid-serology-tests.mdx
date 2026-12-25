@@ -1,0 +1,163 @@
+---
+title: "openFDA API: Covid Serology Tests"
+sidebarTitle: "Covid Serology Tests"
+description: "openFDA API reference for Covid Serology Tests: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`covidSerologyTests.count`
+
+Count results of COVID-19 antibody tests that were checked in a government lab, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.covidSerologyTests.count({ count: 'manufacturer.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as manufacturer.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`covidSerologyTests.search`
+
+Search results of COVID-19 antibody tests that were checked in a government lab.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.covidSerologyTests.search({ search: 'antibody_truth:"Positive"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: manufacturer, device, igg_result, antibody_truth. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  igg_agree?: string | null,
+  sample_id?: string | null,
+  igm_result?: string | null,
+  pan_titer?: string | null,
+  type?: string | null,
+  lot_number?: string | null,
+  igm_igg_agree?: string | null,
+  manufacturer?: string | null,
+  antibody_truth?: string | null,
+  pan_agree?: string | null,
+  panel?: string | null,
+  igm_truth?: string | null,
+  date_performed?: string | null,
+  group?: string | null,
+  days_from_symptom?: string | null,
+  evaluation_id?: string | null,
+  sample_no?: string | null,
+  igm_iga_result?: string | null,
+  igm_iga_agree?: string | null,
+  antibody_agree?: string | null,
+  igm_agree?: string | null,
+  control?: string | null,
+  igg_titer?: string | null,
+  igm_igg_result?: string | null,
+  igg_result?: string | null,
+  iga_result?: string | null,
+  pan_result?: string | null,
+  igg_truth?: string | null,
+  iga_agree?: string | null,
+  device?: string | null,
+  igm_titer?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

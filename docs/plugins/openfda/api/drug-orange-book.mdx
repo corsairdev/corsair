@@ -1,0 +1,165 @@
+---
+title: "openFDA API: Drug Orange Book"
+sidebarTitle: "Drug Orange Book"
+description: "openFDA API reference for Drug Orange Book: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`drugOrangeBook.count`
+
+Count the Orange Book: approved products with their patents and exclusivity, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.drugOrangeBook.count({ count: 'products.dosage_form.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as products.dosage_form.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`drugOrangeBook.search`
+
+Search the Orange Book: approved products with their patents and exclusivity.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.drugOrangeBook.search({ search: 'products.brand_name:"ELIQUIS"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: products.brand_name, products.active_ingredients.name, patents.patent_number, approval_date. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  approval_date?: string | null,
+  product_number?: string | null,
+  products?: {
+    active_ingredients?: {
+      name?: string | null,
+      strength?: string | null
+    }[] | null,
+    brand_name?: string | null,
+    application_name?: string | null,
+    application_type?: string | null,
+    application_number?: string | null,
+    therapeutic_equivalence_codes?: string[] | null,
+    reference_listed_drug?: boolean | null,
+    reference_standard?: boolean | null,
+    marketing_status?: string | null,
+    application_full_name?: string | null,
+    dosage_form?: string | null,
+    route?: string | null
+  }[] | null,
+  approved_prior_to_1982?: boolean | null,
+  patents?: {
+    patent_number?: string | null,
+    expiration_date?: string | null,
+    drug_product_flag?: boolean | null,
+    patent_submission_date?: string | null,
+    patent_use_code?: string | null,
+    drug_substance_flag?: boolean | null,
+    patent_delist_flag?: boolean | null
+  }[] | null,
+  exclusivity?: {
+    exclusivity_code?: string | null,
+    exclusivity_expiration_date?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

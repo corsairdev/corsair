@@ -1,0 +1,187 @@
+---
+title: "openFDA API: Drug Enforcement"
+sidebarTitle: "Drug Enforcement"
+description: "openFDA API reference for Drug Enforcement: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`drugEnforcement.count`
+
+Count medicine recall enforcement reports, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.drugEnforcement.count({ count: 'classification.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as classification.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`drugEnforcement.search`
+
+Search medicine recall enforcement reports. Class I is the most serious.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.drugEnforcement.search({ search: 'classification:"Class I" AND status:"Ongoing"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: classification, reason_for_recall, recalling_firm, product_description, status, report_date. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  status?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  classification?: string | null,
+  openfda?: {
+    application_number?: string | string[] | null,
+    brand_name?: string | string[] | null,
+    generic_name?: string | string[] | null,
+    manufacturer_name?: string | string[] | null,
+    product_ndc?: string | string[] | null,
+    product_type?: string | string[] | null,
+    route?: string | string[] | null,
+    substance_name?: string | string[] | null,
+    rxcui?: string | string[] | null,
+    spl_id?: string | string[] | null,
+    spl_set_id?: string | string[] | null,
+    package_ndc?: string | string[] | null,
+    original_packager_product_ndc?: string | string[] | null,
+    unii?: string | string[] | null,
+    is_original_packager?: boolean[] | null,
+    upc?: string | string[] | null,
+    nui?: string | string[] | null,
+    pharm_class_epc?: string | string[] | null,
+    pharm_class_cs?: string | string[] | null,
+    pharm_class_moa?: string | string[] | null,
+    pharm_class_pe?: string | string[] | null,
+    k_number?: string | string[] | null,
+    registration_number?: string | string[] | null,
+    fei_number?: string | string[] | null,
+    pma_number?: string | string[] | null,
+    device_name?: string | string[] | null,
+    medical_specialty_description?: string | string[] | null,
+    regulation_number?: string | string[] | null,
+    device_class?: string | string[] | null
+  } | null,
+  product_type?: string | null,
+  event_id?: string | null,
+  recalling_firm?: string | null,
+  address_1?: string | null,
+  address_2?: string | null,
+  postal_code?: string | null,
+  voluntary_mandated?: string | null,
+  initial_firm_notification?: string | null,
+  distribution_pattern?: string | null,
+  recall_number?: string | null,
+  product_description?: string | null,
+  product_quantity?: string | null,
+  reason_for_recall?: string | null,
+  recall_initiation_date?: string | null,
+  center_classification_date?: string | null,
+  termination_date?: string | null,
+  report_date?: string | null,
+  code_info?: string | null,
+  more_code_info?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

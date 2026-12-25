@@ -1,0 +1,658 @@
+---
+title: "openFDA API: Tobacco Prevention Ads"
+sidebarTitle: "Tobacco Prevention Ads"
+description: "openFDA API reference for Tobacco Prevention Ads: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`tobaccoPreventionAds.count`
+
+Count a study of how people rate anti-tobacco ads, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.tobaccoPreventionAds.count({ count: 'study_name.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as study_name.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tobaccoPreventionAds.search`
+
+Search a study of how people rate anti-tobacco ads. Records are long, so ask for a few at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.tobaccoPreventionAds.search({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: study_name, age_group, gender. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  study_name?: string | null,
+  risk_status?: {
+    cigarette_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    cigarette_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    smokeless_tobacco_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    tobacco_use_status?: string | null,
+    ad_number?: string | null,
+    study_name?: string | null,
+    exposure_type?: string | null,
+    product?: string | null,
+    exposure_group_number?: string | null,
+    control_group_number?: string | null
+  }[] | null,
+  gender?: {
+    cigarette_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    cigarette_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    smokeless_tobacco_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    gender?: string | null,
+    ad_number?: string | null,
+    study_name?: string | null,
+    exposure_type?: string | null,
+    product?: string | null,
+    exposure_group_number?: string | null,
+    control_group_number?: string | null
+  }[] | null,
+  age_group?: {
+    cigarette_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    cigarette_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    smokeless_tobacco_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    age_group?: string | null,
+    ad_number?: string | null,
+    study_name?: string | null,
+    exposure_type?: string | null,
+    product?: string | null,
+    exposure_group_number?: string | null,
+    control_group_number?: string | null
+  }[] | null,
+  ad_number?: string | null,
+  full_sample?: {
+    cigarette_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    cigarette_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    smokeless_tobacco_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    smokeless_tobacco_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    ad_number?: string | null,
+    study_name?: string | null,
+    exposure_type?: string | null,
+    product?: string | null,
+    exposure_group_number?: string | null,
+    control_group_number?: string | null
+  }[] | null,
+  race_or_ethnicity?: {
+    cigarette_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    cigarette_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    cigarette_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    vape_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    vape_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_addiction_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_attitudes?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      lower_bound?: string | null,
+      upper_bound?: string | null
+    } | null,
+    smokeless_tobacco_health_consequences_beliefs?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    smokeless_tobacco_harmful_and_potentially_harmful_constituents?: {
+      number?: string | null,
+      mean?: string | null,
+      standard_deviation?: string | null,
+      effect_size?: string | null,
+      upper_bound?: string | null,
+      lower_bound?: string | null
+    } | null,
+    race?: string | null,
+    ad_number?: string | null,
+    study_name?: string | null,
+    exposure_type?: string | null,
+    product?: string | null,
+    exposure_group_number?: string | null,
+    control_group_number?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

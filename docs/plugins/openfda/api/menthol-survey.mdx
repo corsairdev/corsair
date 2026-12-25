@@ -1,0 +1,243 @@
+---
+title: "openFDA API: Menthol Survey"
+sidebarTitle: "Menthol Survey"
+description: "openFDA API reference for Menthol Survey: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`mentholSurvey.count`
+
+Count a survey on smoking, vaping and menthol, one record for each person, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.mentholSurvey.count({ count: 'relative_addiction_menthol.exact', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by. Add .exact to count whole phrases instead of single words, such as relative_addiction_menthol.exact. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`mentholSurvey.search`
+
+Search a survey on smoking, vaping and menthol, one record for each person.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.mentholSurvey.search({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: age_group, current_use. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  switching_intent_vaping?: {
+    gradual?: string | null,
+    full_replacement?: string | null,
+    next_six_months?: string | null
+  } | null,
+  future_quit_method?: {
+    nicotine_replacement?: string | null,
+    prescription_pill?: string | null,
+    group?: string | null,
+    counseling?: string | null,
+    switch_smokeless?: string | null,
+    switch_vaping?: string | null,
+    switch_pouches?: string | null,
+    telephone_or_web?: string | null
+  } | null,
+  quit_barrier?: {
+    stress?: string | null,
+    lives_with_smoker?: string | null,
+    withdrawal?: string | null,
+    habits?: string | null
+  } | null,
+  age_group?: string | null,
+  relative_risk?: {
+    vape?: string | null,
+    smokeless?: string | null,
+    menthol?: string | null
+  } | null,
+  relative_addiction_menthol?: string | null,
+  quit_ever?: string | null,
+  nicotine_causes?: string | null,
+  analytic_variables?: {
+    relative_risk?: {
+      smokeless?: string | null,
+      menthol?: string | null
+    } | null,
+    quit_method?: {
+      evidenced_based?: string | null,
+      used_vape_or_smokeless?: string | null
+    } | null,
+    future_quit_method?: {
+      fda_approved?: string | null,
+      evidenced_based?: string | null,
+      switch_lower_harm?: string | null
+    } | null,
+    quit_barrier?: {
+      weight_gain?: string | null,
+      stress?: string | null,
+      lives_with_smoker?: string | null,
+      withdrawal?: string | null
+    } | null,
+    trust_for_quit_info?: {
+      partner?: string | null,
+      family_or_friends?: string | null,
+      quitters?: string | null,
+      doctor?: string | null,
+      scientists?: string | null,
+      cig_companies?: string | null,
+      vape_companies?: string | null,
+      gov?: string | null,
+      state?: string | null,
+      religious_org?: string | null
+    } | null,
+    tobacco_ad_exposure?: string | null,
+    sex?: string | null,
+    race_or_ethnicity?: string | null,
+    sexual_orientation?: string | null,
+    educational_attainment?: string | null,
+    subjective_income_adequacy?: string | null,
+    relative_addiction_menthol?: string | null,
+    nicotine_causes?: string | null,
+    couse_combustibles?: string | null,
+    couse_noncombust?: string | null,
+    quit_attempts?: string | null,
+    switch_vape?: string | null,
+    switch_smokeless?: string | null,
+    predicted_class_membership?: string | null
+  } | null,
+  tobacco_ad_exposure?: {
+    retail?: string | null,
+    billboards?: string | null,
+    newspapers_magazines?: string | null,
+    radio?: string | null,
+    television?: string | null,
+    events?: string | null,
+    nightlife?: string | null,
+    websites?: string | null,
+    social_media?: string | null
+  } | null,
+  quit_intention?: string | null,
+  record?: string | null,
+  current_use?: {
+    vape?: string | null,
+    cigarillos?: string | null,
+    cigars?: string | null,
+    smokeless?: string | null,
+    pouches?: string | null
+  } | null,
+  switching_intent_smokeless?: {
+    gradual?: string | null,
+    full_replacement?: string | null,
+    next_six_months?: string | null
+  } | null,
+  reason_vape?: string | null,
+  quit_method?: {
+    nicotine_replacement?: string | null,
+    counseling?: string | null,
+    other_tobacco?: string | null,
+    telephone_or_web?: string | null
+  } | null,
+  times_quit?: string | null,
+  reason_smokeless?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

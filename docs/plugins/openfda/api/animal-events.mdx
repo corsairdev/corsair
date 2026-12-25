@@ -1,0 +1,237 @@
+---
+title: "openFDA API: Animal Events"
+sidebarTitle: "Animal Events"
+description: "openFDA API reference for Animal Events: 2 `openfda.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [openFDA API reference](/plugins/openfda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`animalEvents.count`
+
+Count side effect reports for animal medicines and devices, by the values of one field, most frequent first. A date field gives one count for each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.animalEvents.count({ count: 'animal.species', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string` | Yes | The field to count by, such as animal.species. Text fields need .exact at the end to count whole phrases. |
+| `search` | `string` | No | Count only the records that match. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. |
+| `limit` | `number` | No | How many values to return, up to 1000. openFDA returns 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  term?: string | number | boolean | null,
+  time?: string | null,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`animalEvents.search`
+
+Search side effect reports for animal medicines and devices. A report does not prove that the product caused the reaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.openfda.api.animalEvents.search({ search: 'animal.species:"Dog" AND reaction.veddra_term_name:"Vomiting"', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Which records to return. Write field:term, field:"exact phrase", field:[20240101 TO 20241231], and join terms with AND, OR and NOT. Useful fields: animal.species, drug.active_ingredients.name, reaction.veddra_term_name, original_receive_date. |
+| `sort` | `string` | No | Order, as field:asc or field:desc. Date and code fields work, text fields need .exact. |
+| `limit` | `number` | No | How many records to return, up to 1000. openFDA returns 1 without it. |
+| `skip` | `number` | No | How many records to skip, up to 25000. Use search_after to go further. |
+| `search_after` | `string` | No | The search_after value of the last reply, for the next page. Keep search, sort and limit the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `search_after` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  last_updated?: string | null,
+  results?: {
+    skip: number,
+    limit: number,
+    total: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  reaction?: {
+    veddra_version?: string | null,
+    veddra_term_code?: string | null,
+    veddra_term_name?: string | null,
+    number_of_animals_affected?: string | null,
+    accuracy?: string | null
+  }[] | null,
+  receiver?: {
+    organization?: string | null,
+    street_address?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postal_code?: string | null,
+    country?: string | null
+  } | null,
+  unique_aer_id_number?: string | null,
+  original_receive_date?: string | null,
+  number_of_animals_affected?: string | null,
+  primary_reporter?: string | null,
+  number_of_animals_treated?: string | null,
+  secondary_reporter?: string | null,
+  drug?: {
+    first_exposure_date?: string | null,
+    last_exposure_date?: string | null,
+    administered_by?: string | null,
+    route?: string | null,
+    lot_number?: string | null,
+    brand_name?: string | null,
+    dosage_form?: string | null,
+    manufacturer?: {
+      name?: string | null,
+      registration_number?: string | null
+    } | null,
+    atc_vet_code?: string | null,
+    active_ingredients?: {
+      name?: string | null,
+      dose?: {
+        numerator?: string | null,
+        numerator_unit?: string | null,
+        denominator?: string | null,
+        denominator_unit?: string | null
+      } | null
+    }[] | null,
+    product_ndc?: string | null,
+    previous_exposure_to_drug?: string | null,
+    dose?: {
+      numerator?: string | null,
+      numerator_unit?: string | null,
+      denominator?: string | null,
+      denominator_unit?: string | null
+    } | null,
+    used_according_to_label?: string | null,
+    previous_ae_to_drug?: string | null,
+    frequency_of_administration?: {
+      value?: string | null,
+      unit?: string | null
+    } | null,
+    lot_expiration?: string | null,
+    off_label_use?: string[] | string | null,
+    manufacturing_date?: string | null,
+    number_of_defective_items?: string | null,
+    ae_abated_after_stopping_drug?: string | null,
+    ae_reappeared_after_resuming_drug?: string | null
+  }[] | null,
+  health_assessment_prior_to_exposure?: {
+    condition?: string | null,
+    assessed_by?: string | null
+  } | null,
+  onset_date?: string | null,
+  foreign_or_domestic?: string | null,
+  report_id?: string | null,
+  animal?: {
+    species?: string | null,
+    gender?: string | null,
+    reproductive_status?: string | null,
+    age?: {
+      qualifier?: string | null,
+      min?: string | null,
+      unit?: string | null,
+      max?: string | null
+    } | null,
+    weight?: {
+      min?: string | null,
+      max?: string | null,
+      unit?: string | null,
+      qualifier?: string | null
+    } | null,
+    breed?: {
+      is_crossbred?: string | null,
+      breed_component?: string | string[] | null
+    } | null,
+    female_animal_physiological_status?: string | null
+  } | null,
+  type_of_information?: string | null,
+  serious_ae?: string | null,
+  outcome?: {
+    medical_status?: string | null,
+    number_of_animals_affected?: string | null
+  }[] | null,
+  treated_for_ae?: string | null,
+  duration?: {
+    value?: string | null,
+    unit?: string | null
+  } | null,
+  time_between_exposure_and_onset?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
