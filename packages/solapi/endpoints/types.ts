@@ -37,6 +37,11 @@ const next = {
 	startKey: id.optional().describe('nextKey of the page before.'),
 	limit: z.number().int().min(1).max(500).optional().describe('20 by default.'),
 };
+// Channels and brand templates name the next page startKey in the reply too.
+const nextStart = {
+	...next,
+	startKey: id.optional().describe('startKey of the page before.'),
+};
 const period = {
 	startDate: moment.optional(),
 	endDate: moment.optional(),
@@ -754,7 +759,7 @@ export const solapiEndpointInputSchemas = {
 		body: z.strictObject({ senderId: digits }),
 	}),
 	'channels.list': z.strictObject({
-		...next,
+		...nextStart,
 		...created,
 		channelId: id.optional(),
 		searchId: z.string().optional(),
@@ -827,7 +832,7 @@ export const solapiEndpointInputSchemas = {
 	'templates.reactivate': z.strictObject({ templateId: segment }),
 	'templates.delete': z.strictObject({ templateId: segment }),
 	'brandTemplates.list': z.strictObject({
-		...next,
+		...nextStart,
 		...created,
 		pfId: id.optional(),
 		name: z.string().optional(),

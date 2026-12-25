@@ -85,8 +85,20 @@ const response = z.object({
 	),
 });
 const EVENT = 'x-solapi-event-name';
-const typeOf = (headers: Headers, body: Unchecked) =>
-	payload.safeParse(body).success ? header(headers, EVENT) : undefined;
+// SOLAPI doesn't sign the name of the event, so the signed rows have to fit it.
+const kindOf = (r: z.infer<typeof row>) =>
+	r.messageId
+		? 'SINGLE-REPORT'
+		: r.fileId
+			? 'FAX-RECEIVE'
+			: r.groupId
+				? 'GROUP-REPORT'
+				: undefined;
+const typeOf = (headers: Headers, body: Unchecked) => {
+	const type = header(headers, EVENT);
+	const rows = payload.safeParse(body).data;
+	return rows?.every((r) => kindOf(r) === type) ? type : undefined;
+};
 const dataOf = (_: Headers, body: Unchecked) => {
 	const rows = payload.safeParse(body).data;
 	return (
@@ -122,6 +134,7 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 	const sign = /(?:^|,)\s*v1=([0-9a-f]{64})\s*(?:,|$)/i.exec(given)?.[1];
 	if (!time || !sign || Math.abs(Date.now() / 1000 - Number(time)) > TOLERANCE)
 		return false;
+	// SOLAPI's rule, not a choice made here. The signature itself is SHA-256.
 	const key = createHash('sha1').update(secret).digest('hex');
 	const expected = createHmac('sha256', key)
 		.update(time + '.' + rawBody)

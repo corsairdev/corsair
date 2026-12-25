@@ -1,4 +1,4 @@
-import { createHash, createHmac } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { solapi } from './index';
@@ -71,6 +71,8 @@ const samples = {
 	],
 };
 const secret = 'my-webhook-secret';
+// SOLAPI's signing key: the SHA-1 of that secret, in hex.
+const signingKey = '1c7b518f7e40f7aca065995f0f1ecb69661b1d39';
 // Made outside this package with Python's hmac module, at this time.
 const signedAt = 1772000000;
 const rawBody = JSON.stringify(samples['SINGLE-REPORT']);
@@ -85,7 +87,7 @@ const sign = (body: string, seconds = Math.floor(Date.now() / 1000)) =>
 	't=' +
 	seconds +
 	',v1=' +
-	createHmac('sha256', createHash('sha1').update(secret).digest('hex'))
+	createHmac('sha256', signingKey)
 		.update(seconds + '.' + body)
 		.digest('hex');
 const request = (
@@ -125,10 +127,12 @@ it('refuses a changed body, another secret and a missing signature', () => {
 	for (const bad of ['', 'v1=abc', good.replace('v1=', 'v0='), 't=,v1='])
 		expect(webhookContract.verify(request(rawBody, bad), secret)).toBe(false);
 	// The older header is only a hash of the secret, so it proves nothing.
-	const old = createHash('sha1').update(secret).digest('hex');
 	const legacy = {
 		...request(),
-		headers: { 'x-solapi-event-name': 'SINGLE-REPORT', 'x-solapi-secret': old },
+		headers: {
+			'x-solapi-event-name': 'SINGLE-REPORT',
+			'x-solapi-secret': signingKey,
+		},
 	};
 	expect(webhookContract.verify(legacy, secret)).toBe(false);
 });
@@ -190,7 +194,7 @@ it.each([
 		expect(response).toMatchObject({ success: true });
 		const { data } = after.mock.calls[0][1];
 		expect(data).toMatchObject({ reports: [expected] });
-		expect(JSON.stringify(data)).not.toMatch(/"0\\d{8,}"|https?:|홍길동/);
+		expect(JSON.stringify(data)).not.toMatch(/"0\d{8,}"|https?:|홍길동/);
 		const { payload } = before.mock.calls[0]![1];
 		expect(payload).toEqual(samples[event]);
 		expect(webhookSchemas[name].payload.parse(payload)).toEqual(payload);
@@ -207,4 +211,7 @@ it('keeps every report of a delivery and drops what it does not know', () => {
 	expect(webhookContract.eventName(request(two))).toBe('messages.reported');
 	expect(webhookContract.eventName(request(two, '', 'NEW-REPORT'))).toBeNull();
 	expect(webhookContract.eventName(request('[]'))).toBeNull();
+	// The name of the event isn't signed. Rows of another kind don't pass for it.
+	for (const event of ['GROUP-REPORT', 'FAX-RECEIVE'])
+		expect(webhookContract.eventName(request(two, '', event))).toBeNull();
 });
