@@ -1,0 +1,389 @@
+---
+title: "Adobe Analytics API: Tags"
+sidebarTitle: "Tags"
+description: "Adobe Analytics API reference for Tags: 8 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create tags, and put them on components.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobeanalytics.api.tags.create({
+	body: [{
+		name: 'sales',
+		description: 'Sales Department',
+		components: [{ componentType: 'project', componentId: 'component-id-1' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  components?: {
+    componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+    componentId: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag. It is removed from every component that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.tags.delete({ id: 38945 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The tagId to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `number \| string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findComponents
+
+`tags.findComponents`
+
+Find the components that have a tag, by tag name. Several names go in one text with commas between them.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.tags.findComponents({ tagNames: 'Sales,Marketing', componentType: 'segment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagNames` | `string` | Yes | Comma separated list of tag names. |
+| `componentType` | `segment \| dashboard \| bookmark \| calculatedMetric \| project \| dateRange \| metric \| dimension \| virtualReportSuite \| scheduledJob \| alert \| classificationSet` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## get
+
+`tags.get`
+
+Read one tag with the components that have it.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.tags.get({ id: 38945 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Tag ID to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  componentType?: string | null,
+  componentId?: number | string | null,
+  tags?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of the company. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.tags.list({ limit: 50, page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `firstPage` | `boolean \| null` | No | — |
+| `lastPage` | `boolean \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForComponent
+
+`tags.listForComponent`
+
+List the tags of one component, such as a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.tags.listForComponent({ componentId: 'bookmark1', componentType: 'bookmark' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentId` | `number \| string` | Yes | The componentId to operate on. Currently this is just the segmentId. |
+| `componentType` | `segment \| dashboard \| bookmark \| calculatedMetric \| project \| dateRange \| metric \| dimension \| virtualReportSuite \| scheduledJob \| alert \| classificationSet` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFromComponents
+
+`tags.removeFromComponents`
+
+Remove all tags from components. Several IDs go in one text with commas between them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.tags.removeFromComponents({ componentIds: 'segment1,segment2', componentType: 'segment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentIds` | `string` | Yes | Comma-separated list of componentIds to operate on. |
+| `componentType` | `segment \| dashboard \| bookmark \| calculatedMetric \| project \| dateRange \| metric \| dimension \| virtualReportSuite \| scheduledJob \| alert \| classificationSet` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceForComponents
+
+`tags.replaceForComponents`
+
+Set the tags of components. All tags they had before are removed, so give the full list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.tags.replaceForComponents({
+	body: [{
+		componentType: 'project',
+		componentId: 'component-id-1',
+		tags: [{ name: 'marketing-1', description: 'marketing 1' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+  componentId: string,
+  tags: {
+    name: string,
+    description?: string,
+    id?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  componentType?: string | null,
+  componentId?: number | string | null,
+  tags?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

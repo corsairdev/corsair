@@ -1,0 +1,263 @@
+---
+title: "Adobe Analytics API: Reports"
+sidebarTitle: "Reports"
+description: "Adobe Analytics API reference for Reports: 3 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listTopItems
+
+`reports.listTopItems`
+
+List the most frequent values of one dimension, such as the top pages, with the itemId that a breakdown needs. The last 90 days when no dates are given. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reports.listTopItems({
+	rsid: 'examplersid',
+	dimension: 'variables/page',
+	limit: 50,
+	page: 0,
+	dateRange: '2026-01-01/2026-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rsid` | `string` | Yes | ID of the report suite, from reportSuites.list. |
+| `dimension` | `string` | Yes | Dimension to run the report against. Example: 'variables/page' |
+| `dateRange` | `string` | No | Format: YYYY-MM-DD/YYYY-MM-DD |
+| `search_clause` | `string` | No | General search string; wrap with single quotes. Example: 'PageABC' |
+| `lookupNoneValues` | `boolean` | No | Controls None values to be included |
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `number` | `number \| null` | No | Number of this page, from 0. |
+| `lastPage` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  itemId?: string | null,
+  value?: string | null,
+  data?: (number | string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`reports.run`
+
+Run a report: one or more metrics for a dimension, such as visits by page or by day. dimensions.list and metrics.list have the IDs. A page has 50 rows unless settings.limit says more. totalElements is the number of all rows: read further pages, or say that you saw only a part. Dates are in the time zone of the report suite. Adobe allows 12 calls in 6 seconds and stops a call after 60 seconds, so ask for few rows and a short period.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reports.run({
+	body: {
+		rsid: 'examplersid',
+		globalFilters: [{ type: 'dateRange', dateRange: '2026-01-01T00:00:00.000/2026-02-01T00:00:00.000' }],
+		metricContainer: {
+			metrics: [{ columnId: '0', id: 'metrics/visits', sort: 'desc' }],
+		},
+		dimension: 'variables/page',
+		settings: { limit: 10, page: 0 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rsid: string,
+  globalFilters: {
+    type: dateRange | segment | breakdown | excludeItemIds,
+    dateRange?: string,
+    segmentId?: string,
+    dimension?: string,
+    itemId?: string
+  }[],
+  metricContainer: {
+    metrics: {
+      id?: string,
+      columnId?: string,
+      filters?: string[],
+      sort?: asc | desc
+    }[],
+    metricFilters?: {
+      id: string,
+      type: string
+    }[]
+  },
+  dimension?: string,
+  search?: {
+    clause?: string,
+    itemIds?: string[]
+  },
+  settings?: {
+    limit?: number,
+    page?: number,
+    countRepeatInstances?: boolean,
+    nonesBehavior?: return-nones | exclude-nones,
+    dimensionSort?: asc | desc
+  },
+  statistics?: {
+    functions: string[]
+  },
+  locale?: string,
+  rowContainer?: {
+    rowFilters: {
+      type: string
+    }[]
+  },
+  anchorDate?: string,
+  capacityMetadata?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `number` | `number \| null` | No | Number of this page, from 0. |
+| `lastPage` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  itemId?: string | null,
+  value?: string | null,
+  data?: (number | string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runRealtime
+
+`reports.runRealtime`
+
+Read what is happening on a site now, minute by minute. The report suite needs real-time reports turned on for the dimension and metric.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reports.runRealtime({
+	body: {
+		rsid: 'examplersid',
+		globalFilters: [{ type: 'dateRange', dateRange: '2026-MM-24T09:00:00/2026-MM-24T09:30:00' }],
+		metricContainer: {
+			metrics: [{ columnId: '0', id: 'metrics/occurrences' }],
+		},
+		dimensions: [{ id: 'variables/daterangeminute', dimensionColumnId: '0' }],
+		settings: { realTimeMinuteGranularity: 10, limit: 20 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rsid: string,
+  globalFilters: {
+    type: string
+  }[],
+  metricContainer: {
+    metrics: {
+      id?: string,
+      columnId?: string,
+      filters?: string[],
+      sort?: asc | desc
+    }[]
+  },
+  dimension?: string,
+  settings?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `number` | `number \| null` | No | Number of this page, from 0. |
+| `lastPage` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  itemId?: string | null,
+  value?: string | null,
+  data?: (number | string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

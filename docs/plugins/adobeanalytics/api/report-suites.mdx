@@ -1,0 +1,198 @@
+---
+title: "Adobe Analytics API: Report Suites"
+sidebarTitle: "Report Suites"
+description: "Adobe Analytics API reference for Report Suites: 4 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reportSuites.get`
+
+Read one report suite. expansion adds settings, such as timezone and currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reportSuites.get({
+	rsid: 'examplersid',
+	expansion: ['currency'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expansion` | `(name \| parentRsid \| currency \| calendarType \| timezoneZoneinfo)[]` | No | Comma-delimited list of additional suite metadata fields to include on response |
+| `rsid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  calendarType?: {
+    rsid?: string | null,
+    anchorDate?: string | null,
+    type?: string | null
+  } | null,
+  rsid?: string | null,
+  parentRsid?: string | null,
+  name?: string | null,
+  timezoneZoneinfo?: string | null,
+  currency?: string | null,
+  id?: number | string | null
+} | JsonValue[] | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reportSuites.list`
+
+List the report suites of the company, each the data of a site or an app. Most other calls need an rsid from here. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reportSuites.list({ limit: 50, page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+| `expansion` | `(name \| parentRsid \| currency \| calendarType \| timezoneZoneinfo)[]` | No | Comma-delimited list of additional suite metadata fields to include on response |
+| `rsids` | `string` | No | Filter list to only include suites in this RSID list (comma-delimited) |
+| `rsidContains` | `string` | No | Filter list to only include suites whose rsid contains rsidContains. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rsid?: string | null,
+  id?: number | string | null,
+  name?: string | null,
+  timezoneZoneinfo?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMarketingChannels
+
+`reportSuites.listMarketingChannels`
+
+List the marketing channels of report suites, such as paid search and email.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reportSuites.listMarketingChannels({
+	body: {
+		rsidList: ['examplersid'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rsidList: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rsid?: string | null,
+  marketingChannels?: {
+    channelId?: number | string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    type?: string | null,
+    color?: string | null,
+    channelBreakdown?: number | string | null,
+    overrideLastTouchChannel?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimezones
+
+`reportSuites.listTimezones`
+
+List the time zones a report suite can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.reportSuites.listTimezones({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timezoneId?: number | string | null,
+  name?: string | null,
+  timezoneZoneinfo?: string | null,
+  currentTimezoneOffset?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

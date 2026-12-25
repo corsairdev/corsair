@@ -1,0 +1,362 @@
+---
+title: "Adobe Analytics API: Classifications"
+sidebarTitle: "Classifications"
+description: "Adobe Analytics API reference for Classifications: 6 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDataset
+
+`classifications.getDataset`
+
+Read one classification dataset with its columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.classifications.getDataset({ dataset_id: '6449b63563c1e069c6159415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `number \| string` | Yes | Classification Dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+| `default_encoding` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `dataset_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `last_modified_date` | `string \| null` | No | — |
+| `last_modified_by` | `string \| null` | No | — |
+| `ims_org_id` | `number \| string \| null` | No | — |
+| `default_list_delimiter` | `string \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  rsid?: string | null,
+  dimension?: string | null,
+  unique?: boolean | null,
+  editable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  column_id?: number | string | null,
+  name?: string | null,
+  display_name?: string | null,
+  type?: string | null,
+  classified_by?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  method?: string | null,
+  state?: string | null,
+  recipients?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`classifications.getJob`
+
+Read the status of one classification job.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.classifications.getJob({ job_id: '7dafc070-afec-4a8d-8187-24f572f7d0f8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | Classification Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setName` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `jobSize` | `number \| string \| null` | No | — |
+| `jobOptions` | `Record<string, JsonValue> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `totalLines` | `number \| string \| null` | No | — |
+| `datasetId` | `number \| string \| null` | No | — |
+| `noeffectLines` | `number \| string \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `imsOrgId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  timestamp?: string | null,
+  jobState?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importRows
+
+`classifications.importRows`
+
+Import classification values for keys, such as the product name for a product ID. Values that a key has already can be overwritten, and reports show the new ones. It runs in the background: read classifications.getJob.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.classifications.importRows({
+	dataset_id: '6449b63563c1e069c6159415',
+	body: {
+		dataFormat: 'json',
+		jobName: 'Product names',
+		data: [{
+			key: 'SKU-1',
+			data: { 'Product Name': 'Mug' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `number \| string` | Yes | The dataset id for creating API import job |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dataFormat: json,
+  encoding?: utf8,
+  jobName: string,
+  listDelimiter?: string,
+  source?: string,
+  keyOptions?: {
+  },
+  notifications?: {
+    method: email,
+    state: string,
+    recipients: string[]
+  }[],
+  data: {
+    key: string,
+    data: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_job_id` | `number \| string \| null` | No | — |
+| `api_job_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listDatasets
+
+`classifications.listDatasets`
+
+List what can be classified in a report suite, with the dataset IDs that imports and exports need.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.classifications.listDatasets({ rsid: 'examplersid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rsid` | `number \| string` | Yes | Adobe Analytics report suite ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+| `report_suite_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  id?: (number | string)[] | null,
+  datasets?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExportFiles
+
+`classifications.listExportFiles`
+
+List the files of a finished export job.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.classifications.listExportFiles({ job_id: '7dafc070-afec-4a8d-8187-24f572f7d0f8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | Export Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `files` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listJobs
+
+`classifications.listJobs`
+
+List the import and export jobs of a classification dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.classifications.listJobs({ dataset_id: '6449b63563c1e069c6159415', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `number \| string` | Yes | Classification Dataset ID |
+| `lookbackDays` | `number` | No | Look back Windows (Days) |
+| `page` | `number` | No | From 0. |
+| `size` | `number` | No | The page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| string \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+| `first` | `boolean \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  setName?: string | null,
+  jobId?: number | string | null,
+  jobSize?: number | string | null,
+  jobOptions?: Record<string, JsonValue> | null,
+  name?: string | null,
+  totalLines?: number | string | null,
+  datasetId?: number | string | null,
+  noeffectLines?: number | string | null,
+  history?: {
+    timestamp?: string | null,
+    jobState?: string | null,
+    message?: string | null
+  }[] | null,
+  state?: string | null,
+  type?: string | null,
+  imsOrgId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

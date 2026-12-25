@@ -1,0 +1,614 @@
+---
+title: "Adobe Analytics API: Segments"
+sidebarTitle: "Segments"
+description: "Adobe Analytics API reference for Segments: 7 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create a segment. Check the definition with segments.validate first.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobeanalytics.api.segments.create({
+	body: {
+		name: 'Mobile visits',
+		rsid: 'examplersid',
+		definition: {
+			container: {
+				func: 'container',
+				pred: {
+					str: '',
+					val: { func: 'attr', name: 'variables/evar7' },
+					func: 'streq',
+					description: 'Custom Conversion 7',
+				},
+				context: 'hits',
+			},
+			func: 'segment',
+			version: [1, 0, 0],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  rsid: string,
+  definition: Record<string, JsonValue>,
+  owner?: {
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rsid` | `string \| null` | No | — |
+| `reportSuiteName` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+| `compatibility` | `object \| null` | No | — |
+| `definitionLastModified` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `siteTitle` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  login?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  valid?: boolean | null,
+  message?: string | null,
+  validator_version?: string | null,
+  supported_products?: string[] | null,
+  supported_schema?: string[] | null,
+  supported_features?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a segment. Reports, projects and alerts that use it can stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.segments.delete({ id: 's300_5f0c1e2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The segment ID to be deleted |
+
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`segments.get`
+
+Read a segment. Set expansion to definition for its content.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.segments.get({
+	id: 's300_5f0c1e2b',
+	expansion: ['definition'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The segment ID to retrieve |
+| `expansion` | `(reportSuiteName \| ownerFullName \| modified \| tags \| compatibility \| definition \| publishingStatus \| definitionLastModified \| categories)[]` | No | Comma-delimited list of additional segment metadata fields to include on response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rsid` | `string \| null` | No | — |
+| `reportSuiteName` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+| `compatibility` | `object \| null` | No | — |
+| `definitionLastModified` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `siteTitle` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  login?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  valid?: boolean | null,
+  message?: string | null,
+  validator_version?: string | null,
+  supported_products?: string[] | null,
+  supported_schema?: string[] | null,
+  supported_features?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments, the filters that reports use. Without includeType you get your own. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.segments.list({ limit: 50, page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rsids` | `string` | No | Filter list to only include segments tied to specified RSID list (comma-delimited) |
+| `segmentFilter` | `string` | No | Filter list to only include segments in the specified list (comma-delimited list of IDs) |
+| `name` | `string` | No | Filter list to only include segments that contains the Name |
+| `tagNames` | `string` | No | Filter list to only include segments that contains one of the tags |
+| `filterByPublishedSegments` | `all \| true \| false` | No | Filter list to only include segments where the published field is set to one of the allowable values (all, true, false). |
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+| `sortDirection` | `ASC \| DESC` | No | Sort direction (ASC or DESC |
+| `sortProperty` | `string` | No | Property to sort by (name, modified_date, id is currently allowed) |
+| `expansion` | `(reportSuiteName \| ownerFullName \| modified \| tags \| compatibility \| definition \| publishingStatus \| definitionLastModified \| categories)[]` | No | Comma-delimited list of additional segment metadata fields to include on response. |
+| `includeType` | `(shared \| all \| templates)[]` | No | Include additional segments not owned by user. The "all" option takes precedence over "shared" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rsid` | `string \| null` | No | — |
+| `reportSuiteName` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+| `compatibility` | `object \| null` | No | — |
+| `definitionLastModified` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `siteTitle` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  login?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  valid?: boolean | null,
+  message?: string | null,
+  validator_version?: string | null,
+  supported_products?: string[] | null,
+  supported_schema?: string[] | null,
+  supported_features?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceDefinition
+
+`segments.replaceDefinition`
+
+Replace the content of a segment. Every report, project and alert that uses it shows other numbers from then on. The old content is gone, so read it first and keep a copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.segments.replaceDefinition({
+	id: 's300_5f0c1e2b',
+	body: {
+		definition: {
+			container: {
+				func: 'container',
+				pred: {
+					str: '',
+					val: { func: 'attr', name: 'variables/evar7' },
+					func: 'streq',
+					description: 'Custom Conversion 7',
+				},
+				context: 'hits',
+			},
+			func: 'segment',
+			version: [1, 0, 0],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Segment ID to be updated |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  definition: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rsid` | `string \| null` | No | — |
+| `reportSuiteName` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+| `compatibility` | `object \| null` | No | — |
+| `definitionLastModified` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `siteTitle` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  login?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  valid?: boolean | null,
+  message?: string | null,
+  validator_version?: string | null,
+  supported_products?: string[] | null,
+  supported_schema?: string[] | null,
+  supported_features?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Change the name or description of a segment. Everyone it is shared with sees the change. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobeanalytics.api.segments.update({
+	id: 's300_5f0c1e2b',
+	body: { name: 'Different name' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Segment ID to be updated |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `rsid` | `string \| null` | No | — |
+| `reportSuiteName` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `definition` | `JsonValue \| null` | No | — |
+| `compatibility` | `object \| null` | No | — |
+| `definitionLastModified` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `siteTitle` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  login?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  valid?: boolean | null,
+  message?: string | null,
+  validator_version?: string | null,
+  supported_products?: string[] | null,
+  supported_schema?: string[] | null,
+  supported_features?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  components?: {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    tags?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`segments.validate`
+
+Check a segment definition for a report suite without saving it.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.segments.validate({
+	rsid: 'examplersid',
+	body: {
+		container: {
+			func: 'container',
+			pred: {
+				str: '',
+				val: { func: 'attr', name: 'variables/evar7' },
+				func: 'streq',
+				description: 'Custom Conversion 7',
+			},
+			context: 'hits',
+		},
+		func: 'segment',
+		version: [1, 0, 0],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rsid` | `string` | Yes | ID of the report suite, from reportSuites.list. |
+| `body` | `Record<string, JsonValue>` | Yes | The whole definition, as a get with expansion definition returns it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `validator_version` | `string \| null` | No | — |
+| `supported_products` | `string[] \| null` | No | — |
+| `supported_schema` | `string[] \| null` | No | — |
+| `supported_features` | `string[] \| null` | No | — |
+
+
+
+---
+

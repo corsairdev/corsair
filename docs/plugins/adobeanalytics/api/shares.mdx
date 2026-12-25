@@ -1,0 +1,361 @@
+---
+title: "Adobe Analytics API: Shares"
+sidebarTitle: "Shares"
+description: "Adobe Analytics API reference for Shares: 7 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shares.create`
+
+Share a component, such as a segment or a project, with a user, a group or everyone in the company. They can then use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.shares.create({
+	body: {
+		componentId: '83045',
+		componentType: 'segment',
+		shareToId: 38951,
+		shareToType: 'group',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shareToId?: number,
+  shareToType: user | group | all,
+  componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+  componentId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `number \| string \| null` | No | — |
+| `imsOrgId` | `number \| string \| null` | No | — |
+| `shareToId` | `number \| string \| null` | No | — |
+| `shareToImsId` | `number \| string \| null` | No | — |
+| `shareToType` | `string \| null` | No | — |
+| `shareFromImsId` | `number \| string \| null` | No | — |
+| `componentType` | `string \| null` | No | — |
+| `componentId` | `number \| string \| null` | No | — |
+| `shareToDisplayName` | `string \| null` | No | — |
+| `shareToLogin` | `string \| null` | No | — |
+| `accessLevel` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`shares.delete`
+
+End a share. The people it was shared with can no longer use the component.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.shares.delete({ id: 11439 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The shareId to be deleted |
+
+
+
+**Output:** `Record<string, Record<string, JsonValue> \| number>`
+
+
+---
+
+## get
+
+`shares.get`
+
+Read one share.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.shares.get({ id: 11439 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The share ID to return details for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `number \| string \| null` | No | — |
+| `imsOrgId` | `number \| string \| null` | No | — |
+| `shareToId` | `number \| string \| null` | No | — |
+| `shareToImsId` | `number \| string \| null` | No | — |
+| `shareToType` | `string \| null` | No | — |
+| `shareFromImsId` | `number \| string \| null` | No | — |
+| `componentType` | `string \| null` | No | — |
+| `componentId` | `number \| string \| null` | No | — |
+| `shareToDisplayName` | `string \| null` | No | — |
+| `shareToLogin` | `string \| null` | No | — |
+| `accessLevel` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`shares.list`
+
+List what you shared with others. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.shares.list({ limit: 50, page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeType` | `sharedTo[]` | No | Include additional shares not owned by the user |
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `firstPage` | `boolean \| null` | No | — |
+| `lastPage` | `boolean \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  shareId?: number | string | null,
+  shareToId?: number | string | null,
+  shareToType?: string | null,
+  componentType?: string | null,
+  componentId?: number | string | null,
+  shareToDisplayName?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForComponents
+
+`shares.listForComponents`
+
+List with whom components are shared. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.shares.listForComponents({
+	limit: 50,
+	page: 0,
+	body: {
+		componentType: 'segment',
+		componentIds: ['92845'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expansion` | `sharesFullName[]` | No | Comma-delimited list of additional project metadata fields to include on response. |
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+  componentIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentType` | `string \| null` | No | — |
+| `componentId` | `number \| string \| null` | No | — |
+| `shares` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shares full type">
+
+```text
+{
+  shareId?: number | string | null,
+  imsOrgId?: number | string | null,
+  shareToId?: number | string | null,
+  shareToImsId?: number | string | null,
+  shareToType?: string | null,
+  shareFromImsId?: number | string | null,
+  componentType?: string | null,
+  componentId?: number | string | null,
+  shareToDisplayName?: string | null,
+  shareToLogin?: string | null,
+  accessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedWithMe
+
+`shares.listSharedWithMe`
+
+List the IDs of the components others shared with you.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.shares.listSharedWithMe({ componentType: 'calculatedMetric' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentType` | `segment \| dashboard \| bookmark \| calculatedMetric \| project \| dateRange \| metric \| dimension \| virtualReportSuite \| scheduledJob \| alert \| classificationSet` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## replaceForComponents
+
+`shares.replaceForComponents`
+
+Set with whom components are shared. All shares they had before are removed, so give the full list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobeanalytics.api.shares.replaceForComponents({
+	body: [{
+		componentType: 'segment',
+		componentId: '48372',
+		shares: [{ shareToId: 622291, shareToType: 'user' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useCache` | `boolean` | No | Use caching for faster requests |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+  componentId: string,
+  shares: {
+    shareToId?: number,
+    shareToType: user | group | all
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  componentType?: string | null,
+  componentId?: number | string | null,
+  shares?: {
+    shareToId?: number | string | null,
+    shareToType?: string | null,
+    accessLevel?: JsonValue | null
+  }[] | null,
+  status?: {
+    success?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

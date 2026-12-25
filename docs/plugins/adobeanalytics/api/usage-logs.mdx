@@ -1,0 +1,77 @@
+---
+title: "Adobe Analytics API: Usage Logs"
+sidebarTitle: "Usage Logs"
+description: "Adobe Analytics API reference for Usage Logs: 1 `adobeanalytics.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`usageLogs.list`
+
+List what users did in Adobe Analytics: sign-ins, reports, changes. One call covers 3 months at most. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.usageLogs.list({
+	startDate: '2026-01-01T00:00:00-07:00',
+	endDate: '2026-02-01T00:00:00-07:00',
+	limit: 50,
+	page: 0,
+	rsid: 'examplersid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | Start date for the maximum of a 3 month period. |
+| `endDate` | `string` | Yes | End date for the maximum of a 3 month period. |
+| `login` | `string` | No | The login value of the user you want to filter logs by. |
+| `rsid` | `string` | No | ID of the report suite, from reportSuites.list. |
+| `eventType` | `string` | No | The numeric id for the event type you want to filter logs by. |
+| `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
+| `page` | `number` | No | From 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+| `lastPage` | `boolean \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `firstPage` | `boolean \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  dateCreated?: string | null,
+  eventDescription?: string | null,
+  ipAddress?: string | null,
+  rsid?: string | null,
+  eventType?: string | null,
+  login?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
