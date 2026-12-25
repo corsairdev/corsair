@@ -916,6 +916,7 @@ export const BaseProviders = [
 	'instapaper',
 	'instatus',
 	'intercom',
+	'internetarchive',
 	'intervalsicu',
 	'interzoid',
 	'ip2location',
@@ -2826,6 +2827,7 @@ export const ProviderDisplayNames = {
 	instapaper: 'Instapaper',
 	instatus: 'Instatus',
 	intercom: 'Intercom',
+	internetarchive: 'Internet Archive',
 	intervalsicu: 'Intervals.icu',
 	interzoid: 'Interzoid',
 	ip2location: 'IP2Location.io',
@@ -4743,6 +4745,7 @@ export type AllProviders =
 	| 'instapaper'
 	| 'instatus'
 	| 'intercom'
+	| 'internetarchive'
 	| 'intervalsicu'
 	| 'interzoid'
 	| 'ip2location'
