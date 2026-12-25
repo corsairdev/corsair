@@ -37,16 +37,16 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 );
 const options = { baseUrl: 'https://shop.example.org', key: 'fixture' };
 const plugin = saleor({ ...options, permissions: { mode: 'open' } });
-// The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).saleor
-	.api as unknown as Record<
+// The cases name operations as text, so the tree is read by name. Every operation
+// takes and gives something else: its own schemas check both.
+const api: Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
-// The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
+	Record<string, (args: never) => Promise<unknown>>
+> = createCorsair({ plugins: [plugin] }).saleor.api;
+// Wrong arguments are tried too, so nothing is known about them here.
+const call = (id: Id, args: unknown) => {
 	const [group, verb] = id.split('.');
-	return api[group!]![verb!]!(args);
+	return api[group!]![verb!]!(args as never);
 };
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -173,6 +173,18 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 				);
 	}
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('takes a bare word or number for no result of a change', async () => {
+	for (const c of wire.filter(
+		(v) => v.risk !== 'read' && v.accept === 'application/json',
+	))
+		for (const body of ['0', 'false', '"Failed"']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
 });
 
 it('says what went wrong without repeating the reply', async () => {

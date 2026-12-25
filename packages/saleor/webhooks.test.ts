@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import type { RawWebhookRequest } from 'corsair/core';
 import { saleor } from './index';
 import { subscription } from './webhooks';
 
@@ -26,19 +27,19 @@ const delivery = (event: string, value: object, by = secret) => {
 	};
 };
 // The tree is walked by the names in the contract.
-const tree = plugin.webhooks as unknown as Record<
+const tree: Record<
 	string,
 	Record<
 		string,
 		{
-			match(request: object): boolean;
+			match(request: RawWebhookRequest): boolean;
 			handler(
 				ctx: never,
 				request: never,
 			): Promise<{ success: boolean; data?: object }>;
 		}
 	>
->;
+> = plugin.webhooks!;
 const handle = (path: string, event: string, value: object, by = secret) => {
 	const [group, name] = path.split('.');
 	const request = { ...delivery(event, value, by), payload: value };

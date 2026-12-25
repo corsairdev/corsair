@@ -399,6 +399,7 @@ const normalized = z.object({
 
 /** Goes before a field that this plugin's own subscription had to rename. */
 const SURE = 'sure_';
+// A value of a delivery, before its schema has read it.
 const isRecord = (value: unknown) =>
 	Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 function read(value: z.output<typeof incoming>, event: Event): Payload {

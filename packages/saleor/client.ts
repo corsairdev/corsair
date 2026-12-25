@@ -287,11 +287,19 @@ export function write(document: Document, given: readonly string[]) {
 	return `${document.mutation ? 'mutation' : 'query'}${head.length ? `(${head.join(', ')})` : ''} { ${call(document.field, outer)}${body} }`;
 }
 
+// Small, so that it answers fast: the payout goes out right after it.
+const granted: Document = {
+	field: 'order',
+	args: { id: 'ID' },
+	select: 'id grantedRefunds{id amount{amount currency}}',
+};
+
 /** Saleor pays out the whole charge for a granted refund of 0, so the amount is looked up first. */
 async function checkRefund(resolved: string, args: Loose) {
 	const order = Object(
-		await send(resolved, 'orders.get', { id: args.orderId }),
+		await send(resolved, 'orders.get', { id: args.orderId }, granted),
 	);
+	// The small query above has no schema, so each value is looked at before it is used.
 	const refunds: unknown[] = Array.isArray(order.grantedRefunds)
 		? order.grantedRefunds
 		: [];
@@ -306,28 +314,51 @@ async function checkRefund(resolved: string, args: Loose) {
 			'this order has no such refund, or this app cannot see it, which needs MANAGE_ORDERS',
 			key,
 		);
-	if (!(Number(Object(refund.amount).amount) > 0))
+	const amount = Number(Object(refund.amount).amount);
+	if (!(amount > 0))
 		throw failed(
 			'refunds.send',
 			422,
 			'the amount of this refund is 0, which Saleor would pay out as the whole charge',
 			key,
 		);
+	return amount;
 }
 
-export async function send(resolved: string, id: Id, given: Loose) {
+/** Saleor takes no amount with a payout, so a refund that grew after the check shows only here. */
+// The reply has passed no schema yet.
+function comparePayout(reply: unknown, checked: number) {
+	const { events } = Object(Object(reply).transaction);
+	const [asked] = (Array.isArray(events) ? events : [])
+		.map(Object)
+		.filter(({ type }) => type === 'REFUND_REQUEST')
+		.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+	const amount = Number(Object(asked?.amount).amount);
+	if (amount > checked)
+		throw new Error(
+			`Saleor refunds.send asked for ${amount}, but the refund said ${checked} right before: it was changed in between.${caution}`,
+		);
+}
+
+// Arguments and answers are checked by the schemas of the operation.
+export async function send(
+	resolved: string,
+	id: Id,
+	given: Loose,
+	document: Document = documents[id],
+): Promise<unknown> {
 	const { orderId, ...others } = given;
 	const isRefund = id === 'refunds.send';
-	if (isRefund) await checkRefund(resolved, given);
+	const checked = isRefund ? await checkRefund(resolved, given) : 0;
 	const args = isRefund ? others : given;
 	const { baseUrl, key } = JSON.parse(resolved);
-	const document: Document = documents[id];
 	if (/^(webhooks|plugins)\./.test(id)) {
 		// Only these are shown with a mark. A name may hold any text.
 		const { targetUrl, customHeaders, configuration } = Object(args.input);
 		refuseHidden([
 			targetUrl,
 			customHeaders,
+			// The input schema of this operation has checked the list.
 			Object(configuration ?? []).map((item: unknown) => Object(item).value),
 		]);
 	}
@@ -377,5 +408,7 @@ export async function send(resolved: string, id: Id, given: Loose) {
 				{ body: { query, variables } },
 				problem,
 			);
-	return result(id, document, reply, key);
+	const answer = result(id, document, reply, key);
+	if (isRefund) comparePayout(answer, checked);
+	return answer;
 }

@@ -237,7 +237,7 @@ it('shows no secret that is saved in Saleor, and never saves the mark', async ()
 	answers({ webhook });
 	expect(await api.webhooks.get({ id })).toEqual({
 		id,
-		targetUrl: 'https://[set]@hooks.example.org/x?token=[set]',
+		targetUrl: 'https://[set]@hooks.example.org/[set]',
 		customHeaders: '[set]',
 	});
 	await expect(
@@ -304,6 +304,38 @@ describe('refunds.send', () => {
 			id,
 			grantedRefundId: args.grantedRefundId,
 		});
+	});
+
+	it('says so when the refund grew between the check and the payout', async () => {
+		const event = (type: string, createdAt: string, amount: number) => ({
+			type,
+			createdAt,
+			amount: { amount, currency: 'EUR' },
+		});
+		const paid = (amount: number) => {
+			order(12.5);
+			const transaction = {
+				id,
+				events: [
+					event('REFUND_REQUEST', '2026-01-02T00:00:00Z', amount),
+					event('CHARGE_SUCCESS', '2026-01-03T00:00:00Z', 90),
+					event('REFUND_REQUEST', '2026-01-01T00:00:00Z', 40),
+				],
+			};
+			answers({
+				transactionRequestRefundForGrantedRefund: { transaction, errors: [] },
+			});
+			return api.refunds.send(args);
+		};
+		expect(await paid(12.5)).toMatchObject({ transaction: { id } });
+		// Saleor asks for less when less than the refund is left.
+		expect(await paid(10)).toMatchObject({ transaction: { id } });
+		const { message } = await caught(paid(90));
+		expect(message).toContain('asked for 90, but the refund said 12.5');
+		expect(message).toContain('Check the outcome before retrying.');
+		expect(sent(0).query).toBe(
+			'query($id: ID) { order(id: $id) { id grantedRefunds{id amount{amount currency}} } }',
+		);
 	});
 
 	// Saleor pays out the whole charge for 0.

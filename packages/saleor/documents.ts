@@ -1238,7 +1238,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		mutation: true,
 		field: 'transactionRequestRefundForGrantedRefund',
 		args: { grantedRefundId: 'ID!', id: 'ID', token: 'UUID' },
-		select: `transaction{${tx}} errors{field message code}`,
+		select: `transaction{${tx} events{type createdAt amount{amount currency}}} errors{field message code}`,
 	},
 	'invoices.create': {
 		mutation: true,

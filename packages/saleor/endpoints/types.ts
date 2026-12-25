@@ -10719,6 +10719,7 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		webhooks: z.array(hookReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.get': z.looseObject({
 		id: text,
@@ -10738,6 +10739,7 @@ export const saleorEndpointOutputSchemas = {
 		fulfillmentAllowUnpaid: flag.nullish(),
 		trackInventoryByDefault: flag.nullish(),
 		version: text.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.getSettings': z.looseObject({
 		companyAddress: addrReply.nullish(),
@@ -10749,8 +10751,12 @@ export const saleorEndpointOutputSchemas = {
 		reserveStockDurationAnonymousUser: count.nullish(),
 		reserveStockDurationAuthenticatedUser: count.nullish(),
 		limitQuantityPerCheckout: count.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'shop.listCountries': z.looseObject({ items: z.array(countryReply) }),
+	'shop.listCountries': z.looseObject({
+		items: z.array(countryReply),
+		unreadable: z.array(text).nullish(),
+	}),
 	'shop.updateSettings': z.looseObject({
 		shop: z
 			.looseObject({
@@ -10764,15 +10770,18 @@ export const saleorEndpointOutputSchemas = {
 				trackInventoryByDefault: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.setAddress': z.looseObject({
 		shop: z.looseObject({ companyAddress: addrReply.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.getGiftCardSettings': z.looseObject({
 		expiryType: text.nullish(),
 		expiryPeriod: z
 			.looseObject({ type: text.nullish(), amount: count.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.updateGiftCardSettings': z.looseObject({
 		giftCardSettings: z
@@ -10783,11 +10792,13 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.getRefundSettings': z.looseObject({
 		reasonReferenceType: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.setRefundReasonType': z.looseObject({
 		refundSettings: z
@@ -10797,6 +10808,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.clearRefundReasonType': z.looseObject({
 		refundSettings: z
@@ -10806,11 +10818,13 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.getReturnSettings': z.looseObject({
 		reasonReferenceType: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.setReturnReasonType': z.looseObject({
 		returnSettings: z
@@ -10820,6 +10834,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.clearReturnReasonType': z.looseObject({
 		returnSettings: z
@@ -10829,6 +10844,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shop.getAddressRules': z.looseObject({
 		countryCode: text.nullish(),
@@ -10851,8 +10867,12 @@ export const saleorEndpointOutputSchemas = {
 		postalCodeType: text.nullish(),
 		postalCodeExamples: z.array(text).nullish(),
 		postalCodePrefix: text.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'channels.list': z.looseObject({ items: z.array(channelReply) }),
+	'channels.list': z.looseObject({
+		items: z.array(channelReply),
+		unreadable: z.array(text).nullish(),
+	}),
 	'channels.get': z.looseObject({
 		id: text,
 		slug: text.nullish(),
@@ -10871,6 +10891,7 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'channels.getSettings': z.looseObject({
 		id: text,
@@ -10899,9 +10920,16 @@ export const saleorEndpointOutputSchemas = {
 		paymentSettings: z
 			.looseObject({ defaultTransactionFlowStrategy: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'channels.create': z.looseObject({ channel: channelReply.nullish() }),
-	'channels.update': z.looseObject({ channel: channelReply.nullish() }),
+	'channels.create': z.looseObject({
+		channel: channelReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'channels.update': z.looseObject({
+		channel: channelReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'channels.activate': z.looseObject({
 		channel: z
 			.looseObject({
@@ -10910,6 +10938,7 @@ export const saleorEndpointOutputSchemas = {
 				isActive: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'channels.deactivate': z.looseObject({
 		channel: z
@@ -10919,6 +10948,7 @@ export const saleorEndpointOutputSchemas = {
 				isActive: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'channels.reorderWarehouses': z.looseObject({
 		channel: z
@@ -10930,16 +10960,19 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'channels.delete': z.looseObject({
 		channel: z
 			.looseObject({ id: text.nullish(), slug: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(productRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.get': z.looseObject({
 		id: text,
@@ -10983,14 +11016,22 @@ export const saleorEndpointOutputSchemas = {
 		media: z.array(mediaReply).nullish(),
 		channelListings: z.array(plistingReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.listVariants': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(variantLineReply),
+		unreadable: z.array(text).nullish(),
 	}),
-	'products.create': z.looseObject({ product: productRowReply.nullish() }),
-	'products.update': z.looseObject({ product: productRowReply.nullish() }),
+	'products.create': z.looseObject({
+		product: productRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'products.update': z.looseObject({
+		product: productRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'products.updateChannels': z.looseObject({
 		product: z
 			.looseObject({
@@ -10999,11 +11040,13 @@ export const saleorEndpointOutputSchemas = {
 				channelListings: z.array(plistingReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.delete': z.looseObject({
 		product: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.bulkCreate': z.looseObject({
 		count: count.nullish(),
@@ -11029,12 +11072,37 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'products.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'products.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'products.reorderVariants': z.looseObject({
 		product: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.setDefaultVariant': z.looseObject({
 		product: z
@@ -11044,20 +11112,24 @@ export const saleorEndpointOutputSchemas = {
 				defaultVariant: z.looseObject({ id: text.nullish() }).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.reorderAttributeValues': z.looseObject({
 		product: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'products.getPrivateMetadata': z.looseObject({
 		id: text,
 		privateMetadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(variantLineReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.get': z.looseObject({
 		id: text,
@@ -11081,12 +11153,15 @@ export const saleorEndpointOutputSchemas = {
 		channelListings: z.array(vlistingReply).nullish(),
 		stocks: z.array(stockReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.create': z.looseObject({
 		productVariant: variantRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.update': z.looseObject({
 		productVariant: variantRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.setTrackInventory': z.looseObject({
 		productVariant: z
@@ -11098,6 +11173,7 @@ export const saleorEndpointOutputSchemas = {
 				trackInventory: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.updateChannels': z.looseObject({
 		variant: z
@@ -11107,16 +11183,19 @@ export const saleorEndpointOutputSchemas = {
 				channelListings: z.array(vlistingReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.setAvailability': z.looseObject({
 		variant: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.delete': z.looseObject({
 		productVariant: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.bulkCreate': z.looseObject({
 		count: count.nullish(),
@@ -11140,6 +11219,17 @@ export const saleorEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
+				}),
+			)
+			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
 				}),
 			)
 			.nullish(),
@@ -11169,12 +11259,37 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'variants.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'variants.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'variants.reorderAttributeValues': z.looseObject({
 		productVariant: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.addMedia': z.looseObject({
 		productVariant: z
@@ -11184,6 +11299,7 @@ export const saleorEndpointOutputSchemas = {
 				media: z.array(mediaReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.removeMedia': z.looseObject({
 		productVariant: z
@@ -11193,10 +11309,12 @@ export const saleorEndpointOutputSchemas = {
 				media: z.array(mediaReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'variants.getPrivateMetadata': z.looseObject({
 		id: text,
 		privateMetadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'stocks.list': z.looseObject({
 		totalCount: count.nullish(),
@@ -11226,6 +11344,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'stocks.get': z.looseObject({
 		id: text,
@@ -11249,6 +11368,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'stocks.create': z.looseObject({
 		productVariant: z
@@ -11259,6 +11379,7 @@ export const saleorEndpointOutputSchemas = {
 				stocks: z.array(stockReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'stocks.set': z.looseObject({
 		productVariant: z
@@ -11269,6 +11390,7 @@ export const saleorEndpointOutputSchemas = {
 				stocks: z.array(stockReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'stocks.bulkSet': z.looseObject({
 		count: count.nullish(),
@@ -11290,6 +11412,17 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'stocks.delete': z.looseObject({
 		productVariant: z
@@ -11300,21 +11433,46 @@ export const saleorEndpointOutputSchemas = {
 				stocks: z.array(stockReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'media.create': z.looseObject({ media: mediaReply.nullish() }),
-	'media.update': z.looseObject({ media: mediaReply.nullish() }),
-	'media.reorder': z.looseObject({ media: z.array(mediaReply).nullish() }),
+	'media.create': z.looseObject({
+		media: mediaReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'media.update': z.looseObject({
+		media: mediaReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'media.reorder': z.looseObject({
+		media: z.array(mediaReply).nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'media.delete': z.looseObject({
 		media: z.looseObject({ id: text.nullish() }).nullish(),
 		product: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'media.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'media.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'productTypes.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(ptypeReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'productTypes.get': z.looseObject({
 		id: text,
@@ -11352,38 +11510,65 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'productTypes.listAvailableAttributes': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(attrRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
-	'productTypes.create': z.looseObject({ productType: ptypeReply.nullish() }),
-	'productTypes.update': z.looseObject({ productType: ptypeReply.nullish() }),
+	'productTypes.create': z.looseObject({
+		productType: ptypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'productTypes.update': z.looseObject({
+		productType: ptypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'productTypes.assignAttributes': z.looseObject({
 		productType: ptypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'productTypes.updateAttributes': z.looseObject({
 		productType: ptypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'productTypes.unassignAttributes': z.looseObject({
 		productType: ptypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'productTypes.reorderAttributes': z.looseObject({
 		productType: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'productTypes.delete': z.looseObject({
 		productType: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'productTypes.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'productTypes.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'categories.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(categoryReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'categories.get': z.looseObject({
 		id: text,
@@ -11405,24 +11590,47 @@ export const saleorEndpointOutputSchemas = {
 			.looseObject({ url: text.nullish(), alt: text.nullish() })
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'categories.listChildren': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(categoryReply),
+		unreadable: z.array(text).nullish(),
 	}),
-	'categories.create': z.looseObject({ category: categoryReply.nullish() }),
-	'categories.update': z.looseObject({ category: categoryReply.nullish() }),
+	'categories.create': z.looseObject({
+		category: categoryReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'categories.update': z.looseObject({
+		category: categoryReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'categories.delete': z.looseObject({
 		category: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'categories.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'categories.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'collections.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(collectionReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.get': z.looseObject({
 		id: text,
@@ -11447,46 +11655,69 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.listProducts': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(productRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.create': z.looseObject({
 		collection: collectionReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.update': z.looseObject({
 		collection: collectionReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.updateChannels': z.looseObject({
 		collection: collectionReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.addProducts': z.looseObject({
 		collection: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.removeProducts': z.looseObject({
 		collection: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.reorderProducts': z.looseObject({
 		collection: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'collections.delete': z.looseObject({
 		collection: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'collections.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'collections.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'attributes.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(attrRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'attributes.get': z.looseObject({
 		id: text,
@@ -11501,21 +11732,31 @@ export const saleorEndpointOutputSchemas = {
 		valueRequired: flag.nullish(),
 		visibleInStorefront: flag.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'attributes.listValues': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(valueReply),
+		unreadable: z.array(text).nullish(),
 	}),
-	'attributes.create': z.looseObject({ attribute: attrRowReply.nullish() }),
-	'attributes.update': z.looseObject({ attribute: attrRowReply.nullish() }),
+	'attributes.create': z.looseObject({
+		attribute: attrRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'attributes.update': z.looseObject({
+		attribute: attrRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'attributes.reorderValues': z.looseObject({
 		attribute: attrRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'attributes.delete': z.looseObject({
 		attribute: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'attributes.bulkCreate': z.looseObject({
 		count: count.nullish(),
@@ -11538,6 +11779,17 @@ export const saleorEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
+				}),
+			)
+			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
 				}),
 			)
 			.nullish(),
@@ -11566,24 +11818,65 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'attributes.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'attributes.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'attributeValues.create': z.looseObject({
 		attributeValue: valueReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'attributeValues.update': z.looseObject({
 		attributeValue: valueReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'attributeValues.delete': z.looseObject({
 		attributeValue: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'attributeValues.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'attributeValues.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'warehouses.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(warehouseReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'warehouses.get': z.looseObject({
 		id: text,
@@ -11595,6 +11888,7 @@ export const saleorEndpointOutputSchemas = {
 		clickAndCollectOption: text.nullish(),
 		address: addrReply.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'warehouses.listStocks': z.looseObject({
 		totalCount: count.nullish(),
@@ -11617,31 +11911,43 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
-	'warehouses.create': z.looseObject({ warehouse: warehouseReply.nullish() }),
-	'warehouses.update': z.looseObject({ warehouse: warehouseReply.nullish() }),
+	'warehouses.create': z.looseObject({
+		warehouse: warehouseReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'warehouses.update': z.looseObject({
+		warehouse: warehouseReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'warehouses.setPickup': z.looseObject({
 		warehouse: warehouseReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'warehouses.assignShippingZones': z.looseObject({
 		warehouse: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'warehouses.unassignShippingZones': z.looseObject({
 		warehouse: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'warehouses.delete': z.looseObject({
 		warehouse: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(orderRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.get': z.looseObject({
 		id: text,
@@ -11703,22 +12009,56 @@ export const saleorEndpointOutputSchemas = {
 		taxExemption: flag.nullish(),
 		displayGrossPrices: flag.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.listEvents': z.looseObject({
 		id: text,
 		events: z.array(orderEventReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.getPrivateMetadata': z.looseObject({
 		id: text,
 		privateMetadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'orders.update': z.looseObject({ order: orderRowReply.nullish() }),
-	'orders.confirm': z.looseObject({ order: orderRefReply.nullish() }),
-	'orders.cancel': z.looseObject({ order: orderRefReply.nullish() }),
-	'orders.bulkCancel': z.looseObject({ count: count.nullish() }),
-	'orders.markAsPaid': z.looseObject({ order: orderRefReply.nullish() }),
-	'orders.addNote': z.looseObject({ event: orderEventReply.nullish() }),
-	'orders.updateNote': z.looseObject({ event: orderEventReply.nullish() }),
+	'orders.update': z.looseObject({
+		order: orderRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'orders.confirm': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'orders.cancel': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'orders.bulkCancel': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'orders.markAsPaid': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'orders.addNote': z.looseObject({
+		event: orderEventReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'orders.updateNote': z.looseObject({
+		event: orderEventReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'orders.setShipping': z.looseObject({
 		order: z
 			.looseObject({
@@ -11731,18 +12071,22 @@ export const saleorEndpointOutputSchemas = {
 				shippingMethodName: text.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.addLines': z.looseObject({
 		order: orderRefReply.nullish(),
 		orderLines: z.array(lineReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.updateLine': z.looseObject({
 		order: orderRefReply.nullish(),
 		orderLine: lineReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.deleteLine': z.looseObject({
 		order: orderRefReply.nullish(),
 		orderLine: z.looseObject({ id: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.addDiscount': z.looseObject({
 		order: z
@@ -11756,6 +12100,7 @@ export const saleorEndpointOutputSchemas = {
 				discounts: z.array(discountReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.updateDiscount': z.looseObject({
 		order: z
@@ -11769,6 +12114,7 @@ export const saleorEndpointOutputSchemas = {
 				discounts: z.array(discountReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.deleteDiscount': z.looseObject({
 		order: z
@@ -11782,14 +12128,17 @@ export const saleorEndpointOutputSchemas = {
 				discounts: z.array(discountReply).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.setLineDiscount': z.looseObject({
 		order: orderRefReply.nullish(),
 		orderLine: lineReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.deleteLineDiscount': z.looseObject({
 		order: orderRefReply.nullish(),
 		orderLine: lineReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'orders.bulkCreate': z.looseObject({
 		count: count.nullish(),
@@ -11815,61 +12164,149 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'draftOrders.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(orderRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
-	'draftOrders.create': z.looseObject({ order: orderRefReply.nullish() }),
-	'draftOrders.update': z.looseObject({ order: orderRefReply.nullish() }),
-	'draftOrders.complete': z.looseObject({ order: orderRefReply.nullish() }),
+	'draftOrders.create': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'draftOrders.update': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'draftOrders.complete': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'draftOrders.delete': z.looseObject({
 		order: z
 			.looseObject({ id: text.nullish(), number: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'draftOrders.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'draftOrders.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'fulfillments.create': z.looseObject({
 		fulfillments: z.array(fulfillmentReply).nullish(),
 		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'fulfillments.approve': z.looseObject({
 		fulfillment: fulfillmentReply.nullish(),
 		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'fulfillments.setTracking': z.looseObject({
 		fulfillment: fulfillmentReply.nullish(),
 		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'fulfillments.cancel': z.looseObject({
 		fulfillment: fulfillmentReply.nullish(),
 		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'fulfillments.returnProducts': z.looseObject({
 		returnFulfillment: fulfillmentReply.nullish(),
 		replaceFulfillment: fulfillmentReply.nullish(),
 		order: orderRefReply.nullish(),
 		replaceOrder: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'refunds.create': z.looseObject({
 		grantedRefund: grantReply.nullish(),
 		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'refunds.update': z.looseObject({
 		grantedRefund: grantReply.nullish(),
 		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'refunds.send': z.looseObject({ transaction: txReply.nullish() }),
-	'invoices.create': z.looseObject({ invoice: invoiceReply.nullish() }),
+	'refunds.send': z.looseObject({
+		transaction: z
+			.looseObject({
+				id: text.nullish(),
+				name: text.nullish(),
+				message: text.nullish(),
+				pspReference: text.nullish(),
+				createdAt: text.nullish(),
+				modifiedAt: text.nullish(),
+				actions: z.array(text).nullish(),
+				externalUrl: text.nullish(),
+				authorizedAmount: moneyReply.nullish(),
+				authorizePendingAmount: moneyReply.nullish(),
+				chargedAmount: moneyReply.nullish(),
+				chargePendingAmount: moneyReply.nullish(),
+				refundedAmount: moneyReply.nullish(),
+				refundPendingAmount: moneyReply.nullish(),
+				canceledAmount: moneyReply.nullish(),
+				cancelPendingAmount: moneyReply.nullish(),
+				events: z
+					.array(
+						z.looseObject({
+							type: text.nullish(),
+							createdAt: text.nullish(),
+							amount: z
+								.looseObject({
+									amount: count.nullish(),
+									currency: text.nullish(),
+								})
+								.nullish(),
+						}),
+					)
+					.nullish(),
+			})
+			.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'invoices.create': z.looseObject({
+		invoice: invoiceReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'invoices.request': z.looseObject({
 		invoice: invoiceReply.nullish(),
 		order: z
 			.looseObject({ id: text.nullish(), number: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'invoices.update': z.looseObject({ invoice: invoiceReply.nullish() }),
-	'invoices.send': z.looseObject({ invoice: invoiceReply.nullish() }),
+	'invoices.update': z.looseObject({
+		invoice: invoiceReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'invoices.send': z.looseObject({
+		invoice: invoiceReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'invoices.requestDeletion': z.looseObject({
 		invoice: z
 			.looseObject({
@@ -11878,11 +12315,13 @@ export const saleorEndpointOutputSchemas = {
 				status: text.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'invoices.delete': z.looseObject({
 		invoice: z
 			.looseObject({ id: text.nullish(), number: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'transactions.list': z.looseObject({
 		totalCount: count.nullish(),
@@ -11911,6 +12350,7 @@ export const saleorEndpointOutputSchemas = {
 				checkout: z.looseObject({ id: text.nullish() }).nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'transactions.get': z.looseObject({
 		id: text,
@@ -11934,21 +12374,31 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		checkout: z.looseObject({ id: text.nullish() }).nullish(),
 		events: z.array(txEventReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'transactions.create': z.looseObject({ transaction: txReply.nullish() }),
-	'transactions.update': z.looseObject({ transaction: txReply.nullish() }),
+	'transactions.create': z.looseObject({
+		transaction: txReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'transactions.update': z.looseObject({
+		transaction: txReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'transactions.reportEvent': z.looseObject({
 		alreadyProcessed: flag.nullish(),
 		transaction: txReply.nullish(),
 		transactionEvent: txEventReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'transactions.requestAction': z.looseObject({
 		transaction: txReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(checkoutRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.get': z.looseObject({
 		id: text,
@@ -11979,6 +12429,7 @@ export const saleorEndpointOutputSchemas = {
 		stockReservationExpires: text.nullish(),
 		taxExemption: flag.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.getTotals': z.looseObject({
 		id: text,
@@ -11986,6 +12437,7 @@ export const saleorEndpointOutputSchemas = {
 		shippingPrice: taxedReply.nullish(),
 		totalPrice: taxedReply.nullish(),
 		totalBalance: moneyReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.listShippingMethods': z.looseObject({
 		id: text,
@@ -12009,12 +12461,17 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.getPrivateMetadata': z.looseObject({
 		id: text,
 		privateMetadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'checkouts.create': z.looseObject({ checkout: checkoutRefReply.nullish() }),
+	'checkouts.create': z.looseObject({
+		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'checkouts.createFromOrder': z.looseObject({
 		checkout: checkoutRefReply.nullish(),
 		unavailableVariants: z
@@ -12027,37 +12484,51 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'checkouts.addLines': z.looseObject({ checkout: checkoutRefReply.nullish() }),
+	'checkouts.addLines': z.looseObject({
+		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'checkouts.updateLines': z.looseObject({
 		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.deleteLines': z.looseObject({
 		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'checkouts.setEmail': z.looseObject({ checkout: checkoutRefReply.nullish() }),
+	'checkouts.setEmail': z.looseObject({
+		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'checkouts.setShippingAddress': z.looseObject({
 		checkout: z
 			.looseObject({ id: text.nullish(), shippingAddress: addrReply.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.setBillingAddress': z.looseObject({
 		checkout: z
 			.looseObject({ id: text.nullish(), billingAddress: addrReply.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.setDeliveryMethod': z.looseObject({
 		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.setLanguage': z.looseObject({
 		checkout: z
 			.looseObject({ id: text.nullish(), languageCode: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.setNote': z.looseObject({
 		checkout: z
 			.looseObject({ id: text.nullish(), customerNote: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.attachCustomer': z.looseObject({
 		checkout: z
@@ -12067,6 +12538,7 @@ export const saleorEndpointOutputSchemas = {
 				user: z.looseObject({ id: text.nullish() }).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.detachCustomer': z.looseObject({
 		checkout: z
@@ -12076,23 +12548,34 @@ export const saleorEndpointOutputSchemas = {
 				user: z.looseObject({ id: text.nullish() }).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.addPromoCode': z.looseObject({
 		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.removePromoCode': z.looseObject({
 		checkout: checkoutRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'checkouts.complete': z.looseObject({
 		order: orderRefReply.nullish(),
 		confirmationNeeded: flag.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'checkouts.createOrder': z.looseObject({ order: orderRefReply.nullish() }),
-	'checkouts.delete': z.looseObject({ done: flag.nullish() }),
+	'checkouts.createOrder': z.looseObject({
+		order: orderRefReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'checkouts.delete': z.looseObject({
+		done: flag.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'customers.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(customerRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customers.get': z.looseObject({
 		id: text,
@@ -12131,16 +12614,19 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customers.listOrders': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(orderRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customers.listGiftCards': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(giftReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customers.listEvents': z.looseObject({
 		id: text,
@@ -12158,17 +12644,29 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customers.getPrivateMetadata': z.looseObject({
 		id: text,
 		privateMetadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'customers.create': z.looseObject({ user: customerRowReply.nullish() }),
+	'customers.create': z.looseObject({
+		user: customerRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'customers.createAndInvite': z.looseObject({
 		user: customerRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'customers.update': z.looseObject({ user: customerRowReply.nullish() }),
-	'customers.updateAccess': z.looseObject({ user: customerRowReply.nullish() }),
+	'customers.update': z.looseObject({
+		user: customerRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'customers.updateAccess': z.looseObject({
+		user: customerRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'customers.bulkUpdate': z.looseObject({
 		count: count.nullish(),
 		results: z
@@ -12189,14 +12687,52 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'customers.setActive': z.looseObject({ count: count.nullish() }),
+	'customers.setActive': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'customers.delete': z.looseObject({
 		user: z
 			.looseObject({ id: text.nullish(), email: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'customers.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'customers.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'addresses.get': z.looseObject({
 		id: text,
 		firstName: text.nullish(),
@@ -12213,9 +12749,16 @@ export const saleorEndpointOutputSchemas = {
 		isDefaultShippingAddress: flag.nullish(),
 		isDefaultBillingAddress: flag.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'addresses.create': z.looseObject({ address: addrReply.nullish() }),
-	'addresses.update': z.looseObject({ address: addrReply.nullish() }),
+	'addresses.create': z.looseObject({
+		address: addrReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'addresses.update': z.looseObject({
+		address: addrReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'addresses.setDefault': z.looseObject({
 		user: z
 			.looseObject({
@@ -12224,15 +12767,18 @@ export const saleorEndpointOutputSchemas = {
 				defaultBillingAddress: z.looseObject({ id: text.nullish() }).nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'addresses.delete': z.looseObject({
 		address: z.looseObject({ id: text.nullish() }).nullish(),
 		user: z.looseObject({ id: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customerTypes.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(ctypeReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customerTypes.get': z.looseObject({
 		id: text,
@@ -12250,27 +12796,39 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'customerTypes.create': z.looseObject({ customerType: ctypeReply.nullish() }),
-	'customerTypes.update': z.looseObject({ customerType: ctypeReply.nullish() }),
+	'customerTypes.create': z.looseObject({
+		customerType: ctypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'customerTypes.update': z.looseObject({
+		customerType: ctypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'customerTypes.assignAttributes': z.looseObject({
 		customerType: ctypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customerTypes.unassignAttributes': z.looseObject({
 		customerType: ctypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customerTypes.reorderAttributes': z.looseObject({
 		customerType: ctypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'customerTypes.delete': z.looseObject({
 		customerType: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'giftCards.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(giftReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'giftCards.get': z.looseObject({
 		id: text,
@@ -12291,14 +12849,19 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
 		events: z.array(giftEventReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'giftCards.listCurrencies': z.looseObject({ items: z.array(text) }),
 	'giftCards.listTags': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(z.looseObject({ id: text.nullish(), name: text.nullish() })),
+		unreadable: z.array(text).nullish(),
 	}),
-	'giftCards.create': z.looseObject({ giftCard: giftReply.nullish() }),
+	'giftCards.create': z.looseObject({
+		giftCard: giftReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'giftCards.bulkCreate': z.looseObject({
 		count: count.nullish(),
 		giftCards: z
@@ -12311,39 +12874,105 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'giftCards.update': z.looseObject({ giftCard: giftReply.nullish() }),
-	'giftCards.adjustBalance': z.looseObject({ giftCard: giftReply.nullish() }),
+	'giftCards.update': z.looseObject({
+		giftCard: giftReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'giftCards.adjustBalance': z.looseObject({
+		giftCard: giftReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'giftCards.activate': z.looseObject({
 		giftCard: z
 			.looseObject({ id: text.nullish(), isActive: flag.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'giftCards.deactivate': z.looseObject({
 		giftCard: z
 			.looseObject({ id: text.nullish(), isActive: flag.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'giftCards.bulkActivate': z.looseObject({ count: count.nullish() }),
-	'giftCards.bulkDeactivate': z.looseObject({ count: count.nullish() }),
+	'giftCards.bulkActivate': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'giftCards.bulkDeactivate': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'giftCards.resend': z.looseObject({
 		giftCard: z.looseObject({ id: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'giftCards.assignCustomer': z.looseObject({
 		giftCard: z.looseObject({ id: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'giftCards.unassignCustomer': z.looseObject({
 		giftCard: z.looseObject({ id: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'giftCards.addNote': z.looseObject({ event: giftEventReply.nullish() }),
+	'giftCards.addNote': z.looseObject({
+		event: giftEventReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'giftCards.delete': z.looseObject({
 		giftCard: z.looseObject({ id: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'giftCards.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'giftCards.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'vouchers.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(voucherReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.get': z.looseObject({
 		id: text,
@@ -12375,6 +13004,7 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.listCodes': z.looseObject({
 		totalCount: count.nullish(),
@@ -12388,6 +13018,7 @@ export const saleorEndpointOutputSchemas = {
 				createdAt: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.listProducts': z.looseObject({
 		totalCount: count.nullish(),
@@ -12399,6 +13030,7 @@ export const saleorEndpointOutputSchemas = {
 				slug: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.listVariants': z.looseObject({
 		totalCount: count.nullish(),
@@ -12413,6 +13045,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.listCategories': z.looseObject({
 		totalCount: count.nullish(),
@@ -12424,6 +13057,7 @@ export const saleorEndpointOutputSchemas = {
 				slug: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.listCollections': z.looseObject({
 		totalCount: count.nullish(),
@@ -12435,31 +13069,71 @@ export const saleorEndpointOutputSchemas = {
 				slug: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
-	'vouchers.create': z.looseObject({ voucher: voucherReply.nullish() }),
-	'vouchers.update': z.looseObject({ voucher: voucherReply.nullish() }),
-	'vouchers.updateChannels': z.looseObject({ voucher: voucherReply.nullish() }),
+	'vouchers.create': z.looseObject({
+		voucher: voucherReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'vouchers.update': z.looseObject({
+		voucher: voucherReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'vouchers.updateChannels': z.looseObject({
+		voucher: voucherReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'vouchers.addItems': z.looseObject({
 		voucher: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'vouchers.removeItems': z.looseObject({
 		voucher: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'vouchers.deleteCodes': z.looseObject({ count: count.nullish() }),
+	'vouchers.deleteCodes': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'vouchers.delete': z.looseObject({
 		voucher: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'vouchers.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'vouchers.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'promotions.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(promotionReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'promotions.get': z.looseObject({
 		id: text,
@@ -12472,30 +13146,55 @@ export const saleorEndpointOutputSchemas = {
 		updatedAt: text.nullish(),
 		rules: z.array(ruleReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'promotions.create': z.looseObject({ promotion: promotionReply.nullish() }),
-	'promotions.update': z.looseObject({ promotion: promotionReply.nullish() }),
+	'promotions.create': z.looseObject({
+		promotion: promotionReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'promotions.update': z.looseObject({
+		promotion: promotionReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'promotions.delete': z.looseObject({
 		promotion: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'promotions.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'promotions.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'promotionRules.create': z.looseObject({
 		promotionRule: ruleReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'promotionRules.update': z.looseObject({
 		promotionRule: ruleReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'promotionRules.delete': z.looseObject({
 		promotionRule: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingZones.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(zoneReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingZones.get': z.looseObject({
 		id: text,
@@ -12511,57 +13210,106 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		shippingMethods: z.array(shipReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'shippingZones.create': z.looseObject({ shippingZone: zoneReply.nullish() }),
-	'shippingZones.update': z.looseObject({ shippingZone: zoneReply.nullish() }),
+	'shippingZones.create': z.looseObject({
+		shippingZone: zoneReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'shippingZones.update': z.looseObject({
+		shippingZone: zoneReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'shippingZones.delete': z.looseObject({
 		shippingZone: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'shippingZones.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'shippingZones.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'shippingMethods.create': z.looseObject({
 		shippingMethod: shipReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingMethods.update': z.looseObject({
 		shippingMethod: shipReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingMethods.updateChannels': z.looseObject({
 		shippingMethod: shipReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingMethods.excludeProducts': z.looseObject({
 		shippingMethod: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingMethods.includeProducts': z.looseObject({
 		shippingMethod: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'shippingMethods.delete': z.looseObject({
 		shippingMethod: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'shippingMethods.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'shippingMethods.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'taxes.listClasses': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(taxClassReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.getClass': z.looseObject({
 		id: text,
 		name: text.nullish(),
 		countries: z.array(ratesReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'taxes.createClass': z.looseObject({ taxClass: taxClassReply.nullish() }),
-	'taxes.updateClass': z.looseObject({ taxClass: taxClassReply.nullish() }),
+	'taxes.createClass': z.looseObject({
+		taxClass: taxClassReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'taxes.updateClass': z.looseObject({
+		taxClass: taxClassReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'taxes.deleteClass': z.looseObject({
 		taxClass: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.listCountries': z.looseObject({
 		items: z.array(
@@ -12579,6 +13327,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.getCountry': z.looseObject({
 		country: countryReply.nullish(),
@@ -12592,6 +13341,7 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.setCountryRates': z.looseObject({
 		taxCountryConfiguration: z
@@ -12609,16 +13359,19 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.deleteCountry': z.looseObject({
 		taxCountryConfiguration: z
 			.looseObject({ country: countryReply.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.listConfigurations': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(taxConfReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.getConfiguration': z.looseObject({
 		id: text,
@@ -12642,19 +13395,23 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.updateConfiguration': z.looseObject({
 		taxConfiguration: taxConfReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'taxes.setExemption': z.looseObject({
 		taxableObject: z
 			.looseObject({ id: text.nullish(), total: taxedReply.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pages.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(pageRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pages.get': z.looseObject({
 		id: text,
@@ -12675,25 +13432,61 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		attributes: z.array(attrReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'pages.create': z.looseObject({ page: pageRowReply.nullish() }),
-	'pages.update': z.looseObject({ page: pageRowReply.nullish() }),
+	'pages.create': z.looseObject({
+		page: pageRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'pages.update': z.looseObject({
+		page: pageRowReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'pages.reorderAttributeValues': z.looseObject({
 		page: z
 			.looseObject({ id: text.nullish(), title: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'pages.setPublished': z.looseObject({ count: count.nullish() }),
+	'pages.setPublished': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'pages.delete': z.looseObject({
 		page: z
 			.looseObject({ id: text.nullish(), title: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'pages.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'pages.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'pageTypes.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(pageTypeReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pageTypes.get': z.looseObject({
 		id: text,
@@ -12711,29 +13504,54 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
 		hasPages: flag.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pageTypes.listAvailableAttributes': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(attrRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
-	'pageTypes.create': z.looseObject({ pageType: pageTypeReply.nullish() }),
-	'pageTypes.update': z.looseObject({ pageType: pageTypeReply.nullish() }),
+	'pageTypes.create': z.looseObject({
+		pageType: pageTypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'pageTypes.update': z.looseObject({
+		pageType: pageTypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'pageTypes.assignAttributes': z.looseObject({
 		pageType: pageTypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pageTypes.unassignAttributes': z.looseObject({
 		pageType: pageTypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pageTypes.reorderAttributes': z.looseObject({
 		pageType: pageTypeReply.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'pageTypes.delete': z.looseObject({
 		pageType: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'pageTypes.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'pageTypes.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'menus.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
@@ -12744,6 +13562,7 @@ export const saleorEndpointOutputSchemas = {
 				slug: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'menus.get': z.looseObject({
 		id: text,
@@ -12813,8 +13632,12 @@ export const saleorEndpointOutputSchemas = {
 			)
 			.nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'menus.create': z.looseObject({ menu: menuReply.nullish() }),
+	'menus.create': z.looseObject({
+		menu: menuReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'menus.update': z.looseObject({
 		menu: z
 			.looseObject({
@@ -12823,6 +13646,7 @@ export const saleorEndpointOutputSchemas = {
 				slug: text.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'menus.assign': z.looseObject({
 		menu: z
@@ -12832,11 +13656,26 @@ export const saleorEndpointOutputSchemas = {
 				slug: text.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'menus.delete': z.looseObject({
 		menu: z.looseObject({ id: text.nullish(), name: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'menus.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'menus.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'menuItems.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
@@ -12872,6 +13711,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'menuItems.get': z.looseObject({
 		id: text,
@@ -12905,16 +13745,40 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		children: z.array(itemRefReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'menuItems.create': z.looseObject({ menuItem: itemReply.nullish() }),
-	'menuItems.update': z.looseObject({ menuItem: itemReply.nullish() }),
-	'menuItems.move': z.looseObject({ menu: menuReply.nullish() }),
+	'menuItems.create': z.looseObject({
+		menuItem: itemReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'menuItems.update': z.looseObject({
+		menuItem: itemReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'menuItems.move': z.looseObject({
+		menu: menuReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'menuItems.delete': z.looseObject({
 		menuItem: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'menuItems.bulkDelete': z.looseObject({ count: count.nullish() }),
+	'menuItems.bulkDelete': z.looseObject({
+		count: count.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'translations.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
@@ -12956,6 +13820,7 @@ export const saleorEndpointOutputSchemas = {
 				ruleName: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.get': z.looseObject({
 		id: text,
@@ -12992,74 +13857,89 @@ export const saleorEndpointOutputSchemas = {
 		promotionId: text.nullish(),
 		promotionRuleId: text.nullish(),
 		ruleName: text.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateProduct': z.looseObject({
 		product: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateVariant': z.looseObject({
 		productVariant: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateMedia': z.looseObject({
 		productMedia: z
 			.looseObject({ id: text.nullish(), alt: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateCategory': z.looseObject({
 		category: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateCollection': z.looseObject({
 		collection: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateAttribute': z.looseObject({
 		attribute: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateAttributeValue': z.looseObject({
 		attributeValue: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updatePage': z.looseObject({
 		page: z
 			.looseObject({ id: text.nullish(), title: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateMenuItem': z.looseObject({
 		menuItem: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateShippingMethod': z.looseObject({
 		shippingMethod: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateVoucher': z.looseObject({
 		voucher: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updatePromotion': z.looseObject({
 		promotion: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updatePromotionRule': z.looseObject({
 		promotionRule: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.updateShop': z.looseObject({
 		shop: z.looseObject({ id: text.nullish(), name: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'translations.bulkUpdateProducts': z.looseObject({
 		count: count.nullish(),
@@ -13078,6 +13958,17 @@ export const saleorEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
+				}),
+			)
+			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
 				}),
 			)
 			.nullish(),
@@ -13102,6 +13993,17 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'translations.bulkUpdateAttributes': z.looseObject({
 		count: count.nullish(),
@@ -13120,6 +14022,17 @@ export const saleorEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
+				}),
+			)
+			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
 				}),
 			)
 			.nullish(),
@@ -13144,27 +14057,43 @@ export const saleorEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
+		unreadable: z.array(text).nullish(),
+		errors: z
+			.array(
+				z.looseObject({
+					field: text.nullish(),
+					path: text.nullish(),
+					message: text.nullish(),
+					code: text.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'metadata.update': z.looseObject({
 		item: z.looseObject({ metadata: z.array(metaReply).nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'metadata.delete': z.looseObject({
 		item: z.looseObject({ metadata: z.array(metaReply).nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'metadata.updatePrivate': z.looseObject({
 		item: z
 			.looseObject({ privateMetadata: z.array(metaReply).nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'metadata.deletePrivate': z.looseObject({
 		item: z
 			.looseObject({ privateMetadata: z.array(metaReply).nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'files.upload': z.looseObject({
 		uploadedFile: z
 			.looseObject({ url: text.nullish(), contentType: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'webhooks.get': z.looseObject({
 		id: text,
@@ -13180,6 +14109,7 @@ export const saleorEndpointOutputSchemas = {
 			.array(z.looseObject({ eventType: text.nullish(), name: text.nullish() }))
 			.nullish(),
 		app: z.looseObject({ id: text.nullish(), name: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'webhooks.listDeliveries': z.looseObject({
 		totalCount: count.nullish(),
@@ -13207,10 +14137,17 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'webhooks.getSamplePayload': text,
-	'webhooks.create': z.looseObject({ webhook: hookReply.nullish() }),
-	'webhooks.update': z.looseObject({ webhook: hookReply.nullish() }),
+	'webhooks.create': z.looseObject({
+		webhook: hookReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'webhooks.update': z.looseObject({
+		webhook: hookReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'webhooks.retryDelivery': z.looseObject({
 		delivery: z
 			.looseObject({
@@ -13219,16 +14156,19 @@ export const saleorEndpointOutputSchemas = {
 				eventType: text.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'webhooks.delete': z.looseObject({
 		webhook: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(appRowReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.get': z.looseObject({
 		id: text,
@@ -13249,10 +14189,12 @@ export const saleorEndpointOutputSchemas = {
 			.nullish(),
 		webhooks: z.array(hookReply).nullish(),
 		metadata: z.array(metaReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.listProblems': z.looseObject({
 		id: text,
 		problems: z.array(problemReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.listExtensions': z.looseObject({
 		totalCount: count.nullish(),
@@ -13269,6 +14211,7 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.listInstallations': z.looseObject({
 		items: z.array(
@@ -13281,6 +14224,7 @@ export const saleorEndpointOutputSchemas = {
 				updatedAt: text.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.retryInstallation': z.looseObject({
 		appInstallation: z
@@ -13290,13 +14234,18 @@ export const saleorEndpointOutputSchemas = {
 				appName: text.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.deleteFailedInstallation': z.looseObject({
 		appInstallation: z
 			.looseObject({ id: text.nullish(), appName: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'apps.update': z.looseObject({ app: appReply.nullish() }),
+	'apps.update': z.looseObject({
+		app: appReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'apps.activate': z.looseObject({
 		app: z
 			.looseObject({
@@ -13305,6 +14254,7 @@ export const saleorEndpointOutputSchemas = {
 				isActive: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.deactivate': z.looseObject({
 		app: z
@@ -13314,6 +14264,7 @@ export const saleorEndpointOutputSchemas = {
 				isActive: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.reenableSyncWebhooks': z.looseObject({
 		app: z
@@ -13323,21 +14274,31 @@ export const saleorEndpointOutputSchemas = {
 				isActive: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'apps.reportProblem': z.looseObject({ appProblem: problemReply.nullish() }),
-	'apps.dismissProblems': z.looseObject({ done: flag.nullish() }),
+	'apps.reportProblem': z.looseObject({
+		appProblem: problemReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
+	'apps.dismissProblems': z.looseObject({
+		done: flag.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'apps.deleteToken': z.looseObject({
 		appToken: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'apps.delete': z.looseObject({
 		app: z.looseObject({ id: text.nullish(), name: text.nullish() }).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'plugins.list': z.looseObject({
 		totalCount: count.nullish(),
 		pageInfo: pageReply.nullish(),
 		nodes: z.array(pluginReply),
+		unreadable: z.array(text).nullish(),
 	}),
 	'plugins.get': z.looseObject({
 		id: text,
@@ -13345,8 +14306,12 @@ export const saleorEndpointOutputSchemas = {
 		description: text.nullish(),
 		globalConfiguration: configReply.nullish(),
 		channelConfigurations: z.array(configReply).nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
-	'plugins.update': z.looseObject({ plugin: pluginReply.nullish() }),
+	'plugins.update': z.looseObject({
+		plugin: pluginReply.nullish(),
+		unreadable: z.array(text).nullish(),
+	}),
 	'staffRecipients.create': z.looseObject({
 		staffNotificationRecipient: z
 			.looseObject({
@@ -13355,6 +14320,7 @@ export const saleorEndpointOutputSchemas = {
 				active: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'staffRecipients.update': z.looseObject({
 		staffNotificationRecipient: z
@@ -13364,11 +14330,13 @@ export const saleorEndpointOutputSchemas = {
 				active: flag.nullish(),
 			})
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'staffRecipients.delete': z.looseObject({
 		staffNotificationRecipient: z
 			.looseObject({ id: text.nullish(), email: text.nullish() })
 			.nullish(),
+		unreadable: z.array(text).nullish(),
 	}),
 	'staffRecipients.list': z.looseObject({
 		items: z.array(
@@ -13381,5 +14349,6 @@ export const saleorEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		unreadable: z.array(text).nullish(),
 	}),
 };

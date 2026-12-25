@@ -1187,7 +1187,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Pay out a granted refund: the payment app is asked to send the money back to the customer. Saleor reads a refund of 0 as the whole charge, so the refund is looked up on the order first, and 0 is refused. That needs MANAGE_ORDERS. The reply only says that it was asked. Check transactions.get for a success or failure event before telling anyone it was paid. grantedRefunds.status in orders.get says it as well. It can't be undone.",
+			"Pay out a granted refund: the payment app is asked to send the money back to the customer. Saleor reads a refund of 0 as the whole charge, so the refund is looked up on the order right before, and 0 is refused. That needs MANAGE_ORDERS. It is a check at that moment: Saleor pays what the refund says when the request arrives, so nobody should change it meanwhile. The newest REFUND_REQUEST in events is the amount that was asked for, and more than was checked is an error. The money may still be on its way. Check transactions.get for a success or failure event before telling anyone it was paid. grantedRefunds.status in orders.get says it as well. It can't be undone.",
 	},
 	'invoices.create': {
 		method: 'POST',
