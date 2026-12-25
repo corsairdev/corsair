@@ -83,7 +83,7 @@ pnpm add @corsair-dev/partnerstack
 | `tiers.listCollections` | `partnerstack.api.tiers.listCollections` | `read` | List tier collections with their tiers. |
 | `tiers.update` | `partnerstack.api.tiers.update` | `write` | Rename a tier or change its benefits and criteria. Read it first and send complete lists. |
 | `transactions.create` | `partnerstack.api.transactions.create` | `destructive` | Record a payment by a customer. The partner can earn a reward from it, following the triggers of the program. Name the customer in exactly one way. |
-| `transactions.list` | `partnerstack.api.transactions.list` | `read` | List customer payments, newest first. Filter by customer, product, category or date. For the next page, pass the key of the last record as starting_after. |
+| `transactions.list` | `partnerstack.api.transactions.list` | `read` | List customer payments, newest first. Filter by customer, product or category. For the next page, pass the key of the last record as starting_after. |
 | `transactions.remove` | `partnerstack.api.transactions.remove` | `destructive` | Delete a transaction. |
 | `webhooks.archive` | `partnerstack.api.webhooks.archive` | `destructive` | Stop sending events to an address. |
 | `webhooks.create` | `partnerstack.api.webhooks.create` | `destructive` | Send events to an address from now on. They hold personal data of partners and customers. |

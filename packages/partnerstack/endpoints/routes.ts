@@ -399,7 +399,7 @@ export const routes = {
 			'ending_before',
 		],
 		description:
-			'List customer payments, newest first. Filter by customer, product, category or date. For the next page, pass the key of the last record as starting_after.',
+			'List customer payments, newest first. Filter by customer, product or category. For the next page, pass the key of the last record as starting_after.',
 		riskLevel: 'read',
 		empty: false,
 	},

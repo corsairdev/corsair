@@ -20,6 +20,7 @@ type Sample = {
 	type?: string | null;
 	accept?: string;
 	file?: string;
+	form?: Record<string, string>;
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -70,7 +71,17 @@ it.each(wire)('$id sends the documented request', async (t) => {
 				: 'application/json',
 	);
 	expect(headers.get('authorization')).toBe('Basic Zml4dHVyZTpzZWNyZXQ=');
-	if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
+	if (t.form) {
+		if (!(init?.body instanceof FormData)) throw new Error('Expected a form');
+		expect(
+			Object.fromEntries(
+				[...init.body].map(([k, v]) => [
+					k,
+					typeof v === 'string' ? v : v.name + ' ' + v.type + ' ' + v.size,
+				]),
+			),
+		).toEqual(t.form);
+	} else if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
 	else
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 			t.args.body,
@@ -198,6 +209,27 @@ it('masks secrets in webhook addresses and refuses to save the mask', async () =
 			body: { target_url: masked },
 		}),
 	).rejects.toThrow('target_url');
+});
+it('masks the callback address of an export and leaves its download link alone', async () => {
+	const mock = intercept();
+	const data = {
+		key: 'e1',
+		file_url: 'https://files.example.com/a.csv?signature=abc',
+		webhook_target_url: 'https://me:pass@example.com/hook?token=abc',
+	};
+	for (const [id, args] of [
+		['reports.getExport', { vendor_report_export_key: 'e1' }],
+		['reports.export', { vendor_report_configuration_key: 'r1', body: {} }],
+		['reports.exportRecords', { body: { member_email: 'sam@example.com' } }],
+	] as const) {
+		mock.mockResolvedValueOnce(Response.json({ data, status: 200 }));
+		expect(await call(id, args)).toMatchObject({
+			data: {
+				file_url: data.file_url,
+				webhook_target_url: 'https://me:***@example.com/hook?token=***',
+			},
+		});
+	}
 });
 it('keeps custom data whole, whatever its keys are called', async () => {
 	const meta = {

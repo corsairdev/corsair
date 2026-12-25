@@ -123,7 +123,8 @@ export async function send(
 			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
-			if (id.startsWith('webhooks.')) return maskHooks(data);
+			if (id.startsWith('webhooks.') || id.startsWith('reports.'))
+				return maskHooks(data);
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
@@ -189,14 +190,15 @@ function masked(value: unknown) {
 		(query ? '?' + query.replace(/=[^&#]*/g, '=***') : '')
 	);
 }
-type Hook = { target_url?: string };
+type Hook = { target_url?: string; webhook_target_url?: string };
 function maskHooks(data: unknown) {
 	const v = data as { data?: Hook & { items?: Hook[] } };
 	for (const hook of [
 		v.data,
 		...(Array.isArray(v.data?.items) ? v.data.items : []),
 	])
-		if (hook?.target_url) hook.target_url = masked(hook.target_url) as string;
+		for (const k of ['target_url', 'webhook_target_url'] as const)
+			if (hook?.[k]) hook[k] = masked(hook[k]) as string;
 	return data;
 }
 
