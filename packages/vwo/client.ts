@@ -108,6 +108,10 @@ function connections(value: unknown): unknown {
 	);
 }
 
+// A reply has passed no schema yet.
+const plain = (value: unknown): value is Loose =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key } = JSON.parse(resolved);
 	const route: Route = routes[id];
@@ -123,11 +127,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		problem,
 	);
 	if (route.reply === 'file') return reply;
-	if (id === 'billing.get') {
-		const { _data, ...rest } = Object(reply);
+	if (id === 'billing.get' && plain(reply) && plain(reply._data)) {
 		// This address opens the payment settings.
-		const { changeBillingUrl: _, ...shown } = Object(_data);
-		return { ...rest, _data: shown };
+		const { changeBillingUrl: _, ...shown } = reply._data;
+		return { ...reply, _data: shown };
 	}
 	return id.startsWith('integrations.') ? connections(reply) : closed(reply);
 }

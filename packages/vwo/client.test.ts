@@ -91,6 +91,16 @@ it('leaves out the address that changes the payment method', async () => {
 	});
 });
 
+it.each([null, {}, { _data: null }, { _data: [] }, { _data: 'x' }])(
+	'takes %j for no billing details',
+	async (body) => {
+		mock.mockResolvedValueOnce(Response.json(body));
+		await expect(app.billing.get({})).rejects.toThrow(
+			'shape this operation does not know',
+		);
+	},
+);
+
 it('reports a wrong token as 401 and an error in a good status', async () => {
 	// The answer of the live server.
 	const refusal = { _errors: [{ code: 401, message: 'Invalid API token' }] };

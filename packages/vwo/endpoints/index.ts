@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { send } from '../client';
 import type { VwoContext } from '../index';
 import type { Route } from '../transport';
@@ -13,6 +13,39 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+/** Every field name in a schema. */
+// A JSON schema can hold anything at any depth.
+function names(node: unknown, found = new Set<string>()): Set<string> {
+	if (typeof node !== 'object' || !node) return found;
+	for (const [key, inner] of Object.entries(node)) {
+		if (key === 'properties')
+			for (const name of Object.keys(inner)) found.add(name);
+		names(inner, found);
+	}
+	return found;
+}
+
+/** Where a value is wrong. A name the schema does not have came from a person and can be personal, so it stays out. */
+function place(schema: z.ZodType, path: readonly PropertyKey[]) {
+	const known = names(
+		z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+	);
+	return path
+		.map((part) =>
+			typeof part === 'number' || known.has(String(part)) ? String(part) : '…',
+		)
+		.join('.');
+}
+
+/** What is wrong with an argument, without its value. */
+function reason(issue: z.core.$ZodIssue | undefined) {
+	if (issue?.code !== 'unrecognized_keys')
+		return issue?.message ?? 'not accepted';
+	// Only what looks like a field name is repeated: a key can also be an address or a phone number.
+	const typed = issue.keys.filter((name) => /^[A-Za-z_]\w{0,39}$/.test(name));
+	return `there is no such field${typed.length ? `: ${typed.join(', ')}` : ''}`;
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<VwoContext, Input<K>, Output<K>> {
@@ -21,7 +54,7 @@ function operation<K extends Id>(
 		if (!input.success) {
 			const issue = input.error.issues[0];
 			throw new Error(
-				`Invalid VWO ${id} input at ${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'not accepted'}`,
+				`Invalid VWO ${id} input at ${place(inputs[id], issue?.path ?? []) || 'request'}: ${reason(issue)}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
@@ -30,11 +63,13 @@ function operation<K extends Id>(
 		// An answer nobody documented is no proof that a change is done.
 		if (!output.success) {
 			const { riskLevel }: Route = routes[id];
-			const place = output.error.issues[0]?.path.join('.') || 'the top level';
+			const at =
+				place(outputs[id], output.error.issues[0]?.path ?? []) ||
+				'the top level';
 			throw new Error(
 				riskLevel === 'read'
-					? `VWO ${id} answered in a shape this operation does not know, at ${place}.`
-					: `VWO accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
+					? `VWO ${id} answered in a shape this operation does not know, at ${at}.`
+					: `VWO accepted ${id}, but its reply has a shape this operation does not know, at ${at}. Check the outcome before retrying.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.
