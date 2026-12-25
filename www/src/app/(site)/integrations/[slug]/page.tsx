@@ -50,7 +50,9 @@ export async function generateMetadata({
 		integrationMetaDescription(
 			integration.displayName,
 			integration.counts.api,
-			method === 'corsair_account' || method === 'corsair_account_free'
+			method === 'corsair_account' ||
+				method === 'corsair_account_free' ||
+				method === 'contact'
 				? 'no_account'
 				: method === 'no_key'
 					? 'no_key'
