@@ -34,6 +34,8 @@ it('tries only reads again, after a short wait', async () => {
 it('waits as told, then answers', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
+		// Nothing else may reach the network.
+		.mockRejectedValue(new Error('offline'))
 		.mockResolvedValueOnce(
 			new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
 		)

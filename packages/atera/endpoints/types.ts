@@ -9,7 +9,9 @@ const segment = z
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
-const id = z.union([z.string().min(1), z.number()]);
+const id = z
+	.union([z.string().min(1), z.number()])
+	.refine((value) => Number(value) !== 0, 'There is no id 0');
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
@@ -21,152 +23,128 @@ const local = z
 	.refine((value) => !value.endsWith('Z'), 'Leave out the time zone');
 
 const createRetainerFlatFeeContractInput = z.strictObject({
-	RateID: id.optional().describe('Id of a product, from products.list'),
+	RateID: id.describe('Id of a product, from products.list'),
 	Quantity: z.number().nullable().optional(),
-	BillingPeriod: z
-		.enum([
-			'EndOfContractDuration',
-			'Weekly',
-			'BiWeekly',
-			'Monthly',
-			'Quarterly',
-			'TwiceAYear',
-			'Yearly',
-			'OnDemand',
-		])
-		.optional(),
+	BillingPeriod: z.enum([
+		'EndOfContractDuration',
+		'Weekly',
+		'BiWeekly',
+		'Monthly',
+		'Quarterly',
+		'TwiceAYear',
+		'Yearly',
+		'OnDemand',
+	]),
 });
 const createHourlyContractInput = z.strictObject({
-	HourlyRateID: id.optional().describe('Id of a product, from products.list'),
+	HourlyRateID: id.describe('Id of a product, from products.list'),
 	AdditionalRateIDs: z
 		.array(id)
 		.nullable()
 		.optional()
 		.describe('Ids of products, from products.list'),
-	BillingPeriod: z
-		.enum([
-			'EndOfContractDuration',
-			'Weekly',
-			'BiWeekly',
-			'Monthly',
-			'Quarterly',
-			'TwiceAYear',
-			'Yearly',
-			'OnDemand',
-		])
-		.optional(),
+	BillingPeriod: z.enum([
+		'EndOfContractDuration',
+		'Weekly',
+		'BiWeekly',
+		'Monthly',
+		'Quarterly',
+		'TwiceAYear',
+		'Yearly',
+		'OnDemand',
+	]),
 });
 const createBlockHoursContractInput = z.strictObject({
-	BillingPeriod: z
-		.enum([
-			'EndOfContractDuration',
-			'Weekly',
-			'BiWeekly',
-			'Monthly',
-			'Quarterly',
-			'TwiceAYear',
-			'Yearly',
-			'OnDemand',
-		])
-		.optional(),
+	BillingPeriod: z.enum([
+		'EndOfContractDuration',
+		'Weekly',
+		'BiWeekly',
+		'Monthly',
+		'Quarterly',
+		'TwiceAYear',
+		'Yearly',
+		'OnDemand',
+	]),
 	HoursIncluded: z.number().nullable().optional(),
-	CommitRollover: z.boolean().optional(),
-	HourlyRateID: id.optional().describe('Id of a product, from products.list'),
+	CommitRollover: z.boolean(),
+	HourlyRateID: id.describe('Id of a product, from products.list'),
 	OverageRateID: id
 		.nullable()
 		.optional()
 		.describe('Id of a product, from products.list'),
 });
 const createBlockMoneyContractInput = z.strictObject({
-	ContractAmountRateID: id
-		.optional()
-		.describe('Id of a product, from products.list'),
-	BillingPeriod: z
-		.enum([
-			'EndOfContractDuration',
-			'Weekly',
-			'BiWeekly',
-			'Monthly',
-			'Quarterly',
-			'TwiceAYear',
-			'Yearly',
-			'OnDemand',
-		])
-		.optional(),
-	CommitRollover: z.boolean().optional(),
-	HourlyRateID: id.optional().describe('Id of a product, from products.list'),
+	ContractAmountRateID: id.describe('Id of a product, from products.list'),
+	BillingPeriod: z.enum([
+		'EndOfContractDuration',
+		'Weekly',
+		'BiWeekly',
+		'Monthly',
+		'Quarterly',
+		'TwiceAYear',
+		'Yearly',
+		'OnDemand',
+	]),
+	CommitRollover: z.boolean(),
+	HourlyRateID: id.describe('Id of a product, from products.list'),
 	OverageRateID: id
 		.nullable()
 		.optional()
 		.describe('Id of a product, from products.list'),
 });
 const createRemoteMonitoringContractInput = z.strictObject({
-	CountBy: z
-		.enum([
-			'PCAgents',
-			'ServerAgents',
-			'OtherDevices',
-			'AgentsOnly',
-			'All',
-			'PCsTotalGB',
-			'ServersTotalGB',
-			'TotalGB',
-			'MacAgents',
-		])
-		.optional(),
-	BillingPeriod: z
-		.enum([
-			'EndOfContractDuration',
-			'Weekly',
-			'BiWeekly',
-			'Monthly',
-			'Quarterly',
-			'TwiceAYear',
-			'Yearly',
-			'OnDemand',
-		])
-		.optional(),
-	PerDeviceRateID: id
-		.optional()
-		.describe('Id of a product, from products.list'),
+	CountBy: z.enum([
+		'PCAgents',
+		'ServerAgents',
+		'OtherDevices',
+		'AgentsOnly',
+		'All',
+		'PCsTotalGB',
+		'ServersTotalGB',
+		'TotalGB',
+		'MacAgents',
+	]),
+	BillingPeriod: z.enum([
+		'EndOfContractDuration',
+		'Weekly',
+		'BiWeekly',
+		'Monthly',
+		'Quarterly',
+		'TwiceAYear',
+		'Yearly',
+		'OnDemand',
+	]),
+	PerDeviceRateID: id.describe('Id of a product, from products.list'),
 });
 const createOnlineBackupContractInput = z.strictObject({
-	CountBy: z
-		.enum([
-			'PCAgents',
-			'ServerAgents',
-			'OtherDevices',
-			'AgentsOnly',
-			'All',
-			'PCsTotalGB',
-			'ServersTotalGB',
-			'TotalGB',
-			'MacAgents',
-		])
-		.optional(),
-	BillingPeriod: z
-		.enum([
-			'EndOfContractDuration',
-			'Weekly',
-			'BiWeekly',
-			'Monthly',
-			'Quarterly',
-			'TwiceAYear',
-			'Yearly',
-			'OnDemand',
-		])
-		.optional(),
-	PerGBRateID: id.optional().describe('Id of a product, from products.list'),
+	CountBy: z.enum([
+		'PCAgents',
+		'ServerAgents',
+		'OtherDevices',
+		'AgentsOnly',
+		'All',
+		'PCsTotalGB',
+		'ServersTotalGB',
+		'TotalGB',
+		'MacAgents',
+	]),
+	BillingPeriod: z.enum([
+		'EndOfContractDuration',
+		'Weekly',
+		'BiWeekly',
+		'Monthly',
+		'Quarterly',
+		'TwiceAYear',
+		'Yearly',
+		'OnDemand',
+	]),
+	PerGBRateID: id.describe('Id of a product, from products.list'),
 });
 const createProjectOneTimeFeeContractInput = z.strictObject({
-	TotalAmountRateId: id
-		.optional()
-		.describe('Id of a product, from products.list'),
+	TotalAmountRateId: id.describe('Id of a product, from products.list'),
 });
 const createProjectHourlyRateContractInput = z.strictObject({
-	TotalAmountRateId: id
-		.optional()
-		.describe('Id of a product, from products.list'),
+	TotalAmountRateId: id.describe('Id of a product, from products.list'),
 	AdditionalRateIDs: z
 		.array(id)
 		.nullable()
@@ -288,8 +266,10 @@ const updateOnlineBackupContractInput = z.strictObject({
 		.optional(),
 });
 const portInput = z.strictObject({
-	PortNum: z.number().int().optional(),
-	Monitored: z.boolean().optional().describe('true starts to watch it at once'),
+	PortNum: z.number().int(),
+	Monitored: z
+		.boolean()
+		.describe('true starts to watch it at once, false only adds it'),
 });
 const accountInfoResponseReply = z.looseObject({
 	AccountID: text.nullish(),
@@ -1130,7 +1110,7 @@ export const ateraEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => value.CustomerID !== undefined || value.CustomerName,
+			(value) => value.CustomerID || value.CustomerName,
 			'Give CustomerID or CustomerName',
 		),
 	'contacts.get': z.strictObject({
@@ -1144,15 +1124,6 @@ export const ateraEndpointInputSchemas = {
 			JobTitle: z.string().nullable().optional(),
 			Phone: z.string().nullable().optional(),
 			MobilePhone: z.string().nullable().optional(),
-			CustomerID: id
-				.nullable()
-				.optional()
-				.describe('Customer id, from customers.list'),
-			CustomerName: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Name of the customer, instead of the id'),
 			DepartmentID: id
 				.nullable()
 				.optional()
@@ -1167,7 +1138,9 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['contactId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'contacts.setAccess': z
@@ -1177,7 +1150,9 @@ export const ateraEndpointInputSchemas = {
 				.boolean()
 				.nullable()
 				.optional()
-				.describe('true makes them a contact person of the customer'),
+				.describe(
+					'true makes them a contact person, who sees all tickets of the customer in the customer portal',
+				),
 			InIgnoreMode: z
 				.boolean()
 				.nullable()
@@ -1188,10 +1163,21 @@ export const ateraEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('true archives it, false brings it back'),
+			CustomerID: id
+				.nullable()
+				.optional()
+				.describe('Customer id, from customers.list'),
+			CustomerName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name of the customer, instead of the id'),
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['contactId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'contacts.delete': z.strictObject({
@@ -1214,42 +1200,53 @@ export const ateraEndpointInputSchemas = {
 			.optional()
 			.describe('Items per page, up to 50. Atera gives 20 when it is left out'),
 	}),
-	'contracts.create': z.strictObject({
-		ContractName: z.string(),
-		SLAId: id.optional().describe('SLA id, as in the contracts of the account'),
-		CustomerID: id.describe('Customer id, from customers.list'),
-		Default: z.boolean().optional(),
-		StartDate: z.iso
-			.datetime({ offset: true, local: true })
-			.nullable()
-			.optional(),
-		EndDate: z.iso
-			.datetime({ offset: true, local: true })
-			.nullable()
-			.optional(),
-		Active: z.boolean().optional(),
-		Taxable: z.boolean().optional(),
-		TaxId: id.nullable().optional(),
-		ContractType: z.enum([
-			'RetainerFlatFee',
-			'BlockHours',
-			'Hourly',
-			'RemoteMonitoring',
-			'BlockMoney',
-			'ProjectOneTimeFee',
-			'ProjectHourlyRate',
-			'OnlineBackup',
-		]),
-		Notes: z.string().nullable().optional(),
-		RetainerFlatFeeContract: createRetainerFlatFeeContractInput.optional(),
-		HourlyContract: createHourlyContractInput.optional(),
-		BlockHoursContract: createBlockHoursContractInput.optional(),
-		BlockMoneyContract: createBlockMoneyContractInput.optional(),
-		RemoteMonitoringContract: createRemoteMonitoringContractInput.optional(),
-		OnlineBackupContract: createOnlineBackupContractInput.optional(),
-		ProjectOneTimeFeeContract: createProjectOneTimeFeeContractInput.optional(),
-		ProjectHourlyRateContract: createProjectHourlyRateContractInput.optional(),
-	}),
+	'contracts.create': z
+		.strictObject({
+			ContractName: z.string(),
+			SLAId: id
+				.optional()
+				.describe(
+					'SLA id, as in the contracts of the account. Atera does not say what it uses when it is left out',
+				),
+			CustomerID: id.describe('Customer id, from customers.list'),
+			Default: z.boolean(),
+			StartDate: z.iso
+				.datetime({ offset: true, local: true })
+				.nullable()
+				.optional(),
+			EndDate: z.iso
+				.datetime({ offset: true, local: true })
+				.nullable()
+				.optional(),
+			Active: z.boolean(),
+			Taxable: z.boolean(),
+			TaxId: id.nullable().optional(),
+			ContractType: z.enum([
+				'RetainerFlatFee',
+				'BlockHours',
+				'Hourly',
+				'RemoteMonitoring',
+				'BlockMoney',
+				'ProjectOneTimeFee',
+				'ProjectHourlyRate',
+				'OnlineBackup',
+			]),
+			Notes: z.string().nullable().optional(),
+			RetainerFlatFeeContract: createRetainerFlatFeeContractInput.optional(),
+			HourlyContract: createHourlyContractInput.optional(),
+			BlockHoursContract: createBlockHoursContractInput.optional(),
+			BlockMoneyContract: createBlockMoneyContractInput.optional(),
+			RemoteMonitoringContract: createRemoteMonitoringContractInput.optional(),
+			OnlineBackupContract: createOnlineBackupContractInput.optional(),
+			ProjectOneTimeFeeContract:
+				createProjectOneTimeFeeContractInput.optional(),
+			ProjectHourlyRateContract:
+				createProjectHourlyRateContractInput.optional(),
+		})
+		.refine(
+			(value) => value[`${value.ContractType}Contract`] !== undefined,
+			'Give the block that belongs to ContractType, such as HourlyContract for Hourly',
+		),
 	'contracts.get': z.strictObject({ contractId: segment }),
 	'contracts.update': z
 		.strictObject({
@@ -1277,7 +1274,10 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined && !['contractId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'contracts.listForCustomer': z.strictObject({
@@ -1325,9 +1325,7 @@ export const ateraEndpointInputSchemas = {
 			.describe('Sort order. Default is by Creation (CustomerId).'),
 	}),
 	'customers.create': z.strictObject({
-		CustomerName: z
-			.string()
-			.describe('Name of the customer, instead of the id'),
+		CustomerName: z.string().describe('Name of the customer'),
 		BusinessNumber: z.string().nullable().optional(),
 		Domain: z.string().nullable().optional(),
 		Address: z.string().nullable().optional(),
@@ -1350,7 +1348,7 @@ export const ateraEndpointInputSchemas = {
 				.string()
 				.nullable()
 				.optional()
-				.describe('Name of the customer, instead of the id'),
+				.describe('Name of the customer'),
 			BusinessNumber: z.string().nullable().optional(),
 			Domain: z.string().nullable().optional(),
 			Address: z.string().nullable().optional(),
@@ -1367,7 +1365,10 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined && !['customerId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'customers.delete': z.strictObject({
@@ -1570,7 +1571,10 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined && !['departmentId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'departments.delete': z.strictObject({
@@ -1613,8 +1617,7 @@ export const ateraEndpointInputSchemas = {
 		),
 		Monitored: z
 			.boolean()
-			.optional()
-			.describe('true starts to watch it at once'),
+			.describe('true starts to watch it at once, false only adds it'),
 		Hostname: z.string(),
 	}),
 	'devices.listTcp': z.strictObject({
@@ -1654,10 +1657,9 @@ export const ateraEndpointInputSchemas = {
 		),
 		Monitored: z
 			.boolean()
-			.optional()
-			.describe('true starts to watch it at once'),
+			.describe('true starts to watch it at once, false only adds it'),
 		Hostname: z.string(),
-		Ports: z.array(portInput),
+		Ports: z.array(portInput).min(1),
 	}),
 	'devices.listHttp': z.strictObject({
 		page: z
@@ -1696,8 +1698,7 @@ export const ateraEndpointInputSchemas = {
 		),
 		Monitored: z
 			.boolean()
-			.optional()
-			.describe('true starts to watch it at once'),
+			.describe('true starts to watch it at once, false only adds it'),
 		URL: z.string(),
 		Pattern: z.string().nullable().optional(),
 	}),
@@ -1741,10 +1742,9 @@ export const ateraEndpointInputSchemas = {
 		),
 		Monitored: z
 			.boolean()
-			.optional()
-			.describe('true starts to watch it at once'),
+			.describe('true starts to watch it at once, false only adds it'),
 		Hostname: z.string(),
-		Port: z.number().int().optional(),
+		Port: z.number().int().describe('Port to ask, usually 161'),
 		SNMPType: z.string().nullable().optional(),
 		Community: z
 			.string()
@@ -1765,10 +1765,9 @@ export const ateraEndpointInputSchemas = {
 		),
 		Monitored: z
 			.boolean()
-			.optional()
-			.describe('true starts to watch it at once'),
+			.describe('true starts to watch it at once, false only adds it'),
 		Hostname: z.string(),
-		Port: z.number().int().optional(),
+		Port: z.number().int().describe('Port to ask, usually 161'),
 		SNMPType: z.string().nullable().optional(),
 		Username: z.string().nullable().optional(),
 		AuthenticationAlg: z.enum(['Undefined', 'SHA1', 'MD5']).optional(),
@@ -1815,7 +1814,7 @@ export const ateraEndpointInputSchemas = {
 	}),
 	'products.create': z.strictObject({
 		Description: z.string(),
-		Amount: z.number().optional(),
+		Amount: z.number().describe('Price'),
 		SKU: z.string().nullable().optional(),
 		Category: z.string().nullable().optional(),
 	}),
@@ -1826,7 +1825,7 @@ export const ateraEndpointInputSchemas = {
 		.strictObject({
 			productId: segment.describe('Required - System Product ID'),
 			Description: z.string().nullable().optional(),
-			Amount: z.number().nullable().optional(),
+			Amount: z.number().nullable().optional().describe('Price'),
 			SKU: z.string().nullable().optional(),
 			Archived: z
 				.boolean()
@@ -1837,7 +1836,9 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['productId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'products.delete': z.strictObject({
@@ -1862,7 +1863,7 @@ export const ateraEndpointInputSchemas = {
 	}),
 	'expenses.create': z.strictObject({
 		Description: z.string(),
-		Amount: z.number().optional(),
+		Amount: z.number().describe('Price'),
 		SKU: z.string().nullable().optional(),
 		Category: z.string().nullable().optional(),
 	}),
@@ -1873,7 +1874,7 @@ export const ateraEndpointInputSchemas = {
 		.strictObject({
 			expenseId: segment.describe('Required - System Expense ID'),
 			Description: z.string().nullable().optional(),
-			Amount: z.number().nullable().optional(),
+			Amount: z.number().nullable().optional().describe('Price'),
 			SKU: z.string().nullable().optional(),
 			Archived: z
 				.boolean()
@@ -1884,7 +1885,9 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['expenseId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'expenses.delete': z.strictObject({
@@ -1964,8 +1967,12 @@ export const ateraEndpointInputSchemas = {
 				.describe('Email of a technician, instead of the id'),
 		})
 		.refine(
-			(value) => value.EndUserID !== undefined || value.EndUserEmail,
+			(value) => value.EndUserID || value.EndUserEmail,
 			'Give EndUserID, or EndUserEmail with the name of a new contact',
+		)
+		.refine(
+			(value) => !/^\s*(deleted|merged)\s*$/i.test(value.TicketStatus ?? ''),
+			'A ticket cannot be deleted or merged through its status. To delete it, use tickets.delete',
 		),
 	'tickets.listWithoutComments': z.strictObject({
 		page: z
@@ -2067,11 +2074,6 @@ export const ateraEndpointInputSchemas = {
 		.strictObject({
 			ticketId: segment.describe('Required - System Ticket ID'),
 			TicketTitle: z.string().nullable().optional(),
-			TicketStatus: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Name of a status, from tickets.listStatuses'),
 			TicketType: z
 				.enum(['Incident', 'Problem', 'Request', 'Change'])
 				.optional(),
@@ -2087,7 +2089,6 @@ export const ateraEndpointInputSchemas = {
 				])
 				.optional(),
 			TechnicianContactID: id
-				.nullable()
 				.optional()
 				.describe(
 					'Id of a technician, as in the tickets they work on. Or give TechnicianEmail',
@@ -2100,7 +2101,9 @@ export const ateraEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) => item !== undefined && !['ticketId'].includes(name),
+				),
 			'Give at least one value to change',
 		)
 		.refine(
@@ -2108,6 +2111,19 @@ export const ateraEndpointInputSchemas = {
 				value.TechnicianContactID === undefined ||
 				Number(value.TechnicianContactID) > 0,
 			'Autopilot can only be chosen in tickets.create',
+		),
+	'tickets.setStatus': z
+		.strictObject({
+			ticketId: segment.describe('Required - System Ticket ID'),
+			TicketStatus: z
+				.string()
+				.trim()
+				.min(1)
+				.describe('Name of a status, from tickets.listStatuses'),
+		})
+		.refine(
+			(value) => !/^\s*(deleted|merged)\s*$/i.test(value.TicketStatus ?? ''),
+			'A ticket cannot be deleted or merged through its status. To delete it, use tickets.delete',
 		),
 	'tickets.delete': z.strictObject({
 		ticketId: segment.describe('Required - System Ticket ID'),
@@ -2147,7 +2163,7 @@ export const ateraEndpointInputSchemas = {
 				.describe('Email of the technician, instead of the id'),
 		})
 		.refine(
-			(value) => value.TechnicianId !== undefined || value.TechnicianEmail,
+			(value) => value.TechnicianId || value.TechnicianEmail,
 			'Give TechnicianId or TechnicianEmail',
 		),
 	'tickets.addInternalNote': z
@@ -2167,7 +2183,7 @@ export const ateraEndpointInputSchemas = {
 				.describe('Email of the technician, instead of the id'),
 		})
 		.refine(
-			(value) => value.TechnicianId !== undefined || value.TechnicianEmail,
+			(value) => value.TechnicianId || value.TechnicianEmail,
 			'Give TechnicianId or TechnicianEmail',
 		),
 	'tickets.addContactComment': z.strictObject({
@@ -2226,8 +2242,7 @@ export const ateraEndpointInputSchemas = {
 				.describe('Id of a product, from products.list'),
 		})
 		.refine(
-			(value) =>
-				value.TechnicianContactID !== undefined || value.TechnicianEmail,
+			(value) => value.TechnicianContactID || value.TechnicianEmail,
 			'Give TechnicianContactID or TechnicianEmail',
 		)
 		.refine(
@@ -2615,6 +2630,7 @@ export const ateraEndpointOutputSchemas = {
 	}),
 	'tickets.get': ticketReply,
 	'tickets.update': z.looseObject({ ActionID: text.nullable() }),
+	'tickets.setStatus': z.looseObject({ ActionID: text.nullable() }),
 	'tickets.delete': z.null(),
 	'tickets.listComments': z.looseObject({
 		items: z.array(ticketCommentReply).nullable(),

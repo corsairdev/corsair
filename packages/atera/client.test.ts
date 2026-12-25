@@ -8,9 +8,19 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
-const { tickets, customers, contacts, devices, account } = createCorsair({
+const {
+	account,
+	agents,
+	contacts,
+	contracts,
+	customers,
+	devices,
+	products,
+	tickets,
+} = createCorsair({
 	plugins: [atera({ key: 'fixture-token', permissions: { mode: 'open' } })],
 }).atera.api;
+// A reply can be anything, also what Atera never documents.
 const reply = (body: unknown, status = 200) =>
 	mock.mockResolvedValueOnce(
 		new Response(JSON.stringify(body), {
@@ -117,7 +127,7 @@ test('refuses what Atera would take the wrong way, before anything is sent', asy
 	await expect(
 		tickets.update({ ticketId: 1, TechnicianContactID: '-1' }),
 	).rejects.toThrow('Autopilot');
-	for (const nothing of [{}, { TicketStatus: undefined }])
+	for (const nothing of [{}, { TicketPriority: undefined }])
 		await expect(tickets.update({ ticketId: 1, ...nothing })).rejects.toThrow(
 			'at least one value',
 		);
@@ -142,5 +152,73 @@ test('refuses what Atera would take the wrong way, before anything is sent', asy
 			EndWorkHour: '2027-01-15T09:00:00Z',
 		}),
 	).rejects.toThrow('EndWorkHour');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('does not delete or merge a ticket through its status', async () => {
+	const status = { ticketId: 1, TicketStatus: 'Deleted' };
+	await expect(tickets.update(status as never)).rejects.toThrow(
+		'no field TicketStatus',
+	);
+	for (const TicketStatus of ['Deleted', 'merged', ' DELETED '])
+		await expect(
+			tickets.setStatus({ ticketId: 1, TicketStatus }),
+		).rejects.toThrow('use tickets.delete');
+	for (const nothing of [{}, { TicketStatus: ' ' }, { TicketStatus: null }])
+		await expect(
+			tickets.setStatus({ ticketId: 1, ...nothing } as never),
+		).rejects.toThrow('TicketStatus');
+	expect(mock).not.toHaveBeenCalled();
+	reply({ ActionID: 1 });
+	await tickets.setStatus({ ticketId: 1, TicketStatus: 'Resolved' });
+	expect(body()).toEqual({ TicketStatus: 'Resolved' });
+});
+
+test('takes null and 0 for no choice', async () => {
+	const text = { TicketTitle: 'Printer', Description: 'Error 50' };
+	await expect(tickets.create({ ...text, EndUserID: null })).rejects.toThrow(
+		'EndUserID',
+	);
+	await expect(
+		contacts.create({ Email: 'ann@example.com', CustomerID: null }),
+	).rejects.toThrow('CustomerID');
+	await expect(
+		agents.setRelations({ agentId: 1, CustomerId: 0 }),
+	).rejects.toThrow('There is no id 0');
+	const moved = { contactId: 1, CustomerID: 5 };
+	await expect(contacts.update(moved as never)).rejects.toThrow(
+		'no field CustomerID',
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('asks for what Atera would fill in with 0 or false', async () => {
+	const device = { Name: 'Switch', CustomerID: 1, MonitoringAgentID: 2 };
+	const host = { ...device, Hostname: '192.168.1.20' };
+	await expect(
+		devices.createSnmp({ ...host, Monitored: true } as never),
+	).rejects.toThrow('Port');
+	await expect(devices.createGeneric(host as never)).rejects.toThrow(
+		'Monitored',
+	);
+	for (const Ports of [[], [{}]])
+		await expect(
+			devices.createTcp({ ...host, Monitored: true, Ports } as never),
+		).rejects.toThrow('Ports');
+	await expect(
+		products.create({ Description: 'Charger' } as never),
+	).rejects.toThrow('Amount');
+	const contract = {
+		ContractName: 'Support',
+		CustomerID: 1,
+		ContractType: 'Hourly' as const,
+		Active: true,
+		Taxable: false,
+		Default: false,
+	};
+	await expect(contracts.create(contract)).rejects.toThrow('HourlyContract');
+	await expect(
+		contracts.create({ ...contract, HourlyContract: {} } as never),
+	).rejects.toThrow('HourlyContract.HourlyRateID');
 	expect(mock).not.toHaveBeenCalled();
 });

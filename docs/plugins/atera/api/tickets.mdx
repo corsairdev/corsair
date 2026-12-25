@@ -1,7 +1,7 @@
 ---
 title: "Atera API: Tickets"
 sidebarTitle: "Tickets"
-description: "Atera API reference for Tickets: 25 `atera.api.*` operations with input and output types."
+description: "Atera API reference for Tickets: 26 `atera.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -112,7 +112,7 @@ await corsair.atera.api.tickets.addRelation({ ticketId: 8841, RelatedTicketId: 8
 
 `tickets.addWorkHours`
 
-Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back.
+Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.
 
 **Risk:** `destructive`
 
@@ -1180,6 +1180,37 @@ await corsair.atera.api.tickets.reply({ ticketId: 8841, CommentText: 'We replace
 
 ---
 
+## setStatus
+
+`tickets.setStatus`
+
+Set the status of a ticket, by a name from tickets.listStatuses. Atera may email the contact about it. Deleted and Merged are refused: to delete a ticket, use tickets.delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.tickets.setStatus({ ticketId: 8841, TicketStatus: 'Resolved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `TicketStatus` | `string` | Yes | Name of a status, from tickets.listStatuses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
 ## summarizeSiteDurations
 
 `tickets.summarizeSiteDurations`
@@ -1230,12 +1261,12 @@ await corsair.atera.api.tickets.summarizeSiteDurations({
 
 `tickets.update`
 
-Change the title, status, type, priority, impact or technician of a ticket. The account's automation rules may message the contact.
+Change the title, type, priority, impact or technician of a ticket. Atera may email the contact about the change. For the status use tickets.setStatus.
 
 **Risk:** `write`
 
 ```ts
-await corsair.atera.api.tickets.update({ ticketId: 8841, TicketStatus: 'Pending' });
+await corsair.atera.api.tickets.update({ ticketId: 8841, TicketPriority: 'High' });
 ```
 
 **Input**
@@ -1244,11 +1275,10 @@ await corsair.atera.api.tickets.update({ ticketId: 8841, TicketStatus: 'Pending'
 |------|------|----------|-------------|
 | `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
 | `TicketTitle` | `string \| null` | No | — |
-| `TicketStatus` | `string \| null` | No | Name of a status, from tickets.listStatuses |
 | `TicketType` | `Incident \| Problem \| Request \| Change` | No | — |
 | `TicketPriority` | `Low \| Medium \| High \| Critical` | No | — |
 | `TicketImpact` | `NoImpact \| SiteDown \| ServerIssue \| Minor \| Major \| Crisis` | No | — |
-| `TechnicianContactID` | `string \| number \| null` | No | Id of a technician, as in the tickets they work on. Or give TechnicianEmail |
+| `TechnicianContactID` | `string \| number` | No | Id of a technician, as in the tickets they work on. Or give TechnicianEmail |
 | `TechnicianEmail` | `string \| null` | No | Email of a technician, instead of the id |
 
 

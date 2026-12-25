@@ -31,9 +31,9 @@ pnpm add @corsair-dev/atera
 | `contacts.delete` | `atera.api.contacts.delete` | `destructive` | Delete a contact. |
 | `contacts.get` | `atera.api.contacts.get` | `read` | Get one contact. |
 | `contacts.list` | `atera.api.contacts.list` | `read` | List contacts, or search by part of an email or phone number. A part matches every contact that contains it, so compare the whole email yourself. |
-| `contacts.setAccess` | `atera.api.contacts.setAccess` | `destructive` | Archive a contact, ignore their messages, or make them a contact person. Read the contact with contacts.get afterwards, because Atera does not list Archived among the fields that can be changed. |
-| `contacts.update` | `atera.api.contacts.update` | `write` | Change the name, job title, phone, customer or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one. |
-| `contracts.create` | `atera.api.contracts.create` | `destructive` | Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly. |
+| `contacts.setAccess` | `atera.api.contacts.setAccess` | `destructive` | Archive a contact, ignore their messages, move them to another customer, or make them a contact person, who sees all tickets of the customer in the portal. Read the contact with contacts.get afterwards, because Atera does not list Archived and the customer among the fields that can be changed. |
+| `contacts.update` | `atera.api.contacts.update` | `write` | Change the name, job title, phone or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one. |
+| `contracts.create` | `atera.api.contracts.create` | `destructive` | Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly, with all its values. |
 | `contracts.get` | `atera.api.contracts.get` | `read` | Get one contract. |
 | `contracts.list` | `atera.api.contracts.list` | `read` | List contracts. |
 | `contracts.listForCustomer` | `atera.api.contracts.listForCustomer` | `read` | List the contracts of a customer. |
@@ -117,7 +117,7 @@ pnpm add @corsair-dev/atera
 | `tickets.addContactComment` | `atera.api.tickets.addContactComment` | `destructive` | Add a comment in the name of a contact. The account's automation rules may message the contact. |
 | `tickets.addInternalNote` | `atera.api.tickets.addInternalNote` | `write` | Add an internal comment of a technician to a ticket. The contact does not see it. |
 | `tickets.addRelation` | `atera.api.tickets.addRelation` | `write` | Link a ticket to another one as parent or child. |
-| `tickets.addWorkHours` | `atera.api.tickets.addWorkHours` | `destructive` | Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. |
+| `tickets.addWorkHours` | `atera.api.tickets.addWorkHours` | `destructive` | Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored. |
 | `tickets.create` | `atera.api.tickets.create` | `destructive` | Create a ticket for a contact. Atera has a preset rule that emails the contact about a new ticket. With EndUserEmail and a name instead of EndUserID, a new contact is made. TechnicianContactID -1 hands the ticket to Autopilot, which then answers the contact by itself. |
 | `tickets.delete` | `atera.api.tickets.delete` | `destructive` | Delete a ticket. |
 | `tickets.get` | `atera.api.tickets.get` | `read` | Get one ticket. |
@@ -137,8 +137,9 @@ pnpm add @corsair-dev/atera
 | `tickets.listWorkHours` | `atera.api.tickets.listWorkHours` | `read` | List the work hour records of a ticket. |
 | `tickets.removeRelation` | `atera.api.tickets.removeRelation` | `write` | Take the parent or child link off a ticket. Both tickets stay. |
 | `tickets.reply` | `atera.api.tickets.reply` | `destructive` | Add a comment of a technician that the contact can see. The account's automation rules may message the contact. |
+| `tickets.setStatus` | `atera.api.tickets.setStatus` | `destructive` | Set the status of a ticket, by a name from tickets.listStatuses. Atera may email the contact about it. Deleted and Merged are refused: to delete a ticket, use tickets.delete. |
 | `tickets.summarizeSiteDurations` | `atera.api.tickets.summarizeSiteDurations` | `read` | Add up the billable hours of several tickets, on site and off site. |
-| `tickets.update` | `atera.api.tickets.update` | `write` | Change the title, status, type, priority, impact or technician of a ticket. The account's automation rules may message the contact. |
+| `tickets.update` | `atera.api.tickets.update` | `write` | Change the title, type, priority, impact or technician of a ticket. Atera may email the contact about the change. For the status use tickets.setStatus. |
 | `workHours.list` | `atera.api.workHours.list` | `read` | List work hour records of all tickets, or those in a period. |
 
 ## Auth

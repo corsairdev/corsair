@@ -13,7 +13,7 @@ Part of the [Atera API reference](/plugins/atera/api), which lists every operati
 
 `contracts.create`
 
-Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly.
+Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly, with all its values.
 
 **Risk:** `destructive`
 
@@ -21,9 +21,11 @@ Create a contract that decides how a customer is billed. Give the block that bel
 await corsair.atera.api.contracts.create({
 	ContractName: 'Support by the hour',
 	CustomerID: 312,
+	Default: false,
+	Active: true,
+	Taxable: false,
 	ContractType: 'Hourly',
 	SLAId: 3,
-	Active: true,
 	HourlyContract: { HourlyRateID: 14, BillingPeriod: 'Monthly' },
 });
 ```
@@ -33,13 +35,13 @@ await corsair.atera.api.contracts.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ContractName` | `string` | Yes | — |
-| `SLAId` | `string \| number` | No | SLA id, as in the contracts of the account |
+| `SLAId` | `string \| number` | No | SLA id, as in the contracts of the account. Atera does not say what it uses when it is left out |
 | `CustomerID` | `string \| number` | Yes | Customer id, from customers.list |
-| `Default` | `boolean` | No | — |
+| `Default` | `boolean` | Yes | — |
 | `StartDate` | `string \| null` | No | — |
 | `EndDate` | `string \| null` | No | — |
-| `Active` | `boolean` | No | — |
-| `Taxable` | `boolean` | No | — |
+| `Active` | `boolean` | Yes | — |
+| `Taxable` | `boolean` | Yes | — |
 | `TaxId` | `string \| number \| null` | No | — |
 | `ContractType` | `RetainerFlatFee \| BlockHours \| Hourly \| RemoteMonitoring \| BlockMoney \| ProjectOneTimeFee \| ProjectHourlyRate \| OnlineBackup` | Yes | — |
 | `Notes` | `string \| null` | No | — |
@@ -57,9 +59,9 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  RateID?: string | number,
+  RateID: string | number,
   Quantity?: number | null,
-  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+  BillingPeriod: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
 }
 ```
 </Accordion>
@@ -68,9 +70,9 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  HourlyRateID?: string | number,
+  HourlyRateID: string | number,
   AdditionalRateIDs?: (string | number)[] | null,
-  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
+  BillingPeriod: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand
 }
 ```
 </Accordion>
@@ -79,10 +81,10 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  BillingPeriod: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
   HoursIncluded?: number | null,
-  CommitRollover?: boolean,
-  HourlyRateID?: string | number,
+  CommitRollover: boolean,
+  HourlyRateID: string | number,
   OverageRateID?: string | number | null
 }
 ```
@@ -92,10 +94,10 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  ContractAmountRateID?: string | number,
-  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
-  CommitRollover?: boolean,
-  HourlyRateID?: string | number,
+  ContractAmountRateID: string | number,
+  BillingPeriod: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  CommitRollover: boolean,
+  HourlyRateID: string | number,
   OverageRateID?: string | number | null
 }
 ```
@@ -105,9 +107,9 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  CountBy?: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
-  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
-  PerDeviceRateID?: string | number
+  CountBy: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
+  BillingPeriod: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  PerDeviceRateID: string | number
 }
 ```
 </Accordion>
@@ -116,9 +118,9 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  CountBy?: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
-  BillingPeriod?: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
-  PerGBRateID?: string | number
+  CountBy: PCAgents | ServerAgents | OtherDevices | AgentsOnly | All | PCsTotalGB | ServersTotalGB | TotalGB | MacAgents,
+  BillingPeriod: EndOfContractDuration | Weekly | BiWeekly | Monthly | Quarterly | TwiceAYear | Yearly | OnDemand,
+  PerGBRateID: string | number
 }
 ```
 </Accordion>
@@ -127,7 +129,7 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  TotalAmountRateId?: string | number
+  TotalAmountRateId: string | number
 }
 ```
 </Accordion>
@@ -136,7 +138,7 @@ await corsair.atera.api.contracts.create({
 
 ```text
 {
-  TotalAmountRateId?: string | number,
+  TotalAmountRateId: string | number,
   AdditionalRateIDs?: (string | number)[] | null
 }
 ```

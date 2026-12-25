@@ -159,7 +159,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, job title, phone, customer or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one.',
+			'Change the name, job title, phone or department of a contact. Atera names first name, last name, job title and phone as the fields that can be changed, so read the contact with contacts.get afterwards when you change another one.',
 	},
 	'contacts.setAccess': {
 		method: 'PUT',
@@ -167,7 +167,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Archive a contact, ignore their messages, or make them a contact person. Read the contact with contacts.get afterwards, because Atera does not list Archived among the fields that can be changed.',
+			'Archive a contact, ignore their messages, move them to another customer, or make them a contact person, who sees all tickets of the customer in the portal. Read the contact with contacts.get afterwards, because Atera does not list Archived and the customer among the fields that can be changed.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -190,7 +190,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly.',
+			'Create a contract that decides how a customer is billed. Give the block that belongs to ContractType, such as HourlyContract for Hourly, with all its values.',
 	},
 	'contracts.get': {
 		method: 'GET',
@@ -814,7 +814,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Change the title, status, type, priority, impact or technician of a ticket. The account's automation rules may message the contact.",
+			'Change the title, type, priority, impact or technician of a ticket. Atera may email the contact about the change. For the status use tickets.setStatus.',
+	},
+	'tickets.setStatus': {
+		method: 'PUT',
+		path: '/api/v3/tickets/{ticketId}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Set the status of a ticket, by a name from tickets.listStatuses. Atera may email the contact about it. Deleted and Merged are refused: to delete a ticket, use tickets.delete.',
 	},
 	'tickets.delete': {
 		method: 'DELETE',
@@ -903,7 +911,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back.',
+			'Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.',
 	},
 	'tickets.summarizeSiteDurations': {
 		method: 'POST',
