@@ -34,6 +34,7 @@ const ownKeys = new Set<PropertyKey>([
 	'id',
 	'ids',
 	'inputs',
+	'isClusteringKey',
 	'isPartitionKey',
 	'isPrimary',
 	'jobParameters',

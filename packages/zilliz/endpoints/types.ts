@@ -1345,7 +1345,7 @@ export const zillizEndpointInputSchemas = {
 									),
 								fields: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											fieldName: z
 												.string()
 												.describe(
@@ -1440,7 +1440,7 @@ export const zillizEndpointInputSchemas = {
 												),
 											fields: z
 												.array(
-													z.looseObject({
+													z.strictObject({
 														fieldName: z
 															.json()
 															.describe(
@@ -1517,6 +1517,7 @@ export const zillizEndpointInputSchemas = {
 															.describe(
 																'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 															),
+														isClusteringKey: z.json().optional(),
 													}),
 												)
 												.optional()
@@ -1595,6 +1596,7 @@ export const zillizEndpointInputSchemas = {
 												.describe(
 													'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 												),
+											isClusteringKey: z.boolean().optional(),
 										}),
 									)
 									.optional()
@@ -1650,7 +1652,7 @@ export const zillizEndpointInputSchemas = {
 												),
 											fields: z
 												.array(
-													z.looseObject({
+													z.strictObject({
 														fieldName: z
 															.json()
 															.describe(
@@ -1727,6 +1729,7 @@ export const zillizEndpointInputSchemas = {
 															.describe(
 																'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 															),
+														isClusteringKey: z.json().optional(),
 													}),
 												)
 												.describe(
@@ -1772,13 +1775,20 @@ export const zillizEndpointInputSchemas = {
 								enableDynamicField: z.boolean().optional(),
 								fields: z
 									.array(
-										z.looseObject({
+										z.strictObject({
 											fieldName: z.string().optional(),
 											dataType: z.string().optional(),
 											isPrimary: z.boolean().optional(),
 											elementTypeParams: z
 												.looseObject({ dim: z.string().optional() })
 												.optional(),
+											description: z.string().optional(),
+											nullable: z.boolean().optional(),
+											elementNullable: z.boolean().optional(),
+											defaultValue: z.json().optional(),
+											externalField: z.string().optional(),
+											isPartitionKey: z.boolean().optional(),
+											isClusteringKey: z.boolean().optional(),
 										}),
 									)
 									.optional(),
@@ -1947,7 +1957,7 @@ export const zillizEndpointInputSchemas = {
 								),
 							fields: z
 								.array(
-									z.looseObject({
+									z.strictObject({
 										fieldName: z
 											.string()
 											.describe(
@@ -2042,7 +2052,7 @@ export const zillizEndpointInputSchemas = {
 											),
 										fields: z
 											.array(
-												z.looseObject({
+												z.strictObject({
 													fieldName: z
 														.json()
 														.describe(
@@ -2119,6 +2129,7 @@ export const zillizEndpointInputSchemas = {
 														.describe(
 															'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 														),
+													isClusteringKey: z.json().optional(),
 												}),
 											)
 											.optional()
@@ -2195,6 +2206,7 @@ export const zillizEndpointInputSchemas = {
 											.describe(
 												'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 											),
+										isClusteringKey: z.boolean().optional(),
 									}),
 								)
 								.optional()
@@ -2262,7 +2274,7 @@ export const zillizEndpointInputSchemas = {
 											),
 										fields: z
 											.array(
-												z.looseObject({
+												z.strictObject({
 													fieldName: z
 														.json()
 														.describe(
@@ -2339,6 +2351,7 @@ export const zillizEndpointInputSchemas = {
 														.describe(
 															'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 														),
+													isClusteringKey: z.json().optional(),
 												}),
 											)
 											.describe(
@@ -2836,7 +2849,7 @@ export const zillizEndpointInputSchemas = {
 						.describe('Type parameters of the field, such as mmap settings.'),
 					fields: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								fieldName: z
 									.string()
 									.describe(
@@ -2982,6 +2995,7 @@ export const zillizEndpointInputSchemas = {
 									.describe(
 										'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 									),
+								isClusteringKey: z.boolean().optional(),
 							}),
 						)
 						.optional()
@@ -3060,7 +3074,7 @@ export const zillizEndpointInputSchemas = {
 				.describe('A field schema object.'),
 		}),
 	}),
-	// Open JSON in arrayElement, typeParams: the API leaves the shape to the customer or does not document it.
+	// Open JSON in defaultValue, arrayElement, typeParams: the API leaves the shape to the customer or does not document it.
 	'collections.addStructField': z.strictObject({
 		body: z.strictObject({
 			dbName: z
@@ -3141,7 +3155,7 @@ export const zillizEndpointInputSchemas = {
 						),
 					fields: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								fieldName: z.string().optional(),
 								dataType: z.string().optional(),
 								elementDataType: z.string().optional(),
@@ -3150,6 +3164,14 @@ export const zillizEndpointInputSchemas = {
 										max_length: z.union([z.number(), z.string()]).optional(),
 									})
 									.optional(),
+								description: z.string().optional(),
+								nullable: z.boolean().optional(),
+								elementNullable: z.boolean().optional(),
+								defaultValue: z.json().optional(),
+								externalField: z.string().optional(),
+								isPrimary: z.boolean().optional(),
+								isPartitionKey: z.boolean().optional(),
+								isClusteringKey: z.boolean().optional(),
 							}),
 						)
 						.optional(),
@@ -3466,7 +3488,7 @@ export const zillizEndpointInputSchemas = {
 						.describe('Type parameters of the field, such as mmap settings.'),
 					fields: z
 						.array(
-							z.looseObject({
+							z.strictObject({
 								fieldName: z
 									.string()
 									.describe(
@@ -3612,6 +3634,7 @@ export const zillizEndpointInputSchemas = {
 									.describe(
 										'The type schema of an Array<Array<T>> nested-array sub-field. Every node must set exactly one of leafType and arrayElement, and every array node must carry its own max_capacity in typeParams.',
 									),
+								isClusteringKey: z.boolean().optional(),
 							}),
 						)
 						.optional()
@@ -7021,7 +7044,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('Maximum number of items per page (1 to 100). Default 10.'),
+			.describe('Maximum number of items per page (1 to 100).'),
 	}),
 	'modelIntegrations.get': z.strictObject({
 		integrationId: segment.describe('ID of the model integration.'),
@@ -7166,7 +7189,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('Maximum records per page. Default 10.'),
+			.describe('Maximum records per page.'),
 	}),
 	'encryptionKeys.get': z.strictObject({
 		integrationId: segment.describe(
@@ -7628,7 +7651,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page. Default 10.'),
+			.describe('The number of items to return per page.'),
 	}),
 	'access.listGroupMembers': z.strictObject({
 		groupId: segment.describe('The SCIM group ID.'),
@@ -7642,7 +7665,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page. Default 10.'),
+			.describe('The number of items to return per page.'),
 	}),
 	'access.listGroupRoles': z.strictObject({
 		groupId: segment.describe('The SCIM group ID.'),
@@ -7680,7 +7703,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page. Default 10.'),
+			.describe('The number of items to return per page.'),
 	}),
 	'cloudRoles.get': z.strictObject({
 		roleId: segment.describe('The role ID.'),
@@ -7700,7 +7723,7 @@ export const zillizEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.max(100)
-			.describe('The number of items to return per page. Default 10.'),
+			.describe('The number of items to return per page.'),
 	}),
 	'cloudRoles.create': z.strictObject({
 		body: z.strictObject({

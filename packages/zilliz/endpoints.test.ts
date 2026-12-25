@@ -573,6 +573,33 @@ it('refuses row IDs that lost digits, and takes them as text', async () => {
 		'"449503829274509313"',
 	);
 });
+it('refuses a misspelled field setting and takes the ones the server knows', async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () => Response.json({ code: 0, data: {} }));
+	const make = (extra: object) =>
+		call('collections.create', {
+			body: {
+				collectionName: 'x',
+				schema: {
+					fields: [
+						{ fieldName: 'id', dataType: 'Int64', isPrimary: true },
+						{
+							fieldName: 'note',
+							dataType: 'VarChar',
+							elementTypeParams: { max_length: '100' },
+							...extra,
+						},
+					],
+				},
+			},
+		});
+	await expect(make({ nullabble: true })).rejects.toThrow(
+		'Invalid Zilliz collections.create',
+	);
+	expect(mock).not.toHaveBeenCalled();
+	await make({ nullable: true, defaultValue: 'none', description: 'A note' });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
 it('looks up a refresh job by its exact number, and reads a collection with a function', async () => {
 	const mock = intercept();
 	mock
