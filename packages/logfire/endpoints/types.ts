@@ -368,10 +368,7 @@ const slosCreateInput = z.strictObject({
 		target_percent: z
 			.string()
 			.regex(/^\d{1,2}(\.\d+)?$/)
-			.describe('Between 0 and 100, as text, such as 99.9.')
-			.describe(
-				'Target percentage strictly between 0 and 100 (for example, "99.9").',
-			),
+			.describe('Between 0 and 100, as text, such as 99.9.'),
 		rolling_window_seconds: z.number().int().min(3600).max(7776000),
 		environments: z.array(z.string()).optional(),
 		alerts: z
@@ -387,10 +384,7 @@ const slosCreateInput = z.strictObject({
 					.optional(),
 			})
 			.describe('Channels for each alert. One you leave out tells nobody.')
-			.optional()
-			.describe(
-				'Delivery per burn-rate tier alert. An unknown tier key is rejected.',
-			),
+			.optional(),
 	}),
 });
 const slosUpdateInput = z.strictObject({

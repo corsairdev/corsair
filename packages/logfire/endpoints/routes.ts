@@ -142,7 +142,8 @@ export const routes = {
 		path: '/api/v1/projects/{project_id}/dashboards/{dashboard_id}/versions/',
 		query: [],
 		riskLevel: 'read',
-		description: 'List the earlier versions of a dashboard.',
+		description:
+			'List the earlier versions of a dashboard. Logfire keeps the last 50.',
 	},
 	'dashboards.getVersion': {
 		method: 'GET',
@@ -377,7 +378,8 @@ export const routes = {
 		path: '/api/v1/projects/{project_id}/write-tokens/{token_id}/',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'End a token at once. Everything that uses it stops working.',
+		description:
+			'End a token at once. Everything that uses it stops working. Logfire refuses for the token of a frontend application.',
 		empty: true,
 	},
 	'readTokens.list': {

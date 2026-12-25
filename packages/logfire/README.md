@@ -27,7 +27,7 @@ pnpm add @corsair-dev/logfire
 | `dashboards.get` | `logfire.api.dashboards.get` | `read` | Read one dashboard with its panels and queries. |
 | `dashboards.getVersion` | `logfire.api.dashboards.getVersion` | `read` | Read an earlier version of a dashboard. |
 | `dashboards.list` | `logfire.api.dashboards.list` | `read` | List the dashboards of a project. |
-| `dashboards.listVersions` | `logfire.api.dashboards.listVersions` | `read` | List the earlier versions of a dashboard. |
+| `dashboards.listVersions` | `logfire.api.dashboards.listVersions` | `read` | List the earlier versions of a dashboard. Logfire keeps the last 50. |
 | `dashboards.restoreVersion` | `logfire.api.dashboards.restoreVersion` | `destructive` | Make an earlier version of a dashboard the current one. The present one stays in the versions. Saved panel positions are lost. |
 | `dashboards.update` | `logfire.api.dashboards.update` | `destructive` | Change the name or the whole definition of a dashboard. A definition replaces the old one, also on a dashboard that Terraform or another tool manages. Send the version you read, so that you do not overwrite a newer one. dashboards.restoreVersion takes it back. |
 | `invitations.create` | `logfire.api.invitations.create` | `destructive` | Make a link with which people can join the organization. Anyone who has it can use it, up to max_usage_count people. |
@@ -61,7 +61,7 @@ pnpm add @corsair-dev/logfire
 | `variables.setRollout` | `logfire.api.variables.setRollout` | `destructive` | Change which versions of a variable apps get, and how often. Running apps change at once. |
 | `writeTokens.create` | `logfire.api.writeTokens.create` | `destructive` | Make a token that can send data to a project. The reply shows it once, and whoever has it can use it. |
 | `writeTokens.list` | `logfire.api.writeTokens.list` | `read` | List the tokens that send data to a project. The tokens themselves are not shown. |
-| `writeTokens.revoke` | `logfire.api.writeTokens.revoke` | `destructive` | End a token at once. Everything that uses it stops working. |
+| `writeTokens.revoke` | `logfire.api.writeTokens.revoke` | `destructive` | End a token at once. Everything that uses it stops working. Logfire refuses for the token of a frontend application. |
 
 ## Auth
 
