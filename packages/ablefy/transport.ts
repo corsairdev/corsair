@@ -333,6 +333,8 @@ export async function run(
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {
 		checked(parse(text));
+		if (!text.trim())
+			throw new Error(`ablefy ${id}: the answer is empty.${warning}`);
 		return text;
 	}
 	if (route.empty && !text.trim()) return null;

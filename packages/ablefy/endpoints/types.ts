@@ -18,6 +18,20 @@ const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
+/** Records added with include. order_rate_prices are the payment lines: orders.refund takes their ids. */
+const included = z.looseObject({
+	id: id,
+	type: z.string(),
+	attributes: z
+		.looseObject({
+			order_rate_id: id.nullish(),
+			amount: count.nullish(),
+			state: text.nullish(),
+			refunded_amount: count.nullish(),
+			refundable_amount: count.nullish(),
+		})
+		.nullish(),
+});
 /** A session is of use only with its link. */
 const session = z.looseObject({
 	data: z.looseObject({
@@ -982,6 +996,7 @@ export const ablefyEndpointOutputSchemas = {
 		),
 		links: z.looseObject({ next: text.nullish() }).nullish(),
 		meta: map.nullish(),
+		included: z.array(included).nullish(),
 	}),
 	'orders.get': z.looseObject({
 		data: z.looseObject({
@@ -1033,6 +1048,7 @@ export const ablefyEndpointOutputSchemas = {
 			relationships: map.nullish(),
 		}),
 		meta: map.nullish(),
+		included: z.array(included).nullish(),
 	}),
 	'orders.cancel': z.looseObject({
 		data: z.looseObject({

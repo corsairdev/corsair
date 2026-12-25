@@ -272,7 +272,7 @@ async function signIn(account: Account) {
 function origin(raw: unknown) {
 	const address = hidden(raw);
 	return typeof address === 'string'
-		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?].+$/i, '$1/[set]')
+		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?][\s\S]+$/i, '$1/[set]')
 		: address;
 }
 

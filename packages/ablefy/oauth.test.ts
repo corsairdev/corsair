@@ -124,3 +124,57 @@ it.each(['managed', 'oauth_2'] as const)(
 		await expect(build({ authType: 'api_key' })).rejects.toThrow();
 	},
 );
+
+describe('a refused token', () => {
+	// Set again for each test, because the cleanup above removes it.
+	let mock: jest.SpyInstance<Promise<Response>, Parameters<typeof fetch>>;
+	beforeEach(() => {
+		mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('offline'));
+	});
+	const refused = () => new Response(null, { status: 401 });
+	const run = (id: 'refund' | 'cancel', renew?: () => Promise<string>) => {
+		const { endpoints } = ablefy({ authType: 'oauth_2' });
+		// Only what the endpoint reads from its context.
+		const ctx = {
+			key: JSON.stringify({ token: 'old' }),
+			_refreshAuth: renew,
+		} as never;
+		return id === 'cancel'
+			? endpoints!.orders.cancel(ctx, { id: 1 })
+			: endpoints!.orders.refund(ctx, {
+					rate_prices: [{ id: '5', refund_amount: 9 }],
+				});
+	};
+	it('is renewed once, and only the refused change is sent again', async () => {
+		for (const id of ['refund', 'cancel'] as const) {
+			const renew = jest.fn(async () => JSON.stringify({ token: 'new' }));
+			mock
+				.mockReset()
+				.mockResolvedValueOnce(refused())
+				.mockResolvedValueOnce(Response.json({ data: { id: '1' } }));
+			await expect(run(id, renew)).resolves.toBeDefined();
+			expect(renew).toHaveBeenCalledTimes(1);
+			const [first, second] = mock.mock.calls;
+			expect(second![0]).toEqual(first![0]);
+			expect(second![1]?.body).toBe(first![1]?.body);
+			expect(new Headers(second![1]?.headers).get('Authorization')).toBe(
+				'Bearer new',
+			);
+		}
+	});
+	it('stays refused after one renewal, and other failures are not repeated', async () => {
+		const renew = jest.fn(async () => JSON.stringify({ token: 'new' }));
+		mock.mockReset().mockImplementation(async () => refused());
+		await expect(run('refund', renew)).rejects.toMatchObject({ status: 401 });
+		expect(mock).toHaveBeenCalledTimes(2);
+		expect(renew).toHaveBeenCalledTimes(1);
+		for (const status of [403, 422, 503]) {
+			mock.mockReset().mockResolvedValue(new Response(null, { status }));
+			await expect(run('refund', renew)).rejects.toMatchObject({ status });
+			expect(mock).toHaveBeenCalledTimes(1);
+		}
+		expect(renew).toHaveBeenCalledTimes(1);
+	});
+});

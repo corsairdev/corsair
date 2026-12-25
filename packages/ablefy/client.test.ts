@@ -258,3 +258,34 @@ test('never adds a seller from the options to a saved account', async () => {
 		clientSecret: 'saved-secret',
 	});
 });
+
+test('gives the payment lines a refund needs', async () => {
+	const { orders } = partner();
+	// https://developer.ablefy.io/docs/guides/automate-support
+	const line = {
+		id: '1010349',
+		type: 'order_rate_prices',
+		attributes: {
+			order_rate_id: 959991,
+			amount: 49.0,
+			state: 'paid',
+			refunded_amount: 0.0,
+			refundable_amount: 49.0,
+		},
+	};
+	mock
+		.mockResolvedValueOnce(granted('session-lines'))
+		.mockResolvedValueOnce(json({ data: [], included: [line] }))
+		.mockResolvedValueOnce(json({ data: { id: '1' }, included: [line] }))
+		.mockResolvedValueOnce(json({ data: { id: '7712' } }));
+	const include = ['order_rate_prices'] as const;
+	const list = await orders.list({ include: [...include] });
+	// Typed: no cast is needed to read a line.
+	const amounts = list.included?.map((l) => l.attributes?.refundable_amount);
+	expect(amounts).toEqual([49]);
+	const { included } = await orders.get({ id: 1, include: [...include] });
+	expect(included).toEqual([line]);
+	const [{ id }] = included as [typeof line];
+	await orders.refund({ rate_prices: [{ id, refund_amount: 49 }] });
+	expect(String(mock.mock.calls[3]![1]?.body)).toContain('1010349');
+});
