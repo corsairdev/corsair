@@ -2,7 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { PiHoleContext } from '../index';
-import type { Route } from '../transport';
+import type { Raw, Route } from '../transport';
 import { routes } from './routes';
 import {
 	piholeEndpointInputSchemas as inputs,
@@ -20,7 +20,7 @@ const named = (keys: readonly PropertyKey[]) =>
 		.join('.');
 
 /** Nothing, or an object or a list with nothing in it. */
-const done = (raw: unknown) =>
+const done = (raw: Raw) =>
 	typeof raw === 'object' && Object.keys(raw ?? {}).length === 0;
 
 function operation<K extends Id>(
@@ -39,7 +39,7 @@ function operation<K extends Id>(
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const raw = await send(ctx.key, id, input.data as Record<string, Raw>);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change. Anything but nothing or the

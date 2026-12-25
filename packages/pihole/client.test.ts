@@ -5,26 +5,27 @@ import {
 	piholeEndpointInputSchemas as inputs,
 	piholeEndpointOutputSchemas as outputs,
 } from './index';
+import type { Raw } from './transport';
 
 const ORIGIN = 'https://pihole.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-type Call = { method?: string; url: string; body: unknown; sid: string | null };
+type Call = { method?: string; url: string; body: Raw; sid: string | null };
 let calls: Call[];
 /** Replies by method and path. A list is used up one by one, and its last one stays. */
 type Door = () => Response | Promise<Response>;
 let door: Record<string, Door | Door[]>;
 // Some replies are broken on purpose.
 const json =
-	(body: unknown, status = 200) =>
+	(body: Raw, status = 200) =>
 	() =>
 		new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
 const offline = () => {
 	throw new Error('offline');
 };
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -734,6 +735,15 @@ describe('changes to rules, lists, groups and clients', () => {
 		] as const)
 			expect((await failure(run(id, args))).message).toContain(words);
 		expect(wrote()).toEqual([]);
+		const { message } = await failure(
+			run('domains.add', {
+				type: 'deny',
+				kind: 'regex',
+				domains: ['^ads', '.*|sam@example.org'],
+			}),
+		);
+		expect(message).toContain('expression 2 of 2 fits every name');
+		expect(message).not.toContain('sam');
 		door['PUT /domains/deny/regex/.*'] = json({ domains: [everything] });
 		await run('domains.update', {
 			type: 'deny',
@@ -922,7 +932,7 @@ describe('settings', () => {
 		const up = json({ blocking: 'enabled', timer: null });
 		door['GET /dns/blocking'] = [up, up, offline, offline, offline, up];
 		await run('settings.setPrivacyLevel', { level: 2 });
-		expect((door['GET /dns/blocking'] as unknown[]).length).toBe(1);
+		expect((door['GET /dns/blocking'] as Raw[]).length).toBe(1);
 		expect(wrote()[0]?.body).toEqual({ config: { misc: { privacylevel: 2 } } });
 		expect(auth()).toEqual(['POST', 'DELETE']);
 	});
@@ -1239,6 +1249,458 @@ describe('settings', () => {
 	});
 });
 
+// Replies of a real Pi-hole, for the last day and for a period, and what comes back.
+const STATISTICS: Record<string, [reply: object, result: object][]> = {
+	'stats.summary': [
+		[
+			{
+				queries: {
+					total: 17,
+					blocked: 4,
+					percent_blocked: 23.529411,
+					unique_domains: 22,
+					forwarded: 7,
+					cached: 6,
+					frequency: 0,
+					types: {
+						A: 15,
+						AAAA: 0,
+						ANY: 0,
+						SRV: 0,
+						SOA: 0,
+						PTR: 2,
+						TXT: 0,
+						NAPTR: 0,
+						MX: 0,
+						DS: 0,
+						RRSIG: 0,
+						DNSKEY: 0,
+						NS: 0,
+						SVCB: 0,
+						HTTPS: 0,
+						OTHER: 0,
+					},
+					status: {
+						UNKNOWN: 0,
+						GRAVITY: 4,
+						FORWARDED: 7,
+						CACHE: 6,
+						REGEX: 0,
+						DENYLIST: 0,
+						EXTERNAL_BLOCKED_IP: 0,
+						EXTERNAL_BLOCKED_NULL: 0,
+						EXTERNAL_BLOCKED_NXRA: 0,
+						GRAVITY_CNAME: 0,
+						REGEX_CNAME: 0,
+						DENYLIST_CNAME: 0,
+						RETRIED: 0,
+						RETRIED_DNSSEC: 0,
+						IN_PROGRESS: 0,
+						DBBUSY: 0,
+						SPECIAL_DOMAIN: 0,
+						CACHE_STALE: 0,
+						EXTERNAL_BLOCKED_EDE15: 0,
+					},
+					replies: {
+						UNKNOWN: 0,
+						NODATA: 0,
+						NXDOMAIN: 3,
+						CNAME: 0,
+						IP: 12,
+						DOMAIN: 2,
+						RRNAME: 0,
+						SERVFAIL: 0,
+						REFUSED: 0,
+						NOTIMP: 0,
+						OTHER: 0,
+						DNSSEC: 0,
+						NONE: 0,
+						BLOB: 0,
+					},
+				},
+				clients: { active: 1, total: 1 },
+				gravity: { domains_being_blocked: 91977, last_update: 1798225804 },
+				took: 4.9e-5,
+			},
+			{
+				queries: {
+					total: 17,
+					blocked: 4,
+					percent_blocked: 23.529411,
+					unique_domains: 22,
+					forwarded: 7,
+					cached: 6,
+					frequency: 0,
+					types: { A: 15, PTR: 2 },
+					status: { GRAVITY: 4, FORWARDED: 7, CACHE: 6 },
+					replies: { NXDOMAIN: 3, IP: 12, DOMAIN: 2 },
+				},
+				clients: { active: 1, total: 1 },
+				gravity: {
+					domains_being_blocked: 91977,
+					last_update: '2026-12-25T19:10:04.000Z',
+				},
+			},
+		],
+		[
+			{
+				sum_queries: 17,
+				sum_blocked: 4,
+				percent_blocked: 23.529411,
+				total_clients: 2,
+				took: 0.000827,
+			},
+			{
+				sum_queries: 17,
+				sum_blocked: 4,
+				percent_blocked: 23.529411,
+				total_clients: 2,
+			},
+		],
+	],
+	'stats.topDomains': [
+		[
+			{
+				domains: [
+					{ domain: 'doubleclick.net', count: 2 },
+					{ domain: 'ads.google.com', count: 1 },
+					{ domain: 'adservice.google.com', count: 1 },
+				],
+				total_queries: 17,
+				blocked_queries: 4,
+				took: 7.8e-5,
+			},
+			{
+				domains: [
+					{ domain: 'doubleclick.net', count: 2 },
+					{ domain: 'ads.google.com', count: 1 },
+					{ domain: 'adservice.google.com', count: 1 },
+				],
+				total_queries: 17,
+				blocked_queries: 4,
+			},
+		],
+		[
+			{
+				domains: [
+					{ domain: 'doubleclick.net', count: 2 },
+					{ domain: 'ads.google.com', count: 1 },
+					{ domain: 'adservice.google.com', count: 1 },
+				],
+				total_queries: 17,
+				blocked_queries: 4,
+				took: 0.001055,
+			},
+			{
+				domains: [
+					{ domain: 'doubleclick.net', count: 2 },
+					{ domain: 'ads.google.com', count: 1 },
+					{ domain: 'adservice.google.com', count: 1 },
+				],
+				total_queries: 17,
+				blocked_queries: 4,
+			},
+		],
+	],
+	'stats.topClients': [
+		[
+			{
+				clients: [{ name: 'localhost', ip: '127.0.0.1', count: 17 }],
+				total_queries: 17,
+				blocked_queries: 4,
+				took: 4.9e-5,
+			},
+			{
+				clients: [{ name: 'localhost', ip: '127.0.0.1', count: 17 }],
+				total_queries: 17,
+				blocked_queries: 4,
+			},
+		],
+		[
+			{
+				clients: [
+					{ ip: '127.0.0.1', name: 'localhost', count: 12 },
+					{ ip: '127.0.0.1', name: '', count: 1 },
+				],
+				total_queries: 17,
+				blocked_queries: 4,
+				took: 0.00105,
+			},
+			{
+				clients: [
+					{ ip: '127.0.0.1', name: 'localhost', count: 12 },
+					{ ip: '127.0.0.1', count: 1 },
+				],
+				total_queries: 17,
+				blocked_queries: 4,
+			},
+		],
+	],
+	'stats.upstreams': [
+		[
+			{
+				upstreams: [
+					{
+						ip: 'blocklist',
+						name: 'blocklist',
+						port: -1,
+						count: 4,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: 'cache',
+						name: 'cache',
+						port: -1,
+						count: 6,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: '8.8.8.8',
+						name: 'dns.google',
+						port: 53,
+						count: 7,
+						statistics: { response: 0.022197, variance: 0.008817 },
+					},
+				],
+				total_queries: 17,
+				forwarded_queries: 7,
+				took: 7.3e-5,
+			},
+			{
+				upstreams: [
+					{
+						ip: 'blocklist',
+						name: 'blocklist',
+						port: -1,
+						count: 4,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: 'cache',
+						name: 'cache',
+						port: -1,
+						count: 6,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: '8.8.8.8',
+						name: 'dns.google',
+						port: 53,
+						count: 7,
+						statistics: { response: 0.022197, variance: 0.008817 },
+					},
+				],
+				total_queries: 17,
+				forwarded_queries: 7,
+			},
+		],
+		[
+			{
+				upstreams: [
+					{
+						ip: '8.8.8.8',
+						name: '',
+						port: 53,
+						count: 7,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: 'cache',
+						name: 'cache',
+						port: -1,
+						count: 6,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: 'blocklist',
+						name: 'blocklist',
+						port: -1,
+						count: 4,
+						statistics: { response: 0, variance: 0 },
+					},
+				],
+				forwarded_queries: 7,
+				total_queries: 17,
+				took: 0.000934,
+			},
+			{
+				upstreams: [
+					{
+						ip: '8.8.8.8',
+						port: 53,
+						count: 7,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: 'cache',
+						name: 'cache',
+						port: -1,
+						count: 6,
+						statistics: { response: 0, variance: 0 },
+					},
+					{
+						ip: 'blocklist',
+						name: 'blocklist',
+						port: -1,
+						count: 4,
+						statistics: { response: 0, variance: 0 },
+					},
+				],
+				forwarded_queries: 7,
+				total_queries: 17,
+			},
+		],
+	],
+	'stats.queryTypes': [
+		[
+			{
+				types: {
+					A: 15,
+					AAAA: 0,
+					ANY: 0,
+					SRV: 0,
+					SOA: 0,
+					PTR: 2,
+					TXT: 0,
+					NAPTR: 0,
+					MX: 0,
+					DS: 0,
+					RRSIG: 0,
+					DNSKEY: 0,
+					NS: 0,
+					SVCB: 0,
+					HTTPS: 0,
+					OTHER: 0,
+				},
+				took: 3.5e-5,
+			},
+			{ types: { A: 15, PTR: 2 } },
+		],
+		[
+			{
+				types: {
+					A: 15,
+					AAAA: 0,
+					ANY: 0,
+					SRV: 0,
+					SOA: 0,
+					PTR: 2,
+					TXT: 0,
+					NAPTR: 0,
+					MX: 0,
+					DS: 0,
+					RRSIG: 0,
+					DNSKEY: 0,
+					NS: 0,
+					SVCB: 0,
+					HTTPS: 0,
+					OTHER: 0,
+				},
+				took: 0.000607,
+			},
+			{ types: { A: 15, PTR: 2 } },
+		],
+	],
+	'history.get': [
+		[
+			{
+				history: [
+					{
+						timestamp: 1798224900,
+						total: 0,
+						cached: 0,
+						blocked: 0,
+						forwarded: 0,
+					},
+					{
+						timestamp: 1798225500,
+						total: 0,
+						cached: 0,
+						blocked: 0,
+						forwarded: 0,
+					},
+					{
+						timestamp: 1798226100,
+						total: 17,
+						cached: 6,
+						blocked: 4,
+						forwarded: 7,
+					},
+				],
+				took: 0.000199,
+			},
+			{
+				history: [
+					{
+						timestamp: '2026-12-25T19:15:00.000Z',
+						total: 17,
+						cached: 6,
+						blocked: 4,
+						forwarded: 7,
+					},
+				],
+			},
+		],
+		[
+			{
+				history: [
+					{
+						timestamp: 1798225800,
+						total: 17,
+						cached: 6,
+						blocked: 4,
+						forwarded: 7,
+					},
+				],
+				took: 0.000633,
+			},
+			{
+				history: [
+					{
+						timestamp: '2026-12-25T19:10:00.000Z',
+						total: 17,
+						cached: 6,
+						blocked: 4,
+						forwarded: 7,
+					},
+				],
+			},
+		],
+	],
+	'history.byClient': [
+		[
+			{
+				history: [
+					{ timestamp: 1798224900, data: { '127.0.0.1': 0, others: 0 } },
+					{ timestamp: 1798225500, data: { '127.0.0.1': 0, others: 0 } },
+					{ timestamp: 1798226100, data: { '127.0.0.1': 17, others: 0 } },
+				],
+				clients: { '127.0.0.1': { name: 'localhost', total: 17 } },
+				took: 0.000147,
+			},
+			{
+				history: [
+					{ timestamp: '2026-12-25T19:15:00.000Z', data: { '127.0.0.1': 17 } },
+				],
+				clients: { '127.0.0.1': { name: 'localhost', total: 17 } },
+			},
+		],
+		[
+			{
+				history: [{ timestamp: 1798225800, data: { '127.0.0.1': 17 } }],
+				clients: { '127.0.0.1': { name: 'localhost', total: 17 } },
+				took: 0.000867,
+			},
+			{
+				history: [
+					{ timestamp: '2026-12-25T19:10:00.000Z', data: { '127.0.0.1': 17 } },
+				],
+				clients: { '127.0.0.1': { name: 'localhost', total: 17 } },
+			},
+		],
+	],
+};
+
 describe('statistics and logs', () => {
 	const span = {
 		from: '2027-01-01T00:00:00Z',
@@ -1286,16 +1748,18 @@ describe('statistics and logs', () => {
 	] as const)(
 		'%s reads the last day or a period',
 		async (id, args, day, period) => {
-			door[`GET ${day.replace('/api', '').split('?')[0]}`] = json({
-				history: [],
-				types: {},
-			});
-			door[`GET ${period.replace('/api', '').split('?')[0]}`] = json({
-				history: [],
-				types: {},
-			});
-			await run(id, args);
-			await run(id, { ...args, ...span });
+			const [last, during] = STATISTICS[id]!;
+			door[`GET ${day.replace('/api', '').split('?')[0]}`] = json(last![0]);
+			door[`GET ${period.replace('/api', '').split('?')[0]}`] = json(
+				during![0],
+			);
+			const replies = [
+				await run(id, args),
+				await run(id, { ...args, ...span }),
+			];
+			expect(replies).toEqual([last![1], during![1]]);
+			for (const reply of replies)
+				expect(outputs[id].safeParse(reply).success).toBe(true);
 			const sorted = (url: string) => [
 				url.split('?')[0],
 				...(url.split('?')[1]?.split('&') ?? []).sort(),
@@ -1446,6 +1910,17 @@ describe('gravity', () => {
 
 describe('expressions', () => {
 	it.each([
+		// One alternative alone fits, at the top or in a group.
+		'(^.*$|ads)',
+		'(ads|^.*$)',
+		'^((^.*$|ads)|x)$',
+		'(^.*|ads)$',
+		'^(ads|(x|.*))$',
+		'^(ads|.*\\..*)$',
+		'^(.*\\.).*$',
+		'^.+\\..+$',
+		'(\\d|\\D)',
+		'^.+?$',
 		'.*',
 		'.',
 		'.+',
@@ -1494,6 +1969,18 @@ describe('expressions', () => {
 		expect(fitsAll(one)).toBe(true);
 	});
 	it.each([
+		// Two alternatives that leave a gap, and what Pi-hole reads in its own way.
+		'^(a*|.{40,253})$',
+		'^(.{1,3}|.{9,})$',
+		'(^a*|ads)$',
+		'x(^.*$|ads)',
+		'(^.*$)+',
+		'^a?$|',
+		'.(.\\.)',
+		'a+?',
+		'\\Qa|.*|b\\E',
+		'.{}',
+		'.{3,1}',
 		'ads',
 		'^ads[ .]example$',
 		'(\\.|^)example\\.com$',
@@ -1546,6 +2033,18 @@ describe('expressions', () => {
 			'[a-'.repeat(300),
 		])
 			fitsAll(one);
+		for (const [one, times] of [
+			['.', 10_000],
+			['a|', 5000],
+			['.*', 5000],
+			['(^.*$|a.?)', 1000],
+			['[[:a:]', 1600],
+			['a{1,2}', 1600],
+			['(', 10_000],
+			['[:', 5000],
+		] as const)
+			fitsAll(one.repeat(times));
+		fitsAll(`${'('.repeat(3300)}.*${')*'.repeat(3300)}`);
 		expect(performance.now() - start).toBeLessThan(500);
 	});
 });

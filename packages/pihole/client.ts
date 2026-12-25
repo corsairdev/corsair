@@ -2,7 +2,7 @@ import { routes } from './endpoints/routes';
 import { fitsAll } from './expressions';
 import type { Loose } from './shapes';
 import { list, record, shape } from './shapes';
-import type { Problem, Route, Target } from './transport';
+import type { Problem, Raw, Route, Target } from './transport';
 import { run } from './transport';
 import { inTurn } from './turns';
 
@@ -59,7 +59,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything.
-function problem(status: number, body: unknown): Problem {
+function problem(status: number, body: Raw): Problem {
 	const { key, message, hint } = record(record(body).error);
 	const said = [key, message, hint]
 		.filter((one) => typeof one === 'string')
@@ -77,7 +77,7 @@ function problem(status: number, body: unknown): Problem {
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Nothing answers, or a proxy in front says that nothing does. */
-const isAway = (error: unknown) =>
+const isAway = (error: Raw) =>
 	error instanceof Error &&
 	/no answer from the server|failed \(50[234]\b/.test(error.message);
 
@@ -205,7 +205,7 @@ function queue(id: Id, { kind, domain }: Loose) {
 type Tools = {
 	id: Id;
 	// The replies are checked by the output schema after `send`.
-	call: (sent: Loose, route?: Partial<Route>) => Promise<unknown>;
+	call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>;
 	read: (path: string) => Promise<Loose>;
 	stop: (why: string) => never;
 };
@@ -262,7 +262,7 @@ async function restarted({ id, read }: Tools) {
 		);
 }
 
-const same = (a: unknown, b: unknown) =>
+const same = (a: Raw, b: Raw) =>
 	String(a).toLowerCase() === String(b).toLowerCase();
 
 /** Pi-hole makes an item that it does not know, and switches it on, so a change begins with the present one. */
@@ -300,7 +300,7 @@ async function present(id: Id, args: Loose, { read, stop }: Tools) {
 }
 
 /** Pi-hole takes an unknown group, says no, and leaves the item in no group at all. */
-async function known(groups: unknown, { read, stop }: Tools) {
+async function known(groups: Raw, { read, stop }: Tools) {
 	if (!Array.isArray(groups) || !groups.length) return;
 	const reply = await read('/groups');
 	const ids = list(reply.groups).map((group) => group.id);
@@ -309,17 +309,18 @@ async function known(groups: unknown, { read, stop }: Tools) {
 		stop(`there is no group ${missing.join(', ')}. groups.list shows them`);
 }
 
+/** The expression itself stays out of the error, as it can hold a name or an address of a person. */
 function notAll(
-	kind: unknown,
-	type: unknown,
-	expressions: readonly unknown[],
+	kind: Raw,
+	type: Raw,
+	expressions: readonly Raw[],
 	{ stop }: Tools,
 ) {
 	if (kind !== 'regex') return;
-	const wide = expressions.find((one) => fitsAll(String(one)));
-	if (wide !== undefined)
+	const at = expressions.findIndex((one) => fitsAll(String(one)));
+	if (at >= 0)
 		stop(
-			`${wide} fits every name, so ${type === 'allow' ? 'nothing would be blocked any more. blocking.disable does that for a while' : 'nobody could open anything'}`,
+			`${expressions.length > 1 ? `expression ${at + 1} of ${expressions.length}` : 'the expression'} fits every name, so ${type === 'allow' ? 'nothing would be blocked any more. blocking.disable does that for a while' : 'nobody could open anything'}`,
 		);
 }
 
@@ -475,7 +476,7 @@ async function addEntry(
 }
 
 /** Three actions say how it went in the place of nothing. */
-function settled(id: Id, reply: unknown) {
+function settled(id: Id, reply: Raw) {
 	if (record(reply).status !== 'success')
 		throw new Error(
 			`Pi-hole ${id}: the answer does not say that it is done. Check the outcome before retrying.`,
@@ -483,9 +484,9 @@ function settled(id: Id, reply: unknown) {
 	return null;
 }
 
-const seconds = (value: unknown) => Date.parse(String(value)) / 1000;
+const seconds = (value: Raw) => Date.parse(String(value)) / 1000;
 
-async function perform(id: Id, args: Loose, all: Tools): Promise<unknown> {
+async function perform(id: Id, args: Loose, all: Tools): Promise<Raw> {
 	const { call, read, stop } = all;
 	if (restarts(id)) await noPause(all);
 	switch (id) {
@@ -499,7 +500,7 @@ async function perform(id: Id, args: Loose, all: Tools): Promise<unknown> {
 		case 'domains.add': {
 			await known(args.groups, all);
 			const { domains: domain, ...rest } = args;
-			notAll(args.kind, args.type, args.domains as unknown[], all);
+			notAll(args.kind, args.type, args.domains as Raw[], all);
 			return call({ ...rest, domain });
 		}
 		case 'lists.add': {

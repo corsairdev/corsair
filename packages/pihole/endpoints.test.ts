@@ -6,31 +6,31 @@ import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
 import { routes } from './endpoints/routes';
 import { pihole, piholeEndpointSchemas } from './index';
-import type { Route } from './transport';
+import type { Raw, Route } from './transport';
 
 type Id = keyof typeof piholeEndpointSchemas;
 type Case = {
 	id: Id;
 	// Arguments differ per operation.
-	args: Record<string, unknown>;
+	args: Record<string, Raw>;
 	method: string;
 	url: string;
 	// Request and reply bodies differ per operation.
-	body: unknown;
+	body: Raw;
 	encode: string;
 	accept: string;
 	status: number;
 	// Request and reply bodies differ per operation.
-	response: unknown;
+	response: Raw;
 	// Set when the plugin leaves something out of the reply on purpose.
-	expected?: unknown;
+	expected?: Raw;
 	risk: string;
 	/** Every request of an operation that takes several or builds its own. The case itself shows the one that counts. */
 	steps?: Step[];
 };
 type Step = Pick<Case, 'method' | 'url' | 'body' | 'accept' | 'status'> & {
 	// Reply bodies differ per operation. A reply that is no JSON is text, or bytes as base64.
-	response?: unknown;
+	response?: Raw;
 	text?: string;
 	base64?: string;
 	headers?: Record<string, string>;
@@ -41,7 +41,7 @@ const every: Case[] = JSON.parse(
 );
 const wire = every.filter((c) => !c.steps);
 // Request and reply bodies differ per operation.
-const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
+const examples: { id: Id; input?: Raw; output?: Raw }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
 const options = { baseUrl: 'https://pihole.example.org', key: 'fixture' };
@@ -50,10 +50,10 @@ const plugin = pihole({ ...options, permissions: { mode: 'open' } });
 const api = createCorsair({ plugins: [plugin] }).pihole
 	.api as unknown as Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
+	Record<string, (args: Raw) => Promise<Raw>>
 >;
 // The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
+const call = (id: string, args: Raw) => {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
 };
@@ -99,7 +99,7 @@ async function sent(init: RequestInit | undefined) {
 }
 // How a form carries one value, by the rules in the API reference.
 // Form values differ per operation, and each part is a name with its text or file.
-function form(name: string, value: unknown): unknown[] {
+function form(name: string, value: Raw): Raw[] {
 	if (value === null || value === undefined) return [];
 	if (Array.isArray(value)) return value.flatMap((v) => form(`${name}[]`, v));
 	if (typeof value !== 'object') return [[name, String(value)]];

@@ -1,10 +1,12 @@
+import type { Raw } from './transport';
+
 // What the server sends has passed no schema yet; it is checked by the output schema after this.
-export type Loose = Record<string, unknown>;
-export const record = (value: unknown): Loose =>
+export type Loose = Record<string, Raw>;
+export const record = (value: Raw): Loose =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Loose)
 		: {};
-export const list = (value: unknown) =>
+export const list = (value: Raw) =>
 	Array.isArray(value) ? value.map(record) : [];
 
 const TIME =
@@ -35,7 +37,7 @@ function address(text: string) {
 const moment = (value: number) =>
 	new Date(Math.round(value * 1000)).toISOString();
 
-function tidy(value: unknown): unknown {
+function tidy(value: Raw): Raw {
 	if (typeof value === 'string') return address(value);
 	if (Array.isArray(value)) return value.map(tidy);
 	if (!value || typeof value !== 'object') return value;
@@ -59,9 +61,9 @@ function tidy(value: unknown): unknown {
 	);
 }
 
-const counted = (value: unknown) =>
+const counted = (value: Raw) =>
 	Object.fromEntries(Object.entries(record(value)).filter(([, n]) => n !== 0));
-const pick = (value: unknown, ...names: string[]) =>
+const pick = (value: Raw, ...names: string[]) =>
 	Object.fromEntries(
 		names.flatMap((name) => {
 			const item = record(value)[name];
@@ -77,13 +79,13 @@ const READ = [
 	'unavailable, the last copy is in use',
 	'unavailable, and there is no copy',
 ];
-const source = (value: unknown) => {
+const source = (value: Raw) => {
 	const one = record(value);
 	return { ...one, status: READ[Number(one.status)] ?? one.status };
 };
 
 /** Why Pi-hole left an item out, in our own words. */
-const reason = (text: unknown) =>
+const reason = (text: Raw) =>
 	/already present|unique/i.test(String(text))
 		? 'it is there already'
 		: 'Pi-hole did not take it';
@@ -104,12 +106,12 @@ function added(id: string, reply: Loose) {
 	};
 }
 
-function section(reply: unknown, name: string) {
+function section(reply: Raw, name: string) {
 	return tidy(record(record(reply).config)[name]);
 }
 
 /** Leaves out what is empty, and what only the web page of Pi-hole needs. */
-export function shape(id: string, reply: unknown, args: Loose = {}): unknown {
+export function shape(id: string, reply: Raw, args: Loose = {}): Raw {
 	if (id === 'gravity.update') return gravity(reply);
 	if (!reply || typeof reply !== 'object') return reply;
 	const all = record(reply);
@@ -291,7 +293,7 @@ function domains(reply: Loose, args: Loose) {
 
 const LINES = 60;
 /** The command writes a text for a terminal, and says good or bad only in there. */
-function gravity(reply: unknown) {
+function gravity(reply: Raw) {
 	const lines = String(reply ?? '')
 		// biome-ignore lint/suspicious/noControlCharactersInRegex: colours of a terminal
 		.replace(/\u001b\[[0-9;]*[A-Za-z]/g, '')
