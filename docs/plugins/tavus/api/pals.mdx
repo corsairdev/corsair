@@ -1,0 +1,938 @@
+---
+title: "Tavus API: Pals"
+sidebarTitle: "Pals"
+description: "Tavus API reference for Pals: 16 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachTools
+
+`pals.attachTools`
+
+Lets a PAL use tools. One it has already stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.attachTools({
+	pal_id: 'p0123456789a',
+	tool_ids: ['tabc123def456'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `tool_ids` | `string[]` | Yes | Tools, from tools.list, up to 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tool_id?: string | number | null,
+  owner_id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  parameters?: Record<string, JsonValue> | null,
+  delivery?: {
+    app_message?: boolean | number | string | null,
+    api?: {
+      url?: string | number | null,
+      method?: string | number | null,
+      timeout?: number | string | null,
+      headers?: Record<string, string | number> | null,
+      auth?: {
+        type?: string | number | null,
+        token?: string | number | null,
+        username?: string | number | null,
+        password?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        location?: string | number | null,
+        secret?: string | number | null,
+        token_url?: string | number | null,
+        client_id?: string | number | null,
+        client_secret?: string | number | null,
+        scope?: string | number | null
+      } | null,
+      body_template?: Record<string, JsonValue> | null,
+      query_params?: Record<string, string | number> | null,
+      content_type?: string | number | null
+    } | null,
+    connectors?: {
+      connector_ids?: (string | number)[] | null,
+      task?: string | number | null
+    } | null
+  } | null,
+  is_system_tool?: boolean | number | string | null,
+  trigger_type?: string | number | null,
+  origin?: string | number | null,
+  on_call?: string | number | null,
+  on_resolve?: string | number | null,
+  static_filler?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkUsername
+
+`pals.checkUsername`
+
+Tells if a name for pals.setMeetingEmail is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pals.checkUsername({ username: 'acme-anna' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Part before @tavusinvite.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `boolean \| number \| string \| null` | No | — |
+| `reason` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`pals.create`
+
+Makes a PAL. It talks to nobody before a conversation starts.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.pals.create({ pal_name: 'Life Coach', default_face_id: 'r0123456789a', system_prompt: 'You are a life coach who helps people to plan their week.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_name` | `string` | Yes | Name |
+| `system_prompt` | `string` | No | Who it is and what it does |
+| `default_face_id` | `string` | Yes | Face, from faces.list |
+| `greeting` | `string` | No | What it says first |
+| `dynamic_greeting` | `boolean` | No | true makes up a greeting if there is none |
+| `languages` | `string[]` | No | Languages of its conversations. They replace the old ones |
+| `document_ids` | `string[]` | No | Documents it knows, from documents.list. They replace the old ones |
+| `document_tags` | `string[]` | No | It also knows every document with one of these tags. They replace the old ones |
+| `objectives_id` | `string` | No | Goals of its conversations, from objectives.list |
+| `guardrail_ids` | `string[]` | No | Rules it has to keep, from guardrails.list. They replace the old ones |
+| `guardrail_tags` | `string[]` | No | It also keeps every rule with one of these tags. They replace the old ones |
+| `disclosure_type` | `auto \| always \| off` | No | When it says that it is an AI. auto: only in conversations with policy eu. Tavus wants people to be told clearly, so give always unless your page says it |
+| `verbal_disclosure` | `string` | No | How it says that it is an AI |
+| `visual_disclosure` | `string` | No | How the screen says it |
+| `layers` | `object` | No | Finer settings |
+| `pipeline_mode` | `full \| echo` | No | echo only speaks what it is told |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  llm?: {
+    model?: string,
+    speculative_inference?: boolean,
+    extra_body?: {
+      temperature?: number,
+      top_p?: number
+    }
+  },
+  tts?: {
+    tts_engine?: tavus-auto | cartesia | elevenlabs | azure,
+    voice_id?: string,
+    external_voice_id?: string,
+    tts_model_name?: string,
+    pronunciation_dictionary_id?: string,
+    voice_settings?: {
+      speed?: number,
+      emotion?: string[],
+      stability?: number,
+      similarity_boost?: number,
+      style?: number,
+      use_speaker_boost?: boolean
+    }
+  },
+  stt?: {
+    stt_engine?: tavus-auto | tavus-parakeet | tavus-soniox | tavus-whisper | tavus-deepgram-medical | tavus-advanced,
+    hotwords?: string
+  },
+  conversational_flow?: {
+    turn_taking_patience?: low | medium | high,
+    pal_interruptibility?: low | medium | high,
+    voice_isolation?: audiovisual-near | audiovisual-tracking | audiovisual-far | near | off,
+    wake_phrase?: string,
+    sleep_phrase?: string,
+    idle_engagement?: off | patient | eager
+  },
+  perception?: {
+    perception_model?: raven-2 | raven-1 | raven-0 | off,
+    callouts?: off | on,
+    emotion_recognition?: auto | limited | full,
+    perception_analysis_queries?: string[],
+    visual_awareness_queries?: string[],
+    screen_awareness_queries?: string[],
+    audio_awareness_queries?: string[]
+  },
+  mcp?: {
+    connectors?: string[],
+    connector_tools?: Record<string, string[]>,
+    prompt?: string,
+    spoken_updates?: outcome | none | all,
+    visual_updates?: all | outcome | none
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | — |
+| `pal_name` | `string \| number \| null` | No | — |
+| `conferencing_email` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`pals.delete`
+
+Deletes a PAL for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.pals.delete({ pal_id: 'p0123456789a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## detachSkill
+
+`pals.detachSkill`
+
+Takes a skill away from a PAL, with its settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.detachSkill({ pal_id: 'p0123456789a', skill_id: 'presentation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `skill_id` | `string \| number` | Yes | Skill, from skills.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## detachTool
+
+`pals.detachTool`
+
+Takes a tool away from a PAL. The tool itself stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.detachTool({ pal_id: 'p0123456789a', tool_id: 'tabc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `tool_id` | `string \| number` | Yes | Tool, from tools.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pals.get`
+
+Gives a PAL with all its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pals.get({ pal_id: 'p0123456789a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number \| null` | No | — |
+| `pal_name` | `string \| number \| null` | No | — |
+| `system_prompt` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `greeting` | `string \| number \| null` | No | — |
+| `dynamic_greeting` | `boolean \| number \| string \| null` | No | — |
+| `default_face_id` | `string \| number \| null` | No | — |
+| `conferencing_email` | `string \| number \| null` | No | — |
+| `disclosure_type` | `string \| number \| null` | No | — |
+| `verbal_disclosure` | `string \| number \| null` | No | — |
+| `visual_disclosure` | `string \| number \| null` | No | — |
+| `document_ids` | `(string \| number)[] \| null` | No | — |
+| `document_tags` | `(string \| number)[] \| null` | No | — |
+| `layers` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  llm?: {
+    model?: string | number | null,
+    base_url?: string | number | null,
+    api_key?: string | number | null,
+    tools?: JsonValue[] | null,
+    headers?: Record<string, JsonValue> | null,
+    extra_body?: Record<string, JsonValue> | null
+  } | null,
+  tts?: {
+    api_key?: string | number | null,
+    tts_engine?: string | number | null,
+    voice_id?: string | number | null,
+    external_voice_id?: string | number | null,
+    voice_settings?: Record<string, JsonValue> | null,
+    tts_model_name?: string | number | null,
+    pronunciation_dictionary_id?: string | number | null
+  } | null,
+  perception?: {
+    perception_model?: string | number | null,
+    callouts?: string | number | null,
+    emotion_recognition?: string | number | null,
+    perception_analysis_queries?: (string | number)[] | null,
+    visual_awareness_queries?: (string | number)[] | null,
+    visual_tool_prompt?: string | number | null,
+    visual_tools?: {
+      name?: JsonValue | null,
+      description?: JsonValue | null
+    }[] | null,
+    screen_awareness_queries?: (string | number)[] | null,
+    screen_tool_prompt?: string | number | null,
+    audio_awareness_queries?: (string | number)[] | null,
+    audio_tool_prompt?: string | number | null,
+    audio_tools?: {
+      name?: JsonValue | null,
+      description?: JsonValue | null
+    }[] | null
+  } | null,
+  stt?: {
+    stt_engine?: string | number | null,
+    hotwords?: string | number | null
+  } | null,
+  conferencing?: {
+    username?: string | number | null,
+    allowlist?: (string | number)[] | null
+  } | null,
+  mcp?: {
+    connectors?: (string | number)[] | null,
+    connector_tools?: Record<string, JsonValue[]> | null,
+    prompt?: string | number | null,
+    spoken_updates?: string | number | null,
+    visual_updates?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSkill
+
+`pals.getSkill`
+
+Gives one skill of a PAL with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pals.getSkill({ pal_id: 'p0123456789a', skill_id: 'presentation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `skill_id` | `string \| number` | Yes | Skill, from skills.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| number \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `attached_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`pals.list`
+
+Lists PALs: AI people with a prompt, a voice, knowledge and tools.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 1 |
+| `pal_type` | `user \| system` | No | user: your own PALs, system: those of Tavus |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pal_id?: string | number | null,
+  pal_name?: string | number | null,
+  system_prompt?: string | number | null,
+  callback_url?: string | number | null,
+  greeting?: string | number | null,
+  dynamic_greeting?: boolean | number | string | null,
+  default_face_id?: string | number | null,
+  conferencing_email?: string | number | null,
+  disclosure_type?: string | number | null,
+  verbal_disclosure?: string | number | null,
+  visual_disclosure?: string | number | null,
+  document_ids?: (string | number)[] | null,
+  document_tags?: (string | number)[] | null,
+  layers?: {
+    llm?: {
+      model?: JsonValue | null,
+      base_url?: JsonValue | null,
+      api_key?: JsonValue | null,
+      tools?: JsonValue | null
+    } | null,
+    tts?: {
+      api_key?: JsonValue | null,
+      tts_engine?: JsonValue | null,
+      voice_id?: JsonValue | null,
+      external_voice_id?: JsonValue | null,
+      voice_settings?: JsonValue | null,
+      tts_model_name?: JsonValue | null,
+      pronunciation_dictionary_id?: JsonValue | null
+    } | null,
+    perception?: {
+      perception_model?: JsonValue | null,
+      callouts?: JsonValue | null,
+      emotion_recognition?: JsonValue | null,
+      perception_analysis_queries?: JsonValue | null,
+      visual_awareness_queries?: JsonValue | null,
+      visual_tool_prompt?: JsonValue | null,
+      visual_tools?: JsonValue | null,
+      screen_awareness_queries?: JsonValue | null,
+      screen_tool_prompt?: JsonValue | null,
+      audio_awareness_queries?: JsonValue | null,
+      audio_tool_prompt?: JsonValue | null,
+      audio_tools?: JsonValue | null
+    } | null,
+    stt?: {
+      stt_engine?: JsonValue | null,
+      hotwords?: JsonValue | null
+    } | null,
+    conferencing?: {
+      username?: string | number | null,
+      allowlist?: (string | number)[] | null
+    } | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSkills
+
+`pals.listSkills`
+
+Lists the skills of a PAL, such as searching the internet.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pals.listSkills({ pal_id: 'p0123456789a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  skill_id?: string | number | null,
+  config?: Record<string, JsonValue> | null,
+  attached_at?: string | number | null,
+  updated_at?: string | number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTools
+
+`pals.listTools`
+
+Lists the tools a PAL can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pals.listTools({ pal_id: 'p0123456789a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tool_id?: string | number | null,
+  owner_id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  parameters?: Record<string, JsonValue> | null,
+  delivery?: {
+    app_message?: boolean | number | string | null,
+    api?: {
+      url?: string | number | null,
+      method?: string | number | null,
+      timeout?: number | string | null,
+      headers?: Record<string, string | number> | null,
+      auth?: {
+        type?: string | number | null,
+        token?: string | number | null,
+        username?: string | number | null,
+        password?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        location?: string | number | null,
+        secret?: string | number | null,
+        token_url?: string | number | null,
+        client_id?: string | number | null,
+        client_secret?: string | number | null,
+        scope?: string | number | null
+      } | null,
+      body_template?: Record<string, JsonValue> | null,
+      query_params?: Record<string, string | number> | null,
+      content_type?: string | number | null
+    } | null,
+    connectors?: {
+      connector_ids?: (string | number)[] | null,
+      task?: string | number | null
+    } | null
+  } | null,
+  is_system_tool?: boolean | number | string | null,
+  trigger_type?: string | number | null,
+  origin?: string | number | null,
+  on_call?: string | number | null,
+  on_resolve?: string | number | null,
+  static_filler?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMeetingEmail
+
+`pals.removeMeetingEmail`
+
+Takes the meeting email away from a PAL, so that nobody can invite it any more. Somebody else can take the name then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.removeMeetingEmail({ pal_id: 'p0123456789a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | — |
+| `discarded_maker_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## setMeetingEmail
+
+`pals.setMeetingEmail`
+
+Gives a PAL an email address. Whoever is on the allowlist can invite it there, and it joins by itself, each time for a repeated meeting. That costs minutes. What goes beyond your plan can be charged on top by itself. pals.removeMeetingEmail takes it away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.setMeetingEmail({
+	pal_id: 'p0123456789a',
+	username: 'acme-anna',
+	allowlist: ['alex@acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `username` | `string` | Yes | Part before @tavusinvite.com. pals.checkUsername tells if it is free |
+| `allowlist` | `string[]` | No | Who may invite it: email addresses, or patterns for one domain such as .@acme\\.com |
+| `allow_anybody` | `boolean` | No | true instead of an allowlist: anybody who knows the address can bring the PAL into a meeting on your minutes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | — |
+| `discarded_maker_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## setSkill
+
+`pals.setSkill`
+
+Gives a PAL a skill, or replaces all settings of one it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.setSkill({
+	pal_id: 'p0123456789a',
+	skill_id: 'presentation',
+	config: {
+		document_ids: ['d1234567890'],
+		slides_trigger: 'on_demand',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `skill_id` | `string \| number` | Yes | Skill, from skills.list |
+| `config` | `Record<string, JsonValue>` | Yes | All its settings, as skills.get explains. &#123;&#125; for a skill without settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| number` | Yes | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `attached_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`pals.update`
+
+Changes a PAL for every conversation from now on. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.update({ pal_id: 'p0123456789a', greeting: 'Hey there!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `pal_name` | `string` | No | Name |
+| `system_prompt` | `string` | No | Who it is and what it does |
+| `default_face_id` | `string` | No | Face, from faces.list |
+| `greeting` | `string` | No | What it says first |
+| `dynamic_greeting` | `boolean` | No | true makes up a greeting if there is none |
+| `languages` | `string[]` | No | Languages of its conversations. They replace the old ones |
+| `document_ids` | `string[]` | No | Documents it knows, from documents.list. They replace the old ones |
+| `document_tags` | `string[]` | No | It also knows every document with one of these tags. They replace the old ones |
+| `objectives_id` | `string` | No | Goals of its conversations, from objectives.list |
+| `guardrail_ids` | `string[]` | No | Rules it has to keep, from guardrails.list. They replace the old ones |
+| `guardrail_tags` | `string[]` | No | It also keeps every rule with one of these tags. They replace the old ones |
+| `disclosure_type` | `auto \| always \| off` | No | When it says that it is an AI. auto: only in conversations with policy eu. Tavus wants people to be told clearly, so give always unless your page says it |
+| `verbal_disclosure` | `string` | No | How it says that it is an AI |
+| `visual_disclosure` | `string` | No | How the screen says it |
+| `layers` | `object` | No | Finer settings |
+| `clear` | `(greeting \| objectives_id \| languages \| verbal_disclosure \| visual_disclosure \| layers.stt.hotwords \| layers.tts.pronunciation_dictionary_id \| layers.conversational_flow.wake_phrase \| layers.conversational_flow.sleep_phrase)[]` | No | Settings to empty |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  llm?: {
+    model?: string,
+    speculative_inference?: boolean,
+    extra_body?: {
+      temperature?: number,
+      top_p?: number
+    }
+  },
+  tts?: {
+    tts_engine?: tavus-auto | cartesia | elevenlabs | azure,
+    voice_id?: string,
+    external_voice_id?: string,
+    tts_model_name?: string,
+    pronunciation_dictionary_id?: string,
+    voice_settings?: {
+      speed?: number,
+      emotion?: string[],
+      stability?: number,
+      similarity_boost?: number,
+      style?: number,
+      use_speaker_boost?: boolean
+    }
+  },
+  stt?: {
+    stt_engine?: tavus-auto | tavus-parakeet | tavus-soniox | tavus-whisper | tavus-deepgram-medical | tavus-advanced,
+    hotwords?: string
+  },
+  conversational_flow?: {
+    turn_taking_patience?: low | medium | high,
+    pal_interruptibility?: low | medium | high,
+    voice_isolation?: audiovisual-near | audiovisual-tracking | audiovisual-far | near | off,
+    wake_phrase?: string,
+    sleep_phrase?: string,
+    idle_engagement?: off | patient | eager
+  },
+  perception?: {
+    perception_model?: raven-2 | raven-1 | raven-0 | off,
+    callouts?: off | on,
+    emotion_recognition?: auto | limited | full,
+    perception_analysis_queries?: string[],
+    visual_awareness_queries?: string[],
+    screen_awareness_queries?: string[],
+    audio_awareness_queries?: string[]
+  },
+  mcp?: {
+    connectors?: string[],
+    connector_tools?: Record<string, string[]>,
+    prompt?: string,
+    spoken_updates?: outcome | none | all,
+    visual_updates?: all | outcome | none
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | — |
+| `discarded_maker_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## updateSkill
+
+`pals.updateSkill`
+
+Changes some settings of a skill a PAL has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.updateSkill({
+	pal_id: 'p0123456789a',
+	skill_id: 'presentation',
+	config: { slides_trigger: 'on_demand' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+| `skill_id` | `string \| number` | Yes | Skill, from skills.list |
+| `config` | `Record<string, JsonValue>` | Yes | Settings to change. The others stay, and null removes one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| number` | Yes | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `attached_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

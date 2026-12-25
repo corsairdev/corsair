@@ -6,7 +6,7 @@
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
   "counts": {
-    "api": 18,
+    "api": 19,
     "webhooks": 1,
     "db": 3
   },
@@ -247,7 +247,7 @@
           {
             "key": "updatedSpreadsheet",
             "optional": true,
-            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string }"
+            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string, sheets?: { properties?: { sheetId?: number, title?: string, index?: number, sheetType?: GRID | OBJECT | DATA_SOURCE, hidden?: boolean } }[] }"
           }
         ]
       }
@@ -303,7 +303,7 @@
           {
             "key": "updatedSpreadsheet",
             "optional": true,
-            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string }"
+            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string, sheets?: { properties?: { sheetId?: number, title?: string, index?: number, sheetType?: GRID | OBJECT | DATA_SOURCE, hidden?: boolean } }[] }"
           }
         ]
       }
@@ -345,7 +345,7 @@
           {
             "key": "updatedSpreadsheet",
             "optional": true,
-            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string }"
+            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string, sheets?: { properties?: { sheetId?: number, title?: string, index?: number, sheetType?: GRID | OBJECT | DATA_SOURCE, hidden?: boolean } }[] }"
           }
         ]
       }
@@ -519,9 +519,55 @@
       }
     },
     {
+      "path": "googlesheets.api.spreadsheets.batchUpdate",
+      "shortPath": "spreadsheets.batchUpdate",
+      "description": "Format or restructure a spreadsheet with Google Sheets batchUpdate requests, each an object with one key: repeatCell (fill, font, wrap, number format; fields must name userEnteredFormat only), updateBorders, updateDimensionProperties (column width, row height), autoResizeDimensions, updateSheetProperties (frozen rows/columns, tab color, hidden, gridlines), setBasicFilter, addConditionalFormatRule, setDataValidation (dropdowns), addBanding. Ranges take a numeric sheetId from sheets.listSheetsInSpreadsheet. Requests that delete, clear values, merge or shrink the grid are refused: use the dedicated actions",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "includeSpreadsheetInResponse",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "replies",
+            "optional": true,
+            "type": "any[]"
+          },
+          {
+            "key": "updatedSpreadsheet",
+            "optional": true,
+            "type": "{ spreadsheetId?: string, properties?: { title?: string, locale?: string, autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE, timeZone?: string }, spreadsheetUrl?: string, sheets?: { properties?: { sheetId?: number, title?: string, index?: number, sheetType?: GRID | OBJECT | DATA_SOURCE, hidden?: boolean } }[] }"
+          }
+        ]
+      }
+    },
+    {
       "path": "googlesheets.api.spreadsheets.create",
       "shortPath": "spreadsheets.create",
-      "description": "Create a new spreadsheet",
+      "description": "Create a new spreadsheet. Pass sheets: [{ properties: { title } }] to name its tabs; otherwise it has one tab, \"Sheet1\"",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -530,6 +576,11 @@
             "key": "properties",
             "optional": true,
             "type": "{ title?: string, locale?: string, timeZone?: string }"
+          },
+          {
+            "key": "sheets",
+            "optional": true,
+            "type": "{ properties: { title: string, index?: number } }[]"
           }
         ]
       },
@@ -550,6 +601,11 @@
             "key": "spreadsheetUrl",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "sheets",
+            "optional": true,
+            "type": "{ properties?: { sheetId?: number, title?: string, index?: number, sheetType?: GRID | OBJECT | DATA_SOURCE, hidden?: boolean } }[]"
           }
         ]
       }
