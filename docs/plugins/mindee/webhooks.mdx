@@ -1,0 +1,224 @@
+---
+title: "Mindee webhooks"
+sidebarTitle: "Webhooks"
+description: "Mindee incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Mindee plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mindee/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `documents`
+  - `failed` (`documents.failed`)
+  - `processed` (`documents.processed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Documents
+
+### Failed
+
+`documents.failed`
+
+Mindee could not process a file, with the reason.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `failed` | Yes | — |
+| `inferenceId` | `string` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `files` | `object[]` | Yes | — |
+| `result` | `Record<string, any>` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  name: string | null,
+  alias: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string | null,
+  title: string | null,
+  detail: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: processed | failed,
+  inferenceId: string,
+  jobId: string | null,
+  modelId: string,
+  files: {
+    name: string | null,
+    alias: string | null
+  }[],
+  result?: Record<string, any>,
+  error?: {
+    code: string | null,
+    title: string | null,
+    detail: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mindee({
+    webhookHooks: {
+        documents: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processed
+
+`documents.processed`
+
+Mindee has finished a file. Carries the result, in the form the results operations give it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `processed` | Yes | — |
+| `inferenceId` | `string` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `files` | `object[]` | Yes | — |
+| `result` | `Record<string, any>` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  name: string | null,
+  alias: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string | null,
+  title: string | null,
+  detail: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: processed | failed,
+  inferenceId: string,
+  jobId: string | null,
+  modelId: string,
+  files: {
+    name: string | null,
+    alias: string | null
+  }[],
+  result?: Record<string, any>,
+  error?: {
+    code: string | null,
+    title: string | null,
+    detail: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mindee({
+    webhookHooks: {
+        documents: {
+            processed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
