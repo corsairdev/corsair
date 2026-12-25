@@ -1,0 +1,846 @@
+---
+title: "Novu API: Topics"
+sidebarTitle: "Topics"
+description: "Novu API reference for Topics: 11 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`topics.create`
+
+Create a topic. A key that exists is refused with 409: use topics.update for it.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.topics.create({
+	body: { key: 'product-updates', name: 'Product updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  name?: string,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  key?: string | null,
+  name?: string | null,
+  data?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`topics.get`
+
+Get one topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.topics.get({ topicKey: 'product-updates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  key?: string | null,
+  name?: string | null,
+  data?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscription
+
+`topics.getSubscription`
+
+Get one topic subscription by its identifier. The reply is null when there is none.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.topics.getSubscription({ topicKey: 'product-updates', identifier: 'sub-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+| `identifier` | `string \| number` | Yes | The unique identifier of the subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  identifier?: string | null,
+  name?: string | null,
+  preferences?: {
+    subscriptionId?: string | number | null,
+    workflow?: {
+      id?: string | number | null,
+      identifier?: string | null,
+      name?: string | null,
+      critical?: boolean | null,
+      tags?: (string | null)[] | null,
+      data?: Record<string, JsonValue> | null,
+      severity?: string | null
+    } | null,
+    enabled?: boolean | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  contextKeys?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hasSubscriber
+
+`topics.hasSubscriber`
+
+Check whether a subscriber follows a topic. A 404 means they don't.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.topics.hasSubscriber({ externalSubscriberId: 'customer-123', topicKey: 'product-updates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalSubscriberId` | `string \| number` | Yes | The external subscriber id |
+| `topicKey` | `string \| number` | Yes | The topic key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _organizationId?: string | number | null,
+  _environmentId?: string | number | null,
+  _subscriberId?: string | number | null,
+  _topicId?: string | number | null,
+  topicKey?: string | null,
+  externalSubscriberId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`topics.list`
+
+List topics, the groups a workflow can be sent to.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.topics.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return (max 100). Default 10. |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `key` | `string` | No | Key of the topic to filter results. |
+| `name` | `string` | No | Name of the topic to filter results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  key?: string | null,
+  name?: string | null,
+  data?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`topics.listSubscriptions`
+
+List who follows a topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.topics.listSubscriptions({ topicKey: 'product-updates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+| `after` | `string` | No | Cursor for pagination indicating the starting point after which to fetch results. |
+| `before` | `string` | No | Cursor for pagination indicating the ending point before which to fetch results. |
+| `limit` | `number` | No | Limit the number of items to return (max 100). Default 10. |
+| `orderDirection` | `ASC \| DESC` | No | Direction of sorting |
+| `orderBy` | `string` | No | Field to order by |
+| `includeCursor` | `boolean` | No | Include cursor item in response |
+| `subscriberId` | `string \| number` | No | Filter by subscriber ID |
+| `contextKeys` | `string[]` | No | Filter by exact context keys, order insensitive (format: "type:id") |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `totalCountCapped` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  identifier?: string | null,
+  createdAt?: string | null,
+  topic?: {
+    _id?: string | number | null,
+    key?: string | null,
+    name?: string | null,
+    data?: Record<string, JsonValue> | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  subscriber?: {
+    _id?: string | number | null,
+    subscriberId?: string | number | null,
+    avatar?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  contextKeys?: (string | null)[] | null,
+  preferences?: {
+    subscriptionId?: string | number | null,
+    workflow?: {
+      id?: string | number | null,
+      identifier?: string | null,
+      name?: string | null,
+      critical?: boolean | null,
+      tags?: (string | null)[] | null,
+      data?: Record<string, JsonValue> | null,
+      severity?: string | null
+    } | null,
+    enabled?: boolean | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`topics.remove`
+
+Delete a topic with its subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.topics.remove({ topicKey: 'product-updates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  acknowledged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`topics.subscribe`
+
+Add up to 100 subscribers to a topic. They get what is sent to the topic from now on. A topic key that doesn't exist creates a new topic, and name renames one that does.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.topics.subscribe({
+	topicKey: 'product-updates',
+	body: {
+		subscriberIds: ['customer-123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberIds?: string[],
+  subscriptions?: (string | {
+    identifier: string,
+    subscriberId: string | number,
+    name?: string
+  })[],
+  name?: string,
+  context?: Record<string, string | {
+    id: string | number,
+    data?: Record<string, JsonValue>
+  }>,
+  preferences?: (string | {
+    enabled?: boolean,
+    condition?: Record<string, JsonValue>,
+    workflowId: string | number
+  } | {
+    enabled?: boolean,
+    condition?: Record<string, JsonValue>,
+    filter: {
+      workflowIds?: string[],
+      tags?: string[]
+    }
+  })[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  identifier?: string | null,
+  name?: string | null,
+  topic?: {
+    _id?: string | number | null,
+    key?: string | null,
+    name?: string | null,
+    data?: Record<string, JsonValue> | null
+  } | null,
+  subscriber?: {
+    _id?: string | number | null,
+    subscriberId?: string | number | null,
+    avatar?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  preferences?: {
+    subscriptionId?: string | number | null,
+    workflow?: {
+      id?: string | number | null,
+      identifier?: string | null,
+      name?: string | null,
+      critical?: boolean | null,
+      tags?: (string | null)[] | null,
+      data?: Record<string, JsonValue> | null,
+      severity?: string | null
+    } | null,
+    enabled?: boolean | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  contextKeys?: (string | null)[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  successful?: number | string | null,
+  failed?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  subscriberId?: string | number | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`topics.unsubscribe`
+
+Take up to 100 subscribers out of a topic. They no longer get what is sent to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.topics.unsubscribe({
+	topicKey: 'product-updates',
+	body: {
+		subscriberIds: ['customer-123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberIds?: string[],
+  subscriptions?: (string | {
+    identifier?: string,
+    subscriberId?: string | number
+  })[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  identifier?: string | null,
+  topic?: {
+    _id?: string | number | null,
+    key?: string | null,
+    name?: string | null,
+    data?: Record<string, JsonValue> | null
+  } | null,
+  subscriber?: {
+    _id?: string | number | null,
+    subscriberId?: string | number | null,
+    avatar?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  contextKeys?: (string | null)[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  successful?: number | string | null,
+  failed?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  subscriberId?: string | number | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`topics.update`
+
+Change a topic's name or data.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.topics.update({
+	topicKey: 'product-updates',
+	body: { name: 'Product news' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  key?: string | null,
+  name?: string | null,
+  data?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubscription
+
+`topics.updateSubscription`
+
+Rename a topic subscription or change what it brings. preferences replaces the choices this person stored for the topic, and an empty list erases them, so change it only when they asked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.topics.updateSubscription({
+	topicKey: 'product-updates',
+	identifier: 'sub-1',
+	body: { name: 'Updates for Sam' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicKey` | `string \| number` | Yes | The key identifier of the topic |
+| `identifier` | `string \| number` | Yes | The unique identifier of the subscription |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  preferences?: (string | {
+    enabled?: boolean,
+    condition?: Record<string, JsonValue>,
+    workflowId: string | number
+  } | {
+    enabled?: boolean,
+    condition?: Record<string, JsonValue>,
+    filter: {
+      workflowIds?: string[],
+      tags?: string[]
+    }
+  })[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  identifier?: string | null,
+  name?: string | null,
+  topic?: {
+    _id?: string | number | null,
+    key?: string | null,
+    name?: string | null,
+    data?: Record<string, JsonValue> | null
+  } | null,
+  subscriber?: {
+    _id?: string | number | null,
+    subscriberId?: string | number | null,
+    avatar?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null
+  } | null,
+  preferences?: {
+    subscriptionId?: string | number | null,
+    workflow?: {
+      id?: string | number | null,
+      identifier?: string | null,
+      name?: string | null,
+      critical?: boolean | null,
+      tags?: (string | null)[] | null,
+      data?: Record<string, JsonValue> | null,
+      severity?: string | null
+    } | null,
+    enabled?: boolean | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  contextKeys?: (string | null)[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

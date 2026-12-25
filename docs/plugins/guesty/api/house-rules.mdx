@@ -1,0 +1,291 @@
+---
+title: "Guesty API: House Rules"
+sidebarTitle: "House Rules"
+description: "Guesty API reference for House Rules: 4 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`houseRules.get`
+
+Read the house rules of a property.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.houseRules.get({ unitTypeId: '5accf6954c5ed10025902aed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | ID of the requested unitType |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suitableForChildren` | `boolean \| null` | No | — |
+| `suitableForInfants` | `boolean \| null` | No | — |
+| `petsAllowed` | `boolean \| null` | No | — |
+| `petsCharged` | `boolean \| null` | No | — |
+| `smokingAllowed` | `boolean \| null` | No | — |
+| `partiesAllowed` | `boolean \| null` | No | — |
+| `additionalRules` | `string \| null` | No | — |
+| `quietHours` | `object \| null` | No | — |
+| `minimumAge` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quietHours full type">
+
+```text
+{
+  set?: boolean | null,
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`houseRules.list`
+
+List the house rules of several properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.houseRules.list({
+	propertyIds: ['Property ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyIds` | `string[]` | Yes | IDs of the requested unitTypes |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  suitableForChildren?: boolean | null,
+  suitableForInfants?: boolean | null,
+  petsAllowed?: boolean | null,
+  petsCharged?: boolean | null,
+  smokingAllowed?: boolean | null,
+  partiesAllowed?: boolean | null,
+  additionalRules?: string | null,
+  quietHours?: {
+    set?: boolean | null,
+    start?: string | null,
+    end?: string | null
+  } | null,
+  minimumAge?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`houseRules.update`
+
+Change the house rules of a property: children, pets, smoking, events, quiet hours and minimum age. Guests book under these rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.houseRules.update({
+	unitTypeId: '5accf6954c5ed10025902aed',
+	body: {
+		childrenRules: { suitableForChildren: true, suitableForInfants: true, reason: 'Children rules reason' },
+		petsAllowed: { enabled: true, chargeType: 'Credit' },
+		smokingAllowed: { enabled: false },
+		suitableForEvents: { enabled: false },
+		additionalRules: 'No alcohol',
+		quietBetween: {
+			enabled: true,
+			hours: { start: '22:00', end: '08:00' },
+		},
+		minimumAge: 21,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | ID of the requested unitType |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  additionalRules?: string,
+  childrenRules?: {
+    suitableForChildren?: boolean,
+    suitableForInfants?: boolean,
+    reason?: string
+  },
+  petsAllowed?: {
+    enabled?: boolean,
+    chargeType?: string
+  },
+  quietBetween?: {
+    enabled?: boolean,
+    hours?: {
+      start?: string,
+      end?: string
+    }
+  },
+  smokingAllowed?: {
+    enabled?: boolean
+  },
+  suitableForEvents?: {
+    enabled?: boolean
+  },
+  minimumAge?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateMany
+
+`houseRules.updateMany`
+
+Change the house rules of several properties at once. Guests book under these rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.houseRules.updateMany({
+	body: [{
+		unitTypeId: '5accf6954c5ed10025902aed',
+		houseRules: {
+			childrenRules: { suitableForChildren: true, suitableForInfants: true, reason: 'Children rules reason' },
+			petsAllowed: { enabled: true, chargeType: 'Credit' },
+			smokingAllowed: { enabled: false },
+			suitableForEvents: { enabled: false },
+			additionalRules: 'No alcohol',
+			quietBetween: {
+				enabled: true,
+				hours: { start: '22:00', end: '08:00' },
+			},
+			minimumAge: 21,
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unitTypeId?: number | string,
+  houseRules?: {
+    suitableForChildren?: boolean,
+    suitableForInfants?: boolean,
+    petsAllowed?: boolean | Record<string, JsonValue>,
+    petsCharged?: boolean,
+    smokingAllowed?: boolean | Record<string, JsonValue>,
+    partiesAllowed?: boolean,
+    additionalRules?: string,
+    quietHours?: {
+      set?: boolean,
+      start?: string,
+      end?: string
+    },
+    minimumAge?: number,
+    childrenRules?: {
+      suitableForChildren?: boolean,
+      suitableForInfants?: boolean,
+      reason?: string
+    },
+    suitableForEvents?: {
+      enabled?: boolean
+    },
+    quietBetween?: {
+      enabled?: boolean,
+      hours?: {
+        start?: string,
+        end?: string
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  suitableForChildren?: boolean | null,
+  suitableForInfants?: boolean | null,
+  petsAllowed?: boolean | null,
+  petsCharged?: boolean | null,
+  smokingAllowed?: boolean | null,
+  partiesAllowed?: boolean | null,
+  additionalRules?: string | null,
+  quietHours?: {
+    set?: boolean | null,
+    start?: string | null,
+    end?: string | null
+  } | null,
+  minimumAge?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

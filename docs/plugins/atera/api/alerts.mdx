@@ -1,0 +1,230 @@
+---
+title: "Atera API: Alerts"
+sidebarTitle: "Alerts"
+description: "Atera API reference for Alerts: 5 `atera.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Atera API reference](/plugins/atera/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Create an alert for a device. Atera sends no email about an alert that is made through the API, so tell people yourself when somebody has to act.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.alerts.create({
+	DeviceGuid: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	Title: 'Backup failed',
+	Severity: 'Warning',
+	AlertCategoryID: 'General',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeviceGuid` | `string` | Yes | DeviceGuid of an agent or device |
+| `Title` | `string` | Yes | — |
+| `CustomerID` | `string \| number \| null` | No | Customer id, from customers.list |
+| `Code` | `number \| null` | No | — |
+| `Severity` | `Information \| Warning \| Critical` | No | — |
+| `ThresholdValue1` | `string \| null` | No | — |
+| `ThresholdValue2` | `string \| null` | No | — |
+| `ThresholdValue3` | `string \| null` | No | — |
+| `ThresholdValue4` | `string \| null` | No | — |
+| `ThresholdValue5` | `string \| null` | No | — |
+| `SnoozedEndDate` | `string \| null` | No | — |
+| `AdditionalInfo` | `string \| null` | No | — |
+| `AlertCategoryID` | `Hardware \| Disk \| Availability \| Performance \| Exchange \| General` | No | — |
+| `TicketID` | `string \| number \| null` | No | — |
+| `MessageTemplate` | `string \| null` | No | — |
+| `FolderID` | `string \| number \| null` | No | Folder id, the FolderID of an agent or device in it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Delete an alert.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.atera.api.alerts.delete({ alertId: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string \| number` | Yes | Required - System alert ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`alerts.get`
+
+Get one alert.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.alerts.get({ alertId: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string \| number` | Yes | Required - System alert ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlertID` | `string \| number \| null` | No | — |
+| `Code` | `number \| string \| null` | No | — |
+| `Source` | `string \| number \| null` | No | — |
+| `Title` | `string \| number \| null` | No | — |
+| `Severity` | `string \| number \| null` | No | — |
+| `Created` | `string \| number \| null` | No | — |
+| `SnoozedEndDate` | `string \| number \| null` | No | — |
+| `DeviceGuid` | `string \| number \| null` | No | — |
+| `AgentId` | `string \| number \| null` | No | — |
+| `AdditionalInfo` | `string \| number \| null` | No | — |
+| `Archived` | `boolean \| number \| string \| null` | No | — |
+| `AlertCategoryID` | `string \| number \| null` | No | — |
+| `ArchivedDate` | `string \| number \| null` | No | — |
+| `TicketID` | `string \| number \| null` | No | — |
+| `AlertMessage` | `string \| number \| null` | No | — |
+| `DeviceName` | `string \| number \| null` | No | — |
+| `CustomerID` | `string \| number \| null` | No | — |
+| `CustomerName` | `string \| number \| null` | No | — |
+| `FolderID` | `string \| number \| null` | No | — |
+| `PollingCyclesCount` | `number \| string \| null` | No | — |
+| `DeviceType` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List alerts, or only those with a status.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `alertStatus` | `Open \| Resolved \| Snoozed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  AlertID?: string | number | null,
+  Code?: number | string | null,
+  Source?: string | number | null,
+  Title?: string | number | null,
+  Severity?: string | number | null,
+  Created?: string | number | null,
+  SnoozedEndDate?: string | number | null,
+  DeviceGuid?: string | number | null,
+  AgentId?: string | number | null,
+  AdditionalInfo?: string | number | null,
+  Archived?: boolean | number | string | null,
+  AlertCategoryID?: string | number | null,
+  ArchivedDate?: string | number | null,
+  TicketID?: string | number | null,
+  AlertMessage?: string | number | null,
+  DeviceName?: string | number | null,
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  FolderID?: string | number | null,
+  PollingCyclesCount?: number | string | null,
+  DeviceType?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`alerts.resolve`
+
+Mark an alert as resolved. It does not fix the cause.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.alerts.resolve({ alertId: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `string \| number` | Yes | Required - System alert ID |
+
+
+
+**Output:** `null`
+
+
+---
+

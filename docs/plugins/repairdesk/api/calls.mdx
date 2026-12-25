@@ -1,0 +1,253 @@
+---
+title: "RepairDesk API: Calls"
+sidebarTitle: "Calls"
+description: "RepairDesk API reference for Calls: 4 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calls.get`
+
+Get one call.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.calls.get({ call_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_on?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  duration?: string | number | null,
+  direction?: string | number | null,
+  from?: string | number | null,
+  to?: string | number | null,
+  is_missed_call?: boolean | number | string | null,
+  outcome?: string | number | null,
+  sentiment?: string | number | null,
+  summary?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lead_id?: string | number | null,
+  ticket_id?: string | number | null,
+  quote_amount?: string | number | null,
+  source?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`calls.getTotals`
+
+Get the totals of the calls that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.calls.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_dates` | `string[]` | No | Call date range in the store's time zone, YYYY-MM-DD, from then to, at most 366 days: call_dates[]=2025-10-01&call_dates[]=2025-10-31. |
+| `direction` | `inbound \| outbound \| voicemail` | No | — |
+| `duration` | `under_1_min \| 1_3_min \| over_3_min \| missed_call` | No | Duration bucket; missed_call lists missed calls only. |
+| `outcome` | `string` | No | Outcome, exact match (No Outcome for calls without one). |
+| `sentiment` | `string` | No | Sentiment, exact match (e.g. Positive, Neutral, Negative). |
+| `phone` | `string` | No | Partial match on the from or to number; +, spaces, dashes and brackets are ignored. |
+| `source` | `phone_pro \| aria` | No | Handled by PHONE PRO staff or by the Aria AI receptionist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_calls?: number | string | null,
+  answered_calls?: number | string | null,
+  missed_calls?: number | string | null,
+  voice_mails?: number | string | null,
+  appointment_booked_calls?: number | string | null,
+  call_back_calls?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| created_on \| duration` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `call_dates` | `string[]` | No | Call date range in the store's time zone, YYYY-MM-DD, from then to, at most 366 days: call_dates[]=2025-10-01&call_dates[]=2025-10-31. |
+| `direction` | `inbound \| outbound \| voicemail` | No | — |
+| `duration` | `under_1_min \| 1_3_min \| over_3_min \| missed_call` | No | Duration bucket; missed_call lists missed calls only. |
+| `outcome` | `string` | No | Outcome, exact match (No Outcome for calls without one). |
+| `sentiment` | `string` | No | Sentiment, exact match (e.g. Positive, Neutral, Negative). |
+| `phone` | `string` | No | Partial match on the from or to number; +, spaces, dashes and brackets are ignored. |
+| `source` | `phone_pro \| aria` | No | Handled by PHONE PRO staff or by the Aria AI receptionist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    created_on?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    duration?: string | number | null,
+    direction?: string | number | null,
+    from?: string | number | null,
+    to?: string | number | null,
+    is_missed_call?: boolean | number | string | null,
+    outcome?: string | number | null,
+    sentiment?: string | number | null,
+    summary?: string | number | null,
+    customer?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead_id?: string | number | null,
+    ticket_id?: string | number | null,
+    quote_amount?: string | number | null,
+    source?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`calls.listNotes`
+
+List the notes of a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.calls.listNotes({ call_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  message?: string | number | null,
+  author_name?: string | number | null,
+  date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

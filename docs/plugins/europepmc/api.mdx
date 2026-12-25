@@ -37,6 +37,7 @@ await corsair.europepmc.api.annotations.findByEntity({ entity: 'p53', only_match
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `nextCursorMark` | `number` | Yes | — |
 | `cursorMark` | `number \| null` | No | — |
 | `articles` | `object[]` | Yes | — |
@@ -107,6 +108,7 @@ await corsair.europepmc.api.annotations.findByRelationship({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `nextCursorMark` | `number` | Yes | — |
 | `cursorMark` | `number \| null` | No | — |
 | `articles` | `object[]` | Yes | — |
@@ -148,7 +150,7 @@ await corsair.europepmc.api.annotations.findByRelationship({
 
 `annotations.list`
 
-List the genes, diseases, chemicals, organisms and other things that text mining found in up to 8 papers, each with the words around it.
+List the genes, diseases, chemicals, organisms and other things that text mining found in up to 8 papers, each with the words around it. `missing` names the papers without any: they do not exist, or text mining did not cover them.
 
 **Risk:** `read`
 
@@ -182,10 +184,15 @@ await corsair.europepmc.api.annotations.list({
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `object[]` | Yes | — |
+| `missing` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="articles full type">
 
 ```text
 {
@@ -211,7 +218,18 @@ await corsair.europepmc.api.annotations.list({
 }[]
 ```
 </Accordion>
+
+<Accordion title="missing full type">
+
+```text
+{
+  source: string,
+  id: string
+}[]
+```
+</Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -222,7 +240,7 @@ await corsair.europepmc.api.annotations.list({
 
 `articles.checkStatus`
 
-Check up to 1000 records for changes after publication: retractions, newer versions, and preprints that were published in a journal.
+Check up to 1000 records for changes after publication: retractions, newer versions, and preprints that were published in a journal. `articlesNotFound` holds the records that do not exist. A retracted paper has the status RETRACTED. The notice about it is a record of its own without a status.
 
 **Risk:** `read`
 
@@ -314,7 +332,7 @@ await corsair.europepmc.api.articles.count({ query: 'malaria AND SRC:PPR' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Join them with AND, OR and NOT. reference.listFields names all fields. |
+| `query` | `string` | Yes | Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Write AND, OR, NOT and the TO of a range in capitals. Dates are 2024, 2024-05 or 2024-05-31. Flags take Y or N. reference.listFields names all fields. |
 | `by` | `source \| pub_type \| all` | No | What to count by. Defaults to "all". |
 | `synonyms` | `boolean` | No | Also look for MeSH synonyms, such as acetylsalicylic acid for aspirin. The default is false. |
 
@@ -324,6 +342,7 @@ await corsair.europepmc.api.articles.count({ query: 'malaria AND SRC:PPR' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `profileList` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -724,7 +743,7 @@ await corsair.europepmc.api.articles.getFullText({ pmcid: 'PMC2231364' });
 
 `articles.listCitations`
 
-List the papers that cite one.
+List the papers that cite one, as far as Europe PMC knows them. `hitCount` is the total.
 
 **Risk:** `read`
 
@@ -747,6 +766,7 @@ await corsair.europepmc.api.articles.listCitations({ source: 'MED', id: '3330124
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `version` | `string \| null` | No | — |
 | `hitCount` | `number` | Yes | — |
 | `citationList` | `object \| null` | No | — |
@@ -784,7 +804,7 @@ await corsair.europepmc.api.articles.listCitations({ source: 'MED', id: '3330124
 
 `articles.listDataLinks`
 
-List data and records linked to a paper: clinical trials, protein structures, sequences, press releases and more. Without a category it returns every category that has links.
+List data and records linked to a paper: clinical trials, protein structures, sequences, press releases and more. Without a category it returns every category that has links. Dates in the reply are written DD-MM-YYYY.
 
 **Risk:** `read`
 
@@ -803,7 +823,7 @@ await corsair.europepmc.api.articles.listDataLinks({
 |------|------|----------|-------------|
 | `source` | `AGR \| CBA \| CTX \| ETH \| HIR \| MED \| PAT \| PMC \| PPR` | Yes | Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines. |
 | `id` | `string` | Yes | ID of the record in that source, as `id` in articles.search, such as 33301246. |
-| `category` | `string` | No | Only this category, by the name in the reply, such as Clinical Trials. |
+| `category` | `string` | No | Only this category, by the name in the reply, such as Clinical Trials. Capitals count. |
 | `obtained_by` | `tm_accession \| tm_term \| ext_links \| submission` | No | How the link was found: accession numbers or terms in the text, links from outside providers, or database submissions. |
 | `from_date` | `string` | No | Only links updated on or after this date, as YYYY-MM-DD. |
 | `tags` | `(related_data \| supporting_data \| plain_english \| fulltext \| other)[]` | No | Only these kinds of link. plain_english holds press releases and lay summaries. |
@@ -815,6 +835,7 @@ await corsair.europepmc.api.articles.listDataLinks({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `version` | `string \| null` | No | — |
 | `hitCount` | `number` | Yes | — |
 | `dataLinkList` | `object \| null` | No | — |
@@ -917,6 +938,7 @@ await corsair.europepmc.api.articles.listExternalLinks({ source: 'MED', id: '333
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `version` | `string \| null` | No | — |
 | `hitCount` | `number \| null` | No | — |
 | `linksCountList` | `object \| null` | No | — |
@@ -986,6 +1008,7 @@ await corsair.europepmc.api.articles.listReferences({ source: 'MED', id: '333012
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `version` | `string \| null` | No | — |
 | `hitCount` | `number` | Yes | — |
 | `referenceList` | `object \| null` | No | — |
@@ -1056,6 +1079,7 @@ await corsair.europepmc.api.articles.listReviews({ source: 'PPR', id: 'PPR130713
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `evaluationList` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1095,7 +1119,7 @@ await corsair.europepmc.api.articles.listReviews({ source: 'PPR', id: 'PPR130713
 
 `articles.search`
 
-Search papers, preprints, patents and theses. Returns the first page and a cursor for the next.
+Search papers, preprints, patents and theses. `hitCount` is the total, and a page without nextCursorMark is the last.
 
 **Risk:** `read`
 
@@ -1107,10 +1131,10 @@ await corsair.europepmc.api.articles.search({ query: 'TITLE:malaria AND OPEN_ACC
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Join them with AND, OR and NOT. reference.listFields names all fields. |
+| `query` | `string` | Yes | Words, a "phrase in quotes", or fields such as AUTH:"Kariko K", TITLE:malaria, DOI:"10.1056/nejmoa2034577", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Write AND, OR, NOT and the TO of a range in capitals. Dates are 2024, 2024-05 or 2024-05-31. Flags take Y or N. reference.listFields names all fields. |
 | `detail` | `idlist \| lite \| core` | No | How much of each record to return: IDs only, main facts, or everything with abstract, authors, grants and MeSH terms. Defaults to "lite". |
 | `synonyms` | `boolean` | No | Also look for MeSH synonyms, such as acetylsalicylic acid for aspirin. The default is false. |
-| `sort` | `string` | No | Order, such as CITED desc, P_PDATE_D desc (date of publication), FIRST_IDATE_D desc (date added) or AUTH_FIRST asc. The default is relevance. |
+| `sort` | `string` | No | Order, such as CITED desc, P_PDATE_D desc (date of publication), FIRST_IDATE_D desc (date added) or AUTH_FIRST asc. The names that end in _D only sort: in a query, use P_PDATE and FIRST_IDATE. The default is relevance. |
 | `cursor` | `string` | No | nextCursorMark of the page before. Leave it out for the first page. |
 | `page_size` | `number` | No | Results a page, up to 1000. The default is 25. |
 
@@ -1120,6 +1144,7 @@ await corsair.europepmc.api.articles.search({ query: 'TITLE:malaria AND OPEN_ACC
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `hitCount` | `number` | Yes | — |
 | `nextCursorMark` | `string \| null` | No | — |
 | `nextPageUrl` | `string \| null` | No | — |
@@ -1398,7 +1423,7 @@ await corsair.europepmc.api.articles.search({ query: 'TITLE:malaria AND OPEN_ACC
 
 `grants.search`
 
-Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates.
+Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates. `HitCount` is the total.
 
 **Risk:** `read`
 
@@ -1410,7 +1435,7 @@ await corsair.europepmc.api.grants.search({ query: 'pi:"Smith" ga:"Wellcome Trus
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024. Separate them with spaces. |
+| `query` | `string` | Yes | Words, or fields such as pi:"Smith" (investigator), ga:"Wellcome Trust" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024 or 2024-05-31, kw:cancer, abstract:vaccine, doi:10.35802/203141. All words have to match. OR in capitals works, NOT does not. A funder needs its full name, or a short one it uses, such as ERC. |
 | `page` | `number` | No | Page number, from 1. A page holds 25 grants. Defaults to 1. |
 
 
@@ -1419,6 +1444,7 @@ await corsair.europepmc.api.grants.search({ query: 'pi:"Smith" ga:"Wellcome Trus
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `note` | `string` | No | — |
 | `HitCount` | `string` | Yes | — |
 | `Request` | `object \| null` | No | — |
 | `RecordList` | `object` | Yes | — |

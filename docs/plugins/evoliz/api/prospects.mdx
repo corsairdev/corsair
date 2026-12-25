@@ -1,0 +1,462 @@
+---
+title: "Evoliz API: Prospects"
+sidebarTitle: "Prospects"
+description: "Evoliz API reference for Prospects: 4 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prospects.create`
+
+Create a prospect.
+
+**Risk:** `write`
+
+```ts
+await corsair.evoliz.api.prospects.create({
+	type: 'Particulier',
+	name: 'Doe',
+	address: {
+		addr: '12 rue des Lilas',
+		postcode: '83130',
+		town: 'La Garde',
+		iso2: 'FR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Particulier \| Professionnel \| Administration publique` | Yes | Prospect type |
+| `name` | `string` | Yes | Prospect name, must be unique. |
+| `activity_number` | `string` | No | Prospect activity number |
+| `business_number` | `string` | No | Prospect business Number (SIRET), if current user is located in FR-DOM-TOM this field can be required. For professional and public administration prospects domiciled in a French territory (FR, GP, MQ, RE) the check digit (Luhn) is verified: a 14-digit number no establishment was ever issued is rejected. Not gated on electronic invoicing: only the obligation to supply the identifiers is. |
+| `business_identification_number` | `string` | No | Prospect business identification Number (SIREN), if current user is located in FR-DOM-TOM this field can be required. For professional and public administration prospects domiciled in a French territory (FR, GP, MQ, RE) it must be the first 9 digits of business_number (SIRET): both designate the same legal unit, and a pair that does not match is rejected. Omit it and the SIREN is derived from the SIRET instead. |
+| `vat_number` | `string` | No | Prospect intra-community VAT number, if current user is located in FR-DOM-TOM this field can be required. |
+| `address` | `object` | Yes | Prospect address information |
+| `phone` | `string` | No | Prospect phone number |
+| `mobile` | `string` | No | Prospect mobile number |
+| `fax` | `string` | No | Prospect fax number |
+| `website` | `string` | No | Prospect website URL |
+| `comment` | `string` | No | Comments on this prospect |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addr?: string,
+  addr2?: string,
+  postcode: string,
+  town: string,
+  iso2: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospectid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `business_identification_number` | `string \| number \| null` | No | — |
+| `activity_number` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addr?: string | number | null,
+  addr2?: string | number | null,
+  postcode?: string | number | null,
+  town?: string | number | null,
+  country?: {
+    label?: string | number | null,
+    iso2?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`prospects.get`
+
+Get one prospect.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.prospects.get({ prospectid: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospectid` | `string \| number` | Yes | Prospect Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospectid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `business_identification_number` | `string \| number \| null` | No | — |
+| `activity_number` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addr?: string | number | null,
+  addr2?: string | number | null,
+  postcode?: string | number | null,
+  town?: string | number | null,
+  country?: {
+    label?: string | number | null,
+    iso2?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prospects.list`
+
+List prospects.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.prospects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `userid` | `number` | No | Prospect’s creator ID |
+| `country_iso2` | `string` | No | Iso2 country code |
+| `enabled` | `boolean` | No | Filter active / inactive prospects |
+| `search` | `string` | No | Search param |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  prospectid?: number | string | null,
+  userid?: number | string | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  business_number?: string | number | null,
+  business_identification_number?: string | number | null,
+  activity_number?: string | number | null,
+  vat_number?: string | number | null,
+  address?: {
+    addr?: string | number | null,
+    addr2?: string | number | null,
+    postcode?: string | number | null,
+    town?: string | number | null,
+    country?: {
+      label?: string | number | null,
+      iso2?: string | number | null
+    } | null
+  } | null,
+  phone?: string | number | null,
+  mobile?: string | number | null,
+  fax?: string | number | null,
+  website?: string | number | null,
+  comment?: string | number | null,
+  enabled?: boolean | number | string | null,
+  custom_fields?: Record<string, {
+    label?: string | number | null,
+    value?: JsonValue | null
+  } | null> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeClient
+
+`prospects.makeClient`
+
+Turn a prospect into a client. Their contacts and documents move along.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.evoliz.api.prospects.makeClient({ prospectid: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospectid` | `string \| number` | Yes | Prospect id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `civility` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `legalform` | `string \| number \| null` | No | — |
+| `business_number` | `string \| number \| null` | No | — |
+| `business_identification_number` | `string \| number \| null` | No | — |
+| `activity_number` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `default_addressing` | `object \| null` | No | — |
+| `immat_number` | `string \| number \| null` | No | — |
+| `bank_information` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `delivery_address` | `object \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `safe_amount` | `number \| string \| null` | No | — |
+| `term` | `object \| null` | No | — |
+| `ttc` | `boolean \| number \| string \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="default_addressing full type">
+
+```text
+{
+  addressing_identifier?: string | number | null,
+  routing_identifier?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bank_information full type">
+
+```text
+{
+  bank_name?: string | number | null,
+  bank_account_detail?: string | number | null,
+  iban?: string | number | null,
+  bank_identification_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  addr?: string | number | null,
+  addr2?: string | number | null,
+  addr3?: string | number | null,
+  postcode?: string | number | null,
+  town?: string | number | null,
+  country?: {
+    label?: string | number | null,
+    iso2?: string | number | null
+  } | null,
+  business_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_address full type">
+
+```text
+{
+  addressid?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  code?: string | number | null,
+  favorite?: boolean | number | string | null,
+  addr?: string | number | null,
+  addr2?: string | number | null,
+  addr3?: string | number | null,
+  postcode?: string | number | null,
+  town?: string | number | null,
+  country?: {
+    label?: string | number | null,
+    iso2?: string | number | null
+  } | null,
+  business_number?: string | number | null,
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  penalty?: number | string | null,
+  nopenalty?: boolean | number | string | null,
+  recovery_indemnity?: boolean | number | string | null,
+  discount_term?: number | string | null,
+  no_discount_term?: boolean | number | string | null,
+  payterm?: {
+    paytermid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  paytype?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null
+  } | null,
+  validity?: number | string | null,
+  vat_rate?: number | string | null,
+  rebate_percent?: number | string | null,
+  invoice_templateid?: string | number | null,
+  quote_templateid?: string | number | null,
+  order_templateid?: string | number | null,
+  delivery_templateid?: string | number | null,
+  analytic?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    label?: string | number | null,
+    enabled?: boolean | number | string | null
+  } | null,
+  vat_exoneration?: number | string | string | number | null,
+  vat_exoneration_other_reason?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

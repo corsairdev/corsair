@@ -1,0 +1,275 @@
+---
+title: "Prefect API: Workspace Roles"
+sidebarTitle: "Workspace Roles"
+description: "Prefect API reference for Workspace Roles: 6 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaceRoles.create`
+
+Create a workspace role from a list of scopes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workspaceRoles.create({
+	body: {
+		name: 'Operator',
+		scopes: ['see_flows', 'run_deployments'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  scopes?: string[],
+  inherited_role_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account_id` | `string \| number \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `permissions` | `(string \| null)[] \| null` | No | — |
+| `scopes` | `(string \| null)[] \| null` | No | — |
+| `inherited_role_id` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workspaceRoles.get`
+
+Get one workspace role.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workspaceRoles.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account_id` | `string \| number \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `permissions` | `(string \| null)[] \| null` | No | — |
+| `scopes` | `(string \| null)[] \| null` | No | — |
+| `inherited_role_id` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaceRoles.list`
+
+List workspace roles and their scopes. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workspaceRoles.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  workspace_roles?: {
+    name?: {
+      any_?: string[] | null
+    } | null,
+    is_global?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account_id?: string | number | null | null,
+  name?: string | null,
+  description?: string | null,
+  permissions?: (string | null)[] | null,
+  scopes?: (string | null)[] | null,
+  inherited_role_id?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopes
+
+`workspaceRoles.listScopes`
+
+List every scope a workspace role can hold.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workspaceRoles.listScopes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  title?: string | null,
+  feature_group?: string | null,
+  includes_scopes?: (string | null)[] | null,
+  see_scope?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`workspaceRoles.remove`
+
+Delete a workspace role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workspaceRoles.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`workspaceRoles.update`
+
+Change a workspace role. Everyone who has it gains or loses those scopes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workspaceRoles.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		scopes: ['see_flows', 'run_deployments', 'run_flows'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  scopes?: string[],
+  inherited_role_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

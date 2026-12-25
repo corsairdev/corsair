@@ -1,0 +1,2049 @@
+---
+title: "Smoobu API reference"
+sidebarTitle: "API"
+description: "API reference for the Smoobu plugin in Corsair: every `smoobu.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the Smoobu user behind this sign-in. The id is the customerId for availability.check.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `isRealCustomer` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Addons
+
+### list
+
+`addons.list`
+
+List the add-ons guests can book, such as towels. calculationType is 0 per booking, 1 per person, 2 per night, 3 per person and night. whereVisible is 1 for the booking tool, 2 for the guest app, otherwise both.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.addons.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  apartments?: (number | string)[] | null,
+  amount?: number | string | null,
+  usePercentage?: boolean | number | string | null,
+  tax?: number | string | null,
+  calculationType?: number | string | null,
+  optional?: boolean | number | string | null,
+  maxQuantity?: number | string | null,
+  whereVisible?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForApartment
+
+`addons.listForApartment`
+
+List the add-ons of one apartment.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.addons.listForApartment({ apartmentId: 398 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apartmentId` | `string \| number` | Yes | Apartment id, from apartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  apartments?: (number | string)[] | null,
+  amount?: number | string | null,
+  usePercentage?: boolean | number | string | null,
+  tax?: number | string | null,
+  calculationType?: number | string | null,
+  optional?: boolean | number | string | null,
+  maxQuantity?: number | string | null,
+  whereVisible?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Apartments
+
+### get
+
+`apartments.get`
+
+Get one apartment with its address, rooms, equipment and price range.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.apartments.get({ apartmentId: 398 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apartmentId` | `string \| number` | Yes | Apartment id, from apartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object \| JsonValue[] \| null` | No | — |
+| `timeZone` | `string \| number \| null` | No | — |
+| `rooms` | `object \| JsonValue[]` | Yes | — |
+| `equipments` | `(string \| number)[] \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `price` | `object \| JsonValue[] \| null` | No | — |
+| `type` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  street?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  latitude?: string | number | null,
+  longitude?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="rooms full type">
+
+```text
+{
+  maxOccupancy?: number | string | null,
+  bedrooms?: number | string | null,
+  bathrooms?: number | string | null,
+  doubleBeds?: number | string | null,
+  singleBeds?: number | string | null,
+  sofaBeds?: number | string | null,
+  couches?: number | string | null,
+  childBeds?: number | string | null,
+  queenSizeBeds?: number | string | null,
+  kingSizeBeds?: number | string | null
+} | JsonValue[]
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  minimal?: string | number | null,
+  maximal?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`apartments.list`
+
+List your apartments with their ids and names.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.apartments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apartments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="apartments full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Availability
+
+### check
+
+`availability.check`
+
+Check which apartments are free for a stay and what it costs. For the others errorMessages says why not: 400 too many guests, 401 stay too short, 402 no arrival on that day, 403 too close to today, 404 too little time between bookings. It does not reserve anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.availability.check({
+	arrivalDate: '2027-03-01',
+	departureDate: '2027-03-04',
+	apartments: [2, 3, 14],
+	customerId: 7,
+	guests: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `arrivalDate` | `string` | Yes | First night |
+| `departureDate` | `string` | Yes | Day of departure |
+| `apartments` | `number[]` | Yes | Apartment ids. An empty list checks all apartments |
+| `customerId` | `string \| number` | Yes | Your Smoobu user id, the id in the reply of account.get |
+| `guests` | `number` | No | Number of guests |
+| `discountCode` | `string` | No | Discount code from the settings of the booking tool |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availableApartments` | `(number \| string)[]` | Yes | — |
+| `prices` | `object \| JsonValue[] \| null` | No | — |
+| `errorMessages` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+Record<string, {
+  price?: number | string | null,
+  currency?: string | number | null
+}> | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="errorMessages full type">
+
+```text
+Record<string, {
+  errorCode?: number | string | null,
+  message?: string | number | null,
+  minimumLengthOfStay?: number | string | null,
+  numberOfGuest?: number | string | null,
+  leadTime?: number | string | null,
+  minimumLengthBetweenBookings?: number | string | null,
+  arrivalDays?: (string | number | number | string)[] | null
+}> | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bookings
+
+### cancel
+
+`bookings.cancel`
+
+Cancel a booking. It stays in Smoobu as a cancelled booking, and its dates open again. The account's automations may message the guest.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.bookings.cancel({ reservationId: 291 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### create
+
+`bookings.create`
+
+Make a booking. Smoobu closes the dates on the connected channels. The account's automations may message the guest. It is refused when the apartment is taken. Check with availability.check first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.bookings.create({
+	arrivalDate: '2027-03-01',
+	departureDate: '2027-03-04',
+	apartmentId: 398,
+	channelId: 13,
+	firstName: 'Max',
+	lastName: 'Mustermann',
+	email: 'max@example.com',
+	adults: 2,
+	price: 450,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `arrivalDate` | `string` | Yes | First night |
+| `departureDate` | `string` | Yes | Day of departure |
+| `apartmentId` | `string \| number` | Yes | Apartment id, from apartments.list |
+| `channelId` | `string \| number` | No | Channel of the booking, one that the account has. Smoobu uses 70, Homepage, when it is left out. 13 is Direct booking |
+| `arrivalTime` | `string` | No | Arrival time in 24 hours, such as 16:00 |
+| `departureTime` | `string` | No | Departure time in 24 hours, such as 10:00 |
+| `firstName` | `string` | No | First name of the guest |
+| `lastName` | `string` | No | Last name of the guest |
+| `email` | `string` | No | Email of the guest |
+| `phone` | `string` | No | Phone number of the guest |
+| `notice` | `string` | No | Notes |
+| `adults` | `number` | No | Number of adults |
+| `children` | `number` | No | Number of children |
+| `language` | `string` | No | Language of the guest, such as en, de or es |
+| `price` | `number` | No | Total price |
+| `priceStatus` | `0 \| 1` | No | 1 when the price is paid, 0 when it is open |
+| `prepayment` | `number` | No | Prepayment |
+| `prepaymentStatus` | `0 \| 1` | No | 1 when the prepayment is paid, 0 when it is open |
+| `deposit` | `number` | No | Deposit |
+| `depositStatus` | `0 \| 1` | No | 1 when the deposit is paid, 0 when it is open |
+| `address` | `object` | No | Address of the guest |
+| `country` | `string` | No | Country of the guest |
+| `priceElements` | `object[]` | No | Lines that make up the price |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string,
+  postalCode?: string,
+  location?: string
+}
+```
+</Accordion>
+
+<Accordion title="priceElements full type">
+
+```text
+{
+  type?: string,
+  name: string,
+  amount: number,
+  quantity?: number | null,
+  tax?: number | null,
+  currencyCode: string,
+  sortOrder?: number,
+  priceIncludedInId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`bookings.get`
+
+Get one booking with its guest, times, notes and price.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.bookings.get({ reservationId: 291 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `includePriceElements` | `boolean` | No | Include the lines of the price |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `reference-id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `arrival` | `string \| number \| null` | No | — |
+| `departure` | `string \| number \| null` | No | — |
+| `created-at` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `apartment` | `object \| JsonValue[] \| null` | No | — |
+| `channel` | `object \| JsonValue[] \| null` | No | — |
+| `guest-name` | `string \| number \| null` | No | — |
+| `firstname` | `string \| number \| null` | No | — |
+| `lastname` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `adults` | `number \| string \| null` | No | — |
+| `children` | `number \| string \| null` | No | — |
+| `check-in` | `string \| number \| null` | No | — |
+| `check-out` | `string \| number \| null` | No | — |
+| `notice` | `string \| number \| null` | No | — |
+| `assistant-notice` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `price-details` | `string \| number \| null` | No | — |
+| `city-tax` | `number \| string \| null` | No | — |
+| `price-paid` | `string \| number \| null` | No | — |
+| `commission-included` | `number \| string \| null` | No | — |
+| `prepayment` | `number \| string \| null` | No | — |
+| `prepayment-paid` | `string \| number \| null` | No | — |
+| `deposit` | `number \| string \| null` | No | — |
+| `deposit-paid` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `guest-app-url` | `string \| number \| null` | No | — |
+| `is-blocked-booking` | `boolean \| number \| string \| null` | No | — |
+| `guestId` | `string \| number \| null` | No | — |
+| `related` | `object[] \| null` | No | — |
+| `priceElements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apartment full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  channel_id?: string | number | null,
+  name?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="related full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="priceElements full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  amount?: number | string | null,
+  quantity?: number | string | null,
+  tax?: number | string | null,
+  currencyCode?: string | number | null,
+  sortOrder?: number | string | null,
+  priceIncludedInId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`bookings.list`
+
+List bookings, or filter by stay, arrival, departure, creation or change date, and by apartment. Cancelled bookings come only with showCancellation.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.bookings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | First day, for bookings with a stay in the range |
+| `to` | `string` | No | Last day of that range |
+| `arrivalFrom` | `string` | No | First day, for bookings with an arrival in the range |
+| `arrivalTo` | `string` | No | Last day of that range |
+| `departureFrom` | `string` | No | First day, for bookings with a departure in the range |
+| `departureTo` | `string` | No | Last day of that range |
+| `created_from` | `string` | No | First day, for bookings made in the range |
+| `created_to` | `string` | No | Last day of that range |
+| `modifiedFrom` | `string` | No | First day, for bookings changed in the range |
+| `modifiedTo` | `string` | No | Last day of that range |
+| `apartmentId` | `string \| number` | No | Only bookings of this apartment |
+| `includeRelated` | `boolean` | No | With apartmentId, also bookings of the apartments grouped with it |
+| `showCancellation` | `boolean` | No | Include cancelled bookings |
+| `excludeBlocked` | `boolean` | No | Leave out blocked periods |
+| `includePriceElements` | `boolean` | No | Include the lines of each price |
+| `page` | `number` | No | Page, from 1. page_count in the reply says how many there are |
+| `pageSize` | `number` | No | Bookings per page, up to 100. Smoobu gives 25 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_count` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `bookings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bookings full type">
+
+```text
+{
+  id?: string | number | null,
+  reference-id?: string | number | null,
+  type?: string | number | null,
+  arrival?: string | number | null,
+  departure?: string | number | null,
+  created-at?: string | number | null,
+  modified-at?: string | number | null,
+  apartment?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | JsonValue[] | null,
+  channel?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | JsonValue[] | null,
+  guest-name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  adults?: number | string | null,
+  children?: number | string | null,
+  check-in?: string | number | null,
+  check-out?: string | number | null,
+  notice?: string | number | null,
+  price?: number | string | null,
+  price-paid?: string | number | null,
+  deposit?: number | string | null,
+  deposit-paid?: string | number | null,
+  language?: string | number | null,
+  guest-app-url?: string | number | null,
+  is-blocked-booking?: boolean | number | string | null,
+  guestId?: string | number | null,
+  related?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  priceElements?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    amount?: number | string | null,
+    quantity?: number | string | null,
+    tax?: number | string | null,
+    currencyCode?: string | number | null,
+    sortOrder?: number | string | null,
+    priceIncludedInId?: string | number | null
+  }[] | null,
+  prepayment?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPlaceholders
+
+`bookings.listPlaceholders`
+
+List all placeholders of a booking with their values, as message templates fill them in.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.bookings.listPlaceholders({ reservationId: 291 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placeholders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="placeholders full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPrice
+
+`bookings.setPrice`
+
+Set the price, prepayment or deposit of a booking, or mark one as paid or open. Only what you send changes. The account's automations may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.bookings.setPrice({ reservationId: 291, price: 450, priceStatus: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `price` | `number` | No | Total price |
+| `priceStatus` | `0 \| 1` | No | 1 when the price is paid, 0 when it is open |
+| `prepayment` | `number` | No | Prepayment |
+| `prepaymentStatus` | `0 \| 1` | No | 1 when the prepayment is paid, 0 when it is open |
+| `deposit` | `number` | No | Deposit |
+| `depositStatus` | `0 \| 1` | No | 1 when the deposit is paid, 0 when it is open |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`bookings.update`
+
+Change the times, notes, guest details or number of guests of a booking. Only what you send changes. This call has no field for the dates or the apartment. For prices use bookings.setPrice. The account's automations may message the guest.
+
+**Risk:** `write`
+
+```ts
+await corsair.smoobu.api.bookings.update({ reservationId: 291, arrivalTime: '18:00', notice: 'Late arrival' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `arrivalTime` | `string` | No | Arrival time in 24 hours, such as 16:00 |
+| `departureTime` | `string` | No | Departure time in 24 hours, such as 10:00 |
+| `guestName` | `string` | No | Full name of the guest |
+| `guestEmail` | `string` | No | Email of the guest |
+| `guestPhone` | `string` | No | Phone number of the guest |
+| `notice` | `string` | No | Notes. An empty text clears them |
+| `assistantNotice` | `string` | No | Instructions for the assistant. An empty text clears them |
+| `adults` | `number` | No | Number of adults |
+| `children` | `number` | No | Number of children |
+| `language` | `string` | No | Language of the guest, such as en, de or es |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Guests
+
+### get
+
+`guests.get`
+
+Get one guest with their contacts, address, notes and bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.guests.get({ guestId: 155 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestId` | `string \| number` | Yes | Guest id, the guestId of a booking |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `companyName` | `string \| number \| null` | No | — |
+| `emails` | `(string \| number)[] \| null` | No | — |
+| `telephoneNumbers` | `(string \| number)[] \| null` | No | — |
+| `address` | `object \| JsonValue[] \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `bookings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | number | null,
+  postalCode?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="bookings full type">
+
+```text
+{
+  id?: string | number | null,
+  reference-id?: string | number | null,
+  type?: string | number | null,
+  arrival?: string | number | null,
+  departure?: string | number | null,
+  created-at?: string | number | null,
+  apartment?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | JsonValue[] | null,
+  channel?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | JsonValue[] | null,
+  guest-name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  adults?: number | string | null,
+  children?: number | string | null,
+  check-in?: string | number | null,
+  check-out?: string | number | null,
+  notice?: string | number | null,
+  price?: number | string | null,
+  price-paid?: string | number | null,
+  deposit?: number | string | null,
+  deposit-paid?: string | number | null,
+  language?: string | number | null,
+  guest-app-url?: string | number | null,
+  is-blocked-booking?: boolean | number | string | null,
+  guestId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`guests.list`
+
+List guests with their contacts and bookings, or search them.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.guests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Words to search for |
+| `page` | `number` | No | Page, from 1. pageCount in the reply says how many there are |
+| `pageSize` | `number` | No | Guests per page, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageCount` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `totalItems` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `guests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="guests full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  companyName?: string | number | null,
+  emails?: (string | number)[] | null,
+  telephoneNumbers?: (string | number)[] | null,
+  address?: {
+    street?: string | number | null,
+    postalCode?: string | number | null,
+    city?: string | number | null,
+    country?: string | number | null
+  } | JsonValue[] | null,
+  notes?: string | number | null,
+  bookings?: {
+    id?: string | number | null,
+    reference-id?: string | number | null,
+    type?: string | number | null,
+    arrival?: string | number | null,
+    departure?: string | number | null,
+    created-at?: string | number | null,
+    apartment?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | JsonValue[] | null,
+    channel?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | JsonValue[] | null,
+    guest-name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    adults?: number | string | null,
+    children?: number | string | null,
+    check-in?: string | number | null,
+    check-out?: string | number | null,
+    notice?: string | number | null,
+    price?: number | string | null,
+    price-paid?: string | number | null,
+    deposit?: number | string | null,
+    deposit-paid?: string | number | null,
+    language?: string | number | null,
+    guest-app-url?: string | number | null,
+    is-blocked-booking?: boolean | number | string | null,
+    guestId?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### list
+
+`messages.list`
+
+List the messages of a booking. type 1 came in, type 2 was sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.messages.list({ reservationId: 291 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `page` | `number` | No | Page, from 1. page_count in the reply says how many there are |
+| `onlyRelatedToGuest` | `boolean` | No | true leaves out messages that only the host sees, false returns all |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_count` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  subject?: string | number | null,
+  message?: string | number | null,
+  messageHtml?: string | number | null,
+  type?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listThreads
+
+`messages.listThreads`
+
+List conversations with guests, each with its latest message, and the number of unread messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.messages.listThreads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number` | No | Page, from 1. page_count in the reply says how many there are |
+| `page_size` | `number` | No | Threads per page |
+| `apartments` | `number[]` | No | Only threads of these apartments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `total_threads` | `number \| string \| null` | No | — |
+| `unread_messages` | `number \| string \| null` | No | — |
+| `threads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  booking?: {
+    id?: string | number | null,
+    guest_name?: string | number | null
+  } | JsonValue[] | null,
+  apartment?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | JsonValue[] | null,
+  latest_message?: {
+    id?: string | number | null,
+    subject?: string | number | null,
+    text_content?: string | number | null,
+    html_content?: string | number | null,
+    created_at?: string | number | null
+  } | JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendToGuest
+
+`messages.sendToGuest`
+
+Send a message to the guest of a booking.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.messages.sendToGuest({ reservationId: 291, messageBody: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `subject` | `string` | No | Subject |
+| `messageBody` | `string` | Yes | Text of the message, plain or HTML |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### sendToHost
+
+`messages.sendToHost`
+
+Send a message to the host, the Smoobu user, in the conversation of a booking. internal true hides it from the guest, false shows it to them too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.messages.sendToHost({ reservationId: 291, messageBody: 'test', internal: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `subject` | `string` | No | Subject |
+| `messageBody` | `string` | Yes | Text of the message, plain or HTML |
+| `internal` | `boolean` | Yes | true shows the message only to the host, false also to the guest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Placeholders
+
+### create
+
+`placeholders.create`
+
+Create a placeholder for message templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.smoobu.api.placeholders.create({ key: 'exampleKey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Name of the placeholder, used in message templates |
+| `defaultValue` | `string` | No | Text when there is no translation |
+| `type` | `1 \| 2` | No | 1 for one booking, 2 for one apartment. Leave it out for a placeholder that works everywhere |
+| `foreignId` | `string \| number` | No | Id of that booking or apartment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`placeholders.delete`
+
+Delete one of your own placeholders. Check first that no message template uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.placeholders.delete({ customPlaceHolderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`placeholders.get`
+
+Get one of your own placeholders.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.placeholders.get({ customPlaceHolderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `key` | `string \| number \| null` | No | — |
+| `defaultValue` | `string \| number \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `foreignId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`placeholders.list`
+
+List your own placeholders for message templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.placeholders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceholders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customPlaceholders full type">
+
+```text
+{
+  id?: string | number | null,
+  key?: string | number | null,
+  defaultValue?: string | number | null,
+  type?: JsonValue | null,
+  foreignId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`placeholders.update`
+
+Change a placeholder. Messages that use it show the new text to guests. Send type and foreignId again when it has them, because Smoobu does not say what happens to values left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.smoobu.api.placeholders.update({ customPlaceHolderId: 1, key: 'newKey', defaultValue: 'updated text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+| `key` | `string` | Yes | Name of the placeholder, used in message templates |
+| `defaultValue` | `string` | Yes | Text when there is no translation |
+| `type` | `1 \| 2` | No | 1 for one booking, 2 for one apartment. Leave it out for a placeholder that works everywhere |
+| `foreignId` | `string \| number` | No | Id of that booking or apartment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Placeholder Translations
+
+### create
+
+`placeholderTranslations.create`
+
+Add a translation of a placeholder. Messages in that language show it to guests.
+
+**Risk:** `write`
+
+```ts
+await corsair.smoobu.api.placeholderTranslations.create({ customPlaceHolderId: 1, locale: 'de', value: 'german text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+| `locale` | `string` | Yes | Language code, such as de, en, es, fr or it |
+| `value` | `string` | Yes | Text in that language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`placeholderTranslations.delete`
+
+Delete a translation of a placeholder. Messages then show the default text.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.placeholderTranslations.delete({ customPlaceHolderId: 1, customPlaceHolderTranslationId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+| `customPlaceHolderTranslationId` | `string \| number` | Yes | Translation id, from placeholderTranslations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`placeholderTranslations.get`
+
+Get one translation of a placeholder.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.placeholderTranslations.get({ customPlaceHolderId: 1, customPlaceHolderTranslationId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+| `customPlaceHolderTranslationId` | `string \| number` | Yes | Translation id, from placeholderTranslations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `locale` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`placeholderTranslations.list`
+
+List the translations of a placeholder.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.placeholderTranslations.list({ customPlaceHolderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  id?: string | number | null,
+  locale?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`placeholderTranslations.update`
+
+Change a translation of a placeholder. Messages in that language show the new text to guests.
+
+**Risk:** `write`
+
+```ts
+await corsair.smoobu.api.placeholderTranslations.update({
+	customPlaceHolderId: 1,
+	customPlaceHolderTranslationId: 3,
+	locale: 'fr',
+	value: 'French text',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customPlaceHolderId` | `string \| number` | Yes | Custom placeholder id |
+| `customPlaceHolderTranslationId` | `string \| number` | Yes | Translation id, from placeholderTranslations.list |
+| `locale` | `string` | Yes | Language code, such as de, en, es, fr or it |
+| `value` | `string` | Yes | Text in that language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Price Elements
+
+### create
+
+`priceElements.create`
+
+Add a line, such as a fee or a discount, to the price of a booking. It can change what the guest owes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.priceElements.create({
+	reservationId: 291,
+	name: 'example name',
+	amount: 50,
+	currencyCode: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `type` | `string` | No | basePrice, cleaningFee, addon, longStayDiscount or coupon |
+| `name` | `string` | Yes | Name of the line |
+| `amount` | `number` | Yes | Total of the line, not a price per unit. A discount is negative |
+| `quantity` | `number \| null` | No | Quantity |
+| `tax` | `number \| null` | No | Tax rate in percent |
+| `currencyCode` | `string` | Yes | Currency of the amount, such as EUR |
+| `sortOrder` | `number` | No | Place in the list, lowest first |
+| `priceIncludedInId` | `string \| number \| null` | No | Id of the price element whose amount already covers this one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`priceElements.delete`
+
+Delete a line of the price of a booking. It can change what the guest owes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.priceElements.delete({ reservationId: 291, priceElementId: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `priceElementId` | `string \| number` | Yes | Price element id, from priceElements.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`priceElements.get`
+
+Get one line of the price of a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.priceElements.get({ reservationId: 291, priceElementId: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `priceElementId` | `string \| number` | Yes | Price element id, from priceElements.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `tax` | `number \| string \| null` | No | — |
+| `currencyCode` | `string \| number \| null` | No | — |
+| `sortOrder` | `number \| string \| null` | No | — |
+| `priceIncludedInId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`priceElements.list`
+
+List the lines that make up the price of a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.priceElements.list({ reservationId: 291 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priceElements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="priceElements full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  amount?: number | string | null,
+  quantity?: number | string | null,
+  tax?: number | string | null,
+  currencyCode?: string | number | null,
+  sortOrder?: number | string | null,
+  priceIncludedInId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`priceElements.update`
+
+Change a line of the price of a booking. It can change what the guest owes. Send every value, because Smoobu does not say what happens to those left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.priceElements.update({
+	reservationId: 291,
+	priceElementId: 10,
+	name: 'example name',
+	amount: 50,
+	currencyCode: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Booking id |
+| `priceElementId` | `string \| number` | Yes | Price element id, from priceElements.list |
+| `type` | `string` | No | basePrice, cleaningFee, addon, longStayDiscount or coupon |
+| `name` | `string` | Yes | Name of the line |
+| `amount` | `number` | Yes | Total of the line, not a price per unit. A discount is negative |
+| `quantity` | `number \| null` | No | Quantity |
+| `tax` | `number \| null` | No | Tax rate in percent |
+| `currencyCode` | `string` | Yes | Currency of the amount, such as EUR |
+| `sortOrder` | `number` | No | Place in the list, lowest first |
+| `priceIncludedInId` | `string \| number \| null` | No | Id of the price element whose amount already covers this one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `detail` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Rates
+
+### list
+
+`rates.list`
+
+List the price, minimum stay and free units of apartments for each day. available 0 means that the day is taken.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.rates.list({
+	start_date: '2027-03-01',
+	end_date: '2027-03-31',
+	apartments: [398, 401],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | First day |
+| `end_date` | `string` | Yes | Last day |
+| `apartments` | `number[]` | Yes | Apartment ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, Record<string, {
+  price?: JsonValue | null,
+  min_length_of_stay?: number | string | null,
+  available?: number | string | null
+}>> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`rates.update`
+
+Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync. Smoobu does not say whether a price sent alone keeps the minimum stay, so read rates.list first and send both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.rates.update({
+	apartments: [398, 401],
+	operations: [{
+		dates: ['2027-03-01:2027-03-05', '2027-03-08'],
+		daily_price: 140,
+		min_length_of_stay: 2,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apartments` | `number[]` | Yes | Apartment ids |
+| `operations` | `object[]` | Yes | What to set |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  dates: string[],
+  daily_price?: number,
+  min_length_of_stay?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send all events of the account to an address: new, changed and cancelled bookings with guest details, prices, and notices of messages. Smoobu does not sign them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.webhooks.create({ webhookUrl: 'https://hooks.example.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | Yes | https address that gets the events, up to 2048 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `webhookUrl` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smoobu.api.webhooks.delete({ id: 901 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook id, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Get one webhook. Its address is shown only as far as its host.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.webhooks.get({ id: 901 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook id, from webhooks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `webhookUrl` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the addresses that get the events of the account, each only as far as its host.
+
+**Risk:** `read`
+
+```ts
+await corsair.smoobu.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | number | null,
+  webhookUrl?: string | number | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Send the events of a webhook to another address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smoobu.api.webhooks.update({ id: 901, webhookUrl: 'https://hooks.example.com/callback-new' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook id, from webhooks.list |
+| `webhookUrl` | `string` | Yes | https address that gets the events, up to 2048 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `webhookUrl` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+

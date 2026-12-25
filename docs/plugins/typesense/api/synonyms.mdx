@@ -1,0 +1,359 @@
+---
+title: "Typesense API: Synonyms"
+sidebarTitle: "Synonyms"
+description: "Typesense API reference for Synonyms: 8 `typesense.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Typesense API reference](/plugins/typesense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`synonyms.get`
+
+Get one synonym set.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.synonyms.get({ synonymSetName: 'clothes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  synonyms?: (string | null)[] | null,
+  root?: string | null,
+  locale?: string | null,
+  symbols_to_index?: (string | null)[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`synonyms.getItem`
+
+Get one synonym item.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.synonyms.getItem({ synonymSetName: 'clothes', itemId: 'coats' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set |
+| `itemId` | `string \| number` | Yes | The id of the synonym item to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonyms` | `(string \| null)[] \| null` | No | — |
+| `root` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `symbols_to_index` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`synonyms.list`
+
+List synonym sets with their items.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.synonyms.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  items?: {
+    synonyms?: (string | null)[] | null,
+    root?: string | null,
+    locale?: string | null,
+    symbols_to_index?: (string | null)[] | null,
+    id?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listItems
+
+`synonyms.listItems`
+
+List the items of a synonym set.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.synonyms.listItems({ synonymSetName: 'clothes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set to retrieve items for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  synonyms?: (string | null)[] | null,
+  root?: string | null,
+  locale?: string | null,
+  symbols_to_index?: (string | null)[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`synonyms.remove`
+
+Delete a synonym set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.synonyms.remove({ synonymSetName: 'clothes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## removeItem
+
+`synonyms.removeItem`
+
+Delete one synonym item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.synonyms.removeItem({ synonymSetName: 'clothes', itemId: 'coats' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set |
+| `itemId` | `string \| number` | Yes | The id of the synonym item to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## save
+
+`synonyms.save`
+
+Create a synonym set or replace all its items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.synonyms.save({
+	synonymSetName: 'clothes',
+	body: {
+		items: [{
+			id: 'coats',
+			synonyms: ['jacket', 'coat', 'parka'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set to create/update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    synonyms: string[],
+    root?: string,
+    locale?: string,
+    symbols_to_index?: string[],
+    id: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  synonyms?: (string | null)[] | null,
+  root?: string | null,
+  locale?: string | null,
+  symbols_to_index?: (string | null)[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveItem
+
+`synonyms.saveItem`
+
+Add one synonym item, or replace the one with this ID as a whole. Searches that use the set change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.synonyms.saveItem({
+	synonymSetName: 'clothes',
+	itemId: 'coats',
+	body: {
+		synonyms: ['jacket', 'coat', 'anorak'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonymSetName` | `string \| number` | Yes | The name of the synonym set |
+| `itemId` | `string \| number` | Yes | The id of the synonym item to upsert |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  synonyms: string[],
+  root?: string,
+  locale?: string,
+  symbols_to_index?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synonyms` | `(string \| null)[] \| null` | No | — |
+| `root` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `symbols_to_index` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+

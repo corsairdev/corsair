@@ -1,0 +1,135 @@
+---
+title: "Workflowy plugin"
+sidebarTitle: "Overview"
+description: "Read and change a Workflowy outline: list, add, edit, move, complete, mirror and delete bullets."
+---
+
+Use **Workflowy** through Corsair: one client, typed API calls.
+
+Sign in to Workflowy, open workflowy.com/api-key, and copy your key. It acts as your account, so it reaches your whole outline.
+
+A node is one bullet. To change one (edit, move, complete, mirror or delete), name it by its full ID, by the 12 characters at the end of its address, or by the address itself. To read one, or to name a place, words work too. So a place has five names: a node's full ID, the 12 characters at the end of its address, the address itself, a shortcut you made, or a word such as `inbox`, `today`, `tomorrow`, `2027-01-15` or `None` for the top level. targets.list shows your shortcuts. Only nodes.mirror needs the full ID of the new place. Workflowy does not show whether a place is shared, so ask before you put something private there.
+
+nodes.list returns one level at a time, in no order: sort by `priority`. To look through everything, use nodes.export once a minute at most, and search in the result.
+
+**What you get:**
+
+- 12 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/workflowy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/workflowy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/workflowy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/workflowy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { workflowy } from '@corsair-dev/workflowy';
+
+export const corsair = createCorsair({
+	plugins: [
+		workflowy(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Workflowy credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+workflowy()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'workflowy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the shortcuts of the account, and built-in places such as the inbox**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.workflowy.api.targets.list({});
+```
+
+
+**Add a bullet**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.workflowy.api.nodes.create({
+	body: { parent_id: 'inbox', name: 'Hello API', position: 'top' },
+});
+```
+
+
+See the full list on the [API](/plugins/workflowy/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/workflowy/api">
+    Every `workflowy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

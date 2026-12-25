@@ -1,0 +1,231 @@
+---
+title: "HYROS API: Reports"
+sidebarTitle: "Reports"
+description: "HYROS API reference for Reports: 2 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`reports.generate`
+
+Start a report by source, ad, country, device, journey, cohort or product. reports.get reads it with the id in the reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.reports.generate({
+	configuration: {
+		groupBy: 'JOURNEY',
+		startDate: '2026-09-01',
+		endDate: '2026-09-07',
+		timeZone: '-03:00',
+		options: { journeyKeyMetric: 'TOTAL_REVENUE' },
+		filters: {
+			sourceFilters: {
+				includeSourceFilters: {
+					sourceCategoryIds: [4412, 4413],
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  groupBy: SOURCE | SOURCE_CATEGORY | TRAFFIC_SOURCE | AD_ACCOUNT | GOAL | AD | CREATIVE | KEYWORD | SALE_ITEM_LTV | SALE_ITEM_TOTAL | COUNTRY | REGION | CITY | DEVICE_TYPE | DEVICE_PLATFORM | REFERRER_DOMAIN | REFERRER_URL | JOURNEY | COHORT,
+  startDate: string,
+  endDate: string,
+  timeZone?: string,
+  options?: {
+    journeyKeyMetric?: TOTAL_REVENUE | SALES | CALLS | CUSTOMERS,
+    ltvDays?: number,
+    creativeGroupType?: CREATIVE | IMAGE | VIDEO | HEADLINE | CONTENT | AD_NAME,
+    creativeViewType?: GALLERY | TABLE,
+    excludeLeadsWithoutSales?: boolean,
+    onlyIncludeSourcelinksOfProducts?: boolean,
+    totalSalesCallOption?: ONLY_SALES | ONLY_CALLS | SALES_AND_CALLS,
+    segment?: {
+      origin?: SOURCE | SALE,
+      initialSources?: string[],
+      salesRelatedToSourceTags?: string[]
+    },
+    comparison?: {
+      enabled?: boolean,
+      compareBy?: DATES | TAGS,
+      groupA?: {
+        start?: string,
+        end?: string,
+        leadTags?: string[],
+        notLeadTags?: string[],
+        productTags?: string[],
+        noSaleItemTags?: string[],
+        categoryIds?: (string | number)[],
+        ignoreRecurringSales?: boolean,
+        excludeHardCosts?: boolean,
+        excludeRefunds?: boolean,
+        leadTagSearchType?: ANY_OF_THEM | ALL_OF_THEM | NO_ANY_OF_THEM | NO_ALL_OF_THEM,
+        notLeadTagSearchType?: ANY_OF_THEM | ALL_OF_THEM | NO_ANY_OF_THEM | NO_ALL_OF_THEM
+      },
+      groupB?: Record<string, JsonValue>
+    },
+    referrerDomains?: string[],
+    baseReferrerUrls?: string[],
+    normalizedReferrerUrls?: string[]
+  },
+  pagination?: {
+    alreadyProcessedJourneyIds?: (string | number)[]
+  },
+  reportAttribution?: Record<string, JsonValue>,
+  filters?: {
+    sourceFilters?: {
+      includeSourceFilters?: {
+        sourceLinkIds?: (string | number)[],
+        sourceLinkAdIds?: (string | number)[],
+        sourceCategoryIds?: (string | number)[],
+        trafficSourceCategoryIds?: (string | number)[],
+        goalCategoryIds?: (string | number)[],
+        customerIds?: (string | number)[],
+        externalIntegrationIds?: (string | number)[],
+        namePrefixes?: string[],
+        nameSubstrings?: string[],
+        adNamePrefixes?: string[],
+        adNameSubstrings?: string[]
+      },
+      excludeSourceFilters?: {
+        sourceLinkIds?: (string | number)[],
+        sourceLinkAdIds?: (string | number)[],
+        sourceLinkCategoryIds?: (string | number)[],
+        trafficSourceCategoryIds?: (string | number)[],
+        goalCategoryIds?: (string | number)[],
+        customerIds?: (string | number)[],
+        externalIntegrationIds?: (string | number)[]
+      }
+    },
+    productFilters?: {
+      includeProductFilters?: {
+        categoryIds?: (string | number)[],
+        skus?: string[],
+        tags?: string[],
+        tagPrefixes?: string[],
+        tagSubstrings?: string[],
+        packageIds?: (string | number)[],
+        subscriptionTags?: string[],
+        subscriptionTagPrefixes?: string[]
+      },
+      excludeProductFilters?: {
+        categoryIds?: (string | number)[],
+        skus?: string[],
+        tags?: string[],
+        tagPrefixes?: string[],
+        tagSubstrings?: string[],
+        packageIds?: (string | number)[],
+        subscriptionTags?: string[]
+      }
+    },
+    leadFilters?: {
+      leadIncludeFilters?: {
+        tags?: string[],
+        tagSearchType?: ANY_OF_THEM | ALL_OF_THEM,
+        tagPrefixes?: string[],
+        tagSubstrings?: string[],
+        stageIds?: (string | number)[]
+      },
+      leadExcludeFilters?: {
+        tags?: string[],
+        tagSearchType?: NO_ANY_OF_THEM | NO_ALL_OF_THEM,
+        stageIds?: (string | number)[]
+      }
+    }
+  },
+  fields?: string[],
+  customMetricIds?: (string | number)[],
+  settings?: Record<string, JsonValue>,
+  sorting?: Record<string, JsonValue>,
+  timeSegmentation?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Read a report. Ask again while its status is IN_PROGRESS. totalRows is the size of the whole report: use pageOffset for more.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.reports.get({ externalId: 'sub-2a475f6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| number` | Yes | Report id answered by the generate call. |
+| `pageSize` | `number` | No | Rows per page. Range 1-250. Omit to get every row of the report. |
+| `pageOffset` | `number` | No | Zero-based index of the page to read. There are more pages while (pageOffset + 1) pageSize is below totalRows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status?: string | number | null,
+  report?: {
+    rows?: {
+      customMetrics?: {
+        metricDTO?: JsonValue | null,
+        result?: JsonValue | null
+      }[] | null
+    }[] | null,
+    totals?: Record<string, JsonValue> | null,
+    totalRows?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
