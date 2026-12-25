@@ -155,7 +155,7 @@ export const routes = {
 		query: ['limit', 'skip'],
 		riskLevel: 'read',
 		description:
-			'Lists the published revisions of a branch, newest first. With limit 1 it tells whether the last publication is live yet: its status is published then.',
+			'Lists the published revisions of a branch, newest first. With limit 1 it tells whether the last publication is done: its status is published then. Calls use it only when isLive is true for the branch in branches.list.',
 	},
 	'branches.getRevision': {
 		method: 'GET',
