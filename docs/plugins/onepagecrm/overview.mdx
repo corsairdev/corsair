@@ -1,0 +1,175 @@
+---
+title: "OnePageCRM plugin"
+sidebarTitle: "Overview"
+description: "Work through next actions, contacts, companies, deals, notes, calls and meetings in OnePageCRM."
+---
+
+Use **OnePageCRM** through Corsair: one client, typed API calls.
+
+In OnePageCRM, open the API page at app.onepagecrm.com/app/api, choose the Configuration tab, and copy the user ID and the API key.
+
+Start with `actionStream.list` for the contacts whose next action is due, or `contacts.list` with `search`.
+
+An update only changes the fields you send. A list, such as `emails`, is replaced as a whole, so include the ones to keep.
+
+To see the notes, calls, meetings, deals or actions of one contact or company, pass `contact_id` or `company_id` to the list. Lists take `page` and `per_page`. Past 10,000 contacts, use `contacts.listAll`.
+
+Logging a note, call or meeting tells nobody. The versions ending in `AndNotify` tell the teammates you name.
+
+A deleted contact, action or relationship can be brought back with `restore` for a time that depends on your plan.
+
+Signing in without a key needs an application that the OnePageCRM team has registered, since its OAuth is in closed beta. If the token reply names an address in `aud` other than `https://app.onepagecrm.com`, save it with `keys.set_aud`.
+
+Webhook events are not offered, because OnePageCRM puts a fixed secret in the message and does not sign it.
+
+[API reference](https://developer.onepagecrm.com/)
+
+**What you get:**
+
+- 152 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/onepagecrm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/onepagecrm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/onepagecrm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/onepagecrm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { onepagecrm } from '@corsair-dev/onepagecrm';
+
+export const corsair = createCorsair({
+	plugins: [
+		onepagecrm({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OnePageCRM credentials for the selected tenant and account. Supply `api_key`, `user_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+onepagecrm({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for onepagecrm. Until both are enabled, use your own OAuth app.
+
+```ts
+onepagecrm({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your OnePageCRM OAuth app.
+
+```ts
+onepagecrm({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'onepagecrm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns every user on your account — name, email, photo, role and account rights. Your own record also includes bcc_email and google_contacts_email. The full team is returned, unpaginated.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onepagecrm.api.users.list({});
+```
+
+
+**`actions.complete`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onepagecrm.api.actions.complete({ action_id: '1201' });
+```
+
+
+See the full list on the [API](/plugins/onepagecrm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/onepagecrm/api">
+    Every `onepagecrm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
