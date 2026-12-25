@@ -743,6 +743,7 @@ export const BaseProviders = [
 	'krisp',
 	'meraki',
 	'ovhcloud',
+	'samcart',
 	'signoz',
 	'strapi',
 	'systemeio',
@@ -2531,6 +2532,7 @@ export const ProviderDisplayNames = {
 	krisp: 'Krisp',
 	meraki: 'Cisco Meraki',
 	ovhcloud: 'OVHcloud',
+	samcart: 'SamCart',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
@@ -4326,6 +4328,7 @@ export type AllProviders =
 	| 'krisp'
 	| 'meraki'
 	| 'ovhcloud'
+	| 'samcart'
 	| 'signoz'
 	| 'strapi'
 	| 'systemeio'
