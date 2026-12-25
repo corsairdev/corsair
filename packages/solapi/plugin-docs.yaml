@@ -1,0 +1,294 @@
+displayName: SOLAPI
+domain: solapi.com
+description: Send KakaoTalk AlimTalk, brand and text messages in Korea, and follow delivery, templates and costs in SOLAPI.
+category: chat
+docsUrl: https://solapi.com/developers/api/start
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In the SOLAPI console, create an app and save the redirect URL shown here under OAuth2 client. Give the app the permissions listed on this page, then copy its Client
+    ID and Client Secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for solapi. Until both are enabled, use your own OAuth app.
+overviewNote: 'SOLAPI''s terms don''t let you give your ID and password to others, so this plugin signs in with OAuth and takes no API key. Create an app in the SOLAPI console,
+  save the redirect URL under **OAuth2 client**, and give it these permissions:
+
+
+  | Permission | What it is for |
+
+  | --- | --- |
+
+  | `users:read` | the signed-in member |
+
+  | `message:read`, `message:write` | reading and sending messages and groups |
+
+  | `kakao:read`, `kakao:write` | channels, AlimTalk and brand templates |
+
+  | `senderid:read`, `senderid:write` | sender numbers and their names |
+
+  | `cash:read`, `pricing:read` | balance, history and prices |
+
+  | `storage:read`, `storage:write` | pictures and documents |
+
+
+  An app takes one redirect URL.
+
+
+  **Sending from outside Korea.** From 15 March 2027 SOLAPI refuses SMS, LMS, MMS and RCS messages from servers outside Korea, and apps can''t get an exception ([notice](https://solapi.com/notices/post-a5fh2t)).
+  AlimTalk, brand messages, NAVER, voice and fax still work, but set `disableSms` to `true` so that no text message is sent in their place. If you run Corsair on a server in
+  Korea, nothing changes.
+
+
+  To send an AlimTalk, get the `pfId` from channels.list and a template from templates.listSendable, then call messages.send with the values of its variables. Write phone numbers
+  with digits only.
+
+
+  **Webhooks.** In the SOLAPI console, add a webhook with the address from Corsair and a secret of your own, and store the same secret as the webhook secret. SOLAPI signs each
+  delivery with it. One delivery can hold many reports, so an event has a list.'
+examples:
+  read:
+    path: account.get
+    title: Read the SOLAPI member who signed in
+    args: {}
+  write:
+    path: groups.create
+    title: Create an empty group for up to a million messages
+    args:
+      body:
+        customFields:
+          campaign: spring
+apiExamples:
+  balance.listHistory:
+    args:
+      limit: 20
+      createdFrom: '2026-01-01T00:00:00Z'
+  balance.listTopUps:
+    args:
+      limit: 20
+  prices.get:
+    args:
+      countryId: '82'
+  prices.listByCountry:
+    args:
+      offset: 0
+      limit: 20
+  messages.send:
+    args:
+      body:
+        messages:
+        - to: '01012345678'
+          kakaoOptions:
+            pfId: KA01PF230101000000001
+            templateId: TP01ABC
+            variables:
+              '#{name}': Sam
+            disableSms: true
+        showMessageList: true
+  messages.list:
+    args:
+      to: '01012345678'
+      startDate: '2026-01-01T00:00:00Z'
+      limit: 20
+  statistics.get:
+    args:
+      startDate: '2026-01-01T00:00:00Z'
+      endDate: '2026-01-31T23:59:59Z'
+  statistics.listDaily:
+    args:
+      startDate: '2026-01-01T00:00:00Z'
+      offset: 0
+      limit: 20
+  groups.list:
+    args:
+      limit: 20
+      startDate: '2026-01-01T00:00:00Z'
+  groups.get:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+  groups.create:
+    args:
+      body:
+        customFields:
+          campaign: spring
+  groups.listMessages:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+      limit: 20
+  groups.addMessages:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+      body:
+        messages:
+        - to: '01012345678'
+          kakaoOptions:
+            pfId: KA01PF230101000000001
+            templateId: TP01ABC
+            variables:
+              '#{name}': Sam
+            disableSms: true
+  groups.removeMessages:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+      body:
+        messageIds:
+        - M4V20260302143506CQKNPHTPCX4P5E
+  groups.send:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+  groups.schedule:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+      body:
+        scheduledDate: '2026-06-01T09:00:00+09:00'
+  groups.cancelSchedule:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+  groups.delete:
+    args:
+      groupId: G4V20240525163506ABCDEFGHIJKLMNO
+  senderNumbers.check:
+    args:
+      phoneNumber: '01012345678'
+  senderNumbers.register:
+    args:
+      body:
+        phoneNumber: '01012345678'
+        documentList:
+          certificateDocument:
+          - ST01FZ_abc12345678901234567890
+  senderNumbers.setStatus:
+    args:
+      phoneNumber: '01012345678'
+      body:
+        status: INACTIVE
+  senderNumbers.delete:
+    args:
+      phoneNumber: '01012345678'
+  senderAliases.list:
+    args:
+      senderId: '01012345678'
+  senderAliases.set:
+    args:
+      body:
+        senderId: '01012345678'
+        alias: Customer Center
+  senderAliases.delete:
+    args:
+      body:
+        senderId: '01012345678'
+  channels.list:
+    args:
+      isMine: true
+      limit: 20
+  channels.get:
+    args:
+      channelId: KA01PF230101000000001
+  channels.requestToken:
+    args:
+      body:
+        searchId: '@example'
+        phoneNumber: '01012345678'
+  channels.add:
+    args:
+      body:
+        searchId: '@example'
+        phoneNumber: '01012345678'
+        categoryCode: '004001'
+        token: '123456'
+  channels.remove:
+    args:
+      channelId: KA01PF230101000000001
+  templates.list:
+    args:
+      status: APPROVED
+      limit: 20
+  templates.get:
+    args:
+      templateId: TP01ABC
+  templates.listSendable:
+    args:
+      channelId: KA01PF230101000000001
+  templates.create:
+    args:
+      body:
+        channelId: KA01PF230101000000001
+        name: Order notification
+        content: '#{name}, your order has been completed.'
+        categoryCode: '003001'
+        buttons:
+        - buttonType: WL
+          buttonName: View order
+          linkMo: https://example.com/orders
+          linkPc: https://example.com/orders
+  templates.update:
+    args:
+      templateId: TP01ABC
+      body:
+        content: '#{name}, your order is on its way.'
+  templates.rename:
+    args:
+      templateId: TP01ABC
+      body:
+        name: Order completed notification v2
+  templates.requestReview:
+    args:
+      templateId: TP01ABC
+      body:
+        comment: Please review this template.
+  templates.cancelReview:
+    args:
+      templateId: TP01ABC
+  templates.reactivate:
+    args:
+      templateId: TP01ABC
+  templates.delete:
+    args:
+      templateId: TP01ABC
+  brandTemplates.list:
+    args:
+      status: ACTIVE
+  brandTemplates.listSendable:
+    args:
+      pfId: KA01PF230101000000001
+  brandTemplates.create:
+    args:
+      body:
+        pfId: KA01PF230101000000001
+        chatBubbleType: TEXT
+        name: Spring sale
+        content: Everything is 20% off this week.
+        buttons:
+        - name: Go to website
+          linkType: WL
+          linkMobile: https://m.example.com
+  brandTemplates.update:
+    args:
+      brandTemplateId: KA01BP240101000000001
+      body:
+        chatBubbleType: TEXT
+        name: Spring sale
+        content: Everything is 20% off this week.
+        buttons:
+        - name: Go to website
+          linkType: WL
+          linkMobile: https://m.example.com
+  brandTemplates.copy:
+    args:
+      brandTemplateId: KA01BP240101000000001
+      body:
+        pfId: KA01PF230101000000001
+  brandTemplates.delete:
+    args:
+      brandTemplateId: KA01BP240101000000001
+  files.list:
+    args:
+      type: KAKAO
+      limit: 20
+  files.get:
+    args:
+      fileId: ST01FZ_abc12345678901234567890
+  files.delete:
+    args:
+      fileId: ST01FZ_abc12345678901234567890
+  files.upload:
+    args:
+      file: https://example.org/banner.jpg
+      type: MMS

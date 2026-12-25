@@ -1,0 +1,441 @@
+---
+title: "Foxy API: Carts"
+sidebarTitle: "Carts"
+description: "Foxy API reference for Carts: 7 `foxyio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## charge
+
+`carts.charge`
+
+Charge the default saved card of the customer for everything in the cart, right now. An item with a subscription_frequency also starts a subscription, which charges again on its own. It makes a transaction and deletes the cart, so do not use it on the template of a subscription. The cart needs a customer_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.carts.charge({ cart_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`carts.create`
+
+Create an empty cart. Add products with cartItems.add, then share the link from carts.createLink or charge a saved card with carts.charge.
+
+**Risk:** `write`
+
+```ts
+await corsair.foxyio.api.carts.create({
+	store_id: 123,
+	body: { customer_id: 789 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: number,
+  customer_email?: string,
+  use_customer_shipping_address?: boolean,
+  billing_first_name?: string,
+  billing_last_name?: string,
+  billing_company?: string,
+  billing_address1?: string,
+  billing_address2?: string,
+  billing_address_name?: string,
+  billing_city?: string,
+  billing_state?: string,
+  billing_postal_code?: string,
+  billing_country?: string,
+  billing_phone?: string,
+  shipping_first_name?: string,
+  shipping_last_name?: string,
+  shipping_company?: string,
+  shipping_address1?: string,
+  shipping_address2?: string,
+  shipping_address_name?: string,
+  shipping_city?: string,
+  shipping_state?: string,
+  shipping_postal_code?: string,
+  shipping_country?: string,
+  shipping_phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createLink
+
+`carts.createLink`
+
+Make a link that opens the cart in a browser, so that a customer can check out. Anyone who has the link can open the cart, so give it to that customer only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.carts.createLink({ cart_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| null` | No | — |
+| `cart_link` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`carts.delete`
+
+Delete a cart. Do not delete the template of a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.carts.delete({ cart_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`carts.get`
+
+Read one cart. zoom=items adds its products.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.carts.get({ cart_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `number \| string` | Yes | — |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `customer_uri` | `string \| null` | No | — |
+| `customer_email` | `string \| null` | No | — |
+| `payment_method_uri` | `string \| null` | No | — |
+| `template_set_uri` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `locale_code` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `currency_symbol` | `string \| null` | No | — |
+| `use_customer_shipping_address` | `boolean \| number \| null` | No | — |
+| `billing_first_name` | `string \| null` | No | — |
+| `billing_last_name` | `string \| null` | No | — |
+| `billing_company` | `string \| null` | No | — |
+| `billing_address1` | `string \| null` | No | — |
+| `billing_address2` | `string \| null` | No | — |
+| `billing_address_name` | `string \| null` | No | — |
+| `billing_city` | `string \| null` | No | — |
+| `billing_state` | `string \| null` | No | — |
+| `billing_postal_code` | `string \| null` | No | — |
+| `billing_country` | `string \| null` | No | — |
+| `billing_phone` | `string \| null` | No | — |
+| `shipping_first_name` | `string \| null` | No | — |
+| `shipping_last_name` | `string \| null` | No | — |
+| `shipping_company` | `string \| null` | No | — |
+| `shipping_address1` | `string \| null` | No | — |
+| `shipping_address2` | `string \| null` | No | — |
+| `shipping_address_name` | `string \| null` | No | — |
+| `shipping_city` | `string \| null` | No | — |
+| `shipping_state` | `string \| null` | No | — |
+| `shipping_postal_code` | `string \| null` | No | — |
+| `shipping_country` | `string \| null` | No | — |
+| `shipping_phone` | `string \| null` | No | — |
+| `total_item_price` | `number \| string \| null` | No | — |
+| `total_tax` | `number \| string \| null` | No | — |
+| `total_shipping` | `number \| string \| null` | No | — |
+| `total_future_shipping` | `number \| string \| null` | No | — |
+| `total_order` | `number \| string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## list
+
+`carts.list`
+
+List the open and abandoned carts of a store.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.carts.list({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  customer_uri?: string | null,
+  customer_email?: string | null,
+  payment_method_uri?: string | null,
+  template_set_uri?: string | null,
+  language?: string | null,
+  locale_code?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  use_customer_shipping_address?: boolean | number | null,
+  billing_first_name?: string | null,
+  billing_last_name?: string | null,
+  billing_company?: string | null,
+  billing_address1?: string | null,
+  billing_address2?: string | null,
+  billing_address_name?: string | null,
+  billing_city?: string | null,
+  billing_state?: string | null,
+  billing_postal_code?: string | null,
+  billing_country?: string | null,
+  billing_phone?: string | null,
+  shipping_first_name?: string | null,
+  shipping_last_name?: string | null,
+  shipping_company?: string | null,
+  shipping_address1?: string | null,
+  shipping_address2?: string | null,
+  shipping_address_name?: string | null,
+  shipping_city?: string | null,
+  shipping_state?: string | null,
+  shipping_postal_code?: string | null,
+  shipping_country?: string | null,
+  shipping_phone?: string | null,
+  total_item_price?: number | string | null,
+  total_tax?: number | string | null,
+  total_shipping?: number | string | null,
+  total_future_shipping?: number | string | null,
+  total_order?: number | string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`carts.update`
+
+Change the customer or the addresses of a cart. The cart can be the template of a subscription. Then the change raises or lowers what the customer pays from the next renewal, and Foxy sends the modified webhook of the subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.carts.update({
+	cart_id: 123,
+	body: { customer_id: 789, shipping_city: 'Austin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: number,
+  customer_email?: string,
+  use_customer_shipping_address?: boolean,
+  billing_first_name?: string,
+  billing_last_name?: string,
+  billing_company?: string,
+  billing_address1?: string,
+  billing_address2?: string,
+  billing_address_name?: string,
+  billing_city?: string,
+  billing_state?: string,
+  billing_postal_code?: string,
+  billing_country?: string,
+  billing_phone?: string,
+  shipping_first_name?: string,
+  shipping_last_name?: string,
+  shipping_company?: string,
+  shipping_address1?: string,
+  shipping_address2?: string,
+  shipping_address_name?: string,
+  shipping_city?: string,
+  shipping_state?: string,
+  shipping_postal_code?: string,
+  shipping_country?: string,
+  shipping_phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `customer_uri` | `string \| null` | No | — |
+| `customer_email` | `string \| null` | No | — |
+| `payment_method_uri` | `string \| null` | No | — |
+| `template_set_uri` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `locale_code` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `currency_symbol` | `string \| null` | No | — |
+| `use_customer_shipping_address` | `boolean \| number \| null` | No | — |
+| `billing_first_name` | `string \| null` | No | — |
+| `billing_last_name` | `string \| null` | No | — |
+| `billing_company` | `string \| null` | No | — |
+| `billing_address1` | `string \| null` | No | — |
+| `billing_address2` | `string \| null` | No | — |
+| `billing_address_name` | `string \| null` | No | — |
+| `billing_city` | `string \| null` | No | — |
+| `billing_state` | `string \| null` | No | — |
+| `billing_postal_code` | `string \| null` | No | — |
+| `billing_country` | `string \| null` | No | — |
+| `billing_phone` | `string \| null` | No | — |
+| `shipping_first_name` | `string \| null` | No | — |
+| `shipping_last_name` | `string \| null` | No | — |
+| `shipping_company` | `string \| null` | No | — |
+| `shipping_address1` | `string \| null` | No | — |
+| `shipping_address2` | `string \| null` | No | — |
+| `shipping_address_name` | `string \| null` | No | — |
+| `shipping_city` | `string \| null` | No | — |
+| `shipping_state` | `string \| null` | No | — |
+| `shipping_postal_code` | `string \| null` | No | — |
+| `shipping_country` | `string \| null` | No | — |
+| `shipping_phone` | `string \| null` | No | — |
+| `total_item_price` | `number \| string \| null` | No | — |
+| `total_tax` | `number \| string \| null` | No | — |
+| `total_shipping` | `number \| string \| null` | No | — |
+| `total_future_shipping` | `number \| string \| null` | No | — |
+| `total_order` | `number \| string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+

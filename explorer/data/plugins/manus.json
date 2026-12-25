@@ -1,0 +1,2132 @@
+{
+  "id": "manus",
+  "displayName": "Manus",
+  "description": "Give tasks to the Manus AI agent, follow its work, answer its questions, and manage its files, projects and websites.",
+  "npmPackageName": "@corsair-dev/manus",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 44,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      }
+    },
+    "check": {
+      "op": "account.getUser"
+    }
+  },
+  "api": [
+    {
+      "path": "manus.api.account.getUser",
+      "shortPath": "account.getUser",
+      "description": "Get the Manus user this connection belongs to. A standard Open App gets only the user id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Get one agent with its nickname, description and main task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the agent to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent",
+            "optional": false,
+            "type": "{ id?: string | number | null, task_id?: string | number | null, nickname?: string | number | null, about?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List the custom agents of this account. The task_id of an agent is its lasting conversation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, task_id?: string | number | null, nickname?: string | number | null, about?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.agents.update",
+      "shortPath": "agents.update",
+      "description": "Change the nickname or description of an agent.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the agent to update."
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string",
+            "description": "New display name for the agent."
+          },
+          {
+            "key": "about",
+            "optional": true,
+            "type": "string",
+            "description": "New description or bio for the agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent",
+            "optional": false,
+            "type": "{ id?: string | number | null, task_id?: string | number | null, nickname?: string | number | null, about?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.artifacts.list",
+      "shortPath": "artifacts.list",
+      "description": "List what tasks have made, such as documents, slides, images and websites, newest first. Pass next_cursor back as cursor for the next page, with the same filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum artifacts per page. Default 20, maximum 100. A page can be short or empty while has_more is true."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque next_cursor from the previous page. Omit for the first page. - Keep the user, credential scope, filters, and limit unchanged. - Continue until has_more is false. - Cursors expire after 5 minutes idle or 15 minutes total; an expired cursor returns 400 invalid_argument. Restart without a cursor. See Pagination and ordering."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Search the artifact display name. Results stay ordered by creation time."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "all | website | mobile_app | game | documents | slides | spreadsheets | images | videos | audio | others",
+            "description": "Filter by Library category. Default all. The ten specific categories are mutually exclusive. See Artifact categories."
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, return only favorited artifacts. Omitted or false applies no favorite filter."
+          },
+          {
+            "key": "oauth_client_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Return only artifacts from tasks created by this Open App. Mutually exclusive with api_key_id; passing both returns 400 invalid_argument. - API Key or Trusted client: any client ID. - Standard OAuth client: any client ID with manage_all_tasks; always filtered to its own app with create_task, and another ID returns 403 permission_denied. Older artifacts without indexed source metadata may be omitted. See Filters."
+          },
+          {
+            "key": "api_key_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Return only artifacts from tasks created by this API key. Mutually exclusive with oauth_client_id; passing both returns 400 invalid_argument. - API Key or Trusted client: any key ID. - Standard OAuth client: any key ID with manage_all_tasks; not available with create_task only, which returns 403 permission_denied. Older artifacts without indexed source metadata may be omitted. See Filters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, task_id?: string | number | null, task_title?: string | number | null, filename?: string | number | null, display_name?: string | number | null, type?: string | number | null, file_type?: string | number | null, content_type?: string | number | null, url?: string | number | null, cover_image?: string | number | null, cover_image_status?: string | number | null, favorite?: boolean | number | string | null, updated_at?: number | string | null, platform_type?: number | string | null, logo?: string | number | null, resource_uri?: string | number | null, source?: { kind?: string | number | null, oauth_client_id?: string | number | null, api_key_id?: string | number | null, name?: string | number | null } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.browsers.listOnline",
+      "shortPath": "browsers.listOnline",
+      "description": "List the browsers of this user that are online, for a task that asks to use one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ client_id?: string | number | null, client_name?: string | number | null, ua?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.connectors.list",
+      "shortPath": "connectors.list",
+      "description": "List the connectors installed in this account. Their ids go in message.connectors of tasks.create.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, description?: string | number | null, category?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List the cloud computers and desktops that tasks can run on. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of devices to return per page. Default: 50, Max: 100."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from the previous response's next_cursor field. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ device_id?: string | number | null, name?: string | number | null, kind?: string | number | null, state?: string | number | null, folders?: { path?: string | number | null, name?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete an uploaded file before its 48 hours are over.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the file to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get an uploaded file with its status and a download link that works for 3 minutes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the file to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id?: string | number | null, filename?: string | number | null, status?: string | number | null, created_at?: string | number | null, bytes?: string | number | null, content_type?: string | number | null, expires_at?: string | number | null, error_message?: string | number | null }"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "download_expires_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file, from content or a public address, to attach to a task or project. Use the file id in tasks.create, tasks.sendMessage, projects.addFile or skills.upload. Manus removes it after 48 hours.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the file to upload, including extension (e.g., \"report.pdf\", \"data.csv\"). The extension helps determine the file type."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id?: string | number | null, filename?: string | number | null, status?: string | number | null, created_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.addFile",
+      "shortPath": "projects.addFile",
+      "description": "Copy an uploaded file into a project, where every task of the project can read it. Upload it first with files.upload.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the target project. Use projects.list to get project IDs."
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a file uploaded with files.upload. The file must belong to the authenticated user and have status uploaded."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Optional display filename override (1–255 characters). Must include an allowed file extension and cannot contain /, \\, ?, #, or control characters. Defaults to the filename used in files.upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id?: string | number | null, filename?: string | number | null, bytes?: string | number | null, created_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a project. Its instruction applies to every task in it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Display name for the project."
+          },
+          {
+            "key": "instruction",
+            "optional": true,
+            "type": "string",
+            "description": "Default instruction that will be automatically prepended to all tasks created within this project. Use this to enforce consistent behavior across related tasks (e.g., \"Always respond in formal English\" or \"Focus on financial analysis\")."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, created_at?: number | string | null, instruction?: string | number | null, connector_ids?: (string | number)[] | null, skill_ids?: (string | number)[] | null, updated_at?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get one project with its instruction, default connectors and default skills.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the project to retrieve. Use projects.list to get project IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, created_at?: number | string | null, instruction?: string | number | null, connector_ids?: (string | number)[] | null, skill_ids?: (string | number)[] | null, updated_at?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects with their ids, names and creation times.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, created_at?: number | string | null, instruction?: string | number | null, connector_ids?: (string | number)[] | null, skill_ids?: (string | number)[] | null, updated_at?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.listFiles",
+      "shortPath": "projects.listFiles",
+      "description": "List the files of a project, newest first. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the project. Use projects.list to get project IDs."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of files to return per page (1–200, default 20)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor returned as next_cursor by a previous projects.listFiles response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, filename?: string | number | null, bytes?: string | number | null, created_at?: string | number | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.removeFile",
+      "shortPath": "projects.removeFile",
+      "description": "Delete a file from a project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the project."
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The project file ID returned by projects.addFile or projects.listFiles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.setDefaults",
+      "shortPath": "projects.setDefaults",
+      "description": "Replace the default connectors or default skills of a project. Each list replaces the whole old list, and an empty one clears it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the project to update. Use projects.list to get project IDs."
+          },
+          {
+            "key": "connector_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Replaces the project's default connectors with this list. Pass [] to remove all default connectors; omit the field to keep them unchanged. Accepts up to 500 connector IDs from connectors.list; duplicates are ignored. Each connector must be installed and authorized in the user's account."
+          },
+          {
+            "key": "skill_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Replaces the project's default skills with this list. Pass [] to remove all default skills; omit the field to keep them unchanged. Accepts up to 50 skill IDs from skills.list; duplicates are ignored. Each skill must be an official skill, a Skill Hub skill, a skill of the user's team, or a skill of this project; other skills, including personal and Open App skills, return 404 not_found."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, created_at?: number | string | null, instruction?: string | number | null, connector_ids?: (string | number)[] | null, skill_ids?: (string | number)[] | null, updated_at?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Change the name or instruction of a project. An empty instruction clears it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the project to update. Use projects.list to get project IDs."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New display name, 1–255 characters. Cannot be empty or whitespace only."
+          },
+          {
+            "key": "instruction",
+            "optional": true,
+            "type": "string",
+            "description": "New default instruction applied to tasks in this project, up to 65,535 UTF-8 bytes. Pass an empty string to clear it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, created_at?: number | string | null, instruction?: string | number | null, connector_ids?: (string | number)[] | null, skill_ids?: (string | number)[] | null, updated_at?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.skills.get",
+      "shortPath": "skills.get",
+      "description": "Get one skill with a link to download its package, which works for 24 hours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Use skills.list to get skill IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, owner_type?: string | number | null, creator_info?: { user_id?: string | number | null, name?: string | number | null } | null, created_at?: number | string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "download_info",
+            "optional": true,
+            "type": "{ download_url?: string | number | null, filename?: string | number | null, expires_at?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.skills.list",
+      "shortPath": "skills.list",
+      "description": "List installed skills, or the skill library of the team with scope team. Their ids go in enable_skills or force_skills of a message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only API Keys and trusted OAuth clients can pass project_id; when provided, the response also includes project skills. Standard OAuth clients that pass this parameter receive InvalidArgument (HTTP 400). Use projects.list to get available project IDs. Cannot be combined with scope."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "team",
+            "description": "Set to team to return the skill library of the user's team instead of the user's available skills: skills created by the team (owner_type team) and official or Skill Hub skills the team has added. Personal, project, and App skills are not included. Any team member can use it; individual users receive permission_denied (HTTP 403). Standard OAuth clients receive InvalidArgument (HTTP 400)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, owner_type?: string | number | null, creator_info?: { user_id?: string | number | null, name?: string | number | null } | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.skills.upload",
+      "shortPath": "skills.upload",
+      "description": "Add a skill to this account, the team or a project from an uploaded zip package. With overwrite true it replaces the skill of the same name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a file uploaded with files.upload. The file must belong to the user, have finished uploading, and be a zip skill package of at most 8 MiB (8,388,608 bytes). The file is not consumed: it still expires on the normal file schedule, and deleting it does not affect the skill."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "personal | team | project",
+            "description": "Where to upload the skill. Values match owner_type in the response. - personal, the user's personal skills. project_id must be omitted. - team, the skill library of the user's team. The user must be a Team Owner, Admin, or Super Admin. project_id must be omitted. - project, the project given by project_id, which is required."
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Target project. Required when scope is project; when scope is omitted, setting it uploads the skill to this project instead of the user's personal skills. Must be omitted when scope is personal or team. The user must own the project or be a project member with edit permission. Use projects.list to get project IDs."
+          },
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "boolean",
+            "description": "When a skill with the same SKILL.md name already exists in the target scope, upload a new version of it instead of returning 409 already_exists. The skill keeps its ID. Uploading a byte-identical package changes nothing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, owner_type?: string | number | null, creator_info?: { user_id?: string | number | null, name?: string | number | null } | null, created_at?: number | string | null, updated_at?: number | string | null }"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.confirmAction",
+      "shortPath": "tasks.confirmAction",
+      "description": "Approve or answer an action a task is waiting on, such as sending an email or publishing. The agent then carries it out. Take event_id from waiting_for_event_id in the newest status_update of tasks.listMessages, and check what it will do first. Answer plain questions with tasks.sendMessage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task with a pending action. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The waiting_for_event_id value from the status_update event that triggered the confirmation request. This identifies which specific action to confirm. For an Addon interaction card, use addon_interaction.event_id."
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Optional input data for the pending action. Build it according to status_update.confirm_input_schema. For simple confirmations, input can be omitted. For an Addon interaction card, pass an MCP ElicitResult: { \"action\": \"accept\", \"content\": { ... } } with content matching elicitation.requestedSchema, or { \"action\": \"decline\" } / { \"action\": \"cancel\" }."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "confirmed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Start a Manus task. The agent works on its own, spends credits, and may act through the connectors it was given. Answers at once with the task_id; follow it with tasks.get and read the result with tasks.listMessages. Set interactive_mode to true to let it ask questions.",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "task_id",
+        "status": {
+          "op": "tasks.get",
+          "idArg": "task_id",
+          "statusPath": "task.status",
+          "done": ["stopped"],
+          "failed": ["error", "deleted"]
+        },
+        "cancel": {
+          "op": "tasks.stop",
+          "idArg": "task_id"
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ content: ({ type: text, text: string, visibility?: visible | hidden } | { type: file, file_id?: string | number, file_url?: string, file_data?: string, filename?: string, mime_type?: string, visibility?: visible } | { type: voice, file_id?: string | number, file_url?: string, file_data?: string, filename?: string, mime_type?: string, visibility?: visible })[] | string, connectors?: string[], enable_skills?: string[], force_skills?: string[], task_references?: string[] }",
+            "description": "The message to start the task with. Contains the prompt text, optional file attachments, and connector/skill configuration."
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "{ id: string | number }",
+            "description": "Optional. An existing website for the new task to edit: the same as attaching the website in the Manus app. message.content must also contain a non-empty text instruction; a hidden text part also counts. Only web websites owned by the authorized user are accepted; mobile apps and games are not. Only tasks.create has this field: follow-up messages through tasks.sendMessage only need the instruction."
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Project ID to associate this task with. The project's instruction will be automatically applied. Use projects.list to get available project IDs."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale for the task output language (e.g., \"en\", \"zh-CN\", \"ja\"). Defaults to the user's account locale setting."
+          },
+          {
+            "key": "interactive_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "When enabled, the agent may pause and ask follow-up questions if the input is insufficient. When disabled (default), the agent proceeds with best-effort execution without asking."
+          },
+          {
+            "key": "hide_in_task_list",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, the task does not appear in the Manus webapp task list. It remains accessible through the task_url in the response."
+          },
+          {
+            "key": "share_visibility",
+            "optional": true,
+            "type": "private | team | public",
+            "description": "Who can view the task. - private (default), only the task creator. - team, all team members. - public, anyone with the share_url, without authentication."
+          },
+          {
+            "key": "agent_profile",
+            "optional": true,
+            "type": "string",
+            "description": "Agent profile to use for the task. Use the stable values standard (default), lite, max, or flex. For max, you can also choose a thinking level with max-medium, max-high, max-extra, or max-ultra (deepest reasoning, slowest, and highest credit usage); plain max uses the default Max thinking level, currently equivalent to max-extra."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Custom title for the task. If not provided, a title is generated from the input message. If generation times out, task_title is the placeholder generating title...; fetch tasks.get later for the updated title."
+          },
+          {
+            "key": "async_title",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true and title is omitted, the task is created without waiting for title generation. task_title is the placeholder generating title... until the title is ready; fetch tasks.get later for the updated title. Ignored when title is provided."
+          },
+          {
+            "key": "structured_output_schema",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "JSON Schema for structured output extraction. When provided, the agent runs normally, then a post-processing step extracts a result conforming to your schema. The schema must follow the Structured Output subset of JSON Schema: all object properties must be listed in required, and additionalProperties must be false."
+          },
+          {
+            "key": "clear_connectors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Clears the connector selection for the new task. The task starts without connectors; the project's default connectors and your default connectors are not loaded. Cannot be combined with a non-empty message.connectors. Other task features may still provide tools."
+          },
+          {
+            "key": "execution_environment",
+            "optional": true,
+            "type": "{ kind?: device | sandbox, device_id?: string | number, working_directory?: string, worktree?: boolean }",
+            "description": "Optional. Where the task runs. Omit it to run in a Manus cloud sandbox, as before. To run on one of the user's cloud computers or Manus Desktop devices, set device_id to a device from devices.list. Follow-up messages through tasks.sendMessage keep running in the same environment. Only API Keys and Trusted clients can run tasks on a device. Trusted clients can run tasks on cloud computers only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "task_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "task_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "share_visibility",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Delete a task for good. Stop it first if it is running.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task to delete. Agent-related tasks cannot be deleted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get one task with its status and credits used. running: still working. waiting: needs an answer or an approval. stopped: read the result with tasks.listMessages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task to retrieve. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, created_at?: number | string | null, updated_at?: number | string | null, task_type?: string | number | null, share_visibility?: string | number | null, title?: string | number | null, credit_usage?: number | string | null, task_url?: string | number | null, created_by_api_key?: { id?: string | number | null, name?: string | number | null } | null, agent_profile?: string | number | null, has_running_background_jobs?: boolean | number | string | null, is_archived?: boolean | number | string | null, is_unread?: boolean | number | string | null, deleted_at?: number | string | null, owner?: { id?: string | number | null, name?: string | number | null } | null, project_id?: string | number | null, last_activity_at?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks, newest first. Only tasks this account created are listed, unless sort is last_activity, which also shows shared ones and opens the filters by owner, status and keyword. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of tasks to return per page. Default: 20, Max: 100."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from the previous response's next_cursor field. Omit for the first page."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction by creation time. \"desc\" (default) returns newest first, \"asc\" returns oldest first. With sort=last_activity, only desc is supported."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "all | agent_subtask | project | standard",
+            "description": "Filter by task type. - all (default), all tasks. - standard, regular tasks. - project, tasks in a project. Requires project_id. - agent_subtask, subtasks created by an agent. Requires agent_id."
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter tasks by agent. Required when scope=\"agent_subtask\". Supports the shortcut agent-default for the IM agent. Use agents.list to get available agent IDs."
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter tasks by project. Required when scope=\"project\". Use projects.list to get available project IDs."
+          },
+          {
+            "key": "oauth_client_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Return only tasks created by this Open App. Mutually exclusive with api_key_id; passing both returns invalid_argument. Unknown IDs return an empty list. - API Key or Trusted client: any client ID. - Standard OAuth client: any client ID with manage_all_tasks; its own client ID only with create_task, and another ID returns permission_denied."
+          },
+          {
+            "key": "api_key_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Return only tasks created by this API key. Mutually exclusive with oauth_client_id; passing both returns invalid_argument. Unknown IDs return an empty list. - API Key or Trusted client: any key ID. - Standard OAuth client: any key ID with manage_all_tasks; not available with create_task only, which returns permission_denied."
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deleted tasks in the results. Default: false. When true, deleted tasks are returned in the same order and pages as other tasks, with status: \"deleted\" and deleted_at. All other filters and the same task visibility rules still apply. A deleted task contains only id, status, created_at, updated_at, deleted_at, task_type, and task_url."
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by archive state. true returns only archived tasks; false returns only tasks that are not archived. With sort=last_activity, omitting it returns only tasks that are not archived, like the Manus task list; with sort=created_at (the default), omitting it returns both. With include_deleted=true, deleted tasks are filtered by their archive state before deletion."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created_at | last_activity",
+            "description": "Sort order and visibility scope. - created_at (default), only tasks created by the caller, ordered by creation time. - last_activity, every task the caller's user can see in Manus (own, shared with them, and colleagues' tasks in full-access Projects), newest activity first. Only order=desc is supported, and agent_subtask scope, oauth_client_id, api_key_id and include_deleted are not supported."
+          },
+          {
+            "key": "owner_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only tasks started by these user IDs (the owner.id of a task). Requires sort=last_activity."
+          },
+          {
+            "key": "owned_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns only tasks started by the caller's user. Cannot be combined with keyword. Requires sort=last_activity."
+          },
+          {
+            "key": "participant_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only tasks this user takes part in. Requires sort=last_activity."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Search task titles and content, like the search box in Manus; with scope=project, only titles are searched. Cannot be combined with owned_only. Without scope=project this is a global search that only combines with is_archived; adding owner_ids, participant_id, status, is_favorite, is_shared or scope=standard returns an invalid-argument error. Requires sort=last_activity."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(waiting | running | stopped | error)[]",
+            "description": "Only tasks in these states. waiting also includes tasks that were just created. Requires sort=last_activity."
+          },
+          {
+            "key": "is_favorite",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns only the caller's favorite tasks. Requires sort=last_activity."
+          },
+          {
+            "key": "is_shared",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns only shared tasks. Requires sort=last_activity."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, created_at?: number | string | null, updated_at?: number | string | null, task_type?: string | number | null, share_visibility?: string | number | null, title?: string | number | null, credit_usage?: number | string | null, task_url?: string | number | null, created_by_api_key?: { id?: string | number | null, name?: string | number | null } | null, agent_profile?: string | number | null, has_running_background_jobs?: boolean | number | string | null, is_archived?: boolean | number | string | null, is_unread?: boolean | number | string | null, deleted_at?: number | string | null, owner?: { id?: string | number | null, name?: string | number | null } | null, project_id?: string | number | null, last_activity_at?: number | string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.listMessages",
+      "shortPath": "tasks.listMessages",
+      "description": "Read what was said and made in a task: messages, attachments, status changes, questions and structured results. Set order to desc for the newest first. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task to list messages for. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of messages to return per page. Default: 50, Range: 1-200."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from the previous response's next_cursor field. Omit for the first page."
+          },
+          {
+            "key": "start_event_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Start at this event, inclusive. Use a value from messages[].id. Cannot be combined with cursor. The response may still include next_cursor for following pages. If the ID appears only in verbose=true responses, use verbose=true or the event is not found."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction by timestamp. - desc (default): newest first. - asc: oldest first."
+          },
+          {
+            "key": "verbose",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include detailed events. - false (default), user_message, assistant_message, error_message, status_update, and user_stop only. - true, also tool_used (tools the agent invoked), plan_update (plan snapshots), new_plan_step (step additions), and explanation (agent reasoning)."
+          },
+          {
+            "key": "slides_format",
+            "optional": true,
+            "type": "html | pptx",
+            "description": "Format of slides attachments in the response. - html (default), raw HTML slides. - pptx, slides converted to PowerPoint."
+          },
+          {
+            "key": "markdown_format",
+            "optional": true,
+            "type": "markdown | pdf | docx",
+            "description": "Format of Markdown attachments in assistant_message.attachments. An attachment is treated as Markdown when its filename ends in .md or .markdown, or its content_type contains markdown. - markdown (default), the original Markdown file. - pdf, Markdown converted to PDF. - docx, Markdown converted to Word. Only url changes: filename, content_type, file_uid, and version_uid still describe the source Markdown file."
+          },
+          {
+            "key": "include_cover",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include cover images for assistant_message.attachments. - false (default), attachments carry no cover fields. - true, each attachment carries cover_image_status, and cover_image when the cover is ready. Both are omitted when the cover lookup fails for a response. Covers exist for Manus Slides (first slide), PDF (first page), and spreadsheets xls, xlsx, csv, ods (first sheet)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, timestamp?: number | string | null, user_message?: { content?: string | number | null, message_type?: string | number | null, attachments?: { type?: string | number | null, filename?: string | number | null, url?: string | number | null, path?: string | number | null, content_type?: string | number | null, file_uid?: string | number | null, version_uid?: string | number | null, cover_image?: string | number | null, cover_image_status?: string | number | null }[] | null, hidden_content?: (string | number)[] | null, sender?: { user_id?: string | number | null, name?: string | number | null, avatar_url?: string | number | null } | null, source_task?: { task_id?: string | number | null, title?: string | number | null, agent_id?: string | number | null } | null } | null, assistant_message?: { content?: string | number | null, attachments?: { type?: string | number | null, filename?: string | number | null, url?: string | number | null, path?: string | number | null, content_type?: string | number | null, file_uid?: string | number | null, version_uid?: string | number | null, cover_image?: string | number | null, cover_image_status?: string | number | null }[] | null, question_expectation?: { options?: (string | number)[] | null, selection_mode?: string | number | null, response_method?: string | number | null } | null, delivery_kind?: string | number | null } | null, error_message?: { error_type?: string | number | null, content?: string | number | null } | null, status_update?: { agent_status?: string | number | null, status_detail?: { waiting_for_event_id?: string | number | null, waiting_for_event_type?: string | number | null, waiting_description?: string | number | null, confirm_input_schema?: Record<string, JsonValue> | null } | null, brief?: string | number | null, description?: string | number | null } | null, tool_used?: { tool?: string | number | null, action_id?: string | number | null, status?: string | number | null, brief?: string | number | null, description?: string | number | null, message?: { action?: string | number | null, param?: string | number | null } | null, params?: Record<string, JsonValue> | null, result?: Record<string, JsonValue> | null } | null, addon_interaction?: { event_id?: string | number | null, card_id?: string | number | null, kind?: string | number | null, card_type?: string | number | null, addon?: { id?: string | number | null, display_name?: string | number | null } | null, title?: string | number | null, elicitation?: Record<string, JsonValue> | null, info?: { message?: string | number | null, links?: { id?: string | number | null, label?: string | number | null, url?: string | number | null }[] | null, data?: Record<string, JsonValue> | null } | null, sensitive?: boolean | number | string | null, display?: { media?: { id?: string | number | null, type?: string | number | null, url?: string | number | null, alt?: string | number | null, width?: number | string | null, height?: number | string | null }[] | null, option_media?: Record<string, JsonValue> | null } | null, expires_at?: string | number | null, expiry_action?: string | number | null } | null, plan_update?: { steps?: { status?: string | number | null, title?: string | number | null, started_at?: number | string | null, end_at?: number | string | null }[] | null } | null, new_plan_step?: { step_id?: string | number | null, title?: string | number | null } | null, explanation?: { content?: string | number | null } | null, structured_output_result?: { success?: boolean | number | string | null, value?: Record<string, JsonValue> | null, error?: string | number | null } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.sendMessage",
+      "shortPath": "tasks.sendMessage",
+      "description": "Send a follow-up or an answer to a task. It starts the agent again and spends credits. By default it interrupts what the agent is doing; set delivery_mode to steer or queue to avoid that.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task to send the message to. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ content: ({ type: text, text: string, visibility?: visible | hidden } | { type: file, file_id?: string | number, file_url?: string, file_data?: string, filename?: string, mime_type?: string, visibility?: visible } | { type: voice, file_id?: string | number, file_url?: string, file_data?: string, filename?: string, mime_type?: string, visibility?: visible })[] | string, connectors?: string[], enable_skills?: string[], force_skills?: string[], task_references?: string[] }",
+            "description": "The follow-up message. Supports the same content formats as tasks.create (plain text or multi-part with files). A non-empty message.connectors replaces the task's connector selection; omitting it or passing an empty array keeps the task's current selection. To clear the selection, use the top-level clear_connectors field."
+          },
+          {
+            "key": "agent_profile",
+            "optional": true,
+            "type": "string",
+            "description": "Agent profile override for this turn and subsequent turns. Use the stable values standard, lite, max, or flex, or a Max thinking level: max-medium, max-high, max-extra, or max-ultra. The thinking level also applies to subsequent turns; plain max keeps the level the task already uses; a task that has never selected a level uses the default, currently equivalent to max-extra."
+          },
+          {
+            "key": "structured_output_schema",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "JSON Schema for structured output extraction, armed for the next time this task finishes (stop_reason: finish). - A new schema replaces any previous one. - Omitted: the current schema state is unchanged; an armed schema is not cleared."
+          },
+          {
+            "key": "clear_connectors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Clears the task's connector selection for this and subsequent turns. Cannot be combined with a non-empty message.connectors. Other task features may still provide tools."
+          },
+          {
+            "key": "delivery_mode",
+            "optional": true,
+            "type": "interrupt | steer | queue",
+            "description": "How the message reaches the task while it is running. - interrupt, stops the current turn and starts a new turn with this message. - steer, keeps the current turn running and hands this message to the agent at its next step, for example a progress report or an approval relayed from another task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "delivery_mode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.setVisibility",
+      "shortPath": "tasks.setVisibility",
+      "description": "Set who can see a task: only its creator, the team, or anyone with the link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task to update. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          },
+          {
+            "key": "share_visibility",
+            "optional": false,
+            "type": "private | team | public",
+            "description": "Controls who can view the task. \"private\", only the task creator can view. \"team\", all team members can view. \"public\", anyone with the share_url can view."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "task_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "task_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "share_visibility",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.stop",
+      "shortPath": "tasks.stop",
+      "description": "Stop a running task. tasks.sendMessage can start it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the running task to stop. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Rename a task, archive it, or show or hide it in the task list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the task to update. Supports the shortcut agent-default-main_task for the IM agent's main task."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New title for the task. Replaces the auto-generated title."
+          },
+          {
+            "key": "enable_visible_in_task_list",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, the task appears in the Manus webapp task list. When false, hides the task from the list (still accessible via direct URL)."
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set true to archive the task or false to unarchive it. This is the same archive state as in the Manus webapp, where archived tasks move from the task list to the archived tasks list. Only the task owner can change it. Agent main tasks and agent subtasks cannot be archived and return invalid_argument."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "task_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "task_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "share_visibility",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.usage.getCredits",
+      "shortPath": "usage.getCredits",
+      "description": "Get the credits left, by kind, and when they are refreshed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_credits",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "free_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "periodic_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "addon_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pro_monthly_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "refresh_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_refresh_credits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_refresh_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "refresh_interval",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "current_period_end",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.usage.list",
+      "shortPath": "usage.list",
+      "description": "List credit changes for each task, newest first. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to return per page. Default: 20, Max: 100."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from the previous response's next_cursor field. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ task_id?: string | number | null, title?: string | number | null, credits?: number | string | null, created_at?: number | string | null, type?: string | number | null, collaborate_infos?: { user_id?: string | number | null, user_name?: string | number | null, credits?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.usage.listTeamDays",
+      "shortPath": "usage.listTeamDays",
+      "description": "List the credits a team used on each day of a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Filter start time as a Unix timestamp in seconds."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "Filter end time as a Unix timestamp in seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ date?: number | string | null, credits?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.usage.listTeamMembers",
+      "shortPath": "usage.listTeamMembers",
+      "description": "List tasks and credits used by each team member in a period. Members see only themselves. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to return per page. Default: 20, Max: 100."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from the previous response's next_cursor field. Omit for the first page."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Filter start time as a Unix timestamp in seconds."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "Filter end time as a Unix timestamp in seconds."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "task_count | credits",
+            "description": "Field to sort by. Default: task_count."
+          },
+          {
+            "key": "is_asc",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sort in ascending order. Default: false (descending)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: string | number | null, user_name?: string | number | null, email?: string | number | null, task_count?: number | string | null, credits?: number | string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send task events to an HTTPS address. Manus sends it a test request first, which must get status 200.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The HTTPS endpoint URL that will receive POST webhook notifications. Must be publicly accessible and return a 2xx status code."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | number | null, status?: string | number | null, created_at?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Stop sending task events to an address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the webhook to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.webhooks.getPublicKey",
+      "shortPath": "webhooks.getPublicKey",
+      "description": "Get the public key that checks the signature of webhook deliveries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "public_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "algorithm",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks of this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | number | null, status?: string | number | null, created_at?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.websites.getStatus",
+      "shortPath": "websites.getStatus",
+      "description": "Get a website Manus built: whether it is live, its addresses, who can see it and a screenshot.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Session UID. Mutually exclusive with website_id: exactly one must be provided. The session must contain exactly one website."
+          },
+          {
+            "key": "website_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique website ID. Mutually exclusive with task_id: exactly one must be provided. Obtain from the response of websites.getStatus or websites.publish."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "publish_status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "site_urls",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "screenshot_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status_updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "auto_publish",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sandbox_status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.websites.listCheckpoints",
+      "shortPath": "websites.listCheckpoints",
+      "description": "List the saved versions of a website, newest first, and which one is live.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Session UID. Mutually exclusive with website_id: exactly one must be provided. The session must contain exactly one website."
+          },
+          {
+            "key": "website_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique website ID. Mutually exclusive with task_id: exactly one must be provided. Obtain from the response of websites.getStatus or websites.publish."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "website_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ version_id?: string | number | null, message?: string | number | null, status?: string | number | null, created_at?: number | string | null, screenshot_url?: string | number | null }[]"
+          },
+          {
+            "key": "published_version_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.websites.publish",
+      "shortPath": "websites.publish",
+      "description": "Put the newest version of a website online. It is open to everyone unless you set visibility. Follow it with websites.getStatus until publish_status is published or failed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Session UID. Mutually exclusive with website_id: exactly one must be provided."
+          },
+          {
+            "key": "website_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique website ID. Mutually exclusive with task_id: exactly one must be provided."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | team | private",
+            "description": "Who can access the published site. Replaces the site's current visibility. - public (default), anyone. An empty string also means public. - team, current team members only. Requires a team account. - private, owner and invited collaborators only. Sites may cap the maximum allowed visibility; requests above the cap return 403 permission_denied."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manus.api.websites.update",
+      "shortPath": "websites.update",
+      "description": "Change the title of a website, who can see it, or whether new versions go online by themselves.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Session UID. Mutually exclusive with website_id: exactly one must be provided."
+          },
+          {
+            "key": "website_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique website ID. Mutually exclusive with task_id: exactly one must be provided."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New title for the website. Omit to leave unchanged; an empty string is invalid."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | team | private",
+            "description": "New visibility. Omit to leave unchanged; an empty string is invalid. - public, anyone. - team, current team members only. Requires a team account. - private, owner and invited collaborators only. The same visibility caps as websites.publish apply."
+          },
+          {
+            "key": "auto_publish",
+            "optional": true,
+            "type": "boolean",
+            "description": "Optional. Enable or disable automatic publishing for new checkpoints. Automatic publishing preserves the website's current visibility. Omit to leave unchanged; changing this setting does not publish existing checkpoints or cancel an in-flight deployment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "manus.webhooks.task.created",
+      "shortPath": "task.created",
+      "description": "A task was created through the API.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "task_created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stopReason",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: task_created | task_stopped | task_deleted, eventId: string, taskId: string, stopReason: string | null }",
+      "usageExample": "manus({\n    webhookHooks: {\n        task: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "manus.webhooks.task.deleted",
+      "shortPath": "task.deleted",
+      "description": "A task that was created through the API was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "task_deleted"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stopReason",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: task_created | task_stopped | task_deleted, eventId: string, taskId: string, stopReason: string | null }",
+      "usageExample": "manus({\n    webhookHooks: {\n        task: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "manus.webhooks.task.stopped",
+      "shortPath": "task.stopped",
+      "description": "A task finished (stopReason finish) or needs an answer or approval (stopReason ask). Carries IDs only: read the answer or the question with tasks.listMessages.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "task_stopped"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stopReason",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: task_created | task_stopped | task_deleted, eventId: string, taskId: string, stopReason: string | null }",
+      "usageExample": "manus({\n    webhookHooks: {\n        task: {\n            stopped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

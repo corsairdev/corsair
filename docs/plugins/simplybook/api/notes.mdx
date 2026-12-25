@@ -1,0 +1,710 @@
+---
+title: "SimplyBook.me API: Notes"
+sidebarTitle: "Notes"
+description: "SimplyBook.me API reference for Notes: 8 `simplybook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SimplyBook.me API reference](/plugins/simplybook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## blockTime
+
+`notes.blockTime`
+
+Add a note that also blocks the time, so clients cannot book it. mode says for whom: one provider, one service, or all, which closes the time for everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplybook.api.notes.blockTime({
+	start_date_time: '2027-01-15 14:30:00',
+	end_date_time: '2027-01-15 15:00:00',
+	mode: 'provider',
+	provider_id: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `string \| number` | No | Provider id (optional) |
+| `service_id` | `string \| number` | No | Service id (optional) |
+| `start_date_time` | `string` | Yes | Date and time in format YYYY-MM-DD HH:MM:SS |
+| `end_date_time` | `string` | Yes | Date and time in format YYYY-MM-DD HH:MM:SS |
+| `note_type_id` | `string \| number` | No | Note type id |
+| `note` | `string` | No | Note body |
+| `mode` | `service \| provider \| all` | Yes | Note mode (service/provider/all) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `provider_id` | `string \| number \| null` | No | — |
+| `service_id` | `string \| number \| null` | No | — |
+| `provider` | `object \| JsonValue[] \| null` | No | — |
+| `service` | `object \| JsonValue[] \| null` | No | — |
+| `start_date_time` | `string \| number \| null` | No | — |
+| `end_date_time` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type` | `object \| JsonValue[] \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `time_blocked` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  qty?: number | string | null,
+  email?: string | number | null,
+  description?: string | number | null,
+  phone?: string | number | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  color?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  services?: (string | number)[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  currency?: string | number | null,
+  deposit_price?: number | string | null,
+  tax_id?: string | number | null,
+  tax?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    ratio?: number | string | null,
+    is_default?: boolean | number | string | null
+  } | JsonValue[] | null,
+  duration?: number | string | null,
+  buffer_time_after?: number | string | null,
+  recurring_settings?: {
+    days?: number | string | null,
+    repeat_count?: number | string | null,
+    type?: string | number | null,
+    mode?: string | number | null,
+    price_per_session?: boolean | number | string | null
+  } | JsonValue[] | null,
+  memberships?: (number | string)[] | null,
+  providers?: (string | number)[] | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  limit_booking?: number | string | null,
+  min_group_booking?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="note_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_default?: boolean | number | string | null,
+  position?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`notes.create`
+
+Add a note to the calendar. It leaves the time open for bookings. To close the time use notes.blockTime.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplybook.api.notes.create({ start_date_time: '2027-01-15 14:30:00', end_date_time: '2027-01-15 15:00:00', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `string \| number` | No | Provider id (optional) |
+| `service_id` | `string \| number` | No | Service id (optional) |
+| `start_date_time` | `string` | Yes | Date and time in format YYYY-MM-DD HH:MM:SS |
+| `end_date_time` | `string` | Yes | Date and time in format YYYY-MM-DD HH:MM:SS |
+| `note_type_id` | `string \| number` | No | Note type id |
+| `note` | `string` | Yes | Note body |
+| `mode` | `service \| provider \| all` | No | Note mode (service/provider/all) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `provider_id` | `string \| number \| null` | No | — |
+| `service_id` | `string \| number \| null` | No | — |
+| `provider` | `object \| JsonValue[] \| null` | No | — |
+| `service` | `object \| JsonValue[] \| null` | No | — |
+| `start_date_time` | `string \| number \| null` | No | — |
+| `end_date_time` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type` | `object \| JsonValue[] \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `time_blocked` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  qty?: number | string | null,
+  email?: string | number | null,
+  description?: string | number | null,
+  phone?: string | number | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  color?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  services?: (string | number)[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  currency?: string | number | null,
+  deposit_price?: number | string | null,
+  tax_id?: string | number | null,
+  tax?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    ratio?: number | string | null,
+    is_default?: boolean | number | string | null
+  } | JsonValue[] | null,
+  duration?: number | string | null,
+  buffer_time_after?: number | string | null,
+  recurring_settings?: {
+    days?: number | string | null,
+    repeat_count?: number | string | null,
+    type?: string | number | null,
+    mode?: string | number | null,
+    price_per_session?: boolean | number | string | null
+  } | JsonValue[] | null,
+  memberships?: (number | string)[] | null,
+  providers?: (string | number)[] | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  limit_booking?: number | string | null,
+  min_group_booking?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="note_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_default?: boolean | number | string | null,
+  position?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a calendar note. If it blocked time, that time can be booked again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplybook.api.notes.delete({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Note id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`notes.get`
+
+Get one calendar note.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.notes.get({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Note id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `provider_id` | `string \| number \| null` | No | — |
+| `service_id` | `string \| number \| null` | No | — |
+| `provider` | `object \| JsonValue[] \| null` | No | — |
+| `service` | `object \| JsonValue[] \| null` | No | — |
+| `start_date_time` | `string \| number \| null` | No | — |
+| `end_date_time` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type` | `object \| JsonValue[] \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `time_blocked` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  qty?: number | string | null,
+  email?: string | number | null,
+  description?: string | number | null,
+  phone?: string | number | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  color?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  services?: (string | number)[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  currency?: string | number | null,
+  deposit_price?: number | string | null,
+  tax_id?: string | number | null,
+  tax?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    ratio?: number | string | null,
+    is_default?: boolean | number | string | null
+  } | JsonValue[] | null,
+  duration?: number | string | null,
+  buffer_time_after?: number | string | null,
+  recurring_settings?: {
+    days?: number | string | null,
+    repeat_count?: number | string | null,
+    type?: string | number | null,
+    mode?: string | number | null,
+    price_per_session?: boolean | number | string | null
+  } | JsonValue[] | null,
+  memberships?: (number | string)[] | null,
+  providers?: (string | number)[] | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  limit_booking?: number | string | null,
+  min_group_booking?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="note_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_default?: boolean | number | string | null,
+  position?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefaultType
+
+`notes.getDefaultType`
+
+Get the type a calendar note has by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.notes.getDefaultType({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `is_default` | `boolean \| number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List calendar notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page in list |
+| `on_page` | `number` | No | Items per page |
+| `providers` | `(string \| number)[]` | No | Array of provider ids to filter by providers |
+| `services` | `(string \| number)[]` | No | Array of service ids to filter by services |
+| `types` | `number[]` | No | Array of note type ids to filter by types |
+| `search` | `string` | No | Search string |
+| `date_from` | `string` | No | Date from (YYYY-MM-DD format) |
+| `date_to` | `string` | No | Date to (YYYY-MM-DD format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  provider_id?: string | number | null,
+  service_id?: string | number | null,
+  provider?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    qty?: number | string | null,
+    email?: string | number | null,
+    description?: string | number | null,
+    phone?: string | number | null,
+    picture?: string | number | null,
+    picture_preview?: string | number | null,
+    color?: string | number | null,
+    is_active?: boolean | number | string | null,
+    is_visible?: boolean | number | string | null,
+    services?: (string | number)[] | null
+  } | JsonValue[] | null,
+  service?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    currency?: string | number | null,
+    deposit_price?: number | string | null,
+    tax_id?: string | number | null,
+    tax?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      ratio?: number | string | null,
+      is_default?: boolean | number | string | null
+    } | JsonValue[] | null,
+    duration?: number | string | null,
+    buffer_time_after?: number | string | null,
+    recurring_settings?: {
+      days?: number | string | null,
+      repeat_count?: number | string | null,
+      type?: string | number | null,
+      mode?: string | number | null,
+      price_per_session?: boolean | number | string | null
+    } | JsonValue[] | null,
+    memberships?: (number | string)[] | null,
+    providers?: (string | number)[] | null,
+    picture?: string | number | null,
+    picture_preview?: string | number | null,
+    is_active?: boolean | number | string | null,
+    is_visible?: boolean | number | string | null,
+    limit_booking?: number | string | null,
+    min_group_booking?: number | string | null
+  } | JsonValue[] | null,
+  start_date_time?: string | number | null,
+  end_date_time?: string | number | null,
+  note_type_id?: string | number | null,
+  note_type?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    is_default?: boolean | number | string | null,
+    position?: number | string | null
+  } | JsonValue[] | null,
+  note?: string | number | null,
+  mode?: string | number | null,
+  time_blocked?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  items_count?: number | string | null,
+  pages_count?: number | string | null,
+  page?: number | string | null,
+  on_page?: number | string | null,
+  alphabet_index?: {
+    letter?: string | number | null,
+    index?: number | string | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`notes.listTypes`
+
+List the types a calendar note can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.notes.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_default?: boolean | number | string | null,
+  position?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notes.update`
+
+Change a calendar note, or whether it blocks the time. Read it first and send every value that must stay: the vendor does not say what happens to values that are left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplybook.api.notes.update({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Note id |
+| `provider_id` | `string \| number \| null` | No | Provider id (optional) |
+| `service_id` | `string \| number \| null` | No | Service id (optional) |
+| `start_date_time` | `string \| null` | No | Date and time in format YYYY-MM-DD HH:MM:SS |
+| `end_date_time` | `string \| null` | No | Date and time in format YYYY-MM-DD HH:MM:SS |
+| `note_type_id` | `string \| number \| null` | No | Note type id |
+| `note` | `string \| null` | No | Note body |
+| `mode` | `service \| provider \| all \| null` | No | Note mode (service/provider/all) |
+| `time_blocked` | `boolean \| null` | No | Time is blocked |
+| `provider` | `any` | No | Read only: it is not sent |
+| `service` | `any` | No | Read only: it is not sent |
+| `note_type` | `any` | No | Read only: it is not sent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `provider_id` | `string \| number \| null` | No | — |
+| `service_id` | `string \| number \| null` | No | — |
+| `provider` | `object \| JsonValue[] \| null` | No | — |
+| `service` | `object \| JsonValue[] \| null` | No | — |
+| `start_date_time` | `string \| number \| null` | No | — |
+| `end_date_time` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type` | `object \| JsonValue[] \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `time_blocked` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  qty?: number | string | null,
+  email?: string | number | null,
+  description?: string | number | null,
+  phone?: string | number | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  color?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  services?: (string | number)[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  currency?: string | number | null,
+  deposit_price?: number | string | null,
+  tax_id?: string | number | null,
+  tax?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    ratio?: number | string | null,
+    is_default?: boolean | number | string | null
+  } | JsonValue[] | null,
+  duration?: number | string | null,
+  buffer_time_after?: number | string | null,
+  recurring_settings?: {
+    days?: number | string | null,
+    repeat_count?: number | string | null,
+    type?: string | number | null,
+    mode?: string | number | null,
+    price_per_session?: boolean | number | string | null
+  } | JsonValue[] | null,
+  memberships?: (number | string)[] | null,
+  providers?: (string | number)[] | null,
+  picture?: string | number | null,
+  picture_preview?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  limit_booking?: number | string | null,
+  min_group_booking?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="note_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  is_default?: boolean | number | string | null,
+  position?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

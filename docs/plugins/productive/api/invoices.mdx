@@ -1,0 +1,1435 @@
+---
+title: "Productive API: Invoices"
+sidebarTitle: "Invoices"
+description: "Productive API reference for Invoices: 9 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`invoices.copy`
+
+Copy an invoice as a new draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.invoices.copy({
+	body: { template_id: '12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  copy_comments?: boolean,
+  copy_subscribers?: boolean,
+  tax_mapper?: Record<string, JsonValue>,
+  template_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Start a draft invoice. Add lines with lineItems.create, then use invoices.finalize and invoices.send.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.invoices.create({
+	body: {
+		invoiced_on: '2026-03-15',
+		subject: 'Website redesign',
+		currency: 'EUR',
+		company_id: '55',
+		document_type_id: '2',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bank_account_details?: Record<string, JsonValue>,
+  custom_fields?: Record<string, JsonValue>,
+  delivery_on?: string | null,
+  discount?: number | null,
+  invoiced_on?: string,
+  note?: string | null,
+  pay_on?: string,
+  payment_terms_days?: number | null,
+  payment_terms_type?: days_after_invoice_date | end_of_month | due_upon_receipt,
+  purchase_order_number?: string | null,
+  subject?: string,
+  tag_list?: string[],
+  tax1_name?: string,
+  tax1_value?: number | null,
+  tax2_name?: string,
+  tax2_value?: number | null,
+  currency?: string,
+  invoice_type_id?: 1 | 2,
+  attachment_id?: string | number | null,
+  bank_account_id?: string | number | null,
+  company_id?: string | number,
+  document_type_id?: string | number | null,
+  issuer_id?: string | number | null,
+  parent_invoice_id?: string | number | null,
+  subscriber_ids?: (string | number)[],
+  subsidiary_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCreditNote
+
+`invoices.createCreditNote`
+
+Make a credit note for an invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.invoices.createCreditNote({
+	body: { parent_invoice_id: '12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invoiced_on?: string,
+  subject?: string,
+  parent_invoice_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## finalize
+
+`invoices.finalize`
+
+Finish a draft invoice. It gets its number and becomes a legal document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.invoices.finalize({
+	id: '120',
+	body: { number: '2026-001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.invoices.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices by client, state, date or amount due.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.invoices.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: payment_terms_type, parent_company_id, einvoice_status, fiscalization_status, tax_rates, tags, amount, amount_credited, amount_credited_with_tax, amount_paid, amount_tax, amount_unpaid, amount_with_tax, amount_written_off, automatically_created, company_id, created_at, creator_id, credited, currency, custom_fields, deal_id, delivery_on, export_status, full_query, id, invoice_aging, invoice_state, invoice_status, invoice_type, invoiced_on, invoicing_method, issuer_id, last_activity_at, number, overdue_status, paid_on, parent_invoice_id, pay_on, payment_status, payment_terms, project_id, purchase_order_number, query, responsible_id, sent_on, sent_status, status, subscriber_id, subsidiary_id. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: amount, amount_credited, amount_credited_with_tax, amount_paid, amount_tax, amount_with_tax, amount_written_off, company_name, created_at, credited, custom_fields, deleted_at, delivery_on, discount, invoiced_on, last_activity_at, number, pay_on, purchase_order_number, sent_on, subject. |
+| `include` | `string[]` | No | Linked records to return in full: organization, bill_to, bill_from, company, document_type, creator, subsidiary, parent_invoice, issuer, bank_account, invoice_attributions, invoiced_budgets, custom_field_people, custom_field_attachments, attachment. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`invoices.remove`
+
+Delete an invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.invoices.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## send
+
+`invoices.send`
+
+Email an invoice to a client. to, cc and bcc take email addresses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.invoices.send({
+	id: '120',
+	body: { bcc: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bcc?: string | string[],
+  body?: string,
+  cc?: string | string[],
+  e_invoice_url?: string,
+  from?: string,
+  send_invoice_pdf?: boolean,
+  send_verifactu?: boolean,
+  subject?: string,
+  to?: string | string[],
+  attachment_ids?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Change an invoice. Dates, tax and bank details change what the client owes and where they pay. The currency is set when the invoice is made.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.invoices.update({
+	id: '120',
+	body: {
+		bank_account_details: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bank_account_details?: Record<string, JsonValue>,
+  custom_fields?: Record<string, JsonValue>,
+  delivery_on?: string | null,
+  discount?: number | null,
+  invoiced_on?: string,
+  note?: string | null,
+  pay_on?: string,
+  payment_terms_days?: number | null,
+  payment_terms_type?: days_after_invoice_date | end_of_month | due_upon_receipt,
+  purchase_order_number?: string | null,
+  subject?: string,
+  tag_list?: string[],
+  tax1_name?: string,
+  tax1_value?: number | null,
+  tax2_name?: string,
+  tax2_value?: number | null,
+  attachment_id?: string | number | null,
+  bank_account_id?: string | number | null,
+  document_type_id?: string | number | null,
+  issuer_id?: string | number | null,
+  subscriber_ids?: (string | number)[],
+  subsidiary_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    amount?: number | string | null,
+    amount_credited?: number | string | null,
+    amount_credited_default?: number | string | null,
+    amount_credited_normalized?: number | string | null,
+    amount_credited_with_tax?: number | string | null,
+    amount_credited_with_tax_default?: number | string | null,
+    amount_credited_with_tax_normalized?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_paid?: number | string | null,
+    amount_paid_default?: number | string | null,
+    amount_paid_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_unpaid?: number | string | null,
+    amount_unpaid_default?: number | string | null,
+    amount_unpaid_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    amount_written_off?: number | string | null,
+    amount_written_off_default?: number | string | null,
+    amount_written_off_normalized?: number | string | null,
+    bank_account_details?: Record<string, JsonValue> | null | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    creation_options?: Record<string, JsonValue> | null | null,
+    credited?: boolean | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    delivery_on?: string | null | null,
+    discount?: string | null | null,
+    exchange_date?: string | null,
+    exchange_rate?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_invoice_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    finalized_at?: string | null | null,
+    finalized_on?: string | null | null,
+    footer?: string | null | null,
+    footer_interpolated?: string | null | null,
+    invoice_template_id?: string | number | null | null,
+    invoice_type_id?: string | number | null | null,
+    invoiced_on?: string | null,
+    last_activity_at?: string | null | null,
+    line_item_tax?: boolean | null | null,
+    note?: string | null | null,
+    note_interpolated?: string | null | null,
+    number?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null,
+    payment_terms?: number | string | null,
+    payment_terms_days?: number | string | null | null,
+    payment_terms_type?: string | null | null,
+    purchase_order_number?: string | null | null,
+    sample_data?: boolean | null | null,
+    sent_on?: string | null | null,
+    subject?: string | null | null,
+    tag_list?: (string | null)[] | null,
+    tax1_name?: string | null | null,
+    tax1_value?: string | null | null,
+    tax2_name?: string | null | null,
+    tax2_value?: string | null | null,
+    updated_at?: string | null | null,
+    amount_attributed?: number | string | null,
+    amount_attributed_default?: number | string | null,
+    amount_attributed_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

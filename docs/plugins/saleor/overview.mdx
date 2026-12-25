@@ -1,0 +1,150 @@
+---
+title: "Saleor plugin"
+sidebarTitle: "Overview"
+description: "Run a Saleor store: products, prices and stock, orders, fulfillments and refunds, customers, checkouts, promotions, vouchers, gift cards, pages, taxes and translations."
+---
+
+Use **Saleor** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In the Saleor Dashboard, open Extensions, then Installed, then Add extension, and choose to add it manually (Apps, then Create app, in older versions). Give it a name and choose the permissions it may use, such as Manage orders. Save it and copy the token, which is shown only once. The server address is the one of your Saleor API, such as https://example.saleor.cloud.
+
+Made for Saleor 3.21 to 3.24. The token acts as an app, within the permissions chosen for it. An error names the permission that is missing, and an operation that a newer Saleor added says so in its description. Ids are long texts such as T3JkZXI6MTIz: take them from a list or a search. Lists that take `first` return `nodes` with `pageInfo`: pass its endCursor back as `after` while hasNextPage is true, with at most 100 items a page and 20 when `first` is left out. Prices, stock and visibility are set per channel or warehouse, so a new product shows up in the store only after products.updateChannels and variants.updateChannels. Descriptions are JSON text of the EditorJS format. A reply names the parts this app may not see in `unreadable`. Saleor and the other apps of the shop can send email and run automations after any change. Secrets that are saved in Saleor, and all of a webhook address but its server, are shown as [set]. To receive events, create a webhook with a secretKey and save the same value as webhook_signature. Deliveries of a webhook without a secretKey are refused. Saleor signs no time and no delivery number, so a repeated delivery looks like a new one: act on an event only once. Saleor sends an app only the events its permissions cover.
+
+[Saleor API reference](https://docs.saleor.io/api-reference)
+
+**What you get:**
+
+- 366 typed API operations
+- 138 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/saleor better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/saleor better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/saleor better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/saleor better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { saleor } from '@corsair-dev/saleor';
+
+export const corsair = createCorsair({
+	plugins: [
+		saleor({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Saleor credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+saleor({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'saleor',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the newest orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.saleor.api.orders.list({ first: 10 });
+```
+
+
+**Set how many are in a warehouse**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.saleor.api.stocks.set({
+	stocks: [{ warehouse: 'V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==', quantity: 25 }],
+	variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+});
+```
+
+
+See the full list on the [API](/plugins/saleor/api) page.
+
+## Webhooks
+
+This plugin registers **138** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/saleor/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/saleor/api">
+    Every `saleor.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/saleor/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

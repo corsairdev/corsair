@@ -1,0 +1,3014 @@
+{
+  "id": "memberful",
+  "displayName": "Memberful",
+  "description": "Look up Memberful members, subscriptions and orders, manage access and renewals, and create coupons.",
+  "npmPackageName": "@corsair-dev/memberful",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 29,
+    "webhooks": 22,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "account"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      },
+      "account": {
+        "label": "Account address",
+        "required": true,
+        "example": "https://acme.memberful.com",
+        "host_of": [".memberful.com"]
+      }
+    },
+    "check": {
+      "op": "plans.list"
+    }
+  },
+  "api": [
+    {
+      "path": "memberful.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "List what happened in the account: purchases, renewals, failed payments, refunds, free signups and cancellations. One type per call. Pass pageInfo.endCursor as after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the start."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.endCursor from the page before."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the end."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.startCursor from the page after."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gt?: number, gte?: number, lt?: number, lte?: number }",
+            "description": "Unix seconds. Combine two bounds for a period."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "new_order | renewal | order_refunded | order_suspended | renewal_payment_failed | auto_renew_enabled | auto_renew_disabled | order_completed | upgrade | subscription_deleted | member_deleted | subscription_deactivated | new_gift | gift_activated | free_signup | bulk_plan_move | external_payment | externally_paid_renewal | new_team_member | team_member_deleted",
+            "description": "Leave out for every type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string | number, type?: string | null, createdAt?: number | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, subscription?: { id: string | number } | null }[]"
+          },
+          {
+            "key": "pageInfo",
+            "optional": false,
+            "type": "{ startCursor?: string | null, endCursor?: string | null, hasNextPage: boolean, hasPreviousPage?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.coupons.create",
+      "shortPath": "coupons.create",
+      "description": "Create a discount code that works right away.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "Letters and numbers only."
+          },
+          {
+            "key": "amountOffCents",
+            "optional": false,
+            "type": "number",
+            "description": "Cents off, or the percentage when isPercentage is true."
+          },
+          {
+            "key": "isPercentage",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "couponType",
+            "optional": false,
+            "type": "one_time | recurring | limited",
+            "description": "one_time covers the first payment, recurring every payment, and limited the number in recurringLimit."
+          },
+          {
+            "key": "maximumNumberOfRedemptions",
+            "optional": true,
+            "type": "number",
+            "description": "How many times it can be used in all."
+          },
+          {
+            "key": "recurringLimit",
+            "optional": true,
+            "type": "number",
+            "description": "Payments it covers, the first one included. Only for limited."
+          },
+          {
+            "key": "limitScope",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps it to planIds."
+          },
+          {
+            "key": "planIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "{ id: string | number, code?: string | null, state?: string | null, type?: string | null, amountOffCents?: number | null, isPercentage?: boolean | null, maximumNumberOfRedemptions?: number | null, recurringLimit?: number | null, plans?: ({ id: string | number, label?: string | null } | null)[] | null, downloads?: ({ id: string | number, name?: string | null } | null)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.coupons.createMany",
+      "shortPath": "coupons.createMany",
+      "description": "Create many codes that share an existing coupon's discount and limits. Copy discountId from the Edit coupon page in the dashboard: the API doesn't return it, and the id of a coupon is not it. Codes that failed come back in errors, and the rest work right away.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "discountId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The number under Coupon ID for generating bulk coupon codes, on the Edit coupon page in the dashboard. The id from coupons.list, coupons.create or coupons.remove is a different ID."
+          },
+          {
+            "key": "coupons",
+            "optional": false,
+            "type": "{ code: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "coupons",
+            "optional": false,
+            "type": "{ code: string }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ key?: string | null, messages?: { attribute?: string | null, message?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.coupons.list",
+      "shortPath": "coupons.list",
+      "description": "List coupons with their discount, limits and the plans they cover. Pass pageInfo.endCursor as after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the start."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.endCursor from the page before."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the end."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.startCursor from the page after."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string | number, code?: string | null, state?: string | null, type?: string | null, amountOffCents?: number | null, isPercentage?: boolean | null, maximumNumberOfRedemptions?: number | null, recurringLimit?: number | null, plans?: ({ id: string | number, label?: string | null } | null)[] | null, downloads?: ({ id: string | number, name?: string | null } | null)[] | null }[]"
+          },
+          {
+            "key": "pageInfo",
+            "optional": false,
+            "type": "{ startCursor?: string | null, endCursor?: string | null, hasNextPage: boolean, hasPreviousPage?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.coupons.remove",
+      "shortPath": "coupons.remove",
+      "description": "Delete a coupon by its code.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.downloads.get",
+      "shortPath": "downloads.get",
+      "description": "Get one download. Returns null when none has this ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priceCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "forSale",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.downloads.list",
+      "shortPath": "downloads.list",
+      "description": "List downloads that members can buy or get with a plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string | null, slug?: string | null, priceCents?: number | null, forSale?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "memberful.api.members.create",
+      "shortPath": "members.create",
+      "description": "Add a member with Memberful's welcome and password emails off and no free access. Use members.invite for those, or subscriptions.create to give them a plan. The account's automations may message the member.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fullName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Memberful makes one up if you leave it out."
+          },
+          {
+            "key": "customField",
+            "optional": true,
+            "type": "string",
+            "description": "Answer to the old single custom field. Fields made since July 2021 are not in the API."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 50 keys of your own. Only the API can see them. New keys are added to the old ones, and an empty string deletes a key."
+          },
+          {
+            "key": "stripeCustomerId",
+            "optional": true,
+            "type": "string",
+            "description": "An existing Stripe customer ID to attach."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null, username?: string | null, phoneNumber?: string | null, discordUserId?: string | null, stripeCustomerId?: string | null, unrestrictedAccess?: boolean | null, totalOrders?: number | null, totalSpendCents?: number | null, metadata?: Record<string, JsonValue> | string | null, trackingParams?: Record<string, JsonValue> | string | null, address?: { street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.get",
+      "shortPath": "members.get",
+      "description": "Get one member with their subscriptions. Returns null when no member has this ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discordUserId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stripeCustomerId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unrestrictedAccess",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "totalOrders",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalSpendCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "trackingParams",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "customField",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "({ id: string | number, active?: boolean | null, autorenew?: boolean | null, expiresAt?: number | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.getByEmail",
+      "shortPath": "members.getByEmail",
+      "description": "Find a member by their exact email, with their subscriptions. Returns null when nobody has it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discordUserId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stripeCustomerId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unrestrictedAccess",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "totalOrders",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalSpendCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "trackingParams",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "customField",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "({ id: string | number, active?: boolean | null, autorenew?: boolean | null, expiresAt?: number | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.invite",
+      "shortPath": "members.invite",
+      "description": "Add a member and email them a welcome or password link, set their password, or open everything to them for free. The account's automations may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fullName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Memberful makes one up if you leave it out."
+          },
+          {
+            "key": "customField",
+            "optional": true,
+            "type": "string",
+            "description": "Answer to the old single custom field. Fields made since July 2021 are not in the API."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 50 keys of your own. Only the API can see them. New keys are added to the old ones, and an empty string deletes a key."
+          },
+          {
+            "key": "stripeCustomerId",
+            "optional": true,
+            "type": "string",
+            "description": "An existing Stripe customer ID to attach."
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "Leave out and Memberful makes a random one."
+          },
+          {
+            "key": "unrestrictedAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "true opens every plan and download for free."
+          },
+          {
+            "key": "sendWelcomeEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "true emails the free member welcome."
+          },
+          {
+            "key": "sendPasswordResetEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "true emails a link to set a password."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null, username?: string | null, phoneNumber?: string | null, discordUserId?: string | null, stripeCustomerId?: string | null, unrestrictedAccess?: boolean | null, totalOrders?: number | null, totalSpendCents?: number | null, metadata?: Record<string, JsonValue> | string | null, trackingParams?: Record<string, JsonValue> | string | null, address?: { street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.list",
+      "shortPath": "members.list",
+      "description": "List members with contact details, spend and metadata. Filter by state for those with or without an active subscription. Pass pageInfo.endCursor as after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the start."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.endCursor from the page before."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the end."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.startCursor from the page after."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "ACTIVE | INACTIVE",
+            "description": "ACTIVE has a live subscription."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null, username?: string | null, phoneNumber?: string | null, discordUserId?: string | null, stripeCustomerId?: string | null, unrestrictedAccess?: boolean | null, totalOrders?: number | null, totalSpendCents?: number | null, metadata?: Record<string, JsonValue> | string | null, trackingParams?: Record<string, JsonValue> | string | null, address?: { street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null }[]"
+          },
+          {
+            "key": "pageInfo",
+            "optional": false,
+            "type": "{ startCursor?: string | null, endCursor?: string | null, hasNextPage: boolean, hasPreviousPage?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.remove",
+      "shortPath": "members.remove",
+      "description": "Delete a member for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.update",
+      "shortPath": "members.update",
+      "description": "Edit a member's name, phone, address, metadata or tracking values. Only the fields you send change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string",
+            "description": "Full name."
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string | null",
+            "description": "Phone number."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "customField",
+            "optional": true,
+            "type": "string | null",
+            "description": "Answer to the old single custom field."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 50 keys of your own. Only the API can see them. New keys are added to the old ones, and an empty string deletes a key."
+          },
+          {
+            "key": "trackingParams",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "UTM values for this member."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null, username?: string | null, phoneNumber?: string | null, discordUserId?: string | null, stripeCustomerId?: string | null, unrestrictedAccess?: boolean | null, totalOrders?: number | null, totalSpendCents?: number | null, metadata?: Record<string, JsonValue> | string | null, trackingParams?: Record<string, JsonValue> | string | null, address?: { street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.members.updateAccess",
+      "shortPath": "members.updateAccess",
+      "description": "Change how a member signs in (email, username, password) or whether everything is open to them for free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The address they sign in with."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Username."
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "New password."
+          },
+          {
+            "key": "unrestrictedAccess",
+            "optional": true,
+            "type": "boolean",
+            "description": "true opens every plan and download for free. false ends that."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null, username?: string | null, phoneNumber?: string | null, discordUserId?: string | null, stripeCustomerId?: string | null, unrestrictedAccess?: boolean | null, totalOrders?: number | null, totalSpendCents?: number | null, metadata?: Record<string, JsonValue> | string | null, trackingParams?: Record<string, JsonValue> | string | null, address?: { street?: string | null, line2?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get one order by its UUID. Returns null when none has it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "taxAmountCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "couponDiscountAmountCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "purchasableType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purchasable",
+            "optional": true,
+            "type": "{ id: string | number, label?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null } | null"
+          },
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ id: string | number } | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "{ id: string | number, code?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List orders with what was bought, the total, tax, coupon and status. Filter by when they were made. Pass pageInfo.endCursor as after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the start."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.endCursor from the page before."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the end."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.startCursor from the page after."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "{ gt?: number, gte?: number, lt?: number, lte?: number }",
+            "description": "Unix seconds. Combine two bounds for a period."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ uuid: string | number, createdAt?: number | null, status?: string | null, type?: string | null, currency?: string | null, totalCents?: number | null, taxAmountCents?: number | null, couponDiscountAmountCents?: number | null, purchasableType?: string | null, purchasable?: { id: string | number, label?: string | null, name?: string | null } | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, subscription?: { id: string | number } | null, coupon?: { id: string | number, code?: string | null } | null }[]"
+          },
+          {
+            "key": "pageInfo",
+            "optional": false,
+            "type": "{ startCursor?: string | null, endCursor?: string | null, hasNextPage: boolean, hasPreviousPage?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.passes.get",
+      "shortPath": "passes.get",
+      "description": "Get one pass. Returns null when none has this ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.passes.list",
+      "shortPath": "passes.list",
+      "description": "List passes, which the dashboard calls plans. A pass decides what a member can open.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string | null, slug?: string | null }[]"
+      }
+    },
+    {
+      "path": "memberful.api.plans.get",
+      "shortPath": "plans.get",
+      "description": "Get one price. Returns null when none has this ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priceCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "intervalUnit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "intervalCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "renewalDay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "renewalMonth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "forSale",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "trialType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trialPriceCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "includedMembers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "additionalMemberPriceCents",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "afterCheckoutRedirectUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pass",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.plans.list",
+      "shortPath": "plans.list",
+      "description": "List prices, each with the pass (the dashboard plan) it belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, label?: string | null, slug?: string | null, type?: string | null, priceCents?: number | null, intervalUnit?: string | null, intervalCount?: number | null, renewalDay?: number | null, renewalMonth?: number | null, forSale?: boolean | null, trialType?: string | null, trialPriceCents?: number | null, includedMembers?: number | null, additionalMemberPriceCents?: number | null, afterCheckoutRedirectUrl?: string | null, pass?: { id: string | number, name?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.addCoupon",
+      "shortPath": "subscriptions.addCoupon",
+      "description": "Put a coupon on a subscription. It replaces any coupon already there and restarts its redemption count.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "couponCode",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ id: string | number, active?: boolean | null, autorenew?: boolean | null, pastDue?: boolean | null, additionalMembers?: number | null, createdAt?: number | null, activatedAt?: number | null, expiresAt?: number | null, trialStartAt?: number | null, trialEndAt?: number | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null, coupon?: { id: string | number, code?: string | null } | null } | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "{ id: string | number, code?: string | null, state?: string | null, type?: string | null, amountOffCents?: number | null, isPercentage?: boolean | null, maximumNumberOfRedemptions?: number | null, recurringLimit?: number | null, plans?: ({ id: string | number, label?: string | null } | null)[] | null, downloads?: ({ id: string | number, name?: string | null } | null)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.changeExpiration",
+      "shortPath": "subscriptions.changeExpiration",
+      "description": "Move a subscription's expiry or next renewal. It can end access early or delay a payment. The account's automations may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "expiresAt",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds, before 19 January 2038. A time in the past ends access."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ id: string | number, active?: boolean | null, autorenew?: boolean | null, pastDue?: boolean | null, additionalMembers?: number | null, createdAt?: number | null, activatedAt?: number | null, expiresAt?: number | null, trialStartAt?: number | null, trialEndAt?: number | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null, coupon?: { id: string | number, code?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Give a member a plan. It opens access at once, and chargeMember charges them the plan price. The account's automations may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "chargeMember",
+            "optional": true,
+            "type": "boolean",
+            "description": "true charges their saved card the plan price. false, the default, records a free order."
+          },
+          {
+            "key": "sendTeamManagerWelcomeEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "true emails the group manager."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ id: string | number, active?: boolean | null, autorenew?: boolean | null, pastDue?: boolean | null, additionalMembers?: number | null, createdAt?: number | null, activatedAt?: number | null, expiresAt?: number | null, trialStartAt?: number | null, trialEndAt?: number | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null, coupon?: { id: string | number, code?: string | null } | null } | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ uuid: string | number, createdAt?: number | null, status?: string | null, type?: string | null, currency?: string | null, totalCents?: number | null, taxAmountCents?: number | null, couponDiscountAmountCents?: number | null, purchasableType?: string | null, purchasable?: { id: string | number, label?: string | null, name?: string | null } | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, subscription?: { id: string | number } | null, coupon?: { id: string | number, code?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get one subscription. expiresAt is null for lifetime plans. Returns null when none has this ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "autorenew",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pastDue",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "additionalMembers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "activatedAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "trialStartAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "trialEndAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id: string | number, email?: string | null, fullName?: string | null } | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "{ id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "{ id: string | number, code?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List subscriptions with their member, plan, renewal and expiry. Pass pageInfo.endCursor as after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the start."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.endCursor from the page before."
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the end."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.startCursor from the page after."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string | number, active?: boolean | null, autorenew?: boolean | null, pastDue?: boolean | null, additionalMembers?: number | null, createdAt?: number | null, activatedAt?: number | null, expiresAt?: number | null, trialStartAt?: number | null, trialEndAt?: number | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null, coupon?: { id: string | number, code?: string | null } | null }[]"
+          },
+          {
+            "key": "pageInfo",
+            "optional": false,
+            "type": "{ startCursor?: string | null, endCursor?: string | null, hasNextPage: boolean, hasPreviousPage?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.listMembers",
+      "shortPath": "subscriptions.listMembers",
+      "description": "List who shares a group subscription, and whether each is the owner, the payer or a member. Pass pageInfo.endCursor as after for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, from the start."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "pageInfo.endCursor from the page before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ edges: { role?: string | null, node?: { id: string | number, email?: string | null, fullName?: string | null } | null }[], pageInfo: { startCursor?: string | null, endCursor?: string | null, hasNextPage: boolean, hasPreviousPage?: boolean | null } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.remove",
+      "shortPath": "subscriptions.remove",
+      "description": "Delete a subscription for good and end its access. It doesn't refund anything. The account's automations may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberful.api.subscriptions.setAutoRenew",
+      "shortPath": "subscriptions.setAutoRenew",
+      "description": "Turn automatic renewal on or off. On means Memberful charges the member at the next renewal. Off lets the plan run out. The account's automations may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "autorenew",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ id: string | number, active?: boolean | null, autorenew?: boolean | null, pastDue?: boolean | null, additionalMembers?: number | null, createdAt?: number | null, activatedAt?: number | null, expiresAt?: number | null, trialStartAt?: number | null, trialEndAt?: number | null, member?: { id: string | number, email?: string | null, fullName?: string | null } | null, plan?: { id: string | number, label?: string | null, pass?: { id: string | number, name?: string | null } | null } | null, coupon?: { id: string | number, code?: string | null } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "memberful.webhooks.downloads.created",
+      "shortPath": "downloads.created",
+      "description": "A download was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "download.created"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        downloads: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.downloads.deleted",
+      "shortPath": "downloads.deleted",
+      "description": "A download was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "download.deleted"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        downloads: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.downloads.updated",
+      "shortPath": "downloads.updated",
+      "description": "A download changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "download.updated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        downloads: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.members.customFieldsUpdated",
+      "shortPath": "members.customFieldsUpdated",
+      "description": "A member answered or changed their custom fields. The event does not pass on the answers, and the API leaves out fields made since July 2021, so read those in Memberful.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "custom_fields.updated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        members: {\n            customFieldsUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.members.deleted",
+      "shortPath": "members.deleted",
+      "description": "A member was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "member.deleted"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        members: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.members.signedUp",
+      "shortPath": "members.signedUp",
+      "description": "A member account was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "member_signup"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        members: {\n            signedUp: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.members.taxIdUpdated",
+      "shortPath": "members.taxIdUpdated",
+      "description": "A member added, changed or removed their tax ID.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "tax_id.updated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        members: {\n            taxIdUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.members.updated",
+      "shortPath": "members.updated",
+      "description": "A member changed their profile. changedFields names what.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "member_updated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        members: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.orders.completed",
+      "shortPath": "orders.completed",
+      "description": "Staff completed a suspended order.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "order.completed"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        orders: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.orders.purchased",
+      "shortPath": "orders.purchased",
+      "description": "A member placed an order. Renewals are not included.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "order.purchased"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        orders: {\n            purchased: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.orders.refunded",
+      "shortPath": "orders.refunded",
+      "description": "Staff refunded an order.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "order.refunded"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        orders: {\n            refunded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.orders.suspended",
+      "shortPath": "orders.suspended",
+      "description": "Staff suspended an order.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "order.suspended"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        orders: {\n            suspended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.plans.created",
+      "shortPath": "plans.created",
+      "description": "A price was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription_plan.created"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        plans: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.plans.deleted",
+      "shortPath": "plans.deleted",
+      "description": "A price was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription_plan.deleted"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        plans: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.plans.updated",
+      "shortPath": "plans.updated",
+      "description": "A price changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription_plan.updated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        plans: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.activated",
+      "shortPath": "subscriptions.activated",
+      "description": "Staff completed a suspended order and the subscription is live again.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.activated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            activated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.created",
+      "shortPath": "subscriptions.created",
+      "description": "A member got a subscription, bought, gifted or added by staff. managerId differs from memberId when they joined someone else's group.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.created"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.deactivated",
+      "shortPath": "subscriptions.deactivated",
+      "description": "A subscription ended, expired or failed to renew. Remove access.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.deactivated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            deactivated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.deleted",
+      "shortPath": "subscriptions.deleted",
+      "description": "Staff deleted a subscription.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.deleted"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.reactivated",
+      "shortPath": "subscriptions.reactivated",
+      "description": "A returning member restarted a subscription that had lapsed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.reactivated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            reactivated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.renewed",
+      "shortPath": "subscriptions.renewed",
+      "description": "A subscription renewed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.renewed"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            renewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memberful.webhooks.subscriptions.updated",
+      "shortPath": "subscriptions.updated",
+      "description": "A subscription changed. plan_id in changedFields means they moved to another price.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "subscription.updated"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "passId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "orderUuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted, memberId?: number | string | null, managerId?: number | string | null, subscriptionId?: number | string | null, active?: boolean | null, passId?: number | string | null, planId?: number | string | null, orderUuid?: string | null, status?: string | null, downloadId?: number | string | null, changedFields?: string[] }",
+      "usageExample": "memberful({\n    webhookHooks: {\n        subscriptions: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

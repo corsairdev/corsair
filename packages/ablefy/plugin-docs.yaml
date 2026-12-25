@@ -1,0 +1,309 @@
+displayName: ablefy
+domain: ablefy.io
+description: 'Sell digital products with ablefy: read orders, customers, access, invoices and deals, refund and
+  cancel, start checkouts, and manage products, pricing plans, affiliates and funnels.'
+category: commerce
+readmeAuthLine: Ask ablefy for Partner API credentials at https://developer.ablefy.io/get-access and save the client
+  ID and secret, or copy the API key and secret of your seller account.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Apply for access at https://developer.ablefy.io/get-access. ablefy issues the client ID and secret, registers
+    your callback URL and sets the permissions of your application. The person who signs in must own the seller
+    account.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for ablefy. Until both are enabled,
+    use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      optional: true
+      label: API key of the seller account, for the classic operations
+    api_secret:
+      needed_for: the classic operations
+      label: API secret
+    client_id:
+      needed_for: the Partner API
+      label: Client ID
+    client_secret:
+      needed_for: the Partner API
+      label: Client secret
+    seller_id:
+      needed_for: credentials of a platform
+      label: Seller ID
+      placeholder: '27310'
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: account.get
+overviewNote: 'Ask ablefy for Partner API credentials at https://developer.ablefy.io/get-access and save the client
+  ID and secret, or copy the API key and secret of your seller account.
+
+
+  ablefy has two APIs, and each takes its own credentials. Sign in with OAuth, or save client_id and client_secret,
+  for the Partner API: orders, products, order items, customers, access, invoices, deals, the sales team, checkouts
+  and webhook endpoints. Save the API key and secret of a seller account for the operations under classic, which
+  can also create products, give free access and change funnels and affiliates. You can save both. seller_id is
+  only for credentials of a platform that acts for several sellers.
+
+
+  A checkout can take a few seconds to show up as an order: look for your reference_id with orders.list. An order
+  says what was bought and paid, and access.list says who can use a product now. To refund, read the payment lines
+  with orders.get and include order_rate_prices, then call orders.refund; a refund does not stop a subscription,
+  and orders.cancel does not pay money back. Partner API lists take page and page_size, and a page with fewer records
+  than page_size is the last one. ablefy sets the permissions of each application, so an operation can answer that
+  one is missing.
+
+
+  ablefy does not sign its webhooks yet, so this plugin has no events. webhookEndpoints manages the addresses that
+  get them.
+
+
+  [ablefy API reference](https://developer.ablefy.io/docs/api/ablefy-partner-api)'
+examples:
+  read:
+    path: orders.list
+    title: List active orders of a customer
+    args:
+      payer_email: ann@example.com
+      payment_state:
+      - paying
+      - paid
+  write:
+    path: checkout.start
+    title: Start a checkout
+    args:
+      product_id: 52817
+      return_url: https://yourapp.com/checkout/complete
+      reference_id: member-8812
+apiExamples:
+  orders.list:
+    args:
+      payment_state:
+      - paying
+      - paid
+  orders.get:
+    args:
+      id: 201734
+  orders.cancel:
+    args:
+      id: 201734
+  orders.refund:
+    args:
+      rate_prices:
+      - id: 201734
+        refund_amount: 49.0
+  products.list:
+    args: {}
+  products.get:
+    args:
+      id: 201734
+  orderItems.list:
+    args: {}
+  orderItems.get:
+    args:
+      id: 201734
+  orderItems.getDelivered:
+    args:
+      id: 201734
+  orderItems.renewDownloadLinks:
+    args:
+      id: 201734
+  customers.list:
+    args: {}
+  customers.get:
+    args:
+      id: 201734
+  access.list:
+    args: {}
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      id: 201734
+  deals.list:
+    args: {}
+  deals.get:
+    args:
+      id: 201734
+  salesTeam.listMembers:
+    args: {}
+  salesTeam.getMember:
+    args:
+      id: 201734
+  salesTeam.listInvites:
+    args: {}
+  salesTeam.listCommissions:
+    args: {}
+  seller.getPlan:
+    args: {}
+  seller.getMemberUsage:
+    args: {}
+  seller.get:
+    args: {}
+  account.get:
+    args: {}
+  webhookEndpoints.list:
+    args: {}
+  webhookEndpoints.create:
+    args:
+      name: Example
+      url: https://yourapp.com/webhooks/ablefy
+  webhookEndpoints.get:
+    args:
+      id: 201734
+  webhookEndpoints.update:
+    args:
+      id: 201734
+  webhookEndpoints.delete:
+    args:
+      id: 201734
+  webhookEndpoints.pause:
+    args:
+      id: 201734
+  webhookEndpoints.resume:
+    args:
+      id: 201734
+  checkout.start:
+    args:
+      product_id: 52817
+      return_url: https://example.org/page
+  deals.startCreation:
+    args:
+      product_id: 52817
+      closer_stm_id: 25
+      return_url: https://example.org/page
+  deals.startChange:
+    args:
+      id_for_seller: 25
+      return_url: https://example.org/page
+  classic.getTransfer:
+    args:
+      id: 201734
+  classic.getPayment:
+    args:
+      id: 201734
+  classic.refundPayment:
+    args:
+      id: 201734
+      amount: 25
+  classic.listPricingPlans:
+    args: {}
+  classic.getPricingPlan:
+    args:
+      id: 201734
+  classic.deletePricingPlan:
+    args:
+      id: 201734
+  classic.cancelOrder:
+    args:
+      token: n9uewVbvngfz-AGyp4AQ
+  classic.getOrder:
+    args:
+      id: 201734
+  classic.createFreeOrder:
+    args:
+      product_id: 52817
+      email: ann@example.com
+      first_name: Ann
+      last_name: Example
+  classic.listInvoices:
+    args: {}
+  classic.getProduct:
+    args:
+      id: 201734
+  classic.updateProduct:
+    args:
+      id: 201734
+      name: Example
+      active: false
+      private: true
+      performance_period: false
+      form: download
+  classic.listProducts:
+    args: {}
+  classic.createProduct:
+    args:
+      name: Example
+  classic.listPublishers:
+    args: {}
+  classic.enrollPublisher:
+    args:
+      id: 201734
+      affiliate_program_id: 4410
+  classic.unenrollPublisher:
+    args:
+      id: 201734
+      affiliate_program_id: 4410
+  classic.listAffiliateRedirections:
+    args: {}
+  classic.getWebhookEndpoint:
+    args:
+      id: 201734
+  classic.updateWebhookEndpoint:
+    args:
+      id: 201734
+      name: Example
+      url: https://yourapp.com/webhooks/ablefy
+  classic.deleteWebhookEndpoint:
+    args:
+      id: 201734
+  classic.listWebhookEndpoints:
+    args: {}
+  classic.createWebhookEndpoint:
+    args:
+      name: Example
+      url: https://yourapp.com/webhooks/ablefy
+  classic.getFunnel:
+    args:
+      id: 201734
+  classic.updateFunnel:
+    args:
+      id: 201734
+      funnel_node_attributes:
+        content_page_id: abc123
+        form: node_page
+        redirection_url: https://example.org/page
+  classic.deleteFunnel:
+    args:
+      id: 201734
+  classic.listFunnels:
+    args: {}
+  classic.createFunnel:
+    args:
+      funnel_node_attributes:
+        content_page_id: abc123
+        form: node_page
+        redirection_url: https://example.org/page
+  classic.getFunnelNode:
+    args:
+      id: 201734
+  classic.updateFunnelNode:
+    args:
+      id: 201734
+  classic.deleteFunnelNode:
+    args:
+      id: 201734
+  classic.listFunnelNodes:
+    args: {}
+  classic.createFunnelNode:
+    args: {}
+  classic.getProductFunnel:
+    args:
+      id: 201734
+  classic.updateProductFunnel:
+    args:
+      id: 201734
+      product_id: 52817
+      funnel_id: 95
+  classic.deleteProductFunnel:
+    args:
+      id: 201734
+  classic.listProductFunnels:
+    args: {}
+  classic.createProductFunnel:
+    args:
+      product_id: 52817
+      funnel_id: 95
+  classic.listTickets:
+    args:
+      id: 201734

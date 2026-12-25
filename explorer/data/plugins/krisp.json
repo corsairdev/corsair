@@ -1,0 +1,517 @@
+{
+  "id": "krisp",
+  "displayName": "Krisp",
+  "description": "Read meeting transcripts, notes and action items from Krisp, and send recordings in for transcription.",
+  "npmPackageName": "@corsair-dev/krisp",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal API key",
+        "placeholder": "krsp_u_..."
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "krisp.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the person this API key belongs to, with their team and workspace ids.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return (id always included). Invalid names: 400. Selectable: email, first_name, last_name, avatar, team_id, workspace_id. Omitted: all."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.actionItems.list",
+      "shortPath": "actionItems.list",
+      "description": "List action items from meetings this key can see, with who has them and which meeting they came from. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true: only completed items. false: only incomplete. Omit for all."
+          },
+          {
+            "key": "assigned_to_me",
+            "optional": true,
+            "type": "boolean",
+            "description": "true: only items assigned to the key holder's login or calendar email. On someone else's meeting, only items the key holder was notified about."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from a previous response"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return (id always included). Invalid names: 400. Selectable: title, completed, assignee, due_date, meeting_id, meeting_title, meeting_started_at. Omitted: all."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action_items",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, completed?: boolean | number | string | null, assignee?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, status?: string | number | null, photo?: string | number | null } | null, due_date?: string | number | null, meeting_id?: string | number | null, meeting_title?: string | number | null, meeting_started_at?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Get one meeting. Set fields to \"title,transcript,notes\" to include the transcript and the AI notes, which are left out by default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Meeting ID, from meetings.list"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return (id is always included). Omitted: all metadata fields except the heavy opt-in fields below. Selectable: title, started_at, duration, status, meeting_type, source, language, participants, tags, ownership, owner, transcript, notes. owner, transcript and notes are only fetched/returned when explicitly selected."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, status?: string | number | null, photo?: string | number | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "ownership",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null } | null"
+          },
+          {
+            "key": "meeting_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ language?: string | number | null, speakers?: Record<string, { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, status?: string | number | null, photo?: string | number | null }> | null, segments?: { speaker?: number | string | null, text?: string | number | null, start?: number | string | null, end?: number | string | null }[] | null } | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "{ blocks?: { type?: string | number | null, text?: string | number | null, completed?: boolean | number | string | null, assignee?: JsonValue | null, due_date?: string | number | null, children?: JsonValue[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "Search and list meetings this key can see, newest first. The q text is looked for in titles, notes and participants, not in transcripts. Pass next_cursor back as cursor for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of meetings to return per page"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor from a previous response's next_cursor field"
+          },
+          {
+            "key": "ownership",
+            "optional": true,
+            "type": "all | mine | shared | team",
+            "description": "all, owned + shared (+ team meetings with Team (read) access). mine, only meetings you own. shared, only meetings shared with you. team, your team members' meetings shared with the team, the workspace, or anyone with the link; the key needs Team (read) access."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "Only with ownership=team: the email of a member of your team, to list only that member's team meetings. An email that isn't a member of your team returns 400."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "date | duration | last_modified",
+            "description": "Sort field. date: created date. duration. last_modified: last updated."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "newest | oldest",
+            "description": "Sort direction"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Full-text search across meeting titles, notes, and participants (transcript text is not searched)"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings at or after this ISO 8601 datetime"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only meetings at or before this ISO 8601 datetime"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated tag IDs to filter by from tags.list"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Invalid names return 400. Omitted: the default set is returned: title, started_at, duration, status, source, tags, ownership. participants and owner are selectable but not returned by default: request them explicitly (e.g. fields=participants,owner). owner is { email, first_name, last_name } of the meeting's owner, or null when unknown."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetings",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, started_at?: string | number | null, duration?: number | string | null, status?: string | number | null, source?: string | number | null, participants?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, status?: string | number | null, photo?: string | number | null }[] | null, tags?: (string | number)[] | null, ownership?: string | number | null, owner?: { email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.recordings.createUpload",
+      "shortPath": "recordings.createUpload",
+      "description": "Start an import and get a private upload address for one recording of up to 1 GB. Send the file there with an HTTP PUT before it expires, then follow recordings.getImportStatus. Start one import at a time.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Optional meeting title"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Transcription language code, or auto to detect"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Declared file size in bytes (must be ≤ 1 GB). If provided, it is checked up front against your remaining storage and rejected with 403 when it will not fit (the real size is re-checked on the server regardless)."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Advisory only; the meeting duration is derived from the transcription."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "import_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.recordings.getImportStatus",
+      "shortPath": "recordings.getImportStatus",
+      "description": "See how an import is going: uploading, processing, ready or failed. When it is ready, meeting_id opens it with meetings.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "import_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "import_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "meeting_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.recordings.import",
+      "shortPath": "recordings.import",
+      "description": "Send a recording to Krisp for transcription, from a file or its public address. Follow the import with recordings.getImportStatus until its meeting is ready.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Optional meeting title"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Transcription language code, or auto to detect"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Advisory only; the meeting duration is derived from the transcription."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The audio or video file, up to 100 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "import_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "krisp.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List up to 100 meeting tags. Their ids filter meetings.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Filter tags by name (prefix match)"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return (id always included). Invalid names: 400. Selectable: name, color, created_at. Omitted: all."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, color?: string | number | null, created_at?: string | number | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,319 @@
+---
+title: "Base44 API: Folders"
+sidebarTitle: "Folders"
+description: "Base44 API reference for Folders: 6 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addApps
+
+`folders.addApps`
+
+Put apps in a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.folders.addApps({
+	folder_id: '68c1f2a9b4e7d3005a2c9e11',
+	body: {
+		app_ids: ['6820f3a4e7b91d003c45a1f2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string \| number` | Yes | ID of the folder to add apps to. Get it from `id` in List app folders. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_count` | `number \| string \| null` | No | — |
+| `skipped_count` | `number \| string \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`folders.create`
+
+Make a folder for apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.folders.create({
+	body: {
+		name: 'Client projects',
+		scope: 'workspace',
+		parent_folder_id: '68c1f27eb4e7d3005a2c9e0f',
+		position: 2,
+		color: '#3B82F6',
+		icon: 'briefcase',
+		app_type: 'user_app',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  scope: workspace | personal,
+  parent_folder_id?: string | number | null,
+  position?: number,
+  color?: string | null,
+  icon?: string | null,
+  app_type?: user_app | user_agent | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_folder_id` | `string \| number \| null \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `color` | `string \| null \| null` | No | — |
+| `icon` | `string \| null \| null` | No | — |
+| `app_type` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List the folders of a workspace with their apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_type` | `string` | No | Which folders to list: `user_app` for builder app folders, or `user_agent` for agent folders. Defaults to `user_app`, and so does any other value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_folders` | `object[] \| null` | No | — |
+| `personal_folders` | `object[] \| null` | No | — |
+| `favorite_folder_ids` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace_folders full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  parent_folder_id?: string | number | null | null,
+  scope?: string | null,
+  position?: number | string | null,
+  color?: string | null | null,
+  icon?: string | null | null,
+  app_type?: string | null | null,
+  created_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="personal_folders full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  parent_folder_id?: string | number | null | null,
+  scope?: string | null,
+  position?: number | string | null,
+  color?: string | null | null,
+  icon?: string | null | null,
+  app_type?: string | null | null,
+  created_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`folders.remove`
+
+Delete a folder. Its apps stay. With mode cascade, the folders inside it go too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.folders.remove({ item_id: '68c1f2a9b4e7d3005a2c9e11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string \| number` | Yes | ID of the folder to delete. Get it from `id` in List app folders. |
+| `mode` | `reparent \| cascade` | No | What happens to the folders inside it. `reparent`, the default, moves them up into the deleted folder's parent. `cascade` deletes them too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+
+
+
+---
+
+## removeApp
+
+`folders.removeApp`
+
+Take an app out of a folder. The app stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.folders.removeApp({ folder_id: '68c1f2a9b4e7d3005a2c9e11', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string \| number` | Yes | ID of the folder to remove the app from. Get it from `id` in List app folders. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unlinked` | `boolean \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `app_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Rename or move a folder, or change its look.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.folders.update({
+	item_id: '68c1f2a9b4e7d3005a2c9e11',
+	body: {
+		name: 'Client work',
+		position: 3,
+		color: '#10B981',
+		icon: 'folder',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string \| number` | Yes | ID of the folder to update. Get it from `id` in List app folders. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  position?: number,
+  color?: string | null,
+  icon?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_folder_id` | `string \| number \| null \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `color` | `string \| null \| null` | No | — |
+| `icon` | `string \| null \| null` | No | — |
+| `app_type` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,298 @@
+---
+title: "WeTravel API: Transactions"
+sidebarTitle: "Transactions"
+description: "WeTravel API reference for Transactions: 2 `wetravel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Get one transaction with its amounts and fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.transactions.get({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Transaction uuid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `vendor_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `customer_facing_amount` | `number \| string \| null` | No | — |
+| `refunded_amount` | `number \| string \| null` | No | — |
+| `disputed_amount` | `number \| string \| null` | No | — |
+| `net_amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `transfer_id` | `string \| number \| null` | No | — |
+| `bank_name` | `string \| number \| null` | No | — |
+| `brand` | `string \| number \| null` | No | — |
+| `last4` | `string \| number \| null` | No | — |
+| `beneficiary_name` | `string \| number \| null` | No | — |
+| `beneficiary_email` | `string \| number \| null` | No | — |
+| `payout_account_type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `payment_method` | `string \| number \| null` | No | — |
+| `payment_id` | `string \| number \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `rebooked_from_order_id` | `string \| number \| null` | No | — |
+| `trip` | `object \| null` | No | — |
+| `rebooked_from_trip` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `discount_code` | `string \| number \| null` | No | — |
+| `buyer` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parent_uuid` | `string \| number \| null` | No | — |
+| `wetravel_fee` | `number \| string \| null` | No | — |
+| `organizer_card_fee` | `number \| string \| null` | No | — |
+| `customer_card_fee` | `number \| string \| null` | No | — |
+| `organizer_payout_fee` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `running_balance` | `number \| string \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  title?: string | number | null,
+  all_year?: boolean | number | string | null,
+  recurring?: boolean | number | string | null,
+  end_date?: string | number | null,
+  location?: string | number | null,
+  start_date?: string | number | null,
+  uuid?: string | number | null,
+  trip_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rebooked_from_trip full type">
+
+```text
+{
+  title?: string | number | null,
+  all_year?: boolean | number | string | null,
+  recurring?: boolean | number | string | null,
+  end_date?: string | number | null,
+  location?: string | number | null,
+  start_date?: string | number | null,
+  uuid?: string | number | null,
+  trip_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  name?: string | number | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  participants?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buyer full type">
+
+```text
+{
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List transactions, such as payments, refunds, payouts and fees, for the account or for a trip, order, currency or type.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Transactions per page, max. 1000 |
+| `filters` | `object` | No | Filters out transactions |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  trip_uuids?: string[],
+  order_id?: string | number,
+  currency?: usd | eur | cad | zar | gbp | aud | nzd | chf | sek | nok | dkk | pln | hkd | mxn,
+  transaction_type?: payment | refund | dispute | transfer | payout | instant_payout | wire | card_transfer | adjustment | top_up
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  user_id?: string | number | null,
+  organizer_id?: string | number | null,
+  vendor_id?: string | number | null,
+  amount?: number | string | null,
+  customer_facing_amount?: number | string | null,
+  refunded_amount?: number | string | null,
+  disputed_amount?: number | string | null,
+  net_amount?: number | string | null,
+  currency?: string | number | null,
+  transfer_id?: string | number | null,
+  bank_name?: string | number | null,
+  brand?: string | number | null,
+  last4?: string | number | null,
+  beneficiary_name?: string | number | null,
+  beneficiary_email?: string | number | null,
+  payout_account_type?: string | number | null,
+  status?: string | number | null,
+  note?: string | number | null,
+  description?: string | number | null,
+  payment_method?: string | number | null,
+  payment_id?: string | number | null,
+  order_id?: string | number | null,
+  rebooked_from_order_id?: string | number | null,
+  trip?: {
+    title?: string | number | null,
+    all_year?: boolean | number | string | null,
+    recurring?: boolean | number | string | null,
+    end_date?: string | number | null,
+    location?: string | number | null,
+    start_date?: string | number | null,
+    uuid?: string | number | null,
+    trip_id?: string | number | null
+  } | null,
+  rebooked_from_trip?: {
+    title?: string | number | null,
+    all_year?: boolean | number | string | null,
+    recurring?: boolean | number | string | null,
+    end_date?: string | number | null,
+    location?: string | number | null,
+    start_date?: string | number | null,
+    uuid?: string | number | null,
+    trip_id?: string | number | null
+  } | null,
+  participants?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  }[] | null,
+  packages?: {
+    name?: string | number | null,
+    price?: number | string | null,
+    deposit?: number | string | null,
+    participants?: {
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    }[] | null
+  }[] | null,
+  discount_code?: string | number | null,
+  buyer?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  type?: string | number | null,
+  parent_uuid?: string | number | null,
+  wetravel_fee?: number | string | null,
+  organizer_card_fee?: number | string | null,
+  customer_card_fee?: number | string | null,
+  organizer_payout_fee?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  running_balance?: number | string | null,
+  reference?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  has_previous?: boolean | number | string | null,
+  has_next?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

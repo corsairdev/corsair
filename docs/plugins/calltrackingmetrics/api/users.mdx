@@ -1,0 +1,475 @@
+---
+title: "CallTrackingMetrics API: Users"
+sidebarTitle: "Users"
+description: "CallTrackingMetrics API reference for Users: 7 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Give someone access to an account. With send_instructions 1, they get an email to set their own password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.users.create({
+	body: {
+		first_name: 'Barney',
+		last_name: 'Rubble',
+		email: 'brubble@example.org',
+		role: 'agent',
+		number: '+14105551212',
+		country_code: '1',
+		send_instructions: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  role: admin | report_manager | call_manager | agent | billing,
+  number?: string,
+  country_code?: string,
+  send_instructions?: 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  uid?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  account_id?: string | number | null,
+  inbound_number?: string | null,
+  status?: string | null,
+  email?: string | null,
+  pic_url?: JsonValue | null,
+  role?: string | null,
+  url?: string | null,
+  live_calls?: JsonValue[] | null,
+  language?: string | null,
+  desk_mode_default?: boolean | null,
+  sip_phone?: {
+    uri?: JsonValue | null
+  } | null,
+  outbound_number?: {
+    id?: string | number | null,
+    country_code?: string | null,
+    base_number?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.users.get({ user_id: 'USR043E46722529BCB5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `user_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uid` | `string \| number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `inbound_number` | `JsonValue \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `pic_url` | `JsonValue \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `live_calls` | `JsonValue[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `desk_mode_default` | `boolean \| null` | No | — |
+| `sip_phone` | `object \| null` | No | — |
+| `outbound_number` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sip_phone full type">
+
+```text
+{
+  uri?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outbound_number full type">
+
+```text
+{
+  id?: string | number | null,
+  country_code?: string | null,
+  base_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.users.list({ email: 'jane@example.org', filter: 'Jane' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+| `email` | `string` | No | — |
+| `filter` | `string` | No | Name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null` | No | — |
+| `previous_page` | `JsonValue \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  uid?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  account_id?: string | number | null,
+  inbound_number?: string | null,
+  status?: string | null,
+  email?: string | null,
+  pic_url?: JsonValue | null,
+  role?: string | null,
+  url?: string | null,
+  live_calls?: JsonValue[] | null,
+  language?: string | null,
+  desk_mode_default?: boolean | null,
+  sip_phone?: {
+    uri?: string | null
+  } | null,
+  outbound_number?: {
+    id?: string | number | null,
+    country_code?: string | null,
+    base_number?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Take a user out of an account. They stay in CallTrackingMetrics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.users.remove({ user_id: 'USR043E46722529BCB5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `user_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uid` | `string \| number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `account_id` | `JsonValue \| null` | No | — |
+| `inbound_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `pic_url` | `JsonValue \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `live_calls` | `JsonValue[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `desk_mode_default` | `boolean \| null` | No | — |
+| `sip_phone` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sip_phone full type">
+
+```text
+{
+  uri?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOutboundNumber
+
+`users.setOutboundNumber`
+
+Set the tracking number a user calls from.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.users.setOutboundNumber({
+	user_id: 'USR043E46722529BCB5',
+	body: { vid: 'TPNC3C4B23C348AEC2E' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `user_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vid: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `number` | `string \| null` | No | — |
+
+
+
+---
+
+## setReceivingNumber
+
+`users.setReceivingNumber`
+
+Set the phone number where calls reach a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.users.setReceivingNumber({
+	user_id: 'USR043E46722529BCB5',
+	body: { number: '+18885550001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number: string,
+  dial_sequence?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `number` | `string \| null` | No | — |
+
+
+
+---
+
+## setRole
+
+`users.setRole`
+
+Set the role of a user in an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.users.setRole({
+	user_id: 'USR043E46722529BCB5',
+	body: { role: 'agent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `user_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: admin | report_manager | call_manager | agent | billing
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uid` | `string \| number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `inbound_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `pic_url` | `JsonValue \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `live_calls` | `JsonValue[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `desk_mode_default` | `boolean \| null` | No | — |
+| `sip_phone` | `object \| null` | No | — |
+| `outbound_number` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sip_phone full type">
+
+```text
+{
+  uri?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outbound_number full type">
+
+```text
+{
+  id?: string | number | null,
+  country_code?: string | null,
+  base_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

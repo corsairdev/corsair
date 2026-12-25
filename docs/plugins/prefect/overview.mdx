@@ -1,0 +1,145 @@
+---
+title: "Prefect plugin"
+sidebarTitle: "Overview"
+description: "Watch Prefect Cloud flow runs, read their logs, start deployments, and manage schedules, work pools and automations."
+---
+
+Use **Prefect** through Corsair: one client, typed API calls.
+
+In Prefect Cloud, open your profile, then API keys, and create one. A service account key works too. Then open the workspace in your browser and copy its address.
+
+One connection covers one workspace. The address holds the account and workspace IDs, so any page of the workspace works.
+
+Start with deployments.list to find what can run, then deployments.run to start it. Follow the run with flowRuns.get and logs.list. To stop a run, use flowRuns.setState with type `CANCELLING`. That is a request: a worker has to act on it.
+
+Most lists take `limit` and `offset` in the body, and return at most 200 rows, also when you leave `limit` out. Some return fewer: each operation says so. An empty list can mean a mistyped name or ID in the filter, because one that matches nothing gives no error. Filters look like `{"flow_runs":{"state":{"type":{"any_":["FAILED"]}}}}`. events.list, resources.list and assets.search return `next_page` instead: pass it to the matching nextPage call.
+
+Prefect shows secret block fields as asterisks. This plugin never asks for the real values.
+
+A key can do what its owner's role allows. Teams, service accounts, roles, SLAs and audit events depend on your Prefect plan.
+
+[API reference](https://docs.prefect.io/v3/api-ref/rest-api/cloud)
+
+**What you get:**
+
+- 265 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/prefect better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/prefect better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/prefect better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/prefect better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { prefect } from '@corsair-dev/prefect';
+
+export const corsair = createCorsair({
+	plugins: [
+		prefect({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Prefect credentials for the selected tenant and account. Supply `api_key`, `workspace`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+prefect({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'prefect',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.prefect.api.flows.list({});
+```
+
+
+**`access.removeServiceAccount`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.prefect.api.access.removeServiceAccount({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+
+See the full list on the [API](/plugins/prefect/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/prefect/api">
+    Every `prefect.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
