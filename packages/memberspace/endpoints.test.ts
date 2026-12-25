@@ -162,7 +162,9 @@ it('names the refused fields and keeps their messages out', async () => {
 		Response.json(
 			{
 				errors: [
-					{ path: 'metadata.color', code: 'invalid', message: 'private' },
+					{ path: 'metadata.private', code: 'invalid', message: 'private' },
+					{ path: 'metadata[private]', code: 'invalid', message: 'private' },
+					{ path: 'private', code: 'invalid', message: 'private' },
 					{ path: 'a b', code: 'invalid', message: 'private' },
 				],
 			},
@@ -170,7 +172,7 @@ it('names the refused fields and keeps their messages out', async () => {
 		),
 	);
 	const { message } = await refusal(byRisk('write'));
-	expect(message).toContain('Fields: metadata.color.');
+	expect(message).toContain('Fields: metadata.');
 	expect(message).not.toContain('private');
 });
 it('does not take an empty answer or a refused token for a working sign-in', async () => {

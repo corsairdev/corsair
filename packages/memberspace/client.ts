@@ -50,10 +50,15 @@ const errorCode = (value: Unchecked) => problems(value)[0]?.code;
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
+// A metadata key is the site's own data, so only names from the API are shown.
+const FIELDS = new Set<string>([
+	...Object.values(routes).flatMap(({ query }) => query),
+	'metadata',
+]);
 function refusedFields(value: Unchecked) {
 	const names = problems(value)
-		.map(({ path }) => String(path))
-		.filter((path) => path !== 'base' && /^[\w.[\]]{1,80}$/.test(path));
+		.map(({ path }) => String(path).split(/[.[]/)[0]!)
+		.filter((name, i, all) => FIELDS.has(name) && all.indexOf(name) === i);
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
 
