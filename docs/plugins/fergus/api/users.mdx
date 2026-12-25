@@ -1,0 +1,432 @@
+---
+title: "Fergus API: Users"
+sidebarTitle: "Users"
+description: "Fergus API reference for Users: 5 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.users.get({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  userType?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressPostcode?: string | number | null,
+    addressCountry?: string | number | null
+  } | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  payRate?: number | string | null,
+  chargeOutRate?: number | string | null,
+  status?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List or search the people of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `firstName \| lastName \| createdAt` | No | — |
+| `filterUserType` | `contractor \| time_sheet_only \| field_worker \| apprentice \| tradesman \| advisor \| full_user` | No | — |
+| `filterStatus` | `active \| disabled \| invited` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - firstName - lastName - employee's username - email - address.address1 - address.address2 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  userType?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressPostcode?: string | number | null,
+    addressCountry?: string | number | null
+  } | null,
+  payRate?: number | string | null,
+  chargeOutRate?: number | string | null,
+  status?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setContactItems
+
+`users.setContactItems`
+
+Set the phone numbers and other contact details of a person. contactItems replaces all contact details that are there. Send an item with its id to keep its place.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fergus.api.users.setContactItems({
+	userId: 12,
+	contactItems: [{ contactType: 'mobile', contactValue: '+64211234567' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+| `contactItems` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contactItems full type">
+
+```text
+{
+  id?: string | number,
+  contactType: phone | mobile | other | fax | website,
+  contactValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  userType?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressPostcode?: string | number | null,
+    addressCountry?: string | number | null
+  } | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  payRate?: number | string | null,
+  chargeOutRate?: number | string | null,
+  status?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRates
+
+`users.setRates`
+
+Set the pay rate or the charge-out rate of a person. It changes what their hours cost on jobs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fergus.api.users.setRates({ userId: 12, chargeOutRate: 95 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+| `payRate` | `number` | No | — |
+| `chargeOutRate` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  userType?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressPostcode?: string | number | null,
+    addressCountry?: string | number | null
+  } | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  payRate?: number | string | null,
+  chargeOutRate?: number | string | null,
+  status?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change the name or address of a person. Send the whole address, because Fergus does not say whether parts of it are kept. Leave out what a read shows as null.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.users.update({ userId: 12, firstName: 'Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `address` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1: string,
+  address2?: string,
+  addressSuburb?: string,
+  addressCity?: string,
+  addressRegion?: string,
+  addressPostcode?: string,
+  addressCountry?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  userType?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressPostcode?: string | number | null,
+    addressCountry?: string | number | null
+  } | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  payRate?: number | string | null,
+  chargeOutRate?: number | string | null,
+  status?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

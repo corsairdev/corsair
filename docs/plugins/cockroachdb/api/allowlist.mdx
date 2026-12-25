@@ -1,0 +1,222 @@
+---
+title: "CockroachDB API: Allowlist"
+sidebarTitle: "Allowlist"
+description: "CockroachDB API reference for Allowlist: 4 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`allowlist.add`
+
+Let an address range reach a cluster by SQL or the DB Console. 0.0.0.0 with mask 0 opens it to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.allowlist.add({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		cidr_ip: '203.0.113.0',
+		cidr_mask: 24,
+		name: 'Office',
+		sql: true,
+		ui: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cidr_ip: string,
+  cidr_mask: number,
+  name?: string,
+  sql: boolean,
+  ui: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidr_ip` | `string \| null` | No | — |
+| `cidr_mask` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sql` | `boolean \| null` | No | — |
+| `ui` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`allowlist.list`
+
+List the addresses that can reach a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.allowlist.list({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowlist` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `propagating` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowlist full type">
+
+```text
+{
+  cidr_ip?: string | null,
+  cidr_mask?: number | string | null,
+  name?: string | null,
+  sql?: boolean | null,
+  ui?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`allowlist.remove`
+
+Remove an address range. Clients there lose their access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.allowlist.remove({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', cidr_ip: '203.0.113.0', cidr_mask: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `cidr_ip` | `string \| number` | Yes | — |
+| `cidr_mask` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidr_ip` | `string \| null` | No | — |
+| `cidr_mask` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sql` | `boolean \| null` | No | — |
+| `ui` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`allowlist.update`
+
+Change what an address range can reach, or its name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.allowlist.update({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	cidr_ip: '203.0.113.0',
+	cidr_mask: 24,
+	body: { name: 'Office', sql: true, ui: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `cidr_ip` | `string \| number` | Yes | — |
+| `cidr_mask` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  sql: boolean,
+  ui: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidr_ip` | `string \| null` | No | — |
+| `cidr_mask` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sql` | `boolean \| null` | No | — |
+| `ui` | `boolean \| null` | No | — |
+
+
+
+---
+

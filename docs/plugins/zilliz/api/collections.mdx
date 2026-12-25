@@ -1,0 +1,1972 @@
+---
+title: "Zilliz API: Collections"
+sidebarTitle: "Collections"
+description: "Zilliz API reference for Collections: 27 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addField
+
+`collections.addField`
+
+Add a field to a collection. Existing rows get its default or null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.addField({
+	body: {
+		dbName: 'test_db',
+		collectionName: 'test_collection',
+		schema: {
+			fieldName: 'new_field',
+			dataType: 'VARCHAR',
+			nullable: true,
+			defaultValue: 'default_value',
+			elementTypeParams: { max_length: 255 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  schema: {
+    fieldName: string,
+    dataType: string,
+    elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
+    externalField?: string,
+    isPrimary?: boolean,
+    isPartitionKey?: boolean,
+    elementTypeParams?: {
+      max_length?: number | string,
+      dim?: number | string,
+      max_capacity?: number | string
+    },
+    description?: string,
+    typeParams?: JsonValue,
+    fields?: {
+      fieldName: string,
+      dataType: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar | Array | Json | Geometry | BinaryVector | FloatVector | Float16Vector | BFloat16Vector | SparseFloatVector | Int8Vector,
+      elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
+      externalField?: string,
+      isPrimary?: boolean,
+      isPartitionKey?: boolean,
+      elementTypeParams?: {
+        max_length?: number | string,
+        dim?: number | string,
+        max_capacity?: number | string
+      },
+      description?: string,
+      typeParams?: JsonValue,
+      fields?: JsonValue[],
+      nullable?: boolean,
+      defaultValue?: string,
+      elementNullable?: boolean,
+      typeSchema?: {
+        leafType?: string,
+        arrayElement?: JsonValue,
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      isClusteringKey?: boolean
+    }[],
+    nullable?: boolean,
+    defaultValue?: string,
+    elementNullable?: boolean,
+    typeSchema?: {
+      leafType?: string,
+      arrayElement?: {
+        leafType?: string,
+        arrayElement?: JsonValue,
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      typeParams?: JsonValue,
+      nullable?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## addFunction
+
+`collections.addFunction`
+
+Add a function to a collection, such as BM25 or a text embedding model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.addFunction({
+	body: {
+		collectionName: 'my_collection',
+		function: {
+			name: 'bm25_fn',
+			type: 'BM25',
+			inputFieldNames: ['text'],
+			outputFieldNames: ['sparse'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  function: {
+    description?: string,
+    inputFieldNames: string[],
+    name: string,
+    outputFieldNames: string[],
+    params?: Record<string, JsonValue>,
+    type: BM25 | TEXTEMBEDDING | RERANK
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## addFunctionField
+
+`collections.addFunctionField`
+
+Add a function together with the field it fills.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.addFunctionField({
+	body: {
+		dbName: 'default',
+		collectionName: 'documents',
+		function: {
+			name: 'bm25_fn',
+			type: 'BM25',
+			inputFieldNames: ['text'],
+			outputFieldNames: ['sparse'],
+		},
+		outputField: { fieldName: 'sparse', dataType: 'SparseFloatVector' },
+		indexParams: {
+			metricType: 'BM25',
+			fieldName: 'sparse',
+			indexName: 'sparse_index',
+			params: { index_type: 'SPARSE_INVERTED_INDEX' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  function: {
+    description?: string,
+    inputFieldNames: string[],
+    name: string,
+    outputFieldNames: string[],
+    params?: Record<string, JsonValue>,
+    type: BM25 | TEXTEMBEDDING | RERANK
+  },
+  outputField: {
+    fieldName: string,
+    dataType: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar | Array | Json | Geometry | BinaryVector | FloatVector | Float16Vector | BFloat16Vector | SparseFloatVector | Int8Vector,
+    elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
+    externalField?: string,
+    isPrimary?: boolean,
+    isPartitionKey?: boolean,
+    elementTypeParams?: {
+      max_length?: number | string,
+      dim?: number | string,
+      max_capacity?: number | string
+    },
+    description?: string,
+    typeParams?: JsonValue,
+    fields?: {
+      fieldName: string,
+      dataType: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar | Array | Json | Geometry | BinaryVector | FloatVector | Float16Vector | BFloat16Vector | SparseFloatVector | Int8Vector,
+      elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
+      externalField?: string,
+      isPrimary?: boolean,
+      isPartitionKey?: boolean,
+      elementTypeParams?: {
+        max_length?: number | string,
+        dim?: number | string,
+        max_capacity?: number | string
+      },
+      description?: string,
+      typeParams?: JsonValue,
+      fields?: JsonValue[],
+      nullable?: boolean,
+      defaultValue?: string,
+      elementNullable?: boolean,
+      typeSchema?: {
+        leafType?: string,
+        arrayElement?: JsonValue,
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      isClusteringKey?: boolean
+    }[],
+    nullable?: boolean,
+    defaultValue?: string,
+    elementNullable?: boolean,
+    typeSchema?: {
+      leafType?: string,
+      arrayElement?: {
+        leafType?: string,
+        arrayElement?: JsonValue,
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      typeParams?: JsonValue,
+      nullable?: boolean
+    }
+  },
+  indexParams?: {
+    fieldName: string,
+    indexName?: string,
+    metricType?: BM25,
+    indexType?: string,
+    params?: {
+      index_type?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## addStructField
+
+`collections.addStructField`
+
+Add a field that holds a list of records to a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.addStructField({
+	body: {
+		dbName: 'default',
+		collectionName: 'documents',
+		schema: {
+			fieldName: 'chunks',
+			dataType: 'ArrayOfStruct',
+			fields: [{
+				fieldName: 'text',
+				dataType: 'Array',
+				elementDataType: 'VarChar',
+				elementTypeParams: { max_length: 1024 },
+			}],
+			typeParams: { max_capacity: 100 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  schema: {
+    fieldName: string,
+    dataType: ArrayOfStruct | Array,
+    elementDataType?: Struct,
+    externalField?: string,
+    isPrimary?: boolean,
+    isPartitionKey?: boolean,
+    elementTypeParams?: {
+      max_length?: number | string,
+      dim?: number | string,
+      max_capacity?: number | string
+    },
+    description?: string,
+    typeParams?: {
+      max_capacity?: number | string
+    },
+    fields?: {
+      fieldName?: string,
+      dataType?: string,
+      elementDataType?: string,
+      elementTypeParams?: {
+        max_length?: number | string
+      },
+      description?: string,
+      nullable?: boolean,
+      elementNullable?: boolean,
+      defaultValue?: JsonValue,
+      externalField?: string,
+      isPrimary?: boolean,
+      isPartitionKey?: boolean,
+      isClusteringKey?: boolean
+    }[],
+    nullable?: boolean,
+    defaultValue?: string,
+    elementNullable?: boolean,
+    typeSchema?: {
+      leafType?: string,
+      arrayElement?: {
+        leafType?: string,
+        arrayElement?: JsonValue,
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      typeParams?: JsonValue,
+      nullable?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## analyzeText
+
+`collections.analyzeText`
+
+See how an analyzer splits a text into tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.analyzeText({
+	body: {
+		text: ['Hello world'],
+		analyzerParams: '{"type": "standard"}',
+		withDetail: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  text: string[],
+  analyzerParams?: string,
+  withDetail?: boolean,
+  withHash?: boolean,
+  collectionName?: string,
+  fieldName?: string,
+  analyzerNames?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results: {
+    tokens?: {
+      token?: string | null
+    }[] | null
+  }[]
+} | {
+  tokens?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compact
+
+`collections.compact`
+
+Merge small segments of a collection and clear out deleted rows. It uses the cluster's compute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.compact({
+	body: { collectionName: 'test_collection', isClustering: 'true' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  isClustering?: boolean | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compactionID?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`collections.create`
+
+Create a collection, either quickly from a dimension or with your own fields and indexes.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.collections.create({
+	body: { collectionName: 'products', dimension: 5, metricType: 'COSINE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  dimension?: number,
+  metricType?: string,
+  idType?: VarChar | Int64,
+  autoID?: boolean,
+  primaryFieldName?: string,
+  vectorFieldName?: string,
+  description?: string,
+  params?: {
+    max_length?: number,
+    enableDynamicField?: boolean,
+    consistencyLevel?: Strong | Eventually | "" | Bounded,
+    ttlSeconds?: number,
+    mmap.enabled?: boolean,
+    ttlField?: string,
+    warmup.scalarField?: boolean,
+    warmup.scalarIndex?: boolean,
+    warmup.vectorField?: boolean,
+    warmup.vectorIndex?: boolean
+  },
+  consistencyLevel?: Strong | Eventually | "" | Bounded,
+  properties?: Record<string, JsonValue>,
+  vectorFieldType?: string
+} | {
+  dbName?: string,
+  collectionName: string,
+  schema?: {
+    autoID?: boolean,
+    enableDynamicField?: boolean,
+    fields?: {
+      fieldName: string,
+      dataType: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar | Array | Json | Geometry | BinaryVector | FloatVector | Float16Vector | BFloat16Vector | SparseFloatVector | Int8Vector,
+      elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
+      externalField?: string,
+      isPrimary?: boolean,
+      isPartitionKey?: boolean,
+      elementTypeParams?: {
+        max_length?: JsonValue,
+        dim?: JsonValue,
+        max_capacity?: JsonValue
+      },
+      description?: string,
+      typeParams?: JsonValue,
+      fields?: {
+        fieldName: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        dataType: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        elementDataType?: JsonValue,
+        externalField?: JsonValue,
+        isPrimary?: JsonValue,
+        isPartitionKey?: JsonValue,
+        elementTypeParams?: JsonValue,
+        description?: JsonValue,
+        typeParams?: JsonValue,
+        fields?: JsonValue,
+        nullable?: JsonValue,
+        defaultValue?: JsonValue,
+        elementNullable?: JsonValue,
+        typeSchema?: JsonValue,
+        isClusteringKey?: JsonValue
+      }[],
+      nullable?: boolean,
+      defaultValue?: string,
+      elementNullable?: boolean,
+      typeSchema?: {
+        leafType?: string,
+        arrayElement?: {
+          leafType?: JsonValue,
+          arrayElement?: JsonValue,
+          typeParams?: JsonValue,
+          nullable?: JsonValue
+        },
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      isClusteringKey?: boolean
+    }[],
+    functions?: {
+      name: string,
+      description?: string,
+      type: BM25 | TEXTEMBEDDING | RERANK,
+      inputFieldNames: string[],
+      outputFieldNames: string[],
+      params?: Record<string, JsonValue>
+    }[],
+    structFields?: {
+      fieldName: string,
+      description?: string,
+      externalField?: string,
+      fields: {
+        fieldName: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        dataType: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        elementDataType?: JsonValue,
+        externalField?: JsonValue,
+        isPrimary?: JsonValue,
+        isPartitionKey?: JsonValue,
+        elementTypeParams?: JsonValue,
+        description?: JsonValue,
+        typeParams?: JsonValue,
+        fields?: JsonValue,
+        nullable?: JsonValue,
+        defaultValue?: JsonValue,
+        elementNullable?: JsonValue,
+        typeSchema?: JsonValue,
+        isClusteringKey?: JsonValue
+      }[],
+      typeParams?: {
+        max_capacity: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+      },
+      nullable?: boolean
+    }[],
+    externalSource?: string,
+    externalSpec?: string
+  } | {
+    autoId?: boolean,
+    enableDynamicField?: boolean,
+    fields?: {
+      fieldName?: string,
+      dataType?: string,
+      isPrimary?: boolean,
+      elementTypeParams?: {
+        dim?: string
+      },
+      description?: string,
+      nullable?: boolean,
+      elementNullable?: boolean,
+      defaultValue?: JsonValue,
+      externalField?: string,
+      isPartitionKey?: boolean,
+      isClusteringKey?: boolean
+    }[]
+  },
+  indexParams?: {
+    metricType?: string,
+    fieldName: string,
+    indexName?: string,
+    indexType?: string,
+    params?: {
+      index_type: string
+    }
+  }[],
+  params?: {
+    consistencyLevel?: Strong | Eventually | "" | Bounded,
+    partitionsNum?: number,
+    ttlSeconds?: number,
+    partitionKeyIsolation?: boolean,
+    mmap.enabled?: boolean,
+    ttlField?: string,
+    warmup.scalarField?: boolean,
+    warmup.scalarIndex?: boolean,
+    warmup.vectorField?: boolean,
+    warmup.vectorIndex?: boolean
+  },
+  description?: string,
+  consistencyLevel?: Strong | Eventually | "" | Bounded,
+  properties?: Record<string, JsonValue>,
+  externalSource?: string,
+  externalSpec?: string
+} | {
+  dbName?: string,
+  collectionName: string,
+  schema?: {
+    autoID?: boolean,
+    enableDynamicField?: boolean,
+    fields?: {
+      fieldName: string,
+      dataType: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar | Array | Json | Geometry | BinaryVector | FloatVector | Float16Vector | BFloat16Vector | SparseFloatVector | Int8Vector,
+      elementDataType?: Bool | Int8 | Int16 | Int32 | Int64 | Float | Double | VarChar,
+      externalField?: string,
+      isPrimary?: boolean,
+      isPartitionKey?: boolean,
+      elementTypeParams?: {
+        max_length?: JsonValue,
+        dim?: JsonValue,
+        max_capacity?: JsonValue
+      },
+      description?: string,
+      typeParams?: JsonValue,
+      fields?: {
+        fieldName: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        dataType: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        elementDataType?: JsonValue,
+        externalField?: JsonValue,
+        isPrimary?: JsonValue,
+        isPartitionKey?: JsonValue,
+        elementTypeParams?: JsonValue,
+        description?: JsonValue,
+        typeParams?: JsonValue,
+        fields?: JsonValue,
+        nullable?: JsonValue,
+        defaultValue?: JsonValue,
+        elementNullable?: JsonValue,
+        typeSchema?: JsonValue,
+        isClusteringKey?: JsonValue
+      }[],
+      nullable?: boolean,
+      defaultValue?: string,
+      elementNullable?: boolean,
+      typeSchema?: {
+        leafType?: string,
+        arrayElement?: {
+          leafType?: JsonValue,
+          arrayElement?: JsonValue,
+          typeParams?: JsonValue,
+          nullable?: JsonValue
+        },
+        typeParams?: JsonValue,
+        nullable?: boolean
+      },
+      isClusteringKey?: boolean
+    }[],
+    functions?: {
+      name: string,
+      description?: string,
+      type: BM25 | TEXTEMBEDDING | RERANK,
+      inputFieldNames: string[],
+      outputFieldNames: string[],
+      params?: Record<string, JsonValue>
+    }[],
+    externalSource?: string,
+    externalSpec?: string,
+    structFields?: {
+      fieldName: string,
+      description?: string,
+      externalField?: string,
+      fields: {
+        fieldName: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        dataType: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
+        elementDataType?: JsonValue,
+        externalField?: JsonValue,
+        isPrimary?: JsonValue,
+        isPartitionKey?: JsonValue,
+        elementTypeParams?: JsonValue,
+        description?: JsonValue,
+        typeParams?: JsonValue,
+        fields?: JsonValue,
+        nullable?: JsonValue,
+        defaultValue?: JsonValue,
+        elementNullable?: JsonValue,
+        typeSchema?: JsonValue,
+        isClusteringKey?: JsonValue
+      }[],
+      typeParams?: {
+        max_capacity: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+      },
+      nullable?: boolean
+    }[]
+  },
+  indexParams?: {
+    metricType?: string,
+    fieldName: string,
+    indexName?: string,
+    indexType?: string,
+    params?: {
+      index_type: string
+    }
+  }[],
+  params?: {
+    consistencyLevel?: Strong | Eventually | "" | Bounded,
+    partitionsNum?: number,
+    ttlSeconds?: number,
+    partitionKeyIsolation?: boolean,
+    mmap.enabled?: boolean,
+    ttlField?: string,
+    warmup.scalarField?: boolean,
+    warmup.scalarIndex?: boolean,
+    warmup.vectorField?: boolean,
+    warmup.vectorIndex?: boolean
+  },
+  description?: string,
+  consistencyLevel?: Strong | Eventually | "" | Bounded,
+  properties?: Record<string, JsonValue>,
+  externalSource?: string,
+  externalSpec?: string
+} | {
+  collectionName?: string,
+  dimension?: number,
+  primaryFieldName?: string,
+  idType?: string,
+  vectorFieldName?: string,
+  metric_type?: string,
+  autoId?: boolean,
+  params?: {
+    max_length?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## exists
+
+`collections.exists`
+
+Check whether a collection exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.exists({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flush
+
+`collections.flush`
+
+Write the newest rows of a collection to storage now.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.collections.flush({
+	body: { collectionName: 'test_collection' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Get one collection with its fields, indexes and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.get({
+	body: { collectionName: 'test_collection' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aliases?: (string | null)[] | null,
+  autoID?: boolean | null,
+  collectionID?: string | number | null,
+  collectionName?: string | null,
+  consistencyLevel?: string | null,
+  description?: string | null,
+  enableDynamicField?: boolean | null,
+  externalSource?: string | null,
+  externalSpec?: string | null,
+  fields?: {
+    name?: string | null,
+    primaryKey?: boolean | null,
+    partitionKey?: boolean | null,
+    autoId?: boolean | null,
+    description?: string | null,
+    nullable?: boolean | null,
+    defaultValue?: string | null,
+    isFunctionOutput?: boolean | null,
+    type?: string | null,
+    id?: string | number | null,
+    params?: Record<string, JsonValue> | JsonValue | {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    elementType?: string | null
+  }[] | null,
+  functions?: {
+    name?: string | null,
+    description?: string | null,
+    type?: string | number | string | null,
+    id?: string | number | null,
+    inputFieldNames?: (string | null)[] | null,
+    outputFieldNames?: (string | null)[] | null,
+    params?: Record<string, JsonValue> | {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  indexes?: {
+    indexName?: string | null,
+    fieldName?: string | null,
+    metricType?: string | null
+  }[] | null,
+  load?: string | null,
+  partitionsNum?: number | string | null,
+  properties?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  structFields?: {
+    name?: string | null,
+    id?: string | number | null,
+    description?: string | null,
+    type?: string | null,
+    fields?: {
+      name?: string | null,
+      id?: string | number | null,
+      type?: string | null,
+      params?: {
+        key?: JsonValue | null,
+        value?: JsonValue | null
+      }[] | null
+    }[] | null,
+    params?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompactionState
+
+`collections.getCompactionState`
+
+See how far a compaction is.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.getCompactionState({
+	body: { jobID: '471382036780496061' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  jobID: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compactionID?: string | number | null,
+  state?: string | null,
+  executingPlanNumber?: number | string | null,
+  timeoutPlanNumber?: number | string | null,
+  completedPlanNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLoadState
+
+`collections.getLoadState`
+
+See whether a collection is loaded and can be searched.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.getLoadState({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionNames?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  loadState?: string | null,
+  loadProgress?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`collections.getStats`
+
+Count the rows of a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.getStats({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rowCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List the collections of the connected cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.collections.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## load
+
+`collections.load`
+
+Load a collection into memory so it can be searched. It uses the cluster's compute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.load({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## refreshLoad
+
+`collections.refreshLoad`
+
+Load new data of a collection that is already loaded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.refreshLoad({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## release
+
+`collections.release`
+
+Take a whole collection out of memory. Searches on it fail until collections.load. For some partitions, use partitions.release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.release({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## remove
+
+`collections.remove`
+
+Delete a collection with all its data. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.remove({
+	body: { collectionName: 'my_collection' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeField
+
+`collections.removeField`
+
+Delete a field from a collection with its data. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.removeField({
+	body: { dbName: 'default', collectionName: 'documents', fieldName: 'obsolete_field' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  fieldName?: string,
+  fieldId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeFunction
+
+`collections.removeFunction`
+
+Delete a function from a collection. The field it filled stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.removeFunction({
+	body: { collectionName: 'my_collection', FunctionName: 'bm25_fn' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  FunctionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeFunctionField
+
+`collections.removeFunctionField`
+
+Delete a function together with the field it filled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.removeFunctionField({
+	body: { dbName: 'default', collectionName: 'documents', functionName: 'bm25_fn' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  functionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeProperties
+
+`collections.removeProperties`
+
+Set settings of a collection back to their defaults.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.removeProperties({
+	body: {
+		collectionName: 'test_collection',
+		propertyKeys: ['mmap.enabled'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  propertyKeys?: (collection.ttl.seconds | collection.autocompaction.enabled | collection.description | collection.on.truncating | collection.function.allowInsertNonBM25FunctionOutputs | collection.insertRate.max.mb | collection.insertRate.min.mb | collection.deleteRate.max.mb | collection.deleteRate.min.mb | collection.bulkLoadRate.max.mb | collection.bulkLoadRate.min.mb | collection.queryRate.max.qps | collection.queryRate.min.qps | collection.searchRate.max.vps | collection.searchRate.min.vps | collection.diskProtection.diskQuota.mb | collection.replica.number | collection.resource_groups | mmap.enabled | partitionkey.isolation | ttl_field | warmup.scalarField | warmup.scalarIndex | warmup.vectorField | warmup.vectorIndex)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## rename
+
+`collections.rename`
+
+Rename a collection or move it to another database. Clients that use the old name fail. For a collection outside the default database, give newDbName as well, or it could move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.rename({
+	body: { collectionName: 'test_collection', newCollectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  newDbName?: string,
+  newCollectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## truncate
+
+`collections.truncate`
+
+Delete every row of a collection, in all partitions, and keep its settings. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.truncate({
+	body: { collectionName: 'my_collection' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## updateField
+
+`collections.updateField`
+
+Change settings of a field, such as its maximum length.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.updateField({
+	body: {
+		collectionName: 'test_collection',
+		fieldName: 'my_varchar',
+		fieldParams: { max_length: 100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  fieldName: string,
+  fieldParams?: {
+    max_length?: number | string,
+    max_capacity?: number | string,
+    mmap_enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## updateFunction
+
+`collections.updateFunction`
+
+Change a function of a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.updateFunction({
+	body: {
+		collectionName: 'my_collection',
+		functionName: 'bm25_fn',
+		function: {
+			name: 'bm25_fn',
+			type: 'BM25',
+			inputFieldNames: ['text'],
+			outputFieldNames: ['sparse'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  functionName: string,
+  function: {
+    description?: string,
+    inputFieldNames: string[],
+    name: string,
+    outputFieldNames: string[],
+    params?: Record<string, JsonValue>,
+    type: BM25 | TEXTEMBEDDING | RERANK
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## updateProperties
+
+`collections.updateProperties`
+
+Change settings of a collection, such as how long rows are kept or memory mapping. A shorter time to live deletes older rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.collections.updateProperties({
+	body: {
+		collectionName: 'products',
+		properties: { 'mmap.enabled': true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  properties?: {
+    collection.ttl.seconds?: number,
+    collection.autocompaction.enabled?: boolean,
+    collection.description?: string,
+    collection.on.truncating?: boolean,
+    collection.function.allowInsertNonBM25FunctionOutputs?: boolean,
+    collection.insertRate.max.mb?: number,
+    collection.insertRate.min.mb?: number,
+    collection.deleteRate.max.mb?: number,
+    collection.deleteRate.min.mb?: number,
+    collection.bulkLoadRate.max.mb?: number,
+    collection.bulkLoadRate.min.mb?: number,
+    collection.queryRate.max.qps?: number,
+    collection.queryRate.min.qps?: number,
+    collection.searchRate.max.vps?: number,
+    collection.searchRate.min.vps?: number,
+    collection.diskProtection.diskQuota.mb?: number,
+    collection.replica.number?: number,
+    collection.resource_groups?: string,
+    mmap.enabled?: boolean,
+    partitionkey.isolation?: boolean,
+    ttl_field?: string,
+    warmup.scalarField?: boolean,
+    warmup.scalarIndex?: boolean,
+    warmup.vectorField?: boolean,
+    warmup.vectorIndex?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+

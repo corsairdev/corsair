@@ -1,0 +1,492 @@
+---
+title: "Cin7 Core API: Journals"
+sidebarTitle: "Journals"
+description: "Cin7 Core API reference for Journals: 6 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journals.create`
+
+Write a journal. A completed one is booked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.journals.create({
+	body: {
+		Status: 'DRAFT',
+		Currency: 'USD',
+		CurrencyConversionRate: 50,
+		EffectiveDate: '2018-01-20T00:00:00',
+		Narration: '',
+		Notes: '',
+		Lines: [{
+			Debit: '260',
+			Credit: '270',
+			Reference: '3',
+			Amount: 2,
+			BaseAmount: 100,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Status: DRAFT | COMPLETED | VOIDED,
+  Currency: string | null,
+  CurrencyConversionRate: number | null,
+  EffectiveDate: string | null,
+  Narration?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | null,
+    BaseAmount?: number | null
+  }[],
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    IsDefault?: boolean | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Journals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  JournalNumber?: string | null,
+  Currency?: string | null,
+  CurrencyConversionRate?: number | string | null,
+  EffectiveDate?: string | null,
+  Narration?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | string | null,
+    BaseAmount?: number | string | null
+  }[] | null,
+  Attachments?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`journals.createDraft`
+
+Write a journal as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.journals.createDraft({
+	body: {
+		Currency: 'USD',
+		CurrencyConversionRate: 50,
+		EffectiveDate: '2018-01-20T00:00:00',
+		Narration: '',
+		Notes: '',
+		Lines: [{
+			Debit: '260',
+			Credit: '270',
+			Reference: '3',
+			Amount: 2,
+			BaseAmount: 100,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Currency: string | null,
+  CurrencyConversionRate: number | null,
+  EffectiveDate: string | null,
+  Narration?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | null,
+    BaseAmount?: number | null
+  }[],
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    IsDefault?: boolean | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Journals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  JournalNumber?: string | null,
+  Currency?: string | null,
+  CurrencyConversionRate?: number | string | null,
+  EffectiveDate?: string | null,
+  Narration?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | string | null,
+    BaseAmount?: number | string | null
+  }[] | null,
+  Attachments?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`journals.list`
+
+List journals, or read one by TaskID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.journals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page (Default: 1) |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. (Default: 100) |
+| `TaskID` | `string` | No | Returns detailed info of a particular Journal |
+| `Status` | `string` | No | "Only return Journals with specified status (Default: null) |
+| `Search` | `string` | No | Only return Journals with search value contained in one of these fields: JournalNumber, Status, Narration, Notes (Default: null) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Journals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  JournalNumber?: string | null,
+  Currency?: string | null,
+  CurrencyConversionRate?: number | string | null,
+  EffectiveDate?: string | null,
+  Narration?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | string | null,
+    BaseAmount?: number | string | null
+  }[] | null,
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`journals.undo`
+
+Undo a journal. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.journals.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Journal to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Journals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  JournalNumber?: string | null,
+  Currency?: string | null,
+  CurrencyConversionRate?: number | string | null,
+  EffectiveDate?: string | null,
+  Narration?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Lines?: JsonValue[] | null,
+  Attachments?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`journals.update`
+
+Change a journal, or complete it so it is booked. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.journals.update({
+	body: {
+		TaskID: '0f3dad04-55cc-437c-87fa-b3a99445ecd4',
+		Status: 'COMPLETED',
+		Currency: 'USD',
+		CurrencyConversionRate: 50,
+		EffectiveDate: '2018-01-20T00:00:00',
+		Lines: [{
+			Debit: '260',
+			Credit: '270',
+			Reference: '3',
+			Amount: 2,
+			BaseAmount: 100,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  Status: DRAFT | COMPLETED | VOIDED,
+  Currency: string | null,
+  CurrencyConversionRate: number | null,
+  EffectiveDate: string | null,
+  Narration?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | null,
+    BaseAmount?: number | null
+  }[],
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    IsDefault?: boolean | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Journals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  JournalNumber?: string | null,
+  Currency?: string | null,
+  CurrencyConversionRate?: number | string | null,
+  EffectiveDate?: string | null,
+  Narration?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Lines?: {
+    Debit?: string | null,
+    Credit?: string | null,
+    Reference?: string | null,
+    Amount?: number | string | null,
+    BaseAmount?: number | string | null
+  }[] | null,
+  Attachments?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`journals.void`
+
+Void a journal. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.journals.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Journal to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Journals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Journals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  JournalNumber?: string | null,
+  Currency?: string | null,
+  CurrencyConversionRate?: number | string | null,
+  EffectiveDate?: string | null,
+  Narration?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Lines?: JsonValue[] | null,
+  Attachments?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

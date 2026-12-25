@@ -1,0 +1,159 @@
+---
+title: "AppsFlyer API: Integrations"
+sidebarTitle: "Integrations"
+description: "AppsFlyer API reference for Integrations: 4 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`integrations.copy`
+
+Copy the settings of an ad partner from one app to another on the same platform. This replaces the settings of the second app, and from then on its user data can go to that partner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.integrations.copy({ pid: 'snapchat_int', copy_from_app_id: 'com.example.app', copy_to_app_id: 'com.example.app2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pid` | `string` | Yes | Partner ID in AppsFlyer |
+| `copy_from_app_id` | `string \| number` | Yes | App to copy from |
+| `copy_to_app_id` | `string \| number` | Yes | App to copy to |
+| `general_params` | `Record<string, JsonValue>` | No | Settings that differ, from integrations.getRequiredSettings |
+| `in_app_postbacks_params` | `Record<string, JsonValue>` | No | Event settings that differ |
+| `mact_tos_accepted` | `boolean` | No | The user accepted the terms of the partner. Set it only when they said so |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `general_params` | `Record<string, JsonValue> \| null` | No | — |
+| `in_app_postbacks_params` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getRequiredSettings
+
+`integrations.getRequiredSettings`
+
+See which settings of its own an ad partner needs before integrations.copy.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.integrations.getRequiredSettings({ pid: 'facebook_int', platform: 'ios' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pid` | `string \| number` | Yes | Partner ID in AppsFlyer, such as facebook_int |
+| `platform` | `ios \| android \| roku \| windowsphone` | Yes | Platform |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `general_params` | `Record<string, JsonValue> \| null` | No | — |
+| `in_app_postbacks_params` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`integrations.getSettings`
+
+Get the settings of all active partner integrations of an app. Keys and tokens show as [set].
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.integrations.getSettings({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  general_params?: Record<string, JsonValue> | null,
+  in_app_postbacks_params?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`integrations.list`
+
+List the ad partners that are active for each app, and whether cost and ad revenue are on.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.integrations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  app_id?: string | number | null,
+  active_integrations?: {
+    media_source_name?: string | number | null,
+    is_integration_active?: boolean | number | string | null,
+    is_cost_active?: boolean | number | string | null,
+    is_adrevenue_active?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

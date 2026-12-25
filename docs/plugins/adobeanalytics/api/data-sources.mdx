@@ -1,0 +1,187 @@
+---
+title: "Adobe Analytics API: Data Sources"
+sidebarTitle: "Data Sources"
+description: "Adobe Analytics API reference for Data Sources: 4 `adobeanalytics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccount
+
+`dataSources.getAccount`
+
+Read one Data Sources account. The FTP login is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.dataSources.getAccount({ report_suite_id: 'examplersid', data_source_id: 621 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_suite_id` | `number \| string` | Yes | The report suite ID associated with the account |
+| `data_source_id` | `number \| string` | Yes | The Data Source ID of the account to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `data_source_id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `ftp_hostname` | `string \| null` | No | — |
+| `ftp_username` | `string \| null` | No | — |
+| `ftp_password` | `string \| null` | No | — |
+
+
+
+---
+
+## getJob
+
+`dataSources.getJob`
+
+Read one upload to a Data Sources account.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.dataSources.getJob({ report_suite_id: 'examplersid', data_source_id: 621, job_id: 33376779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_suite_id` | `number \| string` | Yes | The report suite ID associated with the Data Sources account |
+| `data_source_id` | `number \| string` | Yes | The Data Source ID associated with the job |
+| `job_id` | `number \| string` | Yes | The job ID of the job to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string \| null` | No | — |
+| `rows` | `number \| string \| null` | No | — |
+| `job_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `uploaded_date` | `string \| null` | No | — |
+| `started_processing_date` | `string \| null` | No | — |
+| `finished_processing_date` | `string \| null` | No | — |
+
+
+
+---
+
+## listAccounts
+
+`dataSources.listAccounts`
+
+List the Data Sources accounts of a report suite, which take in data from outside. FTP logins are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.dataSources.listAccounts({ report_suite_id: 'examplersid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_suite_id` | `number \| string` | Yes | The report suite ID to search for accounts |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  data_source_id?: number | string | null,
+  type?: string | null,
+  ftp_hostname?: string | null,
+  ftp_username?: string | null,
+  ftp_password?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listJobs
+
+`dataSources.listJobs`
+
+List the uploads to a Data Sources account with status and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobeanalytics.api.dataSources.listJobs({
+	report_suite_id: 'examplersid',
+	data_source_id: 621,
+	status: 'uploaded',
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_suite_id` | `number \| string` | Yes | The report suite ID associated with the Data Sources account |
+| `data_source_id` | `number \| string` | Yes | The Data Source account ID associated with the search for jobs |
+| `status` | `string` | No | The status of jobs being searched |
+| `start_date` | `string` | No | How far back to begin the search. Should be earlier than 'end_date'. Defaults to one month ago. Format: 'yyyy-mm-dd hh:mm:ss' |
+| `end_date` | `string` | No | How far back to end the search. Should be more recent than 'start_date'. Defaults to today. Format: 'yyyy-mm-dd hh:mm:ss' |
+| `page` | `number` | No | From 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  filename?: string | null,
+  rows?: number | string | null,
+  job_id?: number | string | null,
+  status?: string | null,
+  uploaded_date?: string | null,
+  started_processing_date?: string | null,
+  finished_processing_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

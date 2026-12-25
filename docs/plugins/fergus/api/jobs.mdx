@@ -1,0 +1,788 @@
+---
+title: "Fergus API: Jobs"
+sidebarTitle: "Jobs"
+description: "Fergus API reference for Jobs: 9 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`jobs.archive`
+
+Archive a job. Its past and future calendar entries are removed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fergus.api.jobs.archive({ jobId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`jobs.create`
+
+Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job: it needs jobType too, and takes what else you leave out from that job.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.jobs.create({
+	jobType: 'Charge Up',
+	title: 'Fix the hot water',
+	description: 'No hot water since Monday',
+	customerId: 311,
+	siteId: 522,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isDraft` | `boolean` | No | — |
+| `jobType` | `Quote \| Estimate \| Charge Up` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `customerId` | `string \| number` | No | — |
+| `customerReference` | `string` | No | — |
+| `siteId` | `string \| number` | No | — |
+| `parentJobId` | `string \| number` | No | When provided, creates a variation of the job with this id as its parent. Only jobType is required; title, description and customerReference are optional and inherited from the parent when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  jobNo?: string | number | null,
+  jobNumber?: string | number | null,
+  description?: string | number | null,
+  longDescription?: string | number | null,
+  createdAt?: string | number | null,
+  lastModified?: string | number | null,
+  jobType?: string | number | null,
+  status?: string | number | null,
+  assignedGroups?: (string | number)[] | null,
+  customer?: {
+    id?: string | number | null,
+    customerFullName?: string | number | null
+  } | null,
+  siteAddress?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressCountry?: string | number | null,
+    addressPostcode?: string | number | null
+  } | null,
+  mainContact?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    contactItems?: {
+      id?: string | number | null,
+      contactType?: string | number | null,
+      contactValue?: string | number | null
+    }[] | null
+  } | null,
+  activeQuote?: {
+    id?: string | number | null,
+    versionNumber?: number | string | null,
+    guid?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    quoteDate?: string | number | null,
+    isSent?: boolean | number | string | null,
+    isAccepted?: boolean | number | string | null,
+    isSuperseded?: boolean | number | string | null,
+    isLocked?: boolean | number | string | null,
+    voidedAt?: string | number | null,
+    declinedAt?: string | number | null,
+    createdAt?: string | number | null,
+    lastModified?: string | number | null,
+    publishedAt?: string | number | null,
+    dueDate?: string | number | null,
+    dueDays?: string | number | null,
+    isDraft?: boolean | number | string | null,
+    total?: number | string | null
+  } | null,
+  onHold?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  customerReference?: string | number | null,
+  parentJobId?: string | number | null,
+  jobVariants?: (number | string)[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## finalise
+
+`jobs.finalise`
+
+Turn a draft into an active job. It gets its number and shows up in the job list. It cannot become a draft again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fergus.api.jobs.finalise({ jobId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  jobNo?: string | number | null,
+  jobNumber?: string | number | null,
+  description?: string | number | null,
+  longDescription?: string | number | null,
+  createdAt?: string | number | null,
+  lastModified?: string | number | null,
+  jobType?: string | number | null,
+  status?: string | number | null,
+  assignedGroups?: (string | number)[] | null,
+  customer?: {
+    id?: string | number | null,
+    customerFullName?: string | number | null
+  } | null,
+  siteAddress?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressCountry?: string | number | null,
+    addressPostcode?: string | number | null
+  } | null,
+  mainContact?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    contactItems?: {
+      id?: string | number | null,
+      contactType?: string | number | null,
+      contactValue?: string | number | null
+    }[] | null
+  } | null,
+  activeQuote?: {
+    id?: string | number | null,
+    versionNumber?: number | string | null,
+    guid?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    quoteDate?: string | number | null,
+    isSent?: boolean | number | string | null,
+    isAccepted?: boolean | number | string | null,
+    isSuperseded?: boolean | number | string | null,
+    isLocked?: boolean | number | string | null,
+    voidedAt?: string | number | null,
+    declinedAt?: string | number | null,
+    createdAt?: string | number | null,
+    lastModified?: string | number | null,
+    publishedAt?: string | number | null,
+    dueDate?: string | number | null,
+    dueDays?: string | number | null,
+    isDraft?: boolean | number | string | null,
+    total?: number | string | null
+  } | null,
+  onHold?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  customerReference?: string | number | null,
+  parentJobId?: string | number | null,
+  jobVariants?: (number | string)[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get one job.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.jobs.get({ jobId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  jobNo?: string | number | null,
+  jobNumber?: string | number | null,
+  description?: string | number | null,
+  longDescription?: string | number | null,
+  createdAt?: string | number | null,
+  lastModified?: string | number | null,
+  jobType?: string | number | null,
+  status?: string | number | null,
+  assignedGroups?: (string | number)[] | null,
+  customer?: {
+    id?: string | number | null,
+    customerFullName?: string | number | null
+  } | null,
+  siteAddress?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressCountry?: string | number | null,
+    addressPostcode?: string | number | null
+  } | null,
+  mainContact?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    contactItems?: {
+      id?: string | number | null,
+      contactType?: string | number | null,
+      contactValue?: string | number | null
+    }[] | null
+  } | null,
+  activeQuote?: {
+    id?: string | number | null,
+    versionNumber?: number | string | null,
+    guid?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    quoteDate?: string | number | null,
+    isSent?: boolean | number | string | null,
+    isAccepted?: boolean | number | string | null,
+    isSuperseded?: boolean | number | string | null,
+    isLocked?: boolean | number | string | null,
+    voidedAt?: string | number | null,
+    declinedAt?: string | number | null,
+    createdAt?: string | number | null,
+    lastModified?: string | number | null,
+    publishedAt?: string | number | null,
+    dueDate?: string | number | null,
+    dueDays?: string | number | null,
+    isDraft?: boolean | number | string | null,
+    total?: number | string | null
+  } | null,
+  onHold?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  customerReference?: string | number | null,
+  parentJobId?: string | number | null,
+  jobVariants?: (number | string)[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFinancialSummary
+
+`jobs.getFinancialSummary`
+
+Get the costs, charges and margin of a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.jobs.getFinancialSummary({ jobId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobType?: string | number | null,
+  jobId?: string | number | null,
+  jobNo?: string | number | null,
+  lastUpdated?: string | number | null,
+  currency?: string | number | null,
+  costsIncurred?: {
+    labour?: number | string | null,
+    materials?: number | string | null,
+    total?: number | string | null
+  } | null,
+  chargeableAmount?: {
+    labour?: number | string | null,
+    materials?: number | string | null,
+    total?: number | string | null
+  } | null,
+  totalBilled?: {
+    labour?: number | string | null,
+    materials?: number | string | null,
+    total?: number | string | null
+  } | null,
+  labourHours?: {
+    billable?: number | string | null,
+    unbillable?: number | string | null,
+    total?: number | string | null
+  } | null,
+  quoteSummary?: {
+    quotedHours?: number | string | null,
+    quotedAmount?: number | string | null,
+    labour?: number | string | null,
+    materials?: number | string | null,
+    quoteStatus?: string | number | null
+  } | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+} | {
+  jobType?: string | number | null,
+  jobId?: string | number | null,
+  jobNo?: string | number | null,
+  lastUpdated?: string | number | null,
+  currency?: string | number | null,
+  costsIncurred?: {
+    labour?: number | string | null,
+    materials?: number | string | null,
+    total?: number | string | null
+  } | null,
+  chargeableAmount?: {
+    labour?: number | string | null,
+    materials?: number | string | null,
+    total?: number | string | null
+  } | null,
+  totalBilled?: {
+    labour?: number | string | null,
+    materials?: number | string | null,
+    total?: number | string | null
+  } | null,
+  labourHours?: {
+    billable?: number | string | null,
+    unbillable?: number | string | null,
+    total?: number | string | null
+  } | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hold
+
+`jobs.hold`
+
+Put a job on hold until a day. jobs.resume ends it.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.jobs.hold({ jobId: 1042, holdUntil: '2027-06-01', notes: 'Waiting for parts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `holdUntil` | `string` | Yes | — |
+| `notes` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`jobs.list`
+
+List jobs, or filter them by number, status, type, customer or site.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `filterJobNo` | `string` | No | — |
+| `filterJobStatus` | `Active \| Completed \| Estimate Rejected \| Estimate Sent \| Inactive \| Quote Sent \| Quote Rejected \| To Price` | No | — |
+| `filterJobType` | `Quote \| Estimate \| Charge Up` | No | — |
+| `filterCustomerId` | `string \| number` | No | — |
+| `filterSiteId` | `string \| number` | No | — |
+| `filterCustomerReference` | `string` | No | Returns only jobs whose Customer Order Number matches this value exactly. Not a partial match: PO12 does not match PO123. Surrounding whitespace is ignored, and the match ignores case and accents. Use it to check whether a job already exists before creating one: - Archived jobs are left out by default, and filterShowArchived=true returns only archived jobs. To check both, call once without it and once with it. |
+| `sortField` | `jobNo \| createdAt \| lastModified` | No | — |
+| `filterShowOnHold` | `boolean` | No | — |
+| `filterShowArchived` | `boolean` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - description - longDescription - jobNo - customer.customerFullName - siteAddress.name - siteAddress.firstName - siteAddress.lastName - mainContact.firstName - mainContact.lastName |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  jobNo?: string | number | null,
+  jobNumber?: string | number | null,
+  description?: string | number | null,
+  longDescription?: string | number | null,
+  createdAt?: string | number | null,
+  lastModified?: string | number | null,
+  jobType?: string | number | null,
+  status?: string | number | null,
+  assignedGroups?: (string | number)[] | null,
+  customer?: {
+    id?: string | number | null,
+    customerFullName?: string | number | null
+  } | null,
+  siteAddress?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressCountry?: string | number | null,
+    addressPostcode?: string | number | null
+  } | null,
+  mainContact?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    contactItems?: {
+      id?: string | number | null,
+      contactType?: string | number | null,
+      contactValue?: string | number | null
+    }[] | null
+  } | null,
+  activeQuote?: {
+    id?: string | number | null,
+    versionNumber?: number | string | null,
+    guid?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    quoteDate?: string | number | null,
+    isSent?: boolean | number | string | null,
+    isAccepted?: boolean | number | string | null,
+    isSuperseded?: boolean | number | string | null,
+    isLocked?: boolean | number | string | null,
+    voidedAt?: string | number | null,
+    declinedAt?: string | number | null,
+    createdAt?: string | number | null,
+    lastModified?: string | number | null,
+    publishedAt?: string | number | null,
+    dueDate?: string | number | null,
+    dueDays?: string | number | null,
+    isDraft?: boolean | number | string | null,
+    total?: number | string | null
+  } | null,
+  onHold?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  customerReference?: string | number | null,
+  parentJobId?: string | number | null,
+  jobVariants?: (number | string)[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`jobs.resume`
+
+Resume a job that was on hold.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.jobs.resume({ jobId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateDraft
+
+`jobs.updateDraft`
+
+Change a draft job. Only drafts can be changed here.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.jobs.updateDraft({ jobId: 1042, title: 'Fix the hot water' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `customerId` | `string \| number` | No | — |
+| `customerReference` | `string` | No | — |
+| `siteId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  jobNo?: string | number | null,
+  jobNumber?: string | number | null,
+  description?: string | number | null,
+  longDescription?: string | number | null,
+  createdAt?: string | number | null,
+  lastModified?: string | number | null,
+  jobType?: string | number | null,
+  status?: string | number | null,
+  assignedGroups?: (string | number)[] | null,
+  customer?: {
+    id?: string | number | null,
+    customerFullName?: string | number | null
+  } | null,
+  siteAddress?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    addressSuburb?: string | number | null,
+    addressCity?: string | number | null,
+    addressRegion?: string | number | null,
+    addressCountry?: string | number | null,
+    addressPostcode?: string | number | null
+  } | null,
+  mainContact?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    contactItems?: {
+      id?: string | number | null,
+      contactType?: string | number | null,
+      contactValue?: string | number | null
+    }[] | null
+  } | null,
+  activeQuote?: {
+    id?: string | number | null,
+    versionNumber?: number | string | null,
+    guid?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    quoteDate?: string | number | null,
+    isSent?: boolean | number | string | null,
+    isAccepted?: boolean | number | string | null,
+    isSuperseded?: boolean | number | string | null,
+    isLocked?: boolean | number | string | null,
+    voidedAt?: string | number | null,
+    declinedAt?: string | number | null,
+    createdAt?: string | number | null,
+    lastModified?: string | number | null,
+    publishedAt?: string | number | null,
+    dueDate?: string | number | null,
+    dueDays?: string | number | null,
+    isDraft?: boolean | number | string | null,
+    total?: number | string | null
+  } | null,
+  onHold?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  customerReference?: string | number | null,
+  parentJobId?: string | number | null,
+  jobVariants?: (number | string)[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
