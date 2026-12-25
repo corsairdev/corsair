@@ -1,0 +1,149 @@
+---
+title: "Fundraise Up API: Designation Configurations"
+sidebarTitle: "Designation Configurations"
+description: "Fundraise Up API reference for Designation Configurations: 2 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`designationConfigurations.get`
+
+Get one campaign and designation pairing.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.designationConfigurations.get({ id: 'DCABCDEF', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation configuration, formatted as M[A-Z\\d]&#123;7&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `designation` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `repeat` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designation full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`designationConfigurations.list`
+
+List which designations each campaign offers, and for one-time or recurring gifts. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.designationConfigurations.list({ livemode: true, campaign: 'FUNABCDE', repeat: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+| `campaign` | `string` | No | The ID of the campaign to filter by. |
+| `designation` | `string` | No | The ID of the designation to filter by. |
+| `repeat` | `recurring \| one-time \| all` | No | Indicates payment types accepted for this designation-campaign combination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  campaign?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  created_at?: string | null,
+  designation?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  id?: string | number | null,
+  repeat?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

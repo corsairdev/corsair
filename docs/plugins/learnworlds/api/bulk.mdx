@@ -1,0 +1,705 @@
+---
+title: "LearnWorlds API: Bulk"
+sidebarTitle: "Bulk"
+description: "LearnWorlds API reference for Bulk: 13 `learnworlds.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LearnWorlds API reference](/plugins/learnworlds/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`bulk.addTags`
+
+Add tags to many users. Queues a job. Pass job_id to jobs.get to check the result. A tag change can start automations that message learners.
+
+**Risk:** `write`
+
+```ts
+await corsair.learnworlds.api.bulk.addTags({
+	body: {
+		users: ['a@example.com', 'b@example.com'],
+		tags: ['vip', 'cohort-2026'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## addToGroup
+
+`bulk.addToGroup`
+
+Add many users to a user group. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.addToGroup({
+	body: {
+		users: ['a@example.com'],
+		user_group_id: '5ee2b2dbd8b9a3f2c6c8e9a1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  user_group_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## addToSeatOffering
+
+`bulk.addToSeatOffering`
+
+Add many users to a seat offering. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.addToSeatOffering({
+	body: {
+		users: ['a@example.com'],
+		seat_offering_id: '5ee2b2dbd8b9a3f2c6c8e9a2',
+		add_to_active_seat: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  seat_offering_id: string | number,
+  add_to_active_seat?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## addUsers
+
+`bulk.addUsers`
+
+Add many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.addUsers({
+	body: {
+		users: [{
+			email: 'new.user@example.com',
+			username: 'New User',
+			tags: ['onboarding'],
+		}, {
+			email: 'second.user@example.com',
+			username: 'Second User',
+			fields: { company: 'Acme' },
+		}],
+		send_registration_email: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: {
+    email: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    tags?: string[] | null,
+    fields?: Record<string, JsonValue> | null
+  }[],
+  send_registration_email?: boolean,
+  subscribed_for_marketing_emails?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## completeProgress
+
+`bulk.completeProgress`
+
+Mark the progress of many users as complete. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.completeProgress({
+	body: {
+		users: ['a@example.com'],
+		courses: [{ course_id: 'safety-101' }, {
+			course_id: 'first-aid',
+			units: ['6a0c1f2ab8e4a1f3c9d20e11'],
+		}],
+		send_course_complete_email: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  courses: {
+    course_id: string | number | null,
+    units?: string[] | null
+  }[],
+  send_course_complete_email: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## editExpiration
+
+`bulk.editExpiration`
+
+Change the expiry of many users' enrollments. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.editExpiration({
+	body: {
+		users: ['a@example.com'],
+		products: [{
+			productId: 'safety-101',
+			productType: 'course',
+			expiration_type: 'shift',
+			shift: { duration: 1, duration_type: 'months', direction: 'add' },
+		}, { productId: 'leadership', productType: 'bundle', expiration_type: 'never' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  products: {
+    productId: string | number | null,
+    productType: course | bundle | subscription | null,
+    expiration_type: never | on_date | shift | null,
+    expires_at?: number | null,
+    shift?: {
+      duration: number | null,
+      duration_type: days | weeks | months | years | null,
+      direction: add | subtract | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## enroll
+
+`bulk.enroll`
+
+Enroll many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.enroll({
+	body: {
+		users: [{ user: 'a@example.com', expires_at: 1798761599 }, 'b@example.com'],
+		products: [{ productId: 'safety-101', productType: 'course', price: 0 }, {
+			productId: 'leadership',
+			productType: 'bundle',
+			price: 49,
+			expiration_type: 'on_date',
+			expires_at: 1798761599,
+		}],
+		justification: 'Q4 onboarding',
+		send_enrollment_email: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: (string | {
+    user: string | null,
+    expires_at: number | null
+  })[],
+  products: {
+    productId: string | number | null,
+    productType: course | bundle | subscription | null,
+    price: number | null,
+    expiration_type?: product_default | never | on_date | null,
+    expires_at?: number | null
+  }[],
+  justification?: string,
+  send_enrollment_email?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## occupySeat
+
+`bulk.occupySeat`
+
+Give a seat to many members of a seat offering. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.occupySeat({
+	body: {
+		users: ['a@example.com'],
+		seat_offering_id: '5ee2b2dbd8b9a3f2c6c8e9a2',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  seat_offering_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## removeFromGroup
+
+`bulk.removeFromGroup`
+
+Remove many users from a user group. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.removeFromGroup({
+	body: {
+		users: ['a@example.com'],
+		user_group_id: '5ee2b2dbd8b9a3f2c6c8e9a1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  user_group_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## removeFromSeatOffering
+
+`bulk.removeFromSeatOffering`
+
+Remove many users from a seat offering. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.removeFromSeatOffering({
+	body: {
+		users: ['a@example.com'],
+		seat_offering_id: '5ee2b2dbd8b9a3f2c6c8e9a2',
+		remove_from_seat_offering: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  seat_offering_id: string | number,
+  remove_from_seat_offering: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## removeTags
+
+`bulk.removeTags`
+
+Remove tags from many users. Queues a job. Pass job_id to jobs.get to check the result. A tag change can start automations that message learners.
+
+**Risk:** `write`
+
+```ts
+await corsair.learnworlds.api.bulk.removeTags({
+	body: {
+		users: ['a@example.com', 'b@example.com'],
+		tags: ['vip'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## resetProgress
+
+`bulk.resetProgress`
+
+Reset the progress of many users. Queues a job. Pass job_id to jobs.get to check the result. Can also delete certificates. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.resetProgress({
+	body: {
+		users: ['a@example.com'],
+		courses: [{ course_id: 'safety-101' }],
+		delete_certificates: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  courses: {
+    course_id: string | number | null,
+    units?: string[] | null
+  }[],
+  delete_certificates?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## unenroll
+
+`bulk.unenroll`
+
+Unenroll many users. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.bulk.unenroll({
+	body: {
+		users: ['a@example.com', 'b@example.com'],
+		products: [{ productId: 'safety-101', productType: 'course' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: string[],
+  products: {
+    productId: string | number | null,
+    productType: course | bundle | subscription | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
