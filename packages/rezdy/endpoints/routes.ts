@@ -101,7 +101,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the customer, fields, participants, pickup or agent notes of a booking that is paid by hand. Read it with bookings.get, change it and send the whole booking back in the same order: Rezdy deletes what is missing. It sends the same emails as a change in Rezdy.',
+			'Change the customer, fields, participants, pickup or agent notes of a booking that is paid by hand. Read it with bookings.get, change it and send the whole booking back in the same order: Rezdy deletes what is missing: customer details, fields, resellerComments, resellerReference and pickupLocation. The booking is read first, and the update is refused when it leaves out one of these that has a value. Send null to clear it. It sends the same emails as a change in Rezdy.',
 	},
 	'bookings.cancel': {
 		method: 'DELETE',
@@ -210,7 +210,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change an extra or its price. Its id can change, so take the new one from the reply.',
+			'Change an extra or its price. Rezdy does not say what happens to a name, description or price that is left out, so read it with extras.get and send all of them. Its id can change, so take the new one from the reply.',
 	},
 	'extras.delete': {
 		method: 'DELETE',
@@ -360,7 +360,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a product. Price options you leave out of the list are removed. sessionUpdateMode decides what happens to sessions: PRODUCT_ONLY keeps their prices and seats, PRODUCT_AND_SESSIONS replaces their prices and resets the seats of future sessions without bookings.',
+			'Change a product. Price options and booking fields you leave out of their lists are removed. sessionUpdateMode decides what happens to sessions: PRODUCT_ONLY keeps their prices and seats, PRODUCT_AND_SESSIONS replaces their prices and resets the seats of future sessions without bookings.',
 	},
 	'products.delete': {
 		method: 'DELETE',

@@ -15,7 +15,7 @@ const requestStatus = { success: true, version: 'v1' };
 const refusal = (error: object) => ({
 	requestStatus: { success: false, error },
 });
-const body = () => JSON.parse(String(mock.mock.calls[0]![1]?.body));
+const body = () => JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
 
 test('reads a refusal inside any status', async () => {
 	for (const status of [200, 400]) {
@@ -81,7 +81,9 @@ test('gives a booking back the way it was read, without card data', async () => 
 		...booking,
 		creditCard: { cardType: 'VISA' },
 	});
-	mock.mockReset().mockResolvedValue(Response.json({ requestStatus, booking }));
+	mock
+		.mockReset()
+		.mockImplementation(async () => Response.json({ requestStatus, booking }));
 	await api.bookings.update({
 		orderNumber: 'RSQ6K2F',
 		// What was read is accepted as it is.
@@ -179,4 +181,69 @@ test('takes a booking back as it was read, also with empty parts', async () => {
 		body: got as never,
 	});
 	expect(body()).toEqual(JSON.parse(JSON.stringify(read)));
+});
+
+const whole = {
+	orderNumber: 'RSQ6K2F',
+	customer: { id: 2, firstName: 'Rick', name: 'Rick', phone: '+61484123456' },
+	items: [
+		{
+			productCode: 'P12345',
+			quantities: [{ optionLabel: 'Adult', value: 1 }],
+			participants: [{ fields: [{ label: 'First Name', value: 'Rick' }] }],
+			pickupLocation: { locationName: 'Harbour Hotel' },
+		},
+	],
+	fields: [
+		{ label: 'Special Requirements', value: 'Peanut allergy' },
+		{ label: 'Hotel', value: '' },
+	],
+	resellerComments: 'Voucher 8812',
+	resellerReference: 'AG-1042',
+};
+const change = (body: object) =>
+	// Each case leaves out or empties a part.
+	api.bookings.update({ orderNumber: 'RSQ6K2F', body: body as never });
+
+test('refuses an update that leaves out what Rezdy would delete', async () => {
+	mock.mockImplementation(async () =>
+		Response.json({ requestStatus, booking: whole }),
+	);
+	const { fields, resellerComments, resellerReference, ...rest } = whole;
+	const [item] = whole.items;
+	const { pickupLocation, ...walking } = item!;
+	const { phone, ...customer } = whole.customer;
+	for (const [sent, names] of [
+		[rest, 'fields, resellerComments, resellerReference'],
+		[{ ...whole, fields: [{ label: 'Hotel', value: 'Ibis' }] }, 'fields'],
+		[{ ...whole, customer }, 'customer.phone'],
+		[{ ...whole, items: [walking] }, 'items.0.pickupLocation'],
+		[
+			{ ...whole, items: [{ ...item, participants: [{}] }] },
+			'items.0.participants.0.fields',
+		],
+	] as const) {
+		const failed = change(sent);
+		await expect(failed).rejects.toThrow(`Rezdy would delete ${names}.`);
+		await expect(failed).rejects.not.toThrow('Peanut');
+	}
+	expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+		true,
+	);
+	await expect(change({ ...whole, customer: {} })).rejects.toThrow('customer');
+});
+
+test('sends a whole booking, and null for what is cleared on purpose', async () => {
+	mock.mockImplementation(async () =>
+		Response.json({ requestStatus, booking: whole }),
+	);
+	const sent = { ...whole, resellerComments: null, fields: [] };
+	await change(sent);
+	const [address, init] = mock.mock.calls.at(-1)!;
+	expect(String(address)).toBe('https://api.rezdy.com/v1/bookings/RSQ6K2F');
+	expect(init?.method).toBe('PUT');
+	expect(body()).toEqual(sent);
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+	await expect(change(whole)).rejects.toThrow('bookings.get');
+	expect(mock).toHaveBeenCalledTimes(1);
 });

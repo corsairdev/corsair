@@ -53,14 +53,80 @@ function safe(booking: unknown) {
 	return { ...Object(booking), creditCard: card };
 }
 
+/** A value that Rezdy would delete. */
+// The stored booking has passed no schema yet, so anything can come in.
+const kept = (value: unknown) =>
+	value !== undefined &&
+	value !== null &&
+	value !== '' &&
+	!(Array.isArray(value) && !value.length);
+const list = (value: unknown): Loose[] =>
+	Array.isArray(value) ? value.map(Object) : [];
+
+/** What an update would delete without a word. null and an empty list say that it is meant. */
+function forgotten(was: Loose, now: Loose) {
+	const found: string[] = [];
+	const check = (
+		place: string,
+		before: Loose,
+		after: Loose,
+		names: string[],
+	) => {
+		for (const name of names)
+			if (kept(before[name]) && after[name] === undefined)
+				found.push(place + name);
+	};
+	/** Answers are lists of a label with a value, so one can be missing from the list. */
+	const answers = (place: string, before: Loose, after: Loose) => {
+		check(place, before, after, ['fields']);
+		const sent = list(after.fields).map(({ label }) => label);
+		if (
+			sent.length &&
+			list(before.fields).some(
+				({ label, value }) => kept(value) && !sent.includes(label),
+			)
+		)
+			found.push(`${place}fields`);
+	};
+	const customer: Loose = Object(was.customer);
+	// Rezdy makes `name` from the first and last name.
+	const details = Object.keys(customer).filter((name) => name !== 'name');
+	check('customer.', customer, Object(now.customer), details);
+	answers('', was, now);
+	check('', was, now, ['resellerComments', 'resellerReference']);
+	const sent = list(now.items);
+	for (const [place, item] of list(was.items).entries()) {
+		const next = sent[place];
+		if (!next) {
+			found.push('items');
+			break;
+		}
+		check(`items.${place}.`, item, next, ['pickupLocation']);
+		const people = list(next.participants);
+		for (const [n, person] of list(item.participants).entries())
+			if (people[n])
+				answers(`items.${place}.participants.${n}.`, person, people[n]);
+	}
+	return found;
+}
+
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Loose,
-) {
+	// Replies differ per operation and pass its output schema later.
+): Promise<unknown> {
 	const { key } = JSON.parse(resolved);
 	let sent = args;
 	if (id === 'bookings.update') {
+		const { booking: stored } = Object(
+			await send(resolved, 'bookings.get', { orderNumber: args.orderNumber }),
+		);
+		const lost = forgotten(Object(stored), Object(args.body));
+		if (lost.length)
+			throw new Error(
+				`Rezdy bookings.update was not sent. Rezdy would delete ${lost.join(', ')}. Send them as bookings.get shows them, or null to clear one.`,
+			);
 		// Rezdy does not change the card, and the one that was read is not complete.
 		const { creditCard, ...body } = Object(args.body);
 		sent = { ...args, body };

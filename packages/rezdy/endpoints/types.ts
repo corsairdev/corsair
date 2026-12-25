@@ -38,7 +38,12 @@ const card = z.strictObject({
 });
 /** Rezdy deletes what is missing from an update, so the parts it updates have to be there. */
 const wholeBooking = z.looseObject({
-	customer: z.looseObject({}).describe('The whole customer, as it was read'),
+	customer: z
+		.looseObject({})
+		.refine((value) => Object.keys(value).length > 0, 'Give the whole customer')
+		.describe(
+			'The whole customer, as it was read. Rezdy deletes the details you leave out',
+		),
 	items: z
 		.array(
 			z.looseObject({
@@ -54,13 +59,35 @@ const wholeBooking = z.looseObject({
 					.describe(
 						'Every participant, in the order they were read. Leaving one out deletes it',
 					),
+				pickupLocation: z
+					.looseObject({ locationName: z.string().nullish() })
+					.nullish()
+					.describe('Rezdy deletes the pickup when it is left out'),
 			}),
 		)
 		.min(1)
 		.describe('Every item, in the order they were read'),
-	fields: z.array(z.looseObject({})).nullish(),
-	resellerComments: z.string().nullable().optional(),
-	resellerReference: z.string().nullable().optional(),
+	fields: z
+		.array(
+			z.looseObject({
+				label: z.string().nullish(),
+				value: z.string().nullish(),
+			}),
+		)
+		.nullish()
+		.describe(
+			'Answers for the whole booking, such as Special Requirements. Rezdy deletes them when they are left out',
+		),
+	resellerComments: z
+		.string()
+		.nullish()
+		.describe(
+			'Comments of the agent. Rezdy deletes them when they are left out',
+		),
+	resellerReference: z
+		.string()
+		.nullish()
+		.describe('Reference of the agent. Rezdy deletes it when it is left out'),
 });
 
 const priceOptionInput = z.strictObject({

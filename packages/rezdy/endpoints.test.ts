@@ -311,4 +311,4 @@ const LISTS: readonly Id[] = [
 	'vouchers.list',
 ];
 // Checked in their own test file.
-const UNSENT: readonly string[] = [];
+const UNSENT: readonly string[] = ['bookings.update'];
