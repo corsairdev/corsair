@@ -51,7 +51,7 @@ export async function send(
 		// The page number is a header here, not part of the address.
 		if ('paged' in route && args.page !== undefined)
 			headers.set('page', String(args.page));
-		const file = 'file' in route;
+		const file = 'file' in route && route.file;
 		if (file) headers.set('Accept', '*/*');
 		if (body !== undefined) headers.set('Content-Type', 'application/json');
 		try {
@@ -65,7 +65,7 @@ export async function send(
 			accepted = res.ok && route.riskLevel !== 'read';
 			if (file && res.ok)
 				return toFileOutput(
-					await readBytes(res),
+					await readFile(res, file === 'pdf' ? '%PDF' : ''),
 					res.headers.get('content-type'),
 					{ filename: filename(res), includeContent: true, maxBytes: MAX_FILE },
 				);
@@ -207,6 +207,20 @@ function filename(res: Response) {
 		if (encoded) return decodeURIComponent(encoded.replaceAll('"', ''));
 	} catch {}
 	return /filename="?([^";]+)"?/i.exec(header)?.[1];
+}
+// A real file comes with a name. An empty or HTML answer without one is an error page, not the file that was asked for.
+async function readFile(res: Response, start = '') {
+	const bytes = await readBytes(res);
+	const text = bytes.subarray(0, 200).toString('latin1');
+	const page =
+		/^text\/html/i.test(res.headers.get('content-type') ?? '') ||
+		/^\s*<(?:!doctype html|html)/i.test(text);
+	if (
+		((!bytes.length || page) && (start || !filename(res))) ||
+		(start && !text.startsWith(start))
+	)
+		throw new Error('Not a file');
+	return bytes;
 }
 
 function retryAfter(response: Response) {

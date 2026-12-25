@@ -8,6 +8,13 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Any JSON: the account's own settings and values, or a part the reference names without its fields.
+// It differs per account, so a stricter type would refuse real records.
+const openValue = z.json();
+const openList = z.array(openValue);
+const openRecord = z.record(z.string(), openValue);
+// Custom fields have names and types the account chose. An empty set can come as a list.
+const ownFields = z.union([openRecord, openList]);
 // An ID in a reply can be empty.
 const replyId = z.union([z.string(), z.number()]);
 const real = (y: string, m: string, d: string) =>
@@ -44,7 +51,7 @@ const frTime = z
 	.refine((v) => real(v.slice(6, 10), v.slice(3, 5), v.slice(0, 2)), wrong);
 // The account names these fields, and their values can be text, numbers or lists.
 const customFields = z
-	.record(z.string().min(1), z.json())
+	.record(z.string().min(1), openValue)
 	.describe(
 		'Names exactly as customFields.list returns them, with their values.',
 	);
@@ -650,12 +657,10 @@ export const axonautEndpointInputSchemas = {
 			.describe('A list of comma-separated contract IDs'),
 		updated_before: frDay
 			.optional()
-			.describe('Order update date after the given date (format DD/MM/YYYY)'),
+			.describe('Last changed before this day, such as 31/12/2026.'),
 		updated_after: frDay
 			.optional()
-			.describe(
-				'Order update date prior to the given date (format DD/MM/YYYY)',
-			),
+			.describe('Last changed after this day, such as 31/12/2026.'),
 		page: z
 			.number()
 			.int()
@@ -668,12 +673,10 @@ export const axonautEndpointInputSchemas = {
 	'orders.listByCompany': z.strictObject({
 		updated_before: frDay
 			.optional()
-			.describe('Order update date after the given date (format DD/MM/YYYY)'),
+			.describe('Last changed before this day, such as 31/12/2026.'),
 		updated_after: frDay
 			.optional()
-			.describe(
-				'Order update date prior to the given date (format DD/MM/YYYY)',
-			),
+			.describe('Last changed after this day, such as 31/12/2026.'),
 		companyId: segment,
 		page: z
 			.number()
@@ -1008,6 +1011,7 @@ export const axonautEndpointInputSchemas = {
 				),
 			global_discount_amount: z
 				.number()
+				.nullable()
 				.optional()
 				.describe(
 					'Excl. tax, or a percent if global_discount_unit_is_percent. 0 or null removes the discount.',
@@ -1125,6 +1129,7 @@ export const axonautEndpointInputSchemas = {
 					),
 				global_discount_amount: z
 					.number()
+					.nullable()
 					.optional()
 					.describe(
 						'Excl. tax, or a percent if global_discount_unit_is_percent. 0 or null removes the discount.',
@@ -1181,14 +1186,10 @@ export const axonautEndpointInputSchemas = {
 			.describe('Filters all manually imported invoices (true or false)'),
 		updated_before: frDay
 			.optional()
-			.describe(
-				'Invoice last updated date prior to the given date (format DD/MM/YYYY)',
-			),
+			.describe('Last changed before this day, such as 31/12/2026.'),
 		updated_after: frDay
 			.optional()
-			.describe(
-				'Invoice last updated date after the given date(format DD/MM/YYYY)',
-			),
+			.describe('Last changed after this day, such as 31/12/2026.'),
 		creation_date_before: frDay
 			.optional()
 			.describe(
@@ -1238,14 +1239,10 @@ export const axonautEndpointInputSchemas = {
 			.describe('Filters all manually imported invoices (true or false)'),
 		updated_before: frDay
 			.optional()
-			.describe(
-				'Invoice last updated date prior to the given date (format DD/MM/YYYY)',
-			),
+			.describe('Last changed before this day, such as 31/12/2026.'),
 		updated_after: frDay
 			.optional()
-			.describe(
-				'Invoice last updated date after the given date(format DD/MM/YYYY)',
-			),
+			.describe('Last changed after this day, such as 31/12/2026.'),
 		creation_date_before: frDay
 			.optional()
 			.describe(
@@ -1483,14 +1480,10 @@ export const axonautEndpointInputSchemas = {
 			.describe('Expense creation date after given date (format DD/MM/YYYY)'),
 		updated_before: frDay
 			.optional()
-			.describe(
-				'Expense last updated date prior to the given date (format DD/MM/YYYY)',
-			),
+			.describe('Last changed before this day, such as 31/12/2026.'),
 		updated_after: frDay
 			.optional()
-			.describe(
-				'Expense last updated date after the given date(format DD/MM/YYYY)',
-			),
+			.describe('Last changed after this day, such as 31/12/2026.'),
 		date_before: frDay
 			.optional()
 			.describe('Expense date prior to the given date (format DD/MM/YYYY)'),
@@ -2628,12 +2621,7 @@ export const axonautEndpointOutputSchemas = {
 					email: z.string().nullish(),
 				})
 				.nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 			categories: z
 				.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 				.nullish(),
@@ -2650,12 +2638,7 @@ export const axonautEndpointOutputSchemas = {
 						job: z.string().nullish(),
 						is_billing_contact: z.boolean().nullish(),
 						company_id: replyId.nullish(),
-						custom_fields: z
-							.looseObject({
-								customFieldName: z.json().nullish(),
-								myCustomField: z.union([z.number(), z.string()]).nullish(),
-							})
-							.nullish(),
+						custom_fields: ownFields.nullish(),
 					}),
 				)
 				.nullish(),
@@ -2696,12 +2679,7 @@ export const axonautEndpointOutputSchemas = {
 				email: z.string().nullish(),
 			})
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		categories: z
 			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
@@ -2718,12 +2696,7 @@ export const axonautEndpointOutputSchemas = {
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
 					company_id: replyId.nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2761,12 +2734,7 @@ export const axonautEndpointOutputSchemas = {
 				email: z.string().nullish(),
 			})
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		categories: z
 			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
@@ -2783,12 +2751,7 @@ export const axonautEndpointOutputSchemas = {
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
 					company_id: replyId.nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2826,12 +2789,7 @@ export const axonautEndpointOutputSchemas = {
 				email: z.string().nullish(),
 			})
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		categories: z
 			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
@@ -2848,12 +2806,7 @@ export const axonautEndpointOutputSchemas = {
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
 					company_id: replyId.nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2891,12 +2844,7 @@ export const axonautEndpointOutputSchemas = {
 				email: z.string().nullish(),
 			})
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		categories: z
 			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
@@ -2913,12 +2861,7 @@ export const axonautEndpointOutputSchemas = {
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
 					company_id: replyId.nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2956,12 +2899,7 @@ export const axonautEndpointOutputSchemas = {
 				email: z.string().nullish(),
 			})
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		categories: z
 			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
@@ -2978,12 +2916,7 @@ export const axonautEndpointOutputSchemas = {
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
 					company_id: replyId.nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3081,12 +3014,7 @@ export const axonautEndpointOutputSchemas = {
 			job: z.string().nullish(),
 			is_billing_contact: z.boolean().nullish(),
 			company_id: replyId.nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		}),
 	),
 	'contacts.listByCompany': z.array(
@@ -3101,12 +3029,7 @@ export const axonautEndpointOutputSchemas = {
 			job: z.string().nullish(),
 			is_billing_contact: z.boolean().nullish(),
 			company_id: replyId.nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		}),
 	),
 	'contacts.get': z.looseObject({
@@ -3120,12 +3043,7 @@ export const axonautEndpointOutputSchemas = {
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
 		company_id: replyId.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'contacts.create': z.looseObject({
 		id: identifier,
@@ -3138,12 +3056,7 @@ export const axonautEndpointOutputSchemas = {
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
 		company_id: replyId.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'contacts.update': z.looseObject({
 		id: identifier,
@@ -3156,12 +3069,7 @@ export const axonautEndpointOutputSchemas = {
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
 		company_id: replyId.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'contacts.setEmail': z.looseObject({
 		id: identifier,
@@ -3174,12 +3082,7 @@ export const axonautEndpointOutputSchemas = {
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
 		company_id: replyId.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'contacts.setBillingContact': z.looseObject({
 		id: identifier,
@@ -3192,12 +3095,7 @@ export const axonautEndpointOutputSchemas = {
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
 		company_id: replyId.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'contacts.remove': z.null(),
 	'suppliers.list': z.array(
@@ -3207,12 +3105,7 @@ export const axonautEndpointOutputSchemas = {
 			name: z.string().nullish(),
 			prefered_tax_rate: z.string().nullish(),
 			thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 			categories: z.array(z.string().nullable()).nullish(),
 		}),
 	),
@@ -3222,12 +3115,7 @@ export const axonautEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		prefered_tax_rate: z.string().nullish(),
 		thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		categories: z.array(z.string().nullable()).nullish(),
 	}),
 	'suppliers.create': z.looseObject({
@@ -3916,13 +3804,8 @@ export const axonautEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			products: z.array(z.json()).nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			products: openList.nullish(),
+			custom_fields: ownFields.nullish(),
 			company: z
 				.looseObject({
 					id: replyId.nullish(),
@@ -4019,13 +3902,8 @@ export const axonautEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			products: z.array(z.json()).nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			products: openList.nullish(),
+			custom_fields: ownFields.nullish(),
 			company: z
 				.looseObject({
 					id: replyId.nullish(),
@@ -4121,13 +3999,8 @@ export const axonautEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		products: z.array(z.json()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		products: openList.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -4222,13 +4095,8 @@ export const axonautEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		products: z.array(z.json()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		products: openList.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -4323,13 +4191,8 @@ export const axonautEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		products: z.array(z.json()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		products: openList.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -4424,13 +4287,8 @@ export const axonautEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		products: z.array(z.json()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		products: openList.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -4525,13 +4383,8 @@ export const axonautEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		products: z.array(z.json()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		products: openList.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -5352,12 +5205,7 @@ export const axonautEndpointOutputSchemas = {
 						stock: z.union([z.number(), z.string()]).nullish(),
 						stock_threshold: z.union([z.number(), z.string()]).nullish(),
 						weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-						custom_fields: z
-							.looseObject({
-								customFieldName: z.json().nullish(),
-								myCustomField: z.union([z.number(), z.string()]).nullish(),
-							})
-							.nullish(),
+						custom_fields: ownFields.nullish(),
 					}),
 				)
 				.nullish(),
@@ -5419,12 +5267,7 @@ export const axonautEndpointOutputSchemas = {
 					stock: z.union([z.number(), z.string()]).nullish(),
 					stock_threshold: z.union([z.number(), z.string()]).nullish(),
 					weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -5486,12 +5329,7 @@ export const axonautEndpointOutputSchemas = {
 					stock: z.union([z.number(), z.string()]).nullish(),
 					stock_threshold: z.union([z.number(), z.string()]).nullish(),
 					weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 				}),
 			)
 			.nullish(),
@@ -5788,12 +5626,7 @@ export const axonautEndpointOutputSchemas = {
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 					categories: z.array(z.string().nullable()).nullish(),
 				})
 				.nullish(),
@@ -5904,12 +5737,7 @@ export const axonautEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		}),
 	),
 	'supplierOrders.get': z.looseObject({
@@ -5922,12 +5750,7 @@ export const axonautEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-				custom_fields: z
-					.looseObject({
-						customFieldName: z.json().nullish(),
-						myCustomField: z.union([z.number(), z.string()]).nullish(),
-					})
-					.nullish(),
+				custom_fields: ownFields.nullish(),
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
@@ -6035,12 +5858,7 @@ export const axonautEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'supplierOrders.create': z
 		.looseObject({
@@ -6053,12 +5871,7 @@ export const axonautEndpointOutputSchemas = {
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 					categories: z.array(z.string().nullable()).nullish(),
 				})
 				.nullish(),
@@ -6169,12 +5982,7 @@ export const axonautEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		})
 		.nullable(),
 	'orderForms.list': z.array(
@@ -6192,12 +6000,7 @@ export const axonautEndpointOutputSchemas = {
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 					categories: z.array(z.string().nullable()).nullish(),
 				})
 				.nullish(),
@@ -6256,12 +6059,7 @@ export const axonautEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-				custom_fields: z
-					.looseObject({
-						customFieldName: z.json().nullish(),
-						myCustomField: z.union([z.number(), z.string()]).nullish(),
-					})
-					.nullish(),
+				custom_fields: ownFields.nullish(),
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
@@ -6319,12 +6117,7 @@ export const axonautEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-				custom_fields: z
-					.looseObject({
-						customFieldName: z.json().nullish(),
-						myCustomField: z.union([z.number(), z.string()]).nullish(),
-					})
-					.nullish(),
+				custom_fields: ownFields.nullish(),
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
@@ -6383,12 +6176,7 @@ export const axonautEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-				custom_fields: z
-					.looseObject({
-						customFieldName: z.json().nullish(),
-						myCustomField: z.union([z.number(), z.string()]).nullish(),
-					})
-					.nullish(),
+				custom_fields: ownFields.nullish(),
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
@@ -6442,12 +6230,7 @@ export const axonautEndpointOutputSchemas = {
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-					custom_fields: z
-						.looseObject({
-							customFieldName: z.json().nullish(),
-							myCustomField: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
+					custom_fields: ownFields.nullish(),
 					categories: z.array(z.string().nullable()).nullish(),
 				})
 				.nullish(),
@@ -6492,12 +6275,7 @@ export const axonautEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-				custom_fields: z
-					.looseObject({
-						customFieldName: z.json().nullish(),
-						myCustomField: z.union([z.number(), z.string()]).nullish(),
-					})
-					.nullish(),
+				custom_fields: ownFields.nullish(),
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
@@ -6541,12 +6319,7 @@ export const axonautEndpointOutputSchemas = {
 						name: z.string().nullish(),
 						prefered_tax_rate: z.string().nullish(),
 						thirdparty_code: z.union([z.number(), z.string()]).nullish(),
-						custom_fields: z
-							.looseObject({
-								customFieldName: z.json().nullish(),
-								myCustomField: z.union([z.number(), z.string()]).nullish(),
-							})
-							.nullish(),
+						custom_fields: ownFields.nullish(),
 						categories: z.array(z.string().nullable()).nullish(),
 					})
 					.nullish(),
@@ -6669,12 +6442,7 @@ export const axonautEndpointOutputSchemas = {
 			stock: z.union([z.number(), z.string()]).nullish(),
 			stock_threshold: z.union([z.number(), z.string()]).nullish(),
 			weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		}),
 	),
 	'products.get': z.looseObject({
@@ -6698,12 +6466,7 @@ export const axonautEndpointOutputSchemas = {
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'products.create': z.looseObject({
 		id: identifier,
@@ -6726,12 +6489,7 @@ export const axonautEndpointOutputSchemas = {
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'products.update': z.looseObject({
 		id: identifier,
@@ -6754,12 +6512,7 @@ export const axonautEndpointOutputSchemas = {
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'products.updatePricing': z.looseObject({
 		id: identifier,
@@ -6782,12 +6535,7 @@ export const axonautEndpointOutputSchemas = {
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'products.getStock': z.looseObject({
 		product_id: replyId.nullish(),
@@ -6879,12 +6627,7 @@ export const axonautEndpointOutputSchemas = {
 					z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 				)
 				.nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		}),
 	),
 	'projects.get': z.looseObject({
@@ -6932,12 +6675,7 @@ export const axonautEndpointOutputSchemas = {
 				z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 			)
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'projects.create': z.looseObject({
 		id: identifier,
@@ -6984,12 +6722,7 @@ export const axonautEndpointOutputSchemas = {
 				z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 			)
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'projects.update': z.looseObject({
 		id: identifier,
@@ -7036,12 +6769,7 @@ export const axonautEndpointOutputSchemas = {
 				z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 			)
 			.nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'projects.remove': z.null(),
 	'projects.listTypes': z.array(
@@ -7311,12 +7039,7 @@ export const axonautEndpointOutputSchemas = {
 			user_name: z.string().nullish(),
 			pipe_name: z.string().nullish(),
 			pipe_step_name: z.string().nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 			company: z
 				.looseObject({
 					id: replyId.nullish(),
@@ -7354,12 +7077,7 @@ export const axonautEndpointOutputSchemas = {
 			user_name: z.string().nullish(),
 			pipe_name: z.string().nullish(),
 			pipe_step_name: z.string().nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 			company: z
 				.looseObject({
 					id: replyId.nullish(),
@@ -7396,12 +7114,7 @@ export const axonautEndpointOutputSchemas = {
 		user_name: z.string().nullish(),
 		pipe_name: z.string().nullish(),
 		pipe_step_name: z.string().nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -7437,12 +7150,7 @@ export const axonautEndpointOutputSchemas = {
 		user_name: z.string().nullish(),
 		pipe_name: z.string().nullish(),
 		pipe_step_name: z.string().nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -7478,12 +7186,7 @@ export const axonautEndpointOutputSchemas = {
 		user_name: z.string().nullish(),
 		pipe_name: z.string().nullish(),
 		pipe_step_name: z.string().nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -7519,12 +7222,7 @@ export const axonautEndpointOutputSchemas = {
 		user_name: z.string().nullish(),
 		pipe_name: z.string().nullish(),
 		pipe_step_name: z.string().nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -7560,12 +7258,7 @@ export const axonautEndpointOutputSchemas = {
 		user_name: z.string().nullish(),
 		pipe_name: z.string().nullish(),
 		pipe_step_name: z.string().nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 		company: z
 			.looseObject({
 				id: replyId.nullish(),
@@ -7944,12 +7637,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			other_recipients: z.array(z.string().nullable()).nullish(),
 			tags: z.array(z.string().nullable()).nullish(),
-			custom_fields: z
-				.looseObject({
-					customFieldName: z.json().nullish(),
-					myCustomField: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
+			custom_fields: ownFields.nullish(),
 		}),
 	),
 	'tickets.get': z.looseObject({
@@ -8054,12 +7742,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		other_recipients: z.array(z.string().nullable()).nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'tickets.create': z.looseObject({
 		id: identifier,
@@ -8163,12 +7846,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		other_recipients: z.array(z.string().nullable()).nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'tickets.update': z.looseObject({
 		id: identifier,
@@ -8272,12 +7950,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		other_recipients: z.array(z.string().nullable()).nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'tickets.replaceTags': z.looseObject({
 		id: identifier,
@@ -8381,12 +8054,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		other_recipients: z.array(z.string().nullable()).nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'tickets.addComment': z.looseObject({
 		id: identifier,
@@ -8490,16 +8158,11 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		other_recipients: z.array(z.string().nullable()).nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		custom_fields: z
-			.looseObject({
-				customFieldName: z.json().nullish(),
-				myCustomField: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
+		custom_fields: ownFields.nullish(),
 	}),
 	'customFields.list': z.array(
 		z.looseObject({
-			customFieldName: z.json().nullish(),
+			customFieldName: openValue.nullish(),
 			myCustomField: z.union([z.number(), z.string()]).nullish(),
 		}),
 	),

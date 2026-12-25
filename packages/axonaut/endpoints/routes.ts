@@ -571,7 +571,7 @@ export const routes = {
 		description: 'Download an invoice as a PDF.',
 		riskLevel: 'read',
 		empty: true,
-		file: 'binary',
+		file: 'pdf',
 	},
 	'invoices.create': {
 		method: 'POST',
@@ -781,7 +781,7 @@ export const routes = {
 		description: 'Download a purchase order form as a PDF.',
 		riskLevel: 'read',
 		empty: true,
-		file: 'binary',
+		file: 'pdf',
 	},
 	'orderForms.markSent': {
 		method: 'PATCH',

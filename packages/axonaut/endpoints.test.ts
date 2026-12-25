@@ -93,6 +93,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
+	// A rejection can be anything, so it stays unknown until the check that follows.
 	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
@@ -366,6 +367,71 @@ it('says what Axonaut does by itself, before someone approves it', () => {
 		expect(endpointMeta[id].description).toMatch(text);
 	expect(endpointMeta['contacts.setEmail'].riskLevel).toBe('destructive');
 });
+it('reads custom fields of any name and type, also when there are none', () => {
+	for (const custom_fields of [
+		{
+			Newsletter: true,
+			Tags: ['a', 1],
+			myCustomField: false,
+			customFieldName: ['x'],
+			Deep: { a: null },
+		},
+		[],
+		null,
+	]) {
+		expect(
+			schemas['companies.get'].output.safeParse({ id: 1, custom_fields })
+				.success,
+		).toBe(true);
+		expect(
+			schemas['orders.list'].output.safeParse([{ id: 1, custom_fields }])
+				.success,
+		).toBe(true);
+	}
+});
+it('describes before and after the right way round, and clears a discount with null', () => {
+	for (const id of ['orders.list', 'orders.listByCompany'] as const) {
+		const shape = schemas[id].input.shape;
+		if (!('updated_before' in shape)) continue;
+		expect([
+			shape.updated_before.description,
+			shape.updated_after.description,
+		]).toEqual([
+			expect.stringMatching(/before/),
+			expect.stringMatching(/after/),
+		]);
+	}
+	expect(
+		schemas['orderForecasts.update'].input.safeParse({
+			contractId: 1,
+			forecastId: 2,
+			body: { global_discount_amount: null },
+		}).success,
+	).toBe(true);
+});
+it('does not pass an error page or nothing off as a document', async () => {
+	reply(Response.json({ error: 'Not ready' }));
+	await expect(
+		call(
+			'invoices.download',
+			wire.find((t) => t.id === 'invoices.download')!.args,
+		),
+	).rejects.toThrow();
+	for (const id of ['invoices.download', 'documents.download'] as Id[])
+		for (const answer of [
+			() =>
+				new Response('<html>Sign in</html>', {
+					headers: { 'content-type': 'text/html' },
+				}),
+			() => new Response(''),
+		]) {
+			const mock = reply(answer());
+			await expect(
+				call(id, wire.find((t) => t.id === id)!.args),
+			).rejects.toThrow();
+			mock.mockRestore();
+		}
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'account.get')!;
@@ -398,6 +464,34 @@ it('names an unexpected field in an error, but never an address or a sentence', 
 	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
 	for (const key of ['jane@example.org', 'Call Jane Doe'])
 		expect(await said({ [key]: 1 })).not.toContain(key);
+});
+
+it('treats an undefined field as left out, everywhere', async () => {
+	for (const t of wire.filter(
+		(t) =>
+			t.risk !== 'read' &&
+			t.args.body &&
+			typeof t.args.body === 'object' &&
+			!Array.isArray(t.args.body),
+	)) {
+		const plain = schemas[t.id].input.safeParse(t.args);
+		const mock = intercept();
+		mock.mockResolvedValue(new Response('', { status: 500 }));
+		await call(t.id, {
+			...t.args,
+			nothing: undefined,
+			body: { ...(t.args.body as object), nothing: undefined },
+		}).catch(() => {});
+		expect([t.id, plain.success, mock.mock.calls.length]).toEqual([
+			t.id,
+			true,
+			1,
+		]);
+		expect(
+			String(mock.mock.calls[0]![0]) + String(mock.mock.calls[0]![1]?.body),
+		).not.toContain('nothing');
+		mock.mockRestore();
+	}
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
