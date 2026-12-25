@@ -25,7 +25,6 @@ await corsair.tidio.api.articles.addTranslation({
 	body_html: '<p>Przejdź do <strong>Ustawień</strong>.</p>',
 	summary: 'Zresetuj hasło w trzech krokach.',
 	visibility: 'public',
-	used_by: { lyro: true, copilot: false },
 });
 ```
 
@@ -39,19 +38,6 @@ await corsair.tidio.api.articles.addTranslation({
 | `body_html` | `string` | Yes | Body of the article in this language, as HTML. It is sanitized before it is stored. |
 | `summary` | `string \| null` | No | Plain-text summary of the article in this language |
 | `visibility` | `public \| internal` | No | public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. Defaults to public. |
-| `used_by` | `object` | No | Whether Lyro and Copilot use the translation as a knowledge source. An omitted flag is false on a new translation and unchanged on an existing one. Changing a flag requires a site on the full Help Center plan; |
-
-<AccordionGroup>
-<Accordion title="used_by full type">
-
-```text
-{
-  lyro?: boolean,
-  copilot?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -64,7 +50,7 @@ await corsair.tidio.api.articles.addTranslation({
 
 `articles.create`
 
-Create an article as a draft in one language. Publish it with articles.updateTranslation.
+Create an article as a draft in one language. articles.updateTranslation publishes it or lets Lyro use it.
 
 **Risk:** `write`
 
@@ -77,7 +63,6 @@ await corsair.tidio.api.articles.create({
 	summary: 'Reset your password in three steps.',
 	category_id: '01JHN0A6P2W8K3R9T5Y7B1C4DE',
 	visibility: 'public',
-	used_by: { lyro: true, copilot: false },
 });
 ```
 
@@ -92,19 +77,6 @@ await corsair.tidio.api.articles.create({
 | `summary` | `string \| null` | No | Plain-text summary of the article in this language |
 | `category_id` | `string \| null` | No | Category to assign the article to. It must belong to the same site. Omit it to create the article without a category. |
 | `visibility` | `public \| internal` | No | public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. Defaults to public. |
-| `used_by` | `object` | No | Whether Lyro and Copilot use the translation as a knowledge source. An omitted flag is false on a new translation and unchanged on an existing one. Changing a flag requires a site on the full Help Center plan; |
-
-<AccordionGroup>
-<Accordion title="used_by full type">
-
-```text
-{
-  lyro?: boolean,
-  copilot?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -377,7 +349,7 @@ await corsair.tidio.api.articles.saveDraft({
 
 `articles.updateTranslation`
 
-Change an article in one language, publish it or take it offline. Changes to visibility and used_by apply at once, also on a published article.
+Change an article in one language, publish it or take it offline. Changes to visibility and used_by apply at once, published or not. With used_by.lyro the Lyro AI agent answers visitors from it.
 
 **Risk:** `destructive`
 

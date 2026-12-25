@@ -28,8 +28,17 @@ export const routes = {
 		method: 'PATCH',
 		path: '/contacts/{contactId}',
 		description:
-			"Change a contact. Only the fields given change. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did. The account's automations may message the customer.",
+			"Change a contact. Only the fields and properties given change. For your own ID of the person use contacts.setDistinctId. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did. The account's automations may message the customer.",
 		riskLevel: 'write',
+		type: 'application/json; version=1',
+		empty: true,
+	},
+	'contacts.setDistinctId': {
+		method: 'PATCH',
+		path: '/contacts/{contactId}',
+		description:
+			'Replace your own ID of a contact, which links it to a customer in your system. The ID before is lost.',
+		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 		empty: true,
 	},
@@ -248,7 +257,7 @@ export const routes = {
 		method: 'POST',
 		path: '/help-center/sites/{siteId}/articles',
 		description:
-			'Create an article as a draft in one language. Publish it with articles.updateTranslation.',
+			'Create an article as a draft in one language. articles.updateTranslation publishes it or lets Lyro use it.',
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		fixed: { published: false },
@@ -283,7 +292,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/help-center/articles/{articleId}/translations/{language}',
 		description:
-			'Change an article in one language, publish it or take it offline. Changes to visibility and used_by apply at once, also on a published article.',
+			'Change an article in one language, publish it or take it offline. Changes to visibility and used_by apply at once, published or not. With used_by.lyro the Lyro AI agent answers visitors from it.',
 		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 		empty: true,

@@ -82,7 +82,12 @@ const deliveries: [string, string, object][] = [
 		'customer_satisfaction.rated',
 		'ratings.created',
 		{
-			rating: { score: 5, source: 'conversations', comment: 'Great support!' },
+			rating: {
+				score: 5,
+				source: 'conversations',
+				comment: 'Great support!',
+				createdAt: '2025-09-29T08:21:25+00:00',
+			},
 		},
 	],
 ];

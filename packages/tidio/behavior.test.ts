@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { endpointMeta } from './endpoints';
 import { tidio } from './index';
 
 const api = createCorsair({
@@ -110,4 +111,38 @@ it('passes a cursor on unchanged and returns contact properties as they are', as
 	expect(
 		new URL(String(mock.mock.calls[1]![0])).searchParams.get('cursor'),
 	).toBe(cursor);
+});
+
+it('needs a yes before Lyro learns from an article or a contact gets another ID', async () => {
+	const articleId = '01JHN0F3M7Q2X8V4N6J9K1H5GT';
+	const text = {
+		language: 'en',
+		title: 'Returns',
+		body_html: '<p>30 days</p>',
+		used_by: { lyro: true },
+	};
+	await expect(api.articles.create({ siteId: 's1', ...text })).rejects.toThrow(
+		'used_by',
+	);
+	await expect(
+		api.articles.addTranslation({ articleId, ...text }),
+	).rejects.toThrow('used_by');
+	const contact = { first_name: 'Sam', distinct_id: 'customer-7' };
+	await expect(
+		api.contacts.update({ contactId: 'c1', ...contact }),
+	).rejects.toThrow('distinct_id');
+	await expect(
+		api.contacts.updateMany({ contacts: [{ id: 'c1', ...contact }] }),
+	).rejects.toThrow('distinct_id');
+	expect(mock).not.toHaveBeenCalled();
+	expect(endpointMeta['articles.updateTranslation'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(endpointMeta['contacts.setDistinctId'].riskLevel).toBe('destructive');
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await api.contacts.setDistinctId({
+		contactId: 'c1',
+		distinct_id: 'customer-7',
+	});
+	expect(sent()).toEqual({ distinct_id: 'customer-7' });
 });

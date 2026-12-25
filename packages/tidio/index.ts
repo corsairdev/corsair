@@ -121,22 +121,14 @@ export function tidio<const T extends TidioPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			// Stored credentials are used together or not at all. Half of them is never completed from the options.
-			const stored = {
-				clientId: await storedValue(() => ctx.keys?.get_client_id?.()),
-				key: await storedValue(() => ctx.keys?.get_api_key?.()),
-			};
-			const given: Partial<Record<keyof typeof stored, string>> = Object.values(
-				stored,
-			).some(Boolean)
-				? stored
-				: fallback
-					? options
-					: {};
-			const { clientId } = given;
+			const clientId =
+				(await storedValue(() => ctx.keys?.get_client_id?.())) ??
+				(fallback ? options.clientId : undefined);
 			if (!clientId || /[^!-~]/.test(clientId))
 				throw new AuthMissingError('tidio', 'client_id');
-			const { key } = given;
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('tidio', 'api_key');
 			return JSON.stringify({ clientId, key });

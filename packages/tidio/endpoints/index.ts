@@ -75,6 +75,7 @@ export const endpoints = {
 		get: operation('contacts.get'),
 		create: operation('contacts.create'),
 		update: operation('contacts.update'),
+		setDistinctId: operation('contacts.setDistinctId'),
 		remove: operation('contacts.remove'),
 		createMany: operation('contacts.createMany'),
 		updateMany: operation('contacts.updateMany'),

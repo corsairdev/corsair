@@ -72,6 +72,7 @@ const incoming = z.object({
 			.nullish()
 			.catch(undefined),
 		type: text,
+		date: text,
 		score: z.number().nullish().catch(undefined),
 		source: text,
 		comment: text,
@@ -115,6 +116,7 @@ const normalized = z.object({
 			of: text,
 			source: text,
 			comment: text,
+			createdAt: text,
 		})
 		.optional(),
 });
@@ -142,7 +144,8 @@ const descriptions: Record<Event, string> = {
 	'ticket.operator_assigned': 'A ticket went to another operator.',
 	'ticket.holder_changed':
 		'A ticket moved between a person and the AI assistant.',
-	'customer_satisfaction.rated': 'A customer rated a chat or a ticket.',
+	'customer_satisfaction.rated':
+		'A customer rated a chat or a ticket. It has the score, comment and time, but not who rated.',
 };
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
@@ -208,6 +211,7 @@ function parse(
 							of: content.type,
 							source: content.source,
 							comment: content.comment,
+							createdAt: content.date,
 						}
 					: undefined,
 		});

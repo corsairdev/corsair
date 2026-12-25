@@ -22,7 +22,7 @@ overviewNote: |
 
   Corsair checks 12 signed events. Add the webhook in Tidio under **Settings > Developer > Webhooks** and store its secret as `webhook_signature`. Tidio sends no events for changes made through the API. It can send one twice, so skip a `deliveryId` you have handled.
 
-  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
   [API reference](https://developers.tidio.com/reference)
 examples:
@@ -42,13 +42,15 @@ apiExamples:
   contacts.create:
     args: {"distinct_id": "123456", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": "44 (EU)"}]}
   contacts.update:
-    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": null}], "distinct_id": "123456"}
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": null}]}
+  contacts.setDistinctId:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "distinct_id": "customer-1042"}
   contacts.remove:
     args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
   contacts.createMany:
     args: {"contacts": [{"distinct_id": "123456", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": "44 (EU)"}]}]}
   contacts.updateMany:
-    args: {"contacts": [{"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": null}], "distinct_id": "123456"}]}
+    args: {"contacts": [{"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": null}]}]}
   contacts.listMessages:
     args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
   contacts.sendMessage:
@@ -98,13 +100,13 @@ apiExamples:
   articles.get:
     args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT"}
   articles.create:
-    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en", "title": "How to reset your password", "body_html": "<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>", "summary": "Reset your password in three steps.", "category_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "visibility": "public", "used_by": {"lyro": true, "copilot": false}}
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en", "title": "How to reset your password", "body_html": "<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>", "summary": "Reset your password in three steps.", "category_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "visibility": "public"}
   articles.move:
     args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "category_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE"}
   articles.remove:
     args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT"}
   articles.addTranslation:
-    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en", "title": "Jak zresetować hasło", "body_html": "<p>Przejdź do <strong>Ustawień</strong>.</p>", "summary": "Zresetuj hasło w trzech krokach.", "visibility": "public", "used_by": {"lyro": true, "copilot": false}}
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en", "title": "Jak zresetować hasło", "body_html": "<p>Przejdź do <strong>Ustawień</strong>.</p>", "summary": "Zresetuj hasło w trzech krokach.", "visibility": "public"}
   articles.updateTranslation:
     args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en", "title": "How to reset your password", "body_html": "<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>", "summary": "Reset your password in three steps.", "visibility": "internal", "published": true, "used_by": {"lyro": true, "copilot": false}}
   articles.saveDraft:

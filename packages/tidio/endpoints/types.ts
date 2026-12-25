@@ -147,11 +147,13 @@ export const tidioEndpointInputSchemas = {
 				'This field indicates if contact agreed to newsletter subscription',
 			),
 		properties: z.array(contactPropertyInput2).optional(),
+	}),
+	'contacts.setDistinctId': z.strictObject({
+		contactId: z.string().min(1).describe('ID of the contact'),
 		distinct_id: z
 			.string()
 			.min(1)
 			.max(55)
-			.optional()
 			.describe('ID of the contact in external system'),
 	}),
 	'contacts.remove': z.strictObject({
@@ -234,12 +236,6 @@ export const tidioEndpointInputSchemas = {
 						'This field indicates if contact agreed to newsletter subscription',
 					),
 				properties: z.array(contactPropertyInput2).optional(),
-				distinct_id: z
-					.string()
-					.min(1)
-					.max(55)
-					.optional()
-					.describe('ID of the contact in external system'),
 			}),
 		),
 	}),
@@ -510,15 +506,6 @@ export const tidioEndpointInputSchemas = {
 			.describe(
 				'public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. Defaults to public.',
 			),
-		used_by: z
-			.strictObject({
-				lyro: z.boolean().optional(),
-				copilot: z.boolean().optional(),
-			})
-			.optional()
-			.describe(
-				'Whether Lyro and Copilot use the translation as a knowledge source. An omitted flag is false on a new translation and unchanged on an existing one. Changing a flag requires a site on the full Help Center plan;',
-			),
 	}),
 	'articles.move': z.strictObject({
 		articleId: z.string().min(1).describe('ID of the Help Center article'),
@@ -562,15 +549,6 @@ export const tidioEndpointInputSchemas = {
 			.optional()
 			.describe(
 				'public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. Defaults to public.',
-			),
-		used_by: z
-			.strictObject({
-				lyro: z.boolean().optional(),
-				copilot: z.boolean().optional(),
-			})
-			.optional()
-			.describe(
-				'Whether Lyro and Copilot use the translation as a knowledge source. An omitted flag is false on a new translation and unchanged on an existing one. Changing a flag requires a site on the full Help Center plan;',
 			),
 	}),
 	'articles.updateTranslation': z.strictObject({
@@ -2715,6 +2693,7 @@ export const tidioEndpointOutputSchemas = {
 	}),
 	'contacts.create': z.looseObject({ id: z.string().nullish() }),
 	'contacts.update': z.null().nullable(),
+	'contacts.setDistinctId': z.null().nullable(),
 	'contacts.remove': z.null().nullable(),
 	'contacts.createMany': z.looseObject({
 		contacts: z.array(contactResponseRecord),

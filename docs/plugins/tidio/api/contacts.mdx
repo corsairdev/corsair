@@ -1,7 +1,7 @@
 ---
 title: "Tidio API: Contacts"
 sidebarTitle: "Contacts"
-description: "Tidio API reference for Contacts: 11 `tidio.api.*` operations with input and output types."
+description: "Tidio API reference for Contacts: 12 `tidio.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -498,11 +498,37 @@ await corsair.tidio.api.contacts.sendMessage({ contactId: 'a1b4ca4c-1108-4432-b2
 
 ---
 
+## setDistinctId
+
+`contacts.setDistinctId`
+
+Replace your own ID of a contact, which links it to a customer in your system. The ID before is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.contacts.setDistinctId({ contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e', distinct_id: 'customer-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | ID of the contact |
+| `distinct_id` | `string` | Yes | ID of the contact in external system |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
 ## update
 
 `contacts.update`
 
-Change a contact. Only the fields given change. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did. The account's automations may message the customer.
+Change a contact. Only the fields and properties given change. For your own ID of the person use contacts.setDistinctId. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -515,7 +541,6 @@ await corsair.tidio.api.contacts.update({
 	last_name: 'Doe',
 	email_consent: 'subscribed',
 	properties: [{ name: 'shoe_size', value: null }],
-	distinct_id: '123456',
 });
 ```
 
@@ -530,7 +555,6 @@ await corsair.tidio.api.contacts.update({
 | `last_name` | `string \| null` | No | Last name of the contact |
 | `email_consent` | `subscribed \| unsubscribed \| null` | No | This field indicates if contact agreed to newsletter subscription |
 | `properties` | `object[]` | No | — |
-| `distinct_id` | `string` | No | ID of the contact in external system |
 
 <AccordionGroup>
 <Accordion title="properties full type">
@@ -569,7 +593,6 @@ await corsair.tidio.api.contacts.updateMany({
 		last_name: 'Doe',
 		email_consent: 'subscribed',
 		properties: [{ name: 'shoe_size', value: null }],
-		distinct_id: '123456',
 	}],
 });
 ```
@@ -594,8 +617,7 @@ await corsair.tidio.api.contacts.updateMany({
   properties?: {
     name?: string,
     value?: JsonValue | null
-  }[],
-  distinct_id?: string
+  }[]
 }[]
 ```
 </Accordion>
