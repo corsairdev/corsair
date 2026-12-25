@@ -1,0 +1,391 @@
+---
+title: "RescueTime API: Project Times"
+sidebarTitle: "Project Times"
+description: "RescueTime API reference for Project Times: 8 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectTimes.create`
+
+Log time on a project. An entry with the same start and project is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.projectTimes.create({
+	body: {
+		project_id: 789,
+		task_id: 55,
+		start_time: '2026-04-15T09:00:00-07:00',
+		end_time: '2026-04-15T10:00:00-07:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project_id: number,
+  task_id?: number,
+  start_time: string,
+  end_time: string,
+  extra?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectTimes.list`
+
+List the time on projects. Today if you name no period. RescueTime may first write suggestions for the day: while is_complete is false, ask again with the returned job_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.projectTimes.list({ date: '2026-04-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | One whole day in your time zone. |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `job_id` | `string \| number` | No | From the earlier reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_complete` | `boolean \| null` | No | — |
+| `job_id` | `string \| number \| null` | No | — |
+| `project_times` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project_times full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  start_time?: string | number | null,
+  duration?: number | null,
+  extra?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnreviewedDays
+
+`projectTimes.listUnreviewedDays`
+
+List the days with project time you have not reviewed.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.projectTimes.listUnreviewedDays({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unreviewed_days` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="unreviewed_days full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`projectTimes.merge`
+
+Join two entries that follow each other on the same project. Both are deleted and one new entry takes their place.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.projectTimes.merge({
+	body: {
+		project_id: 789,
+		start_time: '2026-04-15T09:00:00-07:00',
+		merge_start_time: '2026-04-15T10:00:00-07:00',
+		merge_end_time: '2026-04-15T11:00:00-07:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project_id: number,
+  task_id?: number,
+  start_time: string,
+  merge_start_time: string,
+  merge_end_time: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`projectTimes.remove`
+
+Delete time from a project. Days that are finalized are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.projectTimes.remove({ id: '1776268800.0,789:55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Key of the entry, exactly as the list returned it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeDrafts
+
+`projectTimes.removeDrafts`
+
+Delete all project time of one day that you have not reviewed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.projectTimes.removeDrafts({ date: '2026-04-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`projectTimes.replace`
+
+Change an entry by deleting it and writing a new one. Send the comment again if you want to keep it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.projectTimes.replace({
+	body: {
+		original_project_id: 789,
+		original_start_time: '2026-04-15T09:00:00-07:00',
+		project_id: 789,
+		start_time: '2026-04-15T09:00:00-07:00',
+		end_time: '2026-04-15T10:30:00-07:00',
+		comment: 'Kickoff',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  original_project_id: number,
+  original_start_time: string,
+  original_task_id?: number,
+  project_id: number,
+  task_id?: number,
+  start_time: string,
+  end_time: string,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## split
+
+`projectTimes.split`
+
+Put time for another project inside an entry. The entry is cut up around it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.projectTimes.split({
+	body: {
+		project_id: 789,
+		start_time: '2026-04-15T09:00:00-07:00',
+		end_time: '2026-04-15T12:00:00-07:00',
+		split_project_id: 790,
+		split_start_time: '2026-04-15T10:00:00-07:00',
+		split_end_time: '2026-04-15T10:30:00-07:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project_id: number,
+  task_id?: number,
+  start_time: string,
+  end_time: string,
+  split_project_id: number,
+  split_task_id?: number,
+  split_start_time: string,
+  split_end_time: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  start_time?: string | number | null,
+  duration?: number | null,
+  extra?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
