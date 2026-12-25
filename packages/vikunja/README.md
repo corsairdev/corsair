@@ -4,7 +4,7 @@ Work with projects and tasks on your own Vikunja server or on Vikunja Cloud: cre
 
 ## Connect
 
-In Vikunja, open Settings > API Tokens, make a token, and choose the permissions it should have. The server address is the one you open Vikunja at, such as https://vikunja.example.org, or https://app.vikunja.cloud for Vikunja Cloud. Corsair has to reach your own server over HTTPS from the internet.
+In Vikunja, open Settings > API Tokens, make a token, and choose the permissions it should have. The server address is the one you open Vikunja at, such as https://vikunja.example.org, or https://app.vikunja.cloud for Vikunja Cloud. Corsair has to reach your own server over HTTPS, from the internet unless you run Corsair yourself.
 
 Install `@corsair-dev/vikunja` next to `corsair`. Keep credentials on your server.
 

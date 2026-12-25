@@ -535,18 +535,22 @@ export const vikunjaEndpointInputSchemas = {
 			.strictObject({
 				filter: z
 					.string()
-					.min(1)
 					.optional()
-					.describe('Filter such as done = false && priority >= 3'),
-				s: z.string().min(1).optional().describe('Words to look for'),
+					.describe(
+						'Filter such as done = false && priority >= 3. Empty text takes it off',
+					),
+				s: z
+					.string()
+					.optional()
+					.describe('Words to look for. Empty text takes them off'),
 				sort_by: z
 					.array(z.string().min(1))
-					.min(1)
+					.min(0)
 					.optional()
-					.describe('Fields to sort by'),
+					.describe('Fields to sort by. An empty list takes them off'),
 				order_by: z
 					.array(z.enum(['asc', 'desc']))
-					.min(1)
+					.min(0)
 					.optional()
 					.describe('asc or desc for each field of sort_by'),
 				filter_include_nulls: z
@@ -593,18 +597,22 @@ export const vikunjaEndpointInputSchemas = {
 				.strictObject({
 					filter: z
 						.string()
-						.min(1)
 						.optional()
-						.describe('Filter such as done = false && priority >= 3'),
-					s: z.string().min(1).optional().describe('Words to look for'),
+						.describe(
+							'Filter such as done = false && priority >= 3. Empty text takes it off',
+						),
+					s: z
+						.string()
+						.optional()
+						.describe('Words to look for. Empty text takes them off'),
 					sort_by: z
 						.array(z.string().min(1))
-						.min(1)
+						.min(0)
 						.optional()
-						.describe('Fields to sort by'),
+						.describe('Fields to sort by. An empty list takes them off'),
 					order_by: z
 						.array(z.enum(['asc', 'desc']))
-						.min(1)
+						.min(0)
 						.optional()
 						.describe('asc or desc for each field of sort_by'),
 					filter_include_nulls: z
@@ -1361,18 +1369,22 @@ export const vikunjaEndpointInputSchemas = {
 				.strictObject({
 					filter: z
 						.string()
-						.min(1)
 						.optional()
-						.describe('Filter such as done = false && priority >= 3'),
-					s: z.string().min(1).optional().describe('Words to look for'),
+						.describe(
+							'Filter such as done = false && priority >= 3. Empty text takes it off',
+						),
+					s: z
+						.string()
+						.optional()
+						.describe('Words to look for. Empty text takes them off'),
 					sort_by: z
 						.array(z.string().min(1))
-						.min(1)
+						.min(0)
 						.optional()
-						.describe('Fields to sort by'),
+						.describe('Fields to sort by. An empty list takes them off'),
 					order_by: z
 						.array(z.enum(['asc', 'desc']))
-						.min(1)
+						.min(0)
 						.optional()
 						.describe('asc or desc for each field of sort_by'),
 					filter_include_nulls: z
@@ -1409,18 +1421,22 @@ export const vikunjaEndpointInputSchemas = {
 							.strictObject({
 								filter: z
 									.string()
-									.min(1)
 									.optional()
-									.describe('Filter such as done = false && priority >= 3'),
-								s: z.string().min(1).optional().describe('Words to look for'),
+									.describe(
+										'Filter such as done = false && priority >= 3. Empty text takes it off',
+									),
+								s: z
+									.string()
+									.optional()
+									.describe('Words to look for. Empty text takes them off'),
 								sort_by: z
 									.array(z.string().min(1))
-									.min(1)
+									.min(0)
 									.optional()
-									.describe('Fields to sort by'),
+									.describe('Fields to sort by. An empty list takes them off'),
 								order_by: z
 									.array(z.enum(['asc', 'desc']))
-									.min(1)
+									.min(0)
 									.optional()
 									.describe('asc or desc for each field of sort_by'),
 								filter_include_nulls: z
@@ -1460,18 +1476,22 @@ export const vikunjaEndpointInputSchemas = {
 				.strictObject({
 					filter: z
 						.string()
-						.min(1)
 						.optional()
-						.describe('Filter such as done = false && priority >= 3'),
-					s: z.string().min(1).optional().describe('Words to look for'),
+						.describe(
+							'Filter such as done = false && priority >= 3. Empty text takes it off',
+						),
+					s: z
+						.string()
+						.optional()
+						.describe('Words to look for. Empty text takes them off'),
 					sort_by: z
 						.array(z.string().min(1))
-						.min(1)
+						.min(0)
 						.optional()
-						.describe('Fields to sort by'),
+						.describe('Fields to sort by. An empty list takes them off'),
 					order_by: z
 						.array(z.enum(['asc', 'desc']))
-						.min(1)
+						.min(0)
 						.optional()
 						.describe('asc or desc for each field of sort_by'),
 					filter_include_nulls: z
@@ -1491,10 +1511,16 @@ export const vikunjaEndpointInputSchemas = {
 				.number()
 				.optional()
 				.describe('Place among the views. Lower goes first'),
-			default_bucket_id: whole.optional().describe('Bucket new tasks go to'),
-			done_bucket_id: whole
+			default_bucket_id: z
+				.union([z.literal(0), whole])
 				.optional()
-				.describe('Bucket for done tasks. A task moved there is marked done'),
+				.describe('Bucket new tasks go to, or 0 for the first one'),
+			done_bucket_id: z
+				.union([z.literal(0), whole])
+				.optional()
+				.describe(
+					'Bucket for done tasks, or 0 for none. A task moved there is marked done',
+				),
 		})
 		.refine(
 			({ project: _0, view: _1, ...rest }) =>
@@ -1518,18 +1544,22 @@ export const vikunjaEndpointInputSchemas = {
 							.strictObject({
 								filter: z
 									.string()
-									.min(1)
 									.optional()
-									.describe('Filter such as done = false && priority >= 3'),
-								s: z.string().min(1).optional().describe('Words to look for'),
+									.describe(
+										'Filter such as done = false && priority >= 3. Empty text takes it off',
+									),
+								s: z
+									.string()
+									.optional()
+									.describe('Words to look for. Empty text takes them off'),
 								sort_by: z
 									.array(z.string().min(1))
-									.min(1)
+									.min(0)
 									.optional()
-									.describe('Fields to sort by'),
+									.describe('Fields to sort by. An empty list takes them off'),
 								order_by: z
 									.array(z.enum(['asc', 'desc']))
-									.min(1)
+									.min(0)
 									.optional()
 									.describe('asc or desc for each field of sort_by'),
 								filter_include_nulls: z
@@ -1764,10 +1794,10 @@ export const vikunjaEndpointInputSchemas = {
 			.describe('Names from webhooks.listEvents'),
 		secret: z
 			.string()
-			.min(1)
+			.regex(/^\S(.*\S)?$/)
 			.optional()
 			.describe(
-				'Secret the events are signed with. It cannot be changed later. Without it they are not signed',
+				'Secret the events are signed with. Corsair needs it as webhook_signature and drops events that are not signed. It cannot be changed later',
 			),
 		basic_auth_user: z
 			.string()
@@ -1976,7 +2006,7 @@ export const vikunjaEndpointInputSchemas = {
 			),
 			filter: z
 				.string()
-				.min(1)
+				.regex(/\S/)
 				.describe(
 					'Which tasks to change, such as done = false && priority = 0',
 				),

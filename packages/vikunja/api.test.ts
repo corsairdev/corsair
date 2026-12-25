@@ -12,7 +12,7 @@ if (!enabled)
 	'reads from a real account',
 	async () => {
 		const app = createCorsair({ plugins: [vikunja({ baseUrl, key })] });
-		expect(await app.vikunja.api.user.get({})).toBeDefined();
+		expect(await app.vikunja.api.user.getTokenPermissions({})).toBeDefined();
 	},
 	65_000,
 );

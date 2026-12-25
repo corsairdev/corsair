@@ -316,3 +316,21 @@ test('reports a file the server did not take', async () => {
 	).rejects.toThrow('the file is too large for this server');
 	expect((calls[0]?.body as FormData).getAll('files')).toHaveLength(1);
 });
+
+test('looks for a webhook on every page', async () => {
+	const page = (id: number) =>
+		json({
+			items: [{ id, target_url: 'https://hooks.example.org/a' }],
+			total_pages: 120,
+		});
+	replies = [
+		...Array.from({ length: 120 }, (_, at) => page(at + 1)),
+		json({ id: 120 }),
+	];
+	await send(options, 'webhooks.setEvents', {
+		project: 3,
+		webhook: 120,
+		events: ['task.created'],
+	});
+	expect(replies).toEqual([]);
+});

@@ -129,7 +129,7 @@ export async function send(
 
 /** The server wants the address of a webhook with every change, and offers it only in the list. */
 async function address(target: Target, { project, webhook }: Loose) {
-	for (let page = 1; page <= 100; page++) {
+	for (let page = 1; ; page++) {
 		const { items, total_pages: pages } = Object(
 			await run(
 				'webhooks.setEvents',

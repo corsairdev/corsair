@@ -27,7 +27,9 @@ it('tries only reads again, after a short wait', async () => {
 		);
 	}
 	expect(
-		await errorHandlers.RATE_LIMIT.handler(throttled('user.get', 61_000)),
+		await errorHandlers.RATE_LIMIT.handler(
+			throttled('user.getTokenPermissions', 61_000),
+		),
 	).toEqual({ maxRetries: 0 });
 });
 
@@ -43,7 +45,9 @@ it('waits as told, then answers', async () => {
 			vikunja({ baseUrl: 'https://vikunja.example.org', key: 'fixture' }),
 		],
 	});
-	await expect(app.vikunja.api.user.get({})).rejects.toMatchObject({
+	await expect(
+		app.vikunja.api.user.getTokenPermissions({}),
+	).rejects.toMatchObject({
 		status: 404,
 	});
 	expect(mock).toHaveBeenCalledTimes(2);
