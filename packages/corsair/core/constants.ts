@@ -1411,6 +1411,7 @@ export const BaseProviders = [
 	'rapid7',
 	'rawg',
 	'razorpay',
+	'rcsbpdb',
 	'rdstation',
 	'readai',
 	'readwise',
@@ -3330,6 +3331,7 @@ export const ProviderDisplayNames = {
 	rapid7: 'Rapid7',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
+	rcsbpdb: 'RCSB Protein Data Bank',
 	rdstation: 'RD Station Marketing',
 	readai: 'Read AI',
 	readwise: 'Readwise',
@@ -5256,6 +5258,7 @@ export type AllProviders =
 	| 'rapid7'
 	| 'rawg'
 	| 'razorpay'
+	| 'rcsbpdb'
 	| 'rdstation'
 	| 'readai'
 	| 'readwise'
