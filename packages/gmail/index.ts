@@ -307,7 +307,7 @@ const defaultAuthType = 'oauth_2' as const;
  * Risk-level metadata for each Gmail endpoint.
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
-const gmailEndpointMeta = {
+export const gmailEndpointMeta = {
 	'messages.list': {
 		riskLevel: 'read',
 		description:
@@ -553,5 +553,4 @@ export type {
 
 export type { GmailCredentials } from './schema';
 export { GmailSchema } from './schema';
-
 export type * from './types';

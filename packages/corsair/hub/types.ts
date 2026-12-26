@@ -1,3 +1,4 @@
+import type { ProviderApprovalRequest } from '../core/permissions/errors/provider-approval';
 export type HubEnvironmentSlug = 'development' | 'production' | 'cloud';
 
 export type HubOAuthMode = 'byo' | 'managed';
@@ -127,6 +128,8 @@ export type HubPermissionSessionInput = {
 	tenantId: string;
 	expiresAt: string;
 	deliveryUrl?: string;
+	/** The provider's own approval request: the page shows it and offers its choices. */
+	request?: Omit<ProviderApprovalRequest, 'resume'>;
 };
 
 export type HubPermissionSessionResult = {

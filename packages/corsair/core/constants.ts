@@ -700,6 +700,7 @@ export const BaseProviders = [
 	'globalping',
 	'glpi',
 	'gmail',
+	'gmailmcp',
 	'gmicloud',
 	'gocanvas',
 	'gocardless',
@@ -717,6 +718,7 @@ export const BaseProviders = [
 	'googlebigquery',
 	'googlebusinessprofile',
 	'googlecalendar',
+	'googlecalendarmcp',
 	'googlechat',
 	'googlecloud',
 	'googledriveactivity',
@@ -728,6 +730,7 @@ export const BaseProviders = [
 	'googlecontacts',
 	'googledocs',
 	'googledrive',
+	'googledrivemcp',
 	'googlekeep',
 	'googlemaps',
 	'googlemeet',
@@ -2663,6 +2666,7 @@ export const ProviderDisplayNames = {
 	globalping: 'Globalping',
 	glpi: 'GLPI',
 	gmail: 'Gmail',
+	gmailmcp: 'Gmail',
 	gmicloud: 'GMI Cloud',
 	gocanvas: 'GoCanvas',
 	gocardless: 'GoCardless',
@@ -2680,6 +2684,7 @@ export const ProviderDisplayNames = {
 	googlebigquery: 'Google BigQuery',
 	googlebusinessprofile: 'Google Business Profile',
 	googlecalendar: 'Google Calendar',
+	googlecalendarmcp: 'Google Calendar',
 	googlechat: 'Google Chat',
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
@@ -2691,6 +2696,7 @@ export const ProviderDisplayNames = {
 	googlecontacts: 'Google Contacts',
 	googledocs: 'Google Docs',
 	googledrive: 'Google Drive',
+	googledrivemcp: 'Google Drive',
 	googlekeep: 'Google Keep',
 	googlemaps: 'Google Maps',
 	googlemeet: 'Google Meet',
@@ -4633,6 +4639,7 @@ export type AllProviders =
 	| 'globalping'
 	| 'glpi'
 	| 'gmail'
+	| 'gmailmcp'
 	| 'gmicloud'
 	| 'gocanvas'
 	| 'gocardless'
@@ -4650,6 +4657,7 @@ export type AllProviders =
 	| 'googlebigquery'
 	| 'googlebusinessprofile'
 	| 'googlecalendar'
+	| 'googlecalendarmcp'
 	| 'googlechat'
 	| 'googlecloud'
 	| 'googledriveactivity'
@@ -4661,6 +4669,7 @@ export type AllProviders =
 	| 'googlecontacts'
 	| 'googledocs'
 	| 'googledrive'
+	| 'googledrivemcp'
 	| 'googlekeep'
 	| 'googlemaps'
 	| 'googlemeet'

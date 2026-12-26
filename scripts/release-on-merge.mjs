@@ -53,7 +53,9 @@ export const SHIPPED_TEST_HELPERS = new Map([
 	[
 		'packages/corsair',
 		new Set([
+			'tests/coverage-table.ts',
 			'tests/index.ts',
+			'tests/mcp-stand-in.ts',
 			'tests/plugins-test-utils.ts',
 			'tests/setup-db.ts',
 		]),

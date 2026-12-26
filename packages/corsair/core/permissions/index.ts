@@ -416,6 +416,8 @@ export type EnforcePermissionOptions = {
 	tenantId?: string;
 	/** executePermission has already taken the approval for this call. */
 	approvalHeld?: boolean;
+	/** The plugin's provider can ask the person itself, so records of those questions are left out here. */
+	providerApprovals?: boolean;
 	/**
 	 * Controls whether the call blocks until the user approves or denies.
 	 * - `'synchronous'`  → polls the DB every 500 ms; returns 'allow' on approval, 'blocked' on denial/timeout.
@@ -564,7 +566,7 @@ export async function enforcePermission(
 
 	// Check for an existing, non-expired permission record for this plugin + endpoint + args + tenant.
 	// A running call counts past its expiry: expiry bounds the wait for a decision, not the call.
-	const existing = await opts.db.db
+	const records = opts.db.db
 		.selectFrom('corsair_permissions')
 		.selectAll()
 		.where('plugin', '=', opts.pluginId)
@@ -574,7 +576,13 @@ export async function enforcePermission(
 		.where((eb) =>
 			eb.or([eb('expires_at', '>', now), eb('status', '=', 'executing')]),
 		)
-		.where('status', 'in', ['pending', 'approved', 'executing'])
+		.where('status', 'in', ['pending', 'approved', 'executing']);
+	// A yes to the provider's own question is one account's, and no answer to
+	// ours. Only databases of such plugins have the column.
+	const existing = await (opts.providerApprovals
+		? records.where('provider_request', 'is', null)
+		: records
+	)
 		.orderBy('created_at', 'desc')
 		.limit(1)
 		.executeTakeFirst();
@@ -693,3 +701,21 @@ export {
 export type { ApprovalClaim, HeldCall } from './claim';
 export { runHeldCall, takeHeldCall } from './claim';
 export { PermissionRequiredError } from './errors/permission-required';
+export type {
+	ProviderApprovalAnswer,
+	ProviderApprovalChoice,
+	ProviderApprovalRequest,
+} from './errors/provider-approval';
+export {
+	asProviderApproval,
+	isRefusal,
+	ProviderApprovalRequiredError,
+} from './errors/provider-approval';
+export {
+	answersIn,
+	holdForProvider,
+	providerDecision,
+	readProviderRequest,
+	shownRequest,
+	withChoice,
+} from './provider-approval';

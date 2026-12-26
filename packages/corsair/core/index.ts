@@ -449,6 +449,9 @@ export type {
 	EnforcePermissionResult,
 	ModeScope,
 	PluginModes,
+	ProviderApprovalAnswer,
+	ProviderApprovalChoice,
+	ProviderApprovalRequest,
 } from './permissions';
 export {
 	activeMode,
@@ -456,6 +459,7 @@ export {
 	assertReadonlyAllowed,
 	isReadonlyScopeActive,
 	PermissionRequiredError,
+	ProviderApprovalRequiredError,
 	ReadonlyForbiddenError,
 	runReadonly,
 	runWithMode,
@@ -487,6 +491,11 @@ export type {
 	RevokeAccountContext,
 	WebhookHooks,
 } from './plugins';
+export type {
+	OperationCoverage,
+	RemoteToolCoverage,
+} from './plugins/coverage';
+export { NotCoveredError } from './plugins/coverage';
 // Workflow runs namespace
 export type {
 	CorsairRunsNamespace,

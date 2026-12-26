@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { CorsairDatabase } from '../../db/kysely/database';
 import { AuthMissingError } from '../auth/errors/auth-missing';
 import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
+import type { ProviderApprovalAnswer } from './errors/provider-approval';
 
 /**
  * How long a call may hold an approval before it counts as abandoned (its
@@ -43,6 +44,8 @@ export function mayHaveRun(error: unknown, depth = 0): boolean {
 
 /** A single-use approval, held by the one call that may run on it. */
 export type ApprovalClaim = {
+	/** The person's answers, when it was the provider that asked. */
+	answers?: ProviderApprovalAnswer[];
 	/** The endpoint returned: the approval is used, whatever fails after this. */
 	spend(): void;
 	/** The endpoint threw this. Called for every try, since one may have run. */
@@ -177,6 +180,8 @@ export type HeldCall = {
 	tenantId: string;
 	/** The args as the guard compares them: JSON. */
 	argsJson: string;
+	/** The person's answers, when it was the provider that asked. */
+	answers?: ProviderApprovalAnswer[];
 	/**
 	 * `taken` once the binding layer picks the call up, `returned` once its
 	 * endpoint has. A call that ends on `taken` without an error was stopped by
@@ -219,6 +224,7 @@ export function takeHeldCall(call: {
 	}
 	held.state = 'taken';
 	return {
+		...(held.answers ? { answers: held.answers } : {}),
 		spend() {
 			held.state = 'returned';
 		},

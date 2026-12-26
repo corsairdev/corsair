@@ -8,6 +8,8 @@ import type {
 	CorsairManualConfig,
 	CorsairPermissionsOptions,
 } from '../plugins';
+import type { ProviderApprovalRequest } from './errors/provider-approval';
+import { readProviderRequest, shownRequest } from './provider-approval';
 
 type ApprovalRoutingConfig = {
 	manual?: CorsairManualConfig;
@@ -24,7 +26,14 @@ export type { CorsairPermissionsOptions };
 
 export type ResolveApprovalUrlInput = Pick<
 	CorsairPermission,
-	'id' | 'token' | 'plugin' | 'endpoint' | 'args' | 'tenant_id' | 'expires_at'
+	| 'id'
+	| 'token'
+	| 'plugin'
+	| 'endpoint'
+	| 'args'
+	| 'tenant_id'
+	| 'expires_at'
+	| 'provider_request'
 >;
 
 export function usesManualApprovalConfig(
@@ -81,6 +90,7 @@ export async function resolveApprovalUrl(
 	const hub = internal.hub;
 	if (!hub) return null;
 
+	const asked = readProviderRequest(record);
 	try {
 		const session = await createHubPermissionSession(hub, {
 			permissionId: record.id,
@@ -90,6 +100,7 @@ export async function resolveApprovalUrl(
 			args: parsePermissionArgs(record.args),
 			tenantId: record.tenant_id,
 			expiresAt: record.expires_at,
+			...(asked ? { request: shownRequest(asked) } : {}),
 		});
 		return session.approvalUrl;
 	} catch (err) {
@@ -139,6 +150,8 @@ export type ResolveAsyncApprovalMessageInput = {
 	tenantId: string;
 	expiresAt: string;
 	operationPath: string;
+	/** The provider's own request, when it was the provider that asked. */
+	providerRequest?: ProviderApprovalRequest;
 };
 
 export async function resolveAsyncApprovalMessage(
@@ -178,6 +191,9 @@ export async function resolveAsyncApprovalMessage(
 		args: JSON.stringify(args),
 		tenant_id: tenantId,
 		expires_at: expiresAt,
+		provider_request: input.providerRequest
+			? JSON.stringify(input.providerRequest)
+			: null,
 	});
 
 	if (usesManualApprovalConfig(manual)) {
