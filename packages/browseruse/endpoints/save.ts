@@ -1,12 +1,13 @@
 import type { EventLoggingContext } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
 import type { CorsairDatabase } from 'corsair/db';
+import type { BrowserUseRequestContext } from '../client';
 import { BrowserUseBrowser, BrowserUseRun } from '../schema';
 
 // unknown is necessary: callers ignore the entity-client return. A stricter return is not practical.
 type Saved = Promise<unknown>;
 
-export type BrowserUseSaveContext = {
-	key: string;
+export type BrowserUseSaveContext = BrowserUseRequestContext & {
 	database?: CorsairDatabase | { db?: undefined };
 	$getAccountId: () => Promise<string>;
 	db: {
@@ -81,6 +82,19 @@ export function browserUseLogContext(
 		$getAccountId: ctx.$getAccountId,
 		database: isFullDatabase(ctx.database) ? ctx.database : undefined,
 	};
+}
+
+/** Records that an operation finished. The input stays out: it can hold task text and links. */
+export async function logDone(
+	ctx: BrowserUseSaveContext,
+	operation: string,
+): Promise<void> {
+	await logEventFromContext(
+		browserUseLogContext(ctx),
+		`browseruse.${operation}`,
+		{},
+		'completed',
+	);
 }
 
 // Saves for one id run one after another, so a status poll that overlaps

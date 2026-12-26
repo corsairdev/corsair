@@ -173,7 +173,7 @@ describe('Browser Use plugin & client tests', () => {
 	it('creates plugin instance with browsers and runs ops', () => {
 		const plugin = browseruse({ key: 'bu_test' });
 		expect(plugin.id).toBe('browseruse');
-		expect(plugin.authConfig?.api_key?.account).toEqual([]);
+		expect(plugin.authConfig?.api_key?.account).toEqual(['region']);
 		expect(plugin.endpoints?.runs.getStatus).toBeDefined();
 		expect(plugin.endpoints?.browsers.create).toBeDefined();
 		expect(plugin.endpoints?.browsers.get).toBeDefined();
@@ -480,7 +480,8 @@ describe('Browser Use plugin & client tests', () => {
 		);
 		const err = await expectFail(requestBrowserUse('/browsers', 'bad'));
 		expect(err).toBeInstanceOf(BrowserUseAPIError);
-		expect(err).toMatchObject({ status: 401, message: 'Invalid API key' });
+		expect(err).toMatchObject({ status: 401 });
+		expect(err.message).toMatch(/^Invalid API key .*region set to eu/);
 		expect(errorHandlers.AUTH_ERROR.match(err)).toBe(true);
 	});
 

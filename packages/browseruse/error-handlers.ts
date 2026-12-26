@@ -23,12 +23,13 @@ export const errorHandlers = {
 			retryStrategy: 'exponential_backoff_jitter' as const, // as is necessary: this must stay a literal. A wider type is not practical.
 		}),
 	},
-	// Only cancel documents a 503 that should be repeated. A create 503 must not start a second browser or run.
+	// Cancelling a run and deleting its session document a 503 that should be repeated, and both are safe to repeat.
+	// A create 503 must not start a second browser or run.
 	FINISHING_ERROR: {
 		match: (error: Error) =>
 			error instanceof BrowserUseAPIError &&
 			error.status === 503 &&
-			error.path?.endsWith('/cancel') === true,
+			/\/cancel$|^\/sessions\/[^/]+$/.test(error.path ?? ''),
 		handler: async (error: Error) => ({
 			maxRetries: 2,
 			headersRetryAfterMs: cappedRetryAfter(error),

@@ -132,3 +132,92 @@ export const RunStatusBody = z
 		status: RunStatus,
 	})
 	.loose();
+
+export const RunEvent = z
+	.object({
+		runId: z.string(),
+		id: z.number().int(),
+		ts: z.string(),
+		type: z.string(),
+		// unknown is necessary: each event type has its own data. A fixed object is not practical.
+		data: z.record(z.string(), z.unknown()),
+	})
+	.loose();
+
+export const RunAttachment = z
+	.object({
+		id: z.string(),
+		name: z.string(),
+		contentType: z.string(),
+		sizeBytes: z.number(),
+		status: z.enum(['pending', 'uploaded']),
+	})
+	.loose();
+
+/** A conversation, shown as its latest run. */
+export const SessionInfo = z
+	.object({
+		sessionId: z.string(),
+		workspaceId: z.string().nullable(),
+		latestRunId: z.string(),
+		task: z.string(),
+		title: z.string().nullable(),
+		status: RunStatus,
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	})
+	.loose();
+
+export const QueuedMessage = z
+	.object({
+		id: z.number().int(),
+		sessionId: z.string(),
+		runId: z.string().nullable(),
+		mode: z.enum(['queue', 'steer', 'interrupt', 'confirmed']),
+		status: z.enum([
+			'pending',
+			'dispatching',
+			'consumed',
+			'cancelled',
+			'superseded',
+			'failed',
+		]),
+		text: z.string(),
+		attachedFileIds: z.array(z.string()).nullable().optional(),
+		createdAt: z.string(),
+		needsConfirmation: z.boolean(),
+		reason: z.string().nullable().optional(),
+	})
+	.loose();
+
+export const SessionShare = z
+	.object({
+		id: z.string(),
+		shareToken: z.string(),
+		sessionId: z.string(),
+		isActive: z.boolean(),
+		viewCount: z.number().int(),
+		createdAt: z.string(),
+		shareUrl: z.string(),
+	})
+	.loose();
+
+export const WorkspaceInfo = z
+	.object({
+		id: z.string(),
+		name: z.string().nullable().optional(),
+		archived: z.boolean(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	})
+	.loose();
+
+/** A file in a workspace, or one a browser downloaded. `url` comes only with includeUrls. */
+export const StoredFile = z
+	.object({
+		path: z.string(),
+		size: z.number(),
+		lastModified: z.string(),
+		url: z.string().nullable().optional(),
+	})
+	.loose();

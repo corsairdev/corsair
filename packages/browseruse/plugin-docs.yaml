@@ -1,8 +1,12 @@
 displayName: Browser Use
-description: Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agent runs, behind one API key.
+description: Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agents with follow-ups, saved logins and files, behind one API key.
 domain: browser-use.com
 recommendedAuth: api_key
 overviewNote: |
+  Keys belong to a region. A key from cloud.eu.browser-use.com needs the region `eu`, on the connect form or as `browseruse({ key, region: 'eu' })`. Leave it empty for a US key.
+
+  **Files.** Put input files in a workspace with `workspaces.uploadFile` and pass its id as `workspaceId` in `runs.create`. The agent saves what it makes to the same workspace: `workspaces.listFiles` shows it and `workspaces.downloadFile` returns it. A file the browser itself downloaded may be under `browsers.listDownloads` instead.
+
   Browser Use cannot attach an agent run to a browser started with `browsers.create`, and a browser id is not a `sessionId`. When a person has to log in before the agent works, use one of these:
 
   - **Keep a run's browser open.** Call `runs.create` with `keepAlive` (seconds) and a task that opens the login page and stops. Get the `liveUrl` from `browsers.list({ agentSessionId })`, using the run's `sessionId`, and let the person log in there. Then call `runs.create` again with that `sessionId`: it continues in the same browser. Free-plan projects always keep a browser for 120 seconds.
@@ -10,6 +14,11 @@ overviewNote: |
 
   A profile has to be set when a browser starts. A browser that is already open without one can still be driven through its `cdpUrl` with Playwright or Puppeteer. Treat a `liveUrl` and a `cdpUrl` like a password.
 connect:
+  fields:
+    region:
+      optional: true
+      label: Region
+      placeholder: Leave empty for a US key, or type eu
   check:
     op: browsers.list
 examples:
@@ -37,6 +46,62 @@ apiExamples:
     call: "{ filterBy: 'active', pageSize: 20 }"
   browsers.stop:
     call: "{ id: '<browser-id>' }"
+  browsers.listDownloads:
+    call: "{ id: '<browser-id>', includeUrls: true }"
+  browsers.downloadFile:
+    call: "{ id: '<browser-id>', path: 'invoice.pdf' }"
+  runs.list:
+    call: "{ limit: 20 }"
+  runs.listEvents:
+    call: "{ id: '<run-id>', after: 0, includeOutput: false }"
+  runs.listAttachments:
+    call: "{ id: '<run-id>' }"
+  sessions.list:
+    call: "{ limit: 20 }"
+  sessions.get:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.update:
+    call: "{ sessionId: '<session-id>', title: 'Weekly report' }"
+  sessions.delete:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.getCost:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.getCostCap:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.updateCostCap:
+    call: "{ sessionId: '<session-id>', maxCostUsd: 5 }"
+  sessions.queueMessage:
+    call: "{ sessionId: '<session-id>', text: 'Now export the table as CSV' }"
+  sessions.listQueue:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.getQueuedMessage:
+    call: "{ sessionId: '<session-id>', messageId: 42 }"
+  sessions.cancelQueuedMessage:
+    call: "{ sessionId: '<session-id>', messageId: 42 }"
+  sessions.getShare:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.createShare:
+    call: "{ sessionId: '<session-id>' }"
+  sessions.updateShare:
+    call: "{ sessionId: '<session-id>', isActive: false }"
+  workspaces.create:
+    call: "{ name: 'Weekly report' }"
+  workspaces.get:
+    call: "{ id: '<workspace-id>' }"
+  workspaces.update:
+    call: "{ id: '<workspace-id>', name: 'Monthly report' }"
+  workspaces.delete:
+    call: "{ id: '<workspace-id>' }"
+  workspaces.getSize:
+    call: "{ id: '<workspace-id>' }"
+  workspaces.listFiles:
+    call: "{ id: '<workspace-id>' }"
+  workspaces.uploadFile:
+    call: "{ id: '<workspace-id>', file: { url: 'https://example.com/data.csv' } }"
+  workspaces.downloadFile:
+    call: "{ id: '<workspace-id>', path: 'report.csv' }"
+  workspaces.deleteFile:
+    call: "{ id: '<workspace-id>', path: 'uploads/data.csv' }"
   profiles.create:
     call: "{ name: 'alice' }"
   profiles.get:

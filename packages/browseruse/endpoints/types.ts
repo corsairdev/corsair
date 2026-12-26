@@ -1,10 +1,18 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import {
 	BrowserUseBrowser,
 	BrowserUseProfile,
+	QueuedMessage,
+	RunAttachment,
 	RunCreated,
+	RunEvent,
 	RunStatusBody,
 	RunSummary,
+	SessionInfo,
+	SessionShare,
+	StoredFile,
+	WorkspaceInfo,
 } from '../schema/database';
 
 const PROXY_COUNTRY_CODES = [
@@ -266,7 +274,6 @@ const RUN_MODELS = [
 	'grok-4.5',
 	'grok-4.6',
 	'glm-5.3-flash',
-	'deepseek-v4-flash-vision',
 	'kimi-k3',
 	'minimax-m3',
 	'claude-opus-4.7',
@@ -280,7 +287,10 @@ const RUN_MODELS = [
 	'gpt-5.6',
 	'gpt-6-astra',
 	'gpt-6-sol',
+	'gpt-6.2-astra',
+	'gpt-6.2-sol',
 	'gpt-6.1-sol',
+	'gpt-6.1-terra',
 	'gpt-6-luna',
 	'gpt-5.6-sol',
 	'gpt-5.6-terra',
@@ -291,6 +301,9 @@ const RUN_MODELS = [
 	'gemini-3-flash',
 	'bu-ultrafast',
 	'bu-fast',
+	'bu-4.0-mini',
+	'bu-4.0',
+	'bu-4.0-pro',
 ] as const; // as is necessary: this must stay a literal. A wider type is not practical.
 
 const ProxyCountryCode = z.enum(PROXY_COUNTRY_CODES).nullable();
@@ -351,6 +364,19 @@ const SecretBinding = z
 	.strict();
 
 const Id = z.object({ id: Uuid }).strict();
+
+// The spec accepts a number or a numeric string.
+const Usd = z.union([
+	z.number().positive(),
+	z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/),
+]);
+
+const Cursor = z
+	.string()
+	.nullable()
+	.optional()
+	.describe('nextCursor of the page before');
+const PageLimit = z.number().int().min(1).max(100).optional();
 
 export const BrowsersCreateInputSchema = z
 	.object({
@@ -430,7 +456,7 @@ export const ProfilesListInputSchema = z
 export const RunsCreateInputSchema = z
 	.object({
 		task: z.string().min(1),
-		// Closed list from the v4 spec on 2026-10-21. A typo must fail here, not as a billed 422.
+		// Closed list from the v4 spec on 2026-12-26. A typo must fail here, not as a billed 422.
 		model: RunModel.optional(),
 		// unknown: model params use each provider's own keys, so a fixed object is not practical.
 		modelParams: z.record(z.string(), z.unknown()).nullable().optional(),
@@ -466,20 +492,163 @@ export const RunsCreateInputSchema = z
 			.strict()
 			.nullable()
 			.optional(),
-		// The spec accepts a number or a numeric string.
-		maxCostUsd: z
-			.union([
-				z.number().positive(),
-				z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/),
-			])
-			.nullable()
-			.optional(),
+		maxCostUsd: Usd.nullable().optional(),
 	})
 	.strict();
 
 export const RunsGetInputSchema = Id;
 export const RunsStatusInputSchema = Id;
 export const RunsCancelInputSchema = Id;
+
+export const BrowsersListDownloadsInputSchema = z
+	.object({
+		id: Uuid,
+		limit: PageLimit,
+		cursor: Cursor,
+		includeUrls: z
+			.boolean()
+			.optional()
+			.describe('Add a download link to each file. It works for 15 minutes'),
+	})
+	.strict();
+
+export const BrowsersDownloadFileInputSchema = z
+	.object({
+		id: Uuid.describe('Browser id'),
+		path: z.string().min(1).describe('path of a file from listDownloads'),
+	})
+	.strict();
+
+export const RunsListInputSchema = z
+	.object({
+		limit: PageLimit,
+		cursor: Cursor,
+		sessionId: Uuid.nullable().optional(),
+	})
+	.strict();
+
+export const RunsListEventsInputSchema = z
+	.object({
+		id: Uuid,
+		limit: z.number().int().min(1).optional().describe('Default 200'),
+		after: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('Highest event id already read, to get only newer ones'),
+		includeOutput: z
+			.boolean()
+			.optional()
+			.describe('false leaves out the output of each step, for a short list'),
+	})
+	.strict();
+
+export const RunsListAttachmentsInputSchema = Id;
+
+const SessionId = z.object({ sessionId: Uuid }).strict();
+const SessionMessageId = SessionId.extend({
+	messageId: z.number().int().min(1).max(2147483647),
+}).strict();
+
+export const SessionsListInputSchema = z
+	.object({ limit: PageLimit, cursor: Cursor })
+	.strict();
+export const SessionsUpdateInputSchema = SessionId.extend({
+	title: z
+		.string()
+		.max(255)
+		.nullable()
+		.describe('null clears it, and the session shows its first task'),
+}).strict();
+export const SessionsUpdateCostCapInputSchema = SessionId.extend({
+	maxCostUsd: Usd.describe(
+		'New total budget for the session in USD. What it already spent counts against it',
+	),
+}).strict();
+export const SessionsQueueMessageInputSchema = SessionId.extend({
+	text: z.string().min(1).optional().describe('The next instruction'),
+	interrupt: z
+		.boolean()
+		.optional()
+		.describe('Cancel the active run and start this now, instead of after it'),
+	attachedFileIds: z
+		.array(Uuid)
+		.max(20)
+		.nullable()
+		.optional()
+		.describe('ids from workspaces.uploadFile'),
+	confirmInputId: z
+		.number()
+		.int()
+		.min(1)
+		.max(2147483647)
+		.optional()
+		.describe(
+			'In place of text: run a queued message that has needsConfirmation. It may have run before, and running it again can cost again',
+		),
+})
+	.strict()
+	.refine(
+		(input) =>
+			input.confirmInputId === undefined
+				? input.text !== undefined
+				: input.text === undefined &&
+					input.interrupt === undefined &&
+					input.attachedFileIds == null,
+		'Give text, or confirmInputId on its own.',
+	);
+export const SessionsUpdateShareInputSchema = SessionId.extend({
+	isActive: z.boolean(),
+}).strict();
+
+const WorkspaceName = z.string().max(100).nullable();
+/** Browser Use takes files up to 50 MB. */
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
+export const WorkspacesCreateInputSchema = z
+	.object({ name: WorkspaceName.optional() })
+	.strict();
+export const WorkspacesUpdateInputSchema = z
+	.object({ id: Uuid, name: WorkspaceName })
+	.strict();
+export const WorkspacesListFilesInputSchema = z
+	.object({
+		id: Uuid,
+		prefix: z
+			.string()
+			.optional()
+			.describe('Only paths that start with this, such as uploads/'),
+		limit: PageLimit,
+		cursor: Cursor,
+		includeUrls: z
+			.boolean()
+			.optional()
+			.describe(
+				'Add a download link to each file. It works for 60 seconds; use downloadFile to get the file itself',
+			),
+	})
+	.strict();
+const WorkspaceFile = z
+	.object({
+		id: Uuid.describe('Workspace id'),
+		path: z.string().min(1).describe('path of a file from listFiles'),
+	})
+	.strict();
+export const WorkspacesDownloadFileInputSchema = WorkspaceFile;
+export const WorkspacesDeleteFileInputSchema = WorkspaceFile;
+export const WorkspacesUploadFileInputSchema = z
+	.object({
+		id: Uuid.describe('Workspace id'),
+		file: FileInputSchema,
+		allowOverrides: z
+			.boolean()
+			.optional()
+			.describe(
+				'false refuses the upload when a file with this name exists. By default it is replaced',
+			),
+	})
+	.strict();
 
 export const BrowserUseEndpointInputSchemas = {
 	browsersCreate: BrowsersCreateInputSchema,
@@ -495,6 +664,34 @@ export const BrowserUseEndpointInputSchemas = {
 	runsGet: RunsGetInputSchema,
 	runsGetStatus: RunsStatusInputSchema,
 	runsCancel: RunsCancelInputSchema,
+	browsersListDownloads: BrowsersListDownloadsInputSchema,
+	browsersDownloadFile: BrowsersDownloadFileInputSchema,
+	runsList: RunsListInputSchema,
+	runsListEvents: RunsListEventsInputSchema,
+	runsListAttachments: RunsListAttachmentsInputSchema,
+	sessionsList: SessionsListInputSchema,
+	sessionsGet: SessionId,
+	sessionsUpdate: SessionsUpdateInputSchema,
+	sessionsDelete: SessionId,
+	sessionsGetCost: SessionId,
+	sessionsGetCostCap: SessionId,
+	sessionsUpdateCostCap: SessionsUpdateCostCapInputSchema,
+	sessionsQueueMessage: SessionsQueueMessageInputSchema,
+	sessionsListQueue: SessionId,
+	sessionsGetQueuedMessage: SessionMessageId,
+	sessionsCancelQueuedMessage: SessionMessageId,
+	sessionsGetShare: SessionId,
+	sessionsCreateShare: SessionId,
+	sessionsUpdateShare: SessionsUpdateShareInputSchema,
+	workspacesCreate: WorkspacesCreateInputSchema,
+	workspacesGet: Id,
+	workspacesUpdate: WorkspacesUpdateInputSchema,
+	workspacesDelete: Id,
+	workspacesGetSize: Id,
+	workspacesListFiles: WorkspacesListFilesInputSchema,
+	workspacesUploadFile: WorkspacesUploadFileInputSchema,
+	workspacesDownloadFile: WorkspacesDownloadFileInputSchema,
+	workspacesDeleteFile: WorkspacesDeleteFileInputSchema,
 } as const; // as is necessary: this must stay a literal. A wider type is not practical.
 
 export type BrowserUseEndpointInputs = {
@@ -536,6 +733,34 @@ export const BrowsersListOutputSchema = z
 	})
 	.loose();
 
+const Page = {
+	nextCursor: z.string().nullable().optional(),
+	hasMore: z.boolean().optional(),
+};
+const FilePage = z.object({ files: z.array(StoredFile), ...Page }).loose();
+const SessionDeleted = z.object({
+	sessionId: z.string(),
+	deleted: z.boolean(),
+});
+const Deleted = z.object({ id: z.string(), deleted: z.boolean() });
+
+export const UploadGrants = z
+	.object({
+		files: z.array(
+			z
+				.object({
+					id: z.string(),
+					name: z.string(),
+					storedName: z.string(),
+					path: z.string(),
+					willOverride: z.boolean(),
+					uploadUrl: z.string(),
+				})
+				.loose(),
+		),
+	})
+	.loose();
+
 export const BrowserUseEndpointOutputSchemas = {
 	browsersCreate: BrowserUseBrowser,
 	browsersGet: BrowserUseBrowser,
@@ -550,6 +775,82 @@ export const BrowserUseEndpointOutputSchemas = {
 	runsGet: RunSummary,
 	runsGetStatus: RunStatusBody,
 	runsCancel: RunSummary,
+	browsersListDownloads: FilePage,
+	browsersDownloadFile: FileOutputSchema,
+	runsList: z.object({ runs: z.array(RunSummary), ...Page }).loose(),
+	runsListEvents: z
+		.object({
+			events: z.array(RunEvent),
+			nextAfter: z.number().int().nullable().optional(),
+			hasMore: z.boolean().optional(),
+		})
+		.loose(),
+	runsListAttachments: z
+		.object({ attachments: z.array(RunAttachment) })
+		.loose(),
+	sessionsList: z.object({ sessions: z.array(SessionInfo), ...Page }).loose(),
+	sessionsGet: SessionInfo,
+	sessionsUpdate: SessionInfo,
+	sessionsDelete: SessionDeleted,
+	sessionsGetCost: z
+		.object({
+			sessionId: z.string(),
+			numRuns: z.number().int(),
+			llmCostUsd: z.string(),
+			searchCostUsd: z.string(),
+			browserCostUsd: z.string(),
+			proxyCostUsd: z.string(),
+			proxyUsedMb: z.string(),
+			totalCostUsd: z.string(),
+		})
+		.loose(),
+	sessionsGetCostCap: z
+		.object({
+			sessionId: z.string(),
+			spentUsd: z.string(),
+			maxCostUsd: z.string().nullable(),
+			budgetScope: z.string(),
+		})
+		.loose(),
+	sessionsUpdateCostCap: z
+		.object({ sessionId: z.string(), maxCostUsd: z.string() })
+		.loose(),
+	sessionsQueueMessage: QueuedMessage,
+	sessionsListQueue: z
+		.object({
+			queue: z.array(QueuedMessage),
+			steeringCutoffs: z
+				.array(
+					z.object({ sourceRunId: z.string(), createdAt: z.string() }).loose(),
+				)
+				.optional(),
+		})
+		.loose(),
+	sessionsGetQueuedMessage: QueuedMessage,
+	sessionsCancelQueuedMessage: QueuedMessage,
+	sessionsGetShare: SessionShare.nullable(),
+	sessionsCreateShare: SessionShare,
+	sessionsUpdateShare: SessionShare,
+	workspacesCreate: WorkspaceInfo,
+	workspacesGet: WorkspaceInfo,
+	workspacesUpdate: WorkspaceInfo,
+	workspacesDelete: Deleted,
+	workspacesGetSize: z
+		.object({ usedBytes: z.number(), maxBytes: z.number() })
+		.loose(),
+	workspacesListFiles: FilePage,
+	workspacesUploadFile: z.object({
+		id: z
+			.string()
+			.describe(
+				'Pass it in attachedFileIds of runs.create to show the file to that run',
+			),
+		path: z.string(),
+		size: z.number(),
+		replaced: z.boolean().describe('A file with this name was there before'),
+	}),
+	workspacesDownloadFile: FileOutputSchema,
+	workspacesDeleteFile: z.object({ path: z.string(), deleted: z.boolean() }),
 } as const; // as is necessary: this must stay a literal. A wider type is not practical.
 
 export type BrowserUseEndpointOutputs = {
