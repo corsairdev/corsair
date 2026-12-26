@@ -1,5 +1,6 @@
 import type { RoboflowContext, RoboflowEndpoints } from '..';
 import { makeRoboflowRequest, RoboflowAPIError, segment } from '../client';
+import { isSignedIn } from '../signin';
 import { call } from './call';
 import {
 	RoboflowEndpointInputSchemas as Inputs,
@@ -224,7 +225,8 @@ async function assertKeyWorkspace(
 	ctx: RoboflowContext,
 	named: string,
 ): Promise<void> {
-	const root = await makeRoboflowRequest(ctx.key, {
+	const credential = isSignedIn(ctx) ? 'sign-in' : 'API key';
+	const root = await makeRoboflowRequest(ctx, {
 		method: 'GET',
 		path: '/',
 		replayable: true,
@@ -235,12 +237,12 @@ async function assertKeyWorkspace(
 			: undefined;
 	if (typeof own !== 'string') {
 		throw new RoboflowAPIError(
-			`Could not confirm that the API key belongs to workspace "${named}"; nothing was uploaded.`,
+			`Could not confirm that the ${credential} belongs to workspace "${named}"; nothing was uploaded.`,
 		);
 	}
 	if (own !== named) {
 		throw new RoboflowAPIError(
-			`The API key belongs to workspace "${own}", not "${named}"; nothing was uploaded.`,
+			`The ${credential} belongs to workspace "${own}", not "${named}"; nothing was uploaded.`,
 		);
 	}
 }

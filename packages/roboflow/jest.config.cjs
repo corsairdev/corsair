@@ -50,6 +50,7 @@ module.exports = {
 		'^corsair/orm$': '<rootDir>/../corsair/orm.ts',
 		'^corsair/db$': '<rootDir>/../corsair/db.ts',
 		'^corsair/setup$': '<rootDir>/../corsair/setup.ts',
+		'^corsair/hub$': '<rootDir>/../corsair/hub.ts',
 		'^corsair/http$': '<rootDir>/../corsair/http.ts',
 		'^(\\.\\.?/.*)\\.js$': '$1',
 	},
