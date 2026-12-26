@@ -95,7 +95,7 @@ export async function requestBrowserUse(
 	path: string,
 	apiKey: string,
 	options: {
-		method?: 'GET' | 'POST' | 'PATCH';
+		method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
 		// unknown is necessary: each endpoint has its own body. A stricter shared type is not practical.
 		body?: unknown;
 		query?: Query;
@@ -136,6 +136,9 @@ export async function requestBrowserUse(
 		// 503 on cancel carries Retry-After and asks for another attempt.
 		throw new BrowserUseAPIError(message, res.status, retry, path);
 	}
+
+	// A delete answers 204 with no body.
+	if (res.status === 204) return undefined;
 
 	const text = await res.text();
 	try {

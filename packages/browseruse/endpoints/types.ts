@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
 	BrowserUseBrowser,
+	BrowserUseProfile,
 	RunCreated,
 	RunStatusBody,
 	RunSummary,
@@ -309,7 +310,11 @@ const CustomProxy = z
 
 const BrowserSettings = z
 	.object({
-		profileId: Uuid.nullable().optional(),
+		profileId: Uuid.nullable()
+			.optional()
+			.describe(
+				'Profile from profiles.create or profiles.list. The run starts with the logins saved in it',
+			),
 		proxyCountryCode: ProxyCountryCode.optional(),
 		customProxy: CustomProxy.nullable().optional(),
 		screenWidth: z.number().int().min(320).max(6144).nullable().optional(),
@@ -349,7 +354,9 @@ const Id = z.object({ id: Uuid }).strict();
 
 export const BrowsersCreateInputSchema = z
 	.object({
-		profileId: Uuid.optional(),
+		profileId: Uuid.optional().describe(
+			'Profile from profiles.create or profiles.list. Set it before a person logs in, so later runs can use that login; it cannot be added to a running browser',
+		),
 		proxyCountryCode: ProxyCountryCode.optional(),
 		timeout: z.number().int().min(1).max(240).optional(),
 		browserScreenWidth: z
@@ -391,6 +398,35 @@ export const BrowsersListInputSchema = z
 
 export const BrowsersStopInputSchema = Id;
 
+const ProfileFields = {
+	name: z.string().max(100).nullable().optional(),
+	userId: z
+		.string()
+		.max(255)
+		.nullable()
+		.optional()
+		.describe('Your own id for the person this profile belongs to'),
+};
+
+export const ProfilesCreateInputSchema = z.object(ProfileFields).strict();
+export const ProfilesGetInputSchema = Id;
+export const ProfilesDeleteInputSchema = Id;
+export const ProfilesUpdateInputSchema = z
+	.object({ id: Uuid, ...ProfileFields })
+	.strict();
+export const ProfilesListInputSchema = z
+	.object({
+		pageSize: z.number().int().min(1).max(100).optional(),
+		pageNumber: z.number().int().min(1).optional(),
+		query: z
+			.string()
+			.max(200)
+			.nullable()
+			.optional()
+			.describe('Matches the profile name or userId'),
+	})
+	.strict();
+
 export const RunsCreateInputSchema = z
 	.object({
 		task: z.string().min(1),
@@ -400,10 +436,23 @@ export const RunsCreateInputSchema = z
 		modelParams: z.record(z.string(), z.unknown()).nullable().optional(),
 		// unknown: outputSchema is a caller JSON Schema, so a fixed object is not practical.
 		outputSchema: z.record(z.string(), z.unknown()).nullable().optional(),
-		sessionId: Uuid.nullable().optional(),
+		sessionId: Uuid.nullable()
+			.optional()
+			.describe(
+				'sessionId of an earlier run, to continue in its open browser. Not a browser id from browsers.create',
+			),
 		workspaceId: Uuid.nullable().optional(),
 		browserSettings: BrowserSettings.nullable().optional(),
-		keepAlive: z.number().int().min(120).max(14400).nullable().optional(),
+		keepAlive: z
+			.number()
+			.int()
+			.min(120)
+			.max(14400)
+			.nullable()
+			.optional()
+			.describe(
+				'Seconds the browser stays open after the run, for a person to log in or for a follow-up run. Default 120; billed as browser time; free-plan projects always get 120',
+			),
 		agentmail: z.boolean().optional(),
 		agentcardWalletId: Uuid.nullable().optional(),
 		stripeLinkConnectionId: Uuid.nullable().optional(),
@@ -437,6 +486,11 @@ export const BrowserUseEndpointInputSchemas = {
 	browsersGet: BrowsersGetInputSchema,
 	browsersList: BrowsersListInputSchema,
 	browsersStop: BrowsersStopInputSchema,
+	profilesCreate: ProfilesCreateInputSchema,
+	profilesGet: ProfilesGetInputSchema,
+	profilesList: ProfilesListInputSchema,
+	profilesUpdate: ProfilesUpdateInputSchema,
+	profilesDelete: ProfilesDeleteInputSchema,
 	runsCreate: RunsCreateInputSchema,
 	runsGet: RunsGetInputSchema,
 	runsGetStatus: RunsStatusInputSchema,
@@ -457,6 +511,22 @@ export const RunsGetOutputSchema = RunSummary;
 export const RunsStatusOutputSchema = RunStatusBody;
 export const RunsCancelOutputSchema = RunSummary;
 
+export const ProfilesCreateOutputSchema = BrowserUseProfile;
+export const ProfilesGetOutputSchema = BrowserUseProfile;
+export const ProfilesUpdateOutputSchema = BrowserUseProfile;
+export const ProfilesDeleteOutputSchema = z.object({
+	id: z.string(),
+	deleted: z.boolean(),
+});
+export const ProfilesListOutputSchema = z
+	.object({
+		items: z.array(BrowserUseProfile),
+		totalItems: z.number().int(),
+		pageNumber: z.number().int(),
+		pageSize: z.number().int(),
+	})
+	.loose();
+
 export const BrowsersListOutputSchema = z
 	.object({
 		items: z.array(BrowserUseBrowser),
@@ -471,6 +541,11 @@ export const BrowserUseEndpointOutputSchemas = {
 	browsersGet: BrowserUseBrowser,
 	browsersList: BrowsersListOutputSchema,
 	browsersStop: BrowserUseBrowser,
+	profilesCreate: BrowserUseProfile,
+	profilesGet: BrowserUseProfile,
+	profilesList: ProfilesListOutputSchema,
+	profilesUpdate: BrowserUseProfile,
+	profilesDelete: ProfilesDeleteOutputSchema,
 	runsCreate: RunCreated,
 	runsGet: RunSummary,
 	runsGetStatus: RunStatusBody,

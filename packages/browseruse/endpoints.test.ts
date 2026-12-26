@@ -10,6 +10,11 @@ import {
 	browsersGet,
 	browsersList,
 	browsersStop,
+	profilesCreate,
+	profilesDelete,
+	profilesGet,
+	profilesList,
+	profilesUpdate,
 	runsCancel,
 	runsCreate,
 	runsGet,
@@ -83,6 +88,7 @@ const mockCtx: BrowserUseSaveContext = {
 const BROWSER_ID = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
 const RUN_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const SESSION_ID = '9b2f1c3e-1111-4a2b-8c3d-123456789abc';
+const PROFILE_ID = '5d4c3b2a-3333-4a2b-8c3d-123456789abc';
 const WORKSPACE_ID = 'a1b2c3d4-2222-4a2b-8c3d-123456789abc';
 
 const browser = {
@@ -154,7 +160,7 @@ async function expectFail(run: Promise<unknown>): Promise<Error> {
 
 function lastCall(): { url: string; init: RequestInit } {
 	expect(mockFetch).toHaveBeenCalled();
-	const call = mockFetch.mock.calls[0];
+	const call = mockFetch.mock.calls.at(-1);
 	const url = call?.[0];
 	const init = call?.[1];
 	if (typeof url !== 'string' || !init || typeof init !== 'object') {
@@ -537,5 +543,88 @@ describe('Browser Use plugin & client tests', () => {
 			}),
 		);
 		expect(errorHandlers.FINISHING_ERROR.match(err)).toBe(false);
+	});
+
+	const profile = {
+		id: PROFILE_ID,
+		name: 'alice',
+		userId: null,
+		lastUsedAt: null,
+		cookieDomains: null,
+		createdAt: '2026-12-26T04:29:35Z',
+		updatedAt: '2026-12-26T04:29:35Z',
+	};
+
+	it('creates, reads and renames a profile', async () => {
+		mockFetch.mockImplementation(async () => json(profile));
+		await expect(
+			profilesCreate(mockCtx, { name: 'alice' }),
+		).resolves.toMatchObject({ id: PROFILE_ID });
+		expect(lastCall().url).toBe('https://api.browser-use.com/api/v4/profiles');
+		expect(lastCall().init.method).toBe('POST');
+
+		await expect(
+			profilesGet(mockCtx, { id: PROFILE_ID }),
+		).resolves.toMatchObject({ name: 'alice' });
+		expect(lastCall().url).toContain(`/profiles/${PROFILE_ID}`);
+		expect(lastCall().init.method).toBe('GET');
+
+		mockFetch.mockImplementation(async () => json({ ...profile, name: 'bob' }));
+		await expect(
+			profilesUpdate(mockCtx, { id: PROFILE_ID, name: 'bob' }),
+		).resolves.toMatchObject({ name: 'bob' });
+		expect(lastCall().init.method).toBe('PATCH');
+		expect(JSON.parse(String(lastCall().init.body))).toEqual({ name: 'bob' });
+	});
+
+	it('lists profiles by page and search text', async () => {
+		mockFetch.mockResolvedValue(
+			json({ items: [profile], totalItems: 1, pageNumber: 2, pageSize: 5 }),
+		);
+		const page = await profilesList(mockCtx, {
+			query: 'alice',
+			pageNumber: 2,
+			pageSize: 5,
+		});
+		expect(page.items[0]?.name).toBe('alice');
+		const params = new URL(lastCall().url).searchParams;
+		expect(Object.fromEntries(params)).toEqual({
+			query: 'alice',
+			pageNumber: '2',
+			pageSize: '5',
+		});
+	});
+
+	it('deletes a profile, which answers 204 with no body', async () => {
+		mockFetch.mockResolvedValue(new Response(null, { status: 204 }));
+		await expect(profilesDelete(mockCtx, { id: PROFILE_ID })).resolves.toEqual({
+			id: PROFILE_ID,
+			deleted: true,
+		});
+		expect(lastCall().init.method).toBe('DELETE');
+	});
+
+	it('explains the login routes when a browser id is sent as sessionId', async () => {
+		mockFetch.mockImplementation(async () =>
+			json({ detail: 'session not found' }, { status: 404 }),
+		);
+		const err = await expectFail(
+			runsCreate(mockCtx, { task: 'Continue', sessionId: BROWSER_ID }),
+		);
+		expect(err).toBeInstanceOf(BrowserUseAPIError);
+		expect(err).toMatchObject({ status: 404, path: '/runs' });
+		expect(err.message).toMatch(/^session not found\. .*not a browser id/);
+		expect(err.message).toContain('keepAlive');
+		expect(err.message).toContain('browserSettings');
+	});
+
+	it('leaves other run errors as Browser Use sent them', async () => {
+		mockFetch.mockImplementation(async () =>
+			json({ detail: 'Profile not found' }, { status: 404 }),
+		);
+		const err = await expectFail(
+			runsCreate(mockCtx, { task: 'Continue', sessionId: SESSION_ID }),
+		);
+		expect(err.message).toBe('Profile not found');
 	});
 });
