@@ -23,8 +23,8 @@ const FACTS: Record<string, ConnectFact[]> = {
 	fitbit: [
 		{
 			label: 'Account',
-			text: 'Sign in with the personal Google Account that you use in the Google Health app. You cannot link a Google Workspace account.',
-			source: 'https://support.google.com/googlehealth/answer/14237024',
+			text: 'Sign in to the Google Health app on your phone once with your personal Google Account, then connect with the same account. Without this, no data arrives. You cannot link a Google Workspace account.',
+			source: 'https://developers.google.com/health/setup',
 		},
 		{
 			label: 'Old Fitbit login',
