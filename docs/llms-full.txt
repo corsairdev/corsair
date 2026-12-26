@@ -853,7 +853,11 @@ Each link has a mode. Corsair checks every action against it, whatever the clien
 
 When an action needs approval, the agent gives you a link. It shows exactly what will run and with which arguments. Approve or deny it there, then tell the agent to carry on. An approval covers that one action once.
 
-A new account's first link starts in Open. Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+A link you make at [hub.corsair.dev/me](https://hub.corsair.dev/me), such as a new account's first link, starts in Open, so a delete runs at once. To approve deletes first, set the link to Cautious: on that page, select your address in the sidebar, then **Access and settings**. The **Access** column of your apps sets a mode for one app.
+
+These start in Cautious instead: the link of an account [your agent made for you](https://docs.corsair.dev/cloud/agent-signup.md), and a link made in a cloud project or with the [API](https://docs.corsair.dev/v1/quickstart.md), unless you name another mode.
+
+A few apps ask in Open too. Every change in YouTube waits for your approval, and so do the destructive operations of plugins that set `cautious` themselves, such as [HLR Lookup](https://docs.corsair.dev/plugins/hlrlookup/overview.md).
 
 ## Troubleshooting
 
@@ -950,7 +954,7 @@ Open the link and sign in, or read the code to your agent. After the claim, the 
 | How long it lasts                                                                        | Stops working after 7 days | Until you remove it                                                    |
 | Who can sign in to it                                                                    | Nobody                     | You                                                                    |
 
-A claimed agent's link starts in Cautious [mode](https://docs.corsair.dev/cloud/mcp.md#modes-and-approvals), so actions that delete something wait for your approval.
+A claimed agent's link starts in Cautious [mode](https://docs.corsair.dev/cloud/mcp.md#modes-and-approvals), so actions that delete something wait for your approval. If you already had a Corsair link, the agent you approve joins it and follows that link's mode, which may be Open: check it at [hub.corsair.dev/me](https://hub.corsair.dev/me).
 
 ## Claiming an account
 
@@ -1550,7 +1554,7 @@ github({
 | `strict`   | allow | require_approval | deny             |
 | `readonly` | allow | deny             | deny             |
 
-`cautious` is the right default for agent workloads. Reads and writes flow, destructive calls block on a human. A `require_approval` call writes a pending row and waits, so you can approve from your own UI. Details in [Permissions](https://docs.corsair.dev/concepts/permissions.md).
+Most plugins have no mode until you set one, so every call runs. We recommend `cautious` for agent workloads: reads and writes flow, destructive calls block on a human. A `require_approval` call writes a pending row and waits, so you can approve from your own UI. Details in [Permissions](https://docs.corsair.dev/concepts/permissions.md).
 
 > [!WARNING]
 >
@@ -2192,8 +2196,8 @@ const link = await corsair.manage.mcp.links.mint(
 ```
 
 Paste `url` into any MCP client as a custom connector. The id in the URL is the
-credential, so treat the whole URL as a secret. `mode` defaults to `cautious`;
-the other modes are `open`, `strict` and `readonly`. `api_key` appears only in
+credential, so treat the whole URL as a secret. `mode` defaults to `cautious`,
+so a destructive call waits for approval; the other modes are `open`, `strict` and `readonly`. `api_key` appears only in
 this response, and when the link is rotated or its key regenerated: Corsair
 keeps a hash. Your project's short URL for the link, when it has one, takes the
 key as a bearer token.
@@ -9712,7 +9716,7 @@ Source: https://docs.corsair.dev/concepts/permissions.md
 
 When an AI agent calls Corsair, you need guardrails. Permissions let you set a policy per integration. Reads go through, writes may need sign-off, destructive actions can be blocked entirely.
 
-With Corsair Hub, permission approvals are handled automatically. If you're building the review UI yourself, see [Handling permission approvals](https://docs.corsair.dev/concepts/permissions.md#handling-permission-approvals).
+With Corsair Hub, the page where a person approves is hosted for you. If you're building the review UI yourself, see [Handling permission approvals](https://docs.corsair.dev/concepts/permissions.md#handling-permission-approvals).
 
 ```ts corsair.ts highlight={14-20}
 import { createCorsair } from "corsair";
@@ -9864,7 +9868,7 @@ psql $env:DATABASE_URL -f permissions.sql
 
 ## Permission modes
 
-Set a default mode per plugin with `permissions.mode`. Each mode maps risk levels to policies:
+Set a mode per plugin with `permissions.mode`. Without one, every call runs and nothing waits for approval, except in the few plugins whose page says they use `cautious` by default. Each mode maps risk levels to policies:
 
 | Mode       | Read  | Write            | Destructive      |
 | ---------- | ----- | ---------------- | ---------------- |
@@ -9873,7 +9877,7 @@ Set a default mode per plugin with `permissions.mode`. Each mode maps risk level
 | `strict`   | allow | require_approval | deny             |
 | `readonly` | allow | deny             | deny             |
 
-`cautious` is a good default for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
+We recommend `cautious` for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
 
 ```ts corsair.ts
 github({

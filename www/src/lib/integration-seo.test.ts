@@ -158,14 +158,18 @@ describe('integrationAuthSummary', () => {
 describe('integrationApprovalSummary', () => {
 	it('says how many destructive operations wait for approval', () => {
 		const text = integrationApprovalSummary(
+			'gmail',
 			'Gmail',
 			countToolsByRisk(gmailOps),
 		);
-		assert.match(text, /its 1 destructive operation waits for your approval/);
+		assert.match(
+			text,
+			/Cautious and Gmail's 1 destructive operation waits for your approval/,
+		);
 	});
 
 	it('handles apps with no destructive operations', () => {
-		const text = integrationApprovalSummary('Weather', {
+		const text = integrationApprovalSummary('weather', 'Weather', {
 			read: 4,
 			write: 1,
 			destructive: 0,
@@ -178,14 +182,14 @@ describe('integrationApprovalSummary', () => {
 describe('read-only apps', () => {
 	it('skip the write-approval clause when there are no writes', () => {
 		const risk = { read: 2, write: 0, destructive: 0 };
-		const text = integrationApprovalSummary('Webvizio', risk);
+		const text = integrationApprovalSummary('webvizio', 'Webvizio', risk);
 		assert.equal(
 			text,
 			'Every Webvizio operation only reads data, so it runs right away in every mode.',
 		);
 		assert.doesNotMatch(text, /0 writes/);
 		assert.match(
-			integrationMcpFaqs('Webvizio', risk)[2].answer,
+			integrationMcpFaqs('webvizio', 'Webvizio', risk)[2].answer,
 			/no changes to approve/,
 		);
 	});
@@ -193,7 +197,11 @@ describe('read-only apps', () => {
 
 describe('integrationMcpFaqs', () => {
 	it('adds client and approval questions with app-specific answers', () => {
-		const faqs = integrationMcpFaqs('Gmail', countToolsByRisk(gmailOps));
+		const faqs = integrationMcpFaqs(
+			'gmail',
+			'Gmail',
+			countToolsByRisk(gmailOps),
+		);
 		assert.deepEqual(
 			faqs.map((faq) => faq.id),
 			['mcp-exists', 'mcp-clients', 'mcp-approval', 'mcp-duet', 'mcp-accounts'],
@@ -308,7 +316,7 @@ describe('APP_FAQS', () => {
 			assert.deepEqual(pageFaqs(faqs), faqs);
 			const ids = [
 				...faqs,
-				...integrationMcpFaqs('X', {
+				...integrationMcpFaqs('x', 'X', {
 					read: 0,
 					write: 0,
 					destructive: 0,

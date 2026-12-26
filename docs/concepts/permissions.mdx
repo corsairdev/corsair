@@ -7,7 +7,7 @@ import { WindowsMigrationNote } from '/snippets/windows-shell.mdx';
 
 When an AI agent calls Corsair, you need guardrails. Permissions let you set a policy per integration. Reads go through, writes may need sign-off, destructive actions can be blocked entirely.
 
-With Corsair Hub, permission approvals are handled automatically. If you're building the review UI yourself, see [Handling permission approvals](#handling-permission-approvals).
+With Corsair Hub, the page where a person approves is hosted for you. If you're building the review UI yourself, see [Handling permission approvals](#handling-permission-approvals).
 
 ```ts corsair.ts highlight={14-20}
 import { createCorsair } from "corsair";
@@ -178,7 +178,7 @@ psql $env:DATABASE_URL -f permissions.sql
 
 ## Permission modes
 
-Set a default mode per plugin with `permissions.mode`. Each mode maps risk levels to policies:
+Set a mode per plugin with `permissions.mode`. Without one, every call runs and nothing waits for approval, except in the few plugins whose page says they use `cautious` by default. Each mode maps risk levels to policies:
 
 | Mode | Read | Write | Destructive |
 | --- | --- | --- | --- |
@@ -187,7 +187,7 @@ Set a default mode per plugin with `permissions.mode`. Each mode maps risk level
 | `strict` | allow | require_approval | deny |
 | `readonly` | allow | deny | deny |
 
-`cautious` is a good default for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
+We recommend `cautious` for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
 
 ```ts corsair.ts
 github({

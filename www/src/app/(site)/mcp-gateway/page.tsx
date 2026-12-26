@@ -15,7 +15,7 @@ import './mcp-gateway.css';
 const PATH = '/mcp-gateway';
 const TITLE = 'MCP gateway: one URL for Claude, ChatGPT and Cursor';
 const DESCRIPTION =
-	'An MCP gateway gives your AI agents one URL for all your apps. Corsair is a hosted MCP gateway: connect 1,000+ apps once and approve risky actions before they run.';
+	'An MCP gateway gives your AI agents one URL for all your apps. Corsair is a hosted MCP gateway: connect 1,000+ apps once and choose what needs your approval.';
 // Change both only after a substantive edit to the page.
 const UPDATED = '2026-12-15';
 const UPDATED_LABEL = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString(
@@ -93,14 +93,13 @@ const MODES = [
 	{ name: 'Read', rule: 'Reads only. Writes are refused.' },
 	{
 		name: 'Cautious',
-		tag: 'Default',
 		rule: 'Writes run. Deletes wait for your approval.',
 	},
 	{
 		name: 'Strict',
 		rule: 'Every write waits for approval. Deletes are refused.',
 	},
-	{ name: 'Open', rule: 'Everything runs without asking.' },
+	{ name: 'Open', tag: 'Default', rule: 'Everything runs without asking.' },
 ] as const;
 
 const COMPARE = [
@@ -141,7 +140,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'Can I control what the agent is allowed to do?',
-		a: 'Yes. Every URL has a mode. Read allows reads only. Cautious, the default, allows reads and writes but asks you before a delete. Strict asks before every write. Open asks for nothing. Each path, such as /work and /personal, has its own apps and mode.',
+		a: 'Yes. Every URL has a mode. Read allows reads only. Cautious allows reads and writes but asks you before a delete. Strict asks before every write and refuses deletes. Open asks for nothing, and a new account’s first link starts there. Change the mode at hub.corsair.dev/me. Each path, such as /work and /personal, has its own apps and mode.',
 	},
 	{
 		q: 'Which clients support a remote MCP URL?',
@@ -177,7 +176,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'How can I require human approval before an AI agent deletes or changes data in my apps?',
-		a: 'Put the apps on a Corsair URL in Strict mode. Every write then waits for your approval and deletes are refused. The default, Cautious mode, runs writes and asks only before a delete. When an action needs approval, the agent gives you a link that shows exactly what will run and with which arguments. An approval covers that one action once.',
+		a: 'Put the apps on a Corsair URL in Strict mode. Every write then waits for your approval and deletes are refused. Cautious mode runs writes and asks only before a delete. A new account’s first link starts in Open, which doesn’t ask, so change the mode first at hub.corsair.dev/me. When an action needs approval, the agent gives you a link that shows exactly what will run and with which arguments. An approval covers that one action once.',
 	},
 	{
 		q: 'How do I keep my AI agent’s access to work apps separate from my personal apps?',
@@ -363,8 +362,10 @@ export default function McpGatewayPage() {
 									))}
 								</ul>
 								<p className="mg-p">
-									Each path, such as /work and /personal, has its own apps and
-									its own mode.
+									A new account&apos;s first link starts in Open, so a delete
+									runs at once. To approve deletes first, set the link to
+									Cautious. Each path, such as /work and /personal, has its own
+									apps and its own mode.
 								</p>
 							</div>
 						</div>
