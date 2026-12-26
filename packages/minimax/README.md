@@ -47,7 +47,9 @@ pnpm add @corsair-dev/minimax
 ## Auth
 
 Auth: API key. Corsair prompts your tenant for credentials on first use. All
-requests send `Authorization: Bearer <key>` to `https://api.minimax.io`.
+requests send `Authorization: Bearer <key>` to the platform the key is from:
+`https://api.minimax.io` (global) or `https://api.minimax.cn` (mainland China).
+The plugin finds it with a free read, so there is no region to set.
 
 ## Webhooks
 
