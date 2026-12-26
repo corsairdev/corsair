@@ -1,0 +1,262 @@
+/* The homepage opens with the title beside the station. */
+.ah[data-page="home"] {
+	--page: 1376px;
+}
+.ah .as-hero {
+	--hero-title: clamp(49px, 5.2vw, 76px);
+	display: grid;
+	grid-template-columns: 46% 54%;
+	padding-block: clamp(42px, 4.35vw, 72px);
+}
+.ah .as-intro {
+	position: relative;
+	z-index: 1;
+}
+.ah .as-hero h1 {
+	font-size: var(--hero-title);
+	letter-spacing: -0.062em;
+}
+.ah .as-intro > p {
+	max-width: 37ch;
+	margin: 22px 0 25px;
+	font-size: clamp(17px, 1.32vw, 20px);
+	line-height: 1.5;
+}
+/* The words end where the drawing ends. The room that is left comes from the
+   size of both, not from the tab that is open, so the title never moves. The
+   first 45px go over the title. More than that is shared with the tabs. */
+@media (min-width: 1150px) {
+	.ah .as-hero {
+		--drawn: calc(min(86vw, var(--page)) * 0.4313 - 7px);
+		--said: calc(var(--hero-title) * 2.08 + 333px);
+		--room: clamp(0px, var(--drawn) - var(--said), 110px);
+		--share: max(0px, (var(--room) - 45px) / 2);
+	}
+	.ah .as-intro {
+		padding-top: calc(var(--room) - var(--share));
+	}
+	.ah .as-intro > p {
+		margin-bottom: calc(25px + var(--share));
+		text-wrap: balance;
+	}
+}
+@media (max-width: 760px) {
+	.ah .as-hero {
+		display: flex;
+		flex-direction: column;
+		align-items: start;
+		gap: 30px;
+		padding-block: 46px 40px;
+	}
+	.ah .as-intro {
+		width: 100%;
+	}
+	.ah .as-intro > p {
+		font-size: 16px;
+	}
+}
+@media (max-width: 520px) {
+	.ah .as-hero {
+		--hero-title: clamp(42px, 11vw, 55px);
+	}
+}
+
+/* The lens over the station: what is under it is in colour. */
+.ah .station-lens {
+	--radius-lens: 16%;
+	position: relative;
+	display: block;
+	width: 96%;
+	margin: 0 0 0 auto;
+	aspect-ratio: 850 / 707;
+	cursor: crosshair;
+	touch-action: pan-y;
+}
+.ah .station-lens:focus-visible {
+	outline: 2px solid var(--primary);
+}
+.ah .station-lens .as-station {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+}
+.station-paint,
+.station-glass {
+	position: absolute;
+	pointer-events: none;
+}
+.station-paint {
+	inset: 0;
+	clip-path: circle(var(--radius-lens) at var(--x) var(--y));
+	transition: none;
+}
+.station-glass {
+	top: var(--y);
+	left: var(--x);
+	width: 29.4%;
+	aspect-ratio: 1;
+	border: 2px solid var(--foreground);
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 3px var(--background),
+		0 0 0 4px var(--pen);
+	transform: translate(-50%, -50%);
+}
+.ah
+	.station-lens[data-used="false"][aria-pressed="false"]
+	:is(.station-paint, .station-glass) {
+	visibility: hidden;
+}
+@property --station-sweep {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 50%;
+}
+@keyframes station-inspect {
+	0% {
+		--station-sweep: 21%;
+		opacity: 0;
+	}
+	14%,
+	85% {
+		opacity: 1;
+	}
+	100% {
+		--station-sweep: 79%;
+		opacity: 0;
+	}
+}
+@media (max-width: 760px) {
+	.ah .station-lens {
+		width: 100%;
+		margin: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ah
+		.station-lens[data-intro="true"][data-used="false"][aria-pressed="false"]:not(
+			:focus-visible
+		)
+		:is(.station-paint, .station-glass) {
+		--x: var(--station-sweep);
+		--y: 73%;
+		visibility: visible;
+		animation: station-inspect 2.6s ease-in-out var(--delay) both;
+	}
+}
+
+/* The companies under the opening. Their names roll by, one place at a time. */
+.ah .as-companies {
+	display: flex;
+	align-items: center;
+	gap: 4%;
+	min-height: 142px;
+	padding-block: 32px;
+}
+.ah .as-companies p {
+	flex: 0 0 210px;
+	margin: 0;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: var(--foreground);
+}
+.saved-logos {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 3%;
+	min-width: 0;
+}
+.saved-logos li {
+	display: grid;
+	flex: 1;
+	place-items: center;
+	min-width: 0;
+}
+.saved-logos li:last-child {
+	font-size: 17px;
+	color: var(--dim);
+	white-space: nowrap;
+}
+.ah .saved-logos img {
+	max-width: 100%;
+	max-height: 37px;
+	object-fit: contain;
+	opacity: 0.76;
+	filter: brightness(0);
+}
+.dark .ah .saved-logos img {
+	filter: brightness(0) invert(1);
+}
+@media (max-width: 1100px) {
+	.ah .as-companies {
+		flex-direction: column;
+		gap: 22px;
+		min-height: 0;
+	}
+	.ah .as-companies p {
+		flex: auto;
+		text-align: center;
+	}
+	.as-companies br {
+		display: none;
+	}
+	.saved-logos {
+		width: 100%;
+	}
+}
+@media (max-width: 760px) {
+	.ah .as-companies {
+		display: block;
+		padding-block: 22px;
+	}
+	.ah .as-companies p {
+		max-width: none;
+		margin-bottom: 20px;
+	}
+	.saved-logos {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.saved-logos li:last-child {
+		grid-column: 1 / -1;
+		font-size: 14px;
+	}
+	.ah .saved-logos img {
+		max-height: 24px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.saved-logos img {
+		animation: roll-in 0.45s ease-out;
+	}
+	@keyframes roll-in {
+		from {
+			opacity: 0;
+			transform: translateY(-12px);
+		}
+	}
+}
+
+.ah #security a {
+	font-size: 18px;
+	line-height: 1.55;
+}
+.ah #security .as-link {
+	margin-top: auto;
+}
+@media (max-width: 760px) {
+	.ah #security a {
+		font-size: 16px;
+	}
+}
+/* Many topics of questions: on a phone they take the full width. */
+@media (max-width: 520px) {
+	.ah[data-page="home"] .as-questions .as-options {
+		justify-content: space-between;
+		gap: 12px;
+	}
+}

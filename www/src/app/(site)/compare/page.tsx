@@ -1,206 +1,181 @@
-import type { Metadata } from 'next';
-
+import { comparisons } from '@/components/site/compare/comparison-choices';
+import { Cards } from '@/components/site/kit/kit';
+import { Chapter, Edition, meta } from '@/components/site/shell/edition';
+import { itemList } from '@/components/site/shell/metadata';
 import {
-	CheckedBadge,
-	CompareLogo,
-} from '@/components/compare/gateway-comparison';
-import {
-	Body,
-	EndCta,
-	JsonLd,
-	PageHero,
-	pageJsonLd,
-	Section,
-	SITE_URL,
-	textLink,
-} from '@/components/gateway/gateway-ui';
-import composioSdk from '@/content/compare/composio.json';
-import type { CompareGroup } from '@/content/compare/gateway';
-import {
-	CHECKED,
 	CHECKED_LABEL,
 	COMPARISONS,
 	compareLogo,
+	comparisonBySlug,
 	vsName,
 } from '@/content/compare/gateway';
-import nango from '@/content/compare/nango.json';
-import { CLAIM_HREF } from '@/lib/site-links';
-import { socialMetadata } from '@/lib/social-metadata';
+import { plans } from '@/lib/plans';
+import { OurMark } from './our-mark';
+import type { Matter } from './weigh';
+import { Pick } from './weigh';
+import './compare.css';
 
-const PATH = '/compare';
-const TITLE = 'How Corsair compares: Composio, Zapier MCP, Pipedream and more';
-const DESCRIPTION =
-	'Corsair next to Composio (formerly Rube), Zapier MCP, Pipedream, Smithery, Monid, treg, GBrain and Nango, with sources and when each is the better pick.';
+export const metadata = meta(
+	'/compare',
+	'Corsair comparisons for MCP and SDK integrations',
+	'Connecting your own accounts? Start with MCP gateways. Adding integrations for customers? Compare the developer SDKs.',
+);
 
-export const metadata: Metadata = {
-	title: TITLE,
-	description: DESCRIPTION,
-	alternates: { canonical: PATH },
-	...socialMetadata({ title: TITLE, description: DESCRIPTION, path: PATH }),
+const nameOf = (slug: string) => {
+	const match = comparisonBySlug(slug);
+	return match ? vsName(match) : 'Nango';
 };
-
-type Group = { id: CompareGroup | 'sdk'; title: string; blurb: string };
-
-const GROUPS: readonly Group[] = [
+const checkedOn = (slug: string) =>
+	comparisons[slug].checked ??
+	comparisonBySlug(slug)?.checked?.label ??
+	(slug === 'nango' ? '15 December 2026' : CHECKED_LABEL);
+function card(slug: string, sdk = false) {
+	const { pickThem, pickUs } = comparisons[slug];
+	const name = nameOf(slug);
+	return {
+		href: '/compare/' + slug + (sdk ? '#sdk' : ''),
+		title: 'Corsair vs ' + name + (sdk ? ' SDK' : ''),
+		line: (
+			<>
+				<span className="cmp-line">
+					<b>Pick {name}:</b> {pickThem}
+				</span>
+				<span className="cmp-line">
+					<b>Pick Corsair:</b> {pickUs}
+				</span>
+			</>
+		),
+		note: 'Checked ' + checkedOn(slug),
+		art: (
+			<div className="cmp-pair">
+				<OurMark />
+				vs
+				<img src={compareLogo(slug)} alt="" />
+			</div>
+		),
+	};
+}
+const groups = [
 	{
 		id: 'one-url',
-		title: 'One URL for your apps',
-		blurb:
-			"The same job as Corsair's MCP gateway: one MCP address that reaches the apps you sign in to.",
+		stop: 'Gateways',
+		title: 'MCP gateways.',
+		line: 'One address that connects your own agent to many apps.',
 	},
 	{
 		id: 'paid-data',
-		title: 'Paid tools per call',
-		blurb:
-			'Data and APIs your agent pays for per call, rather than your own accounts.',
+		stop: 'Paid data',
+		title: 'Paid tools.',
+		line: 'Search, contacts and other data that you pay for by the call.',
 	},
 	{
 		id: 'memory',
-		title: 'Team memory and skills',
-		blurb: 'A shared memory and ready-made jobs on top of your apps.',
+		stop: 'Team memory',
+		title: 'Team knowledge.',
+		line: 'A place where every agent on a team finds what was decided.',
+	},
+];
+const to = (slug: string) => ({
+	logo: compareLogo(slug),
+	href: '/compare/' + slug,
+	label: 'Corsair vs ' + nameOf(slug),
+});
+const matters: Matter[] = [
+	{
+		...to('composio'),
+		name: 'Approve single calls',
+		pick: 'Corsair',
+		why: 'You can approve one call at a time on every plan, also on Free.',
+		them: false,
 	},
 	{
-		id: 'sdk',
-		title: 'Building on the SDK',
-		blurb:
-			'For developers adding integrations to their own product with the open-source Corsair SDK.',
+		...to('composio'),
+		name: 'SOC 2 today',
+		pick: 'Composio',
+		why: 'It has SOC 2 Type II and ISO 27001. Corsair has no certificate today.',
+		them: true,
+	},
+	{
+		...to('zapier-mcp'),
+		name: 'The most apps',
+		pick: 'Zapier MCP',
+		why: 'It has 10,000+ apps. Corsair has 1,700+.',
+		them: true,
+	},
+	{
+		...to('nango'),
+		name: 'My own database',
+		pick: 'Corsair',
+		why: 'Its SDK keeps your users’ tokens in your own database.',
+		them: false,
+	},
+	{
+		...to('monid'),
+		name: 'Only paid data',
+		pick: 'Monid',
+		why: 'It sells more than 4,500 tools by the call. It doesn’t connect your own apps.',
+		them: true,
+	},
+	{
+		...to('gbrain'),
+		name: 'A free plan',
+		pick: 'Corsair',
+		why:
+			'Its free plan has ' +
+			plans.free.connections +
+			' accounts. GBrain starts at $19 a month after a trial.',
+		them: false,
 	},
 ];
 
-type Item = {
-	href: string;
-	name: string;
-	logo: string;
-	card: string;
-	group: Group['id'];
-};
-
-const ITEMS: readonly Item[] = [
-	...COMPARISONS.map((c) => ({
-		href: `/compare/${c.slug}`,
-		name: vsName(c),
-		logo: compareLogo(c.slug),
-		card: c.card,
-		group: c.group,
-	})),
-	{
-		href: '/compare/composio#sdk',
-		name: 'Composio',
-		logo: compareLogo('composio'),
-		card: composioSdk.hero.description,
-		group: 'sdk',
-	},
-	{
-		href: '/compare/nango',
-		name: 'Nango',
-		logo: compareLogo('nango'),
-		card: nango.hero.description,
-		group: 'sdk',
-	},
-];
-
-function ComparisonCard({ item }: { item: Item }) {
+export default function Page() {
 	return (
-		<a
-			href={item.href}
-			className="flex flex-col gap-3 border border-border bg-card p-5 no-underline transition-colors hover:border-primary md:p-6"
+		<Edition
+			art={<Pick matters={matters} />}
+			title="How Corsair compares."
+			lead="Side by side with the products people weigh us against. Each page links its sources and says when the other one is the better pick."
+			trail={[['Compare', '/compare']]}
+			kind="CollectionPage"
+			extra={{
+				mainEntity: itemList(
+					[...COMPARISONS.map((one) => one.slug), 'nango'].map((slug) => ({
+						name: 'Corsair vs ' + nameOf(slug),
+						path: '/compare/' + slug,
+					})),
+				),
+			}}
 		>
-			<span className="flex items-center gap-2 text-base font-medium text-foreground">
-				<CompareLogo src="/corsair-logo.png" />
-				Corsair{' '}
-				<span className="text-sm font-normal text-muted-foreground">vs</span>
-				<CompareLogo src={item.logo} />
-				{item.name}
-			</span>
-			<span className="flex-1 text-[15px] leading-[1.55] text-muted-foreground">
-				{item.card}
-			</span>
-			<span className="font-[family-name:var(--font-code)] text-xs text-primary">
-				Read the comparison →
-			</span>
-		</a>
-	);
-}
-
-export default function ComparePage() {
-	const list = {
-		'@context': 'https://schema.org',
-		'@type': 'ItemList',
-		'@id': `${SITE_URL}${PATH}#comparisons`,
-		itemListElement: [
-			...COMPARISONS.map((c) => ({
-				name: `Corsair vs ${vsName(c)}`,
-				url: `${SITE_URL}/compare/${c.slug}`,
-			})),
-			{ name: 'Corsair vs Nango', url: `${SITE_URL}/compare/nango` },
-		].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
-	};
-
-	return (
-		<main>
-			<JsonLd
-				data={pageJsonLd({
-					path: PATH,
-					title: TITLE,
-					description: DESCRIPTION,
-					crumbs: [{ name: 'Compare', path: PATH }],
-				})}
-			/>
-			<JsonLd data={list} />
-
-			<PageHero
-				eyebrow="Compare"
-				title="How Corsair compares"
-				lede="Corsair next to the products people weigh it against. Each page puts the facts side by side, links its sources, and says plainly where the other product is the better choice."
-				ctas={[
-					{ label: 'Claim your URL', href: CLAIM_HREF },
-					{ label: 'Pricing', href: '/pricing' },
-				]}
+			{groups.map(({ id, stop, title, line }, i) => (
+				<Chapter
+					key={id}
+					id={id}
+					stop={stop}
+					title={title}
+					band={i % 2 === 0}
+					intro={<p>{line}</p>}
+				>
+					<Cards
+						cards={COMPARISONS.filter((one) => one.group === id).map((one) =>
+							card(one.slug),
+						)}
+					/>
+				</Chapter>
+			))}
+			<Chapter
+				id="sdk"
+				stop="SDKs"
+				title="Developer SDKs."
+				intro={
+					<>
+						<p>Code that connects your customers’ accounts to your product.</p>
+						<a className="as-link" href="/developers">
+							See the Corsair SDK
+						</a>
+					</>
+				}
 			>
-				<CheckedBadge>
-					Gateway comparisons checked{' '}
-					<time dateTime={CHECKED}>{CHECKED_LABEL}</time>
-				</CheckedBadge>
-			</PageHero>
-
-			{GROUPS.map((g) => {
-				const items = ITEMS.filter((x) => x.group === g.id);
-				if (!items.length) return null;
-				return (
-					<Section
-						key={g.id}
-						id={g.id}
-						title={g.title}
-						lede={g.blurb}
-						width="wide"
-					>
-						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{items.map((item) => (
-								<ComparisonCard key={item.href} item={item} />
-							))}
-						</div>
-					</Section>
-				);
-			})}
-
-			<Section id="self-hosted" title="Running a gateway yourself?">
-				<Body>
-					Self-hosted gateways from Microsoft and Docker, and enterprise ones
-					from Kong and others, are covered on{' '}
-					<a href="/#faq" className={textLink}>
-						the home page FAQ
-					</a>
-					.
-				</Body>
-			</Section>
-
-			<EndCta
-				title="Try Corsair free. One URL, every app."
-				ctas={[
-					{ label: 'Claim your URL', href: CLAIM_HREF },
-					{ label: 'See what it can do', href: '/skills' },
-				]}
-			/>
-		</main>
+				<Cards cards={[card('composio', true), card('nango', true)]} />
+			</Chapter>
+		</Edition>
 	);
 }

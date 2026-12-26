@@ -46,10 +46,11 @@ test('repeated and reserved headings get ids of their own', () => {
 		block('h2', 'Example'),
 		block('h2', 'Example'),
 		block('h2', 'More'),
+		block('h2', 'Article outline'),
 	];
 	assert.deepEqual(
 		blogOutline(body).map((item) => item.id),
-		['example', 'example-2', 'more-2'],
+		['example', 'example-2', 'more-2', 'article-outline-2'],
 	);
 });
 

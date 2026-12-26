@@ -1,8 +1,13 @@
 export const DOCS_URL = 'https://docs.corsair.dev';
 export const GITHUB_URL = 'https://github.com/corsairdev/corsair';
+export const YC_URL = 'https://www.ycombinator.com/companies/corsair';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 export const GITHUB_LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 export const APP_URL = 'https://hub.corsair.dev';
+export function hubBaseUrl(hub?: string) {
+	return hub?.trim().replace(/\/+$/, '') || APP_URL;
+}
+
 /** The one hosted MCP address every client adds (docs/cloud/mcp.mdx). */
 export const MCP_URL = 'https://mcp.corsair.dev/mcp';
 export const MCP_DOCS_URL = `${DOCS_URL}/cloud/mcp`;
@@ -114,14 +119,14 @@ export function lugHandleProblem(handle: string): 'format' | 'reserved' | null {
  * names the handle on the login card, then /me, whose claim box opens with it
  * filled in and checks that it is free (hub apps/app components/me/address.tsx).
  */
-export function hubLugClaimUrl(handle: string): string {
+export function hubLugClaimUrl(handle: string, hub = APP_URL): string {
 	const h = handle.trim().toLowerCase();
 	const params = new URLSearchParams({
 		mode: 'lug',
 		handle: h,
 		redirect: `/me?${new URLSearchParams({ handle: h })}`,
 	});
-	return `${APP_URL}/login?${params.toString()}`;
+	return `${hubBaseUrl(hub)}/login?${params.toString()}`;
 }
 
 /**

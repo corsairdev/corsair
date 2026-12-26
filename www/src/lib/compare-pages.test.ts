@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { COMPARISONS } from '@/content/compare/gateway';
 import { COMPARE_SLUGS } from './compare-pages';
 
 const appDir = join(import.meta.dirname, '..', 'app');
@@ -45,7 +46,9 @@ function findCompareSlugs(dir: string): string[] {
 	return subfolders(dir).flatMap((name) => {
 		if (isPrivate(name)) return [];
 		if (isRouteGroup(name)) return findCompareSlugs(join(dir, name));
-		return servesPage(join(dir, name)) ? [name] : [];
+		if (!servesPage(join(dir, name))) return [];
+		if (name === '[slug]') return [...COMPARISONS.map((c) => c.slug), 'nango'];
+		return [name];
 	});
 }
 

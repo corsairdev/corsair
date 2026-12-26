@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
-import { afterEach, describe, it } from 'node:test';
+import { after, afterEach, before, describe, it } from 'node:test';
 
-import { GET } from '../app/api/lug-handle/route';
 import { readLugHandleAnswer } from './lug-handle';
+
+let GET: typeof import('../app/api/lug-handle/route').GET;
+let claimHandle: typeof import('@/components/site/home/claim').claimHandle;
+const originalHub = process.env.NEXT_PUBLIC_HUB_URL;
+before(async () => {
+	Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_HUB_URL');
+	({ GET } = await import('../app/api/lug-handle/route'));
+	({ claimHandle } = await import('@/components/site/home/claim'));
+});
+after(() => {
+	if (originalHub === undefined)
+		Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_HUB_URL');
+	else process.env.NEXT_PUBLIC_HUB_URL = originalHub;
+});
 
 describe('readLugHandleAnswer', () => {
 	it('keeps the fields the page shows', () => {
@@ -37,24 +50,24 @@ describe('readLugHandleAnswer', () => {
 	});
 });
 
+// Swap fetch for one that answers from `reply`, recording each URL asked.
+const stubFetch = (reply: (url: string) => Promise<Response>) => {
+	const asked: string[] = [];
+	globalThis.fetch = Object.assign(
+		(input: string | URL | Request) => {
+			asked.push(String(input));
+			return reply(String(input));
+		},
+		{ preconnect: () => {} },
+	) as typeof fetch;
+	return asked;
+};
+
 describe('GET /api/lug-handle', () => {
 	const realFetch = globalThis.fetch;
 	afterEach(() => {
 		globalThis.fetch = realFetch;
 	});
-
-	// Swap fetch for one that answers from `reply`, recording each URL asked.
-	const stubFetch = (reply: (url: string) => Promise<Response>) => {
-		const asked: string[] = [];
-		globalThis.fetch = Object.assign(
-			(input: string | URL | Request) => {
-				asked.push(String(input));
-				return reply(String(input));
-			},
-			{ preconnect: () => {} },
-		) as typeof fetch;
-		return asked;
-	};
 
 	const ask = (handle: string) =>
 		GET(new Request(`http://localhost/api/lug-handle?handle=${handle}`));
@@ -99,5 +112,62 @@ describe('GET /api/lug-handle', () => {
 			Response.json({ error: 'unconfigured' }, { status: 503 }),
 		);
 		assert.equal((await ask('pranay')).status, 502);
+	});
+});
+
+describe('homepage claim', () => {
+	const realFetch = globalThis.fetch;
+	afterEach(() => {
+		globalThis.fetch = realFetch;
+	});
+	const claim = (name: string, visit: Record<string, string> = {}) => {
+		const form = new FormData();
+		form.set('handle', name);
+		for (const [key, value] of Object.entries(visit)) form.set(key, value);
+		return claimHandle('', form);
+	};
+	it('takes the campaign and the visitor along to the sign-in', async () => {
+		stubFetch(async () => Response.json({ available: true }));
+		const id = '0192f1a0-0000-7000-8000-000000000000';
+		await assert.rejects(
+			claim('sample-name', {
+				utm_source: 'youtube',
+				utm_campaign: 'launch & more',
+				utm_content: 'dropped',
+				ph_did: id,
+			}),
+			(err: Error & { digest: string }) =>
+				err.digest?.includes(
+					`&ph_did=${id}&utm_source=youtube&utm_campaign=launch%20%26%20more`,
+				) && !err.digest.includes('dropped'),
+		);
+	});
+	it('stops taken, blocked and reserved names before sign-in', async () => {
+		for (const reason of ['taken', 'blocked', 'reserved']) {
+			stubFetch(async () => Response.json({ available: false, reason }));
+			assert.equal(
+				await claim('sample-name'),
+				reason === 'taken'
+					? 'sample-name.lug.dev is taken. Try another name.'
+					: 'That name is unavailable. Try another.',
+			);
+		}
+	});
+	it('hands off only the handle if available or the check fails', async () => {
+		for (const status of [200, 429, 502]) {
+			const asked = stubFetch(async () =>
+				Response.json({ available: true }, { status }),
+			);
+			await assert.rejects(
+				claim('sample-name'),
+				(err: Error & { digest: string }) =>
+					err.digest?.includes(
+						'handle=sample-name&redirect=%2Fme%3Fhandle%3Dsample-name',
+					),
+			);
+			assert.deepEqual(asked, [
+				'https://www.lug.dev/api/handle?handle=sample-name',
+			]);
+		}
 	});
 });

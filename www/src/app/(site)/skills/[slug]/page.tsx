@@ -1,311 +1,224 @@
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-
+import { SkillsDrawing } from '@/components/site/drawing/page-drawings';
+import { Cards, Facts, Steps } from '@/components/site/kit/kit';
 import {
-	Body,
-	EndCta,
-	GatewayLayout,
-	JsonLd,
-	PageHero,
-	pageJsonLd,
-	Section,
-	SITE_URL,
-	Steps,
-} from '@/components/gateway/gateway-ui';
-import { SkillAppIcon, SkillGrid } from '@/components/skills/skill-card';
-import type { GatewayContent } from '@/lib/gateway-content';
+	Chapter,
+	Coupler,
+	Edition,
+	meta,
+} from '@/components/site/shell/edition';
+import { Folio } from '@/components/site/shell/folio';
+import { skillGuide } from '@/components/site/skills/skill-guides';
+import { skillCard, skillNeeds } from '@/components/site/skills/skill-links';
+import {
+	AppSwitches,
+	TryApps,
+	TryResult,
+} from '@/components/site/skills/try-apps';
 import { getGatewayContent } from '@/lib/gateway-content';
-import type { GatewaySkill } from '@/lib/gateway-skills';
 import {
 	appName,
-	builtInNames,
 	listNames,
-	skillApps,
 	skillBySlug,
 	skillMeta,
 } from '@/lib/gateway-skills';
 import { claimHref, hubMeSkillUrl } from '@/lib/site-links';
-import { socialMetadata } from '@/lib/social-metadata';
 
-/** "Every Monday at 10:00" → "every Monday at 10:00": day names keep their capital. */
-function lowerFirst(text: string): string {
-	return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
-type Params = { params: Promise<{ slug: string }> };
-
-// Skills Hub adds after this build render on first visit; notFound() still rejects unknown slugs.
-export const dynamicParams = true;
-
-export async function generateStaticParams() {
-	const { skills } = await getGatewayContent();
-	return skills.map((s) => ({ slug: s.slug }));
-}
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-	const { skills } = await getGatewayContent();
-	const skill = skillBySlug(skills, (await params).slug);
-	if (!skill) return {};
-	const path = `/skills/${skill.slug}`;
-	const { title, description } = skillMeta(skill);
-	return {
-		title,
-		description,
-		alternates: { canonical: path },
-		...socialMetadata({ title, description, path }),
-	};
-}
-
-type Names = Record<string, string>;
-
-function setupSteps(
-	skill: GatewaySkill,
-	names: Names,
-): { title: string; body: string }[] {
-	const { required, optional } = skill;
-	const connect = required.length
-		? `Connect ${listNames(names, required)}.${
-				optional.length
-					? ` ${listNames(names, optional)} ${optional.length > 1 ? 'add' : 'adds'} to it if you use ${optional.length > 1 ? 'them' : 'it'}.`
-					: ''
-			}`
-		: `Connect the apps you use: ${listNames(names, optional)}.`;
-	return [
-		{
-			title: 'Claim your URL',
-			body: "Pick a handle and get yourname.lug.dev. It's free.",
-		},
-		{
-			title: 'Connect its apps',
-			body: `${connect} You sign in to each app once.`,
-		},
-		{
-			title: 'Paste the prompt into your agent',
-			body: skill.schedule
-				? `Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
-				: 'Corsair gives you one prompt for Claude, ChatGPT, Cursor or Codex. The agent runs it once, and saves the skill if you have a Corsair repo. Ask for it again any time.',
-		},
-	];
-}
-
-const listHeading =
-	'font-[family-name:var(--font-code)] text-xs tracking-[-0.02em] text-muted-foreground';
-
-function AppRow({
-	id,
-	names,
-	note,
-}: {
-	id: string;
-	names: Names;
-	note?: string;
-}) {
-	return (
-		<li className="flex items-center gap-3 text-[15px] text-foreground">
-			<SkillAppIcon id={id} names={names} size={28} />
-			<span>{appName(names, id)}</span>
-			{note ? (
-				<span className="ml-auto text-xs text-muted-foreground">{note}</span>
-			) : null}
-		</li>
-	);
-}
-
-function AppsPanel({
-	skill,
-	content,
-}: {
-	skill: GatewaySkill;
-	content: GatewayContent;
-}) {
-	const names = content.appNames;
-	return (
-		<aside className="flex flex-col gap-6 border border-border bg-card p-5 md:p-6">
-			{skill.required.length ? (
-				<div>
-					<h3 className={listHeading}>Needs</h3>
-					<ul className="mt-2.5 flex flex-col gap-2.5">
-						{skill.required.map((id) => (
-							<AppRow key={id} id={id} names={names} />
-						))}
-					</ul>
-				</div>
-			) : null}
-			{skill.optional.length ? (
-				<div>
-					<h3 className={listHeading}>
-						{skill.required.length ? 'Adds to it when connected' : 'Works with'}
-					</h3>
-					<ul className="mt-2.5 flex flex-col gap-2.5">
-						{skill.optional.map((id) => (
-							<AppRow key={id} id={id} names={names} note="optional" />
-						))}
-					</ul>
-				</div>
-			) : null}
-			{skill.builtIn.length ? (
-				<div>
-					<h3 className={listHeading}>Built into Corsair</h3>
-					<ul className="mt-2.5 flex flex-col gap-2.5">
-						{builtInNames(content.builtIns, skill).map((name) => (
-							<li
-								key={name}
-								className="flex items-center gap-3 text-[15px] text-foreground"
-							>
-								<img
-									src="/corsair-logo.png"
-									alt=""
-									width={28}
-									height={28}
-									className="size-7 rounded-sm border border-border bg-card object-contain p-1"
-								/>
-								<span>{name}</span>
-								<span className="ml-auto text-xs text-muted-foreground">
-									{name === 'Postgres'
-										? 'add a database URL'
-										: 'nothing to connect'}
-								</span>
-							</li>
-						))}
-					</ul>
-				</div>
-			) : null}
-		</aside>
-	);
-}
-
-export default async function SkillPage({ params }: Params) {
-	const content = await getGatewayContent();
-	const skill = skillBySlug(content.skills, (await params).slug);
+type Props = { params: Promise<{ slug: string }> };
+async function lookup({ params }: Props) {
+	const data = await getGatewayContent();
+	const skill = skillBySlug(data.skills, (await params).slug);
 	if (!skill) notFound();
-	const path = `/skills/${skill.slug}`;
-	const category = content.skillCategories.find(
-		(cat) => cat.id === skill.category,
-	);
-	const related = content.skills
-		.filter((s) => s.category === skill.category && s.slug !== skill.slug)
-		.slice(0, 3);
-	const setup = claimHref({
-		apps: skillApps(skill).slice(0, 8),
-		skill: skill.slug,
-	});
-	const signIn = hubMeSkillUrl(skill.slug);
-	const steps = setupSteps(skill, content.appNames);
-	const howTo = {
-		'@context': 'https://schema.org',
-		'@type': 'HowTo',
-		'@id': `${SITE_URL}${path}#setup`,
-		name: `Set up ${skill.name} with Corsair`,
-		step: steps.map((s, i) => ({
-			'@type': 'HowToStep',
-			position: i + 1,
-			name: s.title,
-			text: s.body,
-		})),
-	};
+	return { ...data, skill };
+}
+export async function generateMetadata(props: Props) {
+	const { skill } = await lookup(props);
+	const { title, description } = skillMeta(skill);
+	return meta('/skills/' + skill.slug, title, description);
+}
+// The routine on the page, as steps that a search engine can read.
+const routine = (
+	name: string,
+	{ summary, steps }: ReturnType<typeof skillGuide>,
+) => ({
+	'@type': 'HowTo',
+	name: name + ' with your AI agent',
+	description: summary,
+	step: steps.map((text, i) => ({
+		'@type': 'HowToStep',
+		position: i + 1,
+		text,
+	})),
+});
 
+export default async function Page(props: Props) {
+	const { skill: s, skills, appNames, builtIns } = await lookup(props);
+	const guide = skillGuide(s);
+	const adds = (guide.adds ?? []).map(({ on = false, ...app }) => ({
+		...app,
+		on,
+		name: appName(appNames, app.id),
+	}));
+	const database = !s.required.length && s.builtIn.includes('pg');
+	const needs = skillNeeds(s, appNames);
+	// Without a required app or database, any one of the optional apps will do.
+	const anyApp = !s.required.length && !database;
+	const included = s.builtIn
+		.filter((id) => id !== 'pg')
+		.map((id) => 'Corsair ' + (builtIns[id] ?? id));
+	const more = [
+		...skills.filter((other) => other.category === s.category),
+		...skills,
+	].filter((other, i, all) => other !== s && all.indexOf(other) === i);
 	return (
-		<GatewayLayout>
-			<JsonLd
-				data={pageJsonLd({
-					path,
-					title: skill.name,
-					description: skill.summary,
-					crumbs: [
-						{ name: 'Skills', path: '/skills' },
-						{ name: skill.name, path },
-					],
-				})}
-			/>
-			<JsonLd data={howTo} />
-
-			<PageHero
-				eyebrow={
+		<Edition
+			extra={{ mainEntity: routine(s.name, guide) }}
+			title={s.name}
+			lead={guide.summary}
+			trail={[
+				['Skills', '/skills'],
+				[s.name, '/skills/' + s.slug],
+			]}
+			art={
+				database ? (
+					<SkillsDrawing report />
+				) : (
+					<Coupler ids={[...s.required, ...s.optional].slice(0, 3)} />
+				)
+			}
+			actions={
+				<>
+					<a
+						href={claimHref({ apps: s.required, skill: s.slug })}
+						className="as-start"
+					>
+						Set up this skill
+					</a>
+					<a className="as-copy" href={hubMeSkillUrl(s.slug)}>
+						Open in Hub
+					</a>
+				</>
+			}
+		>
+			<TryApps id="try" stop="Try it" apps={adds}>
+				<Chapter
+					band
+					id="try"
+					title="Try one run."
+					intro={
+						<>
+							<p>
+								Connect{' '}
+								{anyApp
+									? 'one of these apps'
+									: database
+										? 'your Postgres database'
+										: needs}
+								, then paste the prompt into your agent’s chat. Replace the
+								sample details with your own.
+							</p>
+							{adds.length > 0 && (
+								<AppSwitches
+									label={anyApp ? 'Your apps' : 'Optional apps'}
+									hint={
+										anyApp
+											? 'One app is enough. Turn on another to see what it adds.'
+											: 'Turn one on to see what it adds to the answer.'
+									}
+								/>
+							)}
+							<a className="as-link" href="/agents#connect">
+								Connect an agent
+							</a>
+						</>
+					}
+				>
+					<TryResult example={guide.example} />
+				</Chapter>
+			</TryApps>
+			<Chapter
+				title="What you need."
+				stop="What you need"
+				intro={
+					<p>
+						If an app is missing in the chat, check that it is connected. Then
+						reconnect Corsair in your agent.
+					</p>
+				}
+			>
+				<Facts
+					facts={[
+						[
+							'Required',
+							(anyApp ? 'One of the optional apps' : needs) +
+								'.' +
+								(included.length
+									? ' ' +
+										new Intl.ListFormat('en').format(included) +
+										(included.length > 1 ? ' are' : ' is') +
+										' built in.'
+									: ''),
+						],
+						[
+							'Optional',
+							s.optional.length
+								? listNames(appNames, s.optional) +
+									'.' +
+									(guide.extra ? ' ' + guide.extra : '')
+								: 'Nothing else. ' + needs + ' is enough.',
+						],
+						[
+							'Your agent',
+							'Claude, ChatGPT, Cursor or any agent that accepts an MCP URL.',
+						],
+						[
+							s.schedule ? 'Save it or schedule it' : 'Save it',
+							'Connect a GitHub repo and check that repo access is on.',
+						],
+					]}
+				/>
+			</Chapter>
+			<Chapter
+				band
+				title="Full routine."
+				stop="Routine"
+				intro={
 					<>
-						<a href="/skills" className="hover:text-foreground">
-							Skills
-						</a>
-						{category ? (
-							<>
-								{' / '}
-								<a
-									href={`/skills#${category.id}`}
-									className="hover:text-foreground"
-								>
-									{category.name}
-								</a>
-							</>
-						) : null}
+						<p>
+							Choose Set up this skill, then copy the setup prompt from Hub into
+							your agent’s chat.
+						</p>
+						<p>
+							{s.schedule ? (
+								<>
+									Example schedule: {s.schedule}. Check the time zone and the
+									destination first.
+								</>
+							) : (
+								'It runs when you ask.'
+							)}
+						</p>
 					</>
 				}
-				title={skill.name}
-				lede={skill.summary}
-				ctas={[
-					{ label: `Set up ${skill.name}`, href: setup },
-					{ label: 'Already have an MCP URL? Sign in', href: signIn },
-				]}
 			>
-				<p className="mt-5 font-[family-name:var(--font-code)] text-[13px] text-muted-foreground">
-					{skill.schedule
-						? `Runs ${lowerFirst(skill.schedule)}`
-						: 'Runs when you ask'}
-				</p>
-			</PageHero>
-
-			<Section id="does" title="What it does" width="wide">
-				<div className="grid items-start gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-16">
-					<div>
-						<ol className="flex list-decimal flex-col gap-2.5 pl-6 marker:font-[family-name:var(--font-code)] marker:text-[13px] marker:text-primary">
-							{skill.steps.map((s) => (
-								<li
-									key={s}
-									className="text-[15px] leading-[1.65] text-muted-foreground md:text-base"
-								>
-									{s}
-								</li>
-							))}
-						</ol>
-						<p className="mt-6 max-w-[62ch] border-l-2 border-primary bg-card px-4 py-3.5 text-base leading-[1.55] text-foreground">
-							{skill.result}
-						</p>
-						{skill.notes?.length ? (
-							<>
-								<h3 className={`mt-7 ${listHeading}`}>Good to know</h3>
-								<ul className="mt-2.5 flex max-w-[62ch] list-disc flex-col gap-2 pl-5 marker:text-primary">
-									{skill.notes.map((n) => (
-										<li key={n}>
-											<Body>{n}</Body>
-										</li>
-									))}
-								</ul>
-							</>
-						) : null}
-					</div>
-					<AppsPanel skill={skill} content={content} />
-				</div>
-			</Section>
-
-			<Section id="setup" title="Set it up in three steps" width="wide">
-				<Steps steps={steps} />
-			</Section>
-
-			{related.length && category ? (
-				<Section
-					id="more"
-					title={`More in ${category.name.toLowerCase()}`}
-					width="wide"
-				>
-					<SkillGrid skills={related} names={content.appNames} />
-				</Section>
-			) : null}
-
-			<EndCta
-				title={`Put ${skill.name.toLowerCase()} to work.`}
-				ctas={[
-					{ label: `Set up ${skill.name}`, href: setup },
-					{ label: 'All skills', href: '/skills' },
-				]}
-			/>
-		</GatewayLayout>
+				<Steps steps={guide.steps.map((title) => ({ title }))} />
+			</Chapter>
+			<Chapter
+				title="Check the result."
+				stop="Check it"
+				intro={<p>Read the first run before you save or schedule the skill.</p>}
+			>
+				<Facts facts={guide.checks} />
+			</Chapter>
+			<Folio
+				band
+				title="Try another skill."
+				stop="More skills"
+				lead="Each one shows the apps it needs and an example answer."
+				link={['Browse all skills', '/skills']}
+			>
+				<Cards wide cards={more.slice(0, 3).map(skillCard)} />
+			</Folio>
+		</Edition>
 	);
 }

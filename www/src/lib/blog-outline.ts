@@ -25,7 +25,7 @@ export function headingId(text: string): string {
 }
 
 // Ids the page around the post already uses.
-const RESERVED_IDS = new Set(['more']);
+const RESERVED_IDS = new Set(['more', 'article-outline']);
 
 /**
  * The post's H2s, in order, for "On this page", each with an id no other

@@ -1,9 +1,7 @@
 /**
  * What an app's API can't do, or costs, that a visitor would otherwise find out
- * after connecting. Shown under the page title. Add one when people connect an
- * app and then stop: on 16-17 Dec 2026 everyone who connected Dribbble from its
- * page did nothing with it, and Kling visitors expected their app subscription
- * to pay for generations.
+ * after connecting. Shown under the page title. Add one when people expect
+ * something from an app that its API does not have.
  */
 const NOTES: Record<string, string> = {
 	kling:

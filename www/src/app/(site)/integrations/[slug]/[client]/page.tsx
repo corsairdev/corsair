@@ -1,7 +1,6 @@
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-
-import { ClientPage } from '@/components/integrations/client/client-page';
+import { unavailable } from '@/components/site/integrations/unavailable';
+import { meta } from '@/components/site/shell/metadata';
 import {
 	clientPageParams,
 	clientPageTitle,
@@ -9,54 +8,32 @@ import {
 	isIndexableClientPage,
 } from '@/lib/client-pages';
 
-type PageProps = {
-	params: Promise<{ slug: string; client: string }>;
-};
-
-// Only the pairs in data/client-pages exist; any other client path is a 404.
+type Params = { slug: string; client: string };
+type Props = { params: Promise<Params> };
+const valid = clientPageParams().filter((p) => !unavailable.has(p.slug));
 export const dynamicParams = false;
-
 export function generateStaticParams() {
-	return clientPageParams();
+	return valid;
 }
-
-export async function generateMetadata({
-	params,
-}: PageProps): Promise<Metadata> {
-	const { slug, client } = await params;
-	const page = await getClientPage(slug, client);
-	if (!page) return { title: 'Integration not found' };
-
-	const title = clientPageTitle(page.pair, page.app.name, page.client.name);
-	const description = page.pair.desc;
-	const canonical = `/integrations/${slug}/${client}`;
-
-	return {
-		title,
-		description,
-		alternates: { canonical },
-		...(isIndexableClientPage(slug, client)
-			? {}
-			: { robots: { index: false, follow: true } }),
-		openGraph: {
-			title: `${title} | Corsair`,
-			description,
-			url: `https://corsair.dev${canonical}`,
-			images: [{ url: '/og-image.png', width: 1200, height: 630 }],
-		},
-		twitter: {
-			card: 'summary_large_image',
-			title: `${title} | Corsair`,
-			description,
-			images: ['/og-image.png'],
-		},
-	};
-}
-
-export default async function ClientPageRoute({ params }: PageProps) {
-	const { slug, client } = await params;
-	const page = await getClientPage(slug, client);
+async function lookup({ slug: id, client }: Params) {
+	if (!valid.some((p) => p.slug === id && p.client === client)) notFound();
+	const page = await getClientPage(id, client);
 	if (!page) notFound();
-
-	return <ClientPage {...page} />;
+	return page;
+}
+export async function generateMetadata({ params }: Props) {
+	const { app, client, pair, clientId } = await lookup(await params);
+	const metadata = meta(
+		'/integrations/' + app.id + '/' + clientId,
+		clientPageTitle(pair, app.name, client.name),
+		pair.desc,
+	);
+	return isIndexableClientPage(app.id, clientId)
+		? metadata
+		: { ...metadata, robots: { index: false, follow: true } };
+}
+export default async function Page({ params }: Props) {
+	const page = await lookup(await params);
+	const { default: ClientGuide } = await import('./guide');
+	return <ClientGuide {...page} />;
 }

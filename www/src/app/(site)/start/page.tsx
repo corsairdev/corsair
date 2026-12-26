@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { Frame } from '@/components/site/shell/frame';
 
-import { SiteFooter } from '@/components/site/site-footer';
-import { SiteHeader } from '@/components/site/site-header';
-import { StartFlow } from '@/components/start/start-flow';
-import '@/components/landing/theme.css';
+import { Setup } from '@/components/site/start/setup';
 import { toStartSkills } from '@/lib/claim-skills';
 import { getGatewayContent } from '@/lib/gateway-content';
 import { socialMetadata } from '@/lib/social-metadata';
@@ -25,21 +24,20 @@ export const metadata: Metadata = {
 };
 
 export default async function StartPage() {
+	// A retry must re-run failed gateway reads instead of serving a static outage.
+	await connection();
 	const [apps, gateway] = await Promise.all([
-		loadStartApps(),
-		getGatewayContent(),
+		loadStartApps().catch(() => []),
+		getGatewayContent().catch(() => null),
 	]);
 	return (
-		<div className="landing min-h-screen overflow-x-clip bg-background">
-			<SiteHeader />
-			<main>
-				<StartFlow
-					apps={apps}
-					skills={toStartSkills(gateway.skills)}
-					appNames={gateway.appNames}
-				/>
-			</main>
-			<SiteFooter />
-		</div>
+		<Frame>
+			<Setup
+				apps={apps}
+				skillsUnavailable={!gateway}
+				skills={toStartSkills(gateway?.skills ?? [])}
+				appNames={gateway?.appNames ?? {}}
+			/>
+		</Frame>
 	);
 }

@@ -1,11 +1,11 @@
 ---
 name: corsair
-version: 1.4.1
+version: 1.4.2
 description: >-
   Use your person's own apps through Corsair, an MCP gateway: read and search
   their email, chat, issues, docs and calendar, and make changes (send, create,
   update, delete). Covers Gmail, Slack, GitHub, Linear, Notion, Google
-  Calendar, HubSpot and 1,000+ more over one MCP URL. Use it when your person
+  Calendar, HubSpot and 1,700+ more over one MCP URL. Use it when your person
   asks you to do something in one of their apps, to add or connect an app ("add
   Gmail"), or to set up Corsair.
 ---
@@ -39,11 +39,11 @@ Look for `search` and `list_integrations` (some clients prefix them, e.g.
 
 Pick the URL:
 
-- **Your person already has one**, such as `https://yourname.lug.dev/work`
+- **Your person already has one**, such as `https://yourname.lug.dev`
   (it's listed at https://hub.corsair.dev/me, where they signed up): use it.
-  Each path (`/work`, `/personal`) is its own link with its own apps and mode.
+  An older address with a path, such as `/work`, still works. Keep it.
 - **They don't, or don't know:** use `https://mcp.corsair.dev/mcp`. Its sign-in
-  makes an account if they need one and asks which link to use.
+  makes an account if they need one.
 
 Add the server to the client you're running in, with that URL in place of
 `<URL>`. The sign-in belongs to your person: a browser opens, they sign in to

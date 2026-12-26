@@ -61,3 +61,20 @@ describe('lug handles', () => {
 		assert.equal(url.searchParams.get('redirect'), '/me?handle=pranay');
 	});
 });
+
+it('honors the configured Hub for a handle-only claim', () => {
+	const url = new URL(
+		hubLugClaimUrl('sample-name', 'https://hub.example.test/'),
+	);
+	assert.equal(url.origin + url.pathname, 'https://hub.example.test/login');
+	assert.equal(url.searchParams.get('redirect'), '/me?handle=sample-name');
+});
+
+it('keeps claim redirects on the default Hub when the override is empty', () => {
+	for (const hub of ['', '   ', '/']) {
+		assert.equal(
+			hubLugClaimUrl('sample-name', hub),
+			hubLugClaimUrl('sample-name'),
+		);
+	}
+});

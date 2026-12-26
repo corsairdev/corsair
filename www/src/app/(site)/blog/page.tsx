@@ -1,76 +1,79 @@
-import type { Metadata } from 'next';
+import { journal } from '@/components/site/blog/journal';
+import { Archive } from '@/components/site/drawing/details';
+import { StoryArt } from '@/components/site/drawing/prints/illustration';
+import { Cards } from '@/components/site/kit/kit';
+import { count } from '@/components/site/kit/numbers';
+import { Edition, meta } from '@/components/site/shell/edition';
+import { Folio } from '@/components/site/shell/folio';
+import { formatPostDate } from '@/lib/blog';
+import { Posts } from './posts';
+import './blog.css';
 
-import Link from 'next/link';
-
-import { ReadingFrame } from '@/components/site/reading/reading-frame';
-import { formatPostDate, getAllPosts } from '@/lib/blog';
-import { socialMetadata } from '@/lib/social-metadata';
-
-const TITLE = 'Blog: AI agent integrations, MCP and OAuth';
-const DESCRIPTION =
-	'Guides and tested comparisons on connecting AI agents to apps: MCP servers, multi-tenant OAuth, permissions and approvals, and the Corsair open-source SDK.';
-
-export const metadata: Metadata = {
-	title: TITLE,
-	description: DESCRIPTION,
-	alternates: {
-		canonical: '/blog',
-	},
-	...socialMetadata({ title: TITLE, description: DESCRIPTION, path: '/blog' }),
-};
-
-export default async function BlogPage() {
-	const posts = await getAllPosts();
-
-	// A list, not a wall of cards: date, title and one line, split by joints,
-	// so a hundred posts scan in one pass.
+const title = 'The Corsair blog.';
+const lead =
+	'Guides and tests. We connect agents to apps, count what happens and write it down.';
+export const metadata = meta('/blog', title, lead);
+export default async function Page() {
+	const posts = await journal();
 	return (
-		<main>
-			<ReadingFrame
-				toc={[]}
-				head={
-					<>
-						<h1 className="reading-title">Blog</h1>
-						<p className="reading-lede">
-							Thoughts on building integrations for AI agents, shipping
-							multi-tenant OAuth, and growing the Corsair open-source ecosystem.
-						</p>
-						<p className="reading-facts">
-							<span>{posts.length} articles</span>
-						</p>
-					</>
-				}
+		<Edition
+			title={title}
+			lead={lead}
+			kind="Blog"
+			actions={
+				<a className="as-start" href="#articles">
+					Browse {count(posts.length, 'article')}
+				</a>
+			}
+			trail={[['Blog', '/blog']]}
+			art={
+				<div className="ae-picture">
+					<Archive />
+				</div>
+			}
+		>
+			<Folio
+				id="articles"
+				band
+				title="Latest articles."
+				lead="The newest one comes first. Pick a topic, or search for an app."
 			>
-				{posts.length === 0 ? (
-					<p className="reading-note">No articles yet.</p>
-				) : (
-					<ol className="reading-rows">
-						{posts.map((post) => (
-							<li key={post.slug}>
-								<Link
-									href={`/blog/${post.slug}`}
-									className="group grid gap-x-8 gap-y-1 py-5 no-underline sm:grid-cols-[8.5rem_minmax(0,1fr)]"
-								>
-									<time
-										dateTime={post.publishedAt}
-										className="pt-1 font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]"
-									>
-										{formatPostDate(post.publishedAt)}
-									</time>
-									<div className="min-w-0">
-										<h2 className="font-[family-name:var(--font-body)] text-[18px] font-semibold normal-case leading-snug tracking-[-0.01em] text-[var(--read-ink)] group-hover:underline">
-											{post.title}
-										</h2>
-										<span className="mt-1.5 line-clamp-2 max-w-[62ch] text-[15px] leading-relaxed text-[var(--read-muted)]">
-											{post.description}
-										</span>
-									</div>
-								</Link>
-							</li>
-						))}
-					</ol>
-				)}
-			</ReadingFrame>
-		</main>
+				<Posts
+					posts={posts.map((post, i) => ({
+						slug: post.slug,
+						title: post.title,
+						line: post.description,
+						by: formatPostDate(post.publishedAt) + ' · ' + post.author,
+						art: i < 3 ? <StoryArt slug={post.slug} /> : undefined,
+					}))}
+				/>
+			</Folio>
+			<Folio
+				id="start"
+				title="New to Corsair?"
+				lead="These three pages show you what it does before you read about it."
+			>
+				<Cards
+					wide
+					cards={[
+						{
+							href: '/connect',
+							title: 'Set up your first agent',
+							line: 'Add one address to Claude, ChatGPT or Cursor.',
+						},
+						{
+							href: '/use-cases/agents',
+							title: 'Build a support agent',
+							line: 'Code for an agent that reads Slack and writes to GitHub.',
+						},
+						{
+							href: '/compare',
+							title: 'Compare gateways and SDKs',
+							line: 'Corsair next to eight other products, with sources.',
+						},
+					]}
+				/>
+			</Folio>
+		</Edition>
 	);
 }

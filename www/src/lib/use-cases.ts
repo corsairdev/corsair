@@ -38,10 +38,13 @@ export type UseCase = {
 	category: UseCaseCategory;
 	/** The H1. Leads with the words people search for. */
 	title: string;
+	/** A search phrase that stands above the title, small, in the H1. */
+	kicker?: string;
 	/** The page title, 50 characters or fewer (the layout adds " | Corsair"). */
 	metaTitle: string;
 	/** Short name for cards and links. */
 	name: string;
+	firstRun: string;
 	/** One or two sentences: the meta description and the card text. */
 	summary: string;
 	/** Catalog integration ids; the first one is the main app. */
@@ -78,8 +81,9 @@ const TIME_ZONE_FAQ: UseCaseFaq = {
 export const USE_CASES: UseCase[] = [
 	{
 		slug: 'slack-reminders',
+		firstRun: 'Sends a Slack DM',
 		category: 'Daily briefings',
-		title: 'Slack reminders from Claude or ChatGPT, with your calendar in them',
+		title: 'Slack reminders from Claude or ChatGPT',
 		metaTitle: 'Slack Reminders from Claude or ChatGPT',
 		name: 'Slack reminders with your meetings',
 		summary:
@@ -131,22 +135,23 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'summarize-slack-channels',
+		firstRun: 'Chat only',
 		category: 'Team updates',
 		title: 'Summarize Slack channels every morning with Claude',
 		metaTitle: 'Summarize Slack Channels Every Morning',
 		name: 'Morning summary of Slack channels',
 		summary:
-			"Get one Slack message each morning with yesterday's open questions, decisions and anything waiting on you, read from the channels you pick.",
+			'Get one Slack message each morning with new questions, decisions and anything waiting on you, read from the channels you pick.',
 		apps: ['slack'],
 		prompt:
-			"Using Corsair, every weekday at 8:30am New York time read yesterday's messages and threads in #support and #product, then send me one Slack message with: open questions and who asked them, decisions that were made, and anything waiting on me. Link each item to its message.",
+			'Using Corsair, every weekday at 8:30am New York time read messages and replies in #launch since the last successful summary, then send me one Slack message with: open questions and who asked them, decisions that were made, and anything waiting on me. Link each item to its message.',
 		runs: 'Every weekday at 8:30 New York time',
 		operations: [
 			{ app: 'slack', id: 'channels.list', why: 'Finds the channels by name' },
 			{
 				app: 'slack',
 				id: 'channels.getHistory',
-				why: "Reads yesterday's messages",
+				why: 'Reads messages in the selected time window',
 			},
 			{ app: 'slack', id: 'channels.getReplies', why: 'Reads the threads' },
 			{
@@ -154,7 +159,11 @@ export const USE_CASES: UseCase[] = [
 				id: 'messages.getPermalink',
 				why: 'Links each item to its message',
 			},
-			{ app: 'slack', id: 'messages.post', why: 'Sends you the summary' },
+			{
+				app: 'slack',
+				id: 'messages.post',
+				why: 'Sends the scheduled summary only',
+			},
 		],
 		notes: [
 			{
@@ -187,16 +196,17 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'executive-assistant-morning-briefing',
+		firstRun: 'Creates a Gmail draft',
 		category: 'Daily briefings',
-		title:
-			'AI executive assistant: a morning briefing from Gmail and Google Calendar',
+		kicker: 'AI executive assistant',
+		title: 'A morning briefing from Gmail and Google Calendar',
 		metaTitle: 'AI Executive Assistant for Gmail and Calendar',
 		name: 'Morning briefing from Gmail and Calendar',
 		summary:
 			"An email draft waiting for you each morning: today's meetings, the emails that need a reply today, and what changed overnight.",
 		apps: ['gmail', 'googlecalendar'],
 		prompt:
-			"Using Corsair, every weekday at 7:30am New York time write me a briefing and save it as a Gmail draft to myself. Include today's meetings with who's attending, unread emails that need a reply today, and anything from people I'm meeting today. Keep it under 200 words.",
+			"Using Corsair, every weekday at 7:30am New York time write me a briefing and save it as a Gmail draft to myself. Include today's meetings with who's attending, unread emails that need a reply today, and anything from people I'm meeting today. Keep it under 200 words. Do not send.",
 		runs: 'Every weekday at 7:30 New York time',
 		operations: [
 			{
@@ -214,8 +224,8 @@ export const USE_CASES: UseCase[] = [
 		],
 		notes: [
 			{
-				title: 'A draft, not a sent email',
-				body: 'Saving it as a draft means nothing leaves your account. You read it in Gmail like any other email.',
+				title: 'A draft to yourself',
+				body: 'The agent reads the selected messages and saves a draft to you. It does not send email.',
 			},
 			{
 				title: 'Connect the two apps',
@@ -243,18 +253,33 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'draft-gmail-replies-with-claude',
+		firstRun: 'Creates a Gmail draft',
 		category: 'Daily briefings',
-		title: 'Draft Gmail replies with Claude, ready for you to send',
+		title: 'Draft Gmail replies with Claude',
 		metaTitle: 'Draft Gmail Replies with Claude',
 		name: 'Draft replies to unread Gmail',
 		summary:
 			'Your agent reads the unread emails that need an answer and leaves a draft reply in each thread. Nothing is sent until you send it.',
 		apps: ['gmail'],
 		prompt:
-			"Using Corsair, go through my unread Gmail from the last two days. For each email that needs a reply from me, write a short draft reply in the same thread and leave it in Drafts. Don't send anything. Then list which emails you drafted replies for.",
+			"Using Corsair, go through my unread Gmail from the last two days. Skip threads with drafts. Never confirm a time without evidence. For each email that needs a reply from me, write a short draft reply in the same thread and leave it in Drafts. Don't send anything. Then list which emails you drafted replies for.",
 		operations: [
-			{ app: 'gmail', id: 'messages.list', why: 'Finds unread email' },
+			{
+				app: 'gmail',
+				id: 'messages.list',
+				why: 'Finds the named thread or unread batch',
+			},
 			{ app: 'gmail', id: 'threads.get', why: 'Reads each conversation' },
+			{
+				app: 'gmail',
+				id: 'drafts.list',
+				why: 'Checks for drafts in the same thread',
+			},
+			{
+				app: 'gmail',
+				id: 'drafts.get',
+				why: 'Shows an existing draft before stopping',
+			},
 			{
 				app: 'gmail',
 				id: 'drafts.create',
@@ -267,24 +292,24 @@ export const USE_CASES: UseCase[] = [
 				body: 'Drafts keep you in control. Sending is a separate operation, and on a Strict link Corsair asks you first anyway.',
 			},
 			{
-				title: 'A time window',
+				title: 'Time window · Batch only',
 				body: '"The last two days" keeps the run quick. Widen it once you trust the drafts.',
 			},
 			{
-				title: 'Ask for a list',
+				title: 'Draft list · Batch only',
 				body: "The list at the end tells you which drafts to review, so you don't have to open every thread.",
 			},
 		],
 		limits: [
 			'Drafts are written from the thread alone. Tell the agent your usual sign-off or tone if it matters.',
-			'Newsletters and receipts usually need no reply; the agent skips them, but check the list.',
+			'Newsletters and receipts usually need no reply; the agent skips them, but check the batch list.',
 		],
 		faqs: [
 			{
 				id: 'gmail-send-approval',
 				question: 'Can the agent send email without asking me?',
 				answer:
-					'Only if your link allows it. In the default Cautious mode, sending runs right away; put Gmail on a Strict link and every write, including sending, waits for your approval. This prompt asks for drafts only.',
+					'Only if your link allows it. With Cautious or Open, sending runs right away. Set Gmail to Strict and every write, including sending, waits for your approval. This prompt asks for drafts only.',
 			},
 			{
 				id: 'gmail-every-day',
@@ -296,24 +321,29 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'sales-call-prep-hubspot',
+		firstRun: 'Creates a Gmail draft',
 		category: 'Sales',
-		title:
-			'AI sales assistant: prep notes for every call from HubSpot and Gmail',
+		kicker: 'AI sales assistant',
+		title: 'Prep notes for every call from HubSpot and Gmail',
 		metaTitle: 'AI Sales Assistant for HubSpot Call Prep',
 		name: 'Sales call prep from HubSpot',
 		summary:
 			"Before each external meeting, a short prep note: who you're meeting, the company and open deals in HubSpot, and your last emails with them.",
 		apps: ['hubspot', 'googlecalendar', 'gmail'],
 		prompt:
-			"Using Corsair, every weekday at 8am New York time look at today's meetings in my Google Calendar with people outside my company. For each one, find the contact and company in HubSpot, any open deals, and my last email thread with them in Gmail. Save one prep note per meeting as a Gmail draft to myself: who they are, where the deal stands, and what we last talked about.",
+			"Using Corsair, every weekday at 8am New York time look at today's meetings in my Google Calendar with people outside my company. Match each attendee by exact email in HubSpot. Stop on multiple matches. If missing, mark the deal unknown and use only the invite and verified Gmail thread. Otherwise check their company, open deals and last Gmail thread. Save one prep note per meeting as a Gmail draft to myself: who they are, where the deal stands, and what we last talked about. Do not send.",
 		runs: 'Every weekday at 8:00 New York time',
 		operations: [
 			{
 				app: 'googlecalendar',
 				id: 'events.getMany',
-				why: "Finds today's external meetings",
+				why: 'Finds the selected external meetings',
 			},
-			{ app: 'hubspot', id: 'contacts.search', why: 'Finds each attendee' },
+			{
+				app: 'hubspot',
+				id: 'contacts.search',
+				why: 'Matches each attendee by exact email',
+			},
 			{
 				app: 'hubspot',
 				id: 'companies.searchByDomain',
@@ -347,7 +377,7 @@ export const USE_CASES: UseCase[] = [
 			},
 		],
 		limits: [
-			'A contact missing from HubSpot gets a note from the calendar invite and email alone.',
+			'If no contact matches, use the invite and verified email only. Mark the deal unknown. Stop if several contacts match.',
 			'It reads deals your HubSpot user can see; team permissions in HubSpot still apply.',
 		],
 		faqs: [
@@ -363,19 +393,35 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'github-issues-to-linear',
+		firstRun: 'Creates a ticket and comments on GitHub',
 		category: 'Engineering',
-		title: 'Linear GitHub integration: send new GitHub issues to Linear',
+		kicker: 'Linear GitHub integration',
+		title: 'Send new GitHub issues to Linear',
 		metaTitle: 'Linear GitHub Integration for New Issues',
 		name: 'New GitHub issues into Linear',
 		summary:
 			'When someone opens an issue in your GitHub repo, a Linear issue is created in the right team with a summary, and each issue links to the other.',
 		apps: ['github', 'linear'],
 		prompt:
-			'Using Corsair, whenever a new issue is opened in our GitHub repo acme/api, create a Linear issue in the Platform team with the same title, a one-line summary and a link to the GitHub issue. Then comment on the GitHub issue with the Linear link.',
+			'Using Corsair, whenever a new issue is opened in our GitHub repo northpine/desk, search Linear for the canonical issue URL and read GitHub comments. If already tracked, offer only a missing backlink and stop. Otherwise create a Linear issue in the Platform team with the same title, a one-line summary and a link to the GitHub issue. Then comment on the GitHub issue with the Linear link.',
 		runs: 'When a GitHub issue is opened',
 		operations: [
 			{ app: 'github', id: 'issues.get', why: 'Reads the new issue' },
-			{ app: 'linear', id: 'teams.list', why: 'Finds the Platform team' },
+			{
+				app: 'github',
+				id: 'comments.listForIssue',
+				why: 'Checks for an existing Linear link',
+			},
+			{
+				app: 'linear',
+				id: 'issues.search',
+				why: 'Searches for the canonical GitHub URL before creation',
+			},
+			{
+				app: 'linear',
+				id: 'teams.list',
+				why: 'Finds the selected Linear team',
+			},
 			{ app: 'linear', id: 'issues.create', why: 'Creates the Linear issue' },
 			{
 				app: 'github',
@@ -386,7 +432,7 @@ export const USE_CASES: UseCase[] = [
 		notes: [
 			{
 				title: 'Name the repo and the team',
-				body: '"acme/api" and "the Platform team" leave nothing to guess. Use your own names.',
+				body: '"northpine/desk" and "the Platform team" leave nothing to guess. Use your own names.',
 			},
 			{
 				title: 'Link both ways',
@@ -412,21 +458,22 @@ export const USE_CASES: UseCase[] = [
 				id: 'github-linear-existing',
 				question: 'Can it move issues that are already open?',
 				answer:
-					'Yes, as a one-off: ask "create Linear issues for the open GitHub issues in acme/api labeled bug" without the "whenever" part.',
+					'Yes. Run the one-time prompt for each open issue. Check for an existing ticket and comment first.',
 			},
 		],
 	},
 	{
 		slug: 'github-pull-request-digest-slack',
+		firstRun: 'Posts to Slack',
 		category: 'Engineering',
-		title: 'Weekly GitHub pull request digest in Slack, written by Claude',
+		title: 'Weekly GitHub pull request digest in Slack',
 		metaTitle: 'Weekly GitHub Pull Request Digest in Slack',
 		name: 'Weekly pull request digest in Slack',
 		summary:
-			"Every Monday, one Slack post with last week's merged pull requests and the ones waiting on review for too long.",
+			"Every Monday, one Slack post with last week's merged pull requests and those open over three days, with review status checked separately.",
 		apps: ['github', 'slack'],
 		prompt:
-			'Using Corsair, every Monday at 9am New York time list the pull requests in acme/web that were merged last week and the ones that have been open for more than three days. Post them in #engineering in Slack, grouped as "Shipped" and "Waiting on review", with links and authors.',
+			'Using Corsair, every Monday at 9am New York time list the pull requests in northpine/desk that were merged last week and the ones that have been open for more than three days. Post them in #engineering in Slack, grouped as "Merged" and "Open over three days", with links, authors and verified review status.',
 		runs: 'Every Monday at 9:00 New York time',
 		operations: [
 			{
@@ -444,11 +491,11 @@ export const USE_CASES: UseCase[] = [
 		notes: [
 			{
 				title: 'Two groups',
-				body: '"Shipped" is for the team\'s morale; "Waiting on review" is the part that gets things moving.',
+				body: 'Keep merged work separate from older open pull requests.',
 			},
 			{
 				title: 'A threshold',
-				body: '"Open for more than three days" keeps the waiting list to the ones that need a nudge.',
+				body: 'Adjust the three-day cutoff to your team’s review cycle.',
 			},
 			{
 				title: 'One channel',
@@ -456,7 +503,7 @@ export const USE_CASES: UseCase[] = [
 			},
 		],
 		limits: [
-			'One repo per line works best. For several repos, name each one.',
+			'Run once per repository.',
 			'It reads repos the GitHub account you connected can see.',
 		],
 		faqs: [
@@ -472,6 +519,7 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'slack-thread-to-linear-issue',
+		firstRun: 'Creates a ticket and replies in Slack',
 		category: 'Engineering',
 		title: 'Turn a Slack thread into a Linear issue with Claude',
 		metaTitle: 'Turn Slack Threads into Linear Issues',
@@ -480,14 +528,23 @@ export const USE_CASES: UseCase[] = [
 			'Paste a Slack thread link and get a Linear issue with a clear title, the problem in two sentences and a link back to the conversation.',
 		apps: ['slack', 'linear'],
 		prompt:
-			'Using Corsair, read this Slack thread: <paste the thread link>. Create a Linear issue in the Product team with a short title, the problem in two sentences, what people suggested, and a link to the thread. Then reply in the thread with the Linear link.',
+			'Using Corsair, read this Slack thread: <paste the thread link>. Search Linear for the parent permalink and check replies. If already linked, report both and stop. If only the ticket exists, ask before replying and stop. Otherwise create a Linear issue in the Product team with a short title, the problem in two sentences, what people suggested, and a link to the thread. Then reply in the thread with the Linear link.',
 		operations: [
 			{
 				app: 'slack',
 				id: 'channels.getReplies',
 				why: 'Reads the whole thread',
 			},
-			{ app: 'linear', id: 'teams.list', why: 'Finds the Product team' },
+			{
+				app: 'linear',
+				id: 'teams.list',
+				why: 'Finds the selected Linear team',
+			},
+			{
+				app: 'linear',
+				id: 'issues.search',
+				why: 'Searches for the parent Slack permalink before creation',
+			},
 			{ app: 'linear', id: 'issues.create', why: 'Creates the issue' },
 			{
 				app: 'slack',
@@ -506,7 +563,7 @@ export const USE_CASES: UseCase[] = [
 			},
 			{
 				title: 'Close the loop',
-				body: 'The reply in the thread tells everyone it is tracked, so nobody files it twice.',
+				body: 'Check for an existing reply before posting the ticket link.',
 			},
 		],
 		limits: [
@@ -524,6 +581,7 @@ export const USE_CASES: UseCase[] = [
 	},
 	{
 		slug: 'weekly-update-notion-from-linear',
+		firstRun: 'Creates a Notion page',
 		category: 'Team updates',
 		title: 'Weekly project update in Notion, written from Linear',
 		metaTitle: 'Weekly Notion Update Written from Linear',
@@ -532,18 +590,32 @@ export const USE_CASES: UseCase[] = [
 			'Every Friday, a new Notion page with what the team finished, started and is blocked on this week, grouped by Linear project.',
 		apps: ['linear', 'notion'],
 		prompt:
-			'Using Corsair, every Friday at 4pm New York time write this week\'s update for the Platform team from Linear: issues completed, issues started, and anything blocked, grouped by project. Add it as a new page called "Week of <date>" under the "Weekly updates" page in Notion.',
+			'Using Corsair, every Friday at 4pm New York time write this week\'s update for the Platform team from Linear: issues completed, issues started, and anything blocked, grouped by project. Check the exact parent for the Monday child first. If found, read its body, show missing blocks and request approval before appending only those blocks. Otherwise add it as a new page called "Week of <date>" under the "Weekly updates" page in Notion.',
 		runs: 'Every Friday at 16:00 New York time',
 		operations: [
 			{ app: 'linear', id: 'issues.list', why: "Reads the week's issues" },
 			{ app: 'linear', id: 'projects.list', why: 'Groups them by project' },
 			{
 				app: 'notion',
-				id: 'pages.searchPage',
-				why: 'Finds the "Weekly updates" page',
+				id: 'pages.get',
+				why: 'Verifies the parent page from the supplied link',
+			},
+			{
+				app: 'notion',
+				id: 'blocks.getManyChildBlocks',
+				why: 'Checks direct child pages for the exact Monday title',
+			},
+			{
+				app: 'notion',
+				id: 'pages.getMarkdown',
+				why: 'Reads the existing update to compare sections before any repair',
 			},
 			{ app: 'notion', id: 'pages.createPage', why: 'Creates the new update' },
-			{ app: 'notion', id: 'blocks.appendBlock', why: 'Writes the sections' },
+			{
+				app: 'notion',
+				id: 'blocks.appendBlock',
+				why: 'Adds sections to a new page or approved missing blocks to an existing page',
+			},
 		],
 		notes: [
 			{

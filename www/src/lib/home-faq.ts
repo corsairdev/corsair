@@ -1,6 +1,10 @@
-// The homepage FAQ. Also rendered into /index.md.
+import { number } from '@/components/site/kit/numbers';
+import { credits, monthly, plans } from './plans';
 
-export const FAQ_ITEMS = [
+const { free, pro, team } = plans;
+
+/** What people search for about MCP gateways. The homepage shows these too. */
+export const GATEWAY_FAQ = [
 	{
 		id: 'what-is-a-gateway',
 		question: 'What is an MCP gateway?',
@@ -38,11 +42,16 @@ export const FAQ_ITEMS = [
 		answer:
 			"It depends on who runs it. Corsair is hosted: apps come already wired up and every agent gets the same URL. Docker's and Microsoft's open-source gateways run on your own machines with your own MCP servers and credentials. Kong, TrueFoundry and Traefik suit platform teams putting many internal MCP servers behind single sign-on and company-wide policy.",
 	},
+] as const;
+
+/** The questions of the homepage as markdown (/index.md). */
+export const FAQ_ITEMS = [
+	...GATEWAY_FAQ,
 	{
 		id: 'what-is-it',
 		question: 'What is an MCP URL?',
 		answer:
-			'One address, such as yourname.lug.dev/work, that you add to Claude, ChatGPT, Cursor, Codex or any MCP client. Behind it are the apps you connected to Corsair. The agent sees a short list of tools and looks up an app’s operations only when it needs them, so 1,000+ apps don’t fill its context window.',
+			'One address, such as yourname.lug.dev, that you add to Claude, ChatGPT, Cursor, Codex or any MCP client. Behind it are the apps you connected to Corsair. The agent sees a short list of tools and looks up an app’s operations only when it needs them, so 1,700+ apps don’t fill its context window.',
 		link: { href: '/#how-it-works', label: 'How it works' },
 	},
 	{
@@ -68,8 +77,7 @@ export const FAQ_ITEMS = [
 	{
 		id: 'cost',
 		question: 'What does it cost?',
-		answer:
-			"It's free for 30 connections, unlimited app actions and 1,000 credits a month. Pro is $20 a month for unlimited connections and 20,000 credits, plus integration sharing and governance. Team is $99 a month for 100,000 credits. YC companies can get Team free for up to 24 months, and startups that raised under $5M and are under 2 years old for 6.",
+		answer: `It's free for ${free.connections} connections, unlimited app actions and ${credits(free)}. Pro is ${monthly(pro)} for unlimited connections and ${number(pro.credits)} credits, plus integration sharing and governance. Team is ${monthly(team)} for ${number(team.credits)} credits. YC companies can get Team free for up to 24 months, and startups that raised under $5M and are under 2 years old for 6.`,
 		link: { href: '/#pricing', label: 'See the plans' },
 	},
 	{

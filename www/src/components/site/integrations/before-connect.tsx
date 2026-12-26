@@ -1,0 +1,43 @@
+import type { ConnectFact } from '@/lib/connect-facts';
+import { CONNECT_FACTS_CHECKED } from '@/lib/connect-facts';
+import { Facts } from '../kit/kit';
+import { Chapter } from '../shell/edition';
+
+/** Plan, account, limits and the usual mistake, each with the page that says so. */
+export function BeforeYouConnect({
+	name,
+	facts,
+}: {
+	name: string;
+	facts: ConnectFact[];
+}) {
+	return (
+		<Chapter
+			id="before-you-connect"
+			title={'What to know before you connect ' + name + '.'}
+			intro={<p>Checked on {CONNECT_FACTS_CHECKED}.</p>}
+		>
+			<Facts
+				facts={facts.map(({ label, text, source }) => [
+					label,
+					<>
+						{text}
+						{source && (
+							<>
+								{' '}
+								<a
+									className="ae-source"
+									href={source}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{new URL(source).hostname.replace(/^www\./, '')}
+								</a>
+							</>
+						)}
+					</>,
+				])}
+			/>
+		</Chapter>
+	);
+}
