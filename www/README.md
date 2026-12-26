@@ -52,7 +52,7 @@ The first paragraph.
 ![What the picture shows](./setup.png "An optional caption")
 ```
 
-Only `description` and the title are needed. The file's name is the post's address, unless it has a `slug`. All fields are in `postInput` (`src/lib/blog-publish.ts`).
+A post needs a `description`, a title and some text. The rest can be left out. The file's name is the post's address, unless it has a `slug`. All fields are in `postInput` (`src/lib/blog-publish.ts`).
 
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````), tables and images; anything else is refused with a message that names it.
 

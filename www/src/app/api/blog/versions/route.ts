@@ -17,19 +17,25 @@ export async function GET(request: Request) {
 
 	const slug = new URL(request.url).searchParams.get('slug') ?? '';
 	const { id, post, savedAt } = blogPostVersion;
-	const kept = await db
-		.select({ id, post, replacedAt: savedAt })
-		.from(blogPostVersion)
-		.where(
-			and(
-				eq(blogPostVersion.slug, slug),
-				// The posts that came from Sanity also keep their Sanity record, which
-				// is not a row of blog_post.
-				sql`${post} ? 'updated_at'`,
-			),
-		)
-		.orderBy(desc(id))
-		.limit(50);
+	const last50 = (wasDraft: boolean) =>
+		db
+			.select({ id, post, replacedAt: savedAt })
+			.from(blogPostVersion)
+			.where(
+				and(
+					eq(blogPostVersion.slug, slug),
+					// The posts that came from Sanity also keep their Sanity record, which
+					// is not a row of blog_post.
+					sql`${post} ? 'updated_at'`,
+					sql`(${post} ? 'live') = ${wasDraft}`,
+				),
+			)
+			.orderBy(desc(id))
+			.limit(50);
+	// On their own, so many drafts don't push out what readers saw.
+	const kept = (await Promise.all([last50(false), last50(true)]))
+		.flat()
+		.sort((a, b) => b.id - a.id);
 
 	return Response.json({
 		versions: kept.map((version) => ({
