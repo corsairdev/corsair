@@ -48,10 +48,6 @@ const nextConfig: NextConfig = {
 	},
 	images: {
 		remotePatterns: [
-			{
-				protocol: 'https',
-				hostname: 'cdn.sanity.io',
-			},
 			// corsair.dev/built-with: each project's screenshot, kept in the awesome-corsair repo.
 			{
 				protocol: 'https',
