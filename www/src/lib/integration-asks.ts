@@ -60,6 +60,12 @@ const ASKS: Record<string, string[]> = {
 		'Create a folder called Client notes.',
 		'Share the Launch plan doc with maria@example.com as a viewer.',
 	],
+	splitwise: [
+		'Who owes me money on Splitwise, and how much?',
+		'Add a $64 dinner to the Lisbon trip group and split it equally.',
+		"List last month's expenses in the Flat 4B group.",
+		'Show the balances in the Lisbon trip group.',
+	],
 };
 
 export function integrationAsks(id: string): string[] {
