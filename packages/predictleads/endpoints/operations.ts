@@ -2,13 +2,14 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
-import type { PredictleadsRequest } from '../client';
+import type { PredictleadsCallContext, PredictleadsRequest } from '../client';
 import {
 	makePredictleadsHeaderPagedRequest,
 	makePredictleadsRequest,
 	PREDICTLEADS_UPLOAD_MAX_BYTES,
 } from '../client';
 import type { PredictleadsContext } from '../index';
+import { explainRefusal, withRenewal } from '../signin';
 import type { PredictleadsOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -408,11 +409,23 @@ export function createPredictleadsOperation<Id extends PredictleadsOperationId>(
 			request.mediaType = operation.bodyMediaType;
 		}
 
+		const send = async <T>(
+			run: (caller: PredictleadsCallContext) => Promise<T>,
+		) => {
+			try {
+				return await withRenewal(ctx, (key) => run({ ...ctx, key }));
+			} catch (error) {
+				throw explainRefusal(ctx, error);
+			}
+		};
+
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
-			const binary = await makePredictleadsRequest(ctx, request);
+			const binary = await send((caller) =>
+				makePredictleadsRequest(caller, request),
+			);
 			if (!isBinaryResponse(binary))
 				throw new Error('Predictleads returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
@@ -427,7 +440,9 @@ export function createPredictleadsOperation<Id extends PredictleadsOperationId>(
 				Accept: 'text/plain, text/markdown, */*',
 				...headers,
 			};
-			const binary = await makePredictleadsRequest(ctx, request);
+			const binary = await send((caller) =>
+				makePredictleadsRequest(caller, request),
+			);
 			if (!isBinaryResponse(binary))
 				throw new Error('Predictleads returned no body');
 			// A text route answers text; an HTML page is a proxy or login page.
@@ -446,21 +461,24 @@ export function createPredictleadsOperation<Id extends PredictleadsOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than Predictleads (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makePredictleadsRequest(ctx, request));
+			decodeMaybeEmpty(
+				id,
+				await send((caller) => makePredictleadsRequest(caller, request)),
+			);
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;
-			const page = await makePredictleadsHeaderPagedRequest(
-				ctx,
-				request,
-				paging.header,
+			const page = await send((caller) =>
+				makePredictleadsHeaderPagedRequest(caller, request, paging.header),
 			);
 			response = {
 				[paging.items]: page.body,
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
 		} else {
-			let result = await makePredictleadsRequest(ctx, request);
+			let result = await send((caller) =>
+				makePredictleadsRequest(caller, request),
+			);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Predictleads answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {

@@ -5,12 +5,14 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { createHeaderBuilder, requireCredentials } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -32,15 +34,20 @@ import {
 } from './webhooks';
 
 export type PredictleadsPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: your PredictLeads API key and token. `managed`: sign in with
+	 * PredictLeads through Corsair.
+	 */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/** API key from the PredictLeads subscription page. */
 	key?: string;
 	/** API token paired with the key. */
 	apiToken?: string;
-	/** Defaults to direct authentication using both provider headers. */
+	/** For an API key. Defaults to direct authentication using both provider headers. */
 	authMode?: 'headers' | 'client_credentials';
 	/**
 	 * For the default tenant, override the PredictLeads API base URL, for example to use a proxy.
+	 * A sign-in ignores it: its token only goes to PredictLeads.
 	 */
 	baseUrl?: string;
 	/**
@@ -54,10 +61,27 @@ export type PredictleadsPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof predictleadsEndpointsNested>;
 };
 
-/** Each connected account has an API key and its corresponding token. */
+/** Each connected account has an API key and its corresponding token, or a sign-in. */
 export const predictleadsAuthConfig = {
 	api_key: { account: ['api_token'] },
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/**
+ * PredictLeads' sign-in (OAuth 2.0 authorization code, PKCE), one of the two
+ * ways its API docs list: https://docs.predictleads.com/v3. The scopes and
+ * `resource` (the site its REST API is on) come from
+ * https://predictleads.com/.well-known/oauth-protected-resource.
+ */
+const PREDICTLEADS_OAUTH = {
+	providerName: 'PredictLeads',
+	authUrl: 'https://oauth.predictleads.com/authorization',
+	tokenUrl: 'https://oauth.predictleads.com/token',
+	scopes: ['openid', 'api__read', 'api__write'],
+	authParams: { resource: 'https://predictleads.com' },
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
 
 export type PredictleadsContext = CorsairPluginContext<
 	typeof PredictleadsSchema,
@@ -130,6 +154,7 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 		webhookSchemas: predictleadsWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		authConfig: predictleadsAuthConfig,
+		oauthConfig: PREDICTLEADS_OAUTH,
 		endpointMeta: predictleadsEndpointMeta,
 		endpointSchemas: predictleadsEndpointSchemas,
 		pluginWebhookMatcher: matchPredictleadsWebhook,
@@ -159,6 +184,20 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 					throw new AuthMissingError('predictleads', 'webhook_signature');
 				}
 				return secret;
+			}
+			// A sign-in never falls back to a key from the options.
+			if (ctx.authType === 'managed') {
+				const pack = (accessToken: string) =>
+					JSON.stringify({ Authorization: `Bearer ${accessToken}` });
+				const accessToken = await resolveManagedAccessToken(
+					ctx,
+					'predictleads',
+				);
+				// A renewed token is sent the same way as the first one.
+				const target = ctx as { _refreshAuth?: () => Promise<string> };
+				const renew = target._refreshAuth;
+				if (renew) target._refreshAuth = async () => pack(await renew());
+				return pack(accessToken);
 			}
 			const [key, token] = await Promise.all([
 				local?.key ?? tryGetStoredKey(() => ctx.keys?.get_api_key()),
