@@ -1574,6 +1574,46 @@ it('keeps a subtitle clear of the other content', () => {
 	);
 });
 
+it('never puts a subtitle and content in one place, whatever layout is named', () => {
+	for (const layout of [
+		'Title Slide',
+		'Title and Content',
+		'Section Header',
+		'Two Content',
+		'Title Only',
+	])
+		for (const more of [
+			{ body: 'Main' },
+			{ table: [['a'], ['b']] },
+			{ body: 'x', rightBody: 'y' },
+		]) {
+			const deck = newDeck({ title: 'T', subtitle: 'S', ...more, layout });
+			const boxes = deck
+				.view(slide(deck, 1), 1)
+				.shapes.map((s) => s.box ?? { x: 0, y: 0, width: 0, height: 0 });
+			for (const [i, a] of boxes.entries())
+				for (const b of boxes.slice(i + 1))
+					expect(
+						a.x + a.width <= b.x + 0.02 ||
+							b.x + b.width <= a.x + 0.02 ||
+							a.y + a.height <= b.y + 0.02 ||
+							b.y + b.height <= a.y + 0.02,
+					).toBe(true);
+		}
+	const low = Deck.open(
+		patch(deckOf([]), 'ppt/slideLayouts/slideLayout1.xml', (xml) =>
+			xml.replace('y="3703320"', 'y="5600000"'),
+		),
+	);
+	expect(() =>
+		addSlide(
+			low,
+			{ title: 'T', subtitle: 'S', body: 'x', layout: 'Title Slide' },
+			null,
+		),
+	).toThrow('no room for content');
+});
+
 it('gives text in an emptied box or cell the font it had', () => {
 	const deck = newDeck({ title: 'T', table: [['a'], ['']] });
 	const part = slide(deck, 1);

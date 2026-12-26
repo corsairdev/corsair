@@ -348,6 +348,8 @@ function pickLayout(
 
 /** The space kept free at the edges when the layout says nothing, as a part of the slide's width. */
 const MARGIN = 0.06;
+/** The least height content can be put in, as a part of the slide's. */
+const LEAST_ROOM = 0.08;
 
 function looseTitleRect(deck: Deck): Rect {
 	const { w, h } = deck.size();
@@ -376,15 +378,17 @@ function regionsOf(
 		.sort((a, b) => area(b.rect) - area(a.rect))
 		.slice(0, columns)
 		.sort((a, b) => a.rect.x - b.rect.x || a.rect.y - b.rect.y);
-	if (slots.length === columns) return slots;
+	if (columns === 0 || slots.length === columns) return slots;
 	const only = slots[0];
 	const size = deck.size();
 	const margin = Math.round(size.w * MARGIN);
 	const bottoms = above.flatMap((rect) => (rect ? [rect.y + rect.h] : []));
-	const top =
-		bottoms.length > 0
-			? Math.min(Math.max(...bottoms) + GAP / 2, Math.round(size.h * 0.8))
-			: margin;
+	const top = bottoms.length > 0 ? Math.max(...bottoms) + GAP / 2 : margin;
+	if (!only && size.h - top - margin < size.h * LEAST_ROOM) {
+		throw new PptxFormatError(
+			`The layout "${layout.name}" has no room for content under its title. Name another layout.`,
+		);
+	}
 	const whole = only?.rect ?? {
 		x: margin,
 		y: top,
@@ -439,7 +443,10 @@ export function addSlide(
 	// content it is the first line, unless the layout asked for has the place.
 	let { subtitle } = content;
 	const fuller = text.length > 0 || right || table || content.image;
-	if (subtitle !== undefined && fuller && content.layout === undefined) {
+	const hasPlace =
+		content.layout !== undefined &&
+		pickLayout(deck, content, 0, undefined).subtitle !== null;
+	if (subtitle !== undefined && fuller && !hasPlace) {
 		text.unshift(...plain(subtitle));
 		subtitle = undefined;
 	}
