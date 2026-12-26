@@ -6,6 +6,17 @@ description: "Schedule and manage social posts, validate media, inspect connecte
 
 Use **Zernio** through Corsair: one client, typed API calls, and incoming webhooks.
 
+Connect with an API key or by signing in with Zernio. Each connection uses one of the two, never both.
+
+| | API key | Sign-in |
+| --- | --- | --- |
+| What it reaches | What the key allows | One workspace, with the access you leave on at sign-in |
+| If an area is off or read-only | Not asked | The call is refused; the error names the area to allow |
+| Webhooks | `webhookEndpoints.*` operations work | They need "Contacts and webhooks" set to "Read and write" |
+| How long it lasts | Until you revoke it | It renews by itself. After 30 days without a call, sign in again |
+
+Deliveries are checked with the webhook's own secret either way.
+
 Find a target with `profiles.list` and `accounts.list`. To try publishing safely, call `posts.create` with `isDraft: true`. For signed deliveries, give `webhookEndpoints.create` a `secret` and pass that same value to `zernio({ webhookSecret })` or store it as the account’s `webhook_signature`.
 
 **What you get:**
@@ -67,13 +78,39 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Zernio API key before the first call: `pnpm corsair setup --plugin=zernio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Zernio credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 zernio()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Sign in with Zernio through Corsair Hub, pick a workspace and choose the access, with no key to paste. It works once Hub offers Zernio sign-in. Until then, use an API key or your own OAuth client.
+
+```ts
+zernio({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Register a client once, as in the [Zernio quickstart](https://docs.zernio.com/oauth/quickstart): your callback URL in `redirect_uris`, `"token_endpoint_auth_method": "client_secret_post"` and `"scope": "posts:read posts:write accounts:read accounts:write automations:read automations:write email"`. Save the `client_id` and `client_secret` it returns; Zernio shows them once.
+
+```ts
+zernio({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

@@ -5,10 +5,28 @@ displayName: Zernio
 domain: zernio.com
 description: "Schedule and manage social posts, validate media, inspect connected profiles and accounts, and track delivery with webhooks."
 recommendedAuth: api_key
+authInstructions:
+  managed: Sign in with Zernio through Corsair Hub, pick a workspace and choose the access, with no key to paste. It works
+    once Hub offers Zernio sign-in. Until then, use an API key or your own OAuth client.
+  oauth_2: 'Register a client once, as in the [Zernio quickstart](https://docs.zernio.com/oauth/quickstart): your callback URL
+    in `redirect_uris`, `"token_endpoint_auth_method": "client_secret_post"` and
+    `"scope": "posts:read posts:write accounts:read accounts:write automations:read automations:write email"`. Save the
+    `client_id` and `client_secret` it returns; Zernio shows them once.'
 connect:
   check:
     op: posts.list
 overviewNote: |
+  Connect with an API key or by signing in with Zernio. Each connection uses one of the two, never both.
+
+  | | API key | Sign-in |
+  | --- | --- | --- |
+  | What it reaches | What the key allows | One workspace, with the access you leave on at sign-in |
+  | If an area is off or read-only | Not asked | The call is refused; the error names the area to allow |
+  | Webhooks | `webhookEndpoints.*` operations work | They need "Contacts and webhooks" set to "Read and write" |
+  | How long it lasts | Until you revoke it | It renews by itself. After 30 days without a call, sign in again |
+
+  Deliveries are checked with the webhook's own secret either way.
+
   Find a target with `profiles.list` and `accounts.list`. To try publishing safely, call `posts.create` with `isDraft: true`. For signed deliveries, give `webhookEndpoints.create` a `secret` and pass that same value to `zernio({ webhookSecret })` or store it as the account’s `webhook_signature`.
 examples:
   read:

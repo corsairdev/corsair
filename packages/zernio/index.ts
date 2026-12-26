@@ -5,12 +5,14 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	zernioEndpointMeta as generatedEndpointMeta,
@@ -34,7 +36,11 @@ import { ZernioSchema } from './schema';
 import { zernioWebhookContract } from './webhooks/contract';
 
 export type ZernioPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: a Zernio API key. `managed`: sign in with Zernio through
+	 * Corsair. `oauth_2`: sign in through your own Zernio OAuth client.
+	 */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** A Zernio API key for your publishing workspace. */
 	key?: string;
 	/** Secret configured on the Zernio webhook endpoint. */
@@ -46,10 +52,36 @@ export type ZernioPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof zernioEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/** One API key or sign-in per connected account, sent in the `Authorization` header. */
 export const zernioAuthConfig = {
 	api_key: {},
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/**
+ * Connect with Zernio (OAuth 2.1, PKCE): https://docs.zernio.com/oauth. The
+ * scopes are the ones this plugin's operations list in Zernio's OpenAPI spec
+ * (`x-oauth-scopes`), plus `email` to name the account. Webhooks are under
+ * `automations`.
+ */
+const ZERNIO_OAUTH = {
+	providerName: 'Zernio',
+	authUrl: 'https://zernio.com/oauth/authorize',
+	tokenUrl: 'https://zernio.com/api/oauth/token',
+	scopes: [
+		'posts:read',
+		'posts:write',
+		'accounts:read',
+		'accounts:write',
+		'automations:read',
+		'automations:write',
+		'email',
+	],
+	tokenAuthMethod: 'body',
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
 
 export type ZernioContext = CorsairPluginContext<
 	typeof ZernioSchema,
@@ -117,6 +149,7 @@ export function zernio<const T extends ZernioPluginOptions>(
 		webhookSchemas: zernioWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		authConfig: zernioAuthConfig,
+		oauthConfig: ZERNIO_OAUTH,
 		endpointMeta: zernioEndpointMeta,
 		endpointSchemas: zernioEndpointSchemas,
 		pluginWebhookMatcher: matchZernioWebhook,
@@ -140,6 +173,17 @@ export function zernio<const T extends ZernioPluginOptions>(
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
 				if (!secret) throw new AuthMissingError('zernio', 'webhook_signature');
 				return secret;
+			}
+			// A sign-in never falls back to a key from the options.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'zernio');
+			}
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'zernio',
+					tokenUrl: ZERNIO_OAUTH.tokenUrl,
+					tokenAuthMethod: ZERNIO_OAUTH.tokenAuthMethod,
+				});
 			}
 			if (options.key) return options.key;
 
