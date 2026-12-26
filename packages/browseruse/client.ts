@@ -170,15 +170,15 @@ export async function send(
 	path: string,
 	{ stops, ...options }: SendOptions = {},
 ): ReturnType<typeof requestBrowserUse> {
-	const id = createHash('sha256').update(ctx.key).digest('hex');
-	let lookup = regions.get(id);
-	if (!lookup && stops) {
+	if (stops) {
 		const { result, error } = await inEitherRegion((region) =>
 			requestBrowserUse(path, ctx.key, { ...options, region }),
 		);
 		if (error) throw error;
 		return result;
 	}
+	const id = createHash('sha256').update(ctx.key).digest('hex');
+	let lookup = regions.get(id);
 	if (!lookup) {
 		if (regions.size >= MAX_REGIONS) regions.clear();
 		lookup = findRegion(ctx.key);

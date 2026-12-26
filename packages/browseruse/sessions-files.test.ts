@@ -603,6 +603,20 @@ describe('Browser Use regions', () => {
 			expect(calls()).toEqual([`POST ${API}${cancel}`, `POST ${EU}${cancel}`]);
 		}
 
+		// Nor do they wait for the lookup of another call, here one that hangs.
+		for (const [key, stop] of [
+			['bu_hangs_1', endpoints.runsCancel],
+			['bu_hangs_2', endpoints.browsersStop],
+		] as const) {
+			mockFetch.mockReset();
+			mockFetch.mockReturnValueOnce(new Promise(() => {}));
+			void endpoints.runsList(own(key), {});
+			mockFetch.mockResolvedValueOnce(json({ detail: 'not found' }, 404));
+			await expect(stop(own(key), { id: ID })).rejects.toMatchObject({
+				status: 404,
+			});
+		}
+
 		// The answer of the US counts when the EU refuses the key.
 		mockFetch.mockReset();
 		mockFetch.mockResolvedValueOnce(down()).mockResolvedValueOnce(refused());
