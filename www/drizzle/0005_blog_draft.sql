@@ -12,6 +12,9 @@ BEGIN
 
 	IF TG_OP = 'DELETE' THEN
 		INSERT INTO blog_post_version (slug, post) VALUES (OLD.slug, to_jsonb(OLD) - 'draft');
+		IF OLD.draft IS NOT NULL THEN
+			INSERT INTO blog_post_version (slug, post) VALUES (OLD.slug, OLD.draft);
+		END IF;
 		RETURN OLD;
 	END IF;
 
