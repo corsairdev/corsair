@@ -19,6 +19,11 @@ import {
 	browsersGet,
 	browsersList,
 	browsersStop,
+	profilesCreate,
+	profilesDelete,
+	profilesGet,
+	profilesList,
+	profilesUpdate,
 	runsCancel,
 	runsCreate,
 	runsGet,
@@ -85,6 +90,11 @@ export type BrowserUseEndpoints = {
 	browsersGet: BrowserUseEndpoint<'browsersGet'>;
 	browsersList: BrowserUseEndpoint<'browsersList'>;
 	browsersStop: BrowserUseEndpoint<'browsersStop'>;
+	profilesCreate: BrowserUseEndpoint<'profilesCreate'>;
+	profilesGet: BrowserUseEndpoint<'profilesGet'>;
+	profilesList: BrowserUseEndpoint<'profilesList'>;
+	profilesUpdate: BrowserUseEndpoint<'profilesUpdate'>;
+	profilesDelete: BrowserUseEndpoint<'profilesDelete'>;
 	runsCreate: BrowserUseEndpoint<'runsCreate'>;
 	runsGet: BrowserUseEndpoint<'runsGet'>;
 	runsGetStatus: BrowserUseEndpoint<'runsGetStatus'>;
@@ -97,6 +107,13 @@ const browserUseEndpointsNested = {
 		get: browsersGet,
 		list: browsersList,
 		stop: browsersStop,
+	},
+	profiles: {
+		create: profilesCreate,
+		get: profilesGet,
+		list: profilesList,
+		update: profilesUpdate,
+		delete: profilesDelete,
 	},
 	runs: {
 		create: runsCreate,
@@ -122,6 +139,26 @@ export const browserUseEndpointSchemas = {
 	'browsers.stop': {
 		input: BrowserUseEndpointInputSchemas.browsersStop,
 		output: BrowserUseEndpointOutputSchemas.browsersStop,
+	},
+	'profiles.create': {
+		input: BrowserUseEndpointInputSchemas.profilesCreate,
+		output: BrowserUseEndpointOutputSchemas.profilesCreate,
+	},
+	'profiles.get': {
+		input: BrowserUseEndpointInputSchemas.profilesGet,
+		output: BrowserUseEndpointOutputSchemas.profilesGet,
+	},
+	'profiles.list': {
+		input: BrowserUseEndpointInputSchemas.profilesList,
+		output: BrowserUseEndpointOutputSchemas.profilesList,
+	},
+	'profiles.update': {
+		input: BrowserUseEndpointInputSchemas.profilesUpdate,
+		output: BrowserUseEndpointOutputSchemas.profilesUpdate,
+	},
+	'profiles.delete': {
+		input: BrowserUseEndpointInputSchemas.profilesDelete,
+		output: BrowserUseEndpointOutputSchemas.profilesDelete,
 	},
 	'runs.create': {
 		input: BrowserUseEndpointInputSchemas.runsCreate,
@@ -150,7 +187,7 @@ const browserUseEndpointMeta = {
 	'browsers.create': {
 		riskLevel: 'write',
 		description:
-			'POST /browsers — start a cloud browser; returns cdpUrl for Playwright/Puppeteer and a liveUrl',
+			'POST /browsers — start a cloud browser you drive yourself; returns cdpUrl for Playwright/Puppeteer and a liveUrl. An agent run cannot attach to it: set profileId to reuse its login in runs.create',
 	},
 	'browsers.get': {
 		riskLevel: 'read',
@@ -164,10 +201,35 @@ const browserUseEndpointMeta = {
 		riskLevel: 'write',
 		description: 'PATCH /browsers/{id} — stop a browser and refund unused time',
 	},
+	'profiles.create': {
+		riskLevel: 'write',
+		description:
+			'POST /profiles — create a profile that keeps logins (cookies, localStorage) between browsers and agent runs',
+	},
+	'profiles.get': {
+		riskLevel: 'read',
+		description:
+			'GET /profiles/{id} — one profile, with the sites it has cookies for',
+	},
+	'profiles.list': {
+		riskLevel: 'read',
+		description:
+			'GET /profiles — paginated saved login profiles, search by name or userId',
+	},
+	'profiles.update': {
+		riskLevel: 'write',
+		description: 'PATCH /profiles/{id} — change a profile name or userId',
+	},
+	'profiles.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'DELETE /profiles/{id} — permanently delete a profile and the logins saved in it',
+	},
 	'runs.create': {
 		riskLevel: 'write',
 		description:
-			'POST /runs — start a browser agent run for a natural-language task',
+			'POST /runs — start a browser agent run for a natural-language task, in its own browser. For a manual login first: run with keepAlive, a person logs in at the liveUrl from browsers.list({ agentSessionId }), then run again with that sessionId; or pass a logged-in profile in browserSettings.profileId',
 	},
 	'runs.get': {
 		riskLevel: 'read',

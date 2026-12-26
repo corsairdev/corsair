@@ -14,7 +14,7 @@ description: "API reference for the Browser Use plugin in Corsair: every `browse
 
 `browsers.create`
 
-POST /browsers — start a cloud browser; returns cdpUrl for Playwright/Puppeteer and a liveUrl
+POST /browsers — start a cloud browser you drive yourself; returns cdpUrl for Playwright/Puppeteer and a liveUrl. An agent run cannot attach to it: set profileId to reuse its login in runs.create
 
 **Risk:** `write`
 
@@ -26,7 +26,7 @@ await corsair.browseruse.api.browsers.create({ proxyCountryCode: 'us', timeout: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | No | — |
+| `profileId` | `string` | No | Profile from profiles.create or profiles.list. Set it before a person logs in, so later runs can use that login; it cannot be added to a running browser |
 | `proxyCountryCode` | `ad \| ae \| af \| ag \| ai \| al \| am \| an \| ao \| aq \| ar \| as \| at \| au \| aw \| az \| ba \| bb \| bd \| be \| bf \| bg \| bh \| bi \| bj \| bl \| bm \| bn \| bo \| bq \| br \| bs \| bt \| bv \| bw \| by \| bz \| ca \| cc \| cd \| cf \| cg \| ch \| ci \| ck \| cl \| cm \| co \| cr \| cs \| cu \| cv \| cw \| cx \| cy \| cz \| de \| dj \| dk \| dm \| do \| dz \| ec \| ee \| eg \| eh \| er \| es \| et \| fi \| fj \| fk \| fm \| fo \| fr \| ga \| gd \| ge \| gf \| gg \| gh \| gi \| gl \| gm \| gn \| gp \| gq \| gr \| gs \| gt \| gu \| gw \| gy \| hk \| hm \| hn \| hr \| ht \| hu \| id \| ie \| il \| im \| in \| iq \| ir \| is \| it \| je \| jm \| jo \| jp \| ke \| kg \| kh \| ki \| km \| kn \| kp \| kr \| kw \| ky \| kz \| la \| lb \| lc \| li \| lk \| lr \| ls \| lt \| lu \| lv \| ly \| ma \| mc \| md \| me \| mf \| mg \| mh \| mk \| ml \| mm \| mn \| mo \| mp \| mq \| mr \| ms \| mt \| mu \| mv \| mw \| mx \| my \| mz \| na \| nc \| ne \| nf \| ng \| ni \| nl \| no \| np \| nr \| nu \| nz \| om \| pa \| pe \| pf \| pg \| ph \| pk \| pl \| pm \| pn \| pr \| ps \| pt \| pw \| py \| qa \| re \| ro \| rs \| ru \| rw \| sa \| sb \| sc \| sd \| se \| sg \| sh \| si \| sj \| sk \| sl \| sm \| sn \| so \| sr \| ss \| st \| sv \| sx \| sy \| sz \| tc \| td \| tf \| tg \| th \| tj \| tk \| tl \| tm \| tn \| to \| tr \| tt \| tv \| tw \| tz \| ua \| ug \| uk \| us \| uy \| uz \| va \| vc \| ve \| vg \| vi \| vn \| vu \| wf \| ws \| xk \| ye \| yt \| za \| zm \| zw \| null` | No | — |
 | `timeout` | `number` | No | — |
 | `browserScreenWidth` | `number \| null` | No | — |
@@ -273,6 +273,202 @@ await corsair.browseruse.api.browsers.stop({ id: '<browser-id>' });
 
 ---
 
+## Profiles
+
+### create
+
+`profiles.create`
+
+POST /profiles — create a profile that keeps logins (cookies, localStorage) between browsers and agent runs
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.profiles.create({ name: 'alice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Your own id for the person this profile belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null` | No | — |
+| `cookieDomains` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`profiles.delete`
+
+DELETE /profiles/&#123;id&#125; — permanently delete a profile and the logins saved in it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browseruse.api.profiles.delete({ id: '<profile-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`profiles.get`
+
+GET /profiles/&#123;id&#125; — one profile, with the sites it has cookies for
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.profiles.get({ id: '<profile-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null` | No | — |
+| `cookieDomains` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`profiles.list`
+
+GET /profiles — paginated saved login profiles, search by name or userId
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.profiles.list({ query: 'alice', pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `query` | `string \| null` | No | Matches the profile name or userId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalItems` | `number` | Yes | — |
+| `pageNumber` | `number` | Yes | — |
+| `pageSize` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  userId?: string | null,
+  lastUsedAt?: string | null,
+  cookieDomains?: string[] | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`profiles.update`
+
+PATCH /profiles/&#123;id&#125; — change a profile name or userId
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.profiles.update({ id: '<profile-id>', name: 'alice-work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Your own id for the person this profile belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null` | No | — |
+| `cookieDomains` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
 ## Runs
 
 ### cancel
@@ -335,7 +531,7 @@ await corsair.browseruse.api.runs.cancel({ id: '<run-id>' });
 
 `runs.create`
 
-POST /runs — start a browser agent run for a natural-language task
+POST /runs — start a browser agent run for a natural-language task, in its own browser. For a manual login first: run with keepAlive, a person logs in at the liveUrl from browsers.list(&#123; agentSessionId &#125;), then run again with that sessionId; or pass a logged-in profile in browserSettings.profileId
 
 **Risk:** `write`
 
@@ -351,10 +547,10 @@ await corsair.browseruse.api.runs.create({ task: 'Find the top 3 trending repos 
 | `model` | `mimo-v2.6-pro \| mimo-v2.6-flash \| deepseek-v4.1-flash \| glm-5.2 \| grok-4.5 \| grok-4.6 \| glm-5.3-flash \| deepseek-v4-flash-vision \| kimi-k3 \| minimax-m3 \| claude-opus-4.7 \| claude-opus-4.8 \| claude-opus-5 \| claude-opus-5-5 \| claude-fable-5 \| claude-sonnet-5 \| claude-sonnet-5-5 \| gpt-5.5 \| gpt-5.6 \| gpt-6-astra \| gpt-6-sol \| gpt-6.1-sol \| gpt-6-luna \| gpt-5.6-sol \| gpt-5.6-terra \| gpt-5.6-luna \| gemini-3.6-flash \| gemini-3.5-flash \| gemini-3.1-pro \| gemini-3-flash \| bu-ultrafast \| bu-fast` | No | — |
 | `modelParams` | `Record<string, any> \| null` | No | — |
 | `outputSchema` | `Record<string, any> \| null` | No | — |
-| `sessionId` | `string \| null` | No | — |
+| `sessionId` | `string \| null` | No | sessionId of an earlier run, to continue in its open browser. Not a browser id from browsers.create |
 | `workspaceId` | `string \| null` | No | — |
 | `browserSettings` | `object \| null` | No | — |
-| `keepAlive` | `number \| null` | No | — |
+| `keepAlive` | `number \| null` | No | Seconds the browser stays open after the run, for a person to log in or for a follow-up run. Default 120; billed as browser time; free-plan projects always get 120 |
 | `agentmail` | `boolean` | No | — |
 | `agentcardWalletId` | `string \| null` | No | — |
 | `stripeLinkConnectionId` | `string \| null` | No | — |

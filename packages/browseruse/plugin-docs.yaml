@@ -2,6 +2,13 @@ displayName: Browser Use
 description: Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agent runs, behind one API key.
 domain: browser-use.com
 recommendedAuth: api_key
+overviewNote: |
+  Browser Use cannot attach an agent run to a browser started with `browsers.create`, and a browser id is not a `sessionId`. When a person has to log in before the agent works, use one of these:
+
+  - **Keep a run's browser open.** Call `runs.create` with `keepAlive` (seconds) and a task that opens the login page and stops. Get the `liveUrl` from `browsers.list({ agentSessionId })`, using the run's `sessionId`, and let the person log in there. Then call `runs.create` again with that `sessionId`: it continues in the same browser. Free-plan projects always keep a browser for 120 seconds.
+  - **Save the login in a profile.** Call `profiles.create`, start a browser with that `profileId`, and let the person log in at its `liveUrl`. Every later `runs.create` with `browserSettings: { profileId }` starts logged in, for as long as the site accepts the cookies. In the EU region a profile saves only after the browser stops.
+
+  A profile has to be set when a browser starts. A browser that is already open without one can still be driven through its `cdpUrl` with Playwright or Puppeteer. Treat a `liveUrl` and a `cdpUrl` like a password.
 connect:
   check:
     op: browsers.list
@@ -30,6 +37,16 @@ apiExamples:
     call: "{ filterBy: 'active', pageSize: 20 }"
   browsers.stop:
     call: "{ id: '<browser-id>' }"
+  profiles.create:
+    call: "{ name: 'alice' }"
+  profiles.get:
+    call: "{ id: '<profile-id>' }"
+  profiles.list:
+    call: "{ query: 'alice', pageSize: 20 }"
+  profiles.update:
+    call: "{ id: '<profile-id>', name: 'alice-work' }"
+  profiles.delete:
+    call: "{ id: '<profile-id>' }"
   runs.create:
     call: "{ task: 'Find the top 3 trending repos on GitHub today' }"
   runs.get:

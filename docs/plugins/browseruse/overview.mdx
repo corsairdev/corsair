@@ -6,9 +6,16 @@ description: "Stealth cloud browsers you drive over CDP with Playwright or Puppe
 
 Use **Browser Use** through Corsair: one client, typed API calls, local DB sync.
 
+Browser Use cannot attach an agent run to a browser started with `browsers.create`, and a browser id is not a `sessionId`. When a person has to log in before the agent works, use one of these:
+
+- **Keep a run's browser open.** Call `runs.create` with `keepAlive` (seconds) and a task that opens the login page and stops. Get the `liveUrl` from `browsers.list({ agentSessionId })`, using the run's `sessionId`, and let the person log in there. Then call `runs.create` again with that `sessionId`: it continues in the same browser. Free-plan projects always keep a browser for 120 seconds.
+- **Save the login in a profile.** Call `profiles.create`, start a browser with that `profileId`, and let the person log in at its `liveUrl`. Every later `runs.create` with `browserSettings: { profileId }` starts logged in, for as long as the site accepts the cookies. In the EU region a profile saves only after the browser stops.
+
+A profile has to be set when a browser starts. A browser that is already open without one can still be driven through its `cdpUrl` with Playwright or Puppeteer. Treat a `liveUrl` and a `cdpUrl` like a password.
+
 **What you get:**
 
-- 8 typed API operations
+- 13 typed API operations
 - 2 synced entities (`browsers`, `runs`) for fast `.search()` / `.list()`
 
 ## Setup
@@ -65,7 +72,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Browser Use API key before the first call: `pnpm corsair setup --plugin=browseruse --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Browser Use credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 browseruse()

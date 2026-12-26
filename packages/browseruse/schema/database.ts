@@ -46,6 +46,22 @@ export const BrowserUseBrowser = z
 export type BrowserUseBrowser = z.infer<typeof BrowserUseBrowser>;
 
 /**
+ * Saved browser identity: cookies, localStorage and fingerprint.
+ * Official: https://docs.browser-use.com/cloud/openapi/v4.json ProfileView
+ */
+export const BrowserUseProfile = z
+	.object({
+		id: z.string(),
+		name: z.string().nullable().optional(),
+		userId: z.string().nullable().optional(),
+		lastUsedAt: z.string().nullable().optional(),
+		cookieDomains: z.array(z.string()).nullable().optional(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	})
+	.loose();
+
+/**
  * Stored run. Fields stay optional so a create acknowledgement or a status
  * poll can merge without pretending to be a full run summary.
  */
