@@ -2,7 +2,7 @@
 
 https://www.corsair.dev
 
-Landing page heavily inspired by twenty.com. Blog posts live in the site's own database.
+Blog posts live in the site's own database.
 
 ## Setup
 
@@ -11,6 +11,20 @@ cp .env.example .env
 pnpm install
 pnpm dev
 ```
+
+## Where things are
+
+The parts of the site are in `src/components/site`, one folder for each area:
+
+- `styles`: the tokens and the styles every page shares. `styles/index.css` joins them into one stylesheet, in one order. A page's own stylesheet comes after them.
+- `shell`: the header, the menus, the URL card, the footer and the frame of a page.
+- `kit`: small parts that pages are made of. Look here before you write a new one.
+- `drawing`: the pen drawings, and the brush that colours them.
+- `home`, `pricing`, `products`, `integrations`, `use-cases`, `developers` and so on: what only those pages use.
+
+The numbers of the plans are in `src/lib/plans.ts`, and nowhere else.
+
+Look at a change to the styles in a production build too, because the dev server loads stylesheets in another order. `pnpm build && pnpm check:styles` reads the size of 48 headings and texts in Chrome, on a desktop and on a phone.
 
 ## Blog
 

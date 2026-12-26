@@ -3,6 +3,7 @@
 import { CheckCircle } from '@phosphor-icons/react';
 import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
+import { Send, Wait } from '@/components/site/kit/wait';
 
 import {
 	PARTNER_AUTH,
@@ -16,7 +17,7 @@ import {
 type State =
 	| { status: 'idle' }
 	| { status: 'sending' }
-	| { status: 'sent' }
+	| { status: 'sent'; track: string }
 	| { status: 'error'; message: string; fields?: Record<string, string> };
 
 function Choices({
@@ -99,6 +100,13 @@ export function PartnerForm({ defaultTrack }: { defaultTrack?: string }) {
 		defaultTrack ?? PARTNER_TRACKS[0].value,
 	);
 	const [noKey, setNoKey] = useState(defaultTrack === 'managed');
+	// A new choice on the page changes the partnership and keeps the answers.
+	const [given, setGiven] = useState(defaultTrack);
+	if (defaultTrack && defaultTrack !== given) {
+		setGiven(defaultTrack);
+		setTrack(defaultTrack);
+		if (defaultTrack === 'managed') setNoKey(true);
+	}
 	const showPricing = noKey || track === 'managed';
 	const fields = state.status === 'error' ? (state.fields ?? {}) : {};
 	const errorProps = (name: string) =>
@@ -116,6 +124,7 @@ export function PartnerForm({ defaultTrack }: { defaultTrack?: string }) {
 		try {
 			const res = await fetch('/api/partners', {
 				method: 'POST',
+				signal: AbortSignal.timeout(30_000),
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					name: text('name'),
@@ -138,7 +147,7 @@ export function PartnerForm({ defaultTrack }: { defaultTrack?: string }) {
 				}),
 			});
 			if (res.ok) {
-				setState({ status: 'sent' });
+				setState({ status: 'sent', track: text('track') });
 				return;
 			}
 			const data = (await res.json().catch(() => null)) as {
@@ -166,12 +175,13 @@ export function PartnerForm({ defaultTrack }: { defaultTrack?: string }) {
 		} catch {
 			setState({
 				status: 'error',
-				message: `Your application didn't send. Try again, or email ${PARTNER_INBOX}.`,
+				message: `We couldn't confirm that your application arrived. Try again, or email ${PARTNER_INBOX}.`,
 			});
 		}
 	}
 
-	if (state.status === 'sent') {
+	// Another partnership chosen since then is a new application.
+	if (state.status === 'sent' && state.track === track) {
 		return (
 			<div
 				role="status"
@@ -424,17 +434,22 @@ export function PartnerForm({ defaultTrack }: { defaultTrack?: string }) {
 					aria-live="polite"
 					className={`text-sm ${state.status === 'error' ? 'text-primary' : 'text-muted-foreground'}`}
 				>
-					{state.status === 'error'
-						? state.message
-						: `Or email ${PARTNER_INBOX}.`}
+					{state.status === 'sending' ? (
+						<Wait live={false}>Sending your application…</Wait>
+					) : state.status === 'error' ? (
+						state.message
+					) : state.status === 'sent' ? (
+						`We have your application for “${PARTNER_TRACKS.find((t) => t.value === state.track)?.label}”. Send this one too if you want both.`
+					) : (
+						`Or email ${PARTNER_INBOX}.`
+					)}
 				</p>
-				<button
-					type="submit"
-					disabled={state.status === 'sending'}
+				<Send
+					busy={state.status === 'sending'}
 					className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 disabled:opacity-60"
 				>
-					{state.status === 'sending' ? 'Sending…' : 'Send application'}
-				</button>
+					Send application
+				</Send>
 			</div>
 		</form>
 	);

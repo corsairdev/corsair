@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildUseCaseJsonLd } from './use-case-seo';
 import {
 	featuredOperationIds,
 	getUseCase,
@@ -136,26 +135,5 @@ describe('use case lookups', () => {
 		assert.ok(ids.includes('messages.post'));
 		assert.equal(new Set(ids).size, ids.length);
 		assert.deepEqual(featuredOperationIds('not-an-app'), []);
-	});
-});
-
-describe('buildUseCaseJsonLd', () => {
-	it('emits breadcrumbs and an FAQ page with plain-text answers', () => {
-		const ld = buildUseCaseJsonLd({
-			slug: 'x',
-			name: 'X',
-			faqs: [{ id: 'a', question: 'Use `q`?', answer: 'Run `a`.' }],
-		});
-		// The builder types the graph loosely (see use-case-seo.ts); the test
-		// reads the two nodes it expects.
-		const graph = ld['@graph'] as Record<string, unknown>[];
-		assert.equal(graph[0]['@type'], 'BreadcrumbList');
-		const faq = graph[1] as {
-			'@type': string;
-			mainEntity: { name: string; acceptedAnswer: { text: string } }[];
-		};
-		assert.equal(faq['@type'], 'FAQPage');
-		assert.equal(faq.mainEntity[0].name, 'Use q?');
-		assert.equal(faq.mainEntity[0].acceptedAnswer.text, 'Run a.');
 	});
 });

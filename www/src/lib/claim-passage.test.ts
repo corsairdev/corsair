@@ -10,7 +10,9 @@ import {
 	blocker,
 	claimLapsed,
 	claimReady,
+	discoveryChoice,
 	guessClient,
+	needsSkillCatalog as needsCatalog,
 	prefill as prefillWith,
 	restore as restoreWith,
 	save,
@@ -323,6 +325,8 @@ describe('a link prefills the passage', () => {
 				skill: '',
 			},
 		);
+		for (const search of ['?apps=&plugins=github', '?apps=%20&plugins=github'])
+			assert.deepEqual(prefill(search).apps, ['github']);
 		assert.deepEqual(prefill('?plugins=github'), {
 			handle: '',
 			apps: ['github'],
@@ -520,4 +524,124 @@ describe('claimLapsed', () => {
 	it('never fires on the name step itself, which shows the problem on its own', () => {
 		assert.equal(claimLapsed(at('claim'), ready(false)), false);
 	});
+});
+
+describe('setup links with unavailable apps', () => {
+	const saved = save({
+		...claimed(),
+		apps: ['gmail'],
+		skill: 'morning-brief',
+	}).saved;
+
+	for (const key of ['apps', 'plugins']) {
+		it(
+			'keeps the draft after reload when no ' + key + ' or skill are accepted',
+			() => {
+				for (const suffix of ['', '&skill=missing']) {
+					const next = restore(
+						'?' + key + '=unavailable' + suffix,
+						saved,
+						CHROME,
+					);
+					const persisted = save(next);
+					const reloaded = restore(persisted.search, persisted.saved, CHROME);
+					assert.deepEqual(reloaded.apps, ['gmail']);
+					assert.equal(reloaded.skill, 'morning-brief');
+				}
+			},
+		);
+	}
+
+	it('uses the accepted part of a mixed app selection', () => {
+		const next = restore('?apps=unavailable,slack', saved, CHROME);
+		assert.deepEqual(next.apps, ['slack']);
+		assert.equal(next.skill, '');
+	});
+
+	it('accepts a new skill even if every app is unavailable', () => {
+		const next = restore(
+			'?apps=unavailable&skill=release-notes',
+			saved,
+			CHROME,
+		);
+		assert.deepEqual(next.apps, []);
+		assert.equal(next.skill, 'release-notes');
+	});
+});
+
+it('needs the skill catalog before saving a draft or consuming a skill URL', () => {
+	const requiresSkills = (search: string, draft: string | null) =>
+		needsCatalog(search, draft, APPS);
+	const saved = save({
+		...claimed(),
+		apps: ['gmail'],
+		skill: 'morning-brief',
+	}).saved;
+	assert.equal(requiresSkills('', saved), true);
+	for (const key of ['apps', 'plugins']) {
+		const link = '?' + key + '=unavailable,slack';
+		assert.equal(requiresSkills(link, saved), false);
+		assert.equal(requiresSkills(link + '&skill=release-notes', saved), true);
+		assert.equal(requiresSkills('?' + key + '=unavailable', saved), true);
+		const selection = restoreWith(link, saved, CHROME, APPS, new Set());
+		assert.deepEqual(selection.apps, ['slack']);
+		assert.equal(selection.skill, '');
+	}
+	const link = '?apps=slack&skill=release-notes';
+	assert.equal(requiresSkills(link, null), true);
+	assert.equal(requiresSkills('?skill=release-notes', null), true);
+	assert.equal(requiresSkills('?apps=slack', save(claimed()).saved), false);
+	assert.equal(requiresSkills('', 'bad-json'), false);
+	assert.equal(restore('', saved, CHROME).skill, 'morning-brief');
+	assert.equal(restore(link, null, CHROME).skill, 'release-notes');
+});
+
+it('asks before discovery replaces a saved skill, only for accepted apps', () => {
+	const saved = save({
+		...claimed(),
+		apps: ['gmail'],
+		skill: 'morning-brief',
+	}).saved;
+	const request = '?apps=slack%2Cunknown&source=discovery';
+	const replace = discoveryChoice(request, saved, APPS);
+	assert.ok(replace);
+	assert.deepEqual(replace.accepted, ['slack']);
+	assert.deepEqual(replace.omitted, ['unknown']);
+	assert.equal(discoveryChoice(request, null, APPS), null);
+	assert.deepEqual(
+		discoveryChoice('?apps=unknown&source=discovery', saved, APPS),
+		{ omitted: ['unknown'], accepted: [], skill: false },
+	);
+	const apps = (...ids: string[]) =>
+		JSON.stringify({ handle: 'ada', apps: ids, clients: [] });
+	assert.equal(
+		discoveryChoice('?apps=slack&source=discovery', apps('gmail'), APPS)?.skill,
+		false,
+	);
+	assert.equal(
+		discoveryChoice('?apps=slack&source=discovery', apps('slack'), APPS),
+		null,
+	);
+	assert.equal(
+		discoveryChoice(
+			'?apps=slack&skill=release-notes&source=discovery',
+			saved,
+			APPS,
+		),
+		null,
+	);
+	assert.equal(discoveryChoice(request, saved, APPS, replace.accepted), null);
+	for (const ids of [
+		new Set(['slack', 'unknown']),
+		new Set(['unknown']),
+		new Set<string>(),
+	]) {
+		const changed = discoveryChoice(request, saved, ids, replace.accepted);
+		assert.ok(changed);
+		assert.notDeepEqual(changed.accepted, replace.accepted);
+	}
+	const next = restore(request, saved, CHROME);
+	assert.deepEqual(next.apps, ['slack']);
+	assert.equal(next.skill, '');
+	assert.equal(restore('', saved, CHROME).skill, 'morning-brief');
 });

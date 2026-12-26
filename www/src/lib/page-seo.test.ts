@@ -5,6 +5,7 @@ import {
 	clampMetaDescription,
 	contributorDisplayName,
 	contributorSeoText,
+	fitMetaDescription,
 	META_DESCRIPTION_MAX,
 	ossIntegrationSeoText,
 } from './page-seo';
@@ -18,24 +19,41 @@ describe('clampMetaDescription', () => {
 		assert.equal(clampMetaDescription('  two\n  words '), 'two words');
 	});
 
-	it('cuts long text at a whole word and stays within the limit', () => {
-		const long =
-			'Learn how SaaS API integration works from the first authenticated call to a complete, continuously updated sync, covering authentication, pagination, incremental changes, and how AI agents read synced data.';
-		const out = clampMetaDescription(long);
-		assert.ok(out.length <= META_DESCRIPTION_MAX, `${out.length} characters`);
-		assert.ok(out.endsWith('…'));
-		assert.ok(long.startsWith(out.slice(0, -1)));
-		assert.match(
-			long.slice(out.length - 1),
-			/^[\s,;:.!?-]/,
-			'the cut falls between words',
+	it('keeps the whole sentences that fit', () => {
+		const first =
+			'Unify Salesforce accounts with Zendesk tickets so sales and support share one view.';
+		assert.equal(
+			clampMetaDescription(
+				first +
+					' Typed API, webhooks, agents and MCP on one Salesforce and Zendesk connection, with approvals.',
+			),
+			first,
 		);
-		assert.doesNotMatch(out, /[\s,;:.]…$/);
 	});
 
-	it('cuts mid-word when the text has no usable space', () => {
+	it('ends at a clause or a word when no sentence fits', () => {
+		const long =
+			'Learn how SaaS API integration works from the first authenticated call to a complete, continuously updated sync, covering authentication, pagination, incremental changes, and how AI agents read synced data.';
+		assert.equal(
+			clampMetaDescription(long),
+			'Learn how SaaS API integration works from the first authenticated call to a complete, continuously updated sync, covering authentication, pagination.',
+		);
+		const words = clampMetaDescription('one two three '.repeat(40));
+		assert.match(words, /(one|two|three)\.$/);
+		assert.ok(words.length <= META_DESCRIPTION_MAX);
+	});
+
+	it('stays within the limit when the text has no space', () => {
 		const out = clampMetaDescription('x'.repeat(400));
 		assert.equal(out.length, META_DESCRIPTION_MAX);
+	});
+});
+
+describe('fitMetaDescription', () => {
+	it('takes the first text that fits', () => {
+		const long = 'word '.repeat(60);
+		assert.equal(fitMetaDescription(long, 'Short.', 'Shorter.'), 'Short.');
+		assert.ok(fitMetaDescription(long).length <= META_DESCRIPTION_MAX);
 	});
 });
 

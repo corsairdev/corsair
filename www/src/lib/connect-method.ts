@@ -1,11 +1,9 @@
 import type { IntegrationAuthType } from '@/lib/integrations-catalog.types';
+import { credits, plans } from './plans';
 
 /**
- * How someone who signs up today connects an app. The page, its Step 1, its
- * "Do I need API keys?" answer and its meta description all come from this, so
- * they can't disagree: before, the FAQ promised one-click sign-in from a static
- * list while Corsair's sign-in app for the same app was off in production, and
- * most people who left at a connect page had met a key form they didn't expect.
+ * How someone who signs up today connects an app. The page, its "Do I need API
+ * keys?" answer and its meta description all come from this, so they agree.
  */
 export type ConnectMethod =
 	/** Corsair's own sign-in app is on: sign in to the app and approve. */
@@ -104,70 +102,7 @@ export function needsNothingFromVendor(method: ConnectMethod | null): boolean {
 	);
 }
 
-/** The line under the page title. Plain words: most visitors aren't developers. */
-export function connectBadge(
-	method: ConnectMethod | null,
-	name: string,
-): string | null {
-	switch (method) {
-		case 'one_click':
-			return `One-click sign-in: sign in to ${name} and approve. No API key.`;
-		case 'corsair_account':
-			return `No ${name} account needed: it runs on Corsair's account and uses Corsair credits.`;
-		case 'corsair_account_free':
-			return `No ${name} account or key needed: it runs on Corsair's account, free, with a limit on calls.`;
-		case 'no_key':
-			return `Free, no key: ${name}'s public data needs no account and no sign-in.`;
-		case 'key_optional':
-			return `Works without a key for public data. Add your own ${name} key for your account's own data.`;
-		case 'contact':
-			return `No key and no account: ${name} only asks for a contact address with each call.`;
-		case 'api_key':
-			return `Needs your own ${name} API key. Get it from your ${name} account before you connect.`;
-		case 'bot_token':
-			return `Needs a bot token from ${name}. Create the bot in ${name} before you connect.`;
-		case 'own_oauth_app':
-			return `Not one-click yet: you register your own ${name} developer app and paste its client ID and secret. Allow about 20 minutes.`;
-		case 'nothing':
-			return `Nothing to sign in to: connect ${name} and use it.`;
-		default:
-			return null;
-	}
-}
-
-/** Step 1 of "Connect <app>". */
-export function connectStep(
-	method: ConnectMethod | null,
-	name: string,
-): string {
-	const stored = `Corsair stores it encrypted and makes the ${name} calls for your agent, so it never goes into a prompt or a config file.`;
-	switch (method) {
-		case 'one_click':
-			return `Sign in to ${name} and approve access. That's all: Corsair has its own ${name} sign-in app. ${stored}`;
-		case 'corsair_account':
-			return `Nothing to bring: ${name} runs on Corsair's own account, and each call uses Corsair credits. You can add your own ${name} API key instead.`;
-		case 'corsair_account_free':
-			return `Nothing to bring: ${name} runs on Corsair's own account and costs no credits, with a limit on calls. If you have a ${name} API key, you can add it instead.`;
-		case 'no_key':
-			return `Add ${name} in Corsair. There is no sign-in and no key to paste.`;
-		case 'key_optional':
-			return `Add ${name} in Corsair and choose "Use without a key" for its public data, or paste your ${name} key for your account's own data. ${stored}`;
-		case 'contact':
-			return `Add ${name} in Corsair and give your email address, or your name and email address where the form asks for both. There is no sign-in and no key: ${name} asks every caller for a contact, and Corsair sends it along with your calls.`;
-		case 'api_key':
-			return `Paste your ${name} API key once. You get it from your ${name} account or developer settings. ${stored}`;
-		case 'bot_token':
-			return `Paste your ${name} bot token once. ${stored}`;
-		case 'own_oauth_app':
-			return `Register an OAuth app in ${name}'s developer settings, then paste its client ID and secret in Corsair and sign in. The connect page shows the redirect URI to allow. ${stored}`;
-		case 'nothing':
-			return `Add ${name} in Corsair. There is no sign-in.`;
-		default:
-			return `Connect ${name} once in Corsair; the connect page says what it needs. ${stored}`;
-	}
-}
-
-/** "Do I need special permissions or API keys?", in place of the catalog's answer. */
+/** "Do I need special permissions or API keys?" Null when Hub couldn't be asked. */
 export function permissionsAnswer(
 	method: ConnectMethod | null,
 	name: string,
@@ -176,7 +111,7 @@ export function permissionsAnswer(
 		case 'one_click':
 			return `No. Corsair has its own ${name} sign-in app, so connecting is one click: sign in to ${name} and approve access. You can use your own OAuth app instead if you prefer.`;
 		case 'corsair_account':
-			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes 1,000 a month). If you already pay for ${name}, you can add your own API key instead.`;
+			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes ${credits(plans.free)}). If you already pay for ${name}, you can add your own API key instead.`;
 		case 'corsair_account_free':
 			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key, and calls cost no credits. Each workspace has a limit on calls; with your own ${name} API key, yours apply instead.`;
 		case 'no_key':

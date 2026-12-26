@@ -8,6 +8,8 @@ import type {
 	GatewaySkill,
 } from './gateway-content';
 
+import { fitMetaDescription } from './page-seo';
+
 export type { GatewaySkill } from './gateway-content';
 
 export function skillBySlug<S extends { slug: string }>(
@@ -31,7 +33,11 @@ export function skillMeta(skill: GatewaySkill): {
 } {
 	return {
 		title: `${skill.name}: a skill for your AI agent`,
-		description: `${skill.summary} Set it up on Corsair for Claude, ChatGPT, Cursor or Codex.`,
+		description: fitMetaDescription(
+			`${skill.summary} Set it up on Corsair for Claude, ChatGPT, Cursor or Codex.`,
+			`${skill.summary} Set it up for Claude, ChatGPT or Cursor.`,
+			skill.summary,
+		),
 	};
 }
 

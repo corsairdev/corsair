@@ -130,6 +130,7 @@ export async function getBuiltWith(): Promise<BuiltWith | null> {
 	try {
 		const res = await fetch(DATA_URL, {
 			next: { revalidate: BUILT_WITH_REVALIDATE },
+			signal: AbortSignal.timeout(8000),
 		});
 		if (!res.ok) return null;
 		return parseBuiltWith(await res.json());

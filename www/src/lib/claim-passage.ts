@@ -195,6 +195,18 @@ function cleanApps(ids: readonly unknown[], appIds: ReadonlySet<string>) {
 	return Array.from(new Set(known)).slice(0, MAX_APPS);
 }
 
+export function requestedApps(params: URLSearchParams) {
+	const raw = params.get('apps')?.trim() || params.get('plugins') || '';
+	return Array.from(
+		new Set(
+			raw
+				.split(',')
+				.map((id) => id.trim().toLowerCase())
+				.filter(Boolean),
+		),
+	);
+}
+
 /**
  * What a link asks for: /start?handle=acme&apps=gmail,slack&clients=cursor,claude
  * (`plugins=` works as `apps=`, as on Hub's login link; a single `client=` works
@@ -209,10 +221,7 @@ export function prefill(
 	const params = new URLSearchParams(search);
 	const split = (value: string | null) =>
 		(value ?? '').split(',').map((id) => id.trim().toLowerCase());
-	const apps = cleanApps(
-		split(params.get('apps') ?? params.get('plugins')),
-		appIds,
-	);
+	const apps = cleanApps(requestedApps(params), appIds);
 	const handle = tidyTyped((params.get('handle') ?? '').trim());
 	const clients = cleanClients(
 		split(params.get('clients') ?? params.get('client')),
@@ -228,11 +237,7 @@ export function prefill(
 
 type Draft = Omit<Passage, 'step'>;
 
-function readDraft(
-	saved: string | null,
-	appIds: ReadonlySet<string>,
-	skillSlugs: ReadonlySet<string>,
-): Draft | null {
+function draftFields(saved: string | null) {
 	// `unknown`: parsed from sessionStorage, which anyone can edit; checked field by field below.
 	let raw: unknown;
 	try {
@@ -244,6 +249,66 @@ function readDraft(
 	// Fields from storage, each checked below before use.
 	const d = raw as Record<string, unknown>;
 	if (typeof d.handle !== 'string' || !Array.isArray(d.apps)) return null;
+	return {
+		handle: d.handle,
+		apps: d.apps,
+		skill: d.skill,
+		link: d.link,
+		clients: d.clients,
+	};
+}
+
+// Discovery only asks about apps. Do not discard a saved skill, or saved apps
+// that are not among the new ones, without a choice.
+export function discoveryChoice(
+	search: string,
+	saved: string | null,
+	appIds: ReadonlySet<string>,
+	confirmed?: readonly string[],
+) {
+	const params = new URLSearchParams(search);
+	if (params.get('source') !== 'discovery' || params.get('skill')?.trim())
+		return null;
+	const requested = requestedApps(params);
+	if (!requested.length) return null;
+	const accepted = cleanApps(requested, appIds);
+	const omitted = requested.filter((id) => !accepted.includes(id));
+	if (!accepted.length) return { omitted, accepted, skill: false };
+	const draft = draftFields(saved);
+	const skill = typeof draft?.skill === 'string' && draft.skill.trim() !== '';
+	const lost = cleanApps(draft?.apps ?? [], appIds).some(
+		(id) => !accepted.includes(id),
+	);
+	if (!skill && !lost) return null;
+	if (
+		confirmed?.length === accepted.length &&
+		accepted.every((id, i) => confirmed[i] === id)
+	)
+		return null;
+	return { omitted, accepted, skill };
+}
+
+// During an outage, leave both the original URL and the stored draft intact.
+export function needsSkillCatalog(
+	search: string,
+	saved: string | null,
+	appIds: ReadonlySet<string>,
+) {
+	const params = new URLSearchParams(search);
+	if (params.get('skill')?.trim()) return true;
+	// An accepted app selection replaces the draft skill, just as in restore().
+	if (cleanApps(requestedApps(params), appIds).length) return false;
+	const skill = draftFields(saved)?.skill;
+	return typeof skill === 'string' && !!skill.trim();
+}
+
+function readDraft(
+	saved: string | null,
+	appIds: ReadonlySet<string>,
+	skillSlugs: ReadonlySet<string>,
+): Draft | null {
+	const d = draftFields(saved);
+	if (!d) return null;
 	return {
 		handle: tidyTyped(d.handle),
 		link:
@@ -266,8 +331,7 @@ export function restore(
 ): Passage {
 	const fromLink = prefill(search, appIds, skillSlugs);
 	const draft = readDraft(saved, appIds, skillSlugs);
-	// Apps or a skill in the link come from a "Set up" button, a fresh choice:
-	// they replace the draft's apps and skill. Otherwise the draft keeps its own.
+	// Only an accepted choice can replace the saved selection.
 	const freshPick = fromLink.apps.length > 0 || fromLink.skill !== '';
 	const p: Passage = {
 		step: 'claim',

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-import { NotFoundPage } from '@/components/site/not-found-page';
+import { NotFound } from '@/components/site/shell/not-found';
 import { SiteAnalytics } from '@/components/site-shell';
 import { siteFontClasses, THEME_INIT } from './(site)/fonts';
-import './(site)/site.css';
+import '@/components/site/styles/index.css';
 
 // With two root layouts, (legacy) and (site), a URL that matches no route has no
 // layout to render a not-found page in; Next renders this page for it instead.
@@ -18,7 +18,7 @@ export default function GlobalNotFound() {
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
 			</head>
 			<body>
-				<NotFoundPage />
+				<NotFound />
 			</body>
 			<SiteAnalytics />
 		</html>

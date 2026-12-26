@@ -4,7 +4,7 @@
 import type { Campaign } from './claim-campaign';
 import { campaignParams } from './claim-campaign';
 import { handleProblem, linkProblem } from './claim-handle';
-import { APP_URL } from './site-links';
+import { hubBaseUrl } from './site-links';
 
 export type Draft = {
 	handle: string;
@@ -28,7 +28,7 @@ const SKILL_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DISTINCT_ID_RE =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const HUB_URL = process.env.NEXT_PUBLIC_HUB_URL ?? APP_URL;
+export const HUB_URL = hubBaseUrl(process.env.NEXT_PUBLIC_HUB_URL);
 
 function appList(apps: readonly string[]): string {
 	const seen = new Set<string>();
@@ -47,6 +47,11 @@ function skillParam(skill: string | undefined): string {
 
 function distinctIdParam(id: string | undefined): string {
 	return id && DISTINCT_ID_RE.test(id) ? `&ph_did=${id}` : '';
+}
+
+/** The visitor's PostHog id and campaign tags, for the end of a Hub sign-in link. */
+export function visitParams(distinctId?: string, campaign?: Campaign): string {
+	return distinctIdParam(distinctId) + campaignParams(campaign);
 }
 
 /** The hand-off: a full-page navigation target that Hub's login and onboarding read. */
@@ -72,7 +77,7 @@ export function buildHubUrl(
 	// would encode them and encodeURIComponent(redirect) would double-encode.
 	// `client` stays for Hubs that read one agent; `clients` lists them all.
 	const redirect = `/me?handle=${draft.handle}&path=${link}&plugins=${plugins}&client=${clients[0]}&clients=${clients.join(',')}${skillParam(draft.skill)}`;
-	return `${hub.replace(/\/+$/, '')}/login?mode=lug&handle=${draft.handle}&plugins=${plugins}&redirect=${encodeURIComponent(redirect)}${distinctIdParam(distinctId)}${campaignParams(campaign)}`;
+	return `${hubBaseUrl(hub)}/login?mode=lug&handle=${draft.handle}&plugins=${plugins}&redirect=${encodeURIComponent(redirect)}${distinctIdParam(distinctId)}${campaignParams(campaign)}`;
 }
 
 /** For people who already have an MCP URL; a draft prefills Hub's login card (handle, apps) and keeps its skill. */
@@ -82,7 +87,7 @@ export function hubSignInUrl(
 	distinctId?: string,
 	campaign?: Campaign,
 ): string {
-	const base = hub.replace(/\/+$/, '');
+	const base = hubBaseUrl(hub);
 	const skill = skillParam(draft?.skill);
 	const redirect = encodeURIComponent(skill ? `/me?${skill.slice(1)}` : '/me');
 	if (!draft?.handle || handleProblem(draft.handle)) {

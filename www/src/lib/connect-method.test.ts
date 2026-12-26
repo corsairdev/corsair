@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-	connectBadge,
 	connectMethodFor,
-	connectStep,
 	needsNothingFromVendor,
 	permissionsAnswer,
 	readConnectMethods,
@@ -70,11 +68,7 @@ describe('connectMethodFor', () => {
 			connectMethodFor('wikipedia', ['api_key'], readConnectMethods(body)),
 			'api_key',
 		);
-		for (const said of [
-			connectBadge('no_key', 'Wikipedia'),
-			permissionsAnswer('no_key', 'Wikipedia'),
-		])
-			assert.doesNotMatch(said ?? '', /Needs your own|^Yes/);
+		assert.match(permissionsAnswer('no_key', 'Wikipedia') ?? '', /^No\./);
 		assert.match(
 			permissionsAnswer('key_optional', 'Zotero') ?? '',
 			/^Not for public data/,
@@ -84,14 +78,9 @@ describe('connectMethodFor', () => {
 
 	it('asks for a contact and not for a key where the app only wants to know who calls', () => {
 		assert.equal(connectMethodFor('secedgar', ['api_key'], index), 'contact');
-		for (const said of [
-			connectBadge('contact', 'SEC EDGAR'),
-			connectStep('contact', 'SEC EDGAR'),
-			permissionsAnswer('contact', 'SEC EDGAR'),
-		]) {
-			assert.match(said ?? '', /contact/);
-			assert.doesNotMatch(said ?? '', /Needs your own|^Yes|[Pp]aste/);
-		}
+		const said = permissionsAnswer('contact', 'SEC EDGAR') ?? '';
+		assert.match(said, /^No\..+contact/);
+		assert.doesNotMatch(said, /[Pp]aste/);
 	});
 
 	it('falls back to what the person must bring', () => {
@@ -110,66 +99,43 @@ describe('connectMethodFor', () => {
 
 	it('claims nothing when Hub could not be asked', () => {
 		assert.equal(connectMethodFor('garmin', ['oauth_2'], null), null);
-		assert.equal(connectBadge(null, 'Garmin'), null);
 		assert.equal(permissionsAnswer(null, 'Garmin'), null);
-		assert.doesNotMatch(connectStep(null, 'Garmin'), /one click|one-click/i);
 	});
 });
 
-describe('copy', () => {
+describe('permissionsAnswer', () => {
 	it('promises one click only for one_click', () => {
 		for (const m of [
 			'api_key',
 			'bot_token',
 			'own_oauth_app',
 			'corsair_account',
-		] as const) {
-			assert.doesNotMatch(connectBadge(m, 'X') ?? '', /one-click sign-in/i, m);
+		] as const)
 			assert.doesNotMatch(
 				permissionsAnswer(m, 'X') ?? '',
 				/connecting is one click/i,
 				m,
 			);
-		}
-		assert.match(
-			connectBadge('one_click', 'Dribbble') ?? '',
-			/One-click sign-in/,
-		);
+		assert.match(permissionsAnswer('one_click', 'X') ?? '', /one click/);
 	});
 
-	it('tells Corsair-account apps that no vendor account is needed', () => {
-		assert.match(
-			connectBadge('corsair_account', 'ScrapeCreators') ?? '',
-			/No ScrapeCreators account needed/,
-		);
-		assert.match(
-			permissionsAnswer('corsair_account', 'ScrapeCreators') ?? '',
-			/^No\./,
-		);
+	it('says that an app on our account needs no account of yours', () => {
+		assert.match(permissionsAnswer('corsair_account', 'X') ?? '', /^No\./);
+		const free = permissionsAnswer('corsair_account_free', 'X') ?? '';
+		assert.match(free, /no credits/);
+		assert.doesNotMatch(free, /uses Corsair credits/);
 	});
 
-	it('says a free app costs no credits, everywhere it is described', () => {
-		assert.match(connectBadge('corsair_account_free', 'Pexels') ?? '', /free/);
-		for (const text of [
-			connectStep('corsair_account_free', 'Pexels'),
-			permissionsAnswer('corsair_account_free', 'Pexels') ?? '',
-		]) {
-			assert.match(text, /no credits/);
-			assert.doesNotMatch(text, /uses Corsair credits/);
-		}
-		assert.equal(needsNothingFromVendor('corsair_account_free'), true);
+	it('says that your own OAuth app takes time', () => {
+		assert.match(permissionsAnswer('own_oauth_app', 'X') ?? '', /20 minutes/);
 	});
+});
 
-	it("says an own OAuth app isn't one-click and takes time", () => {
-		assert.match(
-			connectBadge('own_oauth_app', 'Fitbit') ?? '',
-			/Not one-click yet.+20 minutes/,
-		);
-	});
-
-	it('handles sign-in only when nothing comes from the vendor', () => {
+describe('needsNothingFromVendor', () => {
+	it('is true only when nothing comes from the vendor', () => {
 		assert.equal(needsNothingFromVendor('one_click'), true);
 		assert.equal(needsNothingFromVendor('corsair_account'), true);
+		assert.equal(needsNothingFromVendor('corsair_account_free'), true);
 		assert.equal(needsNothingFromVendor('api_key'), false);
 		assert.equal(needsNothingFromVendor(null), false);
 	});

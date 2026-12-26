@@ -1,0 +1,304 @@
+/* The bar at the top of every page, its lamp, and the sheet on a phone. What is
+   in the menus is in menus.css. */
+body:has(.ah) .page-intro {
+	display: none;
+}
+.ah header {
+	position: sticky;
+	top: 0;
+	z-index: 65;
+	border-bottom: 1px solid var(--line);
+	background: var(--background);
+}
+/* The page behind an open menu is out of focus. */
+.ah header:has(.as-nav .as-panel, .as-sheet)::before {
+	content: "";
+	position: fixed;
+	inset: calc(var(--bar) + 1px) 0 0;
+	background: color-mix(in srgb, var(--background) 14%, transparent);
+	backdrop-filter: blur(3px);
+	pointer-events: none;
+}
+.ah .as-bar,
+.ah .as-nav,
+.ah .as-trigger,
+.ah .as-trigger > button,
+.ah .as-side,
+.ah .as-logo,
+.ah .as-stars {
+	display: flex;
+	align-items: center;
+}
+.ah .as-bar {
+	position: relative;
+	gap: clamp(12px, 1.6vw, 26px);
+	height: var(--bar);
+	font-size: 15px;
+	font-weight: 600;
+}
+.ah .as-logo {
+	gap: 10px;
+	margin-right: auto;
+	font-size: 18px;
+	font-weight: 400;
+}
+.ah .as-logo svg {
+	width: 31px;
+	height: 31px;
+}
+.ah .as-logo:is(:hover, :focus-visible) {
+	color: var(--foreground);
+}
+.ah .as-nav {
+	gap: clamp(14px, 1.55vw, 27px);
+	height: 100%;
+	margin-right: auto;
+}
+.ah .as-trigger,
+.ah .as-trigger > button {
+	height: 100%;
+}
+.ah .as-trigger > button {
+	gap: 6px;
+}
+.ah .as-trigger > button:is(:hover, [aria-expanded="true"]),
+.ah .theme-toggle:hover {
+	color: var(--pen);
+}
+/* "Developers" is a link, and the arrow beside it opens the menu. */
+.ah .as-nav .b-dev-direct {
+	padding-right: 4px;
+}
+.ah .as-nav .b-dev-direct + button {
+	min-width: 20px;
+}
+.ah header button[aria-expanded="true"] svg:not(.as-burger svg) {
+	transform: rotate(180deg);
+}
+.ah .as-side {
+	gap: 20px;
+	height: 100%;
+}
+.ah .as-stars {
+	gap: 5px;
+	font-size: 12px;
+	white-space: nowrap;
+}
+.ah .as-stars svg {
+	width: 14px;
+}
+.ah .as-login {
+	padding: 3px 0;
+	border-bottom: 1px solid currentColor;
+}
+.ah .as-login:hover {
+	background: var(--secondary);
+}
+.ah .as-bar .as-start {
+	height: 40px;
+	padding-inline: 18px;
+}
+.ah .theme-toggle {
+	margin: 0;
+	border: 0;
+	color: inherit;
+}
+
+/* The lamp hangs from the top of the window. It is on at night. */
+.ah .lp {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 100%;
+	margin: 0 -6px;
+	color: var(--pen);
+}
+.ah .lp::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	width: 1px;
+	height: calc(50% - 9px);
+	background: currentColor;
+}
+.ah .lp svg {
+	width: 31px;
+	transform-origin: 50% -80%;
+	transition: transform 0.28s;
+}
+.ah .lp:hover svg {
+	transform: rotate(-9deg);
+}
+.lp-shade,
+.lp-glass {
+	fill: var(--background);
+	stroke: currentColor;
+	stroke-width: 1.5;
+}
+.lp-light {
+	fill: #ffcf6b;
+	opacity: 0;
+	mask-image: linear-gradient(black, transparent);
+}
+.dark .lp-light {
+	opacity: 0.65;
+}
+.dark .lp-glass {
+	fill: #ffdb82;
+	filter: drop-shadow(0 0 4px #ffc368);
+}
+/* The page changes from day to night like a blind that comes down. */
+html.gw-theme-change::view-transition-old(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+html.gw-theme-change::view-transition-new(root) {
+	animation: gw-theme-reveal 480ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	mix-blend-mode: normal;
+}
+@keyframes gw-theme-reveal {
+	from {
+		clip-path: inset(0 0 100% 0);
+	}
+	to {
+		clip-path: inset(0);
+	}
+}
+
+/* An open menu: a sheet under the bar, or a part of the sheet on a phone. */
+.ah .as-panel {
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	z-index: 3;
+	display: grid;
+	grid-template-columns: 29% 1fr;
+	max-height: calc(100dvh - var(--bar) - 6px);
+	border: 1px solid var(--line);
+	border-top: 2px solid var(--foreground);
+	background: var(--background);
+	box-shadow: 0 20px 32px #0000000a;
+	transform: translateX(-50%);
+}
+.ah .as-panel a {
+	align-content: center;
+	gap: 4px;
+	font-size: 15px;
+	line-height: 1.35;
+	text-align: left;
+}
+.ah .as-panel a:hover {
+	background: var(--wash);
+	color: var(--pen);
+}
+.ah .as-panel a:focus-visible {
+	outline-offset: -3px;
+}
+.ah .as-panel a svg {
+	color: var(--pen);
+}
+.ah .as-panel span {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--dim);
+}
+.ah .as-burger,
+.ah .as-sheet {
+	display: none;
+}
+.ah .as-sheet .as-panel {
+	position: static;
+	overflow: visible;
+	max-height: none;
+	border: 0;
+	box-shadow: none;
+	transform: none;
+}
+.ah .as-sheet .as-panel a:has(svg) {
+	grid-template-columns: 36px 1fr;
+	padding: 10px 0;
+	color: var(--foreground);
+}
+@media (max-width: 1260px) {
+	.ah .as-bar {
+		width: 94%;
+		font-size: 14px;
+	}
+	.ah .as-side {
+		gap: 10px;
+	}
+}
+@media (max-width: 1100px) {
+	.ah .as-stars {
+		display: none;
+	}
+}
+@media (max-width: 980px) {
+	body:has(.ah .as-sheet) {
+		overflow: hidden;
+	}
+	.ah .as-nav,
+	.ah .as-login {
+		display: none;
+	}
+	.ah .as-burger {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 44px;
+	}
+	.ah .as-sheet {
+		position: fixed;
+		inset: var(--bar) 0 0;
+		display: flex;
+		flex-direction: column;
+		overflow: auto;
+		overscroll-behavior: contain;
+		padding: 12px 5vw 48px;
+		border-top: 1px solid var(--line);
+		background: var(--background);
+	}
+	.ah .as-sheet :is(a, summary) {
+		display: block;
+		padding: 14px 0;
+		border-bottom: 1px solid var(--line);
+		font-size: 19px;
+		cursor: pointer;
+	}
+	.ah .as-sheet summary::after {
+		content: "+";
+		float: right;
+	}
+	.ah .as-sheet details[open] summary::after {
+		content: "−";
+	}
+	.ah .as-sheet details {
+		margin-bottom: 8px;
+	}
+	.ah .as-sheet details a {
+		color: var(--dim);
+	}
+	.ah .as-sheet .as-panel {
+		padding: 0;
+	}
+	.ah .as-sheet .as-panel strong {
+		font-size: 16px;
+	}
+}
+@media (max-width: 760px) {
+	.ah .as-logo {
+		gap: 6px;
+		font-size: 15px;
+	}
+	.ah .as-bar .as-start {
+		height: 36px;
+		padding: 0 10px;
+		font-size: 13px;
+	}
+}
+@media (max-width: 365px) {
+	.ah .as-logo {
+		font-size: 13px;
+	}
+}
