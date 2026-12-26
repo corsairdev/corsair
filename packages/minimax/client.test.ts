@@ -2,6 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError, request } from 'corsair/http';
 import {
 	MINIMAX_API_BASE,
+	MINIMAX_API_BASES,
 	MinimaxAPIError,
 	makeMinimaxRequest,
 } from './client';
@@ -13,6 +14,13 @@ jest.mock('corsair/http', () => {
 });
 
 const mockRequest = jest.mocked(request);
+
+/** Lets the lookup of a key's platform accept it on the global one, and forgets that call. */
+async function onGlobal(...keys: string[]) {
+	mockRequest.mockResolvedValue({ object: 'list', data: [] });
+	for (const key of keys) await makeMinimaxRequest('/v1/models', key);
+	mockRequest.mockReset();
+}
 
 function apiError(status: number, message: string, retryAfter?: number) {
 	return new ApiError(
@@ -29,8 +37,8 @@ function apiError(status: number, message: string, retryAfter?: number) {
 	);
 }
 
-beforeEach(() => {
-	mockRequest.mockReset();
+beforeEach(async () => {
+	await onGlobal('test-key', 'test-key-123');
 });
 
 describe('makeMinimaxRequest', () => {
@@ -158,5 +166,114 @@ describe('makeMinimaxRequest', () => {
 		await expect(
 			makeMinimaxRequest('/v1/models', 'test-key'),
 		).rejects.toBeInstanceOf(MinimaxAPIError);
+	});
+});
+
+describe('platform of a key', () => {
+	const refused = () => apiError(401, 'invalid api key (2049)');
+	const models = { object: 'list', data: [] };
+	const calls = () =>
+		mockRequest.mock.calls.map(([config, options]) => [
+			config.BASE,
+			options.url,
+		]);
+	const { global, china } = MINIMAX_API_BASES;
+
+	/** Answers each platform by its host. */
+	function answer(replies: Record<string, () => unknown>) {
+		mockRequest.mockImplementation((config) => {
+			try {
+				return Promise.resolve(replies[config.BASE]?.()) as never;
+			} catch (error) {
+				return Promise.reject(error) as never;
+			}
+		});
+	}
+	const fail = (error: Error) => () => {
+		throw error;
+	};
+
+	const generate = (key: string) =>
+		makeMinimaxRequest('/v1/image_generation', key, {
+			method: 'POST',
+			body: { prompt: 'a private prompt' },
+		});
+
+	it('uses the global platform for a key it accepts, and never asks China', async () => {
+		answer({ [global]: () => models, [china]: fail(refused()) });
+		await generate('global-key');
+		await generate('global-key');
+		expect(calls()).toEqual([
+			[global, '/v1/models'],
+			[global, '/v1/image_generation'],
+			[global, '/v1/image_generation'],
+		]);
+	});
+
+	it('finds a mainland China key once and sends the prompt only there', async () => {
+		answer({ [global]: fail(refused()), [china]: () => models });
+		await generate('china-key');
+		await generate('china-key');
+		expect(calls()).toEqual([
+			[global, '/v1/models'],
+			[china, '/v1/models'],
+			[china, '/v1/image_generation'],
+			[china, '/v1/image_generation'],
+		]);
+	});
+
+	it.each([1004, 2049])(
+		'reads status_code %i in an HTTP 200 envelope as a refusal',
+		async (status_code) => {
+			answer({
+				[global]: () => ({ base_resp: { status_code, status_msg: 'no' } }),
+				[china]: () => models,
+			});
+			await generate(`envelope-key-${status_code}`);
+			expect(calls().at(-1)).toEqual([china, '/v1/image_generation']);
+		},
+	);
+
+	it('reports a key that both refuse, sends no prompt, and looks again next time', async () => {
+		const error = refused();
+		answer({ [global]: fail(error), [china]: fail(refused()) });
+		await expect(generate('bad-key')).rejects.toBe(error);
+		await expect(generate('bad-key')).rejects.toBe(error);
+		expect(calls()).toEqual([
+			[global, '/v1/models'],
+			[china, '/v1/models'],
+			[global, '/v1/models'],
+			[china, '/v1/models'],
+		]);
+	});
+
+	it('does not call a key refused when China could not be reached', async () => {
+		const outage = apiError(503, 'unavailable');
+		answer({ [global]: fail(refused()), [china]: fail(outage) });
+		await expect(generate('unreachable-key')).rejects.toBe(outage);
+	});
+
+	it('stays on the global platform when it is down and China refuses the key', async () => {
+		const outage = apiError(503, 'unavailable');
+		answer({ [global]: fail(outage), [china]: fail(refused()) });
+		await expect(generate('outage-key')).rejects.toBe(outage);
+		expect(calls().at(-1)).toEqual([global, '/v1/image_generation']);
+	});
+
+	it('shares one lookup between calls made together', async () => {
+		answer({ [global]: fail(refused()), [china]: () => models });
+		await Promise.all([generate('shared-key'), generate('shared-key')]);
+		expect(calls().filter(([, url]) => url === '/v1/models')).toHaveLength(2);
+	});
+
+	it('looks again after a call says the key is no longer valid', async () => {
+		answer({ [global]: () => models });
+		await generate('revoked-key');
+		answer({ [global]: fail(refused()), [china]: () => models });
+		await expect(generate('revoked-key')).rejects.toMatchObject({
+			status: 401,
+		});
+		await generate('revoked-key');
+		expect(calls().at(-1)).toEqual([china, '/v1/image_generation']);
 	});
 });

@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 import { z } from 'zod';
 
 export class MinimaxAPIError extends Error {
@@ -70,6 +71,13 @@ const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
 
 export const MINIMAX_API_BASE = 'https://api.minimax.io';
 
+/** Each platform has its own accounts and keys, and refuses a key of the other. */
+export const MINIMAX_API_BASES = {
+	global: MINIMAX_API_BASE,
+	china: 'https://api.minimax.cn',
+} as const;
+export type MinimaxRegion = keyof typeof MINIMAX_API_BASES;
+
 // Query values are flat scalars or shallow nested objects: the V2 task-list
 // endpoints take `filter[...]` keys, which the shared transport expands from a
 // nested object, while repeated keys are expressed as arrays.
@@ -105,13 +113,54 @@ const BaseRespEnvelopeSchema = z
 	})
 	.passthrough();
 
+// By a hash of the key, so no key stays in memory here. A promise, so calls made
+// together share one lookup.
+const regions = new Map<string, Promise<MinimaxRegion>>();
+const MAX_REGIONS = 1000;
+
+// For each platform, so a lookup takes 10 seconds at most.
+const LOOKUP_TIMEOUT_MS = 5_000;
+
+/** 401, or the same answer in an HTTP 200 envelope: 1004 "not authorized" and 2049 "invalid API Key". */
+const refusesKey = (error: Error): boolean =>
+	error instanceof ApiError
+		? error.status === 401
+		: error instanceof MinimaxAPIError &&
+			(error.code === '1004' || error.code === '2049');
+
+/**
+ * Nothing in a key says which platform it is from, so this asks with a free
+ * read. Only a key that the China platform accepts is used there: a prompt or a
+ * file never goes to China on a guess.
+ */
+async function findRegion(apiKey: string): Promise<MinimaxRegion> {
+	const ask = async (region: MinimaxRegion): Promise<Error | undefined> => {
+		try {
+			await requestMinimax('/v1/models', apiKey, {
+				region,
+				timeoutMs: LOOKUP_TIMEOUT_MS,
+			});
+			return undefined;
+		} catch (error) {
+			if (error instanceof Error) return error;
+			throw error;
+		}
+	};
+	const globalError = await ask('global');
+	if (!globalError) return 'global';
+	const chinaError = await ask('china');
+	if (!chinaError) return 'china';
+	// An outage or a limit says nothing about the key: the call itself gets the answer.
+	if (!refusesKey(globalError)) return 'global';
+	throw refusesKey(chinaError) ? globalError : chinaError;
+}
+
+/** Calls the API of the platform the key is from. */
 export async function makeMinimaxRequest<T>(
 	endpoint: string,
 	apiKey?: string,
 	options: MinimaxRequestOptions = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
-
 	// An explicitly empty key means no credentials are configured. Every
 	// MiniMax endpoint requires the key, so fail fast with Corsair's
 	// missing-auth error instead of sending a request that the provider answers
@@ -121,15 +170,53 @@ export async function makeMinimaxRequest<T>(
 	if (apiKey !== undefined && apiKey.length === 0) {
 		throw new AuthMissingError('minimax', 'api_key');
 	}
+	if (apiKey === undefined) return requestMinimax<T>(endpoint, apiKey, options);
+
+	const id = createHash('sha256').update(apiKey).digest('hex');
+	let lookup = regions.get(id);
+	if (!lookup) {
+		if (regions.size >= MAX_REGIONS) regions.clear();
+		lookup = findRegion(apiKey);
+		regions.set(id, lookup);
+	}
+	const forget = () => {
+		if (regions.get(id) === lookup) regions.delete(id);
+	};
+
+	let region: MinimaxRegion;
+	try {
+		region = await lookup;
+	} catch (error) {
+		forget();
+		throw error;
+	}
+	try {
+		return await requestMinimax<T>(endpoint, apiKey, { ...options, region });
+	} catch (error) {
+		// Look again next time, once the key is replaced or revoked.
+		if (error instanceof Error && refusesKey(error)) forget();
+		throw error;
+	}
+}
+
+async function requestMinimax<T>(
+	endpoint: string,
+	apiKey: string | undefined,
+	options: MinimaxRequestOptions & {
+		region?: MinimaxRegion;
+		timeoutMs?: number;
+	},
+): Promise<T> {
+	const { method = 'GET', body, query, region = 'global' } = options;
 
 	const config: OpenAPIConfig = {
-		BASE: MINIMAX_API_BASE,
+		BASE: MINIMAX_API_BASES[region],
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		// Video, music and audio generation are long-running requests that can
 		// exceed the shared 20s default.
-		TIMEOUT: 60_000,
+		TIMEOUT: options.timeoutMs ?? 60_000,
 		HEADERS: {
 			'Content-Type': 'application/json',
 			...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
