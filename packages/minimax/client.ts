@@ -115,7 +115,7 @@ const BaseRespEnvelopeSchema = z
 
 // By a hash of the key, so no key stays in memory here. A promise, so calls made
 // together share one lookup.
-const regions = new Map<string, Promise<MinimaxRegion>>();
+const regions = new Map<string, Promise<MinimaxRegion | undefined>>();
 const MAX_REGIONS = 1000;
 
 // For each platform, so a lookup takes 10 seconds at most.
@@ -128,18 +128,23 @@ const refusesKey = (error: Error): boolean =>
 		: error instanceof MinimaxAPIError &&
 			(error.code === '1004' || error.code === '2049');
 
+const ModelListSchema = z.object({ data: z.array(z.unknown()) });
+
 /**
  * Nothing in a key says which platform it is from, so this asks with a free
- * read. Only a key that the China platform accepts is used there: a prompt or a
- * file never goes to China on a guess.
+ * read. China is asked only about a key that the global platform refuses, and
+ * only a model list counts as a yes: no key, prompt or file goes there on a
+ * guess. Undefined when the global platform gave no clear answer.
  */
-async function findRegion(apiKey: string): Promise<MinimaxRegion> {
+async function findRegion(apiKey: string): Promise<MinimaxRegion | undefined> {
 	const ask = async (region: MinimaxRegion): Promise<Error | undefined> => {
 		try {
-			await requestMinimax('/v1/models', apiKey, {
-				region,
-				timeoutMs: LOOKUP_TIMEOUT_MS,
-			});
+			ModelListSchema.parse(
+				await requestMinimax('/v1/models', apiKey, {
+					region,
+					timeoutMs: LOOKUP_TIMEOUT_MS,
+				}),
+			);
 			return undefined;
 		} catch (error) {
 			if (error instanceof Error) return error;
@@ -148,10 +153,10 @@ async function findRegion(apiKey: string): Promise<MinimaxRegion> {
 	};
 	const globalError = await ask('global');
 	if (!globalError) return 'global';
+	// An outage or a limit says nothing about the key.
+	if (!refusesKey(globalError)) return undefined;
 	const chinaError = await ask('china');
 	if (!chinaError) return 'china';
-	// An outage or a limit says nothing about the key: the call itself gets the answer.
-	if (!refusesKey(globalError)) return 'global';
 	throw refusesKey(chinaError) ? globalError : chinaError;
 }
 
@@ -183,12 +188,12 @@ export async function makeMinimaxRequest<T>(
 		if (regions.get(id) === lookup) regions.delete(id);
 	};
 
-	let region: MinimaxRegion;
+	let region: MinimaxRegion | undefined;
 	try {
 		region = await lookup;
-	} catch (error) {
-		forget();
-		throw error;
+	} finally {
+		// Not known yet: this call goes to the global platform, the next one asks again.
+		if (!region) forget();
 	}
 	try {
 		return await requestMinimax<T>(endpoint, apiKey, { ...options, region });

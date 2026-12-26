@@ -253,12 +253,34 @@ describe('platform of a key', () => {
 		await expect(generate('unreachable-key')).rejects.toBe(outage);
 	});
 
-	it('stays on the global platform when it is down and China refuses the key', async () => {
-		const outage = apiError(503, 'unavailable');
-		answer({ [global]: fail(outage), [china]: fail(refused()) });
-		await expect(generate('outage-key')).rejects.toBe(outage);
-		expect(calls().at(-1)).toEqual([global, '/v1/image_generation']);
-	});
+	it.each([429, 503])(
+		'never sends a key to China when the global lookup answers %i, and asks again next time',
+		async (status) => {
+			const key = `outage-key-${status}`;
+			const outage = apiError(status, 'unavailable');
+			answer({ [global]: fail(outage), [china]: () => models });
+			await expect(generate(key)).rejects.toBe(outage);
+			expect(calls()).toEqual([
+				[global, '/v1/models'],
+				[global, '/v1/image_generation'],
+			]);
+			answer({ [global]: fail(refused()), [china]: () => models });
+			await generate(key);
+			expect(calls().at(-1)).toEqual([china, '/v1/image_generation']);
+		},
+	);
+
+	it.each([undefined, {}, '<html></html>'])(
+		'does not take %j from China as a yes',
+		async (body) => {
+			answer({ [global]: fail(refused()), [china]: () => body });
+			await expect(generate(`malformed-key-${body}`)).rejects.toThrow();
+			expect(calls()).toEqual([
+				[global, '/v1/models'],
+				[china, '/v1/models'],
+			]);
+		},
+	);
 
 	it('shares one lookup between calls made together', async () => {
 		answer({ [global]: fail(refused()), [china]: () => models });
