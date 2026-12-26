@@ -1183,6 +1183,7 @@ export const BaseProviders = [
 	'mitti',
 	'mixmax',
 	'mixpanel',
+	'mnemoverse',
 	'mobbin',
 	'mocean',
 	'moco',
@@ -3146,6 +3147,7 @@ export const ProviderDisplayNames = {
 	mitti: 'Mitti',
 	mixmax: 'Mixmax',
 	mixpanel: 'Mixpanel',
+	mnemoverse: 'Mnemoverse',
 	mobbin: 'Mobbin',
 	mocean: 'Mocean',
 	moco: 'Moco',
@@ -5116,6 +5118,7 @@ export type AllProviders =
 	| 'mitti'
 	| 'mixmax'
 	| 'mixpanel'
+	| 'mnemoverse'
 	| 'mobbin'
 	| 'mocean'
 	| 'moco'
