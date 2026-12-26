@@ -1316,7 +1316,10 @@ describe('damage a review found', () => {
 			area?.replaceChild(
 				deck.pkg
 					.xml(part)
-					.importNode(parse(plot.replace('>', ` xmlns:c="${NS.c}">`)), true),
+					.importNode(
+						parse(plot.replace(/^<c:\w+/, `$& xmlns:c="${NS.c}"`)),
+						true,
+					),
 				area.firstChild as never,
 			);
 			return deck.view(slide(deck, 1), 1).shapes.at(-1)?.chart;
