@@ -563,11 +563,16 @@ describe('Browser Use plugin & client tests', () => {
 		expect(lastCall().url).toBe('https://api.browser-use.com/api/v4/profiles');
 		expect(lastCall().init.method).toBe('POST');
 
-		await profilesGet(mockCtx, { id: PROFILE_ID });
+		await expect(
+			profilesGet(mockCtx, { id: PROFILE_ID }),
+		).resolves.toMatchObject({ name: 'alice' });
 		expect(lastCall().url).toContain(`/profiles/${PROFILE_ID}`);
 		expect(lastCall().init.method).toBe('GET');
 
-		await profilesUpdate(mockCtx, { id: PROFILE_ID, name: 'bob' });
+		mockFetch.mockImplementation(async () => json({ ...profile, name: 'bob' }));
+		await expect(
+			profilesUpdate(mockCtx, { id: PROFILE_ID, name: 'bob' }),
+		).resolves.toMatchObject({ name: 'bob' });
 		expect(lastCall().init.method).toBe('PATCH');
 		expect(JSON.parse(String(lastCall().init.body))).toEqual({ name: 'bob' });
 	});

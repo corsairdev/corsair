@@ -36,7 +36,7 @@ No webhooks. v4 runs are polled with `runs.getStatus`, then read once with `runs
 
 ## Logging in by hand first
 
-An agent run cannot attach to a browser from `browsers.create`. Start a run with `keepAlive`, log in at its browser's `liveUrl`, then call `runs.create` with that run's `sessionId`. Or log in to a browser that has a `profileId` and pass the same profile in `browserSettings`. The docs page has the steps.
+An agent run cannot attach to a browser from `browsers.create`. Start a run with `keepAlive`, log in at its browser's `liveUrl`, then call `runs.create` with that run's `sessionId`. Or log in to a browser that has a `profileId`, stop it with `browsers.stop` so the login is saved, and pass the same profile in `browserSettings`. The docs page has the steps.
 
 ## Not implemented
 

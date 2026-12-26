@@ -7,6 +7,7 @@ import {
 	ProfilesCreateInputSchema,
 	ProfilesCreateOutputSchema,
 	ProfilesDeleteInputSchema,
+	ProfilesDeleteOutputSchema,
 	ProfilesGetInputSchema,
 	ProfilesGetOutputSchema,
 	ProfilesListInputSchema,
@@ -101,5 +102,5 @@ export async function profilesDelete(
 		{},
 		'completed',
 	);
-	return { id, deleted: true };
+	return ProfilesDeleteOutputSchema.parse({ id, deleted: true });
 }

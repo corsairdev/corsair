@@ -17,6 +17,7 @@ import {
 /**
  * v4 has no way to hand a run a browser from `browsers.create`: the field for it
  * answers 403 "dev-only". A browser id sent as `sessionId` only gets "session not found".
+ * unknown is necessary: a rejected promise is untyped, and any other error goes back unchanged. A stricter type is not practical.
  */
 function explainUnknownSession(error: unknown): unknown {
 	if (
@@ -27,7 +28,7 @@ function explainUnknownSession(error: unknown): unknown {
 		return error;
 	}
 	return new BrowserUseAPIError(
-		`${error.message}. sessionId takes the sessionId of an earlier run, not a browser id: Browser Use cannot attach a run to a browser from browsers.create. To have a person log in first, use runs.create with keepAlive, give them the liveUrl from browsers.list({ agentSessionId: <the run's sessionId> }), then call runs.create with that sessionId. Or log in to a browser created with a profileId and pass the same profileId in browserSettings. A browser that is already open can still be driven through its cdpUrl.`,
+		`${error.message}. sessionId takes the sessionId of an earlier run, not a browser id: Browser Use cannot attach a run to a browser from browsers.create. To have a person log in first, use runs.create with keepAlive, give them the liveUrl from browsers.list({ agentSessionId: <the run's sessionId> }), then call runs.create with that sessionId. Or log in to a browser created with a profileId, stop it with browsers.stop so the login is saved, and pass the same profileId in browserSettings. A browser that is already open can still be driven through its cdpUrl.`,
 		error.status,
 		error.retryAfterMs,
 		error.path,
@@ -43,6 +44,7 @@ export async function runsCreate(
 	const raw = await requestBrowserUse('/runs', ctx.key, {
 		method: 'POST',
 		body,
+		// unknown is necessary: a rejected promise is untyped. A stricter type is not practical.
 	}).catch((error: unknown) => {
 		throw body.sessionId ? explainUnknownSession(error) : error;
 	});

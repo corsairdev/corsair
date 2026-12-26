@@ -187,7 +187,7 @@ const browserUseEndpointMeta = {
 	'browsers.create': {
 		riskLevel: 'write',
 		description:
-			'POST /browsers — start a cloud browser you drive yourself; returns cdpUrl for Playwright/Puppeteer and a liveUrl. An agent run cannot attach to it: set profileId to reuse its login in runs.create',
+			'POST /browsers — start a cloud browser you drive yourself; returns cdpUrl for Playwright/Puppeteer and a liveUrl. An agent run cannot attach to it: set profileId, log in, then browsers.stop to save the login for runs.create',
 	},
 	'browsers.get': {
 		riskLevel: 'read',
