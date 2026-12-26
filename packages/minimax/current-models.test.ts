@@ -240,6 +240,29 @@ describe('files and recordings', () => {
 		);
 	});
 
+	it('takes the file_id of video.query, which is text', async () => {
+		fetchMock.mockImplementation(async () =>
+			Response.json({ file: { file_id: 7 }, file_id: 7 }),
+		);
+		await files?.retrieve(ctx, { file_id: '478096006066386' });
+		await files?.download(ctx, { file_id: '478096006066386' });
+		await files?.delete(ctx, {
+			file_id: '478096006066386',
+			purpose: 'video_generation',
+		});
+		const [retrieve, download, remove] = fetchMock.mock.calls;
+		expect(String(retrieve?.[0])).toContain('?file_id=478096006066386');
+		expect(String(download?.[0])).toContain('?file_id=478096006066386');
+		expect(JSON.parse(String(remove?.[1]?.body)).file_id).toBe(478096006066386);
+	});
+
+	it.each(['', 'abc', '1.5', '99999999999999999999'])(
+		'refuses %j as a file_id',
+		(file_id) => {
+			expect(accepts('filesDownload', { file_id })).toBe(false);
+		},
+	);
+
 	it('reports a refusal that comes in place of a file', async () => {
 		fetchMock.mockResolvedValue(
 			Response.json(

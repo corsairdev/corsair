@@ -772,7 +772,8 @@ const H3ImagePromptSchema = z
 	.trim()
 	.min(1)
 	.refine(
-		(prompt) => [...prompt].length <= 32_000,
+		// A character is one or two units, so a longer string is never split up.
+		(prompt) => prompt.length <= 64_000 && [...prompt].length <= 32_000,
 		'At most 32,000 characters',
 	);
 
@@ -1405,6 +1406,15 @@ const FileObjectSchema = z
 	})
 	.passthrough();
 
+// MiniMax gives this ID as a number for uploads and as text in video.query.
+const FileIdSchema = z.union([
+	z.number().int().positive(),
+	z
+		.string()
+		.regex(/^[1-9]\d*$/)
+		.refine((id) => Number.isSafeInteger(Number(id)), 'Not a file ID'),
+]);
+
 export const FilesListInputSchema = z.object({
 	purpose: z.enum([
 		'voice_clone',
@@ -1428,7 +1438,7 @@ export const FilesListOutputSchema = z
 export type FilesListOutput = z.infer<typeof FilesListOutputSchema>;
 
 export const FilesRetrieveInputSchema = z.object({
-	file_id: z.number().int(),
+	file_id: FileIdSchema,
 });
 
 export type FilesRetrieveInput = z.infer<typeof FilesRetrieveInputSchema>;
@@ -1443,7 +1453,7 @@ export const FilesRetrieveOutputSchema = z
 export type FilesRetrieveOutput = z.infer<typeof FilesRetrieveOutputSchema>;
 
 export const FilesDeleteInputSchema = z.object({
-	file_id: z.number().int(),
+	file_id: FileIdSchema,
 	purpose: z.enum([
 		'voice_clone',
 		'prompt_audio',
@@ -1498,7 +1508,7 @@ export const FilesUploadOutputSchema = z
 export type FilesUploadOutput = z.infer<typeof FilesUploadOutputSchema>;
 
 export const FilesDownloadInputSchema = z
-	.object({ file_id: z.number().int() })
+	.object({ file_id: FileIdSchema })
 	.strict();
 
 export type FilesDownloadInput = z.infer<typeof FilesDownloadInputSchema>;

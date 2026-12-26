@@ -65,7 +65,10 @@ export const remove: MinimaxEndpoints['filesDelete'] = async (ctx, input) => {
 	const response = await makeMinimaxRequest<FilesDeleteOutput>(
 		'/v1/files/delete',
 		ctx.key,
-		{ method: 'POST', body: parsedInput },
+		{
+			method: 'POST',
+			body: { ...parsedInput, file_id: Number(parsedInput.file_id) },
+		},
 	);
 
 	const parsed = MinimaxEndpointOutputSchemas.filesDelete.parse(response);
