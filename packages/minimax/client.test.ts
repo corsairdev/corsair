@@ -180,14 +180,14 @@ describe('platform of a key', () => {
 	const { global, china } = MINIMAX_API_BASES;
 
 	/** Answers each platform by its host. */
+	// unknown: the tests also reply with bodies MiniMax never sends, to show they are not taken as a yes.
 	function answer(replies: Record<string, () => unknown>) {
-		mockRequest.mockImplementation((config) => {
-			try {
-				return Promise.resolve(replies[config.BASE]?.()) as never;
-			} catch (error) {
-				return Promise.reject(error) as never;
-			}
-		});
+		const reply = async (base: string) => replies[base]?.();
+		mockRequest.mockImplementation(
+			// The transport returns its own cancelable promise, which corsair/http does
+			// not export. Safe: the client only awaits it and never cancels.
+			(config) => reply(config.BASE) as ReturnType<typeof request>,
+		);
 	}
 	const fail = (error: Error) => () => {
 		throw error;

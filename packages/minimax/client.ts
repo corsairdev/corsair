@@ -128,6 +128,7 @@ const refusesKey = (error: Error): boolean =>
 		: error instanceof MinimaxAPIError &&
 			(error.code === '1004' || error.code === '2049');
 
+// unknown: only the list itself matters here, not what a model looks like.
 const ModelListSchema = z.object({ data: z.array(z.unknown()) });
 
 /**
