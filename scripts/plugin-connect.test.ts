@@ -74,6 +74,7 @@ it("takes where to get the key, and refuses a link or steps a form can't show", 
 	assert.match(said({ label: '' }), /label must be one line/);
 	assert.match(said({ steps: undefined }), /steps must be one line/);
 	assert.match(said({ steps: 'a'.repeat(481) }), /steps must be one line/);
+	assert.match(said({ steps: 'One.\rTwo.' }), /steps must be one line/);
 	assert.match(said({ guide: { url: guide.url } }), /guide.label must be/);
 	assert.match(said({ href: 'x' }), /href is not a known setting/);
 	assert.match(

@@ -357,7 +357,7 @@ const isLine = (value: unknown, max: number) =>
 	typeof value === 'string' &&
 	value.trim() !== '' &&
 	value.length <= max &&
-	!/\n|\bTODO\b/.test(value);
+	!/[\n\r\u2028\u2029]|\bTODO\b/.test(value);
 
 function linkProblems(
 	at: string,
