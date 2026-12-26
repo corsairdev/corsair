@@ -85,9 +85,11 @@ const bases = new Map<string, Promise<string | undefined>>();
 const MAX_BASES = 1000;
 const LOOKUP_TIMEOUT_MS = 5_000;
 
+// unknown: a caught value can be anything, so its type is checked before its status is read.
 const refusesKey = (error: unknown): boolean =>
 	error instanceof AlibabaAPIError && error.status === 401;
 
+// unknown: only the list itself matters here, not what a model looks like.
 const ModelListSchema = z.object({
 	output: z.object({ models: z.array(z.unknown()) }),
 });
