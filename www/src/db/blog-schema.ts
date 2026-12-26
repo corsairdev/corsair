@@ -14,7 +14,7 @@ import {
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
 /**
- * One row per post. A trigger (drizzle/0004_blog.sql) copies the old row to
+ * One row per post. A trigger (drizzle/0005_blog_draft.sql) copies the old row to
  * `blog_post_version` on every change, and refuses to delete a published post
  * or change its slug.
  */
@@ -44,6 +44,8 @@ export const blogPost = pgTable(
 		coverImage: text('cover_image'),
 		coverAlt: text('cover_alt'),
 		shareImage: text('share_image'),
+		// A change to a live post, saved and not published (lib/blog-draft.ts).
+		draft: jsonb('draft').$type<Record<string, unknown>>(),
 	},
 	(table) => [
 		check(

@@ -1,14 +1,17 @@
-import { desc, eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
 
 import { db } from '@/db';
 import { blogImage, blogPost } from '@/db/blog-schema';
+import { draftJson, draftOf } from '@/lib/blog-draft';
+import { readPost, toFile } from '@/lib/blog-file';
 import { BlogMarkdownError } from '@/lib/blog-from-markdown';
 import {
+	ImagesMissing,
 	imageNamesOf,
 	isSaved,
 	mayPublish,
-	parsePostInput,
+	previewPath,
 	refusal,
 	toPostInput,
 	versionOf,
@@ -16,22 +19,32 @@ import {
 import { refreshBlogPost } from '@/lib/blog-refresh';
 
 /**
- * With `?slug=`, a post as it was published, to edit: `pnpm blog:pull`.
- * Without it, every post, the newest first and drafts above them.
+ * With `?slug=`, a post to edit, with its draft if it has one; `&as=file` gives
+ * it as a Markdown file. Without a slug, every post: drafts, live posts with a
+ * draft, then the rest, the newest first.
  */
 export async function GET(request: Request) {
 	if (!mayPublish(request)) {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });
 	}
 
-	const slug = new URL(request.url).searchParams.get('slug');
+	const query = new URL(request.url).searchParams;
+	const slug = query.get('slug');
 	if (slug === null) {
 		const { title, status, publishedAt, updatedAt } = blogPost;
+		const hasDraft = sql<boolean>`${blogPost.draft} IS NOT NULL`;
 		const posts = await db
-			.select({ slug: blogPost.slug, title, status, publishedAt, updatedAt })
+			.select({
+				slug: blogPost.slug,
+				title,
+				status,
+				hasDraft,
+				publishedAt,
+				updatedAt,
+			})
 			.from(blogPost)
 			// 'draft' sorts before 'published'.
-			.orderBy(status, desc(publishedAt), blogPost.slug);
+			.orderBy(status, desc(hasDraft), desc(publishedAt), blogPost.slug);
 		return Response.json({ posts });
 	}
 
@@ -39,19 +52,61 @@ export async function GET(request: Request) {
 		.select()
 		.from(blogPost)
 		.where(eq(blogPost.slug, slug));
-	return post
-		? Response.json(toPostInput(post))
-		: Response.json({ message: `No post "${slug}"` }, { status: 404 });
+	if (!post) {
+		return Response.json({ message: `No post "${slug}"` }, { status: 404 });
+	}
+	if (query.get('as') === 'file') {
+		return new Response(toFile(toPostInput(post)), {
+			headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+		});
+	}
+	// `live` tells a draft of a live post from one that readers never saw.
+	return Response.json({
+		...toPostInput(post),
+		...(post.draft && { live: true }),
+	});
 }
 
-/** A new post. `pnpm blog:publish` calls this. */
+/** A new post, live or as a draft. */
 export function POST(request: Request) {
 	return save(request, 'publish');
 }
 
-/** A change to a post; the old one is kept in blog_post_version. `pnpm blog:update`. */
+/**
+ * A change to a post; the old one is kept in blog_post_version. A live post
+ * that is saved as a draft stays as it is, and the draft waits next to it.
+ */
 export function PUT(request: Request) {
 	return save(request, 'update');
+}
+
+/** Throws away the draft of a live post: `?slug=&version=`. History keeps it. */
+export async function DELETE(request: Request) {
+	if (!mayPublish(request)) {
+		return Response.json({ message: 'Not allowed' }, { status: 401 });
+	}
+
+	const query = new URL(request.url).searchParams;
+	const slug = query.get('slug') ?? '';
+	const refused = await db.transaction(async (tx) => {
+		const [post] = await tx
+			.select()
+			.from(blogPost)
+			.where(eq(blogPost.slug, slug))
+			.for('update');
+		if (!post?.draft) return `"${slug}" has no draft next to a live post.`;
+		if (query.get('version') !== versionOf(post)) {
+			return `The draft of "${slug}" changed after you got it.`;
+		}
+		await tx
+			.update(blogPost)
+			.set({ draft: null })
+			.where(eq(blogPost.slug, slug));
+		return null;
+	});
+	return refused
+		? Response.json({ message: refused }, { status: 409 })
+		: Response.json({ slug });
 }
 
 async function save(request: Request, action: 'publish' | 'update') {
@@ -59,15 +114,19 @@ async function save(request: Request, action: 'publish' | 'update') {
 		return Response.json({ message: 'Not allowed' }, { status: 401 });
 	}
 
-	let post: ReturnType<typeof parsePostInput>;
+	let post: ReturnType<typeof readPost>;
 	try {
-		post = parsePostInput(await request.json());
+		post = readPost(await request.json());
 	} catch (error) {
 		if (error instanceof ZodError) {
 			return Response.json(
 				{ message: z.prettifyError(error) },
 				{ status: 400 },
 			);
+		}
+		if (error instanceof ImagesMissing) {
+			const { message, images } = error;
+			return Response.json({ message, images }, { status: 400 });
 		}
 		if (error instanceof BlogMarkdownError || error instanceof SyntaxError) {
 			return Response.json({ message: error.message }, { status: 400 });
@@ -89,7 +148,7 @@ async function save(request: Request, action: 'publish' | 'update') {
 	}
 
 	const now = new Date();
-	const { slug, publishedAt, updatedAt, version: _, ...fields } = post;
+	const { slug, publishedAt, updatedAt, version, ...fields } = post;
 	// A draft has no publish date until the day it goes live.
 	const firstPublished = fields.status === 'published' ? now : null;
 	const row = {
@@ -114,18 +173,25 @@ async function save(request: Request, action: 'publish' | 'update') {
 			slug,
 			// An edit keeps the first publish date unless the post names one.
 			publishedAt: publishedAt ?? current?.publishedAt ?? firstPublished,
+			draft: null,
 		};
-		if (current && isSaved(next, current, updatedAt)) {
+		// `null` asks for a new date, on a text that didn't change too. When such a
+		// save is sent twice, the second one names a version that is gone.
+		const redates =
+			updatedAt === null && current && version === versionOf(current);
+		const shown = current && (draftOf(current) ?? current);
+		if (shown && !redates && isSaved(next, shown, updatedAt)) {
 			return { saved: current };
 		}
 
 		const refused = refusal(action, post, current);
 		if (refused) return { refused, status: current ? 409 : 404 };
 
+		const waits = current?.status === 'published' && next.status === 'draft';
 		const [saved] = current
 			? await tx
 					.update(blogPost)
-					.set(next)
+					.set(waits ? { draft: draftJson(next) } : next)
 					.where(eq(blogPost.slug, slug))
 					.returning()
 			: await tx
@@ -149,11 +215,13 @@ async function save(request: Request, action: 'publish' | 'update') {
 	}
 
 	const { saved } = result;
-	if (saved.status === 'published') refreshBlogPost(saved.slug);
+	const { status, updatedAt: date } = draftOf(saved) ?? saved;
+	if (status === 'published') refreshBlogPost(saved.slug);
 	return Response.json({
 		slug: saved.slug,
-		status: saved.status,
+		status,
 		version: versionOf(saved),
-		updatedAt: saved.updatedAt.toISOString(),
+		updatedAt: date.toISOString(),
+		...(status === 'draft' && { preview: previewPath(saved.slug) }),
 	});
 }
