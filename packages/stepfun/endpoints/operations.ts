@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { API_ORIGIN, providerError, send } from '../client';
+import { forgetOrigin, originFor, providerError, send } from '../client';
 import type { StepfunContext } from '../index';
 import type { Echo } from '../privacy';
 import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
@@ -48,7 +48,6 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 			throw new Error(`Invalid StepFun input for ${id}: ${message}`);
 		}
 
-		const base = API_ORIGIN;
 		const token = ctx.key;
 		const echoes: Echo[] = [{ text: token, exact: false }];
 		const fields = stepfunInputFields(id);
@@ -72,8 +71,6 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 				);
 			} else body[wire] = value;
 		}
-		const url = new URL(path, base);
-		url.search = query.toString();
 		const headers = new Headers({ Accept: 'application/json' });
 		try {
 			headers.set('Authorization', `Bearer ${token}`);
@@ -94,12 +91,15 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 		}
 		const read =
 			operation.method === 'GET' || id === 'tokens.count' || id === 'music.get';
+		const url = new URL(path, await originFor(token));
+		url.search = query.toString();
 		const { response, raw, unreadable } = await send(
 			url,
 			{ method: operation.method, headers, body: payload },
 			read,
 			operation.timeoutMs,
 		);
+		if (response.status === 401) forgetOrigin(token);
 		if (!response.ok)
 			throw providerError(
 				operation.method,

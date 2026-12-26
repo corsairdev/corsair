@@ -1,5 +1,11 @@
 import { logEventFromContext } from 'corsair/core';
-import { AlibabaAPIError, normalizeBaseUrl } from './client';
+import {
+	AlibabaAPIError,
+	DASHSCOPE_API_BASE,
+	DASHSCOPE_OTHER_BASES,
+	makeDashScopeRequest,
+	normalizeBaseUrl,
+} from './client';
 import { Image, Tasks, Video } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { AlibabaVideoTask } from './schema';
@@ -93,7 +99,10 @@ beforeAll(() => {
 	global.fetch = fetchMock as unknown as typeof fetch;
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+	// The lookup of a key's region runs once per key; 'region of a key' covers it.
+	respond(200, { output: { models: [] } });
+	await makeDashScopeRequest('api/v1/models', 'sk-test');
 	fetchMock.mockReset();
 	jest.mocked(logEventFromContext).mockClear();
 });
@@ -592,5 +601,98 @@ describe('errors', () => {
 
 		expect(error.name).toBe('ZodError');
 		expect(errorHandlers.VALIDATION_ERROR.match(error)).toBe(true);
+	});
+});
+
+describe('region of a key', () => {
+	const [beijing, virginia, hongKong] = DASHSCOPE_OTHER_BASES;
+	const TASK = '/api/v1/tasks/t1';
+	const LOOKUP = '/api/v1/models?page_size=1';
+
+	/** Answers by host. A host that is not listed refuses the key. */
+	function regions(statuses: Record<string, number>) {
+		fetchMock.mockReset();
+		fetchMock.mockImplementation(async (url) => {
+			const status = statuses[new URL(url).origin] ?? 401;
+			return Response.json(
+				status === 200
+					? { output: { task_id: 't1', task_status: 'RUNNING' } }
+					: { code: status === 401 ? 'InvalidApiKey' : 'Down', message: 'no' },
+				{ status },
+			);
+		});
+	}
+	const calls = () => fetchMock.mock.calls.map(([url]) => url);
+	const getTask = (key: string, baseUrl?: string) =>
+		makeDashScopeRequest('api/v1/tasks/{task_id}', key, {
+			path: { task_id: 't1' },
+			baseUrl,
+		});
+
+	it('uses Singapore for a key it accepts, and never asks another region', async () => {
+		regions({ [DASHSCOPE_API_BASE]: 200 });
+		await getTask('sk-singapore');
+		await getTask('sk-singapore');
+		expect(calls()).toEqual([
+			DASHSCOPE_API_BASE + LOOKUP,
+			DASHSCOPE_API_BASE + TASK,
+			DASHSCOPE_API_BASE + TASK,
+		]);
+	});
+
+	it.each(DASHSCOPE_OTHER_BASES)(
+		'finds a key of %s once and calls only that region with it',
+		async (base) => {
+			regions({ [base]: 200 });
+			await getTask(`sk-${base}`);
+			await getTask(`sk-${base}`);
+			expect(calls()).toEqual([
+				DASHSCOPE_API_BASE + LOOKUP,
+				beijing + LOOKUP,
+				virginia + LOOKUP,
+				hongKong + LOOKUP,
+				base + TASK,
+				base + TASK,
+			]);
+		},
+	);
+
+	it('reports a key that every region refuses, makes no call, and looks again', async () => {
+		regions({});
+		for (let time = 0; time < 2; time++)
+			await expect(getTask('sk-bad')).rejects.toMatchObject({
+				status: 401,
+				code: 'InvalidApiKey',
+			});
+		expect(calls()).toHaveLength(8);
+		expect(calls().some((url) => url.endsWith(TASK))).toBe(false);
+	});
+
+	it('does not call a key refused when a region could not be asked', async () => {
+		regions({ [virginia]: 503 });
+		await expect(getTask('sk-unreachable')).rejects.toMatchObject({
+			status: 503,
+		});
+	});
+
+	it('stays on Singapore when its lookup fails and no other region takes the key', async () => {
+		regions({ [DASHSCOPE_API_BASE]: 503 });
+		await expect(getTask('sk-outage')).rejects.toMatchObject({ status: 503 });
+		expect(calls().at(-1)).toBe(DASHSCOPE_API_BASE + TASK);
+	});
+
+	it('makes no lookup when baseUrl is set', async () => {
+		regions({ [WORKSPACE]: 200 });
+		await getTask('sk-workspace', WORKSPACE);
+		expect(calls()).toEqual([WORKSPACE + TASK]);
+	});
+
+	it('looks again after a call says the key is no longer valid', async () => {
+		regions({ [DASHSCOPE_API_BASE]: 200 });
+		await getTask('sk-revoked');
+		regions({ [beijing]: 200 });
+		await expect(getTask('sk-revoked')).rejects.toMatchObject({ status: 401 });
+		await getTask('sk-revoked');
+		expect(calls().at(-1)).toBe(beijing + TASK);
 	});
 });
