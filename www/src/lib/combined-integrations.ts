@@ -1,6 +1,6 @@
 import 'server-only';
-
 import type { ComboData } from '@/lib/combo-types';
+import { isIndexableCombo } from '@/lib/combo-types';
 import {
 	getCatalogComboByMemberIds,
 	getCatalogComboRouteKeys,
@@ -34,9 +34,12 @@ export function getComboCanonical(combo: ComboData): string {
 	return `/integrations/${combo.slugA}/and/${combo.slugB}`;
 }
 
+/** For the sitemap: only the pairs Google may index. */
 export async function getComboCanonicalUrls(): Promise<string[]> {
 	const keys = await getCatalogComboRouteKeys();
-	return keys.map(({ slugA, slugB }) => `/integrations/${slugA}/and/${slugB}`);
+	return keys
+		.filter(isIndexableCombo)
+		.map(({ slugA, slugB }) => `/integrations/${slugA}/and/${slugB}`);
 }
 
 export async function getWorksWith(integrationId: string) {
