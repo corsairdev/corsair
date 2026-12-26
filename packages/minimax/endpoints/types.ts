@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // Request and response shapes mirror the official OpenAPI specs published at
@@ -16,18 +17,14 @@ const BaseRespSchema = z
 	})
 	.passthrough();
 
-const CHAT_MODELS = [
-	'MiniMax-M3.1-Flash-Preview',
-	'MiniMax-M3',
-	'MiniMax-M2.7',
-	'MiniMax-M2.7-highspeed',
-	'MiniMax-M2.5',
-	'MiniMax-M2.5-highspeed',
-	'MiniMax-M2.1',
-	'MiniMax-M2',
-] as const;
-
-const TextModelSchema = z.enum(CHAT_MODELS);
+// A plain string, not a list: MiniMax retires and adds text models every few
+// weeks, and names the reason itself when it does not take one.
+const TextModelSchema = z
+	.string()
+	.min(1)
+	.describe(
+		'Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see',
+	);
 
 const SPEECH_MODELS = [
 	'speech-2.8-hd',
@@ -236,7 +233,7 @@ const ResponseToolSchema = z.object({ type: z.string().min(1) }).passthrough();
 
 export const CreateResponseInputSchema = z
 	.object({
-		model: z.string().min(1),
+		model: TextModelSchema,
 		input: z.union([z.string(), z.array(ResponseInputItemSchema)]),
 		instructions: z.string().optional(),
 		max_output_tokens: z.number().int().positive().optional(),
@@ -291,7 +288,7 @@ export type CreateResponseOutput = z.infer<typeof CreateResponseOutputSchema>;
 
 export const EstimateInputTokensInputSchema = z
 	.object({
-		model: z.string().min(1),
+		model: TextModelSchema,
 		input: z.union([z.string(), z.array(ResponseInputItemSchema)]),
 		instructions: z.string().optional(),
 		tools: z.array(ResponseToolSchema).optional(),
@@ -611,18 +608,15 @@ const MusicAudioSettingSchema = z
 	})
 	.passthrough();
 
-const MUSIC_MODELS = [
-	'music-3.0',
-	'music-2.6',
-	'music-cover',
-	'music-3.0-free',
-	'music-2.6-free',
-	'music-cover-free',
-] as const;
+const MUSIC_MODELS = ['music-3.0', 'music-2.6', 'music-cover'] as const;
 
 export const MusicGenerateInputSchema = z
 	.object({
-		model: z.enum(MUSIC_MODELS),
+		model: z
+			.enum(MUSIC_MODELS)
+			.describe(
+				'MiniMax offers these only to accounts that already paid for music before',
+			),
 		prompt: z.string().optional(),
 		lyrics: z.string().optional(),
 		output_format: z.enum(['url', 'hex']).optional(),
@@ -765,6 +759,274 @@ export const ImageGenerateOutputSchema = z
 
 export type ImageGenerateOutput = z.infer<typeof ImageGenerateOutputSchema>;
 
+// ── H3 images (spec: h3-image-generations, h3-image-edits, h3-image-context-ir) ─
+
+const H3_IMAGE_MODELS = [
+	'MiniMax-H3-Image',
+	'MiniMax-H3-Image-Highspeed',
+] as const;
+
+// Counted in characters, as MiniMax does: an emoji is one, not two.
+const H3ImagePromptSchema = z
+	.string()
+	.trim()
+	.min(1)
+	.refine(
+		// A character is one or two units, so a longer string is never split up.
+		(prompt) => prompt.length <= 64_000 && [...prompt].length <= 32_000,
+		'At most 32,000 characters',
+	);
+
+/** Width and height of WIDTHxHEIGHT or X:Y, or undefined for auto. */
+const pair = (value: string | undefined) => {
+	const [, first, second] = /^(\d+)[x:](\d+)$/.exec(value ?? '') ?? [];
+	return first && second ? ([+first, +second] as const) : undefined;
+};
+const ratioFits = ([first, second]: readonly [number, number]) =>
+	first <= second * 3 && second <= first * 3;
+
+const H3ImageSizeFields = {
+	size: z
+		.string()
+		.regex(/^(auto|[1-9]\d{0,4}x[1-9]\d{0,4})$/)
+		.refine((size) => {
+			const pixels = pair(size);
+			if (!pixels) return true;
+			const area = pixels[0] * pixels[1];
+			return area >= 655_360 && area <= 20_000_000 && ratioFits(pixels);
+		}, 'WIDTHxHEIGHT needs 655,360 to 20,000,000 pixels and a ratio between 1:3 and 3:1')
+		.optional()
+		.describe(
+			'WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT',
+		),
+	aspect_ratio: z
+		.string()
+		.regex(/^(auto|[1-9]\d{0,2}:[1-9]\d{0,2})$/)
+		.refine((value) => {
+			const ratio = pair(value);
+			return !ratio || (Math.max(...ratio) <= 300 && ratioFits(ratio));
+		}, 'X:Y needs whole numbers up to 300 and a ratio between 1:3 and 3:1')
+		.optional()
+		.describe('auto, or X:Y between 1:3 and 3:1, such as 16:9'),
+	area: z.enum(['1K', '2K', '4K']).optional().describe('Defaults to 4K'),
+};
+
+const H3ImageOutputFields = {
+	n: z.number().int().min(1).max(10).optional().describe('Defaults to 1'),
+	output_format: z.enum(['png', 'jpeg', 'jpg', 'webp']).optional(),
+	response_format: z
+		.enum(['url', 'b64_json'])
+		.optional()
+		.describe(
+			'Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K',
+		),
+	output_compression: z.number().int().min(0).max(100).optional(),
+};
+
+const H3ReferenceImagesSchema = z
+	.array(
+		z.object({
+			image_url: z
+				.string()
+				.min(1)
+				.describe(
+					'A public URL, a data:image/...;base64 URI, or mm_file://{file_id} of a file uploaded with purpose image_generation_input',
+				),
+		}),
+	)
+	.min(1)
+	.max(16);
+
+const isExactSize = (size: string | undefined) =>
+	size !== undefined && size !== 'auto';
+
+const sizeStandsAlone = (input: {
+	size?: string;
+	aspect_ratio?: string;
+	area?: string;
+}) =>
+	!isExactSize(input.size) ||
+	(input.aspect_ratio === undefined && input.area === undefined);
+const AREA_PIXELS = { '1K': 1024 ** 2, '2K': 2048 ** 2, '4K': 4096 ** 2 };
+
+/** MiniMax limits the pixels of all images together when it returns them as base64. */
+const base64Fits = (input: {
+	n?: number;
+	size?: string;
+	area?: keyof typeof AREA_PIXELS;
+	output_format?: string;
+	response_format?: string;
+}) => {
+	if (input.response_format !== 'b64_json') return true;
+	const exact = pair(input.size);
+	const each = exact ? exact[0] * exact[1] : AREA_PIXELS[input.area ?? '4K'];
+	const limit = input.output_format === 'png' ? 20_000_000 : 80_000_000;
+	return (input.n ?? 1) * each <= limit;
+};
+const BASE64_FITS =
+	'Too many pixels for b64_json: 20,000,000 in all for png, 80,000,000 for jpeg or webp. Use url, a smaller area or a lower n';
+
+const SIZE_STANDS_ALONE =
+	'Leave out aspect_ratio and area when size is WIDTHxHEIGHT';
+
+export const ImageGenerateH3InputSchema = z
+	.object({
+		model: z.enum(H3_IMAGE_MODELS),
+		prompt: H3ImagePromptSchema,
+		disable_prompt_enhanced: z
+			.boolean()
+			.optional()
+			.describe(
+				'true uses the prompt as written. Then set size to WIDTHxHEIGHT or aspect_ratio to X:Y',
+			),
+		...H3ImageSizeFields,
+		...H3ImageOutputFields,
+	})
+	.strict()
+	.refine(sizeStandsAlone, SIZE_STANDS_ALONE)
+	.refine(base64Fits, BASE64_FITS)
+	.refine(
+		(input) =>
+			!input.disable_prompt_enhanced ||
+			isExactSize(input.size) ||
+			(input.aspect_ratio !== undefined && input.aspect_ratio !== 'auto'),
+		'With disable_prompt_enhanced, set size to WIDTHxHEIGHT or aspect_ratio to X:Y',
+	);
+
+export type ImageGenerateH3Input = z.infer<typeof ImageGenerateH3InputSchema>;
+
+export const ImageEditInputSchema = z
+	.object({
+		model: z.enum(H3_IMAGE_MODELS),
+		prompt: H3ImagePromptSchema,
+		images: H3ReferenceImagesSchema,
+		...H3ImageSizeFields,
+		...H3ImageOutputFields,
+	})
+	.strict()
+	.refine(sizeStandsAlone, SIZE_STANDS_ALONE)
+	.refine(base64Fits, BASE64_FITS);
+
+export type ImageEditInput = z.infer<typeof ImageEditInputSchema>;
+
+export const ImageContextIrInputSchema = z
+	.object({
+		model: z.literal('MiniMax-H3-Image'),
+		prompt: H3ImagePromptSchema,
+		images: H3ReferenceImagesSchema.optional(),
+		...H3ImageSizeFields,
+	})
+	.strict()
+	.refine(sizeStandsAlone, SIZE_STANDS_ALONE);
+
+export type ImageContextIrInput = z.infer<typeof ImageContextIrInputSchema>;
+
+const H3ImageUsageSchema = z
+	.object({
+		generated_images: z.number().int().optional(),
+		total_tokens: z.number().int().optional(),
+		input_tokens: z.number().int().optional(),
+		output_tokens: z.number().int().optional(),
+	})
+	.passthrough();
+
+export const ImageH3OutputSchema = z
+	.object({
+		created: z.number().int().optional(),
+		// One entry per image. An entry with `error` failed while others may not have.
+		data: z.array(
+			z
+				.object({
+					url: z.string().optional(),
+					b64_json: z.string().optional(),
+					size: z.string().optional(),
+					revised_prompt: z.string().optional(),
+					error: z
+						.object({
+							code: z.string().optional(),
+							message: z.string().optional(),
+						})
+						.passthrough()
+						.optional(),
+				})
+				.passthrough(),
+		),
+		output_format: z.string().optional(),
+		usage: H3ImageUsageSchema.optional(),
+		request_id: z.string().optional(),
+	})
+	.passthrough();
+
+export type ImageH3Output = z.infer<typeof ImageH3OutputSchema>;
+
+export const ImageContextIrOutputSchema = z
+	.object({
+		created: z.number().int().optional(),
+		revised_prompt: z.string(),
+		aspect_ratio: z.string().optional(),
+		usage: H3ImageUsageSchema.optional(),
+		request_id: z.string().optional(),
+	})
+	.passthrough();
+
+export type ImageContextIrOutput = z.infer<typeof ImageContextIrOutputSchema>;
+
+// ── Speech to text (spec: speech-to-text) ───────────────────────────────────
+
+export const SpeechTranscribeInputSchema = z
+	.object({
+		model: z.literal('asr-1.0').optional().describe('Defaults to asr-1.0'),
+		file: FileInputSchema.describe(
+			'The recording, 500 seconds at most: a public URL, {url, filename?, contentType?} or {base64, filename?, contentType?}. wav, aiff, flac, m4a, mp3, aac, opus or ogg',
+		),
+		response_format: z
+			.enum(['json', 'verbose_json', 'srt', 'vtt'])
+			.optional()
+			.describe(
+				'verbose_json adds speakers and times; srt and vtt return subtitles in text',
+			),
+		timestamp_level: z
+			.enum(['sentence', 'word'])
+			.optional()
+			.describe('Not used with json'),
+		language: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'Main spoken language as a BCP-47 tag, such as en, zh or ja. Leave out for mixed languages',
+			),
+	})
+	.strict();
+
+export type SpeechTranscribeInput = z.infer<typeof SpeechTranscribeInputSchema>;
+
+export const SpeechTranscribeOutputSchema = z
+	.object({
+		text: z.string(),
+		duration: z.number().optional(),
+		n_speakers: z.number().int().optional(),
+		segments: z
+			.array(
+				z
+					.object({
+						id: z.number().int().optional(),
+						start: z.number().optional(),
+						end: z.number().optional(),
+						speaker: z.string().optional(),
+						text: z.string().optional(),
+					})
+					.passthrough(),
+			)
+			.optional(),
+		trace_id: z.string().optional(),
+	})
+	.passthrough();
+
+export type SpeechTranscribeOutput = z.infer<
+	typeof SpeechTranscribeOutputSchema
+>;
+
 // ── Video generation (spec: video/generation, video/agent) ──────────────────
 
 const VideoProcessStatusSchema = z.enum([
@@ -890,22 +1152,69 @@ const VIDEO_V2_RATIOS = [
 	'9:16',
 ] as const;
 
+// What each H3 model can make, from the model table of the v2 create page.
+const VIDEO_V2_RESOLUTIONS = {
+	'MiniMax-H3': ['480P', '768P', '2K'],
+	'MiniMax-H3-Highspeed': ['480P', '768P'],
+	'MiniMax-H3-Lite': ['480P', '768P'],
+	'MiniMax-H3-Max': ['480P', '768P', '1080P'],
+	'MiniMax-H3-Max-Turbo': ['480P', '768P', '1080P'],
+	'MiniMax-H3-MG': ['768P', '2K'],
+	'MiniMax-H3-NC': ['480P', '768P'],
+} as const;
+const VIDEO_V2_MODELS = [
+	'MiniMax-H3',
+	'MiniMax-H3-Highspeed',
+	'MiniMax-H3-Lite',
+	'MiniMax-H3-Max',
+	'MiniMax-H3-Max-Turbo',
+	'MiniMax-H3-MG',
+	'MiniMax-H3-NC',
+] as const satisfies readonly (keyof typeof VIDEO_V2_RESOLUTIONS)[];
+
 const VIDEO_V2_DURATION = z.number().int().min(4).max(15);
 
 export const VideoGenerateV2InputSchema = z
 	.object({
-		model: z.enum(['MiniMax-H3', 'MiniMax-H3-Max']),
+		model: z.enum(VIDEO_V2_MODELS),
 		content: z.array(VideoContentItemSchema).min(1),
-		resolution: z.enum(['480P', '768P', '2K']),
-		duration: VIDEO_V2_DURATION,
-		ratio: z.enum(VIDEO_V2_RATIOS).optional(),
+		resolution: z
+			.enum(['480P', '768P', '1080P', '2K'])
+			.describe(
+				'480P: all but MG. 768P: all. 1080P: only Max and Max-Turbo. 2K: only MiniMax-H3 and MG',
+			),
+		duration: VIDEO_V2_DURATION.describe(
+			'Seconds, 4 to 15. Max and Max-Turbo start at 5',
+		),
+		ratio: z
+			.enum(VIDEO_V2_RATIOS)
+			.optional()
+			.describe('Required, and not adaptive, for a video from text alone'),
+		generate_audio: z
+			.boolean()
+			.optional()
+			.describe('false returns a silent video. Defaults to true'),
 		extra: z
 			.object({ prompt_expansion_mode: z.string().optional() })
 			.passthrough()
 			.optional(),
 		callback_url: z.string().optional(),
 	})
-	.passthrough();
+	.passthrough()
+	.refine(
+		({ model, resolution }) =>
+			VIDEO_V2_RESOLUTIONS[model].some((value) => value === resolution),
+		{
+			path: ['resolution'],
+			message: 'This model does not make that resolution',
+		},
+	)
+	.refine(
+		({ model, duration }) =>
+			duration >= 5 ||
+			(model !== 'MiniMax-H3-Max' && model !== 'MiniMax-H3-Max-Turbo'),
+		{ path: ['duration'], message: 'This model makes 5 seconds or more' },
+	);
 
 export type VideoGenerateV2Input = z.infer<typeof VideoGenerateV2InputSchema>;
 
@@ -1021,6 +1330,10 @@ export const VideoRegenerateInputSchema = z
 		source_task_id: z.string().min(1).optional(),
 		content: z.array(RegenContentItemSchema).optional(),
 		resolution: z.literal('2K'),
+		generate_audio: z
+			.boolean()
+			.optional()
+			.describe('Defaults to the setting of the source task'),
 		callback_url: z.string().optional(),
 		aigc_watermark: z.boolean().optional(),
 	})
@@ -1093,12 +1406,23 @@ const FileObjectSchema = z
 	})
 	.passthrough();
 
+// MiniMax gives this ID as a number for uploads and as text in video.query.
+const FileIdSchema = z.union([
+	z.number().int().positive(),
+	z
+		.string()
+		.regex(/^[1-9]\d*$/)
+		.refine((id) => Number.isSafeInteger(Number(id)), 'Not a file ID'),
+]);
+
 export const FilesListInputSchema = z.object({
 	purpose: z.enum([
 		'voice_clone',
 		'prompt_audio',
 		't2a_async_input',
+		'video_understanding',
 		'video_generation_input',
+		'image_generation_input',
 	]),
 });
 
@@ -1114,7 +1438,7 @@ export const FilesListOutputSchema = z
 export type FilesListOutput = z.infer<typeof FilesListOutputSchema>;
 
 export const FilesRetrieveInputSchema = z.object({
-	file_id: z.number().int(),
+	file_id: FileIdSchema,
 });
 
 export type FilesRetrieveInput = z.infer<typeof FilesRetrieveInputSchema>;
@@ -1129,13 +1453,16 @@ export const FilesRetrieveOutputSchema = z
 export type FilesRetrieveOutput = z.infer<typeof FilesRetrieveOutputSchema>;
 
 export const FilesDeleteInputSchema = z.object({
-	file_id: z.number().int(),
+	file_id: FileIdSchema,
 	purpose: z.enum([
 		'voice_clone',
 		'prompt_audio',
 		't2a_async',
 		't2a_async_input',
 		'video_generation',
+		'video_understanding',
+		'video_generation_input',
+		'image_generation_input',
 	]),
 });
 
@@ -1149,6 +1476,46 @@ export const FilesDeleteOutputSchema = z
 	.passthrough();
 
 export type FilesDeleteOutput = z.infer<typeof FilesDeleteOutputSchema>;
+
+export const FilesUploadInputSchema = z
+	.object({
+		purpose: z
+			.enum([
+				'voice_clone',
+				'prompt_audio',
+				't2a_async_input',
+				'video_understanding',
+				'video_generation_input',
+				'image_generation_input',
+			])
+			.describe(
+				'What the file is for. Use mm_file://{file_id} in image and video actions after an upload with their purpose',
+			),
+		file: FileInputSchema,
+	})
+	.strict();
+
+export type FilesUploadInput = z.infer<typeof FilesUploadInputSchema>;
+
+/** An upload without an id is no use to the caller, so it is not a success. */
+export const FilesUploadOutputSchema = z
+	.object({
+		file: FileObjectSchema.extend({ file_id: z.number().int() }),
+		base_resp: BaseRespSchema.optional(),
+	})
+	.passthrough();
+
+export type FilesUploadOutput = z.infer<typeof FilesUploadOutputSchema>;
+
+export const FilesDownloadInputSchema = z
+	.object({ file_id: FileIdSchema })
+	.strict();
+
+export type FilesDownloadInput = z.infer<typeof FilesDownloadInputSchema>;
+
+export const FilesDownloadOutputSchema = FileOutputSchema;
+
+export type FilesDownloadOutput = z.infer<typeof FilesDownloadOutputSchema>;
 
 // ── Models (spec: models/openai, models/anthropic) ──────────────────────────
 
@@ -1253,6 +1620,7 @@ export type MinimaxEndpointInputs = {
 	chatCreateResponse: CreateResponseInput;
 	chatEstimateInputTokens: EstimateInputTokensInput;
 	speechT2a: T2aInput;
+	speechTranscribe: SpeechTranscribeInput;
 	speechCreateAsyncTask: SpeechCreateAsyncTaskInput;
 	speechQueryAsyncTask: SpeechQueryAsyncTaskInput;
 	voiceList: VoiceListInput;
@@ -1263,6 +1631,9 @@ export type MinimaxEndpointInputs = {
 	musicCoverPreprocess: MusicCoverPreprocessInput;
 	musicGenerateLyrics: MusicGenerateLyricsInput;
 	imageGenerate: ImageGenerateInput;
+	imageGenerateH3: ImageGenerateH3Input;
+	imageEdit: ImageEditInput;
+	imageContextIr: ImageContextIrInput;
 	videoGenerate: VideoGenerateInput;
 	videoQuery: VideoQueryInput;
 	videoGenerateV2: VideoGenerateV2Input;
@@ -1274,6 +1645,8 @@ export type MinimaxEndpointInputs = {
 	videoTemplateGenerate: VideoTemplateGenerateInput;
 	videoTemplateQuery: VideoTemplateQueryInput;
 	filesList: FilesListInput;
+	filesUpload: FilesUploadInput;
+	filesDownload: FilesDownloadInput;
 	filesRetrieve: FilesRetrieveInput;
 	filesDelete: FilesDeleteInput;
 	modelsList: ModelsListInput;
@@ -1287,6 +1660,7 @@ export type MinimaxEndpointOutputs = {
 	chatCreateResponse: CreateResponseOutput;
 	chatEstimateInputTokens: EstimateInputTokensOutput;
 	speechT2a: T2aOutput;
+	speechTranscribe: SpeechTranscribeOutput;
 	speechCreateAsyncTask: SpeechCreateAsyncTaskOutput;
 	speechQueryAsyncTask: SpeechQueryAsyncTaskOutput;
 	voiceList: VoiceListOutput;
@@ -1297,6 +1671,9 @@ export type MinimaxEndpointOutputs = {
 	musicCoverPreprocess: MusicCoverPreprocessOutput;
 	musicGenerateLyrics: MusicGenerateLyricsOutput;
 	imageGenerate: ImageGenerateOutput;
+	imageGenerateH3: ImageH3Output;
+	imageEdit: ImageH3Output;
+	imageContextIr: ImageContextIrOutput;
 	videoGenerate: VideoGenerateOutput;
 	videoQuery: VideoQueryOutput;
 	videoGenerateV2: VideoGenerateV2Output;
@@ -1308,6 +1685,8 @@ export type MinimaxEndpointOutputs = {
 	videoTemplateGenerate: VideoTemplateGenerateOutput;
 	videoTemplateQuery: VideoTemplateQueryOutput;
 	filesList: FilesListOutput;
+	filesUpload: FilesUploadOutput;
+	filesDownload: FilesDownloadOutput;
 	filesRetrieve: FilesRetrieveOutput;
 	filesDelete: FilesDeleteOutput;
 	modelsList: ModelsListOutput;
@@ -1321,6 +1700,7 @@ export const MinimaxEndpointInputSchemas = {
 	chatCreateResponse: CreateResponseInputSchema,
 	chatEstimateInputTokens: EstimateInputTokensInputSchema,
 	speechT2a: T2aInputSchema,
+	speechTranscribe: SpeechTranscribeInputSchema,
 	speechCreateAsyncTask: SpeechCreateAsyncTaskInputSchema,
 	speechQueryAsyncTask: SpeechQueryAsyncTaskInputSchema,
 	voiceList: VoiceListInputSchema,
@@ -1331,6 +1711,9 @@ export const MinimaxEndpointInputSchemas = {
 	musicCoverPreprocess: MusicCoverPreprocessInputSchema,
 	musicGenerateLyrics: MusicGenerateLyricsInputSchema,
 	imageGenerate: ImageGenerateInputSchema,
+	imageGenerateH3: ImageGenerateH3InputSchema,
+	imageEdit: ImageEditInputSchema,
+	imageContextIr: ImageContextIrInputSchema,
 	videoGenerate: VideoGenerateInputSchema,
 	videoQuery: VideoQueryInputSchema,
 	videoGenerateV2: VideoGenerateV2InputSchema,
@@ -1342,6 +1725,8 @@ export const MinimaxEndpointInputSchemas = {
 	videoTemplateGenerate: VideoTemplateGenerateInputSchema,
 	videoTemplateQuery: VideoTemplateQueryInputSchema,
 	filesList: FilesListInputSchema,
+	filesUpload: FilesUploadInputSchema,
+	filesDownload: FilesDownloadInputSchema,
 	filesRetrieve: FilesRetrieveInputSchema,
 	filesDelete: FilesDeleteInputSchema,
 	modelsList: ModelsListInputSchema,
@@ -1355,6 +1740,7 @@ export const MinimaxEndpointOutputSchemas = {
 	chatCreateResponse: CreateResponseOutputSchema,
 	chatEstimateInputTokens: EstimateInputTokensOutputSchema,
 	speechT2a: T2aOutputSchema,
+	speechTranscribe: SpeechTranscribeOutputSchema,
 	speechCreateAsyncTask: SpeechCreateAsyncTaskOutputSchema,
 	speechQueryAsyncTask: SpeechQueryAsyncTaskOutputSchema,
 	voiceList: VoiceListOutputSchema,
@@ -1365,6 +1751,9 @@ export const MinimaxEndpointOutputSchemas = {
 	musicCoverPreprocess: MusicCoverPreprocessOutputSchema,
 	musicGenerateLyrics: MusicGenerateLyricsOutputSchema,
 	imageGenerate: ImageGenerateOutputSchema,
+	imageGenerateH3: ImageH3OutputSchema,
+	imageEdit: ImageH3OutputSchema,
+	imageContextIr: ImageContextIrOutputSchema,
 	videoGenerate: VideoGenerateOutputSchema,
 	videoQuery: VideoQueryOutputSchema,
 	videoGenerateV2: VideoGenerateV2OutputSchema,
@@ -1376,6 +1765,8 @@ export const MinimaxEndpointOutputSchemas = {
 	videoTemplateGenerate: VideoTemplateGenerateOutputSchema,
 	videoTemplateQuery: VideoTemplateQueryOutputSchema,
 	filesList: FilesListOutputSchema,
+	filesUpload: FilesUploadOutputSchema,
+	filesDownload: FilesDownloadOutputSchema,
 	filesRetrieve: FilesRetrieveOutputSchema,
 	filesDelete: FilesDeleteOutputSchema,
 	modelsList: ModelsListOutputSchema,

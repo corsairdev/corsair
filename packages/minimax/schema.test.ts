@@ -27,20 +27,24 @@ type Case = { valid: unknown; invalid: unknown };
 // payload.
 const inputCases: Record<string, Case> = {
 	chatCompletion: {
-		valid: { model: 'MiniMax-M2', messages: [{ role: 'user', content: 'hi' }] },
+		valid: { model: 'MiniMax-M4', messages: [{ role: 'user', content: 'hi' }] },
 		invalid: { messages: [] },
 	},
 	chatCreateResponse: {
-		valid: { model: 'MiniMax-M2', input: 'hello' },
+		valid: { model: 'MiniMax-M4', input: 'hello' },
 		invalid: { input: 'hello' },
 	},
 	chatEstimateInputTokens: {
-		valid: { model: 'MiniMax-M2', input: 'hello' },
+		valid: { model: 'MiniMax-M4', input: 'hello' },
 		invalid: {},
 	},
 	speechT2a: {
 		valid: { model: 'speech-2.6-hd', text: 'hello' },
 		invalid: { model: 'speech-2.6-hd', text: '' },
+	},
+	speechTranscribe: {
+		valid: { file: 'https://cdn.test/a.mp3', response_format: 'srt' },
+		invalid: { response_format: 'srt' },
 	},
 	speechCreateAsyncTask: {
 		valid: {
@@ -85,6 +89,22 @@ const inputCases: Record<string, Case> = {
 	imageGenerate: {
 		valid: { model: 'image-01', prompt: 'a red fox' },
 		invalid: { model: 'image-01', prompt: '' },
+	},
+	imageGenerateH3: {
+		valid: { model: 'MiniMax-H3-Image', prompt: 'a fox', area: '1K', n: 2 },
+		invalid: { model: 'MiniMax-H3-Image', prompt: 'a fox', n: 11 },
+	},
+	imageEdit: {
+		valid: {
+			model: 'MiniMax-H3-Image-Highspeed',
+			prompt: 'make it blue',
+			images: [{ image_url: 'mm_file://1' }],
+		},
+		invalid: { model: 'MiniMax-H3-Image', prompt: 'make it blue', images: [] },
+	},
+	imageContextIr: {
+		valid: { model: 'MiniMax-H3-Image', prompt: 'a fox' },
+		invalid: { model: 'MiniMax-H3-Image', prompt: '  ' },
 	},
 	videoGenerate: {
 		valid: { model: 'T2V-01', prompt: 'a red fox' },
@@ -148,6 +168,14 @@ const inputCases: Record<string, Case> = {
 		valid: { purpose: 'voice_clone' },
 		invalid: { purpose: 'nope' },
 	},
+	filesUpload: {
+		valid: { purpose: 'image_generation_input', file: { base64: 'aGk=' } },
+		invalid: { purpose: 'image_generation_input' },
+	},
+	filesDownload: {
+		valid: { file_id: 1 },
+		invalid: { file_id: 'one' },
+	},
 	filesRetrieve: {
 		valid: { file_id: 1 },
 		invalid: { file_id: 'one' },
@@ -161,7 +189,7 @@ const inputCases: Record<string, Case> = {
 		invalid: null,
 	},
 	modelsRetrieve: {
-		valid: { model_id: 'MiniMax-M2' },
+		valid: { model_id: 'MiniMax-M4' },
 		invalid: {},
 	},
 	modelsListAnthropic: {
@@ -169,7 +197,7 @@ const inputCases: Record<string, Case> = {
 		invalid: { limit: 0 },
 	},
 	modelsRetrieveAnthropic: {
-		valid: { model_id: 'MiniMax-M2' },
+		valid: { model_id: 'MiniMax-M4' },
 		invalid: {},
 	},
 };
@@ -194,6 +222,10 @@ const outputCases: Record<string, Case> = {
 	speechT2a: {
 		valid: { data: { audio: 'aGVsbG8=' }, base_resp: { status_code: 0 } },
 		invalid: { data: 'not-an-object' },
+	},
+	speechTranscribe: {
+		valid: { text: 'hi', duration: 2, segments: [{ id: 0, speaker: 'S1' }] },
+		invalid: { duration: 2 },
 	},
 	speechCreateAsyncTask: {
 		valid: { task_id: 'task-1' },
@@ -234,6 +266,28 @@ const outputCases: Record<string, Case> = {
 	imageGenerate: {
 		valid: { data: { image_urls: ['https://cdn.test/a.png'] } },
 		invalid: { data: 'not-an-object' },
+	},
+	imageGenerateH3: {
+		valid: {
+			data: [
+				{ url: 'https://cdn.test/a.jpg', size: '1024x1024' },
+				{ error: { code: '1027', message: 'blocked' } },
+			],
+		},
+		invalid: { data: 'not-an-array' },
+	},
+	imageEdit: {
+		valid: {
+			data: [
+				{ url: 'https://cdn.test/a.jpg', size: '1024x1024' },
+				{ error: { code: '1027', message: 'blocked' } },
+			],
+		},
+		invalid: { data: 'not-an-array' },
+	},
+	imageContextIr: {
+		valid: { revised_prompt: 'a red fox at dawn', aspect_ratio: '16:9' },
+		invalid: {},
 	},
 	videoGenerate: {
 		valid: { task_id: 'task-1' },
@@ -279,6 +333,19 @@ const outputCases: Record<string, Case> = {
 		valid: { files: [{ file_id: 1 }] },
 		invalid: { files: 'not-an-array' },
 	},
+	filesUpload: {
+		valid: { file: { file_id: 1, purpose: 'image_generation_input' } },
+		invalid: {},
+	},
+	filesDownload: {
+		valid: {
+			filename: 'minimax-1',
+			contentType: 'image/png',
+			byteLength: 2,
+			contentBase64: 'aGk=',
+		},
+		invalid: { filename: 1 },
+	},
 	filesRetrieve: {
 		valid: { file: { file_id: 1 } },
 		invalid: {},
@@ -288,19 +355,19 @@ const outputCases: Record<string, Case> = {
 		invalid: { file_id: 'one' },
 	},
 	modelsList: {
-		valid: { object: 'list', data: [{ id: 'MiniMax-M2' }] },
+		valid: { object: 'list', data: [{ id: 'MiniMax-M4' }] },
 		invalid: { data: [{}] },
 	},
 	modelsRetrieve: {
-		valid: { id: 'MiniMax-M2' },
+		valid: { id: 'MiniMax-M4' },
 		invalid: {},
 	},
 	modelsListAnthropic: {
-		valid: { data: [{ id: 'MiniMax-M2' }] },
+		valid: { data: [{ id: 'MiniMax-M4' }] },
 		invalid: { data: [{}] },
 	},
 	modelsRetrieveAnthropic: {
-		valid: { id: 'MiniMax-M2' },
+		valid: { id: 'MiniMax-M4' },
 		invalid: {},
 	},
 };
