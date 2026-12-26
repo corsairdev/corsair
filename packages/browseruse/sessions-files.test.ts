@@ -340,7 +340,7 @@ describe('Browser Use sessions, runs and workspaces', () => {
 			expect(ok(bad)).toBe(false);
 		}
 		const start = performance.now();
-		expect(ok(`${'0'.repeat(50_000)}x`)).toBe(false);
+		expect(ok(`${'0'.repeat(1_000_000)}x`)).toBe(false);
 		expect(performance.now() - start).toBeLessThan(1000);
 	});
 

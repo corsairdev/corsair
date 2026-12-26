@@ -369,7 +369,7 @@ const Id = z.object({ id: Uuid }).strict();
 // but takes minutes to refuse a long wrong one.
 const Usd = z.union([
 	z.number().positive(),
-	z.string().regex(/^[+-]?(\d+\.?\d*|\.\d+)$/),
+	z.string().regex(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/),
 ]);
 
 const Cursor = z
