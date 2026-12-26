@@ -1,11 +1,14 @@
 import type { PortableTextBlock } from '@portabletext/types';
 import type { Token, Tokens } from 'marked';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 
 import type { BlogBlock, ImageBlock, TableBlock } from '@/lib/blog-blocks';
 
 type Span = { _type: 'span'; _key: string; text: string; marks: string[] };
 type Link = { _type: 'link'; _key: string; href: string };
+
+/** A bare address in a sentence stays text. <https://...> links it. */
+const marked = new Marked({ tokenizer: { url: () => undefined } });
 
 /** Something in the Markdown that a post page has no design for. */
 export class BlogMarkdownError extends Error {}
@@ -61,12 +64,7 @@ function inline(tokens: Token[], key: string) {
 			} else if (token.type === 'strong' || token.type === 'em') {
 				walk((token as Tokens.Strong).tokens, [...marks, token.type]);
 			} else if (token.type === 'link') {
-				const { href, raw, text, title, tokens: inner } = token as Tokens.Link;
-				// A bare address in a sentence stays text. <https://...> links it.
-				if (raw === text) {
-					add(plain(text), marks);
-					continue;
-				}
+				const { href, title, tokens: inner } = token as Tokens.Link;
 				if (!/^(https?:|mailto:|\/(?!\/)|#)/.test(href)) {
 					throw new BlogMarkdownError(
 						`Link "${href}" must start with https://, /, # or mailto:.`,
