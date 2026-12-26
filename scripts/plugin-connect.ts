@@ -10,6 +10,7 @@ import { parse as parseYaml } from 'yaml';
 //       url: https://acme.com/settings/api-keys
 //       label: Create a key in Acme
 //       steps: Choose Create key and paste it here. A publishable key won't work.
+//     sign_in_note: Acme only connects accounts on its Pro plan.  # read before a sign-in: what the app's own page stops people for
 //     fields:
 //       api_key: { label: Client secret, placeholder: p8e-… }
 //       client_id: { required: true, label: Client ID, example: 1a2b3c }
@@ -70,6 +71,11 @@ export type KeyHelp = HelpLink & {
 export type PluginConnect = {
 	key_help?: KeyHelp;
 	/**
+	 * What a person must know before the app's own sign-in, such as a plan it asks for. Some apps stop people on a page
+	 * that never comes back, so nothing after the sign-in can say it.
+	 */
+	sign_in_note?: string;
+	/**
 	 * By field name. The names are each plugin's own (`authConfig.<type>.account`) and come from YAML, which nothing
 	 * compiles, so connectProblems checks them. The typed alternative is `ConnectFields<AuthConfig>`, keyed by that
 	 * config's account fields, for when a block is written in the plugin's TypeScript instead.
@@ -98,6 +104,7 @@ type Operation = {
 };
 
 const KEY_TYPES = ['api_key', 'bot_token'];
+const SIGN_IN_TYPES = ['oauth_2', 'managed'];
 /** A whole domain at least: ".com" would take any address there is. */
 const HOST_SUFFIX = /^(?:\.[a-z0-9-]+){2,}$/;
 const TEXT = ['label', 'placeholder', 'example', 'needed_for'] as const;
@@ -224,6 +231,7 @@ export function connectProblems(
 		if (
 			![
 				'key_help',
+				'sign_in_note',
 				'fields',
 				'instead_of_key',
 				'without_key',
@@ -241,6 +249,14 @@ export function connectProblems(
 	problems.push(...keyHelpProblems(connect.key_help));
 	if (connect.key_help !== undefined && asked.size === 0)
 		problems.push('connect.key_help is for a key sign-in, and there is none');
+	if (connect.sign_in_note !== undefined) {
+		if (!isLine(connect.sign_in_note, 300))
+			problems.push(
+				'connect.sign_in_note must be one line of 300 characters or fewer',
+			);
+		if (!plugin.auth.some((a) => SIGN_IN_TYPES.includes(a.authType)))
+			problems.push('connect.sign_in_note is for a sign-in, and there is none');
+	}
 	if (connect.fields !== undefined && !isMap(connect.fields))
 		problems.push('connect.fields must be a mapping');
 	for (const [name, field] of Object.entries(

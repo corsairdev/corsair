@@ -90,6 +90,24 @@ it("takes where to get the key, and refuses a link or steps a form can't show", 
 	);
 });
 
+it('takes a note to read before a sign-in, for an app that has one', () => {
+	const note = 'Acme only connects accounts on its Pro plan.';
+	assert.deepEqual(problems({ sign_in_note: note }), []);
+	assert.match(problems({ sign_in_note: '' })[0]!, /one line of 300/);
+	assert.match(
+		problems({ sign_in_note: 'a'.repeat(301) })[0]!,
+		/one line of 300/,
+	);
+	const keyOnly = {
+		auth: [{ authType: 'api_key', accountFields: ['api_key'] }],
+		api: [],
+	};
+	assert.match(
+		connectProblems({ sign_in_note: note }, keyOnly).join(),
+		/for a sign-in, and there is none/,
+	);
+});
+
 it('refuses a field or a setting there is none of', () => {
 	assert.match(problems({ fields: { sites: {} } })[0]!, /sites is not a field/);
 	assert.match(

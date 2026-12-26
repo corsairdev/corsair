@@ -117,6 +117,8 @@ export type PluginConnect = {
 		/** The vendor's own instructions, when `url` is the page that makes the key. */
 		guide?: { url: string; label: string };
 	};
+	/** What a person must know before the app's own sign-in, such as a plan it asks for. */
+	sign_in_note?: string;
 	fields?: Record<string, PluginConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
 	instead_of_key?: string[];
