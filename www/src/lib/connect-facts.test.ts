@@ -8,6 +8,8 @@ describe('connectFacts', () => {
 	it('gives each written app 2 to 5 facts, most from a page of the app', () => {
 		for (const id of [
 			'fitbit',
+			'whoop',
+			'kalshi',
 			'microsoftplanner',
 			'wave',
 			'alpaca',

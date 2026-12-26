@@ -13,7 +13,7 @@ export type ConnectFact = {
  * date below. No verified facts: no entry, and the page has no section. Do not
  * fill this from a script.
  */
-export const CONNECT_FACTS_CHECKED = '25 December 2026';
+export const CONNECT_FACTS_CHECKED = '26 December 2026';
 
 /** Goes with every sentence that says Cautious mode asks first: a new link does not. */
 const STARTS_OPEN =
@@ -23,17 +23,65 @@ const FACTS: Record<string, ConnectFact[]> = {
 	fitbit: [
 		{
 			label: 'Account',
-			text: 'You need a personal Google Account. The old Fitbit login stopped working in May 2026, and a Google Workspace account cannot be linked.',
+			text: 'Sign in with the personal Google Account that you use in the Google Health app. You cannot link a Google Workspace account.',
 			source: 'https://support.google.com/googlehealth/answer/14237024',
 		},
 		{
-			label: 'Do this first',
-			text: 'Open the Google Health app and sign in with that Google Account once. If your Fitbit is still on the old login, the app asks you to move it. You cannot undo the move.',
-			source: 'https://developers.google.com/health/migration',
+			label: 'Old Fitbit login',
+			text: 'It stopped working in May 2026. If you still have one, move your Fitbit to a Google Account first. You cannot undo the move.',
+			source: 'https://support.google.com/googlehealth/answer/14237024',
 		},
 		{
+			label: 'What one click reads',
+			text: 'Activity, sleep and health metrics, such as steps, workouts, heart rate and weight. It does not read your profile, settings or paired devices.',
+			source: 'https://docs.corsair.dev/plugins/fitbit/overview',
+		},
+		{
+			label: 'Try it',
+			text: 'The Health Wrapped skill shows your year in sleep, recovery and movement from Google Health, WHOOP or Oura.',
+			source: 'https://corsair.dev/skills/health-wrapped',
+		},
+	],
+	whoop: [
+		{
 			label: 'What it reads',
-			text: 'Activity, health metrics and sleep. One-click sign-in is read-only: your agent cannot log water, food or workouts.',
+			text: 'Recovery, heart rate variability, resting heart rate, day strain, sleep stages, workouts and body measurements. Your agent cannot add or change data in WHOOP.',
+			source: 'https://developer.whoop.com/api',
+		},
+		{
+			label: 'What is missing',
+			text: 'Continuous heart rate. WHOOP gives apps the average for a day or a workout, not every reading.',
+			source: 'https://developer.whoop.com/docs/developing/support',
+		},
+		{
+			label: 'With other apps',
+			text: 'Oura, Garmin, Google Health and your calendar work at the same address, so you can ask about all of them in one chat.',
+		},
+		{
+			label: 'Try it',
+			text: 'The Health Wrapped skill shows your year in sleep, recovery and movement from WHOOP, Oura or Google Health.',
+			source: 'https://corsair.dev/skills/health-wrapped',
+		},
+	],
+	kalshi: [
+		{
+			label: 'Without a key',
+			text: 'Markets, prices, order books, trades and price history need no Kalshi account. Choose "Use without a key" when you connect.',
+			source: 'https://docs.kalshi.com/getting_started/quick_start_market_data',
+		},
+		{
+			label: 'Key',
+			text: 'For your balance, positions and orders, create an API key in your Kalshi profile. Paste the key ID and the whole private key. Kalshi shows the private key only once.',
+			source: 'https://docs.kalshi.com/getting_started/api_keys',
+		},
+		{
+			label: 'Real money',
+			text: `Orders go to the live exchange and use real money. In Cautious mode, Corsair asks you before each order. Strict mode refuses orders. ${STARTS_OPEN}`,
+		},
+		{
+			label: "Kalshi's own server",
+			text: 'Kalshi has an MCP server too. You sign in with your Kalshi account, with no key. It reads markets and your portfolio and sets price alerts. It cannot place or cancel orders.',
+			source: 'https://docs.kalshi.com/getting_started/mcp',
 		},
 	],
 	microsoftplanner: [
@@ -91,8 +139,9 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: "Alpaca's own server",
-			text: 'Alpaca has an MCP server too. It runs on your computer and needs Python.',
-			source: 'https://docs.alpaca.markets/docs/alpaca-mcp-server',
+			text: 'Alpaca has connectors in Claude, for paper trading and for watching a live account. It also has an MCP server that runs on your computer.',
+			source:
+				'https://alpaca.markets/blog/alpaca-launches-claude-connectors-for-trading-api/',
 		},
 	],
 	revolutbusiness: [
