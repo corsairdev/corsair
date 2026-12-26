@@ -1019,6 +1019,15 @@ describe('comments', () => {
 		expect(problems(again)).toEqual([]);
 	});
 
+	it('cuts an author name no person has', () => {
+		const deck = newDeck({ title: 'A' });
+		const part = slide(deck, 1);
+		addComment(deck, part, { author: 'x'.repeat(5000), comment: 'hi' });
+		expect(listComments(deck, [{ part, slide: 1 }])[0]?.author).toHaveLength(
+			200,
+		);
+	});
+
 	it('reads comments that many slides point at once', () => {
 		const deck = newDeck({ title: 'A' }, { title: 'B' });
 		addComment(deck, slide(deck, 1), { author: 'Ana', comment: 'x' });
@@ -1436,6 +1445,24 @@ describe('a shape kept twice for older versions', () => {
 			expect(left.filter((id) => id >= 50)).toEqual([51]);
 			expect(fallback(deck)).not.toContain('id="50"');
 		}
+		const timed = Deck.open(
+			patch(
+				twice(group(both), group(box(50, 'a'))).save(),
+				'ppt/slides/slide1.xml',
+				(xml) =>
+					xml.replace(
+						'</p:sld>',
+						`<p:timing><p:tnLst><p:par><p:cTn><p:childTnLst>${[40, 50].map((id) => `<p:par><p:cTn><p:childTnLst><p:set><p:cBhvr><p:cTn/><p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl></p:cBhvr></p:set></p:childTnLst></p:cTn></p:par>`).join('')}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>`,
+					),
+			),
+		);
+		deleteShape(timed, slide(timed, 1), 50);
+		// The group is gone from the older copy only, so it keeps its animation.
+		expect(
+			below(rootOf(timed.pkg.xml(slide(timed, 1))), 'p:spTgt').map((el) =>
+				el.getAttribute('spid'),
+			),
+		).toEqual(['40']);
 		const deck = twice(both, PICTURE);
 		expect(() => deleteShape(deck, slide(deck, 1), 50)).toThrow(
 			'keeps a second copy',

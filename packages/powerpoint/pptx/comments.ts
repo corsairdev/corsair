@@ -29,6 +29,7 @@ export type CommentView = {
 	resolved?: boolean;
 };
 
+const MAX_NAME = 200;
 const THREADED_AUTHORS_TYPE = 'application/vnd.ms-powerpoint.authors+xml';
 
 // PowerPoint has two kinds of comments: the classic ones, and since 2021
@@ -73,7 +74,8 @@ function authors(deck: Deck): {
 		return new Map(
 			(part ? kids(rootOf(deck.pkg.xml(part))) : []).map((el) => [
 				el.getAttribute('id') ?? '',
-				el.getAttribute('name') ?? '',
+				// Repeated with every comment of theirs, so a name no person has is cut.
+				(el.getAttribute('name') ?? '').slice(0, MAX_NAME),
 			]),
 		);
 	};
