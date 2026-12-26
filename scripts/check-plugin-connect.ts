@@ -484,7 +484,10 @@ export async function problemsWith(id: string): Promise<string[]> {
 	const run = await runPlugin(id);
 	const docs = parseYaml(
 		readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8'),
-	) as Pick<Docs, 'connect'> & { recommendedAuth?: string };
+	) as Pick<Docs, 'connect'> & {
+		recommendedAuth?: string;
+		credentialFree?: boolean;
+	};
 	const source = readFileSync(join(dir, 'index.ts'), 'utf8');
 	const { problem } = readRecommendedAuth(
 		docs.recommendedAuth,
@@ -507,7 +510,8 @@ export async function problemsWith(id: string): Promise<string[]> {
 				...connectProblems(docs.connect, {
 					auth: [],
 					api: [],
-					signIn: offersSignIn(source, ['oauth_2']),
+					// No key and no `PickAuth`: a fixed OAuth sign-in (Bluebeam), unless the app is public data (arXiv).
+					signIn: offersSignIn(source, docs.credentialFree ? [] : ['oauth_2']),
 				}),
 			);
 		return problems;
