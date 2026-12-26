@@ -1,0 +1,130 @@
+---
+title: "freee API: Segment Tags"
+sidebarTitle: "Segment Tags"
+description: "freee API reference for Segment Tags: 2 `freee.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [freee API reference](/plugins/freee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segmentTags.create`
+
+Create a tag in a segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.freee.api.segmentTags.create({
+	segment_id: 1,
+	body: { company_id: 1000001, name: 'Osaka' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `1 \| 2 \| 3` | Yes | Which of the three segments. Not every plan has them. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: number | string,
+  name: string,
+  description?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment_tag full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  update_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segmentTags.list`
+
+List the tags of a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.freee.api.segmentTags.list({ segment_id: 1, company_id: 1000001, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `1 \| 2 \| 3` | Yes | Which of the three segments. Not every plan has them. |
+| `company_id` | `number \| string` | Yes | The company, from companies.list. |
+| `offset` | `number` | No | How many to skip. |
+| `limit` | `number` | No | How many to return, at most 500. The default is 20. |
+| `start_update_date` | `string` | No | Changed on or after this day. |
+| `end_update_date` | `string` | No | Changed on or before this day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segment_tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  shortcut1?: string | null,
+  shortcut2?: string | null,
+  code?: string | null,
+  update_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
