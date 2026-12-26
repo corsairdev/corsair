@@ -1,0 +1,210 @@
+---
+title: "Remote API: Billing"
+sidebarTitle: "Billing"
+description: "Remote API reference for Billing: 4 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`billing.download`
+
+Download an invoice from Remote as a PDF in base64.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.billing.download({ billing_document_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_document_id` | `number \| string` | Yes | The billing document's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`billing.get`
+
+Read one invoice or credit note from Remote with its lines. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.billing.get({ billing_document_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_document_id` | `number \| string` | Yes | The billing document's ID |
+| `include_unrecognized_types` | `boolean` | No | When true, includes billing document items whose type is not part of the standard set for the invoice type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  billing_document?: {
+    billing_document_currency?: string | null,
+    billing_document_number?: string | null,
+    billing_document_period?: string | null,
+    billing_document_type?: string | null,
+    company_id?: number | string | null,
+    id?: number | string | null,
+    issued_date?: string | null,
+    items?: {
+      billing_document_amount?: number | string | null,
+      billing_document_currency?: string | null,
+      employment_id?: number | string | null,
+      source_amount?: number | string | null,
+      source_currency?: string | null,
+      type?: string | null
+    }[] | null,
+    total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBreakdown
+
+`billing.getBreakdown`
+
+Read what an invoice from Remote is made of, person by person. Amounts are in cents. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.billing.getBreakdown({ billing_document_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_document_id` | `number \| string` | Yes | The billing document's ID |
+| `type` | `string` | No | Filters the results by the type of the billing breakdown item. Matched exactly against the `type` field of the returned items, so unrecognised values yield an empty list. Card spend is reported as `Card expenses`, separately from payroll-reimbursed `Expenses`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  billing_document_breakdown?: {
+    country_code?: string | null,
+    description?: string | null,
+    employment_id?: number | string | null,
+    fx_rate?: string | null,
+    invoice_amount?: number | string | null,
+    invoice_currency?: string | null,
+    invoice_number?: string | null,
+    invoice_period?: string | null,
+    source_amount?: number | string | null,
+    source_currency?: string | null,
+    type?: string | null,
+    variance_from_invoice?: string | null,
+    variance_from_invoice_amount?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`billing.list`
+
+List the invoices and credit notes from Remote to the company. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.billing.list({ period: '2027-01', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string` | No | The month for the billing documents (in ISO-8601 format) |
+| `type` | `prefunding_invoice \| peo_service_invoice \| cor_service_invoice \| credit_note \| peo_payroll_invoice \| supplemental_service_credit_note \| supplemental_service_invoice \| payroll_service_invoice \| reconciliation_credit_note \| contractor_management_invoice \| eor_reserve_credit_note \| reconciliation_invoice \| eor_reserve_invoice \| prefunding_credit_note \| remote_plan_invoice` | No | Filters the results by the type of the billing document. Matches the response's `billing_document_type` field. |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  billing_documents?: {
+    bill_from?: string | null,
+    billing_document_period?: string | null,
+    billing_document_type?: string | null,
+    id?: number | string | null
+  }[] | null,
+  current_page?: number | string | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

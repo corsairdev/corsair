@@ -1,0 +1,161 @@
+---
+title: "Remote API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "Remote API reference for Webhook Endpoints: 3 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Send events to an address of yours. They say who is hired, off, paid or leaving. The reply shows the signing key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.webhookEndpoints.create({
+	body: {
+		url: 'https://example.org/remote',
+		subscribed_events: ['timeoff.requested'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscribed_events: (background_check.status.updated | benefit_renewal_request.created | billing_document.issued | company.activated | company.manager_created | company.manager_deleted | company.manager_updated | company.owner_changed | company.archived | company.hard_deleted | company.eor_hiring.additional_information_required | company.eor_hiring.reserve_payment_requested | company.eor_hiring.no_reserve_payment_requested | company.eor_hiring.referred | company.eor_hiring.verification_completed | company.partner_offboarded | company.pricing_plan.updated | contract_amendment.canceled | contract_amendment.deleted | contract_amendment.done | contract_amendment.review_started | contract_amendment.submitted | contract.termination_date_reached | contract_document.status.changed | contractor_invoice.employer_paid | contractor_invoice.funds_returned | contractor_invoice.issued | contractor_invoice.paid_out | contractor_invoice.pay_out_failed | contractor_invoice.payment_initiated | custom_field.value_updated | employment.benefits.selected | employment_company_structure_node.updated | employment_contract.active_contract_updated | employment_contract.adjusted_during_onboarding | employment.account.updated | employment.administrative_details.updated | employment_basic_information.updated | employment.contractor_management_plan.updated | employment.contractor_of_record_termination.cancelled | employment.contractor_of_record_termination.executed | employment.contractor_of_record_termination.initiated | employment.contractor_of_record_termination.scheduled | employment.contractor_rates.updated | employment.details.updated | employment.employment_agreement.available | employment.cor_hiring.invoice_created | employment.eor_hiring.invoice_created | employment.cor_hiring.proof_of_payment_accepted | employment.cor_hiring.proof_of_payment_submitted | employment.eor_hiring.proof_of_payment_accepted | employment.eor_hiring.proof_of_payment_submitted | employment.hard_deleted | employment.job_title_review.approved | employment.job_title_review.rejected | employment.job_title_review.started | employment.no_longer_eligible_for_onboarding_cancellation | employment.onboarding_task.completed | employment.onboarding.cancelled | employment.onboarding.completed | employment.onboarding.started | employment.personal_information.updated | employment.probation_completion_letter.cancelled | employment.probation_completion_letter.completed | employment.probation_completion_letter.submitted | employment.probation.period_ending_reminder_sent | employment.probation_period_extension.cancelled | employment.probation_period_extension.completed | employment.probation_period_extension.submitted | employment.start_date.changed | employment.status.updated | employment.updated | employment.user_status.activated | employment.user_status.deactivated | employment.user_status.initiated | employment.user_status.invited | employment.work_email.updated | expense.approved | expense.declined | expense.deleted | expense.reimbursed | expense.submitted | expense.updated | identity_verification.verification_required | incentive.created | incentive.deleted | incentive.paid | incentive.processing_started | incentive.updated | offboarding.completed | offboarding.deleted | offboarding.done | offboarding.review_started | offboarding.submitted_to_payroll | offboarding.submitted | payslip.released | sso_configuration.disabled | sso_configuration.enabled | sso_configuration.updated | timeoff.approved | timeoff.canceled | timeoff.cancellation_requested | timeoff.date_changed | timeoff.declined | timeoff.requested | timeoff.started | timeoff.taken | timeoff.updated | timesheet.submitted | timesheet.in_calibration | travel_letter.approved_by_manager | travel_letter.approved_by_remote | travel_letter.declined_by_manager | travel_letter.declined_by_remote | travel_letter.requested | work_authorization.approved_by_manager | work_authorization.approved_by_remote | work_authorization.cancelled | work_authorization.declined_by_manager | work_authorization.declined_by_remote | work_authorization.requested)[],
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webhook_callback?: {
+    id?: number | string | null,
+    signing_key?: string | null,
+    subscribe_to_all_events?: boolean | null,
+    subscribed_events?: string[] | null,
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Delete a webhook. Events stop at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.webhookEndpoints.delete({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Webhook Callback ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+List the webhooks of the company. Signing keys are left out, and only the host of each address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.webhookEndpoints.list({ company_id: '9e88cdac-4e57-46ca-afa8-580a50931cd8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Company ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  signing_key?: string | null,
+  subscribe_to_all_events?: boolean | null,
+  subscribed_events?: string[] | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

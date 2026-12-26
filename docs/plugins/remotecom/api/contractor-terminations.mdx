@@ -1,0 +1,126 @@
+---
+title: "Remote API: Contractor Terminations"
+sidebarTitle: "Contractor Terminations"
+description: "Remote API reference for Contractor Terminations: 2 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contractorTerminations.create`
+
+End the work of a Contractor of Record. The contractor gets a stop work order on the termination date, today if it is today.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.contractorTerminations.create({
+	employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+	body: { termination_date: '2027-03-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  termination_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employment_deactivation_date?: string | null,
+  id?: number | string | null,
+  status?: string | null,
+  termination_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contractorTerminations.list`
+
+List the requests to end work with Contractors of Record.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractorTerminations.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | No | Filter termination requests by employment ID. |
+| `status` | `scheduled \| initiated \| executed \| cancelled` | No | Filter termination requests by status. |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  termination_requests?: {
+    cancelled_at?: string | null,
+    employment_deactivation_date?: string | null,
+    employment_id?: number | string | null,
+    executed_at?: string | null,
+    id?: number | string | null,
+    initiated_at?: string | null,
+    status?: string | null,
+    termination_date?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,139 @@
+---
+title: "Remote webhooks"
+sidebarTitle: "Webhooks"
+description: "Remote incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Remote plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/remotecom/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `billing`
+  - [`issued`](/plugins/remotecom/webhooks/billing#issued) (`billing.issued`)
+- `contractAmendments`
+  - [`canceled`](/plugins/remotecom/webhooks/contract-amendments#canceled) (`contractAmendments.canceled`)
+  - [`deleted`](/plugins/remotecom/webhooks/contract-amendments#deleted) (`contractAmendments.deleted`)
+  - [`done`](/plugins/remotecom/webhooks/contract-amendments#done) (`contractAmendments.done`)
+  - [`reviewStarted`](/plugins/remotecom/webhooks/contract-amendments#review-started) (`contractAmendments.reviewStarted`)
+  - [`submitted`](/plugins/remotecom/webhooks/contract-amendments#submitted) (`contractAmendments.submitted`)
+- `contractorInvoices`
+  - [`employerPaid`](/plugins/remotecom/webhooks/contractor-invoices#employer-paid) (`contractorInvoices.employerPaid`)
+  - [`fundsReturned`](/plugins/remotecom/webhooks/contractor-invoices#funds-returned) (`contractorInvoices.fundsReturned`)
+  - [`issued`](/plugins/remotecom/webhooks/contractor-invoices#issued) (`contractorInvoices.issued`)
+  - [`paidOut`](/plugins/remotecom/webhooks/contractor-invoices#paid-out) (`contractorInvoices.paidOut`)
+  - [`paymentInitiated`](/plugins/remotecom/webhooks/contractor-invoices#payment-initiated) (`contractorInvoices.paymentInitiated`)
+  - [`payOutFailed`](/plugins/remotecom/webhooks/contractor-invoices#pay-out-failed) (`contractorInvoices.payOutFailed`)
+- `contracts`
+  - [`activeContractUpdated`](/plugins/remotecom/webhooks/contracts#active-contract-updated) (`contracts.activeContractUpdated`)
+- `customFields`
+  - [`valueUpdated`](/plugins/remotecom/webhooks/custom-fields#value-updated) (`customFields.valueUpdated`)
+- `employments`
+  - [`detailsUpdated`](/plugins/remotecom/webhooks/employments#details-updated) (`employments.detailsUpdated`)
+  - [`employmentAgreementAvailable`](/plugins/remotecom/webhooks/employments#employment-agreement-available) (`employments.employmentAgreementAvailable`)
+  - [`probationPeriodEndingReminderSent`](/plugins/remotecom/webhooks/employments#probation-period-ending-reminder-sent) (`employments.probationPeriodEndingReminderSent`)
+  - [`startDateChanged`](/plugins/remotecom/webhooks/employments#start-date-changed) (`employments.startDateChanged`)
+  - [`statusUpdated`](/plugins/remotecom/webhooks/employments#status-updated) (`employments.statusUpdated`)
+  - [`userStatusActivated`](/plugins/remotecom/webhooks/employments#user-status-activated) (`employments.userStatusActivated`)
+  - [`userStatusDeactivated`](/plugins/remotecom/webhooks/employments#user-status-deactivated) (`employments.userStatusDeactivated`)
+  - [`userStatusInvited`](/plugins/remotecom/webhooks/employments#user-status-invited) (`employments.userStatusInvited`)
+  - [`workEmailUpdated`](/plugins/remotecom/webhooks/employments#work-email-updated) (`employments.workEmailUpdated`)
+- `expenses`
+  - [`approved`](/plugins/remotecom/webhooks/expenses#approved) (`expenses.approved`)
+  - [`declined`](/plugins/remotecom/webhooks/expenses#declined) (`expenses.declined`)
+  - [`deleted`](/plugins/remotecom/webhooks/expenses#deleted) (`expenses.deleted`)
+  - [`reimbursed`](/plugins/remotecom/webhooks/expenses#reimbursed) (`expenses.reimbursed`)
+  - [`submitted`](/plugins/remotecom/webhooks/expenses#submitted) (`expenses.submitted`)
+  - [`updated`](/plugins/remotecom/webhooks/expenses#updated) (`expenses.updated`)
+- `incentives`
+  - [`created`](/plugins/remotecom/webhooks/incentives#created) (`incentives.created`)
+  - [`deleted`](/plugins/remotecom/webhooks/incentives#deleted) (`incentives.deleted`)
+  - [`paid`](/plugins/remotecom/webhooks/incentives#paid) (`incentives.paid`)
+  - [`processingStarted`](/plugins/remotecom/webhooks/incentives#processing-started) (`incentives.processingStarted`)
+  - [`updated`](/plugins/remotecom/webhooks/incentives#updated) (`incentives.updated`)
+- `managers`
+  - [`created`](/plugins/remotecom/webhooks/managers#created) (`managers.created`)
+  - [`deleted`](/plugins/remotecom/webhooks/managers#deleted) (`managers.deleted`)
+- `offboardings`
+  - [`completed`](/plugins/remotecom/webhooks/offboardings#completed) (`offboardings.completed`)
+  - [`deleted`](/plugins/remotecom/webhooks/offboardings#deleted) (`offboardings.deleted`)
+  - [`reviewStarted`](/plugins/remotecom/webhooks/offboardings#review-started) (`offboardings.reviewStarted`)
+  - [`submitted`](/plugins/remotecom/webhooks/offboardings#submitted) (`offboardings.submitted`)
+  - [`submittedToPayroll`](/plugins/remotecom/webhooks/offboardings#submitted-to-payroll) (`offboardings.submittedToPayroll`)
+- `onboarding`
+  - [`cancelled`](/plugins/remotecom/webhooks/onboarding#cancelled) (`onboarding.cancelled`)
+  - [`completed`](/plugins/remotecom/webhooks/onboarding#completed) (`onboarding.completed`)
+  - [`started`](/plugins/remotecom/webhooks/onboarding#started) (`onboarding.started`)
+  - [`taskCompleted`](/plugins/remotecom/webhooks/onboarding#task-completed) (`onboarding.taskCompleted`)
+- `payslips`
+  - [`released`](/plugins/remotecom/webhooks/payslips#released) (`payslips.released`)
+- `timeOff`
+  - [`approved`](/plugins/remotecom/webhooks/time-off#approved) (`timeOff.approved`)
+  - [`canceled`](/plugins/remotecom/webhooks/time-off#canceled) (`timeOff.canceled`)
+  - [`cancellationRequested`](/plugins/remotecom/webhooks/time-off#cancellation-requested) (`timeOff.cancellationRequested`)
+  - [`dateChanged`](/plugins/remotecom/webhooks/time-off#date-changed) (`timeOff.dateChanged`)
+  - [`declined`](/plugins/remotecom/webhooks/time-off#declined) (`timeOff.declined`)
+  - [`requested`](/plugins/remotecom/webhooks/time-off#requested) (`timeOff.requested`)
+  - [`started`](/plugins/remotecom/webhooks/time-off#started) (`timeOff.started`)
+  - [`taken`](/plugins/remotecom/webhooks/time-off#taken) (`timeOff.taken`)
+  - [`updated`](/plugins/remotecom/webhooks/time-off#updated) (`timeOff.updated`)
+- `timesheets`
+  - [`submitted`](/plugins/remotecom/webhooks/timesheets#submitted) (`timesheets.submitted`)
+- `travelLetters`
+  - [`requested`](/plugins/remotecom/webhooks/travel-letters#requested) (`travelLetters.requested`)
+- `workAuthorizations`
+  - [`requested`](/plugins/remotecom/webhooks/work-authorizations#requested) (`workAuthorizations.requested`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Remote has 58 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Billing | 1 | [Billing](/plugins/remotecom/webhooks/billing) |
+| Contract Amendments | 5 | [Contract Amendments](/plugins/remotecom/webhooks/contract-amendments) |
+| Contractor Invoices | 6 | [Contractor Invoices](/plugins/remotecom/webhooks/contractor-invoices) |
+| Contracts | 1 | [Contracts](/plugins/remotecom/webhooks/contracts) |
+| Custom Fields | 1 | [Custom Fields](/plugins/remotecom/webhooks/custom-fields) |
+| Employments | 9 | [Employments](/plugins/remotecom/webhooks/employments) |
+| Expenses | 6 | [Expenses](/plugins/remotecom/webhooks/expenses) |
+| Incentives | 5 | [Incentives](/plugins/remotecom/webhooks/incentives) |
+| Managers | 2 | [Managers](/plugins/remotecom/webhooks/managers) |
+| Offboardings | 5 | [Offboardings](/plugins/remotecom/webhooks/offboardings) |
+| Onboarding | 4 | [Onboarding](/plugins/remotecom/webhooks/onboarding) |
+| Payslips | 1 | [Payslips](/plugins/remotecom/webhooks/payslips) |
+| Time Off | 9 | [Time Off](/plugins/remotecom/webhooks/time-off) |
+| Timesheets | 1 | [Timesheets](/plugins/remotecom/webhooks/timesheets) |
+| Travel Letters | 1 | [Travel Letters](/plugins/remotecom/webhooks/travel-letters) |
+| Work Authorizations | 1 | [Work Authorizations](/plugins/remotecom/webhooks/work-authorizations) |

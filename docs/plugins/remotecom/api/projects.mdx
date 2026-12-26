@@ -1,0 +1,279 @@
+---
+title: "Remote API: Projects"
+sidebarTitle: "Projects"
+description: "Remote API reference for Projects: 4 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project for contractors.
+
+**Risk:** `write`
+
+```ts
+await corsair.remotecom.api.projects.create({
+	body: { code: 'WEB', name: 'New website', start_date: '2027-01-04' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string,
+  description?: string | null,
+  end_date?: string | null,
+  name: string,
+  start_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project?: {
+    budget?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    code?: string | null,
+    description?: string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    lead_ids?: (number | string)[] | null,
+    name?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    team_member_ids?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Read one project with its team.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.projects.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project?: {
+    budget?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    code?: string | null,
+    description?: string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    lead_ids?: (number | string)[] | null,
+    name?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    team_member_ids?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List the projects of contractors.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.projects.list({ status: 'active', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| archived \| completed` | No | Filters projects by status. |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  projects?: {
+    budget?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    code?: string | null,
+    description?: string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    lead_ids?: (number | string)[] | null,
+    name?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    team_member_ids?: (number | string)[] | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project. Fields you leave out stay, but lead_ids and team_member_ids replace the whole list, and an empty list removes everyone. Leads are user IDs, team members are employment IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.projects.update({
+	id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: {
+		lead_ids: ['663e0b79-c893-45ff-a1b2-f6dcabc098b5'],
+		name: 'Website redesign',
+		status: 'active',
+		team_member_ids: ['663e0b79-c893-45ff-a1b2-f6dcabc098b5'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Project identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  end_date?: string | null,
+  lead_ids?: (number | string)[],
+  name?: string,
+  start_date?: string | null,
+  status?: active | archived | completed,
+  team_member_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project?: {
+    budget?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    code?: string | null,
+    description?: string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    lead_ids?: (number | string)[] | null,
+    name?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    team_member_ids?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

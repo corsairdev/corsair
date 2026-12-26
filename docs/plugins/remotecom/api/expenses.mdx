@@ -1,0 +1,714 @@
+---
+title: "Remote API: Expenses"
+sidebarTitle: "Expenses"
+description: "Remote API reference for Expenses: 7 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`expenses.approve`
+
+Approve an expense. Remote pays it back to the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.expenses.approve({
+	id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: { status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: approved
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expense?: {
+    amount?: number | string | null,
+    category?: string | null,
+    converted_amount?: number | string | null,
+    converted_currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    converted_tax_amount?: number | string | null,
+    currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expense_category?: {
+      code?: string | null,
+      slug?: string | null,
+      title?: string | null
+    } | null,
+    expense_date?: string | null,
+    id?: number | string | null,
+    invoice_period?: string | null,
+    notes?: string | null,
+    per_diem?: {
+      accommodation_name_and_address?: string | null,
+      city?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      daily_amounts?: {
+        amount?: number | string | null,
+        claims?: string[] | null,
+        date?: string | null,
+        limit?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      date_range?: (string | null)[] | null,
+      destination_country?: string | null,
+      end_time?: string | null,
+      start_time?: string | null
+    } | null,
+    project?: {
+      code?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    reason?: string | null,
+    receipts?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    reviewed_at?: string | null,
+    reviewer?: {
+      user_email?: string | null,
+      user_id?: number | string | null,
+      user_name?: string | null
+    } | null,
+    status?: string | null,
+    tax_amount?: number | string | null,
+    template?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`expenses.create`
+
+Record an expense for a person. It is approved at once, and Remote pays it back with the salary. Receipts have to be added in Remote. Amounts are in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.expenses.create({
+	body: {
+		employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+		title: 'New keyboard',
+		amount: 8950,
+		tax_amount: 0,
+		currency: 'EUR',
+		expense_date: '2026-12-01',
+		expense_category_slug: 'tech_equipment',
+		timezone: 'Etc/UTC',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  employment_id: number | string,
+  expense_category_slug: string,
+  expense_date: string,
+  tax_amount?: number,
+  timezone?: string,
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expense?: {
+    amount?: number | string | null,
+    category?: string | null,
+    converted_amount?: number | string | null,
+    converted_currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    converted_tax_amount?: number | string | null,
+    currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expense_category?: {
+      code?: string | null,
+      slug?: string | null,
+      title?: string | null
+    } | null,
+    expense_date?: string | null,
+    id?: number | string | null,
+    invoice_period?: string | null,
+    notes?: string | null,
+    per_diem?: {
+      accommodation_name_and_address?: string | null,
+      city?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      daily_amounts?: {
+        amount?: number | string | null,
+        claims?: string[] | null,
+        date?: string | null,
+        limit?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      date_range?: (string | null)[] | null,
+      destination_country?: string | null,
+      end_time?: string | null,
+      start_time?: string | null
+    } | null,
+    project?: {
+      code?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    reason?: string | null,
+    receipts?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    reviewed_at?: string | null,
+    reviewer?: {
+      user_email?: string | null,
+      user_id?: number | string | null,
+      user_name?: string | null
+    } | null,
+    status?: string | null,
+    tax_amount?: number | string | null,
+    template?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`expenses.decline`
+
+Decline an expense. The person can read the reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.expenses.decline({
+	id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: { status: 'declined', reason: 'The receipt is missing' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: declined,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expense?: {
+    amount?: number | string | null,
+    category?: string | null,
+    converted_amount?: number | string | null,
+    converted_currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    converted_tax_amount?: number | string | null,
+    currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expense_category?: {
+      code?: string | null,
+      slug?: string | null,
+      title?: string | null
+    } | null,
+    expense_date?: string | null,
+    id?: number | string | null,
+    invoice_period?: string | null,
+    notes?: string | null,
+    per_diem?: {
+      accommodation_name_and_address?: string | null,
+      city?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      daily_amounts?: {
+        amount?: number | string | null,
+        claims?: string[] | null,
+        date?: string | null,
+        limit?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      date_range?: (string | null)[] | null,
+      destination_country?: string | null,
+      end_time?: string | null,
+      start_time?: string | null
+    } | null,
+    project?: {
+      code?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    reason?: string | null,
+    receipts?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    reviewed_at?: string | null,
+    reviewer?: {
+      user_email?: string | null,
+      user_id?: number | string | null,
+      user_name?: string | null
+    } | null,
+    status?: string | null,
+    tax_amount?: number | string | null,
+    template?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadReceipt
+
+`expenses.downloadReceipt`
+
+Download a receipt of an expense as base64.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.expenses.downloadReceipt({ expense_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11', receipt_id: '7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `number \| string` | Yes | The expense ID |
+| `receipt_id` | `number \| string` | Yes | The receipt ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`expenses.get`
+
+Read one expense. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.expenses.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expense?: {
+    amount?: number | string | null,
+    category?: string | null,
+    converted_amount?: number | string | null,
+    converted_currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    converted_tax_amount?: number | string | null,
+    currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expense_category?: {
+      code?: string | null,
+      slug?: string | null,
+      title?: string | null
+    } | null,
+    expense_date?: string | null,
+    id?: number | string | null,
+    invoice_period?: string | null,
+    notes?: string | null,
+    per_diem?: {
+      accommodation_name_and_address?: string | null,
+      city?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      daily_amounts?: {
+        amount?: number | string | null,
+        claims?: string[] | null,
+        date?: string | null,
+        limit?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      date_range?: (string | null)[] | null,
+      destination_country?: string | null,
+      end_time?: string | null,
+      start_time?: string | null
+    } | null,
+    project?: {
+      code?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    reason?: string | null,
+    receipts?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    reviewed_at?: string | null,
+    reviewer?: {
+      user_email?: string | null,
+      user_id?: number | string | null,
+      user_name?: string | null
+    } | null,
+    status?: string | null,
+    tax_amount?: number | string | null,
+    template?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List expenses. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.expenses.list({
+	status: ['pending'],
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(canceled \| pending \| declined \| approved \| processing \| reimbursed)[]` | No | Filters expenses by status. To ask for several statuses, send `status` once with comma-separated values, for example `status=approved,reimbursed`. If you repeat `status`, only the last value counts. `status[]=` or any other value returns `422`. |
+| `page` | `number` | No | Starts fetching records after the given page |
+| `page_size` | `number` | No | Change the amount of records returned per page, defaults to 20, limited to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  expenses?: {
+    amount?: number | string | null,
+    category?: string | null,
+    converted_amount?: number | string | null,
+    converted_currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    converted_tax_amount?: number | string | null,
+    currency?: {
+      code?: string | null,
+      name?: string | null,
+      symbol?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expense_category?: {
+      code?: string | null,
+      slug?: string | null,
+      title?: string | null
+    } | null,
+    expense_date?: string | null,
+    id?: number | string | null,
+    invoice_period?: string | null,
+    notes?: string | null,
+    per_diem?: {
+      accommodation_name_and_address?: string | null,
+      city?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      daily_amounts?: {
+        amount?: number | string | null,
+        claims?: string[] | null,
+        date?: string | null,
+        limit?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      date_range?: (string | null)[] | null,
+      destination_country?: string | null,
+      end_time?: string | null,
+      start_time?: string | null
+    } | null,
+    project?: {
+      code?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    reason?: string | null,
+    receipts?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    reviewed_at?: string | null,
+    reviewer?: {
+      user_email?: string | null,
+      user_id?: number | string | null,
+      user_name?: string | null
+    } | null,
+    status?: string | null,
+    tax_amount?: number | string | null,
+    template?: string | null,
+    title?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`expenses.listCategories`
+
+List the categories for expenses. Give an employment_id or a country_code.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.expenses.listCategories({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | No | The employment ID for which to list categories. Required if neither expense_id nor country_code is provided. |
+| `expense_id` | `number \| string` | No | The expense ID for which to list categories (includes the expense's category, even if it is not selectable by default). If provided without employment_id, will use the expense's employment context. |
+| `include_parents` | `boolean` | No | Include un-selectable intermediate categories in the response |
+| `country_code` | `string` | No | Filter categories by country (ISO 3166-1 alpha-3 code, e.g. "GBR"). Only used when neither employment_id nor expense_id is provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  instructions?: string | null,
+  is_selectable?: boolean | null,
+  parent?: {
+    code?: string | null,
+    slug?: string | null,
+    title?: string | null
+  } | null,
+  prompt?: string | null,
+  scope?: string | null,
+  slug?: string | null,
+  status?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
