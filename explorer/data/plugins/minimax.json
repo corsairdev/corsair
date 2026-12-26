@@ -6,7 +6,7 @@
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
   "counts": {
-    "api": 31,
+    "api": 37,
     "webhooks": 0,
     "db": 0
   },
@@ -36,7 +36,8 @@
           {
             "key": "model",
             "optional": false,
-            "type": "MiniMax-M3.1-Flash-Preview | MiniMax-M3 | MiniMax-M2.7 | MiniMax-M2.7-highspeed | MiniMax-M2.5 | MiniMax-M2.5-highspeed | MiniMax-M2.1 | MiniMax-M2"
+            "type": "string",
+            "description": "Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see"
           },
           {
             "key": "messages",
@@ -142,7 +143,8 @@
           {
             "key": "model",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see"
           },
           {
             "key": "input",
@@ -293,7 +295,8 @@
           {
             "key": "model",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see"
           },
           {
             "key": "input",
@@ -360,12 +363,12 @@
           {
             "key": "file_id",
             "optional": false,
-            "type": "number"
+            "type": "number | string"
           },
           {
             "key": "purpose",
             "optional": false,
-            "type": "voice_clone | prompt_audio | t2a_async | t2a_async_input | video_generation"
+            "type": "voice_clone | prompt_audio | t2a_async | t2a_async_input | video_generation | video_understanding | video_generation_input | image_generation_input"
           }
         ]
       },
@@ -386,6 +389,81 @@
       }
     },
     {
+      "path": "minimax.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a file that MiniMax generated, such as speech or video, by its file_id. MiniMax does not return files you uploaded",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
       "path": "minimax.api.files.list",
       "shortPath": "files.list",
       "description": "List uploaded files for a purpose",
@@ -396,7 +474,7 @@
           {
             "key": "purpose",
             "optional": false,
-            "type": "voice_clone | prompt_audio | t2a_async_input | video_generation_input"
+            "type": "voice_clone | prompt_audio | t2a_async_input | video_understanding | video_generation_input | image_generation_input"
           }
         ]
       },
@@ -427,7 +505,7 @@
           {
             "key": "file_id",
             "optional": false,
-            "type": "number"
+            "type": "number | string"
           }
         ]
       },
@@ -448,9 +526,217 @@
       }
     },
     {
+      "path": "minimax.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file for a voice, speech, image or video action and get its file_id",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purpose",
+            "optional": false,
+            "type": "voice_clone | prompt_audio | t2a_async_input | video_understanding | video_generation_input | image_generation_input",
+            "description": "What the file is for. Use mm_file://{file_id} in image and video actions after an upload with their purpose"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ file_id: number, bytes?: number, created_at?: number, filename?: string, purpose?: string, download_url?: string }"
+          },
+          {
+            "key": "base_resp",
+            "optional": true,
+            "type": "{ status_code: number, status_msg?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "minimax.api.image.contextIr",
+      "shortPath": "image.contextIr",
+      "description": "Rewrite a prompt the way MiniMax-H3-Image does before it draws, without making an image",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "MiniMax-H3-Image"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ image_url: string }[]"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string",
+            "description": "auto, or X:Y between 1:3 and 3:1, such as 16:9"
+          },
+          {
+            "key": "area",
+            "optional": true,
+            "type": "1K | 2K | 4K",
+            "description": "Defaults to 4K"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "revised_prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ generated_images?: number, total_tokens?: number, input_tokens?: number, output_tokens?: number }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "minimax.api.image.edit",
+      "shortPath": "image.edit",
+      "description": "Edit or combine 1 to 16 images with a prompt and MiniMax-H3-Image. Billed per image, and sending it again bills again",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "MiniMax-H3-Image | MiniMax-H3-Image-Highspeed"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ image_url: string }[]"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string",
+            "description": "auto, or X:Y between 1:3 and 3:1, such as 16:9"
+          },
+          {
+            "key": "area",
+            "optional": true,
+            "type": "1K | 2K | 4K",
+            "description": "Defaults to 4K"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 1"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg | jpg | webp"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "url | b64_json",
+            "description": "Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K"
+          },
+          {
+            "key": "output_compression",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string, b64_json?: string, size?: string, revised_prompt?: string, error?: { code?: string, message?: string } }[]"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ generated_images?: number, total_tokens?: number, input_tokens?: number, output_tokens?: number }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "path": "minimax.api.image.generate",
       "shortPath": "image.generate",
-      "description": "Generate images from a prompt, optionally with a subject reference",
+      "description": "Generate images with the older image-01 models, optionally with a subject reference. Use image.generateH3 for the current model",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -529,6 +815,103 @@
             "key": "base_resp",
             "optional": true,
             "type": "{ status_code: number, status_msg?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "minimax.api.image.generateH3",
+      "shortPath": "image.generateH3",
+      "description": "Generate up to 10 images from a prompt with MiniMax-H3-Image, up to 4K. Billed per image, and sending it again bills again",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "MiniMax-H3-Image | MiniMax-H3-Image-Highspeed"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "disable_prompt_enhanced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true uses the prompt as written. Then set size to WIDTHxHEIGHT or aspect_ratio to X:Y"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string",
+            "description": "auto, or X:Y between 1:3 and 3:1, such as 16:9"
+          },
+          {
+            "key": "area",
+            "optional": true,
+            "type": "1K | 2K | 4K",
+            "description": "Defaults to 4K"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 1"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg | jpg | webp"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "url | b64_json",
+            "description": "Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K"
+          },
+          {
+            "key": "output_compression",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string, b64_json?: string, size?: string, revised_prompt?: string, error?: { code?: string, message?: string } }[]"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ generated_images?: number, total_tokens?: number, input_tokens?: number, output_tokens?: number }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string"
           }
         ]
       }
@@ -763,7 +1146,8 @@
           {
             "key": "model",
             "optional": false,
-            "type": "music-3.0 | music-2.6 | music-cover | music-3.0-free | music-2.6-free | music-cover-free"
+            "type": "music-3.0 | music-2.6 | music-cover",
+            "description": "MiniMax offers these only to accounts that already paid for music before"
           },
           {
             "key": "prompt",
@@ -1113,6 +1497,77 @@
       }
     },
     {
+      "path": "minimax.api.speech.transcribe",
+      "shortPath": "speech.transcribe",
+      "description": "Turn a recording into text, with speakers and times or as subtitles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "asr-1.0",
+            "description": "Defaults to asr-1.0"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The recording, 500 seconds at most: a public URL, {url, filename?, contentType?} or {base64, filename?, contentType?}. wav, aiff, flac, m4a, mp3, aac, opus or ogg"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "json | verbose_json | srt | vtt",
+            "description": "verbose_json adds speakers and times; srt and vtt return subtitles in text"
+          },
+          {
+            "key": "timestamp_level",
+            "optional": true,
+            "type": "sentence | word",
+            "description": "Not used with json"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Main spoken language as a BCP-47 tag, such as en, zh or ja. Leave out for mixed languages"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "n_speakers",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "segments",
+            "optional": true,
+            "type": "{ id?: number, start?: number, end?: number, speaker?: string, text?: string }[]"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "path": "minimax.api.video.cancelOrDeleteV2",
       "shortPath": "video.cancelOrDeleteV2",
       "description": "Cancel a queued task or delete a finished task record permanently [DESTRUCTIVE · IRREVERSIBLE]",
@@ -1312,7 +1767,7 @@
           {
             "key": "model",
             "optional": false,
-            "type": "MiniMax-H3 | MiniMax-H3-Max"
+            "type": "MiniMax-H3 | MiniMax-H3-Highspeed | MiniMax-H3-Lite | MiniMax-H3-Max | MiniMax-H3-Max-Turbo | MiniMax-H3-MG | MiniMax-H3-NC"
           },
           {
             "key": "content",
@@ -1322,17 +1777,26 @@
           {
             "key": "resolution",
             "optional": false,
-            "type": "480P | 768P | 2K"
+            "type": "480P | 768P | 1080P | 2K",
+            "description": "480P: all but MG. 768P: all. 1080P: only Max and Max-Turbo. 2K: only MiniMax-H3 and MG"
           },
           {
             "key": "duration",
             "optional": false,
-            "type": "number"
+            "type": "number",
+            "description": "Seconds, 4 to 15. Max and Max-Turbo start at 5"
           },
           {
             "key": "ratio",
             "optional": true,
-            "type": "adaptive | 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16"
+            "type": "adaptive | 21:9 | 16:9 | 4:3 | 1:1 | 3:4 | 9:16",
+            "description": "Required, and not adaptive, for a video from text alone"
+          },
+          {
+            "key": "generate_audio",
+            "optional": true,
+            "type": "boolean",
+            "description": "false returns a silent video. Defaults to true"
           },
           {
             "key": "extra",
@@ -1527,6 +1991,12 @@
             "key": "resolution",
             "optional": false,
             "type": "2K"
+          },
+          {
+            "key": "generate_audio",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to the setting of the source task"
           },
           {
             "key": "callback_url",
