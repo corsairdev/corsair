@@ -72,7 +72,7 @@ beforeEach(() => {
 describe('chat.completion', () => {
 	it('sends the validated body and returns the parsed completion', async () => {
 		const input: MinimaxEndpointInputs['chatCompletion'] = {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			messages: [{ role: 'user', content: 'hi' }],
 		};
 		const response = {
@@ -93,14 +93,14 @@ describe('chat.completion', () => {
 		expect(mockedLogEvent).toHaveBeenCalledWith(
 			ctx,
 			'minimax.chat.completion',
-			{ model: 'MiniMax-M2', messageCount: 1 },
+			{ model: 'MiniMax-M4', messageCount: 1 },
 			'completed',
 		);
 	});
 
 	it('rejects empty messages before calling the API', async () => {
 		await expect(
-			invokeWith(Chat.completion, { model: 'MiniMax-M2', messages: [] }),
+			invokeWith(Chat.completion, { model: 'MiniMax-M4', messages: [] }),
 		).rejects.toThrow();
 
 		expect(mockedRequest).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('chat.completion', () => {
 	it('rejects stream: true before calling the API', async () => {
 		await expect(
 			invokeWith(Chat.completion, {
-				model: 'MiniMax-M2',
+				model: 'MiniMax-M4',
 				messages: [{ role: 'user', content: 'hi' }],
 				stream: true,
 			}),
@@ -123,12 +123,12 @@ describe('chat.completion', () => {
 		mockedRequest.mockResolvedValue({ id: 'chat-1' });
 
 		await Chat.completion(ctx, {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			messages: [{ role: 'user', content: 'hi' }],
 			stream: false,
 		});
 		await Chat.completion(ctx, {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			messages: [{ role: 'user', content: 'hi' }],
 		});
 
@@ -139,7 +139,7 @@ describe('chat.completion', () => {
 describe('chat.createResponse', () => {
 	it('sends the input and returns the parsed response', async () => {
 		const input: MinimaxEndpointInputs['chatCreateResponse'] = {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			input: 'hello',
 		};
 		const response = { id: 'resp-1', status: 'completed', output_text: 'hi' };
@@ -159,7 +159,7 @@ describe('chat.createResponse', () => {
 		expect(mockedLogEvent).toHaveBeenCalledWith(
 			ctx,
 			'minimax.chat.createResponse',
-			{ model: 'MiniMax-M2', status: 'completed' },
+			{ model: 'MiniMax-M4', status: 'completed' },
 			'completed',
 		);
 	});
@@ -175,7 +175,7 @@ describe('chat.createResponse', () => {
 	it('rejects stream: true before calling the API', async () => {
 		await expect(
 			invokeWith(Chat.createResponse, {
-				model: 'MiniMax-M2',
+				model: 'MiniMax-M4',
 				input: 'hi',
 				stream: true,
 			}),
@@ -188,11 +188,11 @@ describe('chat.createResponse', () => {
 		mockedRequest.mockResolvedValue({ id: 'resp-1', status: 'completed' });
 
 		await Chat.createResponse(ctx, {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			input: 'hi',
 			stream: false,
 		});
-		await Chat.createResponse(ctx, { model: 'MiniMax-M2', input: 'hi' });
+		await Chat.createResponse(ctx, { model: 'MiniMax-M4', input: 'hi' });
 
 		expect(mockedRequest).toHaveBeenCalledTimes(2);
 	});
@@ -201,7 +201,7 @@ describe('chat.createResponse', () => {
 describe('chat.estimateInputTokens', () => {
 	it('sends the input and returns the token estimate', async () => {
 		const input: MinimaxEndpointInputs['chatEstimateInputTokens'] = {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			input: 'hello',
 		};
 		const response = { object: 'response.input_tokens', input_tokens: 5 };
@@ -218,7 +218,7 @@ describe('chat.estimateInputTokens', () => {
 		expect(mockedLogEvent).toHaveBeenCalledWith(
 			ctx,
 			'minimax.chat.estimateInputTokens',
-			{ model: 'MiniMax-M2', inputTokens: 5 },
+			{ model: 'MiniMax-M4', inputTokens: 5 },
 			'completed',
 		);
 	});
@@ -234,7 +234,7 @@ describe('chat.estimateInputTokens', () => {
 	it('rejects stream: true before calling the API', async () => {
 		await expect(
 			invokeWith(Chat.estimateInputTokens, {
-				model: 'MiniMax-M2',
+				model: 'MiniMax-M4',
 				input: 'hi',
 				stream: true,
 			}),
@@ -250,11 +250,11 @@ describe('chat.estimateInputTokens', () => {
 		});
 
 		await Chat.estimateInputTokens(ctx, {
-			model: 'MiniMax-M2',
+			model: 'MiniMax-M4',
 			input: 'hi',
 			stream: false,
 		});
-		await Chat.estimateInputTokens(ctx, { model: 'MiniMax-M2', input: 'hi' });
+		await Chat.estimateInputTokens(ctx, { model: 'MiniMax-M4', input: 'hi' });
 
 		expect(mockedRequest).toHaveBeenCalledTimes(2);
 	});
@@ -1174,7 +1174,7 @@ describe('files.delete', () => {
 describe('models.list', () => {
 	it('lists available models', async () => {
 		const input: MinimaxEndpointInputs['modelsList'] = {};
-		const response = { object: 'list', data: [{ id: 'MiniMax-M2' }] };
+		const response = { object: 'list', data: [{ id: 'MiniMax-M4' }] };
 		mockedRequest.mockResolvedValue(response);
 
 		const result = await Models.list(ctx, input);
@@ -1201,23 +1201,23 @@ describe('models.list', () => {
 describe('models.retrieve', () => {
 	it('retrieves a model', async () => {
 		const input: MinimaxEndpointInputs['modelsRetrieve'] = {
-			model_id: 'MiniMax-M2',
+			model_id: 'MiniMax-M4',
 		};
-		const response = { id: 'MiniMax-M2', object: 'model' };
+		const response = { id: 'MiniMax-M4', object: 'model' };
 		mockedRequest.mockResolvedValue(response);
 
 		const result = await Models.retrieve(ctx, input);
 
 		expect(result).toEqual(response);
 		expect(mockedRequest).toHaveBeenCalledWith(
-			'/v1/models/MiniMax-M2',
+			'/v1/models/MiniMax-M4',
 			'test-api-key',
 			{ method: 'GET' },
 		);
 		expect(mockedLogEvent).toHaveBeenCalledWith(
 			ctx,
 			'minimax.models.retrieve',
-			{ modelId: 'MiniMax-M2' },
+			{ modelId: 'MiniMax-M4' },
 			'completed',
 		);
 	});
@@ -1234,7 +1234,7 @@ describe('models.retrieve', () => {
 describe('models.listAnthropic', () => {
 	it('lists Anthropic-compatible models with pagination', async () => {
 		const input: MinimaxEndpointInputs['modelsListAnthropic'] = { limit: 10 };
-		const response = { data: [{ id: 'MiniMax-M2' }], has_more: false };
+		const response = { data: [{ id: 'MiniMax-M4' }], has_more: false };
 		mockedRequest.mockResolvedValue(response);
 
 		const result = await Models.listAnthropic(ctx, input);
@@ -1268,23 +1268,23 @@ describe('models.listAnthropic', () => {
 describe('models.retrieveAnthropic', () => {
 	it('retrieves an Anthropic-compatible model', async () => {
 		const input: MinimaxEndpointInputs['modelsRetrieveAnthropic'] = {
-			model_id: 'MiniMax-M2',
+			model_id: 'MiniMax-M4',
 		};
-		const response = { id: 'MiniMax-M2', display_name: 'MiniMax M2' };
+		const response = { id: 'MiniMax-M4', display_name: 'MiniMax M2' };
 		mockedRequest.mockResolvedValue(response);
 
 		const result = await Models.retrieveAnthropic(ctx, input);
 
 		expect(result).toEqual(response);
 		expect(mockedRequest).toHaveBeenCalledWith(
-			'/anthropic/v1/models/MiniMax-M2',
+			'/anthropic/v1/models/MiniMax-M4',
 			'test-api-key',
 			{ method: 'GET' },
 		);
 		expect(mockedLogEvent).toHaveBeenCalledWith(
 			ctx,
 			'minimax.models.retrieveAnthropic',
-			{ modelId: 'MiniMax-M2' },
+			{ modelId: 'MiniMax-M4' },
 			'completed',
 		);
 	});
@@ -1306,6 +1306,7 @@ describe('minimax plugin shape', () => {
 		expect(plugin.endpoints?.chat.createResponse).toBeDefined();
 		expect(plugin.endpoints?.chat.estimateInputTokens).toBeDefined();
 		expect(plugin.endpoints?.speech.t2a).toBeDefined();
+		expect(plugin.endpoints?.speech.transcribe).toBeDefined();
 		expect(plugin.endpoints?.speech.createAsyncTask).toBeDefined();
 		expect(plugin.endpoints?.speech.queryAsyncTask).toBeDefined();
 		expect(plugin.endpoints?.voice.list).toBeDefined();
@@ -1316,6 +1317,9 @@ describe('minimax plugin shape', () => {
 		expect(plugin.endpoints?.music.coverPreprocess).toBeDefined();
 		expect(plugin.endpoints?.music.generateLyrics).toBeDefined();
 		expect(plugin.endpoints?.image.generate).toBeDefined();
+		expect(plugin.endpoints?.image.generateH3).toBeDefined();
+		expect(plugin.endpoints?.image.edit).toBeDefined();
+		expect(plugin.endpoints?.image.contextIr).toBeDefined();
 		expect(plugin.endpoints?.video.generate).toBeDefined();
 		expect(plugin.endpoints?.video.query).toBeDefined();
 		expect(plugin.endpoints?.video.generateV2).toBeDefined();
@@ -1327,6 +1331,8 @@ describe('minimax plugin shape', () => {
 		expect(plugin.endpoints?.video.templateGenerate).toBeDefined();
 		expect(plugin.endpoints?.video.templateQuery).toBeDefined();
 		expect(plugin.endpoints?.files.list).toBeDefined();
+		expect(plugin.endpoints?.files.upload).toBeDefined();
+		expect(plugin.endpoints?.files.download).toBeDefined();
 		expect(plugin.endpoints?.files.retrieve).toBeDefined();
 		expect(plugin.endpoints?.files.delete).toBeDefined();
 		expect(plugin.endpoints?.models.list).toBeDefined();
@@ -1349,6 +1355,7 @@ describe('minimax plugin shape', () => {
 			'chat.createResponse',
 			'chat.estimateInputTokens',
 			'speech.t2a',
+			'speech.transcribe',
 			'speech.createAsyncTask',
 			'speech.queryAsyncTask',
 			'voice.list',
@@ -1359,6 +1366,9 @@ describe('minimax plugin shape', () => {
 			'music.coverPreprocess',
 			'music.generateLyrics',
 			'image.generate',
+			'image.generateH3',
+			'image.edit',
+			'image.contextIr',
 			'video.generate',
 			'video.query',
 			'video.generateV2',
@@ -1370,6 +1380,8 @@ describe('minimax plugin shape', () => {
 			'video.templateGenerate',
 			'video.templateQuery',
 			'files.list',
+			'files.upload',
+			'files.download',
 			'files.retrieve',
 			'files.delete',
 			'models.list',

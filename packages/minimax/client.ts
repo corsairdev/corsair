@@ -96,7 +96,16 @@ export type MinimaxRequestOptions = {
 	// record instead of a closed per-endpoint union.
 	body?: Record<string, unknown>;
 	query?: Record<string, MinimaxQueryValue>;
+	/** Multipart body, for the endpoints that take a file. */
+	formData?: Record<string, string | File | undefined>;
+	headers?: Record<string, string>;
+	/** Return the bytes of a file instead of parsed JSON. */
+	binary?: boolean;
+	timeoutMs?: number;
 };
+
+/** What the transport returns for a `binary` request. */
+export type MinimaxBinary = { bytes: Uint8Array; contentType: string | null };
 
 // MiniMax answers many endpoints with HTTP 200 plus a non-zero
 // `base_resp.status_code` (see the error-code reference). This envelope lets
@@ -112,6 +121,11 @@ const BaseRespEnvelopeSchema = z
 			.passthrough(),
 	})
 	.passthrough();
+
+const BinarySchema = z.object({
+	bytes: z.instanceof(Uint8Array),
+	contentType: z.string().nullable(),
+});
 
 // By a hash of the key, so no key stays in memory here. A promise, so calls made
 // together share one lookup.
@@ -205,15 +219,24 @@ export async function makeMinimaxRequest<T>(
 	}
 }
 
+// unknown: the transport's body is only narrowed here. MiniMax answers a file
+// request it refuses with HTTP 200 and a JSON envelope in place of the file.
+function jsonOf(response: unknown): unknown {
+	const file = BinarySchema.safeParse(response).data;
+	if (!file?.contentType?.includes('json')) return undefined;
+	try {
+		return JSON.parse(new TextDecoder().decode(file.bytes));
+	} catch {
+		return undefined;
+	}
+}
+
 async function requestMinimax<T>(
 	endpoint: string,
 	apiKey: string | undefined,
-	options: MinimaxRequestOptions & {
-		region?: MinimaxRegion;
-		timeoutMs?: number;
-	},
+	options: MinimaxRequestOptions & { region?: MinimaxRegion },
 ): Promise<T> {
-	const { method = 'GET', body, query, region = 'global' } = options;
+	const { method = 'GET', body, query, formData, region = 'global' } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: MINIMAX_API_BASES[region],
@@ -224,7 +247,9 @@ async function requestMinimax<T>(
 		// exceed the shared 20s default.
 		TIMEOUT: options.timeoutMs ?? 60_000,
 		HEADERS: {
-			'Content-Type': 'application/json',
+			// fetch sets the multipart type itself, with its boundary.
+			...(formData ? {} : { 'Content-Type': 'application/json' }),
+			...options.headers,
 			...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
 		},
 	};
@@ -233,8 +258,10 @@ async function requestMinimax<T>(
 		method,
 		url: endpoint,
 		body: body !== undefined ? body : undefined,
-		mediaType: 'application/json; charset=utf-8',
+		formData,
+		mediaType: formData ? undefined : 'application/json; charset=utf-8',
 		query,
+		...(options.binary ? { responseType: 'binary' as const } : {}),
 	};
 
 	try {
@@ -242,7 +269,9 @@ async function requestMinimax<T>(
 			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
 		});
 
-		const envelope = BaseRespEnvelopeSchema.safeParse(response);
+		const envelope = BaseRespEnvelopeSchema.safeParse(
+			options.binary ? jsonOf(response) : response,
+		);
 		if (envelope.success && envelope.data.base_resp.status_code !== 0) {
 			const { status_code, status_msg } = envelope.data.base_resp;
 			throw new MinimaxAPIError(

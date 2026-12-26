@@ -1,9 +1,11 @@
 import { logEventFromContext } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import type { MinimaxEndpoints } from '..';
 import { makeMinimaxRequest } from '../client';
 import type {
 	SpeechCreateAsyncTaskOutput,
 	SpeechQueryAsyncTaskOutput,
+	SpeechTranscribeOutput,
 	T2aOutput,
 } from './types';
 import {
@@ -80,6 +82,52 @@ export const queryAsyncTask: MinimaxEndpoints['speechQueryAsyncTask'] = async (
 		ctx,
 		'minimax.speech.queryAsyncTask',
 		{ status: parsed.status },
+		'completed',
+	);
+
+	return parsed;
+};
+
+/** 500 seconds of CD-quality stereo WAV is 88 MB. MiniMax states no size, only the length. */
+const MAX_RECORDING_BYTES = 100 * 1024 * 1024;
+
+export const transcribe: MinimaxEndpoints['speechTranscribe'] = async (
+	ctx,
+	input,
+) => {
+	const { model, file, response_format, timestamp_level, language } =
+		MinimaxEndpointInputSchemas.speechTranscribe.parse(input);
+	const recording = await resolveFileInput(file, {
+		maxBytes: MAX_RECORDING_BYTES,
+		fallbackName: 'audio',
+		timeoutMs: 120_000,
+	});
+
+	const response = await makeMinimaxRequest<SpeechTranscribeOutput | string>(
+		'/v1/speech_to_text',
+		ctx.key,
+		{
+			method: 'POST',
+			formData: {
+				model: model ?? 'asr-1.0',
+				file: recording.file,
+				response_format,
+				timestamp_level,
+			},
+			headers: language ? { language } : undefined,
+			timeoutMs: 300_000,
+		},
+	);
+
+	// srt and vtt come back as plain text.
+	const parsed = MinimaxEndpointOutputSchemas.speechTranscribe.parse(
+		typeof response === 'string' ? { text: response } : response,
+	);
+
+	await logEventFromContext(
+		ctx,
+		'minimax.speech.transcribe',
+		{ duration: parsed.duration },
 		'completed',
 	);
 

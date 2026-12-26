@@ -16,6 +16,7 @@ pnpm add @corsair-dev/minimax
 | `chat.createResponse` | `minimax.chat.createResponse` | `read` | Create a model response via the Responses API |
 | `chat.estimateInputTokens` | `minimax.chat.estimateInputTokens` | `read` | Estimate the input token count of a request |
 | `speech.t2a` | `minimax.speech.t2a` | `write` | Synthesize speech from text (synchronous T2A) |
+| `speech.transcribe` | `minimax.speech.transcribe` | `read` | Turn a recording into text, with speakers and times or as subtitles |
 | `speech.createAsyncTask` | `minimax.speech.createAsyncTask` | `write` | Create an asynchronous long-text speech synthesis task |
 | `speech.queryAsyncTask` | `minimax.speech.queryAsyncTask` | `read` | Query the status of an asynchronous speech synthesis task |
 | `voice.list` | `minimax.voice.list` | `read` | List system, cloned and generated voices |
@@ -26,6 +27,9 @@ pnpm add @corsair-dev/minimax
 | `music.coverPreprocess` | `minimax.music.coverPreprocess` | `write` | Preprocess reference audio for two-step music cover generation |
 | `music.generateLyrics` | `minimax.music.generateLyrics` | `write` | Generate or edit song lyrics |
 | `image.generate` | `minimax.image.generate` | `write` | Generate images from a prompt, optionally with a subject reference |
+| `image.generateH3` | `minimax.image.generateH3` | `destructive` | Generate up to 10 images with MiniMax-H3-Image, up to 4K |
+| `image.edit` | `minimax.image.edit` | `destructive` | Edit or combine 1 to 16 images with MiniMax-H3-Image |
+| `image.contextIr` | `minimax.image.contextIr` | `write` | Rewrite a prompt the way MiniMax-H3-Image does before it draws |
 | `video.generate` | `minimax.video.generate` | `write` | Create a Hailuo video generation task |
 | `video.query` | `minimax.video.query` | `read` | Query a Hailuo video generation task |
 | `video.generateV2` | `minimax.video.generateV2` | `write` | Create an H3 multimodal video generation task |
@@ -37,6 +41,8 @@ pnpm add @corsair-dev/minimax
 | `video.templateGenerate` | `minimax.video.templateGenerate` | `write` | Create a Video Agent task from a template |
 | `video.templateQuery` | `minimax.video.templateQuery` | `read` | Query a Video Agent template generation task |
 | `files.list` | `minimax.files.list` | `read` | List uploaded files for a purpose |
+| `files.upload` | `minimax.files.upload` | `write` | Upload a file for a voice, speech, image or video action |
+| `files.download` | `minimax.files.download` | `read` | Download a file that MiniMax generated |
 | `files.retrieve` | `minimax.files.retrieve` | `read` | Retrieve the metadata of an uploaded file |
 | `files.delete` | `minimax.files.delete` | `destructive` | Delete an uploaded file permanently |
 | `models.list` | `minimax.models.list` | `read` | List available models (OpenAI-compatible) |
