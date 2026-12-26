@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 /**
  * Browser Use Cloud API v4 authenticates with the `X-Browser-Use-API-Key` header.
  * Official: https://docs.browser-use.com/cloud/api-v4-overview
@@ -26,6 +28,15 @@ export class BrowserUseRateLimitError extends BrowserUseAPIError {
 }
 
 export const BROWSER_USE_API_BASE = 'https://api.browser-use.com/api/v4';
+
+/** Each region has its own keys and data, and refuses a key of the other with 401. */
+export const BROWSER_USE_API_BASES = {
+	us: BROWSER_USE_API_BASE,
+	eu: 'https://api.eu.browser-use.com/api/v4',
+} as const; // as is necessary: this must stay a literal. A wider type is not practical.
+export type BrowserUseRegion = keyof typeof BROWSER_USE_API_BASES;
+
+export type BrowserUseRequestContext = { key: string };
 const REQUEST_TIMEOUT_MS = 60_000;
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -46,7 +57,11 @@ export async function tryGetStoredKey(
 type QueryValue = string | number | boolean | string[] | null | undefined;
 type Query = Record<string, QueryValue>;
 
-export function browserUseUrl(path: string, query: Query = {}): string {
+export function browserUseUrl(
+	path: string,
+	query: Query = {},
+	region: BrowserUseRegion = 'us',
+): string {
 	const params = new URLSearchParams();
 	for (const [key, value] of Object.entries(query)) {
 		if (value === undefined || value === null) continue;
@@ -58,7 +73,7 @@ export function browserUseUrl(path: string, query: Query = {}): string {
 	}
 	const suffix = path.startsWith('/') ? path : `/${path}`;
 	const qs = params.toString();
-	return `${BROWSER_USE_API_BASE}${suffix}${qs ? `?${qs}` : ''}`;
+	return `${BROWSER_USE_API_BASES[region]}${suffix}${qs ? `?${qs}` : ''}`;
 }
 
 function retryAfterMs(res: Response): number | undefined {
@@ -91,14 +106,111 @@ async function parseErrorBody(res: Response): Promise<string> {
 	return text;
 }
 
+type RequestOptions = NonNullable<Parameters<typeof requestBrowserUse>[2]>;
+
+// By a hash of the key, so no key stays in memory here. A promise, so calls made together share one lookup.
+const regions = new Map<string, Promise<BrowserUseRegion>>();
+const MAX_REGIONS = 1000;
+
+/** Browser Use answers these only after it has accepted the key. */
+const KEY_ACCEPTED = new Set([402, 403, 404, 409]);
+
+// For each region, so a lookup takes 10 seconds at most.
+const LOOKUP_TIMEOUT_MS = 5_000;
+
+const statusOf = (error: Error): number =>
+	error instanceof BrowserUseAPIError ? (error.status ?? 0) : 0;
+
+/**
+ * Runs a call in the US and, unless the US accepts the key, in the EU. Only for
+ * calls that are safe to repeat and carry nothing of the caller.
+ */
+async function inEitherRegion<T>(
+	call: (region: BrowserUseRegion) => Promise<T>,
+): Promise<{ region: BrowserUseRegion; result?: T; error?: Error }> {
+	const attempt = async (region: BrowserUseRegion) => {
+		try {
+			return { region, accepted: true, result: await call(region) };
+		} catch (error) {
+			if (!(error instanceof Error)) throw error;
+			return { region, accepted: KEY_ACCEPTED.has(statusOf(error)), error };
+		}
+	};
+	const us = await attempt('us');
+	if (us.accepted) return us;
+	const eu = await attempt('eu');
+	if (eu.accepted) return eu;
+	throw us.error && statusOf(us.error) !== 401 ? us.error : eu.error;
+}
+
+/**
+ * Nothing in a key says which region it is from, so this asks with a free read.
+ * No call with a task, a file or a name goes out before a region has accepted
+ * the key.
+ */
+const findRegion = async (key: string): Promise<BrowserUseRegion> =>
+	(
+		await inEitherRegion((region) =>
+			requestBrowserUse('/browsers', key, {
+				query: { pageSize: 1 },
+				region,
+				timeoutMs: LOOKUP_TIMEOUT_MS,
+			}),
+		)
+	).region;
+
+type SendOptions = Omit<RequestOptions, 'region' | 'timeoutMs'> & {
+	/** Stops something by its id: safe to repeat, holds nothing private, and must not wait for a lookup. */
+	stops?: boolean;
+};
+
+/** Calls the API in the region of the key. */
+export async function send(
+	ctx: BrowserUseRequestContext,
+	path: string,
+	{ stops, ...options }: SendOptions = {},
+): ReturnType<typeof requestBrowserUse> {
+	if (stops) {
+		const { result, error } = await inEitherRegion((region) =>
+			requestBrowserUse(path, ctx.key, { ...options, region }),
+		);
+		if (error) throw error;
+		return result;
+	}
+	const id = createHash('sha256').update(ctx.key).digest('hex');
+	let lookup = regions.get(id);
+	if (!lookup) {
+		if (regions.size >= MAX_REGIONS) regions.clear();
+		lookup = findRegion(ctx.key);
+		regions.set(id, lookup);
+	}
+	try {
+		return await requestBrowserUse(path, ctx.key, {
+			...options,
+			region: await lookup,
+		});
+	} catch (error) {
+		// Look again next time after a lookup that failed, or once the key is replaced or revoked.
+		const settled = await lookup.then(
+			() => true,
+			() => false,
+		);
+		const refused = error instanceof BrowserUseAPIError && error.status === 401;
+		if ((!settled || refused) && regions.get(id) === lookup) regions.delete(id);
+		throw error;
+	}
+}
+
 export async function requestBrowserUse(
 	path: string,
 	apiKey: string,
 	options: {
-		method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+		method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 		// unknown is necessary: each endpoint has its own body. A stricter shared type is not practical.
 		body?: unknown;
 		query?: Query;
+		region?: BrowserUseRegion;
+		timeoutMs?: number;
 	} = {},
 	// unknown is necessary: the caller parses this JSON with that route's schema. A stricter return is not practical.
 ): Promise<unknown> {
@@ -112,11 +224,11 @@ export async function requestBrowserUse(
 
 	let res: Response;
 	try {
-		res = await fetch(browserUseUrl(path, options.query), {
+		res = await fetch(browserUseUrl(path, options.query, options.region), {
 			method,
 			headers,
 			body: hasBody ? JSON.stringify(options.body) : undefined,
-			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+			signal: AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS),
 		});
 	} catch (error) {
 		if (error instanceof Error && error.name === 'TimeoutError') {

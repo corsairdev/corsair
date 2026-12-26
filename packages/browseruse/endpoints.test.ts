@@ -4,6 +4,7 @@ import {
 	BrowserUseRateLimitError,
 	browserUseUrl,
 	requestBrowserUse,
+	send,
 } from './client';
 import {
 	browsersCreate,
@@ -45,11 +46,14 @@ type JsonRecord = Record<string, unknown>;
 const mockFetch = jest.fn();
 const originalFetch = globalThis.fetch;
 
-beforeAll(() => {
+beforeAll(async () => {
 	globalThis.fetch = (
 		input: Parameters<typeof fetch>[0],
 		init?: Parameters<typeof fetch>[1],
 	) => mockFetch(input, init);
+	// Settles the region of the test key, so each test sees only its own request.
+	mockFetch.mockImplementation(async () => json({}));
+	await send({ key: 'bu_test' }, '/browsers');
 });
 
 afterAll(() => {

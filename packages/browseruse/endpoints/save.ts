@@ -1,12 +1,13 @@
 import type { EventLoggingContext } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
 import type { CorsairDatabase } from 'corsair/db';
+import type { BrowserUseRequestContext } from '../client';
 import { BrowserUseBrowser, BrowserUseRun } from '../schema';
 
 // unknown is necessary: callers ignore the entity-client return. A stricter return is not practical.
 type Saved = Promise<unknown>;
 
-export type BrowserUseSaveContext = {
-	key: string;
+export type BrowserUseSaveContext = BrowserUseRequestContext & {
 	database?: CorsairDatabase | { db?: undefined };
 	$getAccountId: () => Promise<string>;
 	db: {
@@ -49,11 +50,22 @@ function toRecord(value: object): JsonRecord {
 	return record;
 }
 
+function isOlder(next: JsonRecord, previous: JsonRecord | undefined): boolean {
+	// NaN, for a missing or unreadable time, compares as false.
+	return (
+		Date.parse(String(next.updatedAt)) < Date.parse(String(previous?.updatedAt))
+	);
+}
+
 function mergeRun(
 	previous: JsonRecord | undefined,
 	next: JsonRecord,
 ): JsonRecord {
-	const merged = mergeDefined(previous, next);
+	// An older copy, such as a page of runs.list that a newer runs.get overtook,
+	// only fills in what is missing.
+	const merged = isOlder(next, previous)
+		? mergeDefined(next, previous ?? {})
+		: mergeDefined(previous, next);
 	const previousStatus = previous?.status;
 	const nextStatus = next.status;
 	// A stale poll can still say "running" after a newer poll stored "completed".
@@ -81,6 +93,19 @@ export function browserUseLogContext(
 		$getAccountId: ctx.$getAccountId,
 		database: isFullDatabase(ctx.database) ? ctx.database : undefined,
 	};
+}
+
+/** Records that an operation finished. The input stays out: it can hold task text and links. */
+export async function logDone(
+	ctx: BrowserUseSaveContext,
+	operation: string,
+): Promise<void> {
+	await logEventFromContext(
+		browserUseLogContext(ctx),
+		`browseruse.${operation}`,
+		{},
+		'completed',
+	);
 }
 
 // Saves for one id run one after another, so a status poll that overlaps

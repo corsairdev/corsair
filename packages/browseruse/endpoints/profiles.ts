@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { requestBrowserUse } from '../client';
+import { send } from '../client';
 import type { BrowserUseSaveContext } from './save';
 import { browserUseLogContext } from './save';
 import type { BrowserUseEndpointInputs } from './types';
@@ -24,7 +24,7 @@ export async function profilesCreate(
 	input: BrowserUseEndpointInputs['profilesCreate'],
 ) {
 	const body = ProfilesCreateInputSchema.parse(input);
-	const raw = await requestBrowserUse('/profiles', ctx.key, {
+	const raw = await send(ctx, '/profiles', {
 		method: 'POST',
 		body,
 	});
@@ -43,7 +43,7 @@ export async function profilesGet(
 	input: BrowserUseEndpointInputs['profilesGet'],
 ) {
 	const { id } = ProfilesGetInputSchema.parse(input);
-	const raw = await requestBrowserUse(profilePath(id), ctx.key);
+	const raw = await send(ctx, profilePath(id));
 	const profile = ProfilesGetOutputSchema.parse(raw);
 	await logEventFromContext(
 		browserUseLogContext(ctx),
@@ -59,7 +59,7 @@ export async function profilesList(
 	input: BrowserUseEndpointInputs['profilesList'],
 ) {
 	const query = ProfilesListInputSchema.parse(input);
-	const raw = await requestBrowserUse('/profiles', ctx.key, { query });
+	const raw = await send(ctx, '/profiles', { query });
 	const page = ProfilesListOutputSchema.parse(raw);
 	await logEventFromContext(
 		browserUseLogContext(ctx),
@@ -75,7 +75,7 @@ export async function profilesUpdate(
 	input: BrowserUseEndpointInputs['profilesUpdate'],
 ) {
 	const { id, ...body } = ProfilesUpdateInputSchema.parse(input);
-	const raw = await requestBrowserUse(profilePath(id), ctx.key, {
+	const raw = await send(ctx, profilePath(id), {
 		method: 'PATCH',
 		body,
 	});
@@ -95,7 +95,7 @@ export async function profilesDelete(
 	input: BrowserUseEndpointInputs['profilesDelete'],
 ) {
 	const { id } = ProfilesDeleteInputSchema.parse(input);
-	await requestBrowserUse(profilePath(id), ctx.key, { method: 'DELETE' });
+	await send(ctx, profilePath(id), { method: 'DELETE' });
 	await logEventFromContext(
 		browserUseLogContext(ctx),
 		'browseruse.profiles.delete',

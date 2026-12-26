@@ -93,6 +93,45 @@ await corsair.browseruse.api.browsers.create({ proxyCountryCode: 'us', timeout: 
 
 ---
 
+### downloadFile
+
+`browsers.downloadFile`
+
+Get one file a browser downloaded, up to 50 MB
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.browsers.downloadFile({ id: '<browser-id>', path: 'invoice.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Browser id |
+| `path` | `string` | Yes | path of a file from listDownloads |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
 ### get
 
 `browsers.get`
@@ -207,6 +246,55 @@ await corsair.browseruse.api.browsers.list({ filterBy: 'active', pageSize: 20 })
     runtimeId: string,
     version: string
   }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDownloads
+
+`browsers.listDownloads`
+
+GET /browsers/&#123;id&#125;/downloads — files a browser downloaded, with links on request. For an agent run, find its browser with browsers.list(&#123; agentSessionId &#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.browsers.listDownloads({ id: '<browser-id>', includeUrls: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | nextCursor of the page before |
+| `includeUrls` | `boolean` | No | Add a download link to each file. It works for 15 minutes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  size: number,
+  lastModified: string,
+  url?: string | null
 }[]
 ```
 </Accordion>
@@ -544,7 +632,7 @@ await corsair.browseruse.api.runs.create({ task: 'Find the top 3 trending repos 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `task` | `string` | Yes | — |
-| `model` | `mimo-v2.6-pro \| mimo-v2.6-flash \| deepseek-v4.1-flash \| glm-5.2 \| grok-4.5 \| grok-4.6 \| glm-5.3-flash \| deepseek-v4-flash-vision \| kimi-k3 \| minimax-m3 \| claude-opus-4.7 \| claude-opus-4.8 \| claude-opus-5 \| claude-opus-5-5 \| claude-fable-5 \| claude-sonnet-5 \| claude-sonnet-5-5 \| gpt-5.5 \| gpt-5.6 \| gpt-6-astra \| gpt-6-sol \| gpt-6.1-sol \| gpt-6-luna \| gpt-5.6-sol \| gpt-5.6-terra \| gpt-5.6-luna \| gemini-3.6-flash \| gemini-3.5-flash \| gemini-3.1-pro \| gemini-3-flash \| bu-ultrafast \| bu-fast` | No | — |
+| `model` | `mimo-v2.6-pro \| mimo-v2.6-flash \| deepseek-v4.1-flash \| glm-5.2 \| grok-4.5 \| grok-4.6 \| glm-5.3-flash \| kimi-k3 \| minimax-m3 \| claude-opus-4.7 \| claude-opus-4.8 \| claude-opus-5 \| claude-opus-5-5 \| claude-fable-5 \| claude-sonnet-5 \| claude-sonnet-5-5 \| gpt-5.5 \| gpt-5.6 \| gpt-6-astra \| gpt-6-sol \| gpt-6.2-astra \| gpt-6.2-sol \| gpt-6.1-sol \| gpt-6.1-terra \| gpt-6-luna \| gpt-5.6-sol \| gpt-5.6-terra \| gpt-5.6-luna \| gemini-3.6-flash \| gemini-3.5-flash \| gemini-3.1-pro \| gemini-3-flash \| bu-ultrafast \| bu-fast \| bu-4.0-mini \| bu-4.0 \| bu-4.0-pro` | No | — |
 | `modelParams` | `Record<string, any> \| null` | No | — |
 | `outputSchema` | `Record<string, any> \| null` | No | — |
 | `sessionId` | `string \| null` | No | sessionId of an earlier run, to continue in its open browser. Not a browser id from browsers.create |
@@ -715,6 +803,1054 @@ await corsair.browseruse.api.runs.getStatus({ id: '<run-id>' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `queued \| dispatching \| running \| completed \| failed \| cancelled` | Yes | — |
+
+
+
+---
+
+### list
+
+`runs.list`
+
+GET /runs — history of past agent runs with task, result and cost, newest first, all or of one session
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.runs.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | nextCursor of the page before |
+| `sessionId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id: string,
+  task: string,
+  title: string | null,
+  model: string,
+  contextLimit: number,
+  status: queued | dispatching | running | completed | failed | cancelled,
+  result: string | null,
+  output?: any | null,
+  error: string | null,
+  sessionId: string,
+  workspaceId: string | null,
+  judgement?: {
+  } | null,
+  totalInputTokens: number,
+  totalOutputTokens: number,
+  totalCostUsd: string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAttachments
+
+`runs.listAttachments`
+
+GET /runs/&#123;id&#125;/attachments — input files given to a run; files the agent made are in workspaces.listFiles
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.runs.listAttachments({ id: '<run-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id: string,
+  name: string,
+  contentType: string,
+  sizeBytes: number,
+  status: pending | uploaded
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEvents
+
+`runs.listEvents`
+
+GET /runs/&#123;id&#125;/events — what the agent did step by step, to follow or debug a run; browser.ready holds the live view link
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.runs.listEvents({ id: '<run-id>', after: 0, includeOutput: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | Default 200 |
+| `after` | `number` | No | Highest event id already read, to get only newer ones |
+| `includeOutput` | `boolean` | No | false leaves out the output of each step, for a short list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `nextAfter` | `number \| null` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  runId: string,
+  id: number,
+  ts: string,
+  type: string,
+  data: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sessions
+
+### cancelQueuedMessage
+
+`sessions.cancelQueuedMessage`
+
+DELETE /sessions/&#123;sessionId&#125;/queue/&#123;messageId&#125; — cancel a queued message that has not started
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.sessions.cancelQueuedMessage({ sessionId: '<session-id>', messageId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `messageId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `runId` | `string \| null` | Yes | — |
+| `mode` | `queue \| steer \| interrupt \| confirmed` | Yes | — |
+| `status` | `pending \| dispatching \| consumed \| cancelled \| superseded \| failed` | Yes | — |
+| `text` | `string` | Yes | — |
+| `attachedFileIds` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `needsConfirmation` | `boolean` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+---
+
+### createShare
+
+`sessions.createShare`
+
+POST /sessions/&#123;sessionId&#125;/share — turn on a public link; anyone with it sees the tasks, results, files and recording
+
+**Risk:** `destructive`
+
+```ts
+await corsair.browseruse.api.sessions.createShare({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shareToken` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `viewCount` | `number` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `shareUrl` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`sessions.delete`
+
+DELETE /sessions/&#123;sessionId&#125; — delete a session; cancels its active run and queued messages
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browseruse.api.sessions.delete({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`sessions.get`
+
+GET /sessions/&#123;sessionId&#125; — status of a conversation and its latest run; poll it to see if it is busy
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.get({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `workspaceId` | `string \| null` | Yes | — |
+| `latestRunId` | `string` | Yes | — |
+| `task` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `status` | `queued \| dispatching \| running \| completed \| failed \| cancelled` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### getCost
+
+`sessions.getCost`
+
+GET /sessions/&#123;sessionId&#125;/cost — full cost of a session: model, search, browser time and proxy
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.getCost({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `numRuns` | `number` | Yes | — |
+| `llmCostUsd` | `string` | Yes | — |
+| `searchCostUsd` | `string` | Yes | — |
+| `browserCostUsd` | `string` | Yes | — |
+| `proxyCostUsd` | `string` | Yes | — |
+| `proxyUsedMb` | `string` | Yes | — |
+| `totalCostUsd` | `string` | Yes | — |
+
+
+
+---
+
+### getCostCap
+
+`sessions.getCostCap`
+
+GET /sessions/&#123;sessionId&#125;/cost-cap — budget of a session and what it has spent of it
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.getCostCap({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `spentUsd` | `string` | Yes | — |
+| `maxCostUsd` | `string \| null` | Yes | — |
+| `budgetScope` | `string` | Yes | — |
+
+
+
+---
+
+### getQueuedMessage
+
+`sessions.getQueuedMessage`
+
+GET /sessions/&#123;sessionId&#125;/queue/&#123;messageId&#125; — one queued message; runId is set once it starts
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.getQueuedMessage({ sessionId: '<session-id>', messageId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `messageId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `runId` | `string \| null` | Yes | — |
+| `mode` | `queue \| steer \| interrupt \| confirmed` | Yes | — |
+| `status` | `pending \| dispatching \| consumed \| cancelled \| superseded \| failed` | Yes | — |
+| `text` | `string` | Yes | — |
+| `attachedFileIds` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `needsConfirmation` | `boolean` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+---
+
+### getShare
+
+`sessions.getShare`
+
+GET /sessions/&#123;sessionId&#125;/share — the public link of a session, or null when it was never shared
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.getShare({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shareToken` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `viewCount` | `number` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `shareUrl` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`sessions.list`
+
+GET /sessions — agent conversations, newest first, each with its latest run
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | nextCursor of the page before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessions` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="sessions full type">
+
+```text
+{
+  sessionId: string,
+  workspaceId: string | null,
+  latestRunId: string,
+  task: string,
+  title: string | null,
+  status: queued | dispatching | running | completed | failed | cancelled,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listQueue
+
+`sessions.listQueue`
+
+GET /sessions/&#123;sessionId&#125;/queue — follow-up messages that wait or were just delivered
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.sessions.listQueue({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue` | `object[]` | Yes | — |
+| `steeringCutoffs` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="queue full type">
+
+```text
+{
+  id: number,
+  sessionId: string,
+  runId: string | null,
+  mode: queue | steer | interrupt | confirmed,
+  status: pending | dispatching | consumed | cancelled | superseded | failed,
+  text: string,
+  attachedFileIds?: string[] | null,
+  createdAt: string,
+  needsConfirmation: boolean,
+  reason?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="steeringCutoffs full type">
+
+```text
+{
+  sourceRunId: string,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### queueMessage
+
+`sessions.queueMessage`
+
+POST /sessions/&#123;sessionId&#125;/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.browseruse.api.sessions.queueMessage({ sessionId: '<session-id>', text: 'Now export the table as CSV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `text` | `string` | No | The next instruction |
+| `interrupt` | `boolean` | No | Cancel the active run and start this now, instead of after it |
+| `attachedFileIds` | `string[] \| null` | No | ids from workspaces.uploadFile |
+| `confirmInputId` | `number` | No | In place of text: run a queued message that has needsConfirmation. It may have run before, and running it again can cost again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `runId` | `string \| null` | Yes | — |
+| `mode` | `queue \| steer \| interrupt \| confirmed` | Yes | — |
+| `status` | `pending \| dispatching \| consumed \| cancelled \| superseded \| failed` | Yes | — |
+| `text` | `string` | Yes | — |
+| `attachedFileIds` | `string[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `needsConfirmation` | `boolean` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+---
+
+### stopShare
+
+`sessions.stopShare`
+
+PUT /sessions/&#123;sessionId&#125;/share — turn off the public link of a session; createShare turns the same link on again
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.sessions.stopShare({ sessionId: '<session-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shareToken` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `viewCount` | `number` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `shareUrl` | `string` | Yes | — |
+
+
+
+---
+
+### update
+
+`sessions.update`
+
+PATCH /sessions/&#123;sessionId&#125; — rename a session
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.sessions.update({ sessionId: '<session-id>', title: 'Weekly report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | null clears it, and the session shows its first task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `workspaceId` | `string \| null` | Yes | — |
+| `latestRunId` | `string` | Yes | — |
+| `task` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `status` | `queued \| dispatching \| running \| completed \| failed \| cancelled` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### updateCostCap
+
+`sessions.updateCostCap`
+
+PATCH /sessions/&#123;sessionId&#125;/cost-cap — set the total budget of a session in USD
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.sessions.updateCostCap({ sessionId: '<session-id>', maxCostUsd: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `maxCostUsd` | `number \| string` | Yes | New total budget for the session in USD. What it already spent counts against it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `maxCostUsd` | `string` | Yes | — |
+
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+POST /workspaces — create a file workspace, to give an agent files before its first run
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.workspaces.create({ name: 'Weekly report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`workspaces.delete`
+
+DELETE /workspaces/&#123;id&#125; — archive a workspace and its files; no call brings it back
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browseruse.api.workspaces.delete({ id: '<workspace-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### deleteFile
+
+`workspaces.deleteFile`
+
+DELETE /workspaces/&#123;id&#125;/files — permanently delete one file from a workspace
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browseruse.api.workspaces.deleteFile({ id: '<workspace-id>', path: 'uploads/data.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Workspace id |
+| `path` | `string` | Yes | path of a file from listFiles |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### downloadFile
+
+`workspaces.downloadFile`
+
+Get one file from a workspace, such as a report the agent made, up to 50 MB
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.workspaces.downloadFile({ id: '<workspace-id>', path: 'report.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Workspace id |
+| `path` | `string` | Yes | path of a file from listFiles |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`workspaces.get`
+
+GET /workspaces/&#123;id&#125; — name and state of a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.workspaces.get({ id: '<workspace-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### getSize
+
+`workspaces.getSize`
+
+GET /workspaces/&#123;id&#125;/size — storage used and allowed
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.workspaces.getSize({ id: '<workspace-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usedBytes` | `number` | Yes | — |
+| `maxBytes` | `number` | Yes | — |
+
+
+
+---
+
+### listFiles
+
+`workspaces.listFiles`
+
+GET /workspaces/&#123;id&#125;/files — files the agent made or was given
+
+**Risk:** `read`
+
+```ts
+await corsair.browseruse.api.workspaces.listFiles({ id: '<workspace-id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `prefix` | `string` | No | Only paths that start with this, such as uploads/ |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | nextCursor of the page before |
+| `includeUrls` | `boolean` | No | Add a download link to each file. It works for 60 seconds; use downloadFile to get the file itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  size: number,
+  lastModified: string,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`workspaces.update`
+
+PATCH /workspaces/&#123;id&#125; — rename a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.workspaces.update({ id: '<workspace-id>', name: 'Monthly report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### uploadFile
+
+`workspaces.uploadFile`
+
+Give the agent a new file, up to 50 MB; use the workspace as workspaceId in runs.create. It never replaces a file
+
+**Risk:** `write`
+
+```ts
+await corsair.browseruse.api.workspaces.uploadFile({ id: '<workspace-id>', file: { url: 'https://example.com/data.csv' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Workspace id |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Pass it in attachedFileIds of runs.create to show the file to that run |
+| `path` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
 
 
 
