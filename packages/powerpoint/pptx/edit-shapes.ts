@@ -119,52 +119,77 @@ function scaleTable(
 		);
 }
 
+/** The shapes directly in a group, or in one of the two copies kept for different versions. */
+const membersOf = (parent: Element): Element[] =>
+	kids(parent).filter(
+		(el) =>
+			drawingProperties(el) ||
+			is(el, 'mc:AlternateContent') ||
+			is(el, 'p:contentPart'),
+	);
+
+/** The largest element that holds this shape and no other: a group or a pair of copies left empty goes with it. */
+function wholeOf(el: Element): Element {
+	const parent: Node | null = el.parentNode;
+	if (!isElement(parent)) return el;
+	const pair = parent.parentNode;
+	if (
+		isElement(pair) &&
+		is(pair, 'mc:AlternateContent') &&
+		// Slides are read from the newer copy, so its shapes are the ones that count.
+		membersOf(kid(pair, 'mc:Choice') ?? parent).length === 1
+	)
+		return wholeOf(pair);
+	return is(parent, 'p:grpSp') && membersOf(parent).length === 1
+		? wholeOf(parent)
+		: el;
+}
+
+/** The relationships to the drawings of the diagrams at or below an element. Each is named inside the diagram's data. */
+function drawingsOf(deck: Deck, part: string, root: Element): Set<string> {
+	const out = new Set<string>();
+	for (const el of below(root, 'dgm:relIds')) {
+		const data = deck.pkg.target(part, rAttr(el, 'dm'));
+		const id = data
+			? /<(?:\w+:)?dataModelExt\b[^>]*\brelId="([^"]+)"/.exec(
+					deck.pkg.xml(data).toString(),
+				)?.[1]
+			: undefined;
+		if (id) out.add(id);
+	}
+	return out;
+}
+
 /** Deletes a shape, its animations, and a picture or chart nothing else uses. */
 export function deleteShape(deck: Deck, part: string, id: number): void {
 	const { pkg } = deck;
 	const shape = shapeById(deck, part, id);
 	const before = pkg.reachable();
-	let gone: Element = shape.el;
-	for (;;) {
-		const parent: Node | null = gone.parentNode;
-		if (!isElement(parent)) break;
-		// The copy for older versions goes with it, and so does a group left empty.
-		const goes =
-			is(parent, 'mc:Choice') ||
-			is(parent, 'mc:Fallback') ||
-			is(parent, 'mc:AlternateContent') ||
-			(is(parent, 'p:grpSp') &&
-				kids(parent).filter(
-					(el) =>
-						drawingProperties(el) ||
-						is(el, 'mc:AlternateContent') ||
-						is(el, 'p:contentPart'),
-				).length === 1);
-		if (!goes) break;
-		gone = parent;
-	}
-	const ids = new Set(
-		below(gone, 'p:cNvPr').map((el) => el.getAttribute('id') ?? ''),
-	);
-	// A diagram's drawing is named inside its data, not on the slide.
-	for (const el of below(gone, 'dgm:relIds')) {
-		const data = pkg.target(part, rAttr(el, 'dm'));
-		const drawing = data
-			? /<(?:\w+:)?dataModelExt\b[^>]*\brelId="([^"]+)"/.exec(
-					pkg.xml(data).toString(),
-				)?.[1]
-			: undefined;
-		if (drawing) pkg.unrelate(part, drawing);
-	}
-	removeNode(gone);
 	const root = rootOf(pkg.xml(part));
+	const whole = wholeOf(shape.el);
+	// Taken out of a pair that keeps other shapes, it goes from both copies.
+	const gone = [...new Set(copiesOf(whole).map(wholeOf))];
+	const ids = new Set(
+		gone
+			.flatMap((el) => below(el, 'p:cNvPr'))
+			.map((el) => el.getAttribute('id') ?? ''),
+	);
+	const used = new Set(
+		gone.flatMap((el) => [
+			...relationshipIds(el),
+			...drawingsOf(deck, part, el),
+		]),
+	);
+	for (const el of gone) removeNode(el);
 	removeAnimations(root, ids);
 	for (const name of ['a:stCxn', 'a:endCxn'] as const)
 		for (const el of below(root, name))
 			if (ids.has(el.getAttribute('id') ?? '')) removeNode(el);
-	const left = relationshipIds(root);
-	for (const rel of relationshipIds(gone))
-		if (!left.has(rel)) pkg.unrelate(part, rel);
+	const left = new Set([
+		...relationshipIds(root),
+		...drawingsOf(deck, part, root),
+	]);
+	for (const rel of used) if (!left.has(rel)) pkg.unrelate(part, rel);
 	pkg.touch(part);
 	prune(deck, before);
 }

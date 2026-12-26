@@ -3,7 +3,7 @@ import type { Paragraph, Run } from './markdown';
 import { readMarkdown } from './markdown';
 import { REL } from './package';
 import { drawingProperties, ownRect } from './shapes';
-import { bodyHolds, clearBody } from './text';
+import { bodyHolds, clearBody, paragraphText } from './text';
 import { trimAnimations } from './timing';
 import type { Document, Element, QName } from './xml';
 import {
@@ -92,10 +92,15 @@ export function writeText(
 		style,
 		inherits: (level) => bulletIn(deck.levelStyles(part, el, level)),
 	});
+	const written = kids(body, 'a:p').map(paragraphText);
 	trimAnimations(
 		rootOf(deck.pkg.xml(part)),
 		drawingProperties(el)?.getAttribute('id') ?? '',
-		kids(body, 'a:p').length,
+		{
+			paragraphs: written.length,
+			// A paragraph's end counts as one.
+			characters: written.join('\n').length,
+		},
 	);
 }
 
@@ -173,15 +178,24 @@ function stepIn(pPr: Element, level: number, inherited: boolean): void {
 
 type Look = { pPr: Element | null; rPr: Element | null };
 
-/** The paragraph and font settings of the first paragraph with text at each level. */
+/** The paragraph and font settings of the first paragraph at each level, one with text before an empty one. */
 function looksOf(body: Element): Map<number, Look> {
 	const out = new Map<number, Look>();
-	for (const p of kids(body, 'a:p')) {
+	const all = kids(body, 'a:p');
+	const filled = all.filter((p) => kid(p, 'a:r'));
+	for (const p of [...filled, ...all]) {
 		const pPr = kid(p, 'a:pPr');
 		const level = int(pPr, 'lvl') ?? 0;
+		if (out.has(level)) continue;
 		const runs = kids(p, 'a:r');
 		const first = runs[0];
-		if (!first || out.has(level)) continue;
+		if (!first) {
+			// What was typed here last keeps its font at the paragraph's end.
+			const end = kid(p, 'a:endParaRPr');
+			if (pPr || (end && (end.attributes.length > 0 || end.firstChild)))
+				out.set(level, { pPr, rPr: end ? asRunFont(end) : null });
+			continue;
+		}
 		const rPr = kid(first, 'a:rPr')?.cloneNode(true) as Element | undefined;
 		if (rPr) {
 			// Bold on every run is the paragraph's look; on one of them it is emphasis.
@@ -203,6 +217,19 @@ function looksOf(body: Element): Map<number, Look> {
 		out.set(level, { pPr, rPr: rPr ?? null });
 	}
 	return out;
+}
+
+/** The font of a paragraph's end, as a run has it. */
+function asRunFont(end: Element): Element {
+	const rPr = make(ownerDoc(end), 'a:rPr');
+	for (let i = 0; i < end.attributes.length; i += 1) {
+		const attr = end.attributes.item(i);
+		if (attr && !attr.namespaceURI) rPr.setAttribute(attr.name, attr.value);
+	}
+	for (const el of kids(end))
+		if (!is(el, 'a:hlinkClick') && !is(el, 'a:extLst'))
+			rPr.appendChild(el.cloneNode(true));
+	return rPr;
 }
 
 /** Whether text with these settings, nearest first, gets a bullet or a number. */

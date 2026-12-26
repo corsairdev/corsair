@@ -360,6 +360,9 @@ function looseTitleRect(deck: Deck): Rect {
 	};
 }
 
+const slotRect = (deck: Deck, layout: Layout, slot: Element): Rect | null =>
+	ownRect(slot) ?? deck.inheritedRect(layout.part, slot);
+
 const area = (rect: Rect) => rect.w * rect.h;
 
 /** Where content goes: the layout's largest slots, or the space under the title. */
@@ -367,7 +370,7 @@ function regionsOf(
 	deck: Deck,
 	layout: Layout,
 	columns: number,
-	looseTitle: Rect | null,
+	above: (Rect | null)[],
 ): { el: Element | null; rect: Rect }[] {
 	const slots = [...layout.bodies]
 		.sort((a, b) => area(b.rect) - area(a.rect))
@@ -376,14 +379,12 @@ function regionsOf(
 	if (slots.length === columns) return slots;
 	const only = slots[0];
 	const size = deck.size();
-	const title =
-		looseTitle ??
-		(layout.title &&
-			(ownRect(layout.title) ?? deck.inheritedRect(layout.part, layout.title)));
 	const margin = Math.round(size.w * MARGIN);
-	const top = title
-		? Math.min(title.y + title.h + GAP / 2, Math.round(size.h * 0.5))
-		: margin;
+	const bottoms = above.flatMap((rect) => (rect ? [rect.y + rect.h] : []));
+	const top =
+		bottoms.length > 0
+			? Math.min(Math.max(...bottoms) + GAP / 2, Math.round(size.h * 0.8))
+			: margin;
 	const whole = only?.rect ?? {
 		x: margin,
 		y: top,
@@ -434,6 +435,14 @@ export function addSlide(
 			'A slide takes a table or an image. Add the other one afterwards, with its own box.',
 		);
 	}
+	// Only an opening slide has a place under the title for it. Beside other
+	// content it is the first line, unless the layout asked for has the place.
+	let { subtitle } = content;
+	const fuller = text.length > 0 || right || table || content.image;
+	if (subtitle !== undefined && fuller && content.layout === undefined) {
+		text.unshift(...plain(subtitle));
+		subtitle = undefined;
+	}
 	const hasText = text.length > 0;
 	const columns =
 		right || (hasText && content.image)
@@ -443,7 +452,7 @@ export function addSlide(
 				: 0;
 	const order = deck.slides();
 	const neighbour = after ?? order[0];
-	const layout = pickLayout(deck, content, columns, neighbour);
+	const layout = pickLayout(deck, { ...content, subtitle }, columns, neighbour);
 	/** Decks with only blank layouts exist: the title is then a text box where one would be. */
 	const looseTitle =
 		content.title !== undefined && !layout.title && content.layout === undefined
@@ -478,16 +487,21 @@ export function addSlide(
 		checks.push(fitText(deck, part, el));
 	}
 	let free = layout;
-	if (content.subtitle !== undefined) {
+	/** What the content has to stay below: the title, and a subtitle under it. */
+	const above: (Rect | null)[] = [
+		looseTitle ?? (layout.title ? slotRect(deck, layout, layout.title) : null),
+	];
+	if (subtitle !== undefined) {
 		const slot = layout.subtitle ?? layout.bodies[0]?.el;
 		if (!slot) throw missing('subtitle');
 		free = {
 			...layout,
 			bodies: layout.bodies.filter((b) => b.el !== slot),
 		};
-		put(slot, plain(content.subtitle));
+		put(slot, plain(subtitle));
+		above.push(slotRect(deck, layout, slot));
 	}
-	const [first, second] = regionsOf(deck, free, columns, looseTitle);
+	const [first, second] = regionsOf(deck, free, columns, above);
 	const write = (
 		region: { el: Element | null; rect: Rect },
 		paragraphs: Paragraph[],

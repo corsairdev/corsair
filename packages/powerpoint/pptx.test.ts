@@ -370,7 +370,7 @@ describe('finding and replacing', () => {
 		const deck = Deck.open(bytes);
 		expect(deck.placeholders()).toEqual(['name', 'a', 'missing']);
 		expect(deck.fillPlaceholders({ name: '{{a}}', a: 'A', none: 'x' })).toEqual(
-			{ filled: { name: 4, a: 1 }, notFound: ['none'] },
+			{ filled: { name: 4, a: 1 }, notFound: ['none'], changed: true },
 		);
 		expect(textIn(deck.save())[0]).toEqual([
 			'For {{a}} and {{a}}',
@@ -1404,6 +1404,69 @@ describe('damage a review found', () => {
 });
 
 describe('a shape kept twice for older versions', () => {
+	const box = (id: number, text: string) =>
+		`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="S"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`;
+	const group = (inside: string) =>
+		`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="40" name="G"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${inside}</p:grpSp>`;
+	const PICTURE =
+		'<p:pic><p:nvPicPr><p:cNvPr id="0" name="P"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill/><p:spPr/></p:pic>';
+
+	it('deletes one shape of several from both copies, and no other', () => {
+		const both = box(50, 'a') + box(51, 'b');
+		for (const [newer, older] of [
+			[both, both],
+			[group(both), group(both)],
+			// The older copy has only the shape that goes.
+			[both, box(50, 'a')],
+		] as const) {
+			const deck = twice(newer, older);
+			const part = slide(deck, 1);
+			deleteShape(deck, part, 50);
+			const left = deck.view(part, 1).shapes.map((s) => s.id);
+			expect(left.filter((id) => id >= 50)).toEqual([51]);
+			expect(fallback(deck)).not.toContain('id="50"');
+		}
+		const deck = twice(both, PICTURE);
+		expect(() => deleteShape(deck, slide(deck, 1), 50)).toThrow(
+			'keeps a second copy',
+		);
+		const alone = twice(box(50, 'a'), PICTURE);
+		deleteShape(alone, slide(alone, 1), 50);
+		expect(fallback(alone)).toBe('');
+	});
+
+	it('saves a replacement only the older copy needed, counting none', () => {
+		const deck = twice(box(50, 'new'), box(50, 'old {{x}}'));
+		expect(deck.replaceAll([{ find: 'old', replace: 'new' }])).toEqual([
+			{ count: 0, changed: true },
+		]);
+		expect(deck.fillPlaceholders({ x: 'y' })).toEqual({
+			filled: {},
+			notFound: ['x'],
+			changed: true,
+		});
+		expect(fallback(deck)).toContain('new y');
+	});
+
+	it('takes no prompt of a layout for a placeholder, in either copy', () => {
+		const prompt = box(9, '{{company}}').replace(
+			'<p:nvPr/>',
+			'<p:nvPr><p:ph type="body" idx="9"/></p:nvPr>',
+		);
+		const deck = Deck.open(
+			patch(
+				deckOf([{ title: 'T' }]),
+				'ppt/slideLayouts/slideLayout1.xml',
+				(xml) =>
+					xml.replace(
+						'</p:spTree>',
+						`<mc:AlternateContent xmlns:mc="${NS.mc}"><mc:Choice Requires="p">${prompt}</mc:Choice><mc:Fallback>${prompt}</mc:Fallback></mc:AlternateContent></p:spTree>`,
+					),
+			),
+		);
+		expect(deck.placeholders()).toEqual([]);
+	});
+
 	const frame = (id: number, cell: string) =>
 		`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="T"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="400"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblGrid><a:gridCol w="914400"/></a:tblGrid>${['h', cell].map((t) => `<a:tr h="200"><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:t>${t}</a:t></a:r></a:p></a:txBody></a:tc></a:tr>`).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
 	const twice = (newer: string, older: string) =>
@@ -1452,6 +1515,119 @@ describe('a shape kept twice for older versions', () => {
 		updateShape(deck, part, { shape: 30, box: { x: 1 } });
 		expect(fallback(deck)).toContain('<a:off x="914400" y="0"/>');
 	});
+});
+
+it('changes a chart that two slides share once', () => {
+	const deck = withChart();
+	const first = slide(deck, 1);
+	const { part: second } = addSlide(deck, { title: 'Again' }, first);
+	const { part: third } = addSlide(deck, { title: 'Other' }, second);
+	const chart = deck.pkg.related(first, REL.chart) ?? '';
+	deck.pkg.relate(second, REL.chart, chart);
+	expect(deck.replaceText('Sales', 'Sales Sales')).toBe(1);
+	expect(deck.view(first, 1).shapes.at(-1)?.chart?.title).toBe('Sales Sales');
+	// On either of its slides it is in reach, and on another one it is not.
+	expect(deck.replaceText('Sales', 'x', { slides: [third] })).toBe(0);
+	expect(deck.replaceText('Sales', 'x', { slides: [second] })).toBe(2);
+});
+
+it('keeps the drawing of a diagram another frame still shows', () => {
+	const frame = (id: number) =>
+		`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="D"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/diagram"><dgm:relIds xmlns:dgm="${NS.dgm}" r:dm="rId2"/></a:graphicData></a:graphic></p:graphicFrame>`;
+	const deck = Deck.open(
+		patch(deckOf([{ title: 'T' }]), 'ppt/slides/slide1.xml', (xml) =>
+			xml.replace('</p:spTree>', `${frame(50)}${frame(51)}</p:spTree>`),
+		),
+	);
+	const part = slide(deck, 1);
+	deck.pkg.addXml(
+		'ppt/diagrams/data1.xml',
+		`<dgm:dataModel xmlns:dgm="${NS.dgm}"><x><dsp:dataModelExt xmlns:dsp="d" relId="rId3"/></x></dgm:dataModel>`,
+		'text/xml',
+	);
+	deck.pkg.addXml('ppt/diagrams/drawing1.xml', '<d/>', 'text/xml');
+	expect(deck.pkg.relate(part, REL.diagramData, 'ppt/diagrams/data1.xml')).toBe(
+		'rId2',
+	);
+	deck.pkg.relate(part, REL.diagramDrawing, 'ppt/diagrams/drawing1.xml');
+	deleteShape(deck, part, 50);
+	expect(deck.pkg.has('ppt/diagrams/drawing1.xml')).toBe(true);
+	deleteShape(deck, part, 51);
+	expect(deck.pkg.has('ppt/diagrams/drawing1.xml')).toBe(false);
+	expect(deck.pkg.has('ppt/diagrams/data1.xml')).toBe(false);
+});
+
+it('keeps a subtitle clear of the other content', () => {
+	const deck = newDeck(
+		{ title: 'T', subtitle: 'S', body: 'Main' },
+		{ title: 'T', subtitle: 'S', body: 'Main', layout: 'Title Slide' },
+	);
+	const [mixed, named] = [1, 2].map((n) => deck.view(slide(deck, n), n));
+	expect(mixed?.layout).toBe('Title and Content');
+	expect(mixed?.shapes[1]?.paragraphs).toEqual([
+		{ text: 'S' },
+		{ text: 'Main' },
+	]);
+	const [, subtitle, body] = named?.shapes.map((s) => s.box) ?? [];
+	expect(body?.y).toBeGreaterThanOrEqual(
+		(subtitle?.y ?? 0) + (subtitle?.height ?? 0),
+	);
+});
+
+it('gives text in an emptied box or cell the font it had', () => {
+	const deck = newDeck({ title: 'T', table: [['a'], ['']] });
+	const part = slide(deck, 1);
+	const { id, el } = addTextBox(
+		deck,
+		part,
+		textOnly('big'),
+		{ x: 0, y: 0, w: 914_400 },
+		{ size: 32 },
+	);
+	writeText(deck, part, el, textOnly(''));
+	writeText(deck, part, shapeById(deck, part, id).el, textOnly('again'));
+	updateCell(deck, part, { shape: 3, row: 1, column: 0, text: 'cell' });
+	const xml = deck.pkg.xml(part).toString();
+	expect(xml).toContain('<a:rPr sz="3200"/><a:t>again');
+	expect(xml).toContain('<a:rPr sz="1600"/><a:t>cell');
+});
+
+it('drops an animation of characters a new text no longer has', () => {
+	const target = (st: number, end: number) =>
+		`<p:par><p:cTn><p:childTnLst><p:set><p:cBhvr><p:cTn/><p:tgtEl><p:spTgt spid="2"><p:txEl><p:charRg st="${st}" end="${end}"/></p:txEl></p:spTgt></p:tgtEl></p:cBhvr></p:set></p:childTnLst></p:cTn></p:par>`;
+	const deck = Deck.open(
+		patch(deckOf([{ title: 'long title' }]), 'ppt/slides/slide1.xml', (xml) =>
+			xml.replace(
+				'</p:sld>',
+				`<p:timing><p:tnLst><p:par><p:cTn><p:childTnLst>${target(0, 1)}${target(5, 9)}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>`,
+			),
+		),
+	);
+	const part = slide(deck, 1);
+	writeText(deck, part, shapeById(deck, part, 2).el, textOnly('abc'));
+	expect(
+		below(rootOf(deck.pkg.xml(part)), 'p:charRg').map((el) =>
+			el.getAttribute('end'),
+		),
+	).toEqual(['1']);
+});
+
+it('quotes nothing of the presentation when its XML is broken', () => {
+	const deck = Deck.open(
+		patch(deckOf([{ title: 'x' }]), 'ppt/slides/slide1.xml', (xml) =>
+			xml.replace('name="Title"', 'name="secret merger" name="secret merger"'),
+		),
+	);
+	const read = () => deck.view(slide(deck, 1), 1);
+	expect(read).toThrow('ppt/slides/slide1.xml is not valid XML');
+	expect(read).not.toThrow('secret');
+});
+
+it('refuses an edit that would put more on a slide than it can read again', () => {
+	const row = Array.from({ length: 75 }, () => '\n'.repeat(12));
+	expect(() =>
+		newDeck({ title: 'T', table: Array.from({ length: 75 }, () => row) }),
+	).toThrow('more on one slide than this plugin can open again');
 });
 
 it('makes a table as tall as asked, rows and all', () => {

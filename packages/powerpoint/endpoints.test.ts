@@ -49,6 +49,20 @@ describe('presentations', () => {
 		expect(found.presentations.map((p) => p.name)).toEqual(['Plan.pptx']);
 	});
 
+	it.each(['$skiptoken', '$skipToken', 'skipToken'])(
+		'gives the next page from a link that spells it %s',
+		async (name) => {
+			jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+				respond(200, {
+					value: [],
+					'@odata.nextLink': `https://graph.microsoft.com/v1.0/x?${name}=page2`,
+				}),
+			);
+			const list = await client().presentations.list({ query: 'plan' });
+			expect(list.nextCursor).toBe('page2');
+		},
+	);
+
 	it('reads slides a page at a time, with what an edit needs', async () => {
 		const { id } = review();
 		const read = await client().presentations.read({

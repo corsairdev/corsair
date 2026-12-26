@@ -51,17 +51,17 @@ export type Scope = {
 export type Replacement = FindOptions &
 	Scope & { find: string; replace: string };
 
-/** Where a paragraph is: on a slide or in its notes, or in a layout when `slide` is null. */
+/** Where a paragraph is: on a slide or in its notes, or in a layout when it is on no slide of its own. */
 type Place = {
-	slide: string | null;
+	/** More than one when slides share a chart or a diagram. */
+	slides: string[];
 	notes: boolean;
 	/** False for the second copy of text PowerPoint keeps twice. */
 	counted: boolean;
 };
 
 const covers = (scope: Scope, place: Place): boolean =>
-	(!scope.slides ||
-		(place.slide !== null && scope.slides.includes(place.slide))) &&
+	(!scope.slides || place.slides.some((s) => scope.slides?.includes(s))) &&
 	(!place.notes || scope.notes !== false);
 
 /** A PowerPoint presentation opened for reading and editing. */
@@ -319,15 +319,33 @@ export class Deck {
 			if (changed) this.pkg.touch(part);
 		};
 		const layouts = new Set<string>();
-		for (const slide of this.slides()) {
-			const on = { slide, notes: false, counted: true };
+		const slides = this.slides();
+		/** The slides each chart and diagram part is on: one that slides share is searched once. */
+		const users = new Map<string, string[]>();
+		const partsOf = (slide: string) => {
+			const { data, drawings } = diagramParts(this, slide);
+			const charts = this.pkg
+				.relationshipsOf(slide)
+				.filter((r) => r.type === REL.chart && this.pkg.has(r.target))
+				.map((r) => r.target);
+			return { data, drawings, charts };
+		};
+		for (const slide of slides) {
+			const { data, drawings, charts } = partsOf(slide);
+			for (const part of new Set([...data, ...drawings, ...charts]))
+				users.set(part, [...(users.get(part) ?? []), slide]);
+		}
+		for (const slide of slides) {
+			const on = { slides: [slide], notes: false, counted: true };
 			run(slide, on);
-			const diagrams = diagramParts(this, slide);
-			for (const part of diagrams.data) run(part, on);
-			for (const part of diagrams.drawings)
-				run(part, { ...on, counted: diagrams.data.length === 0 });
-			for (const r of this.pkg.relationshipsOf(slide))
-				if (r.type === REL.chart && this.pkg.has(r.target)) run(r.target, on);
+			const { data, drawings, charts } = partsOf(slide);
+			const shared = (part: string, counted: boolean) => {
+				const on = users.get(part);
+				if (on) run(part, { slides: on, notes: false, counted });
+				users.delete(part);
+			};
+			for (const part of [...data, ...charts]) shared(part, true);
+			for (const part of drawings) shared(part, data.length === 0);
 			const notes = this.pkg.related(slide, REL.notesSlide);
 			if (notes) run(notes, { ...on, notes: true });
 			const layout = this.layoutOf(slide);
@@ -343,18 +361,19 @@ export class Deck {
 		for (const layout of layouts)
 			run(
 				layout,
-				{ slide: null, notes: false, counted: true },
+				{ slides: [], notes: false, counted: true },
 				(el) => is(el, 'p:sp') && placeholderOf(el) !== null,
 			);
 		this.pkg.settle();
 	}
 
 	/**
-	 * Makes replacements in the order given, and returns how many matches each
-	 * had. All of them are made in one walk through the deck.
+	 * Makes replacements in the order given, all in one walk through the deck.
+	 * `count` is what a reader sees replaced; text only an older version of
+	 * PowerPoint shows can change without it.
 	 */
-	replaceAll(list: Replacement[]): number[] {
-		const counts = list.map(() => 0);
+	replaceAll(list: Replacement[]): { count: number; changed: boolean }[] {
+		const done = list.map(() => ({ count: 0, changed: false }));
 		const patterns = list.map((r) => matcher(r.find, r));
 		this.eachParagraph((p, place) => {
 			let changed = false;
@@ -366,11 +385,14 @@ export class Deck {
 				});
 				if (n === 0) return;
 				changed = true;
-				if (place.counted) counts[i] = (counts[i] ?? 0) + n;
+				const entry = done[i];
+				if (!entry) return;
+				entry.changed = true;
+				if (place.counted) entry.count += n;
 			});
 			return changed;
 		});
-		return counts;
+		return done;
 	}
 
 	/** Replaces every match of `find`, and returns how many there were. */
@@ -379,7 +401,7 @@ export class Deck {
 		replace: string,
 		options: FindOptions & Scope = {},
 	): number {
-		return this.replaceAll([{ ...options, find, replace }])[0] ?? 0;
+		return this.replaceAll([{ ...options, find, replace }])[0]?.count ?? 0;
 	}
 
 	/** Every distinct {{placeholder}} name in the deck. */
@@ -402,7 +424,9 @@ export class Deck {
 	fillPlaceholders(values: Record<string, string>): {
 		filled: Record<string, number>;
 		notFound: string[];
+		changed: boolean;
 	} {
+		let changed = false;
 		const wanted = new Map<
 			string,
 			{ name: string; value: string; count: number }
@@ -423,6 +447,7 @@ export class Deck {
 					if (!entry) return null;
 					this.reserve(entry.value.length - match[0].length);
 					if (counted) entry.count += 1;
+					changed = true;
 					return entry.value;
 				}) > 0,
 		);
@@ -432,6 +457,7 @@ export class Deck {
 				all.filter((e) => e.count > 0).map((e) => [e.name, e.count]),
 			),
 			notFound: all.filter((e) => e.count === 0).map((e) => e.name),
+			changed,
 		};
 	}
 

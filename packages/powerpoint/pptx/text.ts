@@ -189,7 +189,9 @@ export function searchable(
 		'a:p',
 		(el) => is(el, 'mc:Fallback') || !!skip?.(el),
 	);
-	const fallback = below(root, 'mc:Fallback').flatMap((el) => below(el, 'a:p'));
+	const fallback = below(root, 'mc:Fallback', skip).flatMap((el) =>
+		below(el, 'a:p', skip),
+	);
 	return { paragraphs, fallback };
 }
 

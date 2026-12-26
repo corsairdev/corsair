@@ -36,8 +36,15 @@ export class PptxFormatError extends Error {
 }
 
 /** Most tags in a part: an element in memory takes about 700 bytes, however short it is in the file. */
-const MAX_TAGS = 250_000;
+export const MAX_TAGS = 250_000;
 const MAX_DEPTH = 256;
+
+export function countTags(xml: string): number {
+	let tags = 0;
+	for (let at = xml.indexOf('<'); at >= 0; at = xml.indexOf('<', at + 1))
+		tags += 1;
+	return tags;
+}
 
 /**
  * Parses one XML part. A part that is not well-formed is refused: saving a
@@ -45,9 +52,7 @@ const MAX_DEPTH = 256;
  * error.
  */
 export function parseXml(xml: string, part: string): Document {
-	let tags = 0;
-	for (let at = xml.indexOf('<'); at >= 0; at = xml.indexOf('<', at + 1))
-		tags += 1;
+	const tags = countTags(xml);
 	if (tags > MAX_TAGS) {
 		throw new PptxFormatError(
 			`A part of the presentation holds ${tags} pieces, more than the ${MAX_TAGS} this plugin reads.`,
@@ -81,6 +86,12 @@ function checkDepth(doc: Document): void {
 	}
 }
 
+/** Says which part is broken, and not how: the parser's words can quote the presentation. */
+const notXml = (part: string) =>
+	new PptxFormatError(
+		`${part} is not valid XML, so the presentation is damaged.`,
+	);
+
 function parse(xml: string, part: string): Document {
 	try {
 		return new DOMParser({
@@ -91,14 +102,12 @@ function parse(xml: string, part: string): Document {
 				// encoding problem; every other warning is a syntax recovery.
 				if (level === 'warning' && /replacement character/i.test(message))
 					return;
-				throw new PptxFormatError(`${part} is not valid XML: ${message}`);
+				throw notXml(part);
 			},
 		}).parseFromString(xml, 'application/xml');
 	} catch (error) {
 		if (error instanceof PptxFormatError) throw error;
-		throw new PptxFormatError(
-			`${part} is not valid XML: ${error instanceof Error ? error.message : String(error)}`,
-		);
+		throw notXml(part);
 	}
 }
 

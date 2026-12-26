@@ -243,9 +243,14 @@ export function copiesOf(
 	walk(fallback);
 	if (drawn.length === 0) return [el];
 	const id = drawingProperties(el)?.getAttribute('id');
+	// A picture of the one shape there is has an id of its own.
+	const alone =
+		drawn.length === 1 &&
+		el.parentNode === choice &&
+		kids(choice).filter((child) => drawingProperties(child)).length === 1;
 	const twin =
 		drawn.find((copy) => drawingProperties(copy)?.getAttribute('id') === id) ??
-		(drawn.length === 1 && el.parentNode === choice ? drawn[0] : undefined);
+		(alone ? drawn[0] : undefined);
 	if (!twin || !takes(twin)) {
 		throw new PptxFormatError(
 			'The slide keeps a second copy of that shape for older versions of PowerPoint, which this edit cannot change, so the two would differ. Change it in PowerPoint instead.',

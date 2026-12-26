@@ -2,7 +2,9 @@ import { strToU8 } from 'fflate';
 import type { Document } from './xml';
 import {
 	cleanText,
+	countTags,
 	kids,
+	MAX_TAGS,
 	NS,
 	PptxFormatError,
 	parseXml,
@@ -223,11 +225,13 @@ export class PptxPackage {
 	/** Packs every changed part and drops all parsed ones. Elements read before this are no longer part of the deck. */
 	settle(): void {
 		for (const part of this.dirty) {
-			const bytes = strToU8(serializeXml(this.xml(part)));
+			const xml = serializeXml(this.xml(part));
+			const bytes = strToU8(xml);
 			// An edit never saves a deck this plugin could not open again.
-			if (bytes.byteLength > MAX_XML_PART_BYTES) {
+			const most = part.endsWith('.rels') ? MAX_RELS_BYTES : MAX_XML_PART_BYTES;
+			if (bytes.byteLength > most || countTags(xml) > MAX_TAGS) {
 				throw new PptxFormatError(
-					`The edit would make one slide ${bytes.byteLength} bytes, more than the ${MAX_XML_PART_BYTES} this plugin edits, so nothing was saved.`,
+					'The edit would put more on one slide than this plugin can open again, so nothing was saved. Split it over several slides.',
 				);
 			}
 			this.entries.set(part, pack(bytes, true));

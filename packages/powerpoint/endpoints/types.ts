@@ -155,7 +155,9 @@ const slideContentShape = {
 		.string()
 		.max(2000)
 		.optional()
-		.describe('For an opening slide: the line under the title.'),
+		.describe(
+			'For an opening slide: the line under the title. On a slide with other content it becomes the first line of its text.',
+		),
 	body: z
 		.string()
 		.max(MAX_TEXT)
@@ -193,7 +195,7 @@ const deckShape = {
 		.array(SlideContentSchema)
 		.max(200)
 		.describe(
-			'The slides in order. A first slide with only a title, or any slide with a subtitle, becomes an opening slide.',
+			'The slides in order. A first slide with only a title, or a slide with only a title and a subtitle, becomes an opening slide.',
 		),
 	title: z
 		.string()

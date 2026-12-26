@@ -206,15 +206,14 @@ export function applyEdits(
 					...(slides ? { slides: slides.map(at) } : {}),
 				})),
 			)
-			.map((replaced): Outcome => ({ changed: replaced > 0, replaced }));
+			.map(({ count, changed }): Outcome => ({ changed, replaced: count }));
 
 	const apply = (edit: Edit): Outcome => {
 		switch (edit.action) {
 			case 'replaceText':
 				return replace([edit])[0] ?? { changed: false };
 			case 'fillTemplate': {
-				const { filled, notFound } = deck.fillPlaceholders(edit.values);
-				return { changed: Object.keys(filled).length > 0, filled, notFound };
+				return deck.fillPlaceholders(edit.values);
 			}
 			case 'addSlide': {
 				const { action: _action, after, ...content } = edit;

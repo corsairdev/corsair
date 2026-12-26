@@ -330,7 +330,12 @@ export async function listPresentations(
 		.filter((item) => !item.folder && /\.pptx$/i.test(item.name))
 		.map(toRef);
 	const next = page['@odata.nextLink'];
-	const cursor = next ? new URL(next).searchParams.get('$skiptoken') : null;
+	// Graph writes $skiptoken for a folder, and its search docs show skipToken.
+	const cursor = next
+		? [...new URL(next).searchParams].find(([name]) =>
+				/^\$?skiptoken$/i.test(name),
+			)?.[1]
+		: undefined;
 	return {
 		presentations,
 		...(options.query

@@ -49,18 +49,19 @@ export function removeAnimations(root: Element, ids: Set<string>): void {
 	if (kids(builds).length === 0) removeNode(builds);
 }
 
-/** Removes the animations of a shape's paragraphs past the last one it has. */
+/** Removes the animations of a shape's paragraphs and characters past the end of its text. */
 export function trimAnimations(
 	root: Element,
 	id: string,
-	paragraphs: number,
+	text: { paragraphs: number; characters: number },
 ): void {
 	removeSteps(root, (target) => {
-		const range = kid(target, 'p:txEl', 'p:pRg');
-		return (
-			target.getAttribute('spid') === id &&
-			range !== null &&
-			(int(range, 'end') ?? 0) >= paragraphs
-		);
+		if (target.getAttribute('spid') !== id) return false;
+		const range = kid(target, 'p:txEl');
+		const past = (name: 'p:pRg' | 'p:charRg', length: number) => {
+			const end = int(kid(range, name), 'end');
+			return end !== null && end >= length;
+		};
+		return past('p:pRg', text.paragraphs) || past('p:charRg', text.characters);
 	});
 }
