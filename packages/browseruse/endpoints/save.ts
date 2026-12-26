@@ -50,11 +50,22 @@ function toRecord(value: object): JsonRecord {
 	return record;
 }
 
+function isOlder(next: JsonRecord, previous: JsonRecord | undefined): boolean {
+	// NaN, for a missing or unreadable time, compares as false.
+	return (
+		Date.parse(String(next.updatedAt)) < Date.parse(String(previous?.updatedAt))
+	);
+}
+
 function mergeRun(
 	previous: JsonRecord | undefined,
 	next: JsonRecord,
 ): JsonRecord {
-	const merged = mergeDefined(previous, next);
+	// An older copy, such as a page of runs.list that a newer runs.get overtook,
+	// only fills in what is missing.
+	const merged = isOlder(next, previous)
+		? mergeDefined(next, previous ?? {})
+		: mergeDefined(previous, next);
 	const previousStatus = previous?.status;
 	const nextStatus = next.status;
 	// A stale poll can still say "running" after a newer poll stored "completed".

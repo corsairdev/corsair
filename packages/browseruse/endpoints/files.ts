@@ -2,10 +2,18 @@ import { downloadPublicFile, toFileOutput } from 'corsair/http';
 import { BrowserUseAPIError } from '../client';
 import { MAX_FILE_BYTES } from './types';
 
+/** How long the links live, from the v4 spec. Counted from before the request, so never too long. */
+export const WORKSPACE_LINK_MS = 60_000;
+export const DOWNLOAD_LINK_MS = 15 * 60_000;
+
 type Stored = { path: string; size: number; url?: string | null };
 
 /** Turns a listed file into the file itself, through the short-lived link Browser Use gives. */
-export async function fetchStored(file: Stored | undefined, path: string) {
+export async function fetchStored(
+	file: Stored | undefined,
+	path: string,
+	linkEndsAt: number,
+) {
 	if (!file?.url) {
 		throw new BrowserUseAPIError('No file at this path.', 404);
 	}
@@ -23,6 +31,7 @@ export async function fetchStored(file: Stored | undefined, path: string) {
 		maxBytes: MAX_FILE_BYTES,
 		filename: path.split('/').pop(),
 		sourceUrl: file.url,
+		sourceUrlExpiresAt: new Date(linkEndsAt).toISOString(),
 	});
 }
 

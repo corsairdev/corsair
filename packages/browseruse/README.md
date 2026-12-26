@@ -31,7 +31,7 @@ pnpm add @corsair-dev/browseruse
 | `runs.listAttachments` | `browseruse.api.runs.listAttachments` | `read` | GET /runs/{id}/attachments — input files given to a run; files the agent made are in workspaces.listFiles |
 | `runs.listEvents` | `browseruse.api.runs.listEvents` | `read` | GET /runs/{id}/events — what the agent did step by step, to follow or debug a run; browser.ready holds the live view link |
 | `sessions.cancelQueuedMessage` | `browseruse.api.sessions.cancelQueuedMessage` | `write` | DELETE /sessions/{sessionId}/queue/{messageId} — cancel a queued message that has not started |
-| `sessions.createShare` | `browseruse.api.sessions.createShare` | `write` | POST /sessions/{sessionId}/share — turn on a public link; anyone with it sees the tasks, results, files and recording |
+| `sessions.createShare` | `browseruse.api.sessions.createShare` | `destructive` | POST /sessions/{sessionId}/share — turn on a public link; anyone with it sees the tasks, results, files and recording |
 | `sessions.delete` | `browseruse.api.sessions.delete` | `destructive` | DELETE /sessions/{sessionId} — delete a session; cancels its active run and queued messages |
 | `sessions.get` | `browseruse.api.sessions.get` | `read` | GET /sessions/{sessionId} — status of a conversation and its latest run; poll it to see if it is busy |
 | `sessions.getCost` | `browseruse.api.sessions.getCost` | `read` | GET /sessions/{sessionId}/cost — full cost of a session: model, search, browser time and proxy |
@@ -43,7 +43,7 @@ pnpm add @corsair-dev/browseruse
 | `sessions.queueMessage` | `browseruse.api.sessions.queueMessage` | `destructive` | POST /sessions/{sessionId}/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run |
 | `sessions.update` | `browseruse.api.sessions.update` | `write` | PATCH /sessions/{sessionId} — rename a session |
 | `sessions.updateCostCap` | `browseruse.api.sessions.updateCostCap` | `write` | PATCH /sessions/{sessionId}/cost-cap — set the total budget of a session in USD |
-| `sessions.updateShare` | `browseruse.api.sessions.updateShare` | `write` | PUT /sessions/{sessionId}/share — turn the public link of a session off or on |
+| `sessions.stopShare` | `browseruse.api.sessions.stopShare` | `write` | PUT /sessions/{sessionId}/share — turn off the public link of a session; createShare turns the same link on again |
 | `workspaces.create` | `browseruse.api.workspaces.create` | `write` | POST /workspaces — create a file workspace, to give an agent files before its first run |
 | `workspaces.delete` | `browseruse.api.workspaces.delete` | `destructive` | DELETE /workspaces/{id} — archive a workspace and its files; no call brings it back |
 | `workspaces.deleteFile` | `browseruse.api.workspaces.deleteFile` | `destructive` | DELETE /workspaces/{id}/files — permanently delete one file from a workspace |

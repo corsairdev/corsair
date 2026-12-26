@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import { BrowserUseAPIError, send } from '../client';
-import { fetchStored } from './files';
+import { DOWNLOAD_LINK_MS, fetchStored } from './files';
 import type { BrowserUseSaveContext } from './save';
 import { browserUseLogContext, logDone, saveBrowser } from './save';
 import type { BrowserUseEndpointInputs } from './types';
@@ -117,6 +117,7 @@ export async function browsersDownloadFile(
 	const { id, path } = Input.browsersDownloadFile.parse(input);
 	let cursor: string | null | undefined;
 	for (let page = 0; page < DOWNLOAD_PAGES; page++) {
+		const linkEndsAt = Date.now() + DOWNLOAD_LINK_MS;
 		const { files, hasMore, nextCursor } = Output.browsersListDownloads.parse(
 			await send(ctx, downloadsPath(id), {
 				query: { includeUrls: true, limit: 100, cursor },
@@ -125,7 +126,7 @@ export async function browsersDownloadFile(
 		const file = files.find((item) => item.path === path);
 		if (file || !hasMore || !nextCursor) {
 			const result = Output.browsersDownloadFile.parse(
-				await fetchStored(file, path),
+				await fetchStored(file, path, linkEndsAt),
 			);
 			await logDone(ctx, 'browsers.downloadFile');
 			return result;

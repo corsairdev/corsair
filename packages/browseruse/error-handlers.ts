@@ -24,12 +24,13 @@ export const errorHandlers = {
 		}),
 	},
 	// Cancelling a run and deleting its session document a 503 that should be repeated, and both are safe to repeat.
-	// A create 503 must not start a second browser or run.
+	// A create 503 must not start a second browser or run, and a repeated rename could undo a newer one.
 	FINISHING_ERROR: {
-		match: (error: Error) =>
+		match: (error: Error, context?: { operation: string }) =>
 			error instanceof BrowserUseAPIError &&
 			error.status === 503 &&
-			/\/cancel$|^\/sessions\/[^/]+$/.test(error.path ?? ''),
+			(error.path?.endsWith('/cancel') === true ||
+				context?.operation === 'sessions.delete'),
 		handler: async (error: Error) => ({
 			maxRetries: 2,
 			headersRetryAfterMs: cappedRetryAfter(error),

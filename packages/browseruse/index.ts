@@ -44,9 +44,9 @@ import {
 	sessionsList,
 	sessionsListQueue,
 	sessionsQueueMessage,
+	sessionsStopShare,
 	sessionsUpdate,
 	sessionsUpdateCostCap,
-	sessionsUpdateShare,
 	workspacesCreate,
 	workspacesDelete,
 	workspacesDeleteFile,
@@ -145,7 +145,7 @@ export type BrowserUseEndpoints = {
 	sessionsCancelQueuedMessage: BrowserUseEndpoint<'sessionsCancelQueuedMessage'>;
 	sessionsGetShare: BrowserUseEndpoint<'sessionsGetShare'>;
 	sessionsCreateShare: BrowserUseEndpoint<'sessionsCreateShare'>;
-	sessionsUpdateShare: BrowserUseEndpoint<'sessionsUpdateShare'>;
+	sessionsStopShare: BrowserUseEndpoint<'sessionsStopShare'>;
 	workspacesCreate: BrowserUseEndpoint<'workspacesCreate'>;
 	workspacesGet: BrowserUseEndpoint<'workspacesGet'>;
 	workspacesUpdate: BrowserUseEndpoint<'workspacesUpdate'>;
@@ -196,7 +196,7 @@ const browserUseEndpointsNested = {
 		cancelQueuedMessage: sessionsCancelQueuedMessage,
 		getShare: sessionsGetShare,
 		createShare: sessionsCreateShare,
-		updateShare: sessionsUpdateShare,
+		stopShare: sessionsStopShare,
 	},
 	workspaces: {
 		create: workspacesCreate,
@@ -336,9 +336,9 @@ export const browserUseEndpointSchemas = {
 		input: BrowserUseEndpointInputSchemas.sessionsCreateShare,
 		output: BrowserUseEndpointOutputSchemas.sessionsCreateShare,
 	},
-	'sessions.updateShare': {
-		input: BrowserUseEndpointInputSchemas.sessionsUpdateShare,
-		output: BrowserUseEndpointOutputSchemas.sessionsUpdateShare,
+	'sessions.stopShare': {
+		input: BrowserUseEndpointInputSchemas.sessionsStopShare,
+		output: BrowserUseEndpointOutputSchemas.sessionsStopShare,
 	},
 	'workspaces.create': {
 		input: BrowserUseEndpointInputSchemas.workspacesCreate,
@@ -530,14 +530,14 @@ const browserUseEndpointMeta = {
 			'GET /sessions/{sessionId}/share — the public link of a session, or null when it was never shared',
 	},
 	'sessions.createShare': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'POST /sessions/{sessionId}/share — turn on a public link; anyone with it sees the tasks, results, files and recording',
 	},
-	'sessions.updateShare': {
+	'sessions.stopShare': {
 		riskLevel: 'write',
 		description:
-			'PUT /sessions/{sessionId}/share — turn the public link of a session off or on',
+			'PUT /sessions/{sessionId}/share — turn off the public link of a session; createShare turns the same link on again',
 	},
 	'workspaces.create': {
 		riskLevel: 'write',

@@ -34,9 +34,9 @@ export {
 	sessionsList,
 	sessionsListQueue,
 	sessionsQueueMessage,
+	sessionsStopShare,
 	sessionsUpdate,
 	sessionsUpdateCostCap,
-	sessionsUpdateShare,
 } from './sessions';
 export * from './types';
 export {

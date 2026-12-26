@@ -599,9 +599,6 @@ export const SessionsQueueMessageInputSchema = SessionId.extend({
 					input.attachedFileIds === undefined,
 		'Give text, or confirmInputId on its own.',
 	);
-export const SessionsUpdateShareInputSchema = SessionId.extend({
-	isActive: z.boolean(),
-}).strict();
 
 const WorkspaceName = z.string().max(100).nullable();
 /** Browser Use takes files up to 50 MB. */
@@ -677,7 +674,7 @@ export const BrowserUseEndpointInputSchemas = {
 	sessionsCancelQueuedMessage: SessionMessageId,
 	sessionsGetShare: SessionId,
 	sessionsCreateShare: SessionId,
-	sessionsUpdateShare: SessionsUpdateShareInputSchema,
+	sessionsStopShare: SessionId,
 	workspacesCreate: WorkspacesCreateInputSchema,
 	workspacesGet: Id,
 	workspacesUpdate: WorkspacesUpdateInputSchema,
@@ -825,7 +822,7 @@ export const BrowserUseEndpointOutputSchemas = {
 	sessionsCancelQueuedMessage: QueuedMessage,
 	sessionsGetShare: SessionShare.nullable(),
 	sessionsCreateShare: SessionShare,
-	sessionsUpdateShare: SessionShare,
+	sessionsStopShare: SessionShare,
 	workspacesCreate: WorkspaceInfo,
 	workspacesGet: WorkspaceInfo,
 	workspacesUpdate: WorkspaceInfo,

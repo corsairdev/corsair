@@ -115,36 +115,46 @@ const MAX_REGIONS = 1000;
 /** Browser Use answers these only after it has accepted the key. */
 const KEY_ACCEPTED = new Set([402, 403, 404, 409]);
 
+const LOOKUP_TIMEOUT_MS = 10_000;
+
 /**
  * Nothing in a key says which region it is from, so this asks with a free read
- * that carries nothing of the caller: first the US, then, if the key is refused,
- * the EU. Only then does a call with a task, a file or a name go out.
+ * that carries nothing of the caller: first the US, then the EU. Only then does
+ * a call with a task, a file or a name go out. When the US does not answer, a
+ * yes from the EU settles it, and so does a no: the key is then a US one, and a
+ * stop or cancel still goes through.
  */
 async function findRegion(key: string): Promise<BrowserUseRegion> {
-	const accepts = async (region: BrowserUseRegion): Promise<boolean> => {
+	const ask = async (region: BrowserUseRegion) => {
 		try {
 			await requestBrowserUse('/browsers', key, {
 				query: { pageSize: 1 },
 				region,
+				timeoutMs: LOOKUP_TIMEOUT_MS,
 			});
-			return true;
+			return { accepted: true, refused: false };
 		} catch (error) {
-			if (!(error instanceof BrowserUseAPIError)) throw error;
-			if (KEY_ACCEPTED.has(error.status ?? 0)) return true;
-			if (error.status === 401 && region === 'us') return false;
-			throw error;
+			const status = error instanceof BrowserUseAPIError ? error.status : 0;
+			return {
+				accepted: KEY_ACCEPTED.has(status ?? 0),
+				refused: status === 401,
+				error,
+			};
 		}
 	};
-	if (await accepts('us')) return 'us';
-	await accepts('eu');
-	return 'eu';
+	const us = await ask('us');
+	if (us.accepted) return 'us';
+	const eu = await ask('eu');
+	if (eu.accepted) return 'eu';
+	if (eu.refused && !us.refused) return 'us';
+	throw us.refused ? eu.error : us.error;
 }
 
 /** Calls the API in the region of the key. */
 export async function send(
 	ctx: BrowserUseRequestContext,
 	path: string,
-	options: Omit<RequestOptions, 'region'> = {},
+	options: Omit<RequestOptions, 'region' | 'timeoutMs'> = {},
 ): ReturnType<typeof requestBrowserUse> {
 	const id = createHash('sha256').update(ctx.key).digest('hex');
 	let lookup = regions.get(id);
@@ -179,6 +189,7 @@ export async function requestBrowserUse(
 		body?: unknown;
 		query?: Query;
 		region?: BrowserUseRegion;
+		timeoutMs?: number;
 	} = {},
 	// unknown is necessary: the caller parses this JSON with that route's schema. A stricter return is not practical.
 ): Promise<unknown> {
@@ -196,7 +207,7 @@ export async function requestBrowserUse(
 			method,
 			headers,
 			body: hasBody ? JSON.stringify(options.body) : undefined,
-			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+			signal: AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS),
 		});
 	} catch (error) {
 		if (error instanceof Error && error.name === 'TimeoutError') {

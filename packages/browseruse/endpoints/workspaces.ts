@@ -1,6 +1,6 @@
 import { resolveFileInput } from 'corsair/http';
 import { BrowserUseAPIError, send } from '../client';
-import { fetchStored, putFile } from './files';
+import { fetchStored, putFile, WORKSPACE_LINK_MS } from './files';
 import type { BrowserUseSaveContext } from './save';
 import { logDone } from './save';
 import type { BrowserUseEndpointInputs } from './types';
@@ -135,6 +135,7 @@ export async function workspacesDownloadFile(
 	input: BrowserUseEndpointInputs['workspacesDownloadFile'],
 ) {
 	const { id, path } = Input.workspacesDownloadFile.parse(input);
+	const linkEndsAt = Date.now() + WORKSPACE_LINK_MS;
 	// The path is also a prefix of itself. Files are in path order, so an exact match is on the first page.
 	const { files } = Output.workspacesListFiles.parse(
 		await send(ctx, workspacePath(id, '/files'), {
@@ -145,6 +146,7 @@ export async function workspacesDownloadFile(
 		await fetchStored(
 			files.find((file) => file.path === path),
 			path,
+			linkEndsAt,
 		),
 	);
 	await logDone(ctx, 'workspaces.downloadFile');

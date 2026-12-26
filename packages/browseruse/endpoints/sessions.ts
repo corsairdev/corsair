@@ -165,7 +165,7 @@ export async function sessionsGetShare(
 	return result;
 }
 
-/** Anyone with the link sees the tasks, results, files and recording. */
+/** Anyone with the link sees the tasks, results, files and recording. Turns a stopped link on again too. */
 export async function sessionsCreateShare(
 	ctx: BrowserUseSaveContext,
 	input: BrowserUseEndpointInputs['sessionsCreateShare'],
@@ -178,14 +178,17 @@ export async function sessionsCreateShare(
 	return result;
 }
 
-export async function sessionsUpdateShare(
+export async function sessionsStopShare(
 	ctx: BrowserUseSaveContext,
-	input: BrowserUseEndpointInputs['sessionsUpdateShare'],
+	input: BrowserUseEndpointInputs['sessionsStopShare'],
 ) {
-	const { sessionId, ...body } = Input.sessionsUpdateShare.parse(input);
-	const result = Output.sessionsUpdateShare.parse(
-		await send(ctx, sessionPath(sessionId, '/share'), { method: 'PUT', body }),
+	const { sessionId } = Input.sessionsStopShare.parse(input);
+	const result = Output.sessionsStopShare.parse(
+		await send(ctx, sessionPath(sessionId, '/share'), {
+			method: 'PUT',
+			body: { isActive: false },
+		}),
 	);
-	await logDone(ctx, 'sessions.updateShare');
+	await logDone(ctx, 'sessions.stopShare');
 	return result;
 }

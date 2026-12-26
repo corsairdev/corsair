@@ -211,8 +211,8 @@ const cases: Case[] = [
 		share,
 	],
 	[
-		'sessions.updateShare',
-		() => endpoints.sessionsUpdateShare(ctx, { ...S, isActive: false }),
+		'sessions.stopShare',
+		() => endpoints.sessionsStopShare(ctx, S),
 		['PUT', `/sessions/${ID}/share`, { isActive: false }],
 		{ ...share, isActive: false },
 	],
@@ -298,6 +298,25 @@ describe('Browser Use sessions, runs and workspaces', () => {
 		expect(saveRun).toHaveBeenCalledWith(ID, expect.objectContaining(run));
 	});
 
+	it('keeps a newer saved run when a page of runs is older', async () => {
+		const older = {
+			...run,
+			status: 'running',
+			result: null,
+			updatedAt: '2026-12-26T05:00:00Z',
+		};
+		const saved = { ...ctx, db: { ...ctx.db } };
+		saved.db.runs = {
+			upsertByEntityId: saveRun,
+			findByEntityId: async () => ({
+				data: { ...run, status: 'completed' as const },
+			}),
+		};
+		mockFetch.mockResolvedValue(json({ runs: [older] }));
+		await endpoints.runsList(saved, {});
+		expect(saveRun).toHaveBeenCalledWith(ID, expect.objectContaining(run));
+	});
+
 	it('acknowledges deletes, which answer 204 with no body', async () => {
 		mockFetch.mockImplementation(
 			async () => new Response(null, { status: 204 }),
@@ -345,13 +364,15 @@ describe('Browser Use sessions, runs and workspaces', () => {
 	});
 
 	it('repeats a session delete that meets a finishing run, and no other 503', () => {
-		const at = (path: string) =>
+		const at = (path: string, operation: string) =>
 			errorHandlers.FINISHING_ERROR.match(
 				new BrowserUseAPIError('finishing', 503, 1000, path),
+				{ operation },
 			);
-		expect(at(`/sessions/${ID}`)).toBe(true);
-		expect(at(`/sessions/${ID}/queue`)).toBe(false);
-		expect(at('/runs')).toBe(false);
+		expect(at(`/sessions/${ID}`, 'sessions.delete')).toBe(true);
+		expect(at(`/runs/${ID}/cancel`, 'runs.cancel')).toBe(true);
+		expect(at(`/sessions/${ID}`, 'sessions.update')).toBe(false);
+		expect(at('/runs', 'runs.create')).toBe(false);
 	});
 });
 
@@ -446,7 +467,11 @@ describe('Browser Use files', () => {
 		});
 		await expect(
 			endpoints.workspacesDownloadFile(ctx, { id: ID, path: 'a.csv' }),
-		).resolves.toMatchObject({ text: 'a,b\n', filename: 'a.csv' });
+		).resolves.toMatchObject({
+			text: 'a,b\n',
+			filename: 'a.csv',
+			sourceUrlExpiresAt: expect.stringMatching(/^\d{4}-.*Z$/),
+		});
 		expect(download.mock.calls[0][0]).toBe('https://storage.example.com/a.csv');
 		await expect(
 			endpoints.workspacesDownloadFile(ctx, { id: ID, path: 'a.cs' }),
@@ -541,6 +566,31 @@ describe('Browser Use regions', () => {
 			await endpoints.workspacesCreate(own(key), { name: 'private' });
 			expect(calls()[2]).toBe(LOOK_US);
 		}
+	});
+
+	it('still reaches a region while the other one is down', async () => {
+		const down = () => json({ detail: 'unavailable' }, 503);
+		mockFetch
+			.mockResolvedValueOnce(down())
+			.mockResolvedValueOnce(refused())
+			.mockResolvedValueOnce(json(run));
+		await endpoints.runsCancel(own('bu_us_down'), { id: ID });
+		expect(calls()[2]).toBe(`POST ${API}/runs/${ID}/cancel`);
+
+		mockFetch.mockReset();
+		mockFetch
+			.mockResolvedValueOnce(down())
+			.mockResolvedValueOnce(json({}))
+			.mockResolvedValueOnce(json(run));
+		await endpoints.runsCancel(own('bu_eu_down'), { id: ID });
+		expect(calls()[2]).toBe(`POST ${EU}/runs/${ID}/cancel`);
+
+		mockFetch.mockReset();
+		mockFetch.mockImplementation(async () => down());
+		await expect(
+			endpoints.runsCancel(own('bu_all_down'), { id: ID }),
+		).rejects.toMatchObject({ status: 503 });
+		expect(calls()).toEqual([LOOK_US, LOOK_EU]);
 	});
 
 	it('looks again after a known key is refused', async () => {
