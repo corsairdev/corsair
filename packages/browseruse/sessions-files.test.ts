@@ -415,6 +415,7 @@ describe('Browser Use files', () => {
 		expect(url).toBe('https://storage.example.com/put?signature=secret');
 		expect(init).toMatchObject({
 			method: 'PUT',
+			redirect: 'error',
 			headers: { 'Content-Type': 'text/csv' },
 		});
 		expect(Buffer.from(init.body).toString()).toBe('a,b\n');
@@ -430,6 +431,16 @@ describe('Browser Use files', () => {
 			status: 409,
 			message: expect.stringContaining('workspaces.deleteFile'),
 		});
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+	});
+
+	it('sends a file only over https', async () => {
+		mockFetch.mockResolvedValue(
+			json(grant({ uploadUrl: 'http://storage.example.com/put' })),
+		);
+		await expect(
+			endpoints.workspacesUploadFile(ctx, { id: ID, file }),
+		).rejects.toThrow('unsafe upload link');
 		expect(mockFetch).toHaveBeenCalledTimes(1);
 	});
 
@@ -568,29 +579,36 @@ describe('Browser Use regions', () => {
 		}
 	});
 
-	it('still reaches a region while the other one is down', async () => {
-		const down = () => json({ detail: 'unavailable' }, 503);
-		mockFetch
-			.mockResolvedValueOnce(down())
-			.mockResolvedValueOnce(refused())
-			.mockResolvedValueOnce(json(run));
-		await endpoints.runsCancel(own('bu_us_down'), { id: ID });
-		expect(calls()[2]).toBe(`POST ${API}/runs/${ID}/cancel`);
+	const down = () => json({ detail: 'unavailable' }, 503);
 
-		mockFetch.mockReset();
-		mockFetch
-			.mockResolvedValueOnce(down())
-			.mockResolvedValueOnce(json({}))
-			.mockResolvedValueOnce(json(run));
-		await endpoints.runsCancel(own('bu_eu_down'), { id: ID });
-		expect(calls()[2]).toBe(`POST ${EU}/runs/${ID}/cancel`);
-
-		mockFetch.mockReset();
-		mockFetch.mockImplementation(async () => down());
+	it('sends content only after a region has accepted the key', async () => {
+		// The US is down and the EU refuses: that does not make it a US key.
+		mockFetch.mockResolvedValueOnce(down()).mockResolvedValueOnce(refused());
 		await expect(
-			endpoints.runsCancel(own('bu_all_down'), { id: ID }),
+			endpoints.workspacesCreate(own('bu_unknown'), { name: 'private' }),
 		).rejects.toMatchObject({ status: 503 });
 		expect(calls()).toEqual([LOOK_US, LOOK_EU]);
+	});
+
+	it('cancels and stops without a lookup, in the region that takes it', async () => {
+		const cancel = `/runs/${ID}/cancel`;
+		mockFetch.mockResolvedValueOnce(json(run));
+		await endpoints.runsCancel(own('bu_us_cancel'), { id: ID });
+		expect(calls()).toEqual([`POST ${API}${cancel}`]);
+
+		for (const us of [refused, down]) {
+			mockFetch.mockReset();
+			mockFetch.mockResolvedValueOnce(us()).mockResolvedValueOnce(json(run));
+			await endpoints.runsCancel(own('bu_eu_cancel'), { id: ID });
+			expect(calls()).toEqual([`POST ${API}${cancel}`, `POST ${EU}${cancel}`]);
+		}
+
+		// The answer of the US counts when the EU refuses the key.
+		mockFetch.mockReset();
+		mockFetch.mockResolvedValueOnce(down()).mockResolvedValueOnce(refused());
+		await expect(
+			endpoints.browsersStop(own('bu_us_stop'), { id: ID }),
+		).rejects.toMatchObject({ status: 503 });
 	});
 
 	it('looks again after a known key is refused', async () => {

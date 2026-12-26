@@ -41,10 +41,15 @@ export async function putFile(
 	bytes: Uint8Array,
 	contentType: string,
 ): Promise<void> {
+	if (new URL(url).protocol !== 'https:') {
+		throw new BrowserUseAPIError('Browser Use gave an unsafe upload link.');
+	}
 	let status: number;
 	try {
 		const res = await fetch(url, {
 			method: 'PUT',
+			// The file goes to the signed address and nowhere else.
+			redirect: 'error',
 			headers: { 'Content-Type': contentType },
 			body: new Uint8Array(bytes),
 			signal: AbortSignal.timeout(120_000),

@@ -114,7 +114,7 @@ export async function runsCancel(
 	const raw = await send(
 		ctx,
 		`/runs/${encodeURIComponent(validated.id)}/cancel`,
-		{ method: 'POST' },
+		{ method: 'POST', stops: true },
 	);
 	const run = RunsCancelOutputSchema.parse(raw);
 	await saveRun(ctx, run);

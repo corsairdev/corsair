@@ -80,6 +80,7 @@ export async function browsersStop(
 	const raw = await send(ctx, `/browsers/${encodeURIComponent(validated.id)}`, {
 		method: 'PATCH',
 		body: { action: 'stop' },
+		stops: true,
 	});
 	const browser = BrowsersStopOutputSchema.parse(raw);
 	await saveBrowser(ctx, browser);

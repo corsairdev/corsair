@@ -115,49 +115,70 @@ const MAX_REGIONS = 1000;
 /** Browser Use answers these only after it has accepted the key. */
 const KEY_ACCEPTED = new Set([402, 403, 404, 409]);
 
-const LOOKUP_TIMEOUT_MS = 10_000;
+// For each region, so a lookup takes 10 seconds at most.
+const LOOKUP_TIMEOUT_MS = 5_000;
+
+const statusOf = (error: Error): number =>
+	error instanceof BrowserUseAPIError ? (error.status ?? 0) : 0;
 
 /**
- * Nothing in a key says which region it is from, so this asks with a free read
- * that carries nothing of the caller: first the US, then the EU. Only then does
- * a call with a task, a file or a name go out. When the US does not answer, a
- * yes from the EU settles it, and so does a no: the key is then a US one, and a
- * stop or cancel still goes through.
+ * Runs a call in the US and, unless the US accepts the key, in the EU. Only for
+ * calls that are safe to repeat and carry nothing of the caller.
  */
-async function findRegion(key: string): Promise<BrowserUseRegion> {
-	const ask = async (region: BrowserUseRegion) => {
+async function inEitherRegion<T>(
+	call: (region: BrowserUseRegion) => Promise<T>,
+): Promise<{ region: BrowserUseRegion; result?: T; error?: Error }> {
+	const attempt = async (region: BrowserUseRegion) => {
 		try {
-			await requestBrowserUse('/browsers', key, {
+			return { region, accepted: true, result: await call(region) };
+		} catch (error) {
+			if (!(error instanceof Error)) throw error;
+			return { region, accepted: KEY_ACCEPTED.has(statusOf(error)), error };
+		}
+	};
+	const us = await attempt('us');
+	if (us.accepted) return us;
+	const eu = await attempt('eu');
+	if (eu.accepted) return eu;
+	throw us.error && statusOf(us.error) !== 401 ? us.error : eu.error;
+}
+
+/**
+ * Nothing in a key says which region it is from, so this asks with a free read.
+ * No call with a task, a file or a name goes out before a region has accepted
+ * the key.
+ */
+const findRegion = async (key: string): Promise<BrowserUseRegion> =>
+	(
+		await inEitherRegion((region) =>
+			requestBrowserUse('/browsers', key, {
 				query: { pageSize: 1 },
 				region,
 				timeoutMs: LOOKUP_TIMEOUT_MS,
-			});
-			return { accepted: true, refused: false };
-		} catch (error) {
-			const status = error instanceof BrowserUseAPIError ? error.status : 0;
-			return {
-				accepted: KEY_ACCEPTED.has(status ?? 0),
-				refused: status === 401,
-				error,
-			};
-		}
-	};
-	const us = await ask('us');
-	if (us.accepted) return 'us';
-	const eu = await ask('eu');
-	if (eu.accepted) return 'eu';
-	if (eu.refused && !us.refused) return 'us';
-	throw us.refused ? eu.error : us.error;
-}
+			}),
+		)
+	).region;
+
+type SendOptions = Omit<RequestOptions, 'region' | 'timeoutMs'> & {
+	/** Stops something by its id: safe to repeat, holds nothing private, and must not wait for a lookup. */
+	stops?: boolean;
+};
 
 /** Calls the API in the region of the key. */
 export async function send(
 	ctx: BrowserUseRequestContext,
 	path: string,
-	options: Omit<RequestOptions, 'region' | 'timeoutMs'> = {},
+	{ stops, ...options }: SendOptions = {},
 ): ReturnType<typeof requestBrowserUse> {
 	const id = createHash('sha256').update(ctx.key).digest('hex');
 	let lookup = regions.get(id);
+	if (!lookup && stops) {
+		const { result, error } = await inEitherRegion((region) =>
+			requestBrowserUse(path, ctx.key, { ...options, region }),
+		);
+		if (error) throw error;
+		return result;
+	}
 	if (!lookup) {
 		if (regions.size >= MAX_REGIONS) regions.clear();
 		lookup = findRegion(ctx.key);
