@@ -9,6 +9,8 @@ import {
 	request,
 	verifyHmacSignature,
 } from 'corsair/http';
+import type { ResendCaller } from './signin';
+import { withRenewal } from './signin';
 import type {
 	ResendEventMap,
 	ResendEventName,
@@ -83,7 +85,8 @@ async function resendRequest<T>(
 
 export async function makeResendRequest<T>(
 	endpoint: string,
-	apiKey: string,
+	/** The endpoint context, or a bare API key. */
+	caller: ResendCaller | string,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: unknown;
@@ -92,16 +95,16 @@ export async function makeResendRequest<T>(
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
 
-	const config: OpenAPIConfig = {
+	const configFor = (token: string): OpenAPIConfig => ({
 		BASE: RESEND_API_BASE,
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
+		TOKEN: token,
 		HEADERS: {
 			'Content-Type': 'application/json',
 		},
-	};
+	});
 
 	const requestOptions: ApiRequestOptions = {
 		method,
@@ -114,48 +117,60 @@ export async function makeResendRequest<T>(
 		query: method === 'GET' ? query : undefined,
 	};
 
-	try {
-		const response = await resendRequest<T>(config, requestOptions);
-		return response;
-	} catch (error: any) {
-		if (error instanceof ApiError) {
-			const msg =
-				typeof error.body === 'object' && error.body && 'message' in error.body
-					? String((error.body as any).message)
-					: error.message;
-			throw new ResendAPIError(
-				msg || error.message,
-				(error.body as any)?.name || (error.body as any)?.code,
-				error.status,
-				error.body,
-				error.retryAfter,
-			);
+	const send = async (token: string): Promise<T> => {
+		try {
+			return await resendRequest<T>(configFor(token), requestOptions);
+		} catch (error: any) {
+			if (error instanceof ApiError) {
+				const msg =
+					typeof error.body === 'object' &&
+					error.body &&
+					'message' in error.body
+						? String((error.body as any).message)
+						: error.message;
+				throw new ResendAPIError(
+					msg || error.message,
+					(error.body as any)?.name || (error.body as any)?.code,
+					error.status,
+					error.body,
+					error.retryAfter,
+				);
+			}
+			if (error instanceof Error) {
+				throw new ResendAPIError(error.message);
+			}
+			throw new ResendAPIError('Unknown error');
 		}
-		if (error instanceof Error) {
-			throw new ResendAPIError(error.message);
-		}
-		throw new ResendAPIError('Unknown error');
-	}
+	};
+	return withRenewal(
+		typeof caller === 'string' ? { key: caller } : caller,
+		send,
+	);
 }
 
 /**
  * One call for the generated operations (endpoints/operations.ts): any method
  * may carry a query, plus headers (Idempotency-Key) and multipart forms.
  * Errors are core's ApiError unchanged, so the plugin's error handlers see the
- * status and Retry-After. A rate limit is retried; a spent quota is not.
+ * status and Retry-After. A rate limit is retried; a spent quota is not. An
+ * expired sign-in token is renewed once.
  */
 export async function sendResendRequest<T>(
-	apiKey: string,
+	caller: ResendCaller,
 	options: ApiRequestOptions,
 ): Promise<T> {
-	const config: OpenAPIConfig = {
-		BASE: RESEND_API_BASE,
-		VERSION: '1.0.0',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-	};
-	return resendRequest<T>(config, options);
+	return withRenewal(caller, (token) =>
+		resendRequest<T>(
+			{
+				BASE: RESEND_API_BASE,
+				VERSION: '1.0.0',
+				WITH_CREDENTIALS: false,
+				CREDENTIALS: 'omit',
+				TOKEN: token,
+			},
+			options,
+		),
+	);
 }
 
 export type ResendEventHandler<T extends ResendEventName> = (

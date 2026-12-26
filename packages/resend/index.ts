@@ -7,11 +7,13 @@ import type {
 	CorsairPluginContext,
 	CorsairWebhook,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Contacts, Domains, Emails } from './endpoints';
 import {
 	resendGeneratedEndpointMeta,
@@ -68,7 +70,12 @@ import {
 } from './webhooks/types';
 
 export type ResendPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: a key from the Resend dashboard. `managed`: sign in with Resend
+	 * through Corsair. `oauth_2`: sign in through your own Resend OAuth client.
+	 */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** An API key. Read for `api_key` only. */
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalResendPlugin['hooks'];
@@ -439,6 +446,21 @@ export type InternalResendPlugin = BaseResendPlugin<ResendPluginOptions>;
 export type ExternalResendPlugin<T extends ResendPluginOptions> =
 	BaseResendPlugin<T>;
 
+/**
+ * Sign in with Resend (OAuth 2.1, PKCE). `full_access` is the scope for every
+ * route but sending; its tokens do what an API key with full access does.
+ * https://resend.com/docs/guides/building-a-resend-oauth-client
+ */
+const RESEND_OAUTH = {
+	providerName: 'Resend',
+	authUrl: 'https://api.resend.com/oauth/authorize',
+	tokenUrl: 'https://api.resend.com/oauth/token',
+	scopes: ['full_access'],
+	tokenAuthMethod: 'body',
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
+
 export function resend<const T extends ResendPluginOptions>(
 	incomingOptions: ResendPluginOptions & T = {} as ResendPluginOptions & T,
 ): ExternalResendPlugin<T> {
@@ -448,6 +470,7 @@ export function resend<const T extends ResendPluginOptions>(
 	};
 	return {
 		id: 'resend',
+		oauthConfig: RESEND_OAUTH,
 		schema: ResendSchema,
 		options: options,
 		hooks: options.hooks,
@@ -482,6 +505,19 @@ export function resend<const T extends ResendPluginOptions>(
 				}
 
 				return res;
+			}
+
+			// A sign-in never falls back to a key from the options.
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'resend');
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'resend',
+					tokenUrl: RESEND_OAUTH.tokenUrl,
+					tokenAuthMethod: RESEND_OAUTH.tokenAuthMethod,
+				});
 			}
 
 			if (source === 'endpoint' && options.key) {
