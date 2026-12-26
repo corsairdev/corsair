@@ -78,10 +78,34 @@ it('does not call a key refused when China could not be reached', async () => {
 	expect(calls()).toHaveLength(2);
 });
 
-it('stays on the international platform when its lookup fails and China refuses the key', async () => {
-	platforms({ lookup: outage, call: balance }, { lookup: refusal });
+it('never sends a key to China when the international lookup fails, and asks again next time', async () => {
+	const calls = platforms(
+		{ lookup: outage, call: balance },
+		{ lookup: models, call: balance },
+	);
 	await expect(account('outage-key')).resolves.toMatchObject({ balance: 1 });
+	await account('outage-key');
+	expect(calls()).toEqual([
+		`${API_ORIGIN}/v1/models`,
+		`${API_ORIGIN}/v1/accounts`,
+		`${API_ORIGIN}/v1/models`,
+		`${API_ORIGIN}/v1/accounts`,
+	]);
 });
+
+it.each(['<html></html>', '{}'])(
+	'does not take %s from China as a yes',
+	async (body) => {
+		const calls = platforms(
+			{ lookup: refusal },
+			{ lookup: () => new Response(body), call: balance },
+		);
+		await expect(account(`malformed-key-${body}`)).rejects.toThrow(
+			'Could not reach StepFun',
+		);
+		expect(calls()).toHaveLength(2);
+	},
+);
 
 it('shares one lookup between calls made together', async () => {
 	const calls = platforms(

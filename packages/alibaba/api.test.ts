@@ -616,7 +616,9 @@ describe('region of a key', () => {
 			const status = statuses[new URL(url).origin] ?? 401;
 			return Response.json(
 				status === 200
-					? { output: { task_id: 't1', task_status: 'RUNNING' } }
+					? {
+							output: { task_id: 't1', task_status: 'RUNNING', models: [] },
+						}
 					: { code: status === 401 ? 'InvalidApiKey' : 'Down', message: 'no' },
 				{ status },
 			);
@@ -675,10 +677,26 @@ describe('region of a key', () => {
 		});
 	});
 
-	it('stays on Singapore when its lookup fails and no other region takes the key', async () => {
-		regions({ [DASHSCOPE_API_BASE]: 503 });
+	it('never sends a key to another region when the Singapore lookup fails, and asks again next time', async () => {
+		regions({ [DASHSCOPE_API_BASE]: 503, [beijing]: 200 });
 		await expect(getTask('sk-outage')).rejects.toMatchObject({ status: 503 });
-		expect(calls().at(-1)).toBe(DASHSCOPE_API_BASE + TASK);
+		expect(calls()).toEqual([
+			DASHSCOPE_API_BASE + LOOKUP,
+			DASHSCOPE_API_BASE + TASK,
+		]);
+		regions({ [beijing]: 200 });
+		await getTask('sk-outage');
+		expect(calls().at(-1)).toBe(beijing + TASK);
+	});
+
+	it('does not take an answer without a model list as a yes', async () => {
+		fetchMock.mockImplementation(async (url) =>
+			new URL(url).origin === beijing
+				? Response.json({ output: {} })
+				: Response.json({ code: 'InvalidApiKey' }, { status: 401 }),
+		);
+		await expect(getTask('sk-malformed')).rejects.toThrow();
+		expect(calls().some((url) => url.endsWith(TASK))).toBe(false);
 	});
 
 	it('makes no lookup when baseUrl is set', async () => {

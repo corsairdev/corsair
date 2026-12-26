@@ -15,7 +15,7 @@ const origins = new Map<string, Promise<string>>();
 const MAX_ORIGINS = 1000;
 const LOOKUP_TIMEOUT_MS = 5_000;
 
-/** Asks a platform about a key with a free read. An outage or a limit says nothing about the key. */
+/** Asks a platform about a key with a free read. Only a model list is a yes; an outage or a limit says nothing. */
 async function askPlatform(origin: string, headers: Headers) {
 	try {
 		const response = await fetch(`${origin}/v1/models`, {
@@ -24,18 +24,19 @@ async function askPlatform(origin: string, headers: Headers) {
 			redirect: 'error',
 			signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
 		});
-		await response.body?.cancel();
-		if (response.ok) return 'accepted';
-		return response.status === 401 ? 'refused' : 'unclear';
+		if (response.status === 401) return 'refused';
+		if (!response.ok) return 'unclear';
+		const list = asRecord(await response.json());
+		return Array.isArray(list.data) ? 'accepted' : 'unclear';
 	} catch {
 		return 'unclear';
 	}
 }
 
 /**
- * The platform a key is from. Nothing in the key says it, so this asks, the
- * international one first. Only a key that the China platform accepts is used
- * there: a prompt never goes to China on a guess.
+ * The platform a key is from. Nothing in the key says it, so this asks. China is
+ * asked only about a key that the international platform refuses: no key or
+ * prompt goes there on a guess.
  */
 export async function originFor(key: string): Promise<string> {
 	const id = createHash('sha256').update(key).digest('hex');
@@ -45,12 +46,13 @@ export async function originFor(key: string): Promise<string> {
 	const lookup = (async () => {
 		const international = await askPlatform(API_ORIGIN, headers);
 		if (international === 'accepted') return API_ORIGIN;
-		const china = await askPlatform(CHINA_API_ORIGIN, headers);
+		const china =
+			international === 'refused' &&
+			(await askPlatform(CHINA_API_ORIGIN, headers));
 		if (china === 'accepted') return CHINA_API_ORIGIN;
-		// Neither took the key, so ask again next time.
+		// Not known yet, so ask again next time.
 		origins.delete(id);
-		if (international === 'refused' && china === 'unclear')
-			throw new Error('Could not reach StepFun');
+		if (china === 'unclear') throw new Error('Could not reach StepFun');
 		return API_ORIGIN;
 	})();
 	if (origins.size >= MAX_ORIGINS) origins.clear();

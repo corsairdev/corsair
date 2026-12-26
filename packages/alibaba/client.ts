@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
 
 // The shared Singapore domain. Model Studio recommends a workspace domain,
 // https://{WorkspaceId}.{region}.maas.aliyuncs.com, set with the baseUrl option.
@@ -80,26 +81,33 @@ type DashScopeRequestOptions = {
 
 // By a hash of the key, so no key stays in memory here. A promise, so calls made
 // together share one lookup.
-const bases = new Map<string, Promise<string>>();
+const bases = new Map<string, Promise<string | undefined>>();
 const MAX_BASES = 1000;
 const LOOKUP_TIMEOUT_MS = 5_000;
 
 const refusesKey = (error: unknown): boolean =>
 	error instanceof AlibabaAPIError && error.status === 401;
 
+const ModelListSchema = z.object({
+	output: z.object({ models: z.array(z.unknown()) }),
+});
+
 /**
- * Nothing in a key says which region it is from, so this asks with a free read,
- * Singapore first. Only a key that another region accepts is used there: a
- * prompt never goes to a region on a guess.
+ * Nothing in a key says which region it is from, so this asks with a free read.
+ * Other regions are asked only about a key that Singapore refuses, and only a
+ * model list counts as a yes: no key or prompt goes to a region on a guess.
+ * Undefined when Singapore gave no clear answer.
  */
-async function findBase(apiKey: string): Promise<string> {
+async function findBase(apiKey: string): Promise<string | undefined> {
 	const ask = async (baseUrl: string) => {
 		try {
-			await requestDashScope('api/v1/models', apiKey, {
-				baseUrl,
-				query: { page_size: 1 },
-				timeoutMs: LOOKUP_TIMEOUT_MS,
-			});
+			ModelListSchema.parse(
+				await requestDashScope('api/v1/models', apiKey, {
+					baseUrl,
+					query: { page_size: 1 },
+					timeoutMs: LOOKUP_TIMEOUT_MS,
+				}),
+			);
 			return { baseUrl, error: undefined };
 		} catch (error) {
 			return { baseUrl, error };
@@ -107,11 +115,11 @@ async function findBase(apiKey: string): Promise<string> {
 	};
 	const first = await ask(DASHSCOPE_API_BASE);
 	if (!first.error) return first.baseUrl;
+	// An outage or a limit says nothing about the key.
+	if (!refusesKey(first.error)) return undefined;
 	const others = await Promise.all(DASHSCOPE_OTHER_BASES.map(ask));
 	const accepted = others.find(({ error }) => !error);
 	if (accepted) return accepted.baseUrl;
-	// An outage or a limit says nothing about the key: the call itself gets the answer.
-	if (!refusesKey(first.error)) return first.baseUrl;
 	throw (others.find(({ error }) => !refusesKey(error)) ?? first).error;
 }
 
@@ -135,12 +143,12 @@ export async function makeDashScopeRequest(
 		if (bases.get(id) === lookup) bases.delete(id);
 	};
 
-	let baseUrl: string;
+	let baseUrl: string | undefined;
 	try {
 		baseUrl = await lookup;
-	} catch (error) {
-		forget();
-		throw error;
+	} finally {
+		// Not known yet: this call goes to Singapore, the next one asks again.
+		if (!baseUrl) forget();
 	}
 	try {
 		return await requestDashScope(path, apiKey, { ...options, baseUrl });
