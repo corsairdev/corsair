@@ -1,0 +1,157 @@
+---
+title: "PowerPoint plugin"
+sidebarTitle: "Overview"
+description: "Create, read and edit PowerPoint presentations in OneDrive, or a .pptx file you hand over, with their design kept."
+---
+
+Use **PowerPoint** through Corsair: one client, typed API calls.
+
+Microsoft Graph has no API for what is inside a PowerPoint presentation, so this plugin downloads the .pptx from OneDrive, edits it, and saves it back. New slides use the deck's own layouts, text you change keeps its look, and everything the edit does not touch stays as it was.
+
+Read a presentation first: presentations.read returns its slides with their text, tables, chart numbers, speaker notes and the place of each shape. Edits name a slide by the number PowerPoint shows (the first is 1) and a shape by its id on that slide. A read also returns an eTag; pass it to the edit, and the edit is refused if someone changed the presentation in between. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version.
+
+To make several changes, send them together with presentations.edit: they are saved once, all or none, and slide numbers keep meaning the deck you read even after an edit in the list adds, moves or deletes slides. The other editing operations each make one change.
+
+presentations.create makes a 16:9 deck from a list of slides. Give each slide a title, Markdown text and speaker notes, and one of: a second column of text, a table, or a picture. The layout is picked to suit, long text is shrunk to fit, and the result names the slides that are too full even so (`crowdedSlides`). `style` sets the main colour, the font and a dark look. To use your company's design, start from a deck that has it: fill its &#123;&#123;placeholders&#125;&#125; with presentations.fillTemplate, or add slides to a copy.
+
+Presentations up to 25 MB are edited; presentations.download and presentations.exportPdf take up to 50 MB. Pictures can be PNG, JPEG or GIF. Charts and SmartArt can be read, copied with their slide and have their words replaced, but not drawn. Files with macros (.pptm), templates (.potx) and shows (.ppsx) have to be saved as .pptx first.
+
+The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Presentations in SharePoint libraries or shared with you are not reached yet. A work account needs a OneDrive licence for all of this. Without one, sign-in works but every OneDrive call is refused, and the error says so. The files.* actions below still work.
+
+A file that is not in OneDrive needs no Microsoft sign-in. files.read takes a .pptx and returns its slides, comments and placeholders. files.create takes a list of slides and returns a new .pptx. files.edit takes a .pptx and a list of edits, applies all of them or none, and returns a new .pptx. The file is a public link, `{ base64, filename }` or, on Corsair's hosted connection, a fileId. They can't make a PDF: that is Microsoft's converter, so upload the file with presentations.upload and use presentations.exportPdf.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/powerpoint better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/powerpoint better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/powerpoint better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/powerpoint better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { powerpoint } from '@corsair-dev/powerpoint';
+
+export const corsair = createCorsair({
+	plugins: [
+		powerpoint(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your PowerPoint OAuth app.
+
+```ts
+powerpoint()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **PowerPoint** — your tenants connect through Hub when they sign in.
+
+```ts
+powerpoint({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'powerpoint',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read a presentation**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.powerpoint.api.presentations.read({ path: 'Decks/Q3 review.pptx' });
+```
+
+
+**Create a presentation**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.powerpoint.api.presentations.create({
+	path: 'Decks/Q3 review.pptx',
+	slides: [{ title: 'Q3 review', subtitle: 'Prepared for the board' }, { title: 'Revenue grew in every region', body: '- **EU** up 12%\n- US up 14%', notes: 'Start with the EU number.' }],
+});
+```
+
+
+See the full list on the [API](/plugins/powerpoint/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/powerpoint/api">
+    Every `powerpoint.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

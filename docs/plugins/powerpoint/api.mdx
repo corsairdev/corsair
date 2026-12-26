@@ -1,0 +1,2373 @@
+---
+title: "PowerPoint API reference"
+sidebarTitle: "API"
+description: "API reference for the PowerPoint plugin in Corsair: every `powerpoint.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Comments
+
+### add
+
+`comments.add`
+
+Add a comment to a slide
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.comments.add({ itemId: 'item-id', slide: 2, comment: 'Source for this figure?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `comment` | `string` | Yes | — |
+| `author` | `string` | No | — |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`comments.list`
+
+List the comments on every slide, with replies and resolved state
+
+**Risk:** `read`
+
+```ts
+await corsair.powerpoint.api.comments.list({ itemId: 'item-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | — |
+| `comments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  slide: number,
+  author: string,
+  date?: string,
+  text: string,
+  parentId?: string,
+  resolved?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### create
+
+`files.create`
+
+Make a new .pptx file from a list of slides and return it, with no Microsoft sign-in
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.files.create({ filename: 'Team update', slides: [{ title: 'Team update', subtitle: 'May' }, { title: 'Shipped', body: '- New billing\n- Faster search' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slides` | `object[]` | Yes | The slides in order. A first slide with only a title, or any slide with a subtitle, becomes an opening slide. |
+| `title` | `string` | No | The presentation's title in its properties. |
+| `style` | `object` | No | How the deck looks (default: a plain light design, 16:9). |
+| `filename` | `string` | No | Name of the new file. ".pptx" is added when missing. |
+
+<AccordionGroup>
+<Accordion title="slides full type">
+
+```text
+{
+  layout?: string,
+  title?: string,
+  subtitle?: string,
+  body?: string,
+  rightBody?: string,
+  table?: string[][],
+  image?: {
+    file: string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    },
+    altText?: string
+  },
+  notes?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  accent?: string,
+  font?: string,
+  dark?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+| `crowdedSlides` | `number[]` | No | Slides whose text or table is too long even at the smallest size. Shorten it or split the slide. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`files.edit`
+
+Edit a .pptx file given as a fileId or link and return a new file, with no Microsoft sign-in: slides, text, tables, pictures, notes, comments, templates
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.files.edit({ file: 'https://example.com/pitch.pptx', edits: [{ action: 'fillTemplate', values: { customer: 'Acme' } }, { action: 'addSlide', after: 3, title: 'Pricing', table: [['Plan', 'Price'], ['Team', '$20']] }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The .pptx file: a fileId, or a link to it. Up to 25 MB. |
+| `edits` | `object[]` | Yes | The edits, applied in order, all or none. Slide numbers are the ones a read gave, even after an edit in the list adds, moves or deletes slides. A slide the list itself adds has no number yet, so give its text, table and picture in addSlide. |
+| `filename` | `string` | No | Name of the new file. ".pptx" is added when missing. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="edits full type">
+
+```text
+(
+  {
+    action: replaceText,
+    find: string,
+    replace: string,
+    matchCase?: boolean,
+    wholeWord?: boolean,
+    slides?: number[],
+    notes?: boolean
+  } | {
+    action: fillTemplate,
+    values: Record<string, string>
+  } | {
+    action: addSlide,
+    layout?: string,
+    title?: string,
+    subtitle?: string,
+    body?: string,
+    rightBody?: string,
+    table?: string[][],
+    image?: {
+      file: string | {
+        url: string,
+        filename?: string,
+        contentType?: string
+      } | {
+        base64: string,
+        filename?: string,
+        contentType?: string
+      },
+      altText?: string
+    },
+    notes?: string,
+    after?: number
+  } | {
+    action: duplicateSlide,
+    slide: number,
+    after?: number
+  } | {
+    action: moveSlide,
+    slide: number,
+    after: number
+  } | {
+    action: deleteSlide,
+    slide: number
+  } | {
+    action: setNotes,
+    slide: number,
+    notes: string
+  } | {
+    action: setText,
+    slide: number,
+    shape: number,
+    text: string
+  } | {
+    action: addText,
+    slide: number,
+    text: string,
+    x: number,
+    y: number,
+    width: number,
+    height?: number,
+    fontSize?: number,
+    color?: string,
+    align?: left | center | right
+  } | {
+    action: addImage,
+    slide: number,
+    file: string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    },
+    altText?: string,
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number
+  } | {
+    action: updateShape,
+    slide: number,
+    shape: number,
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number,
+    altText?: string
+  } | {
+    action: deleteShape,
+    slide: number,
+    shape: number
+  } | {
+    action: addTable,
+    slide: number,
+    rows: string[][],
+    x?: number,
+    y?: number,
+    width?: number
+  } | {
+    action: updateCell,
+    slide: number,
+    table: number,
+    row: number,
+    column: number,
+    text: string
+  } | {
+    action: addRows,
+    slide: number,
+    table: number,
+    rows: string[][],
+    afterRow?: number
+  } | {
+    action: deleteRows,
+    slide: number,
+    table: number,
+    fromRow: number,
+    toRow?: number
+  } | {
+    action: addComment,
+    slide: number,
+    comment: string,
+    author?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | The edited presentation as a new file. The one you gave is not changed. |
+| `changed` | `boolean` | Yes | False when no edit found anything to change. |
+| `results` | `object[]` | Yes | One per edit, in order. |
+| `unfilled` | `string[]` | Yes | Placeholders still in the presentation. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  action: string,
+  changed: boolean,
+  replaced?: number,
+  filled?: Record<string, number>,
+  notFound?: string[],
+  slide?: number,
+  shape?: number,
+  added?: number,
+  deleted?: number,
+  commentId?: string,
+  crowded?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### read
+
+`files.read`
+
+Read a .pptx file given as a fileId or link, with no Microsoft sign-in: slides, text, tables, chart numbers, notes, comments and &#123;&#123;placeholders&#125;&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.powerpoint.api.files.read({ file: 'https://example.com/pitch.pptx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The .pptx file: a fileId, or a link to it. Up to 25 MB. |
+| `fromSlide` | `number` | No | First slide to return (default 1). |
+| `maxSlides` | `number` | No | Most slides to return (default 40). A long deck comes in pages: pass nextSlide as fromSlide. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `totalSlides` | `number` | Yes | — |
+| `size` | `object` | Yes | Slide size in inches. |
+| `layouts` | `string[]` | Yes | Layout names, for adding a slide. |
+| `slides` | `object[]` | Yes | — |
+| `nextSlide` | `number` | No | Where the next page starts, when there is more. |
+| `placeholders` | `string[]` | Yes | &#123;&#123;placeholder&#125;&#125; names found, for filling a template. |
+| `comments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="size full type">
+
+```text
+{
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="slides full type">
+
+```text
+{
+  slide: number,
+  layout: string,
+  title?: string,
+  hidden?: boolean,
+  shapes: {
+    id: number,
+    name: string,
+    type: title | subtitle | body | text | shape | image | table | chart | diagram | media | group | line | other,
+    paragraphs?: {
+      text: string,
+      level?: number
+    }[],
+    rows?: string[][],
+    chart?: {
+      types: string[],
+      title?: string,
+      categories: string[],
+      series: {
+        name: string,
+        x?: (number | null)[],
+        values: (number | null)[]
+      }[],
+      truncated?: boolean
+    },
+    altText?: string,
+    box?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    },
+    group?: number
+  }[],
+  notes?: string,
+  comments?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  slide: number,
+  author: string,
+  date?: string,
+  text: string,
+  parentId?: string,
+  resolved?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Presentations
+
+### create
+
+`presentations.create`
+
+Create a PowerPoint presentation from a list of slides: titles, Markdown text, tables, pictures and speaker notes, in your colour and font
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.presentations.create({ path: 'Decks/Q3 review.pptx', style: { accent: '#0B7A75' }, slides: [{ title: 'Q3 review', subtitle: 'Prepared for the board' }, { title: 'Revenue grew in every region', body: '- **EU** up 12%\n- US up 14%', notes: 'Start with the EU number.' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Where to save it, from the root of the drive, e.g. "Decks/Q3 review.pptx". ".pptx" is added when missing. |
+| `slides` | `object[]` | Yes | The slides in order. A first slide with only a title, or any slide with a subtitle, becomes an opening slide. |
+| `title` | `string` | No | The presentation's title in its properties. |
+| `style` | `object` | No | How the deck looks (default: a plain light design, 16:9). |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `conflictBehavior` | `fail \| rename \| replace` | No | When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions). |
+
+<AccordionGroup>
+<Accordion title="slides full type">
+
+```text
+{
+  layout?: string,
+  title?: string,
+  subtitle?: string,
+  body?: string,
+  rightBody?: string,
+  table?: string[][],
+  image?: {
+    file: string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    },
+    altText?: string
+  },
+  notes?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  accent?: string,
+  font?: string,
+  dark?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `driveId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `webUrl` | `string` | No | — |
+| `eTag` | `string` | No | Pass it to an edit to make sure nobody changed the presentation in between. |
+| `size` | `number` | No | — |
+| `lastModifiedDateTime` | `string` | No | — |
+| `lastModifiedBy` | `string` | No | — |
+| `crowdedSlides` | `number[]` | No | Slides whose text or table is too long even at the smallest size. Shorten it or split the slide. |
+
+
+
+---
+
+### download
+
+`presentations.download`
+
+Get the .pptx file itself, to hand to another app
+
+**Risk:** `read`
+
+```ts
+await corsair.powerpoint.api.presentations.download({ itemId: 'item-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`presentations.edit`
+
+Make many edits to a presentation in one save, all or none: slides, text, tables, pictures, notes and comments
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.presentations.edit({ itemId: 'item-id', eTag: 'etag-from-read', edits: [{ action: 'setText', slide: 1, shape: 2, text: 'Q4 review' }, { action: 'duplicateSlide', slide: 3 }, { action: 'updateCell', slide: 4, table: 3, row: 1, column: 2, text: '$2.9M' }, { action: 'deleteSlide', slide: 6 }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `edits` | `object[]` | Yes | The edits, applied in order, all or none. Slide numbers are the ones a read gave, even after an edit in the list adds, moves or deletes slides. A slide the list itself adds has no number yet, so give its text, table and picture in addSlide. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+<AccordionGroup>
+<Accordion title="edits full type">
+
+```text
+(
+  {
+    action: replaceText,
+    find: string,
+    replace: string,
+    matchCase?: boolean,
+    wholeWord?: boolean,
+    slides?: number[],
+    notes?: boolean
+  } | {
+    action: fillTemplate,
+    values: Record<string, string>
+  } | {
+    action: addSlide,
+    layout?: string,
+    title?: string,
+    subtitle?: string,
+    body?: string,
+    rightBody?: string,
+    table?: string[][],
+    image?: {
+      file: string | {
+        url: string,
+        filename?: string,
+        contentType?: string
+      } | {
+        base64: string,
+        filename?: string,
+        contentType?: string
+      },
+      altText?: string
+    },
+    notes?: string,
+    after?: number
+  } | {
+    action: duplicateSlide,
+    slide: number,
+    after?: number
+  } | {
+    action: moveSlide,
+    slide: number,
+    after: number
+  } | {
+    action: deleteSlide,
+    slide: number
+  } | {
+    action: setNotes,
+    slide: number,
+    notes: string
+  } | {
+    action: setText,
+    slide: number,
+    shape: number,
+    text: string
+  } | {
+    action: addText,
+    slide: number,
+    text: string,
+    x: number,
+    y: number,
+    width: number,
+    height?: number,
+    fontSize?: number,
+    color?: string,
+    align?: left | center | right
+  } | {
+    action: addImage,
+    slide: number,
+    file: string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    },
+    altText?: string,
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number
+  } | {
+    action: updateShape,
+    slide: number,
+    shape: number,
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number,
+    altText?: string
+  } | {
+    action: deleteShape,
+    slide: number,
+    shape: number
+  } | {
+    action: addTable,
+    slide: number,
+    rows: string[][],
+    x?: number,
+    y?: number,
+    width?: number
+  } | {
+    action: updateCell,
+    slide: number,
+    table: number,
+    row: number,
+    column: number,
+    text: string
+  } | {
+    action: addRows,
+    slide: number,
+    table: number,
+    rows: string[][],
+    afterRow?: number
+  } | {
+    action: deleteRows,
+    slide: number,
+    table: number,
+    fromRow: number,
+    toRow?: number
+  } | {
+    action: addComment,
+    slide: number,
+    comment: string,
+    author?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edits, with its new eTag. |
+| `changed` | `boolean` | Yes | False when no edit found anything to change, so it was not saved. |
+| `results` | `object[]` | Yes | One per edit, in order. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  action: string,
+  changed: boolean,
+  replaced?: number,
+  filled?: Record<string, number>,
+  notFound?: string[],
+  slide?: number,
+  shape?: number,
+  added?: number,
+  deleted?: number,
+  commentId?: string,
+  crowded?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### exportPdf
+
+`presentations.exportPdf`
+
+Convert a presentation to PDF
+
+**Risk:** `read`
+
+```ts
+await corsair.powerpoint.api.presentations.exportPdf({ itemId: 'item-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fillTemplate
+
+`presentations.fillTemplate`
+
+Fill &#123;&#123;placeholders&#125;&#125; in a template deck, in place or as a new copy
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.presentations.fillTemplate({ path: 'Templates/Pitch.pptx', values: { customer: 'Acme' }, saveAs: { path: 'Pitches/Acme.pptx' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `values` | `Record<string, string>` | Yes | Placeholder name to text: &#123; "name": "Ana" &#125; fills &#123;&#123;name&#125;&#125; everywhere, speaker notes and layouts included. |
+| `saveAs` | `object` | No | Save the filled copy as a new presentation and leave the template as it is. Without it, the presentation itself is filled. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+<AccordionGroup>
+<Accordion title="saveAs full type">
+
+```text
+{
+  path: string,
+  conflictBehavior?: fail | rename | replace
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+| `unfilled` | `string[]` | Yes | Placeholders still in the presentation. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`presentations.list`
+
+List the .pptx presentations and subfolders of a folder, or search the drive by words
+
+**Risk:** `read`
+
+```ts
+await corsair.powerpoint.api.presentations.list({ folder: 'Decks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Words in the name or text of the presentations, through OneDrive search. Search covers the files OneDrive has indexed, so a new file can take a while to appear; list its folder to see it at once. |
+| `folder` | `string` | No | Without query: the folder to list, from the root of the drive, e.g. "Decks/2026" (default: the root). Its subfolders come back too. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `top` | `number` | No | Most items to look at in one page (default 25). Only .pptx files and folders are returned. |
+| `cursor` | `string` | No | nextCursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentations` | `object[]` | Yes | — |
+| `folders` | `object[]` | No | Subfolders of the folder listed: pass a path as folder to look inside. |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="presentations full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  name: string,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### read
+
+`presentations.read`
+
+Read a presentation slide by slide: titles, text, tables, chart numbers, speaker notes, and where each shape is, with its eTag, layouts and &#123;&#123;placeholders&#125;&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.powerpoint.api.presentations.read({ path: 'Decks/Q3 review.pptx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `fromSlide` | `number` | No | First slide to return (default 1). |
+| `maxSlides` | `number` | No | Most slides to return (default 40). A long deck comes in pages: pass nextSlide as fromSlide. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | — |
+| `totalSlides` | `number` | Yes | — |
+| `size` | `object` | Yes | Slide size in inches. |
+| `layouts` | `string[]` | Yes | Layout names, for adding a slide. |
+| `slides` | `object[]` | Yes | — |
+| `nextSlide` | `number` | No | Where the next page starts, when there is more. |
+| `placeholders` | `string[]` | Yes | &#123;&#123;placeholder&#125;&#125; names found, for filling a template. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="size full type">
+
+```text
+{
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="slides full type">
+
+```text
+{
+  slide: number,
+  layout: string,
+  title?: string,
+  hidden?: boolean,
+  shapes: {
+    id: number,
+    name: string,
+    type: title | subtitle | body | text | shape | image | table | chart | diagram | media | group | line | other,
+    paragraphs?: {
+      text: string,
+      level?: number
+    }[],
+    rows?: string[][],
+    chart?: {
+      types: string[],
+      title?: string,
+      categories: string[],
+      series: {
+        name: string,
+        x?: (number | null)[],
+        values: (number | null)[]
+      }[],
+      truncated?: boolean
+    },
+    altText?: string,
+    box?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    },
+    group?: number
+  }[],
+  notes?: string,
+  comments?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceText
+
+`presentations.replaceText`
+
+Find and replace text on all slides or some, keeping its formatting
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.presentations.replaceText({ itemId: 'item-id', find: 'Q3', replace: 'Q4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `find` | `string` | Yes | The exact text to find. It may span formatting changes. |
+| `replace` | `string` | Yes | The new text. It takes the formatting of the text it replaces. \\n starts a new line. |
+| `matchCase` | `boolean` | No | Default true. |
+| `wholeWord` | `boolean` | No | Only whole words (default false). |
+| `slides` | `number[]` | No | Only on these slides (default: all, and fixed text such as a footer in the layouts). |
+| `notes` | `boolean` | No | Also replace in speaker notes (default true). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`presentations.upload`
+
+Save a .pptx file (a fileId or link) to the drive
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.presentations.upload({ file: 'file_abc123', path: 'Decks/Pitch.pptx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The .pptx file: a fileId or a link. |
+| `path` | `string` | Yes | Where to save it, from the root of the drive, e.g. "Decks/Q3 review.pptx". ".pptx" is added when missing. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `conflictBehavior` | `fail \| rename \| replace` | No | When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `driveId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `webUrl` | `string` | No | — |
+| `eTag` | `string` | No | Pass it to an edit to make sure nobody changed the presentation in between. |
+| `size` | `number` | No | — |
+| `lastModifiedDateTime` | `string` | No | — |
+| `lastModifiedBy` | `string` | No | — |
+
+
+
+---
+
+## Shapes
+
+### addImage
+
+`shapes.addImage`
+
+Add a picture to a slide from a fileId or link
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.shapes.addImage({ itemId: 'item-id', slide: 2, file: 'https://example.com/chart.png', altText: 'Revenue by month', x: 7, y: 2, width: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `file` | `string \| object` | Yes | The picture: a fileId, or a link to it. PNG, JPEG or GIF, up to 10 MB. |
+| `altText` | `string` | No | What the picture shows, for people who cannot see it. |
+| `x` | `number` | No | Left edge in inches (default: centred). |
+| `y` | `number` | No | Top edge in inches (default: centred). |
+| `width` | `number` | No | In inches. With width or height alone the other follows; with both, the picture fits inside them. It is never stretched. |
+| `height` | `number` | No | In inches. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### addText
+
+`shapes.addText`
+
+Add a text box to a slide
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.shapes.addText({ itemId: 'item-id', slide: 2, text: 'Source: finance team', x: 0.75, y: 6.8, width: 5, fontSize: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `text` | `string` | Yes | The text as Markdown. |
+| `x` | `number` | Yes | Left edge, in inches from the left of the slide. |
+| `y` | `number` | Yes | Top edge, in inches from the top of the slide. |
+| `width` | `number` | Yes | In inches. |
+| `height` | `number` | No | In inches (default: as tall as the text). |
+| `fontSize` | `number` | No | In points (default 18). |
+| `color` | `string` | No | Text colour as hex. |
+| `align` | `left \| center \| right` | No | — |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`shapes.delete`
+
+Delete a shape from a slide (OneDrive keeps the earlier version)
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.shapes.delete({ itemId: 'item-id', slide: 2, shape: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `shape` | `number` | Yes | The shape's id on its slide, from reading the presentation. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setText
+
+`shapes.setText`
+
+Rewrite the text of a title, text box or other shape, keeping its look
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.shapes.setText({ itemId: 'item-id', slide: 2, shape: 3, text: '- EU up 12%\n- US up **14%**' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `shape` | `number` | Yes | The shape's id on its slide, from reading the presentation. |
+| `text` | `string` | Yes | The new text as Markdown, in place of all the old. Each line is a paragraph. It keeps the look of the old text. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`shapes.update`
+
+Move or resize a shape, or set its alternative text
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.shapes.update({ itemId: 'item-id', slide: 2, shape: 5, x: 8, y: 1.5, width: 4.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `shape` | `number` | Yes | The shape's id on its slide, from reading the presentation. |
+| `x` | `number` | No | New left edge in inches. |
+| `y` | `number` | No | New top edge in inches. |
+| `width` | `number` | No | New width in inches. |
+| `height` | `number` | No | New height in inches. |
+| `altText` | `string` | No | What the picture shows, for people who cannot see it. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Slides
+
+### add
+
+`slides.add`
+
+Add a slide with a title, Markdown text, a table, a picture and speaker notes
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.slides.add({ itemId: 'item-id', after: 2, title: 'Next steps', body: '1. Sign the contract\n2. Book the kickoff', notes: 'Ask for a date.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `layout` | `string` | No | Name of the slide layout to use, from the layouts in a read. Left out, the layout that suits the content is picked. |
+| `title` | `string` | No | — |
+| `subtitle` | `string` | No | For an opening slide: the line under the title. |
+| `body` | `string` | No | The main text as Markdown: - bullets and 1. numbers (nested too), **bold**, *italic*, [links](`https://`...), ## for a bold line. Each line is a paragraph. It may hold one table. |
+| `rightBody` | `string` | No | A second column of Markdown text, on the right. Not with a table or an image, which need that space. |
+| `table` | `string[][]` | No | A table, row by row, under the body text if there is any. The first row is its header. Up to 75 rows and columns; about 12 rows read well. Not with an image. |
+| `image` | `object` | No | A picture. It fills the space under the title, or the right half when there is body text. Not with a table or rightBody. |
+| `notes` | `string` | No | Speaker notes. |
+| `after` | `number` | No | Put it after this slide number; 0 puts it first (default: at the end). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  altText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`slides.delete`
+
+Delete a slide (OneDrive keeps the earlier version)
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.slides.delete({ itemId: 'item-id', slide: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### duplicate
+
+`slides.duplicate`
+
+Copy a slide with everything on it
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.slides.duplicate({ itemId: 'item-id', slide: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `after` | `number` | No | Put the copy after this slide number (default: after the original). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`slides.move`
+
+Move a slide to another place in the deck
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.slides.move({ itemId: 'item-id', slide: 5, after: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `after` | `number` | Yes | Move it after this slide number; 0 moves it first. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setNotes
+
+`slides.setNotes`
+
+Write a slide's speaker notes
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.slides.setNotes({ itemId: 'item-id', slide: 2, notes: 'Pause for questions here.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `notes` | `string` | Yes | The new speaker notes as plain text. Empty text clears them. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tables
+
+### add
+
+`tables.add`
+
+Add a table to a slide
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.tables.add({ itemId: 'item-id', slide: 4, rows: [['Region', 'Q3'], ['EU', '$1.2M'], ['US', '$2.8M']], y: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `rows` | `string[][]` | Yes | Cell text, row by row. The first row is the header. |
+| `x` | `number` | No | Left edge in inches (default 0.75). |
+| `y` | `number` | No | Top edge in inches (default 1.75). |
+| `width` | `number` | No | In inches (default: to the same margin on the right). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### addRows
+
+`tables.addRows`
+
+Add rows to a table, copying a row's look
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.tables.addRows({ itemId: 'item-id', slide: 4, table: 3, rows: [['APAC', '$0.6M']] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `table` | `number` | Yes | The table's shape id on its slide. |
+| `rows` | `string[][]` | Yes | Cell text for each new row. |
+| `afterRow` | `number` | No | Add below this row, 0 being the first (default: after the last). New rows copy its look. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteRows
+
+`tables.deleteRows`
+
+Delete rows from a table
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.tables.deleteRows({ itemId: 'item-id', slide: 4, table: 3, fromRow: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `table` | `number` | Yes | The table's shape id on its slide. |
+| `fromRow` | `number` | Yes | First row to delete, 0 being the first. |
+| `toRow` | `number` | No | Last row to delete (default fromRow). |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateCell
+
+`tables.updateCell`
+
+Set one table cell's text
+
+**Risk:** `write`
+
+```ts
+await corsair.powerpoint.api.tables.updateCell({ itemId: 'item-id', slide: 4, table: 3, row: 1, column: 1, text: '$1.3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | The presentation's drive item id, as presentations.list or presentations.create return it. |
+| `path` | `string` | No | Path from the root of the drive, e.g. "Decks/Q3 review.pptx". |
+| `url` | `string` | No | A OneDrive link to the presentation: a sharing link, or the address of the deck open in the browser. The plugin reaches the signed-in user's own files. |
+| `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
+| `slide` | `number` | Yes | Slide number as PowerPoint shows it: the first slide is 1. |
+| `table` | `number` | Yes | The table's shape id on its slide. |
+| `row` | `number` | Yes | 0 is the first row, usually the header. |
+| `column` | `number` | Yes | 0 is the first column. |
+| `text` | `string` | Yes | The cell's new text. \\n starts a new line. |
+| `eTag` | `string` | No | The eTag from your last read. The edit is refused if the presentation changed since, so it never overwrites someone else's work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presentation` | `object` | Yes | The presentation after the edit, with its new eTag. |
+| `changed` | `boolean` | Yes | False when it found nothing to change. |
+| `replaced` | `number` | No | — |
+| `filled` | `Record<string, number>` | No | How many times each placeholder was filled. |
+| `notFound` | `string[]` | No | Values given whose placeholder is not in the presentation. |
+| `slide` | `number` | No | The number of the slide this added or changed, after all edits. |
+| `shape` | `number` | No | The id of the shape this added. |
+| `added` | `number` | No | — |
+| `deleted` | `number` | No | — |
+| `commentId` | `string` | No | — |
+| `crowded` | `boolean` | No | True when the text or table this edit wrote is too long for its place even at the smallest size. Shorten it or split it. Not measured for replaceText and fillTemplate. |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  id: string,
+  driveId?: string,
+  name: string,
+  webUrl?: string,
+  eTag?: string,
+  size?: number,
+  lastModifiedDateTime?: string,
+  lastModifiedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
