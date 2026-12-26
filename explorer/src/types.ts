@@ -109,6 +109,14 @@ export type PluginConnectField = {
 
 /** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
 export type PluginConnect = {
+	/** Where a person gets the key: the page, the words that link to it, and what to do there. A form shows it above the boxes. */
+	key_help?: {
+		url: string;
+		label: string;
+		steps: string;
+		/** The vendor's own instructions, when `url` is the page that makes the key. */
+		guide?: { url: string; label: string };
+	};
 	fields?: Record<string, PluginConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
 	instead_of_key?: string[];

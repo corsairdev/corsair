@@ -56,6 +56,40 @@ connect:
 	);
 });
 
+it("takes where to get the key, and refuses a link or steps a form can't show", () => {
+	const help = {
+		url: 'https://acme.com/settings/keys',
+		label: 'Create a key in Acme',
+		steps: 'Choose Create key and paste it here.',
+	};
+	assert.deepEqual(problems({ key_help: help }), []);
+	const guide = { url: 'https://help.acme.com/keys', label: "Acme's guide" };
+	assert.deepEqual(problems({ key_help: { ...help, guide } }), []);
+	// `unknown`: the point is to pass values the type wouldn't allow.
+	const said = (change: Record<string, unknown>) =>
+		problems({ key_help: { ...help, ...change } }).join();
+	assert.match(said({ url: 'http://acme.com' }), /url must be an https/);
+	assert.match(said({ url: 'javascript:alert(1)' }), /url must be an https/);
+	assert.match(said({ url: 'https://me:pw@acme.com' }), /url must be an https/);
+	assert.match(said({ label: '' }), /label must be one line/);
+	assert.match(said({ steps: undefined }), /steps must be one line/);
+	assert.match(said({ steps: 'a'.repeat(481) }), /steps must be one line/);
+	assert.match(said({ guide: { url: guide.url } }), /guide.label must be/);
+	assert.match(said({ href: 'x' }), /href is not a known setting/);
+	assert.match(
+		said({ guide: { ...guide, steps: 'x' } }),
+		/guide.steps is not a known setting/,
+	);
+	const oauthOnly = {
+		auth: [{ authType: 'oauth_2', accountFields: [] }],
+		api: [],
+	};
+	assert.match(
+		connectProblems({ key_help: help }, oauthOnly).join(),
+		/there is none/,
+	);
+});
+
 it('refuses a field or a setting there is none of', () => {
 	assert.match(problems({ fields: { sites: {} } })[0]!, /sites is not a field/);
 	assert.match(
