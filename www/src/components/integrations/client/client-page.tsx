@@ -1,4 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
@@ -164,7 +163,6 @@ export function ClientSetupSteps({
 									data-variant="ink"
 								>
 									{fill(step.link.label)}
-									<ArrowRight size={16} weight="bold" aria-hidden />
 								</a>
 							</div>
 						) : null}
@@ -275,7 +273,6 @@ export function ClientPage({
 							>
 								{/* One wording on every client page (the data says "Set up" for ChatGPT). */}
 								Add {N} to {C}
-								<ArrowRight size={16} weight="bold" aria-hidden />
 							</a>
 							<a
 								href="#setup"

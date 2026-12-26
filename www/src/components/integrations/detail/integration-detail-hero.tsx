@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
@@ -147,7 +147,6 @@ export function IntegrationHeroActions({
 					<span>
 						<span>Connect</span> <span translate="no">{displayName}</span>
 					</span>
-					<ArrowRight size={16} weight="bold" aria-hidden />
 				</TrackedLink>
 				<a href="#connect" className="reading-button" data-variant="outline">
 					Setup steps

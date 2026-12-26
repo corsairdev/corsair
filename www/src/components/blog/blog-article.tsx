@@ -1,4 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { BlogProse } from '@/components/blog/blog-prose';
@@ -114,7 +113,6 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 									)}{' '}
 									<span>free</span>
 								</span>
-								<ArrowRight size={16} weight="bold" aria-hidden />
 							</TrackedLink>
 							<p className="reading-actions-note">
 								1,000+ apps in Claude, ChatGPT and Cursor. No server to run.
