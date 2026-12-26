@@ -321,7 +321,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'one-url',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: "Free, with 3,000+ APIs. Each app's actions load as separate tools, and no approvals, skills or built-in apps are listed (as of 15 December 2026).",
-		metaTitle: 'Corsair vs Pipedream MCP',
+		metaTitle: 'Corsair vs Pipedream MCP: tools and approvals',
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
@@ -466,7 +466,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'paid-data',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: "More than 4,500 paid tools on one balance. It doesn't act in your own apps; it says that isn't its job.",
-		metaTitle: 'Corsair vs Monid',
+		metaTitle: 'Corsair vs Monid: your own apps or paid data tools',
 		metaDescription:
 			'Corsair and Monid side by side: your own apps vs paid data tools per call, pricing, built-in apps, skills and routines, with sources.',
 		intro:
@@ -545,7 +545,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'paid-data',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: "4,400+ data endpoints at the provider's own rate. Some of your own ad, analytics and social accounts, and no routines.",
-		metaTitle: 'Corsair vs treg',
+		metaTitle: 'Corsair vs treg: your own apps or paid data APIs',
 		metaDescription:
 			'Corsair and treg side by side: your own apps vs paid data endpoints at cost, pricing, built-in apps, routines and controls, with sources.',
 		intro: `treg routes an agent to 4,400+ paid data endpoints across 150+ providers at the provider's own rate, with 0% markup written into its terms. It connects some of your own ad, analytics and social accounts and has no triggers or schedules. Corsair connects ${APP_COUNT} of your own apps and runs routines; for SEO, ad and enrichment data at scale, treg goes deeper.`,
@@ -632,7 +632,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'memory',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: 'A shared written memory and skill packs, from $19 a month. Corsair has a free plan and more apps.',
-		metaTitle: 'Corsair vs GBrain',
+		metaTitle: 'Corsair vs GBrain: apps, team memory and pricing',
 		metaDescription:
 			'Corsair and GBrain side by side: apps, team memory, skills, permissions and pricing, with sources.',
 		intro:
