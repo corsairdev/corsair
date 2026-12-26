@@ -150,6 +150,8 @@ function storedCells(entityType: string): unknown[] {
 describe('browseruse saves with encryptDataAtRest', () => {
 	it('seals a saved run and reads it back through the entity client', async () => {
 		const corsair = await encryptedCorsair();
+		// Before its first write, a key's region is found with a read.
+		routes['/api/v4/browsers'] = () => ({ items: [] });
 		routes['/api/v4/runs'] = () => ({
 			id: RUN_ID,
 			status: 'queued',

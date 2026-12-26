@@ -56,7 +56,7 @@ pnpm add @corsair-dev/browseruse
 
 ## Auth
 
-Auth: API key. A key from the EU region also needs the region `eu`. Corsair prompts your tenant for credentials on first use.
+Auth: API key, from the US or the EU region. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 

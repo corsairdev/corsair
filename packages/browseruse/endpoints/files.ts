@@ -19,6 +19,8 @@ export async function fetchStored(file: Stored | undefined, path: string) {
 		maxBytes: MAX_FILE_BYTES,
 	});
 	return toFileOutput(bytes, contentType, {
+		// A host with a smaller limit keeps the file and gives its id instead.
+		maxBytes: MAX_FILE_BYTES,
 		filename: path.split('/').pop(),
 		sourceUrl: file.url,
 	});

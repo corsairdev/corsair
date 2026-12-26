@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 /**
  * Browser Use Cloud API v4 authenticates with the `X-Browser-Use-API-Key` header.
  * Official: https://docs.browser-use.com/cloud/api-v4-overview
@@ -27,18 +29,14 @@ export class BrowserUseRateLimitError extends BrowserUseAPIError {
 
 export const BROWSER_USE_API_BASE = 'https://api.browser-use.com/api/v4';
 
-/** Each region has its own keys and data. A key of one is refused by the other. */
+/** Each region has its own keys and data, and refuses a key of the other with 401. */
 export const BROWSER_USE_API_BASES = {
 	us: BROWSER_USE_API_BASE,
 	eu: 'https://api.eu.browser-use.com/api/v4',
 } as const; // as is necessary: this must stay a literal. A wider type is not practical.
 export type BrowserUseRegion = keyof typeof BROWSER_USE_API_BASES;
 
-export type BrowserUseRequestContext = {
-	key: string;
-	options?: { key?: string; region?: BrowserUseRegion };
-	keys?: { get_region?: () => Promise<string | null | undefined> };
-};
+export type BrowserUseRequestContext = { key: string };
 const REQUEST_TIMEOUT_MS = 60_000;
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -108,31 +106,69 @@ async function parseErrorBody(res: Response): Promise<string> {
 	return text;
 }
 
-/** The region belongs to the key: the option goes with a key from the options, the stored one with a stored key. */
-async function regionOf(
-	ctx: BrowserUseRequestContext,
-): Promise<BrowserUseRegion> {
-	const own = ctx.options?.key
-		? undefined
-		: await tryGetStoredKey(async () => ctx.keys?.get_region?.());
-	const region = (own || ctx.options?.region || 'us').trim().toLowerCase();
-	if (region === 'us' || region === 'eu') return region;
-	throw new BrowserUseAPIError('The Browser Use region must be us or eu.');
+type RequestOptions = NonNullable<Parameters<typeof requestBrowserUse>[2]>;
+
+// By a hash of the key, so no key stays in memory here.
+const regions = new Map<string, BrowserUseRegion>();
+const MAX_REGIONS = 1000;
+
+function remember(id: string, region: BrowserUseRegion): void {
+	if (regions.size >= MAX_REGIONS) regions.clear();
+	regions.set(id, region);
 }
 
-/** Calls the API with the key and region of the connected account. */
+// unknown is necessary: a rejected promise is untyped. A stricter type is not practical.
+const statusOf = (error: unknown): number | undefined =>
+	error instanceof BrowserUseAPIError ? error.status : undefined;
+
+/** Browser Use answers these only after it has accepted the key. */
+const KEY_ACCEPTED = new Set([402, 403, 404, 409]);
+
+/**
+ * Calls the API in the region of the key. Nothing in a key says which region it
+ * is from, so a read tries the US and then, if the key is refused, the EU. A
+ * write can carry private text, so it waits for a read that carries none to
+ * find the region first.
+ */
 export async function send(
 	ctx: BrowserUseRequestContext,
 	path: string,
-	options: Omit<
-		NonNullable<Parameters<typeof requestBrowserUse>[2]>,
-		'region'
-	> = {},
+	options: Omit<RequestOptions, 'region'> = {},
 ): ReturnType<typeof requestBrowserUse> {
-	return requestBrowserUse(path, ctx.key, {
-		...options,
-		region: await regionOf(ctx),
-	});
+	const id = createHash('sha256').update(ctx.key).digest('hex');
+	const isRead = (options.method ?? 'GET') === 'GET';
+	if (!isRead && !regions.has(id)) {
+		await send(ctx, '/browsers', { query: { pageSize: 1 } }).catch((error) => {
+			if (!regions.has(id)) throw error;
+		});
+	}
+
+	const known = regions.get(id);
+	const call = async (region: BrowserUseRegion) => {
+		try {
+			const result = await requestBrowserUse(path, ctx.key, {
+				...options,
+				region,
+			});
+			remember(id, region);
+			return result;
+		} catch (error) {
+			if (KEY_ACCEPTED.has(statusOf(error) ?? 0)) remember(id, region);
+			throw error;
+		}
+	};
+
+	try {
+		return await call(known ?? 'us');
+	} catch (error) {
+		if (statusOf(error) !== 401) throw error;
+		if (known) {
+			// Replaced or revoked: look again next time.
+			regions.delete(id);
+			throw error;
+		}
+		return await call('eu');
+	}
 }
 
 export async function requestBrowserUse(
@@ -177,15 +213,6 @@ export async function requestBrowserUse(
 		const message = await parseErrorBody(res);
 		if (res.status === 429) {
 			throw new BrowserUseRateLimitError(message, retry);
-		}
-		if (res.status === 401) {
-			const region = options.region ?? 'us';
-			throw new BrowserUseAPIError(
-				`${message} (The key was sent to the ${region.toUpperCase()} region. A key from the ${region === 'us' ? 'EU' : 'US'} region needs the region set to ${region === 'us' ? 'eu' : 'us'}.)`,
-				res.status,
-				retry,
-				path,
-			);
 		}
 		// 503 on cancel carries Retry-After and asks for another attempt.
 		throw new BrowserUseAPIError(message, res.status, retry, path);

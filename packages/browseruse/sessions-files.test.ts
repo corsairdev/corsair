@@ -1,3 +1,4 @@
+import { send } from './client';
 import * as endpoints from './endpoints';
 import type { BrowserUseSaveContext } from './endpoints/save';
 import { BrowserUseEndpointInputSchemas } from './endpoints/types';
@@ -18,8 +19,11 @@ jest.mock('corsair/http', () => ({
 
 const mockFetch = jest.fn();
 const originalFetch = globalThis.fetch;
-beforeAll(() => {
+beforeAll(async () => {
 	globalThis.fetch = (input, init) => mockFetch(input, init);
+	// Settles the region of the test key, so each test sees only its own request.
+	mockFetch.mockResolvedValueOnce(json({}));
+	await send({ key: 'bu_test' }, '/browsers');
 });
 afterAll(() => {
 	globalThis.fetch = originalFetch;
@@ -436,6 +440,21 @@ describe('Browser Use files', () => {
 		expect(call(1).url).toContain('cursor=n');
 	});
 
+	it('returns the content of a file over 700 KB', async () => {
+		mockFetch.mockResolvedValue(json({ files: [listed('r.pdf', 1e6)] }));
+		download.mockResolvedValue({
+			bytes: new Uint8Array(1e6),
+			contentType: 'application/pdf',
+			url: '',
+		});
+		const file = await endpoints.workspacesDownloadFile(ctx, {
+			id: ID,
+			path: 'r.pdf',
+		});
+		expect(file.contentOmitted).toBeUndefined();
+		expect(file.contentBase64).toHaveLength(Math.ceil(1e6 / 3) * 4);
+	});
+
 	it('refuses a file over 50 MB before downloading it', async () => {
 		mockFetch.mockResolvedValue(json({ files: [listed('big.mp4', 6e7)] }));
 		await expect(
@@ -446,36 +465,72 @@ describe('Browser Use files', () => {
 });
 
 describe('Browser Use regions', () => {
-	const EU = 'https://api.eu.browser-use.com/api/v4/workspaces';
-	const at = async (extra: Partial<BrowserUseSaveContext>) => {
-		mockFetch.mockReset();
-		mockFetch.mockResolvedValue(json(workspace));
-		await endpoints.workspacesCreate({ ...ctx, ...extra }, {});
-		return call().url;
-	};
+	const EU = 'https://api.eu.browser-use.com/api/v4';
+	const refused = () => json({ detail: 'Invalid API key' }, 401);
+	const calls = () =>
+		mockFetch.mock.calls.map(([url, init]) => `${init.method} ${url}`);
 
-	it('sends each key to its own region', async () => {
-		const eu = { get_region: async () => ' EU ' };
-		expect(await at({})).toBe(`${API}/workspaces`);
-		expect(await at({ keys: { get_region: async () => null } })).toBe(
-			`${API}/workspaces`,
-		);
-		expect(await at({ keys: eu })).toBe(EU);
-		expect(await at({ options: { key: 'k', region: 'eu' } })).toBe(EU);
-		// A key from the options never follows the region of another, stored key.
-		expect(await at({ options: { key: 'k' }, keys: eu })).toBe(
-			`${API}/workspaces`,
-		);
+	it('finds an EU key with a read, and remembers it', async () => {
+		const eu = { ...ctx, key: 'bu_eu_read' };
+		mockFetch
+			.mockResolvedValueOnce(refused())
+			.mockResolvedValueOnce(json(workspace))
+			.mockResolvedValueOnce(json(workspace));
+		await endpoints.workspacesGet(eu, { id: ID });
+		await endpoints.workspacesUpdate(eu, { id: ID, name: 'b' });
+		expect(calls()).toEqual([
+			`GET ${API}/workspaces/${ID}`,
+			`GET ${EU}/workspaces/${ID}`,
+			`PATCH ${EU}/workspaces/${ID}`,
+		]);
 	});
 
-	it('refuses an unknown region before sending the key', async () => {
+	it('never sends a task of an EU key to the US', async () => {
+		mockFetch
+			.mockResolvedValueOnce(refused())
+			// A key that may not list browsers is still a key of this region.
+			.mockResolvedValueOnce(json({ detail: 'missing scope' }, 403))
+			.mockResolvedValueOnce(json(workspace));
+		await endpoints.workspacesCreate(
+			{ ...ctx, key: 'bu_eu_write' },
+			{ name: 'private' },
+		);
+		expect(calls()).toEqual([
+			`GET ${API}/browsers?pageSize=1`,
+			`GET ${EU}/browsers?pageSize=1`,
+			`POST ${EU}/workspaces`,
+		]);
+	});
+
+	it('sends no write when neither region takes the key or answers', async () => {
+		for (const [key, last] of [
+			['bu_bad', () => Promise.resolve(refused())],
+			['bu_offline', () => Promise.reject(new Error('offline'))],
+		] as const) {
+			mockFetch.mockReset();
+			mockFetch.mockResolvedValueOnce(refused()).mockImplementationOnce(last);
+			await expect(
+				endpoints.workspacesCreate({ ...ctx, key }, { name: 'private' }),
+			).rejects.toBeInstanceOf(BrowserUseAPIError);
+			expect(calls().every((call) => call.startsWith('GET '))).toBe(true);
+		}
+	});
+
+	it('looks again after a known key is refused', async () => {
+		const own = { ...ctx, key: 'bu_rotated' };
+		mockFetch
+			.mockResolvedValueOnce(json(workspace))
+			.mockResolvedValueOnce(refused());
+		await endpoints.workspacesGet(own, { id: ID });
 		await expect(
-			endpoints.workspacesGet(
-				{ ...ctx, keys: { get_region: async () => 'asia' } },
-				{ id: ID },
-			),
-		).rejects.toThrow('must be us or eu');
-		expect(mockFetch).not.toHaveBeenCalled();
+			endpoints.workspacesGet(own, { id: ID }),
+		).rejects.toMatchObject({ status: 401 });
+		expect(calls()).toHaveLength(2);
+		mockFetch
+			.mockResolvedValueOnce(refused())
+			.mockResolvedValueOnce(json(workspace));
+		await endpoints.workspacesGet(own, { id: ID });
+		expect(calls()[3]).toContain(EU);
 	});
 
 	it('has a schema and risk level for every action', () => {

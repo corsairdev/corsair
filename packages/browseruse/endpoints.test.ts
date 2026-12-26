@@ -4,6 +4,7 @@ import {
 	BrowserUseRateLimitError,
 	browserUseUrl,
 	requestBrowserUse,
+	send,
 } from './client';
 import {
 	browsersCreate,
@@ -45,11 +46,14 @@ type JsonRecord = Record<string, unknown>;
 const mockFetch = jest.fn();
 const originalFetch = globalThis.fetch;
 
-beforeAll(() => {
+beforeAll(async () => {
 	globalThis.fetch = (
 		input: Parameters<typeof fetch>[0],
 		init?: Parameters<typeof fetch>[1],
 	) => mockFetch(input, init);
+	// Settles the region of the test key, so each test sees only its own request.
+	mockFetch.mockResolvedValueOnce(json({}));
+	await send({ key: 'bu_test' }, '/browsers');
 });
 
 afterAll(() => {
@@ -173,7 +177,7 @@ describe('Browser Use plugin & client tests', () => {
 	it('creates plugin instance with browsers and runs ops', () => {
 		const plugin = browseruse({ key: 'bu_test' });
 		expect(plugin.id).toBe('browseruse');
-		expect(plugin.authConfig?.api_key?.account).toEqual(['region']);
+		expect(plugin.authConfig?.api_key?.account).toEqual([]);
 		expect(plugin.endpoints?.runs.getStatus).toBeDefined();
 		expect(plugin.endpoints?.browsers.create).toBeDefined();
 		expect(plugin.endpoints?.browsers.get).toBeDefined();
@@ -480,8 +484,7 @@ describe('Browser Use plugin & client tests', () => {
 		);
 		const err = await expectFail(requestBrowserUse('/browsers', 'bad'));
 		expect(err).toBeInstanceOf(BrowserUseAPIError);
-		expect(err).toMatchObject({ status: 401 });
-		expect(err.message).toMatch(/^Invalid API key .*region set to eu/);
+		expect(err).toMatchObject({ status: 401, message: 'Invalid API key' });
 		expect(errorHandlers.AUTH_ERROR.match(err)).toBe(true);
 	});
 

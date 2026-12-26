@@ -13,7 +13,6 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import type { BrowserUseRegion } from './client';
 import { tryGetStoredKey } from './client';
 import {
 	browsersCreate,
@@ -72,8 +71,6 @@ import { BrowserUseSchema } from './schema';
 export type BrowserUsePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
-	/** Region of `key`: `us` (default) or `eu`. A stored key uses the region saved with it. */
-	region?: BrowserUseRegion;
 	hooks?: InternalBrowserUsePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof browserUseEndpointsNested>;
@@ -87,8 +84,9 @@ export type BrowserUsePluginOptions = {
  */
 export const browserUseAuthConfig = {
 	api_key: {
-		// Optional: a key saved without a region is a US key.
-		account: ['region'] as const, // as is necessary: this must stay a literal. A wider type is not practical.
+		// The project key is the only credential. An extra account field
+		// would leave a saved key looking incomplete.
+		account: [] as const, // as is necessary: this must stay a literal. A wider type is not practical.
 	},
 } as const satisfies PluginAuthConfig; // as is necessary: this must stay a literal. A wider type is not practical.
 
