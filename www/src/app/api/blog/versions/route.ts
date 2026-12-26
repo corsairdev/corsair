@@ -2,11 +2,13 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { blogPostVersion } from '@/db/blog-schema';
-import { mayPublish, postFromVersion, toPostInput } from '@/lib/blog-publish';
+import { postFromVersion } from '@/lib/blog-draft';
+import { mayPublish, toPostInput } from '@/lib/blog-publish';
 
 /**
  * The texts a post had before, newest first. Each comes as it was published,
- * with the moment another one took its place.
+ * with the moment another one took its place. `live` marks one that was only a
+ * draft of the live post.
  */
 export async function GET(request: Request) {
 	if (!mayPublish(request)) {
@@ -32,7 +34,10 @@ export async function GET(request: Request) {
 	return Response.json({
 		versions: kept.map((version) => ({
 			...version,
-			post: toPostInput(postFromVersion(version.post)),
+			post: {
+				...toPostInput(postFromVersion(version.post)),
+				...((version.post as { live?: true }).live && { live: true }),
+			},
 		})),
 	});
 }
