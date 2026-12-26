@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { originFor } from './client';
 import { stepfunEndpointMeta } from './endpoints/catalog';
 import { StepfunManifestSchema, stepfunManifest } from './endpoints/manifest';
 import { getStepfunOutputSchema } from './endpoints/openapi-schema';
@@ -15,6 +16,17 @@ const ctx = { key: key } as StepfunContext;
 function response(body: unknown = null, status = 200) {
 	return new Response(body === null ? null : JSON.stringify(body), { status });
 }
+
+// The lookup of a key's platform runs once per key. These tests are about the
+// calls after it; platform.test.ts covers the lookup.
+beforeEach(async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => response({ object: 'list', data: [] }));
+	for (const known of [key, 'stored-stepfun-connection', '12.5'])
+		await originFor(known);
+	fetch.mockRestore();
+});
 
 it('covers every operation and gates billed generation', () => {
 	expect(
