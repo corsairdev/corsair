@@ -849,6 +849,7 @@ export const BaseProviders = [
 	'repairdesk',
 	'prefect',
 	'productive',
+	'propertyradar',
 	'publer',
 	'rescuetime',
 	'rezdy',
@@ -2812,6 +2813,7 @@ export const ProviderDisplayNames = {
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
+	propertyradar: 'PropertyRadar',
 	publer: 'Publer',
 	rescuetime: 'RescueTime',
 	rezdy: 'Rezdy',
@@ -4782,6 +4784,7 @@ export type AllProviders =
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
+	| 'propertyradar'
 	| 'publer'
 	| 'rescuetime'
 	| 'rezdy'

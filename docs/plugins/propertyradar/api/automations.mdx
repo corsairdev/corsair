@@ -1,0 +1,139 @@
+---
+title: "PropertyRadar API: Automations"
+sidebarTitle: "Automations"
+description: "PropertyRadar API reference for Automations: 2 `propertyradar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PropertyRadar API reference](/plugins/propertyradar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`automations.get`
+
+Get the automation of a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.propertyradar.api.automations.get({ ListID: 353795 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Identifies the list that triggers this automation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  Name?: string | number | null,
+  isEnabled?: boolean | number | string | null,
+  Triggers?: string | number | null,
+  DailyEmailMemberIDs?: string | number | null,
+  ImmediateEmailMemberIDs?: string | number | null,
+  ExportToWebhookIDs?: string | number | null,
+  EmailMarketingOrderID?: string | number | null,
+  MobileNotificationMemberIDs?: string | number | null,
+  SetInterestLevel?: number | string | null,
+  SetStatusLevel?: number | string | null,
+  AddToLists?: string | number | null,
+  PurchasePhoneOptions?: {
+    contacts_to_include?: string | number | null,
+    has_mobile?: boolean | number | string | null
+  } | null,
+  PurchaseEmailOptions?: {
+    contacts_to_include?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`automations.replace`
+
+Replace the automation of a list. It can email people, buy phone numbers and emails for every match, and send mail, all charged without refund. Send everything you want to keep: automations.get shows it, except DirectMailOrderID and RemoveFromLists, which it leaves out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.automations.replace({
+	ListID: 353795,
+	isEnabled: 1,
+	Triggers: 'New Matches',
+	ImmediateEmailMemberIDs: '38225',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Identifies the list that triggers this automation. |
+| `isEnabled` | `0 \| 1` | Yes | Indicates if the automation is enabled or not. |
+| `Triggers` | `New Matches \| Status Changes \| New Matches,Status Changes` | No | The event(s) that trigger this automation. New Matches Occurs when a property is added to your list. Either because it was added manually by you, or because of a change to the property that resulted in it now matching your criteria and being added automatically. Status Changes Occurs when a property that is already in your list has a change in status. |
+| `DailyEmailMemberIDs` | `string` | No | These are the MemberIDs (separate with comma) to receive a daily email. |
+| `ImmediateEmailMemberIDs` | `string` | No | These are the MemberIDs (separate with comma) to receive an immediate email. |
+| `ExportToWebhookIDs` | `string` | No | These are the WebhookIDs (separate with comma) to receive an webhook call. See GET /integrations/webhooks (View all webhooks) to obtain WebhookIDs. |
+| `DirectMailOrderID` | `string \| number` | No | Id of the direct mail order the properties go to. |
+| `EmailMarketingOrderID` | `string \| number` | No | Id of the email campaign the properties go to. |
+| `MobileNotificationMemberIDs` | `string` | No | These are the MemberIDs (separate with comma) to receive push notifications on the PropertyRadar mobile app. |
+| `SetInterestLevel` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | No | Set the InterestLevel to which properties will be set when they trigger this automation. Use a number between 1-5 or specify 0 to unset interest. |
+| `SetStatusLevel` | `number` | No | Set the StatusLevel to which properties will be set when they trigger this automation. Use a number between 1-9 or specify 0 to set status to None. |
+| `AddToLists` | `string` | No | ListIDs to which properties will be added when they trigger this automation. Must not be the same list as triggers the automation. Use GET /lists to see your ListIDs. |
+| `RemoveFromLists` | `string` | No | ListIDs from which properties will be removed when they trigger this alert. Must not be the same list as triggers the alert |
+| `PurchasePhoneOptions` | `object` | No | Buy these for every property that sets off the automation. Charged each time, without refund. |
+| `PurchaseEmailOptions` | `object` | No | Buy these for every property that sets off the automation. Charged each time, without refund. |
+
+<AccordionGroup>
+<Accordion title="PurchasePhoneOptions full type">
+
+```text
+{
+  contacts_to_include?: all | primary,
+  has_mobile?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="PurchaseEmailOptions full type">
+
+```text
+{
+  contacts_to_include?: all | primary
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateCount` | `number \| string` | Yes | — |
+
+
+
+---
+
