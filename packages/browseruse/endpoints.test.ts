@@ -52,7 +52,7 @@ beforeAll(async () => {
 		init?: Parameters<typeof fetch>[1],
 	) => mockFetch(input, init);
 	// Settles the region of the test key, so each test sees only its own request.
-	mockFetch.mockResolvedValueOnce(json({}));
+	mockFetch.mockImplementation(async () => json({}));
 	await send({ key: 'bu_test' }, '/browsers');
 });
 

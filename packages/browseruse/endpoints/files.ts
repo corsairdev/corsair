@@ -7,11 +7,11 @@ type Stored = { path: string; size: number; url?: string | null };
 /** Turns a listed file into the file itself, through the short-lived link Browser Use gives. */
 export async function fetchStored(file: Stored | undefined, path: string) {
 	if (!file?.url) {
-		throw new BrowserUseAPIError(`No file at ${path}.`, 404);
+		throw new BrowserUseAPIError('No file at this path.', 404);
 	}
 	if (file.size > MAX_FILE_BYTES) {
 		throw new BrowserUseAPIError(
-			`${path} is over 50 MB. List the files with includeUrls to get a link to it instead.`,
+			'The file is over 50 MB. List the files with includeUrls to get a link to it instead.',
 		);
 	}
 	const { bytes, contentType } = await downloadPublicFile(file.url, {

@@ -505,7 +505,7 @@ const browserUseEndpointMeta = {
 			'PATCH /sessions/{sessionId}/cost-cap — set the total budget of a session in USD',
 	},
 	'sessions.queueMessage': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'POST /sessions/{sessionId}/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run',
 	},
@@ -570,7 +570,7 @@ const browserUseEndpointMeta = {
 	'workspaces.uploadFile': {
 		riskLevel: 'write',
 		description:
-			'Give the agent a file, up to 50 MB; use the workspace as workspaceId in runs.create',
+			'Give the agent a new file, up to 50 MB; use the workspace as workspaceId in runs.create. It never replaces a file',
 	},
 	'workspaces.downloadFile': {
 		riskLevel: 'read',

@@ -365,10 +365,11 @@ const SecretBinding = z
 
 const Id = z.object({ id: Uuid }).strict();
 
-// The spec accepts a number or a numeric string.
+// The spec accepts a number or a numeric string. Its own pattern accepts the same text,
+// but takes minutes to refuse a long wrong one.
 const Usd = z.union([
 	z.number().positive(),
-	z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/),
+	z.string().regex(/^[+-]?(\d+\.?\d*|\.\d+)$/),
 ]);
 
 const Cursor = z
@@ -595,7 +596,7 @@ export const SessionsQueueMessageInputSchema = SessionId.extend({
 				? input.text !== undefined
 				: input.text === undefined &&
 					input.interrupt === undefined &&
-					input.attachedFileIds == null,
+					input.attachedFileIds === undefined,
 		'Give text, or confirmInputId on its own.',
 	);
 export const SessionsUpdateShareInputSchema = SessionId.extend({
@@ -641,12 +642,6 @@ export const WorkspacesUploadFileInputSchema = z
 	.object({
 		id: Uuid.describe('Workspace id'),
 		file: FileInputSchema,
-		allowOverrides: z
-			.boolean()
-			.optional()
-			.describe(
-				'false refuses the upload when a file with this name exists. By default it is replaced',
-			),
 	})
 	.strict();
 
@@ -847,7 +842,6 @@ export const BrowserUseEndpointOutputSchemas = {
 			),
 		path: z.string(),
 		size: z.number(),
-		replaced: z.boolean().describe('A file with this name was there before'),
 	}),
 	workspacesDownloadFile: FileOutputSchema,
 	workspacesDeleteFile: z.object({ path: z.string(), deleted: z.boolean() }),

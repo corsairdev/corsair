@@ -85,12 +85,16 @@ export async function workspacesListFiles(
 	return result;
 }
 
-/** Asks for an upload link, then sends the bytes to it. The agent finds the file under `uploads/`. */
+/**
+ * Asks for an upload link, then sends the bytes to it. The agent finds the file
+ * under `uploads/`. It never replaces a file: that takes `deleteFile`, which is
+ * destructive, first.
+ */
 export async function workspacesUploadFile(
 	ctx: BrowserUseSaveContext,
 	input: BrowserUseEndpointInputs['workspacesUploadFile'],
 ) {
-	const { id, file, allowOverrides } = Input.workspacesUploadFile.parse(input);
+	const { id, file } = Input.workspacesUploadFile.parse(input);
 	const { bytes, filename, contentType } = await resolveFileInput(file, {
 		maxBytes: MAX_FILE_BYTES,
 	});
@@ -99,8 +103,17 @@ export async function workspacesUploadFile(
 			method: 'POST',
 			body: {
 				files: [{ name: filename, contentType, size: bytes.byteLength }],
-				allowOverrides,
+				allowOverrides: false,
 			},
+			// unknown is necessary: a rejected promise is untyped. A stricter type is not practical.
+		}).catch((error: unknown) => {
+			if (error instanceof BrowserUseAPIError && error.status === 409) {
+				throw new BrowserUseAPIError(
+					'The workspace already has a file with this name. Upload it under another filename, or remove the old one with workspaces.deleteFile first.',
+					error.status,
+				);
+			}
+			throw error;
 		}),
 	);
 	const grant = files[0];
@@ -112,7 +125,6 @@ export async function workspacesUploadFile(
 		id: grant.id,
 		path: grant.path,
 		size: bytes.byteLength,
-		replaced: grant.willOverride,
 	});
 	await logDone(ctx, 'workspaces.uploadFile');
 	return result;

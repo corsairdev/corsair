@@ -108,66 +108,65 @@ async function parseErrorBody(res: Response): Promise<string> {
 
 type RequestOptions = NonNullable<Parameters<typeof requestBrowserUse>[2]>;
 
-// By a hash of the key, so no key stays in memory here.
-const regions = new Map<string, BrowserUseRegion>();
+// By a hash of the key, so no key stays in memory here. A promise, so calls made together share one lookup.
+const regions = new Map<string, Promise<BrowserUseRegion>>();
 const MAX_REGIONS = 1000;
-
-function remember(id: string, region: BrowserUseRegion): void {
-	if (regions.size >= MAX_REGIONS) regions.clear();
-	regions.set(id, region);
-}
-
-// unknown is necessary: a rejected promise is untyped. A stricter type is not practical.
-const statusOf = (error: unknown): number | undefined =>
-	error instanceof BrowserUseAPIError ? error.status : undefined;
 
 /** Browser Use answers these only after it has accepted the key. */
 const KEY_ACCEPTED = new Set([402, 403, 404, 409]);
 
 /**
- * Calls the API in the region of the key. Nothing in a key says which region it
- * is from, so a read tries the US and then, if the key is refused, the EU. A
- * write can carry private text, so it waits for a read that carries none to
- * find the region first.
+ * Nothing in a key says which region it is from, so this asks with a free read
+ * that carries nothing of the caller: first the US, then, if the key is refused,
+ * the EU. Only then does a call with a task, a file or a name go out.
  */
+async function findRegion(key: string): Promise<BrowserUseRegion> {
+	const accepts = async (region: BrowserUseRegion): Promise<boolean> => {
+		try {
+			await requestBrowserUse('/browsers', key, {
+				query: { pageSize: 1 },
+				region,
+			});
+			return true;
+		} catch (error) {
+			if (!(error instanceof BrowserUseAPIError)) throw error;
+			if (KEY_ACCEPTED.has(error.status ?? 0)) return true;
+			if (error.status === 401 && region === 'us') return false;
+			throw error;
+		}
+	};
+	if (await accepts('us')) return 'us';
+	await accepts('eu');
+	return 'eu';
+}
+
+/** Calls the API in the region of the key. */
 export async function send(
 	ctx: BrowserUseRequestContext,
 	path: string,
 	options: Omit<RequestOptions, 'region'> = {},
 ): ReturnType<typeof requestBrowserUse> {
 	const id = createHash('sha256').update(ctx.key).digest('hex');
-	const isRead = (options.method ?? 'GET') === 'GET';
-	if (!isRead && !regions.has(id)) {
-		await send(ctx, '/browsers', { query: { pageSize: 1 } }).catch((error) => {
-			if (!regions.has(id)) throw error;
-		});
+	let lookup = regions.get(id);
+	if (!lookup) {
+		if (regions.size >= MAX_REGIONS) regions.clear();
+		lookup = findRegion(ctx.key);
+		regions.set(id, lookup);
 	}
-
-	const known = regions.get(id);
-	const call = async (region: BrowserUseRegion) => {
-		try {
-			const result = await requestBrowserUse(path, ctx.key, {
-				...options,
-				region,
-			});
-			remember(id, region);
-			return result;
-		} catch (error) {
-			if (KEY_ACCEPTED.has(statusOf(error) ?? 0)) remember(id, region);
-			throw error;
-		}
-	};
-
 	try {
-		return await call(known ?? 'us');
+		return await requestBrowserUse(path, ctx.key, {
+			...options,
+			region: await lookup,
+		});
 	} catch (error) {
-		if (statusOf(error) !== 401) throw error;
-		if (known) {
-			// Replaced or revoked: look again next time.
-			regions.delete(id);
-			throw error;
-		}
-		return await call('eu');
+		// Look again next time after a lookup that failed, or once the key is replaced or revoked.
+		const settled = await lookup.then(
+			() => true,
+			() => false,
+		);
+		const refused = error instanceof BrowserUseAPIError && error.status === 401;
+		if ((!settled || refused) && regions.get(id) === lookup) regions.delete(id);
+		throw error;
 	}
 }
 

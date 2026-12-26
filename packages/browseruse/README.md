@@ -40,7 +40,7 @@ pnpm add @corsair-dev/browseruse
 | `sessions.getShare` | `browseruse.api.sessions.getShare` | `read` | GET /sessions/{sessionId}/share — the public link of a session, or null when it was never shared |
 | `sessions.list` | `browseruse.api.sessions.list` | `read` | GET /sessions — agent conversations, newest first, each with its latest run |
 | `sessions.listQueue` | `browseruse.api.sessions.listQueue` | `read` | GET /sessions/{sessionId}/queue — follow-up messages that wait or were just delivered |
-| `sessions.queueMessage` | `browseruse.api.sessions.queueMessage` | `write` | POST /sessions/{sessionId}/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run |
+| `sessions.queueMessage` | `browseruse.api.sessions.queueMessage` | `destructive` | POST /sessions/{sessionId}/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run |
 | `sessions.update` | `browseruse.api.sessions.update` | `write` | PATCH /sessions/{sessionId} — rename a session |
 | `sessions.updateCostCap` | `browseruse.api.sessions.updateCostCap` | `write` | PATCH /sessions/{sessionId}/cost-cap — set the total budget of a session in USD |
 | `sessions.updateShare` | `browseruse.api.sessions.updateShare` | `write` | PUT /sessions/{sessionId}/share — turn the public link of a session off or on |
@@ -52,7 +52,7 @@ pnpm add @corsair-dev/browseruse
 | `workspaces.getSize` | `browseruse.api.workspaces.getSize` | `read` | GET /workspaces/{id}/size — storage used and allowed |
 | `workspaces.listFiles` | `browseruse.api.workspaces.listFiles` | `read` | GET /workspaces/{id}/files — files the agent made or was given |
 | `workspaces.update` | `browseruse.api.workspaces.update` | `write` | PATCH /workspaces/{id} — rename a workspace |
-| `workspaces.uploadFile` | `browseruse.api.workspaces.uploadFile` | `write` | Give the agent a file, up to 50 MB; use the workspace as workspaceId in runs.create |
+| `workspaces.uploadFile` | `browseruse.api.workspaces.uploadFile` | `write` | Give the agent a new file, up to 50 MB; use the workspace as workspaceId in runs.create. It never replaces a file |
 
 ## Auth
 

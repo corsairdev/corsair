@@ -22,7 +22,7 @@ const originalFetch = globalThis.fetch;
 beforeAll(async () => {
 	globalThis.fetch = (input, init) => mockFetch(input, init);
 	// Settles the region of the test key, so each test sees only its own request.
-	mockFetch.mockResolvedValueOnce(json({}));
+	mockFetch.mockImplementation(async () => json({}));
 	await send({ key: 'bu_test' }, '/browsers');
 });
 afterAll(() => {
@@ -325,6 +325,23 @@ describe('Browser Use sessions, runs and workspaces', () => {
 		expect(ok({})).toBe(false);
 		expect(ok({ text: 'hi', confirmInputId: 7 })).toBe(false);
 		expect(ok({ interrupt: true, confirmInputId: 7 })).toBe(false);
+		expect(ok({ attachedFileIds: null, confirmInputId: 7 })).toBe(false);
+		expect(ok({ text: 'hi', attachedFileIds: null })).toBe(true);
+	});
+
+	it('takes a budget as a number or as text, and refuses long text at once', () => {
+		const { sessionsUpdateCostCap } = BrowserUseEndpointInputSchemas;
+		const ok = (maxCostUsd: string | number) =>
+			sessionsUpdateCostCap.safeParse({ ...S, maxCostUsd }).success;
+		for (const good of [5, '5', '+05.50', '.5', '5.']) {
+			expect(ok(good)).toBe(true);
+		}
+		for (const bad of [0, '', '.', '+', '1.2.3', 'x']) {
+			expect(ok(bad)).toBe(false);
+		}
+		const start = performance.now();
+		expect(ok(`${'0'.repeat(50_000)}x`)).toBe(false);
+		expect(performance.now() - start).toBeLessThan(1000);
 	});
 
 	it('repeats a session delete that meets a finishing run, and no other 503', () => {
@@ -360,7 +377,7 @@ describe('Browser Use files', () => {
 
 	it('uploads the bytes with the type and size it declared', async () => {
 		mockFetch
-			.mockResolvedValueOnce(json(grant({ willOverride: true })))
+			.mockResolvedValueOnce(json(grant()))
 			.mockResolvedValueOnce(new Response(null, { status: 200 }));
 		await expect(
 			endpoints.workspacesUploadFile(ctx, { id: ID, file }),
@@ -368,10 +385,10 @@ describe('Browser Use files', () => {
 			id: ID,
 			path: 'uploads/a.csv',
 			size: 4,
-			replaced: true,
 		});
 		expect(JSON.parse(call(0).body ?? '')).toEqual({
 			files: [{ name: 'a.csv', contentType: 'text/csv', size: 4 }],
+			allowOverrides: false,
 		});
 		const [url, init] = mockFetch.mock.calls[1] ?? [];
 		expect(url).toBe('https://storage.example.com/put?signature=secret');
@@ -380,6 +397,19 @@ describe('Browser Use files', () => {
 			headers: { 'Content-Type': 'text/csv' },
 		});
 		expect(Buffer.from(init.body).toString()).toBe('a,b\n');
+	});
+
+	it('does not replace a file, and says what to do instead', async () => {
+		mockFetch.mockResolvedValue(
+			json({ detail: { code: 'workspace_files_would_override' } }, 409),
+		);
+		await expect(
+			endpoints.workspacesUploadFile(ctx, { id: ID, file }),
+		).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('workspaces.deleteFile'),
+		});
+		expect(mockFetch).toHaveBeenCalledTimes(1);
 	});
 
 	it('keeps the signed link out of upload errors', async () => {
@@ -420,7 +450,7 @@ describe('Browser Use files', () => {
 		expect(download.mock.calls[0][0]).toBe('https://storage.example.com/a.csv');
 		await expect(
 			endpoints.workspacesDownloadFile(ctx, { id: ID, path: 'a.cs' }),
-		).rejects.toMatchObject({ status: 404 });
+		).rejects.toMatchObject({ status: 404, message: 'No file at this path.' });
 	});
 
 	it('pages through browser downloads to find a file', async () => {
@@ -470,39 +500,33 @@ describe('Browser Use regions', () => {
 	const calls = () =>
 		mockFetch.mock.calls.map(([url, init]) => `${init.method} ${url}`);
 
-	it('finds an EU key with a read, and remembers it', async () => {
-		const eu = { ...ctx, key: 'bu_eu_read' };
-		mockFetch
-			.mockResolvedValueOnce(refused())
-			.mockResolvedValueOnce(json(workspace))
-			.mockResolvedValueOnce(json(workspace));
-		await endpoints.workspacesGet(eu, { id: ID });
-		await endpoints.workspacesUpdate(eu, { id: ID, name: 'b' });
-		expect(calls()).toEqual([
-			`GET ${API}/workspaces/${ID}`,
-			`GET ${EU}/workspaces/${ID}`,
-			`PATCH ${EU}/workspaces/${ID}`,
-		]);
-	});
+	const LOOK_US = `GET ${API}/browsers?pageSize=1`;
+	const LOOK_EU = `GET ${EU}/browsers?pageSize=1`;
+	const own = (key: string) => ({ ...ctx, key });
 
-	it('never sends a task of an EU key to the US', async () => {
+	it('finds an EU key before it sends anything of the caller', async () => {
 		mockFetch
 			.mockResolvedValueOnce(refused())
 			// A key that may not list browsers is still a key of this region.
 			.mockResolvedValueOnce(json({ detail: 'missing scope' }, 403))
-			.mockResolvedValueOnce(json(workspace));
-		await endpoints.workspacesCreate(
-			{ ...ctx, key: 'bu_eu_write' },
-			{ name: 'private' },
-		);
-		expect(calls()).toEqual([
-			`GET ${API}/browsers?pageSize=1`,
-			`GET ${EU}/browsers?pageSize=1`,
-			`POST ${EU}/workspaces`,
+			.mockImplementation(async () => json({ files: [] }));
+		const input = { id: ID, prefix: 'private.csv' };
+		// Two calls made together share one lookup.
+		await Promise.all([
+			endpoints.workspacesListFiles(own('bu_eu'), input),
+			endpoints.workspacesListFiles(own('bu_eu'), input),
 		]);
+		const list = `GET ${EU}/workspaces/${ID}/files?prefix=private.csv`;
+		expect(calls()).toEqual([LOOK_US, LOOK_EU, list, list]);
 	});
 
-	it('sends no write when neither region takes the key or answers', async () => {
+	it('uses the US without asking the EU when the US takes the key', async () => {
+		mockFetch.mockImplementation(async () => json(workspace));
+		await endpoints.workspacesCreate(own('bu_us'), { name: 'a' });
+		expect(calls()).toEqual([LOOK_US, `POST ${API}/workspaces`]);
+	});
+
+	it('sends nothing when no region takes the key or answers, and asks again next time', async () => {
 		for (const [key, last] of [
 			['bu_bad', () => Promise.resolve(refused())],
 			['bu_offline', () => Promise.reject(new Error('offline'))],
@@ -510,27 +534,25 @@ describe('Browser Use regions', () => {
 			mockFetch.mockReset();
 			mockFetch.mockResolvedValueOnce(refused()).mockImplementationOnce(last);
 			await expect(
-				endpoints.workspacesCreate({ ...ctx, key }, { name: 'private' }),
+				endpoints.workspacesCreate(own(key), { name: 'private' }),
 			).rejects.toBeInstanceOf(BrowserUseAPIError);
-			expect(calls().every((call) => call.startsWith('GET '))).toBe(true);
+			expect(calls()).toEqual([LOOK_US, LOOK_EU]);
+			mockFetch.mockImplementation(async () => json(workspace));
+			await endpoints.workspacesCreate(own(key), { name: 'private' });
+			expect(calls()[2]).toBe(LOOK_US);
 		}
 	});
 
 	it('looks again after a known key is refused', async () => {
-		const own = { ...ctx, key: 'bu_rotated' };
 		mockFetch
-			.mockResolvedValueOnce(json(workspace))
-			.mockResolvedValueOnce(refused());
-		await endpoints.workspacesGet(own, { id: ID });
-		await expect(
-			endpoints.workspacesGet(own, { id: ID }),
-		).rejects.toMatchObject({ status: 401 });
-		expect(calls()).toHaveLength(2);
-		mockFetch
+			.mockResolvedValueOnce(json({}))
 			.mockResolvedValueOnce(refused())
-			.mockResolvedValueOnce(json(workspace));
-		await endpoints.workspacesGet(own, { id: ID });
-		expect(calls()[3]).toContain(EU);
+			.mockImplementation(async () => json(workspace));
+		await expect(
+			endpoints.workspacesGet(own('bu_rotated'), { id: ID }),
+		).rejects.toMatchObject({ status: 401 });
+		await endpoints.workspacesGet(own('bu_rotated'), { id: ID });
+		expect(calls()[2]).toBe(LOOK_US);
 	});
 
 	it('has a schema and risk level for every action', () => {

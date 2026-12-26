@@ -133,6 +133,6 @@ export async function browsersDownloadFile(
 		cursor = nextCursor;
 	}
 	throw new BrowserUseAPIError(
-		`${path} is not among the first ${DOWNLOAD_PAGES * 100} downloads. Page through browsers.listDownloads with includeUrls to get a link to it.`,
+		`The file is not among the first ${DOWNLOAD_PAGES * 100} downloads. Page through browsers.listDownloads with includeUrls to get a link to it.`,
 	);
 }
