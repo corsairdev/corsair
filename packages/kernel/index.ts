@@ -6,6 +6,7 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
@@ -14,6 +15,7 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import {
 	createManagedPricingCredentialCache,
+	resolveManagedAccessToken,
 	resolveManagedPricingApiKey,
 } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
@@ -34,8 +36,9 @@ export type KernelPluginOptions = {
 	 * `api_key`: your own Kernel key (dashboard → API Keys).
 	 * `managed_pricing`: Corsair Hub supplies Corsair's Kernel key and charges
 	 * credits per call.
+	 * `managed`: sign in with Kernel through Corsair, on your own Kernel account.
 	 */
-	authType?: PickAuth<'api_key' | 'managed_pricing'>;
+	authType?: PickAuth<'api_key' | 'managed' | 'managed_pricing'>;
 	key?: string;
 	/**
 	 * A Kernel project id (`proj_…`, not its name). Sent as
@@ -86,7 +89,105 @@ const defaultAuthType: AuthTypes = 'api_key' as const;
 
 export const kernelAuthConfig = {
 	api_key: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/**
+ * Kernel's sign-in (OAuth 2.1, PKCE), from the metadata its REST API names:
+ * https://api.onkernel.com/.well-known/oauth-protected-resource. `resource` is
+ * that REST API, so the token is meant for it. The scopes are the ones this
+ * plugin's operations use; Kernel has none for managing API keys.
+ */
+const KERNEL_OAUTH = {
+	providerName: 'Kernel',
+	authUrl: 'https://auth.onkernel.com/authorize',
+	tokenUrl: 'https://auth.onkernel.com/token',
+	scopes: [
+		'audit_log_export_destinations:create',
+		'audit_log_export_destinations:delete',
+		'audit_log_export_destinations:read',
+		'audit_log_export_destinations:use',
+		'audit_log_export_destinations:write',
+		'audit_logs:read',
+		'auth_connections:create',
+		'auth_connections:delete',
+		'auth_connections:read',
+		'auth_connections:use',
+		'auth_connections:write',
+		'browser_pools:create',
+		'browser_pools:delete',
+		'browser_pools:read',
+		'browser_pools:use',
+		'browser_pools:write',
+		'browsers:create',
+		'browsers:delete',
+		'browsers:use',
+		'browsers:write',
+		'config_registry:create',
+		'config_registry:read',
+		'config_registry:write',
+		'credential_providers:create',
+		'credential_providers:delete',
+		'credential_providers:read',
+		'credential_providers:use',
+		'credential_providers:write',
+		'credentials:create',
+		'credentials:delete',
+		'credentials:read',
+		'credentials:use',
+		'credentials:write',
+		'deployments:create',
+		'deployments:delete',
+		'deployments:read',
+		'extensions:create',
+		'extensions:delete',
+		'extensions:read',
+		'extensions:use',
+		'invocations:create',
+		'invocations:read',
+		'invocations:write',
+		'organizations:read',
+		'organizations:write',
+		'profiles:create',
+		'profiles:delete',
+		'profiles:read',
+		'profiles:use',
+		'profiles:write',
+		'projects:create',
+		'projects:delete',
+		'projects:read',
+		'projects:write',
+		'proxies:create',
+		'proxies:delete',
+		'proxies:read',
+		'proxies:use',
+		'proxies:write',
+		'searches:create',
+		'searches:read',
+		'searches:use',
+		'tasks:create',
+		'tasks:read',
+		'tasks:write',
+		'telemetry_destinations:create',
+		'telemetry_destinations:delete',
+		'telemetry_destinations:read',
+		'telemetry_destinations:use',
+		'telemetry_destinations:write',
+		'vault_provider_configs:create',
+		'vault_provider_configs:delete',
+		'vault_provider_configs:read',
+		'vault_provider_configs:use',
+		'vault_provider_configs:write',
+		'vaults:create',
+		'vaults:delete',
+		'vaults:read',
+		'vaults:use',
+		'vaults:write',
+	],
+	authParams: { resource: 'https://api.onkernel.com' },
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
 
 const kernelManagedPricingCache = createManagedPricingCredentialCache();
 
@@ -114,6 +215,7 @@ export function kernel<const T extends KernelPluginOptions>(
 	return {
 		id: 'kernel',
 		authConfig: kernelAuthConfig,
+		oauthConfig: KERNEL_OAUTH,
 		schema: KernelSchema,
 		options: options,
 		hooks: options.hooks,
@@ -136,6 +238,11 @@ export function kernel<const T extends KernelPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: KernelKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+
+			// A sign-in never falls back to a key from the options.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'kernel');
+			}
 
 			if (options.key) return options.key;
 
