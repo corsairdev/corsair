@@ -267,9 +267,10 @@ const MAX_ID = 2 ** 31 - 1;
 
 /** An id no shape on the slide has yet. */
 export function nextShapeId(deck: Deck, part: string): number {
-	const used = new Set(
-		below(rootOf(deck.pkg.xml(part)), 'p:cNvPr').map((el) => int(el, 'id')),
-	);
+	const used = new Set([
+		...below(rootOf(deck.pkg.xml(part)), 'p:cNvPr').map((el) => int(el, 'id')),
+		...deck.retiredIds(part),
+	]);
 	let id = 2;
 	for (const n of used) if (n !== null && n >= id && n < MAX_ID) id = n + 1;
 	while (used.has(id)) id = id === MAX_ID ? 2 : id + 1;

@@ -6,7 +6,7 @@ category: docs
 overviewNote: |
   Microsoft Graph has no API for what is inside a PowerPoint presentation, so this plugin downloads the .pptx from OneDrive, edits it, and saves it back. New slides use the deck's own layouts, text you change keeps its look, and everything the edit does not touch stays as it was.
 
-  Read a presentation first: presentations.read returns its slides with their text, tables, chart numbers, speaker notes and the place of each shape. Edits name a slide by the number PowerPoint shows (the first is 1) and a shape by its id on that slide. A read also returns an eTag; pass it to the edit, and the edit is refused if someone changed the presentation in between. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version.
+  Read a presentation first: presentations.read returns its slides with their text, tables, chart numbers, speaker notes and the place of each shape. Edits name a slide by the number PowerPoint shows (the first is 1) and a shape by its id on that slide. A read also returns an eTag; pass it to the edit, and the edit is refused if someone changed the presentation in between. Without it the edit runs on the presentation as it is now, where a slide number or a shape id may mean something else. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version.
 
   To make several changes, send them together with presentations.edit: they are saved once, all or none, and slide numbers keep meaning the deck you read even after an edit in the list adds, moves or deletes slides. The other editing operations each make one change.
 
@@ -60,7 +60,7 @@ apiExamples:
   slides.move:
     call: "{ itemId: 'item-id', slide: 5, after: 1 }"
   slides.delete:
-    call: "{ itemId: 'item-id', slide: 6 }"
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', slide: 6 }"
   slides.setNotes:
     call: "{ itemId: 'item-id', slide: 2, notes: 'Pause for questions here.' }"
   shapes.setText:
@@ -72,7 +72,7 @@ apiExamples:
   shapes.update:
     call: "{ itemId: 'item-id', slide: 2, shape: 5, x: 8, y: 1.5, width: 4.5 }"
   shapes.delete:
-    call: "{ itemId: 'item-id', slide: 2, shape: 5 }"
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', slide: 2, shape: 5 }"
   tables.add:
     call: "{ itemId: 'item-id', slide: 4, rows: [['Region', 'Q3'], ['EU', '$1.2M'], ['US', '$2.8M']], y: 2 }"
   tables.updateCell:
@@ -80,7 +80,7 @@ apiExamples:
   tables.addRows:
     call: "{ itemId: 'item-id', slide: 4, table: 3, rows: [['APAC', '$0.6M']] }"
   tables.deleteRows:
-    call: "{ itemId: 'item-id', slide: 4, table: 3, fromRow: 2 }"
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', slide: 4, table: 3, fromRow: 2 }"
   comments.list:
     call: "{ itemId: 'item-id' }"
   comments.add:

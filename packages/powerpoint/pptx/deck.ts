@@ -486,6 +486,18 @@ export class Deck {
 		return list ? (below(list, 'p14:creationId')[0] ?? null) : null;
 	}
 
+	private readonly retiredShapes = new Map<string, Set<number>>();
+
+	/**
+	 * The ids of shapes deleted from a slide since the deck was opened. None is
+	 * given to a new shape, so an id from a read never comes to mean another one.
+	 */
+	retiredIds(part: string): Set<number> {
+		const ids = this.retiredShapes.get(part) ?? new Set<number>();
+		this.retiredShapes.set(part, ids);
+		return ids;
+	}
+
 	private readonly media: { bytes: Uint8Array; part: string }[] = [];
 
 	/** The part for a picture. One already added in this call, a logo on every slide say, is kept once. */

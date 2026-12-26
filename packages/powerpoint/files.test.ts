@@ -230,6 +230,22 @@ describe('files.edit', () => {
 		expect(out.results.map((r) => r.slide)).toEqual([undefined, undefined, 1]);
 	});
 
+	it('never takes a new shape for one that was deleted', async () => {
+		const edits: Edit[] = [
+			{ action: 'deleteShape', slide: 2, shape: 3 },
+			{ action: 'addText', slide: 2, text: 'new', x: 1, y: 1, width: 2 },
+		];
+		const out = await api().files.edit({ file: pitch(), edits });
+		expect(out.results[1]?.shape).toBe(4);
+		for (const next of [
+			{ action: 'setText', slide: 2, shape: 3, text: 'HIT' },
+			{ action: 'deleteShape', slide: 2, shape: 3 },
+		] satisfies Edit[])
+			await expect(
+				api().files.edit({ file: pitch(), edits: [...edits, next] }),
+			).rejects.toThrow('That slide has no shape 3');
+	});
+
 	it('puts a slide behind the one named, wherever that is by then', async () => {
 		expect(await after(add('A', 2), move(2, 5), add('B', 2))).toBe(
 			'1 A 3 4 5 2 B',

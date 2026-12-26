@@ -189,6 +189,7 @@ export function deleteShape(deck: Deck, part: string, id: number): void {
 	// The two copies share ids: a group can be gone from one and still be in the other.
 	for (const el of below(root, 'p:cNvPr'))
 		ids.delete(el.getAttribute('id') ?? '');
+	for (const id of ids) deck.retiredIds(part).add(Number(id));
 	removeAnimations(root, ids);
 	for (const name of ['a:stCxn', 'a:endCxn'] as const)
 		for (const el of below(root, name))
