@@ -183,3 +183,30 @@ describe('risk levels (R8)', () => {
 		expect(reads).toEqual([...POST_READS].sort());
 	});
 });
+
+describe('descriptions', () => {
+	// Agents find an action by the words in its description; the data types are otherwise only enum values.
+	it('names the readings people ask for on the reads', () => {
+		const list = fitbitEndpointMeta['dataPoints.list'].description;
+		for (const reading of [
+			'body weight',
+			'body fat',
+			'smart scale',
+			'steps',
+			'heart rate',
+			'sleep',
+			'blood glucose',
+		]) {
+			expect(list).toContain(reading);
+		}
+		for (const id of [
+			'dataPoints.reconcile',
+			'dataPoints.rollUp',
+			'dataPoints.dailyRollUp',
+		] as const) {
+			expect(fitbitEndpointMeta[id].description).toContain(
+				'body weight, body fat',
+			);
+		}
+	});
+});
