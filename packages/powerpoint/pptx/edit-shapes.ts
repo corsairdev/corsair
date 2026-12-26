@@ -1,6 +1,6 @@
 import type { Deck } from './deck';
 import type { Rect } from './shapes';
-import { drawingProperties, EMU, ownRect, shapeById } from './shapes';
+import { copiesOf, drawingProperties, EMU, ownRect, shapeById } from './shapes';
 import { prune } from './slides';
 import { removeAnimations } from './timing';
 import type { Element, Node } from './xml';
@@ -41,6 +41,7 @@ export function updateShape(
 	input: { shape: number; box?: Box; altText?: string },
 ): void {
 	const shape = shapeById(deck, part, input.shape);
+	const copies = copiesOf(shape.el);
 	if (input.box) {
 		if (shape.group !== undefined) {
 			throw new PptxFormatError(
@@ -60,12 +61,15 @@ export function updateShape(
 				'That shape has no position of its own yet, so give x, y, width and height.',
 			);
 		}
-		setRect(shape.el, { x, y, w, h });
-		if (shape.type === 'table' && from && from.w !== w)
-			scaleColumns(shape.el, w);
+		for (const el of copies) {
+			setRect(el, { x, y, w, h });
+			if (from?.w !== w) scaleTable(el, 'width', w);
+			if (from?.h !== h) scaleTable(el, 'height', h);
+		}
 	}
 	if (input.altText !== undefined)
-		drawingProperties(shape.el)?.setAttribute('descr', input.altText);
+		for (const el of copies)
+			drawingProperties(el)?.setAttribute('descr', input.altText);
 	deck.pkg.touch(part);
 }
 
@@ -94,16 +98,24 @@ function setRect(el: Element, rect: Rect): void {
 	ext?.setAttribute('cy', String(rect.h));
 }
 
-/** A table is as wide as its columns, whatever its frame says. */
-function scaleColumns(frame: Element, width: number): void {
-	const grid = kid(frame, 'a:graphic', 'a:graphicData', 'a:tbl', 'a:tblGrid');
-	const columns = grid ? kids(grid, 'a:gridCol') : [];
-	const total = columns.reduce((sum, col) => sum + (int(col, 'w') ?? 0), 0);
+/** A table is as wide as its columns and as tall as its rows, whatever its frame says. */
+function scaleTable(
+	frame: Element,
+	side: 'width' | 'height',
+	size: number,
+): void {
+	const tbl = kid(frame, 'a:graphic', 'a:graphicData', 'a:tbl');
+	if (!tbl) return;
+	const [name, parts] =
+		side === 'width'
+			? ['w', kids(kid(tbl, 'a:tblGrid') ?? tbl, 'a:gridCol')]
+			: ['h', kids(tbl, 'a:tr')];
+	const total = parts.reduce((sum, el) => sum + (int(el, name) ?? 0), 0);
 	if (total === 0) return;
-	for (const col of columns)
-		col.setAttribute(
-			'w',
-			String(Math.round(((int(col, 'w') ?? 0) * width) / total)),
+	for (const el of parts)
+		el.setAttribute(
+			name,
+			String(Math.round(((int(el, name) ?? 0) * size) / total)),
 		);
 }
 

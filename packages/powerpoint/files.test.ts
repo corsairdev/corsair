@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { setFileSink } from 'corsair/http';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { Edit } from './endpoints/types';
 import { deckOf, slidesIn, textIn } from './fake-drive';
 import { powerpoint } from './index';
@@ -255,6 +256,28 @@ describe('files.edit', () => {
 		const out = await api().files.create({ slides });
 		expect(read.mock.calls.length).toBeLessThanOrEqual(1);
 		expect(slidesIn(bytesOf(out))[0]?.title).toBe('blob:corsair-1');
+	});
+
+	it('sets the text of both copies of a shape kept for older versions', async () => {
+		const sp = (text: string) =>
+			`<p:sp><p:nvSpPr><p:cNvPr id="30" name="S"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`;
+		const parts = unzipSync(deckOf([{ title: 'T' }]));
+		const name = 'ppt/slides/slide1.xml';
+		const xml = (bytes: Record<string, Uint8Array>) =>
+			strFromU8(bytes[name] as Uint8Array);
+		parts[name] = strToU8(
+			xml(parts).replace(
+				'</p:spTree>',
+				`<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="p14" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main">${sp('new')}</mc:Choice><mc:Fallback>${sp('old')}</mc:Fallback></mc:AlternateContent></p:spTree>`,
+			),
+		);
+		const out = await api().files.edit({
+			file: given(zipSync(parts)),
+			edits: [{ action: 'setText', slide: 1, shape: 30, text: 'same' }],
+		});
+		const after = xml(unzipSync(bytesOf(out)));
+		expect(after.match(/<a:t>same<\/a:t>/g)).toHaveLength(2);
+		expect(after).not.toMatch(/<a:t>(new|old)</);
 	});
 
 	it('names the slide that cannot be made', async () => {

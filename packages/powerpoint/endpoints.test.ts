@@ -549,6 +549,43 @@ describe('refusals', () => {
 		}
 	});
 
+	it('says what to do about a refused save, and keeps what OneDrive answered', async () => {
+		const { id } = review();
+		const real = (globalThis.fetch as jest.Mock).getMockImplementation() as (
+			...args: Parameters<typeof fetch>
+		) => Promise<Response>;
+		(globalThis.fetch as jest.Mock).mockImplementation(
+			async (...args: Parameters<typeof fetch>) =>
+				args[1]?.method === 'PUT' && String(args[0]).includes('/items/')
+					? respond(412, {
+							error: {
+								code: 'resourceModified',
+								message: 'eTag mismatch',
+								innerError: { 'request-id': 'r1' },
+							},
+						})
+					: real(...args),
+		);
+		await expect(
+			client().slides.delete({ itemId: id, slide: 1 }),
+		).rejects.toMatchObject({
+			status: 412,
+			message: expect.stringContaining('changed by someone else'),
+			body: {
+				error: {
+					code: 'resourceModified',
+					innerError: { 'request-id': 'r1' },
+				},
+			},
+		});
+		await expect(
+			client().presentations.create({ path: 'Decks/Review', slides: [] }),
+		).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('already exists'),
+		});
+	});
+
 	it('passes other refusals through', async () => {
 		await expect(
 			client().presentations.read({ itemId: 'nope' }),

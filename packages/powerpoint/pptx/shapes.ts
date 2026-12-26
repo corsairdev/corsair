@@ -5,7 +5,7 @@ import { REL } from './package';
 import { tableRows } from './tables';
 import type { ParagraphView } from './text';
 import { paragraphsOf } from './text';
-import type { Element } from './xml';
+import type { Element, Node } from './xml';
 import {
 	below,
 	int,
@@ -217,6 +217,45 @@ export function shapeById(deck: Deck, part: string, id: number): Shape {
 	}
 	return found[0] as Shape;
 }
+
+/**
+ * The elements an edit of a shape has to change: the shape, and the copy of
+ * it older versions of PowerPoint show, when the slide keeps one. `takes`
+ * says whether an element can take the edit; a copy that cannot, a picture of
+ * the text say, would go on showing the old content, so the edit is refused.
+ */
+export function copiesOf(
+	el: Element,
+	takes: (el: Element) => boolean = () => true,
+): Element[] {
+	let choice: Node | null = el.parentNode;
+	while (choice && !is(choice, 'mc:Choice')) choice = choice.parentNode;
+	const fallback = kid(choice?.parentNode, 'mc:Fallback');
+	if (!choice || !fallback) return [el];
+	const drawn: Element[] = [];
+	const walk = (node: Element) => {
+		for (const child of kids(node)) {
+			if (!drawingProperties(child)) continue;
+			drawn.push(child);
+			walk(child);
+		}
+	};
+	walk(fallback);
+	if (drawn.length === 0) return [el];
+	const id = drawingProperties(el)?.getAttribute('id');
+	const twin =
+		drawn.find((copy) => drawingProperties(copy)?.getAttribute('id') === id) ??
+		(drawn.length === 1 && el.parentNode === choice ? drawn[0] : undefined);
+	if (!twin || !takes(twin)) {
+		throw new PptxFormatError(
+			'The slide keeps a second copy of that shape for older versions of PowerPoint, which this edit cannot change, so the two would differ. Change it in PowerPoint instead.',
+		);
+	}
+	return [el, twin];
+}
+
+/** Whether a shape has text of its own to set. */
+export const hasText = (el: Element): boolean => kid(el, 'p:txBody') !== null;
 
 /** The highest shape id PowerPoint takes. */
 const MAX_ID = 2 ** 31 - 1;

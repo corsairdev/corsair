@@ -123,9 +123,7 @@ export class PptxPackage {
 				'The file is not a PowerPoint presentation (.pptx): it has no [Content_Types].xml.',
 			);
 		}
-		let xml = 0;
-		for (const [name, entry] of entries)
-			if (/\.(xml|rels)$/i.test(name)) xml += entry.size;
+		const xml = xmlSize(entries);
 		if (xml > MAX_XML_BYTES) {
 			throw new PptxFormatError(
 				`The presentation holds ${xml} bytes of slide content, pictures not counted; this plugin edits up to ${MAX_XML_BYTES}.`,
@@ -464,6 +462,13 @@ export class PptxPackage {
 				`The edit would give the presentation ${this.entries.size} parts, more than the ${MAX_PARTS} this plugin opens, so nothing was saved.`,
 			);
 		}
+		// The same limits open() applies, so the next read of this file works.
+		const xml = xmlSize(this.entries);
+		if (xml > MAX_XML_BYTES) {
+			throw new PptxFormatError(
+				`The edit would give the presentation ${xml} bytes of slide content, more than the ${MAX_XML_BYTES} this plugin edits, so nothing was saved.`,
+			);
+		}
 		const size = zipSize(this.entries);
 		if (size > MAX_PPTX_BYTES) {
 			throw new PptxFormatError(
@@ -479,6 +484,14 @@ export class PptxPackage {
 			),
 		);
 	}
+}
+
+/** The unpacked size of everything but pictures and other media. */
+function xmlSize(entries: Map<string, ZipEntry>): number {
+	let size = 0;
+	for (const [name, entry] of entries)
+		if (/\.(xml|rels)$/i.test(name)) size += entry.size;
+	return size;
 }
 
 function relsPartOf(part: string): string {

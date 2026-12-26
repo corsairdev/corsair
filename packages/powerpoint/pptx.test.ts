@@ -24,6 +24,7 @@ import {
 	writeText,
 } from './pptx';
 import { CONTENT_TYPE, REL } from './pptx/package';
+import { tableRows } from './pptx/tables';
 import { below, kids, NS, rootOf } from './pptx/xml';
 import { readZip } from './pptx/zip';
 
@@ -1400,6 +1401,101 @@ describe('damage a review found', () => {
 		const names = [...readZip(deck.save(), 999).keys()];
 		expect(names.filter((n) => n.includes('signature'))).toEqual([]);
 	});
+});
+
+describe('a shape kept twice for older versions', () => {
+	const frame = (id: number, cell: string) =>
+		`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="T"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="400"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblGrid><a:gridCol w="914400"/></a:tblGrid>${['h', cell].map((t) => `<a:tr h="200"><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:t>${t}</a:t></a:r></a:p></a:txBody></a:tc></a:tr>`).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+	const twice = (newer: string, older: string) =>
+		Deck.open(
+			patch(deckOf([{ title: 'T' }]), 'ppt/slides/slide1.xml', (xml) =>
+				xml.replace(
+					'</p:spTree>',
+					`<mc:AlternateContent xmlns:mc="${NS.mc}"><mc:Choice xmlns:p14="${NS.p14}" Requires="p14">${newer}</mc:Choice><mc:Fallback>${older}</mc:Fallback></mc:AlternateContent></p:spTree>`,
+				),
+			),
+		);
+	const fallback = (deck: Deck) =>
+		below(rootOf(deck.pkg.xml(slide(deck, 1))), 'mc:Fallback')[0]?.toString() ??
+		'';
+
+	it('changes both tables', () => {
+		const deck = twice(frame(30, 'new'), frame(30, 'old'));
+		const part = slide(deck, 1);
+		updateCell(deck, part, { shape: 30, row: 1, column: 0, text: 'both' });
+		addRows(deck, part, { shape: 30, rows: [['more']] });
+		deleteRows(deck, part, { shape: 30, fromRow: 0 });
+		updateShape(deck, part, {
+			shape: 30,
+			box: { x: 2, height: 2 },
+			altText: 'Data',
+		});
+		const rows = below(rootOf(deck.pkg.xml(part)), 'a:tbl').map(tableRows);
+		expect(rows).toEqual([
+			[['both'], ['more']],
+			[['both'], ['more']],
+		]);
+		expect(fallback(deck)).toContain('<a:off x="1828800" y="0"');
+		expect(fallback(deck)).toContain('descr="Data"');
+	});
+
+	it('refuses new rows when the older copy is a picture of the table', () => {
+		const deck = twice(
+			frame(30, 'new'),
+			'<p:pic><p:nvPicPr><p:cNvPr id="0" name="P"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill/><p:spPr/></p:pic>',
+		);
+		const part = slide(deck, 1);
+		expect(() => addRows(deck, part, { shape: 30, rows: [['x']] })).toThrow(
+			'keeps a second copy of that shape',
+		);
+		// Moving works: the picture moves along.
+		updateShape(deck, part, { shape: 30, box: { x: 1 } });
+		expect(fallback(deck)).toContain('<a:off x="914400" y="0"/>');
+	});
+});
+
+it('makes a table as tall as asked, rows and all', () => {
+	const deck = newDeck({ title: 'T', table: [['a'], ['b']] });
+	const part = slide(deck, 1);
+	updateShape(deck, part, { shape: 3, box: { height: 4 } });
+	const heights = below(rootOf(deck.pkg.xml(part)), 'a:tr').map((tr) =>
+		Number(tr.getAttribute('h')),
+	);
+	expect(heights).toEqual([1_828_800, 1_828_800]);
+});
+
+it('shows the blanks at the end of a chart, and says when there are too many', () => {
+	const withCount = (count: number) => {
+		const deck = withChart();
+		const part = deck.pkg.related(slide(deck, 1), REL.chart) ?? '';
+		const cache = below(rootOf(deck.pkg.xml(part)), 'c:numCache')[0];
+		cache?.insertBefore(
+			deck.pkg
+				.xml(part)
+				.importNode(
+					parse(`<c:ptCount xmlns:c="${NS.c}" val="${count}"/>`),
+					true,
+				),
+			cache.firstChild,
+		);
+		return deck.view(slide(deck, 1), 1).shapes.at(-1)?.chart;
+	};
+	expect(withCount(5)?.series[0]?.values).toEqual([1.5, null, 3, null, null]);
+	expect(withCount(5)?.truncated).toBeUndefined();
+	const long = withCount(5000);
+	expect(long?.series[0]?.values).toHaveLength(100);
+	expect(long?.truncated).toBe(true);
+});
+
+it('saves nothing it could not open again', () => {
+	const deck = newDeck({ title: 'T' });
+	const words = 'text '.repeat(1_100_000);
+	for (let i = 1; i <= 6; i += 1) {
+		const part = `ppt/slides/slide${i + 1}.xml`;
+		deck.pkg.addXml(part, `<x>${words}</x>`, CONTENT_TYPE.slide);
+		deck.pkg.settle();
+	}
+	expect(() => deck.save()).toThrow('so nothing was saved');
 });
 
 describe('input made to exhaust the machine', () => {

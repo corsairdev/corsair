@@ -3,6 +3,7 @@ import {
 	downloadCapped,
 	makePowerPointRequest,
 	PowerPointAPIError,
+	reworded,
 } from './client';
 import type { PresentationRef } from './endpoints/types';
 import { Deck, MAX_PPTX_BYTES, PPTX_MIME } from './pptx';
@@ -230,9 +231,9 @@ export async function savePresentation(
 		return toRef(item);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 412) {
-			throw new PowerPointAPIError(
+			throw reworded(
+				error,
 				'The presentation was changed by someone else while this edit ran, so nothing was saved. Read it again and redo the edit.',
-				'stale',
 			);
 		}
 		throw error;
@@ -279,9 +280,9 @@ export async function createFile(
 		return toRef(item);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 409) {
-			throw new PowerPointAPIError(
+			throw reworded(
+				error,
 				'A file with that name already exists. Pick another path, or set conflictBehavior to rename or replace.',
-				'exists',
 			);
 		}
 		throw error;
@@ -403,9 +404,9 @@ export async function replaceItem(
 		return toRef(item);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 412) {
-			throw new PowerPointAPIError(
+			throw reworded(
+				error,
 				'The file at that path changed while this ran, so nothing was saved.',
-				'stale',
 			);
 		}
 		throw error;

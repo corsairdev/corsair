@@ -1,7 +1,7 @@
 import type { Deck } from './deck';
 import { checkTableSize } from './markdown';
 import type { Rect } from './shapes';
-import { nextShapeId, shapeById } from './shapes';
+import { copiesOf, nextShapeId, shapeById } from './shapes';
 import { DARK_TEXT, textOn } from './template';
 import { bodyHolds, paragraphText } from './text';
 import { plain, textUnits, writeBody } from './write';
@@ -42,16 +42,20 @@ function rowText(tr: Element): string[] {
 	});
 }
 
-function tableOf(
-	deck: Deck,
-	part: string,
-	id: number,
-): { frame: Element; rows: Element[] } {
+type Table = { frame: Element; rows: Element[] };
+
+const tableIn = (frame: Element): Element | null =>
+	kid(frame, 'a:graphic', 'a:graphicData', 'a:tbl');
+
+/** The table with this shape id, and the copy of it for older versions when the slide keeps one. */
+function tablesOf(deck: Deck, part: string, id: number): Table[] {
 	const shape = shapeById(deck, part, id);
-	const tbl = kid(shape.el, 'a:graphic', 'a:graphicData', 'a:tbl');
-	if (!tbl)
+	if (!tableIn(shape.el))
 		throw new PptxFormatError(`Shape ${id} is not a table (${shape.type}).`);
-	return { frame: shape.el, rows: kids(tbl, 'a:tr') };
+	return copiesOf(shape.el, (el) => tableIn(el) !== null).map((frame) => ({
+		frame,
+		rows: kids(tableIn(frame) as Element, 'a:tr'),
+	}));
 }
 
 function noRow(rows: Element[], row: number): PptxFormatError {
@@ -93,7 +97,17 @@ export function updateCell(
 	part: string,
 	input: { shape: number; row: number; column: number; text: string },
 ): void {
-	const { rows } = tableOf(deck, part, input.shape);
+	const cells = tablesOf(deck, part, input.shape).map((table) =>
+		cellAt(table, input),
+	);
+	for (const tc of cells) setCell(deck, part, tc, input.text);
+}
+
+/** The cell at a place, when its text can be set. */
+function cellAt(
+	{ rows }: Table,
+	input: { row: number; column: number },
+): Element {
 	const tr = rows[input.row];
 	if (!tr) throw noRow(rows, input.row);
 	const cells = kids(tr, 'a:tc');
@@ -109,7 +123,7 @@ export function updateCell(
 		);
 	}
 	checkCell(tc);
-	setCell(deck, part, tc, input.text);
+	return tc;
 }
 
 /** Changes the height the frame keeps for its table by `change`. */
@@ -125,7 +139,16 @@ export function addRows(
 	part: string,
 	input: { shape: number; rows: string[][]; afterRow?: number },
 ): void {
-	const { frame, rows } = tableOf(deck, part, input.shape);
+	for (const table of tablesOf(deck, part, input.shape))
+		addRowsTo(deck, part, table, input);
+}
+
+function addRowsTo(
+	deck: Deck,
+	part: string,
+	{ frame, rows }: Table,
+	input: { rows: string[][]; afterRow?: number },
+): void {
 	const at = input.afterRow ?? rows.length - 1;
 	const model = rows[at];
 	if (!model) throw noRow(rows, at);
@@ -176,7 +199,17 @@ export function deleteRows(
 	part: string,
 	input: { shape: number; fromRow: number; toRow?: number },
 ): number {
-	const { frame, rows } = tableOf(deck, part, input.shape);
+	const deleted = tablesOf(deck, part, input.shape).map((table) =>
+		deleteRowsFrom(table, input),
+	);
+	deck.pkg.touch(part);
+	return deleted[0] ?? 0;
+}
+
+function deleteRowsFrom(
+	{ frame, rows }: Table,
+	input: { fromRow: number; toRow?: number },
+): number {
 	const { fromRow: from, toRow: to = from } = input;
 	if (from > to || to >= rows.length) {
 		throw new PptxFormatError(
@@ -202,7 +235,6 @@ export function deleteRows(
 	const gone = rows.slice(from, to + 1);
 	resize(frame, -gone.reduce((sum, tr) => sum + (int(tr, 'h') ?? 0), 0));
 	for (const tr of gone) removeNode(tr);
-	deck.pkg.touch(part);
 	return gone.length;
 }
 
@@ -227,7 +259,9 @@ function rowHeight(cells: string[], widths: number[], size: number): number {
 
 /** Whether a table still ends on its slide, going by the text in it. */
 export function tableFits(deck: Deck, part: string, id: number): boolean {
-	const { frame, rows } = tableOf(deck, part, id);
+	const [table] = tablesOf(deck, part, id);
+	if (!table) return true;
+	const { frame, rows } = table;
 	const tbl = rows[0]?.parentNode as Element | undefined;
 	const grid = tbl ? kid(tbl, 'a:tblGrid') : null;
 	const widths = (grid ? kids(grid, 'a:gridCol') : []).map(

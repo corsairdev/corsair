@@ -20,7 +20,7 @@ export {
 	readPicture,
 } from './images';
 export { MAX_PPTX_BYTES, PPTX_MIME } from './package';
-export { EMU, shapeById } from './shapes';
+export { copiesOf, EMU, hasText, shapeById } from './shapes';
 export type { SlideContent } from './slides';
 export {
 	addSlide,

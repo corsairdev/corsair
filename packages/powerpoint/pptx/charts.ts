@@ -117,5 +117,8 @@ function points(el: Element | null): {
 		// Categories in levels (quarter within year) give one index several labels.
 		values[at] = values[at] ? `${value} ${values[at]}` : value;
 	}
-	return { values, more };
+	// Blanks at the end have no point, only the count tells of them.
+	const count = int(below(el, 'c:ptCount')[0] ?? null, 'val') ?? 0;
+	while (values.length < Math.min(count, MAX_POINTS)) values.push(null);
+	return { values, more: more || count > MAX_POINTS };
 }

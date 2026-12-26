@@ -10,12 +10,14 @@ import {
 	addTable,
 	addTextBox,
 	containIn,
+	copiesOf,
 	deleteRows,
 	deleteShape,
 	deleteSlide,
 	duplicateSlide,
 	EMU,
 	fitText,
+	hasText,
 	MAX_IMAGE_BYTES,
 	moveSlide,
 	naturalSize,
@@ -257,10 +259,13 @@ export function applyEdits(
 				const part = at(edit.slide);
 				const { el } = shapeById(deck, part, edit.shape);
 				deck.reserve(edit.text.length);
+				const copies = copiesOf(el, hasText);
 				let fits = true;
 				const changed = differs(el, () => {
-					writeText(deck, part, el, textOnly(edit.text));
-					fits = fitText(deck, part, el);
+					for (const copy of copies) {
+						writeText(deck, part, copy, textOnly(edit.text));
+						fits = fitText(deck, part, copy) && fits;
+					}
 				});
 				return { changed, part, ...crowded(fits) };
 			}
