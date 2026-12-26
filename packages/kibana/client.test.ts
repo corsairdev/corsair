@@ -103,7 +103,7 @@ describe('Kibana API client', () => {
 		);
 	});
 
-	it('sends body only on POST/PUT/PATCH, never on GET/DELETE', async () => {
+	it('sends body on POST/PUT/PATCH/DELETE, never on GET', async () => {
 		await makeKibanaRequest('api/status', BASE, 'k', {
 			method: 'GET',
 			body: { attributes: { title: 'T' } },
@@ -167,5 +167,34 @@ describe('Kibana API client', () => {
 			'k',
 		);
 		expect(res.name).toBe('kibana-node-1');
+	});
+});
+
+describe('makeKibanaRequest body forwarding', () => {
+	beforeEach(() => {
+		jest.clearAllMocks();
+		mockRequest.mockResolvedValue({ ok: true });
+	});
+
+	it.each(['POST', 'PUT', 'PATCH', 'DELETE'] as const)(
+		'sends the body on %s',
+		async (method) => {
+			const body = { force: true };
+			await makeKibanaRequest('api/fleet/agents/delete', BASE, 'raw-key-value', {
+				method,
+				body,
+			});
+
+			expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({ method, body });
+		},
+	);
+
+	it('does not send a body on GET', async () => {
+		await makeKibanaRequest('api/status', BASE, 'raw-key-value', {
+			method: 'GET',
+			body: { a: 1 },
+		});
+
+		expect(mockRequest.mock.calls[0]?.[1].body).toBeUndefined();
 	});
 });
