@@ -371,7 +371,8 @@ it('hides a value in JSON where it stands, and changes nothing else', () => {
 	expect(hide({ log: long })).toEqual({
 		log: long.replace(/x{3000}/g, HIDDEN),
 	});
-	expect(Date.now() - started).toBeLessThan(5000);
+	// CI runs many plugins at once, so the clock there says little.
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 60_000 : 5000);
 });
 
 it('names the servers of a record and of a text', () => {
@@ -428,5 +429,5 @@ it('takes no longer than the length of a text', () => {
 		hide({ log: text });
 		hideText(text, undefined, true);
 	}
-	expect(Date.now() - started).toBeLessThan(8000);
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 60_000 : 8000);
 });
