@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { blogPost } from '@/db/blog-schema';
+import { draftJson, draftOf, postFromVersion } from './blog-draft';
+import { readPost, toFile } from './blog-file';
 import {
+	ImagesMissing,
 	imageName,
 	imageNamesOf,
 	isSaved,
 	mayPreview,
 	mayPublish,
 	parsePostInput,
-	postFromVersion,
 	previewPath,
 	refusal,
 	toPostInput,
@@ -44,8 +46,17 @@ function row(
 		coverImage: null,
 		coverAlt: null,
 		shareImage: null,
+		draft: null,
 		...change,
 	};
+}
+
+/** A live post with a draft next to it, as the database gives it back. */
+function withDraft(change: Partial<typeof blogPost.$inferSelect> = {}) {
+	const draft = draftJson(
+		row({ title: 'Oura MCP, better', status: 'draft', ...change }),
+	);
+	return row({ draft: JSON.parse(JSON.stringify(draft)) });
 }
 
 function request(authorization?: string) {
@@ -187,21 +198,112 @@ describe('refusal', () => {
 		assert.match(refusal('update', edit, undefined) ?? '', /no post/);
 		assert.match(
 			refusal('update', { ...edit, version: undefined }, stored) ?? '',
-			/Pull/,
+			/Get "oura-mcp" first/,
 		);
 	});
 
-	it('refuses an edit of a post that changed since it was pulled', () => {
+	it('refuses an edit of a post that changed since, or got a draft', () => {
 		// The "Updated" date stays the same through a small fix.
 		const newer = row({ title: 'Oura MCP, fixed' });
 		assert.match(refusal('update', edit, newer) ?? '', /changed after/);
+		assert.match(refusal('update', edit, withDraft()) ?? '', /changed after/);
+		const other = withDraft({ title: 'Oura MCP, other' });
+		const ofDraft = { ...stored, version: versionOf(withDraft()) };
+		assert.equal(refusal('update', ofDraft, withDraft()), null);
+		assert.match(refusal('update', ofDraft, other) ?? '', /changed after/);
+	});
+});
+
+describe('draftOf', () => {
+	it('gives the draft of a live post as a post, dates as dates', () => {
+		assert.equal(draftOf(row()), null);
+		assert.deepEqual(
+			draftOf(withDraft()),
+			row({ title: 'Oura MCP, better', status: 'draft' }),
+		);
 	});
 
-	it('never takes a live post down', () => {
-		const toDraft = { ...edit, status: 'draft' as const };
-		assert.match(refusal('update', toDraft, stored) ?? '', /down/);
-		const draftEdit = { ...draft, version: versionOf(draft) };
-		assert.equal(refusal('update', draftEdit, draft), null);
+	it('is what an editor gets, under the version of post and draft', () => {
+		const stored = withDraft();
+		const { title, status, version } = toPostInput(stored);
+		assert.deepEqual([title, status], ['Oura MCP, better', 'draft']);
+		assert.equal(version, versionOf(stored));
+		assert.notEqual(version, versionOf(row()));
+	});
+});
+
+describe('readPost', () => {
+	const file = `---
+slug: oura-mcp
+title: Oura MCP
+description: Connect Oura to Claude.
+updatedAt: 2026-12-02T10:00:00.000Z
+coverImage: ./cover.png
+---
+
+Hello.
+
+![Setup](./setup.png)
+`;
+	const images = {
+		'./cover.png': '/blog-images/cover.png',
+		'./setup.png': '/blog-images/setup.png',
+	};
+	const sent = { file, name: 'oura-mcp', images, status: 'draft' };
+
+	it('takes a file, and the status it is sent with', () => {
+		const read = readPost(sent);
+		assert.equal(read.status, 'draft');
+		assert.equal(read.updatedAt?.toISOString(), '2026-12-02T10:00:00.000Z');
+		assert.deepEqual(imageNamesOf(read), ['cover.png', 'setup.png']);
+		const live = readPost({ ...sent, status: 'published', newDate: true });
+		assert.deepEqual([live.status, live.updatedAt], ['published', null]);
+	});
+
+	it('names every picture that is still to be uploaded', () => {
+		assert.throws(
+			() => readPost({ ...sent, images: {} }),
+			(error) => {
+				assert.ok(error instanceof ImagesMissing);
+				assert.deepEqual(error.images, ['./cover.png', './setup.png']);
+				return true;
+			},
+		);
+	});
+
+	it('takes the title from the text and the address from the file name', () => {
+		const short = '---\ndescription: Short.\n---\n# Oura MCP\n\nHello.\n';
+		const read = readPost({ ...sent, file: short, name: 'oura-guide' });
+		assert.deepEqual([read.slug, read.title], ['oura-guide', 'Oura MCP']);
+		assert.equal(read.body.length, 1);
+	});
+
+	it('says what is wrong with the top of a file, and runs nothing in it', () => {
+		const top = (text: string) => () => readPost({ ...sent, file: text });
+		assert.throws(top('Hello.'), /two --- lines/);
+		assert.throws(top('---js\n{}\n---\nHello.'), /two --- lines/);
+		assert.throws(top('---\ntitle: "a\n---\nHello.'), /can't be read/);
+		assert.throws(top('---\nmetatitle: x\n---\nHello.'), /metatitle/);
+		assert.throws(top('---\njust words\n---\nHello.'), /description/);
+	});
+
+	it('gives back the file a post was made from', () => {
+		const stored = row({
+			title: 'Oura: "MCP" #1',
+			faqs: [{ question: 'Free?', answer: 'Yes: free.' }],
+		});
+		const text = toFile(toPostInput(stored));
+		assert.doesNotMatch(text, /status:/);
+		const { version, ...read } = readPost({
+			...sent,
+			file: text,
+			status: 'published',
+		});
+		assert.equal(version, versionOf(stored));
+		assert.equal(
+			isSaved({ ...stored, ...read } as typeof stored, stored),
+			true,
+		);
 	});
 });
 
@@ -255,6 +357,13 @@ describe('toPostInput', () => {
 });
 
 describe('postFromVersion', () => {
+	it('reads the draft of a live post, which the trigger keeps as it is', () => {
+		const { draft } = withDraft();
+		assert.equal(draft?.live, true);
+		assert.equal(draft?.meta_title, null);
+		assert.deepEqual(postFromVersion(draft), draftOf(withDraft()));
+	});
+
 	it('reads the JSON the trigger keeps as the row it was made from', () => {
 		const stored = row({ metaTitle: 'Oura MCP for Claude' });
 		// What to_jsonb() writes for that row.
