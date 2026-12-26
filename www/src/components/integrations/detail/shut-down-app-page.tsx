@@ -1,4 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { IntegrationFaqSection } from '@/components/integrations/detail/integration-faq-section';
@@ -66,7 +65,6 @@ export function ShutDownAppPage({
 									<span>Connect</span>{' '}
 									<span translate="no">{replacement.name}</span>
 								</span>
-								<ArrowRight size={16} weight="bold" aria-hidden />
 							</TrackedLink>
 							<Link
 								href={app.compareHref}
