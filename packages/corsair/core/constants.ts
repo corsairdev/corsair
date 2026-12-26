@@ -1647,6 +1647,7 @@ export const BaseProviders = [
 	'splunk',
 	'spondyr',
 	'spoki',
+	'spoonacular',
 	'spotlightr',
 	'spotify',
 	'spreaker',
@@ -3610,6 +3611,7 @@ export const ProviderDisplayNames = {
 	splunk: 'Splunk',
 	spondyr: 'Spondyr',
 	spoki: 'Spoki',
+	spoonacular: 'spoonacular',
 	spotlightr: 'Spotlightr',
 	spotify: 'Spotify',
 	spreaker: 'Spreaker',
@@ -5580,6 +5582,7 @@ export type AllProviders =
 	| 'splunk'
 	| 'spondyr'
 	| 'spoki'
+	| 'spoonacular'
 	| 'spotlightr'
 	| 'spotify'
 	| 'spreaker'
