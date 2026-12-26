@@ -5,6 +5,7 @@ import {
 	connectProblems,
 	needsKey,
 	offeredAuthTypes,
+	offersSignIn,
 	readConnect,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
@@ -23,6 +24,7 @@ const plugin = {
 		},
 		{ shortPath: 'items.create', riskLevel: 'write' },
 	],
+	signIn: true,
 };
 const problems = (connect: unknown) => connectProblems(connect, plugin);
 
@@ -84,6 +86,7 @@ it("takes where to get the key, and refuses a link or steps a form can't show", 
 	const oauthOnly = {
 		auth: [{ authType: 'oauth_2', accountFields: [] }],
 		api: [],
+		signIn: true,
 	};
 	assert.match(
 		connectProblems({ key_help: help }, oauthOnly).join(),
@@ -102,11 +105,23 @@ it('takes a note to read before a sign-in, for an app that has one', () => {
 	const keyOnly = {
 		auth: [{ authType: 'api_key', accountFields: ['api_key'] }],
 		api: [],
+		signIn: false,
 	};
 	assert.match(
 		connectProblems({ sign_in_note: note }, keyOnly).join(),
 		/for a sign-in, and there is none/,
 	);
+	// The docs pass only the key types, for an app that also signs people in (Wave).
+	assert.deepEqual(
+		connectProblems({ sign_in_note: note }, { ...keyOnly, signIn: true }),
+		[],
+	);
+	const offers = (types: string) =>
+		offersSignIn(`type O = { authType?: PickAuth<${types}> };`, []);
+	assert.equal(offers("'api_key' | 'managed'"), true);
+	assert.equal(offers("'api_key' | 'oauth_2'"), true);
+	assert.equal(offers("'api_key'"), false);
+	assert.equal(offersSignIn('no auth types here', ['oauth_2']), true);
 });
 
 it('refuses a field or a setting there is none of', () => {

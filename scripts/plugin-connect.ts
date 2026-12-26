@@ -162,6 +162,20 @@ export function offeredAuthTypes(source: string): string[][] {
 	return offered;
 }
 
+/**
+ * Whether people can sign in to the app, with Corsair's OAuth app or their own. Read from the source, because the
+ * catalog and the docs each list fewer types: `managed` is in neither. `fallback` is for a source with no `PickAuth`.
+ */
+export function offersSignIn(
+	source: string,
+	fallback: readonly string[],
+): boolean {
+	const offered = offeredAuthTypes(source).flat();
+	return (offered.length > 0 ? offered : fallback).some((type) =>
+		SIGN_IN_TYPES.includes(type),
+	);
+}
+
 /** The sign-ins the catalog can recommend. `managed_pricing` is Corsair's to offer, so a plugin doesn't recommend it. */
 const RECOMMENDABLE = ['oauth_2', 'api_key', 'bot_token', 'managed'] as const;
 export type RecommendedAuth = (typeof RECOMMENDABLE)[number];
@@ -222,7 +236,8 @@ export function readConnect(yaml: string): unknown {
  */
 export function connectProblems(
 	connect: unknown,
-	plugin: { auth: Auth[]; api: Operation[] },
+	/** `signIn`: what offersSignIn says, as `auth` leaves out the sign-ins that store nothing a form asks for. */
+	plugin: { auth: Auth[]; api: Operation[]; signIn: boolean },
 ): string[] {
 	if (connect === undefined) return [];
 	if (!isMap(connect)) return ['connect must be a mapping'];
@@ -254,7 +269,7 @@ export function connectProblems(
 			problems.push(
 				'connect.sign_in_note must be one line of 300 characters or fewer',
 			);
-		if (!plugin.auth.some((a) => SIGN_IN_TYPES.includes(a.authType)))
+		if (!plugin.signIn)
 			problems.push('connect.sign_in_note is for a sign-in, and there is none');
 	}
 	if (connect.fields !== undefined && !isMap(connect.fields))
