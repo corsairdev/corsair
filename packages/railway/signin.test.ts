@@ -1,0 +1,175 @@
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { railway } from './index';
+import type { AuthType, Sent } from './signin-test-support';
+import {
+	accountDatabase,
+	bearer,
+	FRESH,
+	hub,
+	kek,
+	mockVendor,
+	STORED,
+	saveCredentials,
+} from './signin-test-support';
+
+const TOKEN_URL = 'https://backboard.railway.com/oauth/token';
+
+let cleanup: (() => void) | undefined;
+
+async function connect(
+	authType: AuthType,
+	reply: (sent: Sent) => Response,
+	withHub = true,
+) {
+	const testDb = await accountDatabase('railway');
+	cleanup = () => testDb.cleanup();
+	const corsair = createCorsair({
+		plugins: [
+			railway({
+				authType,
+				// A key in the options must never reach a signed-in connection, and
+				// its token kind says nothing about a sign-in token.
+				...(authType === 'api_key'
+					? {}
+					: { key: 'options-key', tokenKind: 'project' }),
+				permissions: { mode: 'open' },
+			}),
+		],
+		database: testDb.db,
+		kek,
+		...(withHub ? { hub } : {}),
+	});
+	await saveCredentials(corsair.keys.railway, corsair.railway.keys, authType);
+	return { api: corsair.railway.api, ...mockVendor(TOKEN_URL, reply) };
+}
+
+afterEach(() => {
+	jest.restoreAllMocks();
+	cleanup?.();
+	cleanup = undefined;
+});
+
+const refused = () =>
+	Response.json({ errors: [{ message: 'Unauthorized' }] }, { status: 401 });
+const denied = () =>
+	Response.json({
+		data: null,
+		errors: [{ message: 'Not Authorized', path: ['projectDelete'] }],
+	});
+const deleted = () => Response.json({ data: { projectDelete: true } });
+const me = () => Response.json({ data: { me: { id: 'u1', name: 'Ada' } } });
+const whenFresh = (reply: () => Response) => (request: Sent) =>
+	bearer(request) === `Bearer ${FRESH}` ? reply() : refused();
+
+it('keeps the token as the default and describes the Railway sign-in', () => {
+	expect(railway().options?.authType).toBe('api_key');
+	expect(railway().oauthConfig).toEqual({
+		providerName: 'Railway',
+		authUrl: 'https://backboard.railway.com/oauth/auth',
+		tokenUrl: TOKEN_URL,
+		scopes: [
+			'openid',
+			'email',
+			'profile',
+			'offline_access',
+			'workspace:member',
+		],
+		authParams: { prompt: 'consent' },
+		tokenAuthMethod: 'body',
+		requiresRegisteredRedirect: true,
+		pkce: true,
+	});
+});
+
+describe.each(['managed', 'oauth_2'] as const)('signed in (%s)', (authType) => {
+	it('sends the token as Bearer, never the key', async () => {
+		const { api, sent, renewals } = await connect(authType, me);
+		await api.me.get({});
+		expect(sent.map(bearer)).toEqual([`Bearer ${STORED.token}`]);
+		expect(sent[0]?.headers.get('project-access-token')).toBeNull();
+		expect(renewals).toHaveLength(0);
+	});
+
+	it('renews once on a 401 and repeats only that mutation', async () => {
+		const { api, sent, renewals } = await connect(authType, whenFresh(deleted));
+		await expect(api.projects.delete({ id: 'p1' })).resolves.toBe(true);
+		expect(sent.map(bearer)).toEqual([
+			`Bearer ${STORED.token}`,
+			`Bearer ${FRESH}`,
+		]);
+		expect(sent[1]?.body).toBe(sent[0]?.body);
+		expect(renewals).toHaveLength(1);
+	});
+
+	it('stops after a second 401, for reads and writes', async () => {
+		const { api, sent, renewals } = await connect(authType, refused);
+		await expect(api.projects.delete({ id: 'p1' })).rejects.toMatchObject({
+			status: 401,
+		});
+		expect(sent).toHaveLength(2);
+		await expect(api.me.get({})).rejects.toMatchObject({ status: 401 });
+		expect(sent).toHaveLength(4);
+		expect(renewals).toHaveLength(2);
+	});
+
+	it('says to use a token when Railway refuses the access', async () => {
+		const { api, sent } = await connect(authType, denied);
+		await expect(api.projects.delete({ id: 'p1' })).rejects.toMatchObject({
+			name: 'RailwayGraphQLError',
+			status: 403,
+			message: expect.stringMatching(
+				/Not Authorized\. .*connect with a Railway API token instead/,
+			),
+		});
+		// A refusal is not an expired token: nothing is sent twice.
+		expect(sent).toHaveLength(1);
+	});
+});
+
+it('without Hub, renews with your own app through the token endpoint', async () => {
+	const { api, renewals } = await connect('oauth_2', whenFresh(deleted), false);
+	await api.projects.delete({ id: 'p1' });
+	expect(renewals[0]?.url).toBe(TOKEN_URL);
+	expect(Object.fromEntries(new URLSearchParams(renewals[0]?.body))).toEqual({
+		grant_type: 'refresh_token',
+		refresh_token: 'old-refresh',
+		client_id: 'own-client',
+		client_secret: 'own-secret',
+	});
+});
+
+it('sends a stored token as before, never renews it and adds no hint', async () => {
+	const { api, sent, renewals } = await connect('api_key', (request) =>
+		request.body.includes('projectDelete') ? denied() : refused(),
+	);
+	await expect(api.me.get({})).rejects.toMatchObject({ status: 401 });
+	await expect(api.projects.delete({ id: 'p1' })).rejects.toMatchObject({
+		message: 'Railway 403: Not Authorized',
+	});
+	expect(sent.map(bearer)).toEqual([
+		`Bearer ${STORED.key}`,
+		`Bearer ${STORED.key}`,
+	]);
+	expect(renewals).toHaveLength(0);
+});
+
+it('asks to connect when a sign-in has no token, even with a key in the options', async () => {
+	const ctx = {
+		authType: 'managed',
+		tenantId: 'default',
+		hub,
+		keys: {
+			get_access_token: async () => null,
+			get_refresh_token: async () => null,
+			get_expires_at: async () => null,
+			get_api_key: async () => STORED.key,
+		},
+	};
+	await expect(
+		// The fake context only has the fields the key builder and core read.
+		railway({ authType: 'managed', key: 'options-key' }).keyBuilder?.(
+			ctx as never,
+			'endpoint',
+		),
+	).rejects.toBeInstanceOf(AuthMissingError);
+});

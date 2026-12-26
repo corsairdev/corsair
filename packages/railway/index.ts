@@ -5,12 +5,14 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	OAuthConfig,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { RailwayTokenKind } from './client';
 import { tryGetStoredKey } from './client';
 import {
@@ -26,7 +28,11 @@ import { errorHandlers } from './error-handlers';
 import { RailwaySchema } from './schema';
 
 export type RailwayPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: a Railway token. `managed`: sign in with Railway through
+	 * Corsair. `oauth_2`: sign in through your own Railway OAuth app.
+	 */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * A Railway token from railway.com/account/tokens: an account token (every
 	 * workspace the user is in) or a workspace token (one workspace). A project
@@ -35,7 +41,8 @@ export type RailwayPluginOptions = {
 	key?: string;
 	/**
 	 * How the token is sent: `account` and `workspace` (the default) as
-	 * `Authorization: Bearer`, `project` as `Project-Access-Token`.
+	 * `Authorization: Bearer`, `project` as `Project-Access-Token`. A sign-in
+	 * ignores this: its token always goes as `Authorization: Bearer`.
 	 */
 	tokenKind?: RailwayTokenKind;
 	hooks?: InternalRailwayPlugin['hooks'];
@@ -46,7 +53,26 @@ export type RailwayPluginOptions = {
 // Workspace, project, environment and service ids are per-call inputs.
 export const railwayAuthConfig = {
 	api_key: {},
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/**
+ * Login with Railway (OAuth 2.0, PKCE): https://docs.railway.com/integrations/oauth.
+ * - `offline_access` with `prompt=consent` is what returns a refresh token.
+ * - `email` and `profile` are needed to list the workspaces the person chose.
+ * - `workspace:member` is member access to those workspaces, not admin.
+ */
+const RAILWAY_OAUTH = {
+	providerName: 'Railway',
+	authUrl: 'https://backboard.railway.com/oauth/auth',
+	tokenUrl: 'https://backboard.railway.com/oauth/token',
+	scopes: ['openid', 'email', 'profile', 'offline_access', 'workspace:member'],
+	authParams: { prompt: 'consent' },
+	tokenAuthMethod: 'body',
+	requiresRegisteredRedirect: true,
+	pkce: true,
+} satisfies OAuthConfig;
 
 export type RailwayContext = CorsairPluginContext<
 	typeof RailwaySchema,
@@ -108,6 +134,7 @@ export function railway<const T extends RailwayPluginOptions>(
 	return {
 		id: 'railway',
 		authConfig: railwayAuthConfig,
+		oauthConfig: RAILWAY_OAUTH,
 		schema: RailwaySchema,
 		options: options,
 		hooks: options.hooks,
@@ -131,6 +158,17 @@ export function railway<const T extends RailwayPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: RailwayKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// A sign-in never falls back to a key from the options.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'railway');
+			}
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'railway',
+					tokenUrl: RAILWAY_OAUTH.tokenUrl,
+					tokenAuthMethod: RAILWAY_OAUTH.tokenAuthMethod,
+				});
+			}
 			if (options.key) return options.key;
 			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			// No key configured: AuthMissingError makes core ask the tenant to connect.

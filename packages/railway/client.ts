@@ -5,6 +5,8 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { RailwayCaller } from './signin';
+import { isSignedIn, withRenewal } from './signin';
 
 /**
  * Railway's public GraphQL API: one endpoint,
@@ -44,8 +46,7 @@ export async function tryGetStoredKey(
 }
 
 /** What a call needs from the endpoint context. */
-export type RailwayCallContext = {
-	key: string;
+export type RailwayCallContext = RailwayCaller & {
 	options: { tokenKind?: RailwayTokenKind };
 };
 
@@ -153,12 +154,40 @@ export function graphqlStatus(messages: readonly string[]): number {
 	return 400;
 }
 
+const SIGN_IN_ACCESS =
+	'This connection signed in with Railway, which gives member access to the workspaces chosen at sign-in. For account, token, billing and workspace admin operations, connect with a Railway API token instead.';
+
+/**
+ * Sends one GraphQL request, renewing an expired sign-in token once, and
+ * returns `data`. A refusal says what a sign-in can't reach.
+ */
+export async function makeRailwayRequest(
+	ctx: RailwayCallContext,
+	call: RailwayGraphQLRequest,
+	// `unknown` because `data` is parsed by the operation's output schema.
+): Promise<Record<string, unknown>> {
+	try {
+		return await withRenewal(ctx, (key) =>
+			sendRailwayRequest({ ...ctx, key }, call),
+		);
+	} catch (error) {
+		if (
+			isSignedIn(ctx) &&
+			(error instanceof RailwayGraphQLError || error instanceof ApiError) &&
+			error.status === 403
+		) {
+			error.message = `${error.message}. ${SIGN_IN_ACCESS}`;
+		}
+		throw error;
+	}
+}
+
 /**
  * Sends one GraphQL request through core's transport (which retries a 429
  * three times and raises `ApiError` for an HTTP error) and returns `data`.
  * A 200 with `errors` throws RailwayGraphQLError.
  */
-export async function makeRailwayRequest(
+async function sendRailwayRequest(
 	ctx: RailwayCallContext,
 	call: RailwayGraphQLRequest,
 	// `unknown` because `data` is parsed by the operation's output schema.
@@ -174,7 +203,11 @@ export async function makeRailwayRequest(
 		TIMEOUT: Math.ceil(call.timeoutMs ?? RAILWAY_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
-			...railwayAuthHeaders(ctx.key, ctx.options?.tokenKind),
+			// `tokenKind` describes a pasted token; a sign-in token is a Bearer token.
+			...railwayAuthHeaders(
+				ctx.key,
+				isSignedIn(ctx) ? undefined : ctx.options?.tokenKind,
+			),
 		},
 	} satisfies OpenAPIConfig;
 	const requestOptions: ApiRequestOptions = {
