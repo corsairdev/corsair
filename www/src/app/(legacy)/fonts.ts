@@ -1,23 +1,23 @@
-import { Aleo, Azeret_Mono, Host_Grotesk } from 'next/font/google';
+import localFont from 'next/font/local';
 
-// Shared by the legacy root layout and the global 404, which renders outside it.
-export const hostGrotesk = Host_Grotesk({
-	subsets: ['latin'],
-	weight: ['300', '400', '500', '600'],
+// Variable fonts from google/fonts, converted to WOFF2 with their full character sets.
+export const hostGrotesk = localFont({
+	src: './fonts/HostGrotesk.woff2',
+	weight: '300 600',
 	variable: '--font-landing-sans',
 	display: 'swap',
 });
 
-export const aleo = Aleo({
-	subsets: ['latin'],
-	weight: ['300'],
+export const aleo = localFont({
+	src: './fonts/Aleo.woff2',
+	weight: '300',
 	variable: '--font-landing-serif',
 	display: 'swap',
 });
 
-export const azeretMono = Azeret_Mono({
-	subsets: ['latin'],
-	weight: ['300', '500'],
+export const azeretMono = localFont({
+	src: './fonts/AzeretMono.woff2',
+	weight: '300 500',
 	variable: '--font-landing-mono',
 	display: 'swap',
 });
