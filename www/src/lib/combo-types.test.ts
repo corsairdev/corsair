@@ -172,6 +172,11 @@ describe('INDEXABLE_COMBOS', () => {
 			isIndexableCombo({ slugA: 'canny', slugB: 'intercom' }),
 			false,
 		);
+		// TwitterAPI.io closed, so nobody can connect the pair.
+		assert.equal(
+			isIndexableCombo({ slugA: 'twitterapiio', slugB: 'slack' }),
+			false,
+		);
 		for (const key of INDEXABLE_COMBOS) {
 			assert.match(key, /^[a-z0-9]+\/[a-z0-9]+$/);
 		}

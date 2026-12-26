@@ -231,7 +231,6 @@ export const INDEXABLE_COMBOS: ReadonlySet<string> = new Set([
 	'stripe/notion',
 	'telegram/slack',
 	'twilio/salesforce',
-	'twitterapiio/slack',
 	'typeform/airtable',
 	'vapi/hubspot',
 	'vercel/stripe',
