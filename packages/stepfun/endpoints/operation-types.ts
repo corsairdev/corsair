@@ -35,7 +35,7 @@ export type StepfunOperationId = (typeof STEPFUN_OPERATION_IDS)[number];
 export type StepfunOperationInputs = {
 	'account.get': Record<string, never>;
 	'audio.generate': {
-		model: 'stepaudio-3-gen-preview';
+		model: 'stepaudio-3-gen';
 		task: 'text_to_audio';
 		roles?: Array<{
 			name?: string;
@@ -203,7 +203,7 @@ export type StepfunOperationInputs = {
 	};
 	'music.submit': {
 		task: 'text_to_music' | 'music_cover' | 'vocal_to_music';
-		model_id: 'stepaudio-3-music-preview';
+		model_id: 'stepaudio-3-music';
 		caption: string;
 		lyrics?: string;
 		instrumental?: boolean;

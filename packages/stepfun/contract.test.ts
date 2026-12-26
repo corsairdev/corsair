@@ -3,7 +3,10 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { originFor } from './client';
 import { stepfunEndpointMeta } from './endpoints/catalog';
 import { StepfunManifestSchema, stepfunManifest } from './endpoints/manifest';
-import { getStepfunOutputSchema } from './endpoints/openapi-schema';
+import {
+	getStepfunInputSchema,
+	getStepfunOutputSchema,
+} from './endpoints/openapi-schema';
 import type { StepfunContext, StepfunOperationId } from './index';
 import { createStepfunOperation, stepfun } from './index';
 import type { Echo } from './privacy';
@@ -122,7 +125,7 @@ it('uses the stored credential and uses the default option when storage is empty
 it('submits and polls a music task without replaying a rejected creation', async () => {
 	const task = {
 		task: 'text_to_music',
-		model_id: 'stepaudio-3-music-preview',
+		model_id: 'stepaudio-3-music',
 		caption: 'Instrumental piano',
 		instrumental: true,
 	} as const;
@@ -154,7 +157,7 @@ it('validates music constraints and rejects an empty read response', async () =>
 	await expect(
 		createStepfunOperation('music.submit')(ctx, {
 			task: 'music_cover',
-			model_id: 'stepaudio-3-music-preview',
+			model_id: 'stepaudio-3-music',
 			caption: 'Jazz version',
 		}),
 	).rejects.toThrow('requires lyrics and song_audio');
@@ -182,7 +185,7 @@ it('keeps a provider 2xx receipt separate when there is no usable task id', asyn
 	await expect(
 		createStepfunOperation('music.submit')(ctx, {
 			task: 'text_to_music',
-			model_id: 'stepaudio-3-music-preview',
+			model_id: 'stepaudio-3-music',
 			caption: 'Quiet piano',
 		}),
 	).resolves.toEqual({ ok: true, status: 200, body: {} });
@@ -222,7 +225,7 @@ it('passes the documented pronunciation object and keeps the music quota type', 
 	await expect(
 		createStepfunOperation('music.submit')(ctx, {
 			task: 'text_to_music',
-			model_id: 'stepaudio-3-music-preview',
+			model_id: 'stepaudio-3-music',
 			caption: 'Quiet piano',
 		}),
 	).rejects.toMatchObject({
@@ -301,4 +304,28 @@ it('retries documented transient 429 reads and surfaces quota exhaustion immedia
 		body: { error: { type: 'member_project_credit_limit_exceeded' } },
 	});
 	expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('takes the released StepAudio 3 IDs, not the preview IDs that stop on 2026-12-31', () => {
+	const audio = { task: 'text_to_audio', instruction: 'Rain on a roof' };
+	const music = { task: 'text_to_music', caption: 'Quiet piano' };
+	const accepts = (id: StepfunOperationId, input: object) =>
+		getStepfunInputSchema(id).safeParse(input).success;
+	for (const [suffix, accepted] of [
+		['', true],
+		['-preview', false],
+	] as const) {
+		expect(
+			accepts('audio.generate', {
+				...audio,
+				model: `stepaudio-3-gen${suffix}`,
+			}),
+		).toBe(accepted);
+		expect(
+			accepts('music.submit', {
+				...music,
+				model_id: `stepaudio-3-music${suffix}`,
+			}),
+		).toBe(accepted);
+	}
 });
