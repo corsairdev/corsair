@@ -156,7 +156,7 @@ const slideContentShape = {
 		.max(2000)
 		.optional()
 		.describe(
-			'For an opening slide: the line under the title. On a slide with other content it becomes the first line of its text.',
+			'For an opening slide: the line under the title. On a slide with other content it becomes the first line of its text, unless you name a layout that has a place for a subtitle.',
 		),
 	body: z
 		.string()
@@ -706,7 +706,9 @@ const FilesReadInputSchema = z.strictObject({ file: FileSchema, ...readShape });
 const FilesReadResponseSchema = z.object({
 	filename: z.string(),
 	...deckOutput,
-	comments: z.array(CommentSchema),
+	comments: z
+		.array(CommentSchema)
+		.describe('The comments on the slides returned.'),
 });
 const FilesCreateInputSchema = z.strictObject({
 	...deckShape,

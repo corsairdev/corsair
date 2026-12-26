@@ -58,10 +58,11 @@ export function trimAnimations(
 	removeSteps(root, (target) => {
 		if (target.getAttribute('spid') !== id) return false;
 		const range = kid(target, 'p:txEl');
-		const past = (name: 'p:pRg' | 'p:charRg', length: number) => {
-			const end = int(kid(range, name), 'end');
-			return end !== null && end >= length;
-		};
-		return past('p:pRg', text.paragraphs) || past('p:charRg', text.characters);
+		const endOf = (name: 'p:pRg' | 'p:charRg') =>
+			int(kid(range, name), 'end') ?? -1;
+		// A paragraph range ends at its last paragraph, a character range behind its last character.
+		return (
+			endOf('p:pRg') >= text.paragraphs || endOf('p:charRg') > text.characters
+		);
 	});
 }

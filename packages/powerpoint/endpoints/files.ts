@@ -4,7 +4,7 @@ import { PowerPointAPIError } from '../client';
 import { Deck, MAX_PPTX_BYTES, PPTX_MIME } from '../pptx';
 import { applyEdits, asPluginError, picturesOfEdits } from './apply';
 import { buildDeck } from './presentations';
-import { allComments, readDeck } from './read';
+import { commentsOf, readDeck } from './read';
 import type { PowerPointEndpointInputs } from './types';
 
 // Presentations that are not in anyone's OneDrive: one the person attached,
@@ -48,7 +48,7 @@ export const read: PowerPointEndpoints['filesRead'] = async (_ctx, input) => {
 		return {
 			filename,
 			...readDeck(deck, input),
-			comments: allComments(deck),
+			comments: commentsOf(deck, input),
 		};
 	} catch (error) {
 		throw asPluginError(error);

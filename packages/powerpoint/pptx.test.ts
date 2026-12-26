@@ -1019,6 +1019,15 @@ describe('comments', () => {
 		expect(problems(again)).toEqual([]);
 	});
 
+	it('reads comments that many slides point at once', () => {
+		const deck = newDeck({ title: 'A' }, { title: 'B' });
+		addComment(deck, slide(deck, 1), { author: 'Ana', comment: 'x' });
+		const shared = deck.pkg.related(slide(deck, 1), REL.comments) ?? '';
+		deck.pkg.relate(slide(deck, 2), REL.comments, shared);
+		const all = deck.slides().map((part, i) => ({ part, slide: i + 1 }));
+		expect(listComments(deck, all).map((c) => c.slide)).toEqual([1]);
+	});
+
 	it('reads threads, and adds to them in a deck that has some', () => {
 		const deck = newDeck({ title: 'A' });
 		const part = slide(deck, 1);
@@ -1418,6 +1427,7 @@ describe('a shape kept twice for older versions', () => {
 			[group(both), group(both)],
 			// The older copy has only the shape that goes.
 			[both, box(50, 'a')],
+			[group(both), group(box(50, 'a'))],
 		] as const) {
 			const deck = twice(newer, older);
 			const part = slide(deck, 1);
@@ -1528,7 +1538,11 @@ it('changes a chart that two slides share once', () => {
 	expect(deck.view(first, 1).shapes.at(-1)?.chart?.title).toBe('Sales Sales');
 	// On either of its slides it is in reach, and on another one it is not.
 	expect(deck.replaceText('Sales', 'x', { slides: [third] })).toBe(0);
-	expect(deck.replaceText('Sales', 'x', { slides: [second] })).toBe(2);
+	expect(() => deck.replaceText('Sales', 'x', { slides: [second] })).toThrow(
+		'Slides 1, 2 share one chart',
+	);
+	expect(deck.replaceText('Other', 'x', { slides: [second] })).toBe(0);
+	expect(deck.replaceText('Sales', 'x', { slides: [first, second] })).toBe(2);
 });
 
 it('keeps the drawing of a diagram another frame still shows', () => {
@@ -1639,7 +1653,7 @@ it('drops an animation of characters a new text no longer has', () => {
 		patch(deckOf([{ title: 'long title' }]), 'ppt/slides/slide1.xml', (xml) =>
 			xml.replace(
 				'</p:sld>',
-				`<p:timing><p:tnLst><p:par><p:cTn><p:childTnLst>${target(0, 1)}${target(5, 9)}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>`,
+				`<p:timing><p:tnLst><p:par><p:cTn><p:childTnLst>${target(0, 3)}${target(5, 9)}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>`,
 			),
 		),
 	);
@@ -1649,7 +1663,21 @@ it('drops an animation of characters a new text no longer has', () => {
 		below(rootOf(deck.pkg.xml(part)), 'p:charRg').map((el) =>
 			el.getAttribute('end'),
 		),
-	).toEqual(['1']);
+	).toEqual(['3']);
+});
+
+it('gives new text no link from the end of an emptied paragraph', () => {
+	const deck = Deck.open(
+		patch(deckOf([{ title: 'OLD' }]), 'ppt/slides/slide1.xml', (xml) =>
+			xml.replace(
+				'<a:r><a:t>OLD</a:t></a:r>',
+				'<a:endParaRPr sz="900"><a:hlinkClick r:id=""/><a:hlinkMouseOver r:id=""/></a:endParaRPr>',
+			),
+		),
+	);
+	const part = slide(deck, 1);
+	writeText(deck, part, shapeById(deck, part, 2).el, textOnly('new'));
+	expect(deck.pkg.xml(part).toString()).toContain('<a:rPr sz="900"/><a:t>new');
 });
 
 it('quotes nothing of the presentation when its XML is broken', () => {

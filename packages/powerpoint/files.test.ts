@@ -64,6 +64,27 @@ describe('files.read', () => {
 		]);
 	});
 
+	it('gives the comments of the slides on the page', async () => {
+		const { file } = await api().files.edit({
+			file: pitch(),
+			edits: [
+				{ action: 'addComment', slide: 1, comment: 'one' },
+				{ action: 'addComment', slide: 2, comment: 'two' },
+			],
+		});
+		const deck = {
+			base64: file.contentBase64 as string,
+			filename: 'pitch.pptx',
+		};
+		const texts = async (page: object) =>
+			(await api().files.read({ file: deck, ...page })).comments.map(
+				(c) => `${c.slide} ${c.text}`,
+			);
+		expect(await texts({})).toEqual(['1 one', '2 two']);
+		expect(await texts({ maxSlides: 1 })).toEqual(['1 one']);
+		expect(await texts({ fromSlide: 2 })).toEqual(['2 two']);
+	});
+
 	it('takes a Blob from TypeScript', async () => {
 		const blob = new Blob([deckOf([{ title: 'Hi' }])]);
 		// A Blob has no JSON form, so the input type doesn't list it.

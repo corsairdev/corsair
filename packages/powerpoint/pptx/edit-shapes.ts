@@ -128,20 +128,23 @@ const membersOf = (parent: Element): Element[] =>
 			is(el, 'p:contentPart'),
 	);
 
-/** The largest element that holds this shape and no other: a group or a pair of copies left empty goes with it. */
-function wholeOf(el: Element): Element {
+/**
+ * The largest element that holds this shape and no other: a group left empty
+ * goes with it, and so does a pair of copies when it is the newer copy's last.
+ */
+function wholeOf(el: Element, newer: boolean): Element {
 	const parent: Node | null = el.parentNode;
 	if (!isElement(parent)) return el;
 	const pair = parent.parentNode;
 	if (
+		newer &&
 		isElement(pair) &&
 		is(pair, 'mc:AlternateContent') &&
-		// Slides are read from the newer copy, so its shapes are the ones that count.
-		membersOf(kid(pair, 'mc:Choice') ?? parent).length === 1
+		membersOf(parent).length === 1
 	)
-		return wholeOf(pair);
+		return wholeOf(pair, newer);
 	return is(parent, 'p:grpSp') && membersOf(parent).length === 1
-		? wholeOf(parent)
+		? wholeOf(parent, newer)
 		: el;
 }
 
@@ -166,9 +169,11 @@ export function deleteShape(deck: Deck, part: string, id: number): void {
 	const shape = shapeById(deck, part, id);
 	const before = pkg.reachable();
 	const root = rootOf(pkg.xml(part));
-	const whole = wholeOf(shape.el);
+	const whole = wholeOf(shape.el, true);
 	// Taken out of a pair that keeps other shapes, it goes from both copies.
-	const gone = [...new Set(copiesOf(whole).map(wholeOf))];
+	const gone = copiesOf(whole).map((el, i) =>
+		i === 0 ? el : wholeOf(el, false),
+	);
 	const ids = new Set(
 		gone
 			.flatMap((el) => below(el, 'p:cNvPr'))

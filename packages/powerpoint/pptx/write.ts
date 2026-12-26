@@ -227,7 +227,7 @@ function asRunFont(end: Element): Element {
 		if (attr && !attr.namespaceURI) rPr.setAttribute(attr.name, attr.value);
 	}
 	for (const el of kids(end))
-		if (!is(el, 'a:hlinkClick') && !is(el, 'a:extLst'))
+		if (!/^(hlinkClick|hlinkMouseOver|extLst)$/.test(el.localName ?? ''))
 			rPr.appendChild(el.cloneNode(true));
 	return rPr;
 }

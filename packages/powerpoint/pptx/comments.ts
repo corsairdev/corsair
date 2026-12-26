@@ -41,10 +41,27 @@ export function listComments(
 	slides: { part: string; slide: number }[],
 ): CommentView[] {
 	const names = authors(deck);
-	return slides.flatMap(({ part, slide }) => [
-		...classic(deck, part, slide, names.classic),
-		...threaded(deck, part, slide, names.threaded),
-	]);
+	const seen = new Set<string>();
+	/** A slide has comments of its own. A file that gives many slides the same ones is read for the first. */
+	const isNew = (part: string, type: string) => {
+		const comments = deck.pkg.related(part, type);
+		if (!comments || seen.has(comments)) return false;
+		seen.add(comments);
+		return true;
+	};
+	return slides.flatMap(({ part, slide }) => {
+		const found = [
+			...(isNew(part, REL.comments)
+				? classic(deck, part, slide, names.classic)
+				: []),
+			...(isNew(part, REL.threadedComments)
+				? threaded(deck, part, slide, names.threaded)
+				: []),
+		];
+		// One slide's comments in memory at a time.
+		deck.pkg.settle();
+		return found;
+	});
 }
 
 function authors(deck: Deck): {

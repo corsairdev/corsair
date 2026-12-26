@@ -379,6 +379,7 @@ export class Deck {
 			let changed = false;
 			list.forEach((r, i) => {
 				if (!covers(r, place)) return;
+				this.checkShared(r, place, p, patterns[i] as RegExp);
 				const n = replaceInParagraph(p, patterns[i] as RegExp, (match) => {
 					this.reserve(r.replace.length - match[0].length);
 					return r.replace;
@@ -393,6 +394,24 @@ export class Deck {
 			return changed;
 		});
 		return done;
+	}
+
+	/** Refuses to change a chart or diagram for one slide when a slide that was not named shows the same one. */
+	private checkShared(
+		{ slides }: Scope,
+		place: Place,
+		p: Element,
+		pattern: RegExp,
+	): void {
+		if (!slides || place.slides.every((slide) => slides.includes(slide)))
+			return;
+		pattern.lastIndex = 0;
+		if (!pattern.test(paragraphText(p))) return;
+		const order = this.slides();
+		const numbers = place.slides.map((slide) => order.indexOf(slide) + 1);
+		throw new PptxFormatError(
+			`Slides ${numbers.join(', ')} share one chart or diagram with that text, so it cannot change on some of them only. Name all of them, or leave slides out.`,
+		);
 	}
 
 	/** Replaces every match of `find`, and returns how many there were. */

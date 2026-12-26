@@ -31,9 +31,19 @@ export function readDeck(
 	};
 }
 
-export function allComments(deck: Deck) {
+/** The comments on a deck's slides, or on those of one page of a read. */
+export function commentsOf(
+	deck: Deck,
+	page: { fromSlide?: number; maxSlides?: number } = {
+		maxSlides: Number.POSITIVE_INFINITY,
+	},
+) {
+	const from = (page.fromSlide ?? 1) - 1;
 	return listComments(
 		deck,
-		deck.slides().map((part, i) => ({ part, slide: i + 1 })),
+		deck
+			.slides()
+			.map((part, i) => ({ part, slide: i + 1 }))
+			.slice(from, from + (page.maxSlides ?? DEFAULT_MAX_SLIDES)),
 	);
 }

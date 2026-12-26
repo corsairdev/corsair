@@ -15,7 +15,7 @@ import {
 import { createDeck, Deck, MAX_PPTX_BYTES, PPTX_MIME } from '../pptx';
 import { applyEdits, asPluginError, picturesOfSlides, slidesOf } from './apply';
 import { editPresentation, targetOf } from './edit';
-import { allComments, readDeck } from './read';
+import { commentsOf, readDeck } from './read';
 import type { DeckInput, PresentationRef } from './types';
 
 export const list: PowerPointEndpoints['presentationsList'] = async (
@@ -295,7 +295,7 @@ export const listComments: PowerPointEndpoints['commentsList'] = async (
 ) => {
 	try {
 		const { ref, deck } = await openPresentation(ctx.key, targetOf(input));
-		const comments = allComments(deck);
+		const comments = commentsOf(deck);
 		await logEventFromContext(
 			ctx,
 			'powerpoint.comments.list',
