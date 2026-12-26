@@ -391,7 +391,7 @@ await corsair.minimax.api.files.delete({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `file_id` | `number` | Yes | — |
-| `purpose` | `voice_clone \| prompt_audio \| t2a_async \| t2a_async_input \| video_generation \| video_generation_input \| image_generation_input` | Yes | — |
+| `purpose` | `voice_clone \| prompt_audio \| t2a_async \| t2a_async_input \| video_generation \| video_understanding \| video_generation_input \| image_generation_input` | Yes | — |
 
 
 
@@ -472,7 +472,7 @@ await corsair.minimax.api.files.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `purpose` | `voice_clone \| prompt_audio \| t2a_async_input \| video_generation_input \| image_generation_input` | Yes | — |
+| `purpose` | `voice_clone \| prompt_audio \| t2a_async_input \| video_understanding \| video_generation_input \| image_generation_input` | Yes | — |
 
 
 
@@ -620,7 +620,7 @@ string | {
 
 ```text
 {
-  file_id?: number,
+  file_id: number,
   bytes?: number,
   created_at?: number,
   filename?: string,
@@ -735,7 +735,7 @@ await corsair.minimax.api.image.edit({});
 | `area` | `1K \| 2K \| 4K` | No | Defaults to 4K |
 | `n` | `number` | No | Defaults to 1 |
 | `output_format` | `png \| jpeg \| jpg \| webp` | No | — |
-| `response_format` | `url \| b64_json` | No | — |
+| `response_format` | `url \| b64_json` | No | Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K |
 | `output_compression` | `number` | No | — |
 
 <AccordionGroup>
@@ -905,7 +905,7 @@ await corsair.minimax.api.image.generateH3({});
 | `area` | `1K \| 2K \| 4K` | No | Defaults to 4K |
 | `n` | `number` | No | Defaults to 1 |
 | `output_format` | `png \| jpeg \| jpg \| webp` | No | — |
-| `response_format` | `url \| b64_json` | No | — |
+| `response_format` | `url \| b64_json` | No | Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K |
 | `output_compression` | `number` | No | — |
 
 
@@ -1824,8 +1824,8 @@ await corsair.minimax.api.video.generateV2({});
 |------|------|----------|-------------|
 | `model` | `MiniMax-H3 \| MiniMax-H3-Highspeed \| MiniMax-H3-Lite \| MiniMax-H3-Max \| MiniMax-H3-Max-Turbo \| MiniMax-H3-MG \| MiniMax-H3-NC` | Yes | — |
 | `content` | `object[]` | Yes | — |
-| `resolution` | `480P \| 768P \| 1080P \| 2K` | Yes | — |
-| `duration` | `number` | Yes | — |
+| `resolution` | `480P \| 768P \| 1080P \| 2K` | Yes | 480P: all but MG. 768P: all. 1080P: only Max and Max-Turbo. 2K: only MiniMax-H3 and MG |
+| `duration` | `number` | Yes | Seconds, 4 to 15. Max and Max-Turbo start at 5 |
 | `ratio` | `adaptive \| 21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | Required, and not adaptive, for a video from text alone |
 | `generate_audio` | `boolean` | No | false returns a silent video. Defaults to true |
 | `extra` | `object` | No | — |

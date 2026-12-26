@@ -766,12 +766,34 @@ const H3_IMAGE_MODELS = [
 	'MiniMax-H3-Image-Highspeed',
 ] as const;
 
-const H3ImagePromptSchema = z.string().trim().min(1).max(32_000);
+// Counted in characters, as MiniMax does: an emoji is one, not two.
+const H3ImagePromptSchema = z
+	.string()
+	.trim()
+	.min(1)
+	.refine(
+		(prompt) => [...prompt].length <= 32_000,
+		'At most 32,000 characters',
+	);
+
+/** Width and height of WIDTHxHEIGHT or X:Y, or undefined for auto. */
+const pair = (value: string | undefined) => {
+	const [, first, second] = /^(\d+)[x:](\d+)$/.exec(value ?? '') ?? [];
+	return first && second ? ([+first, +second] as const) : undefined;
+};
+const ratioFits = ([first, second]: readonly [number, number]) =>
+	first <= second * 3 && second <= first * 3;
 
 const H3ImageSizeFields = {
 	size: z
 		.string()
 		.regex(/^(auto|[1-9]\d{0,4}x[1-9]\d{0,4})$/)
+		.refine((size) => {
+			const pixels = pair(size);
+			if (!pixels) return true;
+			const area = pixels[0] * pixels[1];
+			return area >= 655_360 && area <= 20_000_000 && ratioFits(pixels);
+		}, 'WIDTHxHEIGHT needs 655,360 to 20,000,000 pixels and a ratio between 1:3 and 3:1')
 		.optional()
 		.describe(
 			'WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT',
@@ -779,6 +801,10 @@ const H3ImageSizeFields = {
 	aspect_ratio: z
 		.string()
 		.regex(/^(auto|[1-9]\d{0,2}:[1-9]\d{0,2})$/)
+		.refine((value) => {
+			const ratio = pair(value);
+			return !ratio || (Math.max(...ratio) <= 300 && ratioFits(ratio));
+		}, 'X:Y needs whole numbers up to 300 and a ratio between 1:3 and 3:1')
 		.optional()
 		.describe('auto, or X:Y between 1:3 and 3:1, such as 16:9'),
 	area: z.enum(['1K', '2K', '4K']).optional().describe('Defaults to 4K'),
@@ -787,7 +813,12 @@ const H3ImageSizeFields = {
 const H3ImageOutputFields = {
 	n: z.number().int().min(1).max(10).optional().describe('Defaults to 1'),
 	output_format: z.enum(['png', 'jpeg', 'jpg', 'webp']).optional(),
-	response_format: z.enum(['url', 'b64_json']).optional(),
+	response_format: z
+		.enum(['url', 'b64_json'])
+		.optional()
+		.describe(
+			'Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K',
+		),
 	output_compression: z.number().int().min(0).max(100).optional(),
 };
 
@@ -815,6 +846,25 @@ const sizeStandsAlone = (input: {
 }) =>
 	!isExactSize(input.size) ||
 	(input.aspect_ratio === undefined && input.area === undefined);
+const AREA_PIXELS = { '1K': 1024 ** 2, '2K': 2048 ** 2, '4K': 4096 ** 2 };
+
+/** MiniMax limits the pixels of all images together when it returns them as base64. */
+const base64Fits = (input: {
+	n?: number;
+	size?: string;
+	area?: keyof typeof AREA_PIXELS;
+	output_format?: string;
+	response_format?: string;
+}) => {
+	if (input.response_format !== 'b64_json') return true;
+	const exact = pair(input.size);
+	const each = exact ? exact[0] * exact[1] : AREA_PIXELS[input.area ?? '4K'];
+	const limit = input.output_format === 'png' ? 20_000_000 : 80_000_000;
+	return (input.n ?? 1) * each <= limit;
+};
+const BASE64_FITS =
+	'Too many pixels for b64_json: 20,000,000 in all for png, 80,000,000 for jpeg or webp. Use url, a smaller area or a lower n';
+
 const SIZE_STANDS_ALONE =
 	'Leave out aspect_ratio and area when size is WIDTHxHEIGHT';
 
@@ -833,6 +883,7 @@ export const ImageGenerateH3InputSchema = z
 	})
 	.strict()
 	.refine(sizeStandsAlone, SIZE_STANDS_ALONE)
+	.refine(base64Fits, BASE64_FITS)
 	.refine(
 		(input) =>
 			!input.disable_prompt_enhanced ||
@@ -852,7 +903,8 @@ export const ImageEditInputSchema = z
 		...H3ImageOutputFields,
 	})
 	.strict()
-	.refine(sizeStandsAlone, SIZE_STANDS_ALONE);
+	.refine(sizeStandsAlone, SIZE_STANDS_ALONE)
+	.refine(base64Fits, BASE64_FITS);
 
 export type ImageEditInput = z.infer<typeof ImageEditInputSchema>;
 
@@ -1099,6 +1151,16 @@ const VIDEO_V2_RATIOS = [
 	'9:16',
 ] as const;
 
+// What each H3 model can make, from the model table of the v2 create page.
+const VIDEO_V2_RESOLUTIONS = {
+	'MiniMax-H3': ['480P', '768P', '2K'],
+	'MiniMax-H3-Highspeed': ['480P', '768P'],
+	'MiniMax-H3-Lite': ['480P', '768P'],
+	'MiniMax-H3-Max': ['480P', '768P', '1080P'],
+	'MiniMax-H3-Max-Turbo': ['480P', '768P', '1080P'],
+	'MiniMax-H3-MG': ['768P', '2K'],
+	'MiniMax-H3-NC': ['480P', '768P'],
+} as const;
 const VIDEO_V2_MODELS = [
 	'MiniMax-H3',
 	'MiniMax-H3-Highspeed',
@@ -1107,7 +1169,7 @@ const VIDEO_V2_MODELS = [
 	'MiniMax-H3-Max-Turbo',
 	'MiniMax-H3-MG',
 	'MiniMax-H3-NC',
-] as const;
+] as const satisfies readonly (keyof typeof VIDEO_V2_RESOLUTIONS)[];
 
 const VIDEO_V2_DURATION = z.number().int().min(4).max(15);
 
@@ -1115,8 +1177,14 @@ export const VideoGenerateV2InputSchema = z
 	.object({
 		model: z.enum(VIDEO_V2_MODELS),
 		content: z.array(VideoContentItemSchema).min(1),
-		resolution: z.enum(['480P', '768P', '1080P', '2K']),
-		duration: VIDEO_V2_DURATION,
+		resolution: z
+			.enum(['480P', '768P', '1080P', '2K'])
+			.describe(
+				'480P: all but MG. 768P: all. 1080P: only Max and Max-Turbo. 2K: only MiniMax-H3 and MG',
+			),
+		duration: VIDEO_V2_DURATION.describe(
+			'Seconds, 4 to 15. Max and Max-Turbo start at 5',
+		),
 		ratio: z
 			.enum(VIDEO_V2_RATIOS)
 			.optional()
@@ -1131,7 +1199,21 @@ export const VideoGenerateV2InputSchema = z
 			.optional(),
 		callback_url: z.string().optional(),
 	})
-	.passthrough();
+	.passthrough()
+	.refine(
+		({ model, resolution }) =>
+			VIDEO_V2_RESOLUTIONS[model].some((value) => value === resolution),
+		{
+			path: ['resolution'],
+			message: 'This model does not make that resolution',
+		},
+	)
+	.refine(
+		({ model, duration }) =>
+			duration >= 5 ||
+			(model !== 'MiniMax-H3-Max' && model !== 'MiniMax-H3-Max-Turbo'),
+		{ path: ['duration'], message: 'This model makes 5 seconds or more' },
+	);
 
 export type VideoGenerateV2Input = z.infer<typeof VideoGenerateV2InputSchema>;
 
@@ -1328,6 +1410,7 @@ export const FilesListInputSchema = z.object({
 		'voice_clone',
 		'prompt_audio',
 		't2a_async_input',
+		'video_understanding',
 		'video_generation_input',
 		'image_generation_input',
 	]),
@@ -1367,6 +1450,7 @@ export const FilesDeleteInputSchema = z.object({
 		't2a_async',
 		't2a_async_input',
 		'video_generation',
+		'video_understanding',
 		'video_generation_input',
 		'image_generation_input',
 	]),
@@ -1402,6 +1486,16 @@ export const FilesUploadInputSchema = z
 	.strict();
 
 export type FilesUploadInput = z.infer<typeof FilesUploadInputSchema>;
+
+/** An upload without an id is no use to the caller, so it is not a success. */
+export const FilesUploadOutputSchema = z
+	.object({
+		file: FileObjectSchema.extend({ file_id: z.number().int() }),
+		base_resp: BaseRespSchema.optional(),
+	})
+	.passthrough();
+
+export type FilesUploadOutput = z.infer<typeof FilesUploadOutputSchema>;
 
 export const FilesDownloadInputSchema = z
 	.object({ file_id: z.number().int() })
@@ -1581,7 +1675,7 @@ export type MinimaxEndpointOutputs = {
 	videoTemplateGenerate: VideoTemplateGenerateOutput;
 	videoTemplateQuery: VideoTemplateQueryOutput;
 	filesList: FilesListOutput;
-	filesUpload: FilesRetrieveOutput;
+	filesUpload: FilesUploadOutput;
 	filesDownload: FilesDownloadOutput;
 	filesRetrieve: FilesRetrieveOutput;
 	filesDelete: FilesDeleteOutput;
@@ -1661,7 +1755,7 @@ export const MinimaxEndpointOutputSchemas = {
 	videoTemplateGenerate: VideoTemplateGenerateOutputSchema,
 	videoTemplateQuery: VideoTemplateQueryOutputSchema,
 	filesList: FilesListOutputSchema,
-	filesUpload: FilesRetrieveOutputSchema,
+	filesUpload: FilesUploadOutputSchema,
 	filesDownload: FilesDownloadOutputSchema,
 	filesRetrieve: FilesRetrieveOutputSchema,
 	filesDelete: FilesDeleteOutputSchema,

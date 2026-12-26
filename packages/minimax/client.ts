@@ -223,7 +223,7 @@ export async function makeMinimaxRequest<T>(
 // request it refuses with HTTP 200 and a JSON envelope in place of the file.
 function jsonOf(response: unknown): unknown {
 	const file = BinarySchema.safeParse(response).data;
-	if (!file?.contentType?.includes('json')) return undefined;
+	if (!file?.contentType?.toLowerCase().includes('json')) return undefined;
 	try {
 		return JSON.parse(new TextDecoder().decode(file.bytes));
 	} catch {

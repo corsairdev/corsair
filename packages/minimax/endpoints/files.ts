@@ -7,6 +7,7 @@ import type {
 	FilesDeleteOutput,
 	FilesListOutput,
 	FilesRetrieveOutput,
+	FilesUploadOutput,
 } from './types';
 import {
 	MinimaxEndpointInputSchemas,
@@ -90,7 +91,7 @@ export const upload: MinimaxEndpoints['filesUpload'] = async (ctx, input) => {
 		timeoutMs: 120_000,
 	});
 
-	const response = await makeMinimaxRequest<FilesRetrieveOutput>(
+	const response = await makeMinimaxRequest<FilesUploadOutput>(
 		'/v1/files/upload',
 		ctx.key,
 		{
@@ -131,7 +132,9 @@ export const download: MinimaxEndpoints['filesDownload'] = async (
 		'completed',
 	);
 
-	return toFileOutput(bytes, contentType ?? undefined, {
-		filename: `minimax-${file_id}`,
-	});
+	return MinimaxEndpointOutputSchemas.filesDownload.parse(
+		toFileOutput(bytes, contentType ?? undefined, {
+			filename: `minimax-${file_id}`,
+		}),
+	);
 };

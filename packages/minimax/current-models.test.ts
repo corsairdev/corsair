@@ -1,6 +1,9 @@
 import { makeMinimaxRequest } from './client';
 import type { MinimaxEndpointInputs } from './endpoints/types';
-import { MinimaxEndpointInputSchemas } from './endpoints/types';
+import {
+	FilesUploadInputSchema,
+	MinimaxEndpointInputSchemas,
+} from './endpoints/types';
 import type { MinimaxContext } from './index';
 import { minimax } from './index';
 
@@ -10,6 +13,8 @@ jest.mock('corsair/core', () => ({
 }));
 
 const { chat, files, image, speech } = minimax({}).endpoints ?? {};
+// The endpoints here read only the key; logging, the other user of the context,
+// is mocked. A full context would add nothing these tests check.
 const ctx = { key: 'test-key', options: {}, db: {} } as MinimaxContext;
 
 const fetchMock = jest.spyOn(globalThis, 'fetch');
@@ -50,26 +55,34 @@ describe('current models', () => {
 		},
 	);
 
-	it('takes every H3 video model, 1080P and a silent video', () => {
-		for (const model of [
-			'MiniMax-H3',
-			'MiniMax-H3-Highspeed',
-			'MiniMax-H3-Lite',
-			'MiniMax-H3-Max',
-			'MiniMax-H3-Max-Turbo',
-			'MiniMax-H3-MG',
-			'MiniMax-H3-NC',
-		])
-			expect(
-				accepts('videoGenerateV2', {
-					model,
-					content: [{ type: 'text', text: 'a fox' }],
-					resolution: '1080P',
-					duration: 5,
-					ratio: '16:9',
-					generate_audio: false,
-				}),
-			).toBe(true);
+	const video = (model: string, resolution: string, duration = 5) =>
+		accepts('videoGenerateV2', {
+			model,
+			content: [{ type: 'text', text: 'a fox' }],
+			resolution,
+			duration,
+			ratio: '16:9',
+			generate_audio: false,
+		});
+
+	it.each([
+		['MiniMax-H3', '480P 768P 2K'],
+		['MiniMax-H3-Highspeed', '480P 768P'],
+		['MiniMax-H3-Lite', '480P 768P'],
+		['MiniMax-H3-Max', '480P 768P 1080P'],
+		['MiniMax-H3-Max-Turbo', '480P 768P 1080P'],
+		['MiniMax-H3-MG', '768P 2K'],
+		['MiniMax-H3-NC', '480P 768P'],
+	])('takes %s at %s only', (model, resolutions) => {
+		expect(
+			['480P', '768P', '1080P', '2K'].filter((each) => video(model, each)),
+		).toEqual(resolutions.split(' '));
+	});
+
+	it('takes 4 seconds, except on the Max models', () => {
+		expect(video('MiniMax-H3', '768P', 4)).toBe(true);
+		expect(video('MiniMax-H3-Max', '768P', 4)).toBe(false);
+		expect(video('MiniMax-H3-Max-Turbo', '768P', 4)).toBe(false);
 	});
 
 	it('no longer offers the retired free music models', () => {
@@ -133,6 +146,23 @@ describe('H3 images', () => {
 		[{ size: '2720x1536', area: '2K' }, false],
 		[{ size: '2720x1536', aspect_ratio: 'auto' }, false],
 		[{ size: 'large' }, false],
+		[{ size: '1x1' }, false],
+		[{ size: '1024x640' }, true],
+		[{ size: '1024x639' }, false],
+		[{ size: '5000x4000' }, true],
+		[{ size: '5000x4001' }, false],
+		[{ size: '3000x1000' }, true],
+		[{ size: '3001x1000' }, false],
+		[{ aspect_ratio: '3:1' }, true],
+		[{ aspect_ratio: '1:4' }, false],
+		[{ aspect_ratio: '301:300' }, false],
+		[{ response_format: 'b64_json', n: 4 }, true],
+		[{ response_format: 'b64_json', n: 5 }, false],
+		[{ response_format: 'b64_json', n: 10, area: '2K' }, true],
+		[{ response_format: 'b64_json', n: 2, output_format: 'png' }, false],
+		[{ response_format: 'url', n: 10 }, true],
+		[{ prompt: '😀'.repeat(32_000) }, true],
+		[{ prompt: 'a'.repeat(32_001) }, false],
 		[{ disable_prompt_enhanced: true }, false],
 		[{ disable_prompt_enhanced: true, aspect_ratio: 'auto' }, false],
 		[{ disable_prompt_enhanced: true, aspect_ratio: '16:9' }, true],
@@ -179,6 +209,22 @@ describe('files and recordings', () => {
 		expect(call.body.get('file')).toMatchObject({ name: 'a.wav', size: 4 });
 	});
 
+	it('does not call an upload without a file_id a success', async () => {
+		fetchMock.mockResolvedValue(
+			Response.json({ file: {}, base_resp: { status_code: 0 } }),
+		);
+		await expect(
+			files?.upload(ctx, { purpose: 'voice_clone', file: audio }),
+		).rejects.toThrow();
+	});
+
+	it('lists and deletes every purpose it can upload', () => {
+		for (const purpose of FilesUploadInputSchema.shape.purpose.options) {
+			expect(accepts('filesList', { purpose })).toBe(true);
+			expect(accepts('filesDelete', { purpose, file_id: 1 })).toBe(true);
+		}
+	});
+
 	it('downloads the bytes of a file', async () => {
 		fetchMock.mockResolvedValue(
 			new Response(new Uint8Array([0, 255, 1]), {
@@ -196,9 +242,10 @@ describe('files and recordings', () => {
 
 	it('reports a refusal that comes in place of a file', async () => {
 		fetchMock.mockResolvedValue(
-			Response.json({
-				base_resp: { status_code: 2013, status_msg: 'invalid params' },
-			}),
+			Response.json(
+				{ base_resp: { status_code: 2013, status_msg: 'invalid params' } },
+				{ headers: { 'Content-Type': 'application/JSON' } },
+			),
 		);
 		await expect(files?.download(ctx, { file_id: 7 })).rejects.toMatchObject({
 			code: '2013',
