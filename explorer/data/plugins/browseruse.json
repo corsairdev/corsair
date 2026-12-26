@@ -1,13 +1,13 @@
 {
   "id": "browseruse",
   "displayName": "Browser Use",
-  "description": "Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agent runs, behind one API key.",
+  "description": "Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agents with follow-ups, saved logins and files, behind one API key.",
   "npmPackageName": "@corsair-dev/browseruse",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 8,
+    "api": 41,
     "webhooks": 0,
     "db": 2
   },
@@ -28,7 +28,7 @@
     {
       "path": "browseruse.api.browsers.create",
       "shortPath": "browsers.create",
-      "description": "POST /browsers — start a cloud browser; returns cdpUrl for Playwright/Puppeteer and a liveUrl",
+      "description": "POST /browsers — start a cloud browser you drive yourself; returns cdpUrl for Playwright/Puppeteer and a liveUrl. An agent run cannot attach to it: set profileId, log in, then browsers.stop to save the login for runs.create",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -36,7 +36,8 @@
           {
             "key": "profileId",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Profile from profiles.create or profiles.list. Set it before a person logs in, so later runs can use that login; it cannot be added to a running browser"
           },
           {
             "key": "proxyCountryCode",
@@ -172,6 +173,88 @@
             "key": "extensions",
             "optional": true,
             "type": "{ id: string, runtimeId: string, version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.browsers.downloadFile",
+      "shortPath": "browsers.downloadFile",
+      "description": "Get one file a browser downloaded, up to 50 MB",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Browser id"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "path of a file from listDownloads"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
           }
         ]
       }
@@ -334,6 +417,59 @@
       }
     },
     {
+      "path": "browseruse.api.browsers.listDownloads",
+      "shortPath": "browsers.listDownloads",
+      "description": "GET /browsers/{id}/downloads — files a browser downloaded, with links on request. For an agent run, find its browser with browsers.list({ agentSessionId })",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "includeUrls",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add a download link to each file. It works for 15 minutes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ path: string, size: number, lastModified: string, url?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
       "path": "browseruse.api.browsers.stop",
       "shortPath": "browsers.stop",
       "description": "PATCH /browsers/{id} — stop a browser and refund unused time",
@@ -425,6 +561,275 @@
             "key": "extensions",
             "optional": true,
             "type": "{ id: string, runtimeId: string, version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.profiles.create",
+      "shortPath": "profiles.create",
+      "description": "POST /profiles — create a profile that keeps logins (cookies, localStorage) between browsers and agent runs",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your own id for the person this profile belongs to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUsedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cookieDomains",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.profiles.delete",
+      "shortPath": "profiles.delete",
+      "description": "DELETE /profiles/{id} — permanently delete a profile and the logins saved in it",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "GET /profiles/{id} — one profile, with the sites it has cookies for",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUsedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cookieDomains",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "GET /profiles — paginated saved login profiles, search by name or userId",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Matches the profile name or userId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, userId?: string | null, lastUsedAt?: string | null, cookieDomains?: string[] | null, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "totalItems",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pageNumber",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.profiles.update",
+      "shortPath": "profiles.update",
+      "description": "PATCH /profiles/{id} — change a profile name or userId",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your own id for the person this profile belongs to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUsedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cookieDomains",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
           }
         ]
       }
@@ -538,7 +943,7 @@
     {
       "path": "browseruse.api.runs.create",
       "shortPath": "runs.create",
-      "description": "POST /runs — start a browser agent run for a natural-language task",
+      "description": "POST /runs — start a browser agent run for a natural-language task, in its own browser. For a manual login first: run with keepAlive, a person logs in at the liveUrl from browsers.list({ agentSessionId }), then run again with that sessionId; or pass a logged-in profile in browserSettings.profileId",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -551,7 +956,7 @@
           {
             "key": "model",
             "optional": true,
-            "type": "mimo-v2.6-pro | mimo-v2.6-flash | deepseek-v4.1-flash | glm-5.2 | grok-4.5 | grok-4.6 | glm-5.3-flash | deepseek-v4-flash-vision | kimi-k3 | minimax-m3 | claude-opus-4.7 | claude-opus-4.8 | claude-opus-5 | claude-opus-5-5 | claude-fable-5 | claude-sonnet-5 | claude-sonnet-5-5 | gpt-5.5 | gpt-5.6 | gpt-6-astra | gpt-6-sol | gpt-6.1-sol | gpt-6-luna | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gemini-3.6-flash | gemini-3.5-flash | gemini-3.1-pro | gemini-3-flash | bu-ultrafast | bu-fast"
+            "type": "mimo-v2.6-pro | mimo-v2.6-flash | deepseek-v4.1-flash | glm-5.2 | grok-4.5 | grok-4.6 | glm-5.3-flash | kimi-k3 | minimax-m3 | claude-opus-4.7 | claude-opus-4.8 | claude-opus-5 | claude-opus-5-5 | claude-fable-5 | claude-sonnet-5 | claude-sonnet-5-5 | gpt-5.5 | gpt-5.6 | gpt-6-astra | gpt-6-sol | gpt-6.2-astra | gpt-6.2-sol | gpt-6.1-sol | gpt-6.1-terra | gpt-6-luna | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gemini-3.6-flash | gemini-3.5-flash | gemini-3.1-pro | gemini-3-flash | bu-ultrafast | bu-fast | bu-4.0-mini | bu-4.0 | bu-4.0-pro"
           },
           {
             "key": "modelParams",
@@ -566,7 +971,8 @@
           {
             "key": "sessionId",
             "optional": true,
-            "type": "string | null"
+            "type": "string | null",
+            "description": "sessionId of an earlier run, to continue in its open browser. Not a browser id from browsers.create"
           },
           {
             "key": "workspaceId",
@@ -581,7 +987,8 @@
           {
             "key": "keepAlive",
             "optional": true,
-            "type": "number | null"
+            "type": "number | null",
+            "description": "Seconds the browser stays open after the run, for a person to log in or for a follow-up run. Default 120; billed as browser time; free-plan projects always get 120"
           },
           {
             "key": "agentmail",
@@ -809,6 +1216,1350 @@
             "key": "status",
             "optional": false,
             "type": "queued | dispatching | running | completed | failed | cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.runs.list",
+      "shortPath": "runs.list",
+      "description": "GET /runs — history of past agent runs with task, result and cost, newest first, all or of one session",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runs",
+            "optional": false,
+            "type": "{ id: string, task: string, title: string | null, model: string, contextLimit: number, status: queued | dispatching | running | completed | failed | cancelled, result: string | null, output?: any | null, error: string | null, sessionId: string, workspaceId: string | null, judgement?: {} | null, totalInputTokens: number, totalOutputTokens: number, totalCostUsd: string, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.runs.listAttachments",
+      "shortPath": "runs.listAttachments",
+      "description": "GET /runs/{id}/attachments — input files given to a run; files the agent made are in workspaces.listFiles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "{ id: string, name: string, contentType: string, sizeBytes: number, status: pending | uploaded }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.runs.listEvents",
+      "shortPath": "runs.listEvents",
+      "description": "GET /runs/{id}/events — what the agent did step by step, to follow or debug a run; browser.ready holds the live view link",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Default 200"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Highest event id already read, to get only newer ones"
+          },
+          {
+            "key": "includeOutput",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves out the output of each step, for a short list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ runId: string, id: number, ts: string, type: string, data: Record<string, any> }[]"
+          },
+          {
+            "key": "nextAfter",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.cancelQueuedMessage",
+      "shortPath": "sessions.cancelQueuedMessage",
+      "description": "DELETE /sessions/{sessionId}/queue/{messageId} — cancel a queued message that has not started",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "queue | steer | interrupt | confirmed"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | dispatching | consumed | cancelled | superseded | failed"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachedFileIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "needsConfirmation",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.createShare",
+      "shortPath": "sessions.createShare",
+      "description": "POST /sessions/{sessionId}/share — turn on a public link; anyone with it sees the tasks, results, files and recording",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareToken",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "viewCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareUrl",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "DELETE /sessions/{sessionId} — delete a session; cancels its active run and queued messages",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "GET /sessions/{sessionId} — status of a conversation and its latest run; poll it to see if it is busy",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "latestRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "queued | dispatching | running | completed | failed | cancelled"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.getCost",
+      "shortPath": "sessions.getCost",
+      "description": "GET /sessions/{sessionId}/cost — full cost of a session: model, search, browser time and proxy",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "numRuns",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "llmCostUsd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "searchCostUsd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "browserCostUsd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "proxyCostUsd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "proxyUsedMb",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "totalCostUsd",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.getCostCap",
+      "shortPath": "sessions.getCostCap",
+      "description": "GET /sessions/{sessionId}/cost-cap — budget of a session and what it has spent of it",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "spentUsd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maxCostUsd",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "budgetScope",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.getQueuedMessage",
+      "shortPath": "sessions.getQueuedMessage",
+      "description": "GET /sessions/{sessionId}/queue/{messageId} — one queued message; runId is set once it starts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "queue | steer | interrupt | confirmed"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | dispatching | consumed | cancelled | superseded | failed"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachedFileIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "needsConfirmation",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.getShare",
+      "shortPath": "sessions.getShare",
+      "description": "GET /sessions/{sessionId}/share — the public link of a session, or null when it was never shared",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareToken",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "viewCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareUrl",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "GET /sessions — agent conversations, newest first, each with its latest run",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "nextCursor of the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessions",
+            "optional": false,
+            "type": "{ sessionId: string, workspaceId: string | null, latestRunId: string, task: string, title: string | null, status: queued | dispatching | running | completed | failed | cancelled, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.listQueue",
+      "shortPath": "sessions.listQueue",
+      "description": "GET /sessions/{sessionId}/queue — follow-up messages that wait or were just delivered",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queue",
+            "optional": false,
+            "type": "{ id: number, sessionId: string, runId: string | null, mode: queue | steer | interrupt | confirmed, status: pending | dispatching | consumed | cancelled | superseded | failed, text: string, attachedFileIds?: string[] | null, createdAt: string, needsConfirmation: boolean, reason?: string | null }[]"
+          },
+          {
+            "key": "steeringCutoffs",
+            "optional": true,
+            "type": "{ sourceRunId: string, createdAt: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.queueMessage",
+      "shortPath": "sessions.queueMessage",
+      "description": "POST /sessions/{sessionId}/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The next instruction"
+          },
+          {
+            "key": "interrupt",
+            "optional": true,
+            "type": "boolean",
+            "description": "Cancel the active run and start this now, instead of after it"
+          },
+          {
+            "key": "attachedFileIds",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "ids from workspaces.uploadFile"
+          },
+          {
+            "key": "confirmInputId",
+            "optional": true,
+            "type": "number",
+            "description": "In place of text: run a queued message that has needsConfirmation. It may have run before, and running it again can cost again"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "queue | steer | interrupt | confirmed"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | dispatching | consumed | cancelled | superseded | failed"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachedFileIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "needsConfirmation",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.stopShare",
+      "shortPath": "sessions.stopShare",
+      "description": "PUT /sessions/{sessionId}/share — turn off the public link of a session; createShare turns the same link on again",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareToken",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isActive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "viewCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareUrl",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.update",
+      "shortPath": "sessions.update",
+      "description": "PATCH /sessions/{sessionId} — rename a session",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | null",
+            "description": "null clears it, and the session shows its first task"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "latestRunId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "queued | dispatching | running | completed | failed | cancelled"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.sessions.updateCostCap",
+      "shortPath": "sessions.updateCostCap",
+      "description": "PATCH /sessions/{sessionId}/cost-cap — set the total budget of a session in USD",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maxCostUsd",
+            "optional": false,
+            "type": "number | string",
+            "description": "New total budget for the session in USD. What it already spent counts against it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maxCostUsd",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "POST /workspaces — create a file workspace, to give an agent files before its first run",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.delete",
+      "shortPath": "workspaces.delete",
+      "description": "DELETE /workspaces/{id} — archive a workspace and its files; no call brings it back",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.deleteFile",
+      "shortPath": "workspaces.deleteFile",
+      "description": "DELETE /workspaces/{id}/files — permanently delete one file from a workspace",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace id"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "path of a file from listFiles"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.downloadFile",
+      "shortPath": "workspaces.downloadFile",
+      "description": "Get one file from a workspace, such as a report the agent made, up to 50 MB",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace id"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "path of a file from listFiles"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "GET /workspaces/{id} — name and state of a workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.getSize",
+      "shortPath": "workspaces.getSize",
+      "description": "GET /workspaces/{id}/size — storage used and allowed",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usedBytes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxBytes",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.listFiles",
+      "shortPath": "workspaces.listFiles",
+      "description": "GET /workspaces/{id}/files — files the agent made or was given",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Only paths that start with this, such as uploads/"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "includeUrls",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add a download link to each file. It works for 60 seconds; use downloadFile to get the file itself"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ path: string, size: number, lastModified: string, url?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "PATCH /workspaces/{id} — rename a workspace",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "browseruse.api.workspaces.uploadFile",
+      "shortPath": "workspaces.uploadFile",
+      "description": "Give the agent a new file, up to 50 MB; use the workspace as workspaceId in runs.create. It never replaces a file",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Workspace id"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass it in attachedFileIds of runs.create to show the file to that run"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number"
           }
         ]
       }

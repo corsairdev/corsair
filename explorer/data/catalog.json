@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T21:22:19.072Z",
-  "corsairVersion": "0.2.208",
+  "generatedAt": "2026-12-26T06:36:38.962Z",
+  "corsairVersion": "0.2.209",
   "catalogVersion": 2,
   "categories": [
     {
@@ -3817,7 +3817,7 @@
     {
       "id": "browseruse",
       "displayName": "Browser Use",
-      "description": "Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agent runs, behind one API key.",
+      "description": "Stealth cloud browsers you drive over CDP with Playwright or Puppeteer, plus hosted browser agents with follow-ups, saved logins and files, behind one API key.",
       "npmPackageName": "@corsair-dev/browseruse",
       "authTypes": [
         "api_key"
@@ -3825,7 +3825,7 @@
       "defaultAuthType": "api_key",
       "recommendedAuth": "api_key",
       "counts": {
-        "api": 8,
+        "api": 41,
         "webhooks": 0,
         "db": 2
       },
@@ -161129,7 +161129,13 @@
       "pluginId": "browseruse",
       "kind": "api",
       "shortPath": "browsers.create",
-      "haystack": "browsers.create browseruse.api.browsers.create post /browsers — start a cloud browser; returns cdpurl for playwright/puppeteer and a liveurl write"
+      "haystack": "browsers.create browseruse.api.browsers.create post /browsers — start a cloud browser you drive yourself; returns cdpurl for playwright/puppeteer and a liveurl. an agent run cannot attach to it: set profileid, log in, then browsers.stop to save the login for runs.create write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "browsers.downloadFile",
+      "haystack": "browsers.downloadfile browseruse.api.browsers.downloadfile get one file a browser downloaded, up to 50 mb read"
     },
     {
       "pluginId": "browseruse",
@@ -161146,8 +161152,44 @@
     {
       "pluginId": "browseruse",
       "kind": "api",
+      "shortPath": "browsers.listDownloads",
+      "haystack": "browsers.listdownloads browseruse.api.browsers.listdownloads get /browsers/{id}/downloads — files a browser downloaded, with links on request. for an agent run, find its browser with browsers.list({ agentsessionid }) read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
       "shortPath": "browsers.stop",
       "haystack": "browsers.stop browseruse.api.browsers.stop patch /browsers/{id} — stop a browser and refund unused time write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "profiles.create",
+      "haystack": "profiles.create browseruse.api.profiles.create post /profiles — create a profile that keeps logins (cookies, localstorage) between browsers and agent runs write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "profiles.delete",
+      "haystack": "profiles.delete browseruse.api.profiles.delete delete /profiles/{id} — permanently delete a profile and the logins saved in it destructive"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "profiles.get",
+      "haystack": "profiles.get browseruse.api.profiles.get get /profiles/{id} — one profile, with the sites it has cookies for read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "profiles.list",
+      "haystack": "profiles.list browseruse.api.profiles.list get /profiles — paginated saved login profiles, search by name or userid read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "profiles.update",
+      "haystack": "profiles.update browseruse.api.profiles.update patch /profiles/{id} — change a profile name or userid write"
     },
     {
       "pluginId": "browseruse",
@@ -161159,7 +161201,7 @@
       "pluginId": "browseruse",
       "kind": "api",
       "shortPath": "runs.create",
-      "haystack": "runs.create browseruse.api.runs.create post /runs — start a browser agent run for a natural-language task write"
+      "haystack": "runs.create browseruse.api.runs.create post /runs — start a browser agent run for a natural-language task, in its own browser. for a manual login first: run with keepalive, a person logs in at the liveurl from browsers.list({ agentsessionid }), then run again with that sessionid; or pass a logged-in profile in browsersettings.profileid write"
     },
     {
       "pluginId": "browseruse",
@@ -161172,6 +161214,162 @@
       "kind": "api",
       "shortPath": "runs.getStatus",
       "haystack": "runs.getstatus browseruse.api.runs.getstatus get /runs/{id}/status — cheap poll until completed, failed, or cancelled read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "runs.list",
+      "haystack": "runs.list browseruse.api.runs.list get /runs — history of past agent runs with task, result and cost, newest first, all or of one session read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "runs.listAttachments",
+      "haystack": "runs.listattachments browseruse.api.runs.listattachments get /runs/{id}/attachments — input files given to a run; files the agent made are in workspaces.listfiles read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "runs.listEvents",
+      "haystack": "runs.listevents browseruse.api.runs.listevents get /runs/{id}/events — what the agent did step by step, to follow or debug a run; browser.ready holds the live view link read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.cancelQueuedMessage",
+      "haystack": "sessions.cancelqueuedmessage browseruse.api.sessions.cancelqueuedmessage delete /sessions/{sessionid}/queue/{messageid} — cancel a queued message that has not started write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.createShare",
+      "haystack": "sessions.createshare browseruse.api.sessions.createshare post /sessions/{sessionid}/share — turn on a public link; anyone with it sees the tasks, results, files and recording destructive"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.delete",
+      "haystack": "sessions.delete browseruse.api.sessions.delete delete /sessions/{sessionid} — delete a session; cancels its active run and queued messages destructive"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.get",
+      "haystack": "sessions.get browseruse.api.sessions.get get /sessions/{sessionid} — status of a conversation and its latest run; poll it to see if it is busy read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.getCost",
+      "haystack": "sessions.getcost browseruse.api.sessions.getcost get /sessions/{sessionid}/cost — full cost of a session: model, search, browser time and proxy read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.getCostCap",
+      "haystack": "sessions.getcostcap browseruse.api.sessions.getcostcap get /sessions/{sessionid}/cost-cap — budget of a session and what it has spent of it read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.getQueuedMessage",
+      "haystack": "sessions.getqueuedmessage browseruse.api.sessions.getqueuedmessage get /sessions/{sessionid}/queue/{messageid} — one queued message; runid is set once it starts read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.getShare",
+      "haystack": "sessions.getshare browseruse.api.sessions.getshare get /sessions/{sessionid}/share — the public link of a session, or null when it was never shared read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.list",
+      "haystack": "sessions.list browseruse.api.sessions.list get /sessions — agent conversations, newest first, each with its latest run read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.listQueue",
+      "haystack": "sessions.listqueue browseruse.api.sessions.listqueue get /sessions/{sessionid}/queue — follow-up messages that wait or were just delivered read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.queueMessage",
+      "haystack": "sessions.queuemessage browseruse.api.sessions.queuemessage post /sessions/{sessionid}/queue — send a follow-up instruction to a session, after the active run or now with interrupt; starts a paid run destructive"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.stopShare",
+      "haystack": "sessions.stopshare browseruse.api.sessions.stopshare put /sessions/{sessionid}/share — turn off the public link of a session; createshare turns the same link on again write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.update",
+      "haystack": "sessions.update browseruse.api.sessions.update patch /sessions/{sessionid} — rename a session write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "sessions.updateCostCap",
+      "haystack": "sessions.updatecostcap browseruse.api.sessions.updatecostcap patch /sessions/{sessionid}/cost-cap — set the total budget of a session in usd write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.create",
+      "haystack": "workspaces.create browseruse.api.workspaces.create post /workspaces — create a file workspace, to give an agent files before its first run write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.delete",
+      "haystack": "workspaces.delete browseruse.api.workspaces.delete delete /workspaces/{id} — archive a workspace and its files; no call brings it back destructive"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.deleteFile",
+      "haystack": "workspaces.deletefile browseruse.api.workspaces.deletefile delete /workspaces/{id}/files — permanently delete one file from a workspace destructive"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.downloadFile",
+      "haystack": "workspaces.downloadfile browseruse.api.workspaces.downloadfile get one file from a workspace, such as a report the agent made, up to 50 mb read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.get",
+      "haystack": "workspaces.get browseruse.api.workspaces.get get /workspaces/{id} — name and state of a workspace read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.getSize",
+      "haystack": "workspaces.getsize browseruse.api.workspaces.getsize get /workspaces/{id}/size — storage used and allowed read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.listFiles",
+      "haystack": "workspaces.listfiles browseruse.api.workspaces.listfiles get /workspaces/{id}/files — files the agent made or was given read"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.update",
+      "haystack": "workspaces.update browseruse.api.workspaces.update patch /workspaces/{id} — rename a workspace write"
+    },
+    {
+      "pluginId": "browseruse",
+      "kind": "api",
+      "shortPath": "workspaces.uploadFile",
+      "haystack": "workspaces.uploadfile browseruse.api.workspaces.uploadfile give the agent a new file, up to 50 mb; use the workspace as workspaceid in runs.create. it never replaces a file write"
     },
     {
       "pluginId": "btcpay",
@@ -383993,7 +384191,7 @@
       "pluginId": "fitbit",
       "kind": "api",
       "shortPath": "dataPoints.dailyRollUp",
-      "haystack": "datapoints.dailyrollup fitbit.api.datapoints.dailyrollup totals or averages a data type per civil day (`windowsizedays`) across a civil `range` in the user's time zone; only calculates. read"
+      "haystack": "datapoints.dailyrollup fitbit.api.datapoints.dailyrollup totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) per civil day (`windowsizedays`) across a civil `range` in the user's time zone; only calculates. read"
     },
     {
       "pluginId": "fitbit",
@@ -384017,19 +384215,19 @@
       "pluginId": "fitbit",
       "kind": "api",
       "shortPath": "dataPoints.list",
-      "haystack": "datapoints.list fitbit.api.datapoints.list lists the user's raw data points of one data type, newest first, a page at a time. `filter` takes google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= \"2026-03-04t00:00:00\"`, `body_fat.sample_time.physical_time >= \"2026-03-01t00:00:00z\"` or `sleep.interval.civil_end_time >= \"2026-03-03\"` (https://developers.google.com/health/filters). `datasourcefamily` limits the sources (`users/me/datasourcefamilies/google-wearables` for trackers only). read"
+      "haystack": "datapoints.list fitbit.api.datapoints.list lists the user's raw data points of one data type, newest first, a page at a time: logs and readings of body weight (`weight`), body fat (`body-fat`) and height, including what a smart scale synced; steps, distance, active calories, active minutes, exercise (workouts) and vo2 max; heart rate, resting heart rate, heart rate variability (hrv), blood oxygen saturation (spo2), breathing rate and blood glucose; sleep; hydration (water) and nutrition (food). `filter` takes google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= \"2026-03-04t00:00:00\"`, `body_fat.sample_time.physical_time >= \"2026-03-01t00:00:00z\"` or `sleep.interval.civil_end_time >= \"2026-03-03\"` (https://developers.google.com/health/filters). `datasourcefamily` limits the sources (`users/me/datasourcefamilies/google-wearables` for trackers only). read"
     },
     {
       "pluginId": "fitbit",
       "kind": "api",
       "shortPath": "dataPoints.reconcile",
-      "haystack": "datapoints.reconcile fitbit.api.datapoints.reconcile lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), the view google recommends after a webhook notification. `filter` takes google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= \"2026-03-04t00:00:00\"`, `body_fat.sample_time.physical_time >= \"2026-03-01t00:00:00z\"` or `sleep.interval.civil_end_time >= \"2026-03-03\"` (https://developers.google.com/health/filters). read"
+      "haystack": "datapoints.reconcile fitbit.api.datapoints.reconcile lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), such as body weight, body fat, steps, heart rate or sleep; the view google recommends after a webhook notification. `filter` takes google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= \"2026-03-04t00:00:00\"`, `body_fat.sample_time.physical_time >= \"2026-03-01t00:00:00z\"` or `sleep.interval.civil_end_time >= \"2026-03-03\"` (https://developers.google.com/health/filters). read"
     },
     {
       "pluginId": "fitbit",
       "kind": "api",
       "shortPath": "dataPoints.rollUp",
-      "haystack": "datapoints.rollup fitbit.api.datapoints.rollup totals or averages a data type over fixed physical-time windows (`windowsize`, for example `3600s`) across `range`; only calculates. read"
+      "haystack": "datapoints.rollup fitbit.api.datapoints.rollup totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) over fixed physical-time windows (`windowsize`, for example `3600s`) across `range`; only calculates. read"
     },
     {
       "pluginId": "fitbit",
@@ -384077,7 +384275,7 @@
       "pluginId": "fitbit",
       "kind": "api",
       "shortPath": "settings.get",
-      "haystack": "settings.get fitbit.api.settings.get returns the user's account settings: time zone and utc offset, locale and the units for distance, weight, height, water, swim, glucose and temperature. read"
+      "haystack": "settings.get fitbit.api.settings.get returns the user's account settings: time zone and utc offset, locale and the units it displays measurements in. read"
     },
     {
       "pluginId": "fitbit",
