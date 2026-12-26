@@ -21,6 +21,7 @@ export const submit: RemovebgEndpoints['improvement'] = async (
 			error_type: input.errorType,
 			error_description: input.errorDescription,
 		},
+		baseUrl: ctx.options?.baseUrl,
 	});
 
 	SubmitImprovementResponseSchema.parse(rawResponse);

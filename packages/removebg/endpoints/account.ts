@@ -7,7 +7,10 @@ export const get: RemovebgEndpoints['account'] = async (ctx, rawInput) => {
 	AccountGetInputSchema.parse(rawInput);
 
 	const response = AccountGetOutputSchema.parse(
-		await makeRemovebgRequest('/account', ctx.key, { method: 'GET' }),
+		await makeRemovebgRequest('/account', ctx.key, {
+			method: 'GET',
+			baseUrl: ctx.options?.baseUrl,
+		}),
 	);
 
 	await logEventFromContext(
