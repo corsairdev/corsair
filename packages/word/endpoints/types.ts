@@ -72,7 +72,8 @@ const eTag = z
 	);
 
 function onDocument<T extends z.ZodRawShape>(extra: T) {
-	return z.object({ ...targetShape, ...extra }).superRefine(oneTarget);
+	// Strict: a misspelt field is refused by name, not left out of what is done.
+	return z.strictObject({ ...targetShape, ...extra }).superRefine(oneTarget);
 }
 
 const conflictBehavior = z
@@ -165,7 +166,7 @@ const EditResultSchema = z.object({
 
 // ── documents ───────────────────────────────────────────────────────────────
 
-const DocumentsListInputSchema = z.object({
+const DocumentsListInputSchema = z.strictObject({
 	query: z
 		.string()
 		.min(1)
@@ -237,7 +238,7 @@ const DocumentsReadResponseSchema = z.object({
 		.describe('{{placeholder}} names found, for documents.fillTemplate.'),
 });
 
-const DocumentsCreateInputSchema = z.object({
+const DocumentsCreateInputSchema = z.strictObject({
 	path: z
 		.string()
 		.min(1)
@@ -259,7 +260,7 @@ const DocumentsCreateInputSchema = z.object({
 	conflictBehavior,
 });
 
-const DocumentsUploadInputSchema = z.object({
+const DocumentsUploadInputSchema = z.strictObject({
 	file: FileInputSchema.describe('The .docx file: a fileId or a link.'),
 	path: z
 		.string()
@@ -318,7 +319,7 @@ const fillTemplateShape = {
 const DocumentsFillTemplateInputSchema = onDocument({
 	...fillTemplateShape,
 	saveAs: z
-		.object({
+		.strictObject({
 			path: z
 				.string()
 				.min(1)
@@ -379,7 +380,7 @@ const insertContentShape = {
 	...positionShape,
 };
 const DocumentsInsertContentInputSchema = z
-	.object({
+	.strictObject({
 		...targetShape,
 		...insertContentShape,
 		eTag,
@@ -518,7 +519,7 @@ const FileSchema = FileInputSchema.describe(
 	'The .docx file: a fileId, or a link to it. Up to 10 MB.',
 );
 
-const FilesReadInputSchema = z.object({ file: FileSchema, ...readShape });
+const FilesReadInputSchema = z.strictObject({ file: FileSchema, ...readShape });
 const FilesReadResponseSchema = z.object({
 	filename: z.string(),
 	totalBlocks: z.number(),
@@ -544,7 +545,7 @@ const newFilename = z
 	.optional()
 	.describe('Name of the new file. ".docx" is added when missing.');
 
-const FilesCreateInputSchema = z.object({
+const FilesCreateInputSchema = z.strictObject({
 	markdown: z
 		.string()
 		.max(1_000_000)
@@ -561,15 +562,21 @@ const FilesCreateResponseSchema = z.object({ file: FileOutputSchema });
 
 const FileEditSchema = z
 	.discriminatedUnion('action', [
-		z.object({ action: z.literal('replaceText'), ...replaceTextShape }),
-		z.object({ action: z.literal('fillTemplate'), ...fillTemplateShape }),
-		z.object({ action: z.literal('insertContent'), ...insertContentShape }),
-		z.object({ action: z.literal('updateParagraph'), ...updateParagraphShape }),
-		z.object({ action: z.literal('deleteBlocks'), ...deleteBlocksShape }),
-		z.object({ action: z.literal('updateCell'), ...updateCellShape }),
-		z.object({ action: z.literal('addRows'), ...addRowsShape }),
-		z.object({ action: z.literal('deleteRows'), ...deleteRowsShape }),
-		z.object({
+		z.strictObject({ action: z.literal('replaceText'), ...replaceTextShape }),
+		z.strictObject({ action: z.literal('fillTemplate'), ...fillTemplateShape }),
+		z.strictObject({
+			action: z.literal('insertContent'),
+			...insertContentShape,
+		}),
+		z.strictObject({
+			action: z.literal('updateParagraph'),
+			...updateParagraphShape,
+		}),
+		z.strictObject({ action: z.literal('deleteBlocks'), ...deleteBlocksShape }),
+		z.strictObject({ action: z.literal('updateCell'), ...updateCellShape }),
+		z.strictObject({ action: z.literal('addRows'), ...addRowsShape }),
+		z.strictObject({ action: z.literal('deleteRows'), ...deleteRowsShape }),
+		z.strictObject({
 			action: z.literal('addComment'),
 			...addCommentShape,
 			author: z
@@ -581,7 +588,7 @@ const FileEditSchema = z
 	])
 	.superRefine(needsBlock);
 
-const FilesEditInputSchema = z.object({
+const FilesEditInputSchema = z.strictObject({
 	file: FileSchema,
 	edits: z
 		.array(FileEditSchema)
