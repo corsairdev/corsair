@@ -33,13 +33,28 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
+	/** Only the status of the answer is documented. Any answer is a finished change, unless
+	 * it names an error. */
+	anyAnswer?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -117,6 +132,7 @@ export const routes = {
 		description:
 			"Create a contact. Look with contacts.list first, because Clientify does not say what happens when the email exists. Consent and unsubscribing are set with contacts.setConsent. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
+		tells: ['id'],
 	},
 	'contacts.update': {
 		method: 'PATCH',
@@ -124,8 +140,19 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a contact. What you leave out stays. Emails, phones, addresses, websites and tags have operations of their own.',
+			'Change the details of a contact. What you leave out stays. Emails, phones, addresses, websites, tags and the status have operations of their own. An automation can wait for a field to get a value and then message the contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		tells: ['id'],
+	},
+	'contacts.setStatus': {
+		method: 'PATCH',
+		path: '/v2/contacts/{contact_id}/',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Give a contact another status, such as customer or lost. Automations of the account can start on it and message the contact.',
+		headers: { 'X-Time-Zone': 'time_zone' },
+		tells: ['id'],
 	},
 	'contacts.setConsent': {
 		method: 'PATCH',
@@ -135,6 +162,7 @@ export const routes = {
 		description:
 			'Record whether a contact accepts the use of their data, and whether they get emails and WhatsApp messages. Taking off unsubscribed lets campaigns reach them again, so do it only when they asked for it.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		tells: ['id'],
 	},
 	'contacts.setOwner': {
 		method: 'PUT',
@@ -150,7 +178,7 @@ export const routes = {
 		path: '/v2/contacts/{contact_id}/',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a contact.',
+		description: 'Delete a contact. It goes to the trash of Clientify.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -162,7 +190,7 @@ export const routes = {
 		description:
 			'Put 2 to 5 records of the same person together. The first one stays, or the first that came from paid ads. It gets the emails, phones, deals, tasks and notes of the others, and they stay there even when a record is taken out of the trash again. The others go to the trash for 30 days.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['surviving_contact_id', 'merged_contact_ids'],
+		tells: ['surviving_contact_id'],
 	},
 	'contacts.logCall': {
 		method: 'POST',
@@ -172,7 +200,7 @@ export const routes = {
 		description:
 			"Record a call with a contact that already took place. It does not call anybody. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'transcription_assemblyai_id', 'type', 'comment', 'outcome'],
+		tells: ['id'],
 	},
 	'contacts.addNote': {
 		method: 'POST',
@@ -181,7 +209,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a note to a contact. Only the team sees it.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'name', 'comment', 'parent_note'],
+		tells: ['id'],
 	},
 	'contacts.listTypes': {
 		method: 'GET',
@@ -261,7 +289,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add an email address to a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'type', 'email', 'is_hard_bounce', 'double_optin'],
+		tells: ['id'],
 	},
 	'contacts.updateEmail': {
 		method: 'PATCH',
@@ -270,7 +298,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change an email address of a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'type', 'email', 'is_hard_bounce', 'double_optin'],
+		tells: ['id'],
 	},
 	'contacts.deleteEmail': {
 		method: 'DELETE',
@@ -297,7 +325,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a phone number to a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'type', 'phone', 'whatsapp', 'is_hard_bounce'],
+		tells: ['id'],
 	},
 	'contacts.updatePhone': {
 		method: 'PATCH',
@@ -306,7 +334,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change a phone number of a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'type', 'phone', 'whatsapp', 'is_hard_bounce'],
+		tells: ['id'],
 	},
 	'contacts.deletePhone': {
 		method: 'DELETE',
@@ -333,7 +361,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add an address to a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'type', 'street', 'city'],
+		tells: ['id'],
 	},
 	'contacts.updateAddress': {
 		method: 'PATCH',
@@ -342,7 +370,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change an address of a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'type', 'street', 'city'],
+		tells: ['id'],
 	},
 	'contacts.deleteAddress': {
 		method: 'DELETE',
@@ -369,7 +397,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a website to a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'type', 'website'],
+		tells: ['id'],
 	},
 	'contacts.updateWebsite': {
 		method: 'PATCH',
@@ -378,7 +406,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change a website of a contact.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'type', 'website'],
+		tells: ['id'],
 	},
 	'contacts.deleteWebsite': {
 		method: 'DELETE',
@@ -404,9 +432,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Fill in a custom field of a contact. customFields.list has the names.',
+			'Fill in a custom field of a contact. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'field_id', 'field', 'value', 'field_type'],
+		tells: ['id'],
 	},
 	'contacts.deleteCustomValue': {
 		method: 'DELETE',
@@ -434,7 +462,7 @@ export const routes = {
 		description:
 			"Put a tag on a contact. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'contacts.removeTag': {
 		method: 'DELETE',
@@ -461,7 +489,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Link a contact to one more company, with their job there.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'title', 'company', 'company_name'],
+		tells: ['id'],
 	},
 	'contacts.removeCompany': {
 		method: 'DELETE',
@@ -632,7 +660,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a company. Look with companies.list first.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'number_of_employees', 'owner', 'owner_name'],
+		tells: ['id'],
 	},
 	'companies.update': {
 		method: 'PATCH',
@@ -642,7 +670,7 @@ export const routes = {
 		description:
 			'Change the name, size or owner of a company. The rest has operations of its own.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'number_of_employees', 'owner', 'owner_name'],
+		tells: ['id'],
 	},
 	'companies.delete': {
 		method: 'DELETE',
@@ -650,7 +678,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a company. Clientify does not say what happens to its contacts and deals.',
+			'Delete a company. It cannot be undone. Clientify does not say what happens to its contacts and deals.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -662,7 +690,7 @@ export const routes = {
 		description:
 			"Record a call with a company that already took place. It does not call anybody. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'transcription_assemblyai_id', 'type', 'comment', 'outcome'],
+		tells: ['id'],
 	},
 	'companies.addNote': {
 		method: 'POST',
@@ -671,7 +699,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a note to a company. Only the team sees it.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'name', 'comment', 'parent_note'],
+		tells: ['id'],
 	},
 	'companies.listEmails': {
 		method: 'GET',
@@ -689,7 +717,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add an email address to a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'email'],
+		tells: ['id'],
 	},
 	'companies.updateEmail': {
 		method: 'PATCH',
@@ -698,7 +726,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change an email address of a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'email'],
+		tells: ['id'],
 	},
 	'companies.deleteEmail': {
 		method: 'DELETE',
@@ -725,7 +753,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a phone number to a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'phone'],
+		tells: ['id'],
 	},
 	'companies.updatePhone': {
 		method: 'PATCH',
@@ -734,7 +762,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change a phone number of a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'phone'],
+		tells: ['id'],
 	},
 	'companies.deletePhone': {
 		method: 'DELETE',
@@ -761,7 +789,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add an address to a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'type', 'street', 'city'],
+		tells: ['id'],
 	},
 	'companies.updateAddress': {
 		method: 'PATCH',
@@ -770,7 +798,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change an address of a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'type', 'street', 'city'],
+		tells: ['id'],
 	},
 	'companies.deleteAddress': {
 		method: 'DELETE',
@@ -797,7 +825,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a website to a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'website'],
+		tells: ['id'],
 	},
 	'companies.updateWebsite': {
 		method: 'PATCH',
@@ -806,7 +834,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change a website of a company.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'website'],
+		tells: ['id'],
 	},
 	'companies.deleteWebsite': {
 		method: 'DELETE',
@@ -832,9 +860,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Fill in a custom field of a company. customFields.list has the names.',
+			'Fill in a custom field of a company. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'field_id', 'field', 'value', 'field_type'],
+		tells: ['id'],
 	},
 	'companies.deleteCustomValue': {
 		method: 'DELETE',
@@ -862,7 +890,7 @@ export const routes = {
 		description:
 			"Put a tag on a company. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'companies.removeTag': {
 		method: 'DELETE',
@@ -1014,7 +1042,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a company sector.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'sectors.update': {
 		method: 'PATCH',
@@ -1023,7 +1051,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a company sector, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'sectors.delete': {
 		method: 'DELETE',
@@ -1051,7 +1079,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a contact tag.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'contactTags.update': {
 		method: 'PATCH',
@@ -1060,7 +1088,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a contact tag, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'contactTags.delete': {
 		method: 'DELETE',
@@ -1068,7 +1096,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a contact tag from the account. Clientify does not say what happens to the records that use it.',
+			'Delete a contact tag from the account. It comes off every record that has it, and automations that start on it stop.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -1088,7 +1116,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a company tag.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'companyTags.update': {
 		method: 'PATCH',
@@ -1097,7 +1125,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a company tag, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'companyTags.delete': {
 		method: 'DELETE',
@@ -1105,7 +1133,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a company tag from the account. Clientify does not say what happens to the records that use it.',
+			'Delete a company tag from the account. It comes off every record that has it, and automations that start on it stop.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -1125,7 +1153,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a deal tag.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'dealTags.update': {
 		method: 'PATCH',
@@ -1134,7 +1162,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a deal tag, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'dealTags.delete': {
 		method: 'DELETE',
@@ -1142,7 +1170,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a deal tag from the account. Clientify does not say what happens to the records that use it.',
+			'Delete a deal tag from the account. It comes off every record that has it, and automations that start on it stop.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -1162,7 +1190,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a deal source.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'dealSources.update': {
 		method: 'PATCH',
@@ -1171,7 +1199,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a deal source, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'dealSources.delete': {
 		method: 'DELETE',
@@ -1199,7 +1227,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a reason for a lost deal.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'lossReasons.update': {
 		method: 'PATCH',
@@ -1208,7 +1236,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a reason for a lost deal, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'lossReasons.delete': {
 		method: 'DELETE',
@@ -1236,7 +1264,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a reason for a won deal.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'winReasons.update': {
 		method: 'PATCH',
@@ -1245,7 +1273,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a reason for a won deal, everywhere it is used.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'winReasons.delete': {
 		method: 'DELETE',
@@ -1334,7 +1362,8 @@ export const routes = {
 		description:
 			"Create a deal. It enters the first stage of its pipeline unless you name one. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'owner_id', 'contact_id', 'company_id', 'deal_source_id'],
+		repeats: { amount: 'amount' },
+		tells: ['id'],
 	},
 	'deals.update': {
 		method: 'PATCH',
@@ -1344,7 +1373,8 @@ export const routes = {
 		description:
 			'Change the details of a deal. What you leave out stays. Clientify does not say whether products and linked contacts replace the saved ones, so send all of them. deals.move changes the stage and deals.close ends the deal. An owner that Clientify does not know changes nothing.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'owner_id', 'contact_id', 'company_id', 'deal_source_id'],
+		repeats: { amount: 'amount' },
+		tells: ['id'],
 	},
 	'deals.move': {
 		method: 'PATCH',
@@ -1354,7 +1384,11 @@ export const routes = {
 		description:
 			'Move a deal to another stage or pipeline. Automations of the account often start on a new stage and can message the customer.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'owner_id', 'contact_id', 'company_id', 'deal_source_id'],
+		repeats: {
+			pipeline_id: 'pipeline_id',
+			pipeline_stage_desc: 'pipeline_stage_desc',
+		},
+		tells: ['id'],
 	},
 	'deals.close': {
 		method: 'POST',
@@ -1364,7 +1398,8 @@ export const routes = {
 		description:
 			'Close a deal as won or lost. Automations of the account may start on it.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'value', 'actual_closed_date', 'amount', 'lost_deal_reason'],
+		repeats: { value: 'value', amount: 'amount' },
+		tells: ['id'],
 	},
 	'deals.delete': {
 		method: 'DELETE',
@@ -1383,7 +1418,7 @@ export const routes = {
 		description:
 			"Record a call about a deal that already took place. It does not call anybody. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'transcription_assemblyai_id', 'type', 'comment', 'outcome'],
+		tells: ['id'],
 	},
 	'deals.addNote': {
 		method: 'POST',
@@ -1392,7 +1427,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a note to a deal. Only the team sees it.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'name', 'comment', 'parent_note'],
+		tells: ['id'],
 	},
 	'deals.listCustomValues': {
 		method: 'GET',
@@ -1409,9 +1444,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Fill in a custom field of a deal. customFields.list has the names.',
+			'Fill in a custom field of a deal. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'field_id', 'field', 'value', 'field_type'],
+		tells: ['id'],
 	},
 	'deals.deleteCustomValue': {
 		method: 'DELETE',
@@ -1439,7 +1474,7 @@ export const routes = {
 		description:
 			"Put a tag on a deal. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'color'],
+		tells: ['id'],
 	},
 	'deals.removeTag': {
 		method: 'DELETE',
@@ -1494,7 +1529,8 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a product to a deal.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'product_id', 'quantity', 'price', 'description'],
+		repeats: { quantity: 'quantity', discount: 'discount' },
+		tells: ['id'],
 	},
 	'deals.updateProduct': {
 		method: 'PATCH',
@@ -1503,7 +1539,8 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change the quantity or discount of a product in a deal.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'product_id', 'quantity', 'price', 'description'],
+		repeats: { quantity: 'quantity', discount: 'discount' },
+		tells: ['id'],
 	},
 	'deals.removeProduct': {
 		method: 'DELETE',
@@ -1559,7 +1596,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a pipeline.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'user_company', 'name', 'stages'],
+		tells: ['id'],
 	},
 	'pipelines.update': {
 		method: 'PATCH',
@@ -1568,7 +1605,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Rename a pipeline.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'user_company', 'name', 'stages'],
+		tells: ['id'],
 	},
 	'pipelines.delete': {
 		method: 'DELETE',
@@ -1597,7 +1634,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a stage to a pipeline.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'pipeline_id', 'url', 'pipeline', 'pipeline_desc'],
+		tells: ['id'],
 	},
 	'pipelines.updateStage': {
 		method: 'PATCH',
@@ -1606,7 +1643,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change the name, order or chance of winning of a stage.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'pipeline_id', 'url', 'pipeline', 'pipeline_desc'],
+		tells: ['id'],
 	},
 	'pipelines.deleteStage': {
 		method: 'DELETE',
@@ -1614,7 +1651,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a stage of a pipeline. Clientify does not say what happens to the deals in it.',
+			'Delete a stage of a pipeline. In the app Clientify asks which stage its deals go to. The API has no field for that and does not say what happens to them, so move the deals with deals.move first.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -1640,7 +1677,12 @@ export const routes = {
 		description:
 			'List the quotes, which Clientify calls presupuestos or budgets. A wrong name in order_by makes the request fail.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		hide: ['results.*.token'],
+		hide: [
+			'results.*.token',
+			'results.*.preview_url',
+			'results.*.pdf_url',
+			'results.*.preview_url_v2',
+		],
 		csv: ['fields'],
 	},
 	'quotes.get': {
@@ -1648,9 +1690,10 @@ export const routes = {
 		path: '/v2/budgets/{budget_id}/',
 		query: ['fields'],
 		riskLevel: 'read',
-		description: 'Read one quote with its lines, taxes and total.',
+		description:
+			'Read one quote with its lines, taxes and total. Links to its public page and PDF are left out, because whoever has one may be able to accept the quote.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		hide: ['token'],
+		hide: ['token', 'preview_url', 'pdf_url', 'preview_url_v2'],
 		csv: ['fields'],
 	},
 	'quotes.create': {
@@ -1661,8 +1704,8 @@ export const routes = {
 		description:
 			'Create a quote with its lines. Nobody gets it until quotes.send or quotes.publish. A user can create 1,000 a month.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		hide: ['token'],
-		tells: ['id', 'tax_id', 'template_id', 'business_profile_id', 'owner'],
+		hide: ['token', 'preview_url', 'pdf_url', 'preview_url_v2'],
+		tells: ['id'],
 	},
 	'quotes.update': {
 		method: 'PATCH',
@@ -1672,8 +1715,8 @@ export const routes = {
 		description:
 			'Change a quote. New lines replace all the old ones. A customer who has the quote already sees a different one than before.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		hide: ['token'],
-		tells: ['id', 'tax_id', 'template_id', 'business_profile_id', 'owner'],
+		hide: ['token', 'preview_url', 'pdf_url', 'preview_url_v2'],
+		tells: ['id'],
 	},
 	'quotes.delete': {
 		method: 'DELETE',
@@ -1692,6 +1735,7 @@ export const routes = {
 		description:
 			'Mark a quote as accepted by the customer. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1703,6 +1747,7 @@ export const routes = {
 		description:
 			'Mark a quote as rejected by the customer. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1714,6 +1759,7 @@ export const routes = {
 		description:
 			'Mark a quote as paid. It takes no money. A quote that is paid already gives an error. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1725,6 +1771,7 @@ export const routes = {
 		description:
 			'Publish a quote. It also changes the deal of the quote when the quote says so.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1736,6 +1783,7 @@ export const routes = {
 		description:
 			'Cancel a quote. It also changes the deal of the quote when the quote says so.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1747,6 +1795,7 @@ export const routes = {
 		description:
 			'Set a quote back to pending. It also changes the deal of the quote when the quote says so.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1758,6 +1807,7 @@ export const routes = {
 		description:
 			'Set a quote back to draft. It also changes the deal of the quote when the quote says so.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		anyAnswer: true,
 		csv: ['fields'],
 		open: true,
 	},
@@ -1767,7 +1817,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Email a quote to a customer, or send it by WhatsApp with inbox_channel_id. It is sent in the name of owner, at once or at programed_date_time.',
+			'Email a quote to a customer, or send it by WhatsApp with inbox_channel_id. It is sent in the name of owner, at once or at programed_date_time. The quote then has the status sent, also one that was rejected or cancelled. An accepted or paid one keeps its status.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		open: true,
 	},
@@ -1778,6 +1828,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Read totals over the quotes.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		hide: ['token', 'preview_url', 'pdf_url', 'preview_url_v2'],
 		csv: ['fields'],
 	},
 	'tasks.list': {
@@ -1870,13 +1921,7 @@ export const routes = {
 			'Create a task for a user. No email goes out: tasks.createWithGuests invites people.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		fixed: { not_send_mail: true },
-		tells: [
-			'id',
-			'owner_id',
-			'assigned_to_id',
-			'guest_users_ids',
-			'parent_task_id',
-		],
+		tells: ['id'],
 	},
 	'tasks.createWithGuests': {
 		method: 'POST',
@@ -1886,13 +1931,7 @@ export const routes = {
 		description:
 			'Create a meeting or task with guests. With not_send_mail false Clientify can email them an invitation.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: [
-			'id',
-			'owner_id',
-			'assigned_to_id',
-			'guest_users_ids',
-			'parent_task_id',
-		],
+		tells: ['id'],
 	},
 	'tasks.update': {
 		method: 'PATCH',
@@ -1903,13 +1942,7 @@ export const routes = {
 			'Change a task. What you leave out stays, and no email goes out.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		fixed: { not_send_mail: true },
-		tells: [
-			'id',
-			'owner_id',
-			'assigned_to_id',
-			'guest_users_ids',
-			'parent_task_id',
-		],
+		tells: ['id'],
 	},
 	'tasks.setGuests': {
 		method: 'PATCH',
@@ -1919,13 +1952,7 @@ export const routes = {
 		description:
 			'Change the guests of a task. With not_send_mail false Clientify can email them.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: [
-			'id',
-			'owner_id',
-			'assigned_to_id',
-			'guest_users_ids',
-			'parent_task_id',
-		],
+		tells: ['id'],
 	},
 	'tasks.complete': {
 		method: 'POST',
@@ -1935,20 +1962,14 @@ export const routes = {
 		description:
 			"Mark a task as done. Clientify wants its name with it, from tasks.get. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: [
-			'id',
-			'owner_id',
-			'assigned_to_id',
-			'guest_users_ids',
-			'parent_task_id',
-		],
+		tells: ['id'],
 	},
 	'tasks.delete': {
 		method: 'DELETE',
 		path: '/v2/tasks/{task_id}/',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a task.',
+		description: 'Delete a task. It cannot be undone.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		empty: true,
 	},
@@ -1968,7 +1989,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a kind of task.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'icon', 'name', 'is_default'],
+		tells: ['id'],
 	},
 	'taskTypes.update': {
 		method: 'PATCH',
@@ -1977,7 +1998,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change a kind of task.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'icon', 'name', 'is_default'],
+		tells: ['id'],
 	},
 	'taskTypes.delete': {
 		method: 'DELETE',
@@ -2041,13 +2062,7 @@ export const routes = {
 		description:
 			"Record a call that already took place, by the phone number of the contact. It does not call anybody. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: [
-			'id',
-			'content_object_id',
-			'integration_id',
-			'transcription_assemblyai_id',
-			'url',
-		],
+		tells: ['id'],
 	},
 	'calls.update': {
 		method: 'PATCH',
@@ -2056,13 +2071,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change a recorded call.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: [
-			'id',
-			'content_object_id',
-			'integration_id',
-			'transcription_assemblyai_id',
-			'url',
-		],
+		tells: ['id'],
 	},
 	'calls.delete': {
 		method: 'DELETE',
@@ -2123,7 +2132,8 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a product or service.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'description', 'created', 'price'],
+		repeats: { price: 'price' },
+		tells: ['id'],
 	},
 	'products.update': {
 		method: 'PATCH',
@@ -2133,7 +2143,8 @@ export const routes = {
 		description:
 			'Change a product, also its price. Quotes and deals that exist keep what they say, as far as Clientify documents it.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name', 'description', 'created', 'price'],
+		repeats: { price: 'price' },
+		tells: ['id'],
 	},
 	'products.delete': {
 		method: 'DELETE',
@@ -2226,7 +2237,8 @@ export const routes = {
 		description:
 			"Record an order from a shop. It is a record in Clientify and charges nobody. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'cart_id', 'order_id', 'url', 'company'],
+		repeats: { order_price: 'order_price', status: 'status' },
+		tells: ['id'],
 	},
 	'orders.update': {
 		method: 'PATCH',
@@ -2236,7 +2248,8 @@ export const routes = {
 		description:
 			"Change a recorded shop order. The account's own automations may then message the customer.",
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'cart_id', 'order_id', 'url', 'company'],
+		repeats: { order_price: 'order_price', status: 'status' },
+		tells: ['id'],
 	},
 	'orders.delete': {
 		method: 'DELETE',
@@ -2392,17 +2405,17 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create an email template. It sends nothing.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'owner', 'name', 'body_type', 'body'],
+		tells: ['id'],
 	},
 	'emailTemplates.update': {
 		method: 'PATCH',
 		path: '/v2/email/templates/{template_id}/',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change an email template. Automations that use it send the new text from then on.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'owner', 'name', 'body_type', 'body'],
+		tells: ['id'],
 	},
 	'emailTemplates.delete': {
 		method: 'DELETE',
@@ -2430,7 +2443,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a folder for templates.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'owner', 'owner_name', 'name', 'resource_type'],
+		tells: ['id'],
 	},
 	'emailTemplates.listCategories': {
 		method: 'GET',
@@ -2449,7 +2462,7 @@ export const routes = {
 		description:
 			'Create a category for templates, or get the one that has this name.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'name'],
+		tells: ['id'],
 	},
 	'forms.list': {
 		method: 'GET',
@@ -2538,7 +2551,7 @@ export const routes = {
 			'Forward every message of a channel to an address from now on, or stop it with null. The deliveries carry no signature. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
 		maskUrls: ['external_webhook'],
-		tells: ['external_webhook', 'is_active', 'external_webhook_filter'],
+		tells: ['external_webhook', 'is_active'],
 	},
 	'conversations.list': {
 		method: 'GET',
@@ -2603,7 +2616,7 @@ export const routes = {
 		description:
 			'Send a message to the customer in a conversation, at once or at programed_date_time. The bot or AI agent of the conversation stops when a person answers. Outside of 24 hours after the last message of the customer, WhatsApp takes only an approved template. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'client_msg_id'],
+		tells: ['id'],
 	},
 	'conversations.addNote': {
 		method: 'POST',
@@ -2623,17 +2636,18 @@ export const routes = {
 		description:
 			'Give a conversation to a user with a seat in the inbox. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'channel_id', 'owner_id', 'contact_id', 'created'],
+		tells: ['id'],
 	},
 	'conversations.close': {
 		method: 'POST',
 		path: '/v2/conversations/{conversation_id}/close/',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Close a conversation. A bot or AI agent in it stops. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
+			'Close a conversation. A bot or AI agent in it stops. Each channel can be set to send the customer a survey about the conversation when it is closed, and to let an AI rate it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'channel_id', 'owner_id', 'contact_id', 'created'],
+		becomes: { status: ['closed'] },
+		tells: ['id'],
 	},
 	'conversations.reopen': {
 		method: 'POST',
@@ -2643,7 +2657,7 @@ export const routes = {
 		description:
 			'Open a conversation again. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'channel_id', 'owner_id', 'contact_id', 'created'],
+		tells: ['id'],
 	},
 	'conversations.snooze': {
 		method: 'POST',
@@ -2653,7 +2667,7 @@ export const routes = {
 		description:
 			'Put a conversation away until a time. It then opens by itself. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'channel_id', 'owner_id', 'contact_id', 'created'],
+		tells: ['id'],
 	},
 	'conversations.markRead': {
 		method: 'PUT',
@@ -2663,7 +2677,7 @@ export const routes = {
 		description:
 			'Mark a conversation as read or unread for the team. The customer sees nothing of it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'is_read', 'is_favorite', 'is_spam', 'bot_can_interact'],
+		tells: ['id'],
 	},
 	'conversations.setFavorite': {
 		method: 'PUT',
@@ -2673,7 +2687,7 @@ export const routes = {
 		description:
 			'Mark a conversation as a favorite, or take the mark away. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'is_read', 'is_favorite', 'is_spam', 'bot_can_interact'],
+		tells: ['id'],
 	},
 	'conversations.setSpam': {
 		method: 'PUT',
@@ -2683,7 +2697,7 @@ export const routes = {
 		description:
 			'Mark a conversation as spam, which takes it out of the usual list, or take the mark away. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'is_read', 'is_favorite', 'is_spam', 'bot_can_interact'],
+		tells: ['id'],
 	},
 	'conversations.setBot': {
 		method: 'PUT',
@@ -2693,7 +2707,8 @@ export const routes = {
 		description:
 			'Stop the bot or AI agent of a conversation, or let it answer the customer again. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'is_read', 'is_favorite', 'is_spam', 'bot_can_interact'],
+		repeats: { bot_can_interact: 'bot_can_interact' },
+		tells: ['id'],
 	},
 	'conversations.addTags': {
 		method: 'POST',
@@ -2703,7 +2718,7 @@ export const routes = {
 		description:
 			'Put inbox tags on a conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'tags'],
+		tells: ['id'],
 	},
 	'conversations.removeTag': {
 		method: 'DELETE',
@@ -2743,7 +2758,7 @@ export const routes = {
 		description:
 			'Let an AI agent take over a conversation. It tries to answer the last message of the customer at once. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['agent_id', 'engine', 'agent_name', 'replaced_bot', 'first_turn'],
+		tells: ['agent_id'],
 	},
 	'conversations.launchChatbot': {
 		method: 'POST',
@@ -2801,7 +2816,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a custom field.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'user_company', 'content_type', 'name'],
+		tells: ['id'],
 	},
 	'customFields.update': {
 		method: 'PATCH',
@@ -2811,7 +2826,7 @@ export const routes = {
 		description:
 			'Change the name, help or choices of a custom field. Clientify does not say what happens to saved values when a choice goes away.',
 		headers: { 'X-Time-Zone': 'time_zone' },
-		tells: ['id', 'url', 'user_company', 'content_type', 'name'],
+		tells: ['id'],
 	},
 	'customFields.delete': {
 		method: 'DELETE',
@@ -2919,6 +2934,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Turn a webhook on again. It sends to its saved address.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		becomes: { is_active: [true] },
 		maskUrls: ['target'],
 		tells: ['entity', 'target', 'is_active', 'events'],
 	},
@@ -2929,6 +2945,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Turn a webhook off. Its address stays.',
 		headers: { 'X-Time-Zone': 'time_zone' },
+		becomes: { is_active: [false] },
 		maskUrls: ['target'],
 		tells: ['entity', 'target', 'is_active', 'events'],
 	},

@@ -77,6 +77,17 @@ const until = z
 	.optional()
 	.describe('At or before this day or time. A day alone means the whole day.');
 const recordId = z.number().int().positive();
+// Clientify wants text here. It does not say whether that is the ID or the address of the
+// record, so both are taken.
+const related = z
+	.array(z.union([recordId, z.string().min(1)]).transform(String))
+	.min(1);
+const whole = z
+	.url({ protocol: /^https$/ })
+	.refine(
+		(v) => !v.includes('***'),
+		'Give the whole address. Reads show *** in its place',
+	);
 const customValues = z
 	.array(
 		z.strictObject({
@@ -1475,11 +1486,6 @@ const contactsUpdateInput = z.strictObject({
 		z.strictObject({
 			first_name: z.string().max(255).optional(),
 			last_name: z.string().max(255).optional(),
-			status: z
-				.string()
-				.min(1)
-				.describe('One of contacts.listStatuses.')
-				.optional(),
 			title: z.string().max(500).optional(),
 			company_id: recordId.optional(),
 			company: z
@@ -1518,6 +1524,13 @@ const contactsUpdateInput = z.strictObject({
 				.optional(),
 		}),
 	),
+	time_zone: timeZone,
+});
+const contactsSetStatusInput = z.strictObject({
+	contact_id: segment,
+	body: z.strictObject({
+		status: z.string().min(1).describe('One of contacts.listStatuses.'),
+	}),
 	time_zone: timeZone,
 });
 const contactsSetConsentInput = z.strictObject({
@@ -1701,7 +1714,8 @@ const contactsAddEmailInput = z.strictObject({
 	body: z.strictObject({
 		type: z
 			.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
-			.optional(),
+			.optional()
+			.describe('1 Work, 2 Personal, 3 Other, 4 Main.'),
 		email: email,
 	}),
 	time_zone: timeZone,
@@ -1715,7 +1729,8 @@ const contactsUpdateEmailInput = z.strictObject({
 		z.strictObject({
 			type: z
 				.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
-				.optional(),
+				.optional()
+				.describe('1 Work, 2 Personal, 3 Other, 4 Main.'),
 			email: email.optional(),
 		}),
 	),
@@ -1751,7 +1766,8 @@ const contactsAddPhoneInput = z.strictObject({
 				z.literal(5),
 				z.literal(6),
 			])
-			.optional(),
+			.optional()
+			.describe('1 Main, 2 Mobile, 3 Work, 4 Home, 5 Fax, 6 Other.'),
 		phone: z.string().max(50),
 		whatsapp: z.boolean().nullable().optional(),
 	}),
@@ -1773,7 +1789,8 @@ const contactsUpdatePhoneInput = z.strictObject({
 					z.literal(5),
 					z.literal(6),
 				])
-				.optional(),
+				.optional()
+				.describe('1 Main, 2 Mobile, 3 Work, 4 Home, 5 Fax, 6 Other.'),
 			phone: z.string().max(50).optional(),
 			whatsapp: z.boolean().nullable().optional(),
 		}),
@@ -1810,7 +1827,8 @@ const contactsAddAddressInput = z.strictObject({
 				z.literal(4),
 				z.literal(5),
 			])
-			.optional(),
+			.optional()
+			.describe('1 Work, 2 Home, 3 Billing, 4 Other, 5 Main.'),
 		street: z.string().max(100),
 		city: z.string().max(100).optional(),
 		state: z.string().max(100).optional(),
@@ -1835,7 +1853,8 @@ const contactsUpdateAddressInput = z.strictObject({
 					z.literal(4),
 					z.literal(5),
 				])
-				.optional(),
+				.optional()
+				.describe('1 Work, 2 Home, 3 Billing, 4 Other, 5 Main.'),
 			street: z.string().max(100).optional(),
 			city: z.string().max(100).optional(),
 			state: z.string().max(100).optional(),
@@ -1874,7 +1893,8 @@ const contactsAddWebsiteInput = z.strictObject({
 				z.literal(4),
 				z.literal(5),
 			])
-			.optional(),
+			.optional()
+			.describe('1 Corporate, 2 Personal, 3 Blog, 4 Other, 5 Main.'),
 		website: z.string().max(500),
 	}),
 	time_zone: timeZone,
@@ -1894,7 +1914,8 @@ const contactsUpdateWebsiteInput = z.strictObject({
 					z.literal(4),
 					z.literal(5),
 				])
-				.optional(),
+				.optional()
+				.describe('1 Corporate, 2 Personal, 3 Blog, 4 Other, 5 Main.'),
 			website: z.string().max(500).optional(),
 		}),
 	),
@@ -2337,7 +2358,10 @@ const companiesCreateInput = z.strictObject({
 				z.literal(8),
 			])
 			.nullable()
-			.optional(),
+			.optional()
+			.describe(
+				'1 1-10, 2 11-50, 3 51-200, 4 201-500, 5 501-1000, 6 1001-5000, 7 5001-10000, 8 10000+.',
+			),
 		owner: z
 			.string()
 			.min(1)
@@ -2363,7 +2387,10 @@ const companiesUpdateInput = z.strictObject({
 					z.literal(8),
 				])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'1 1-10, 2 11-50, 3 51-200, 4 201-500, 5 501-1000, 6 1001-5000, 7 5001-10000, 8 10000+.',
+				),
 			owner: z
 				.string()
 				.min(1)
@@ -2498,7 +2525,8 @@ const companiesAddAddressInput = z.strictObject({
 		name: z.string().max(255).nullable().optional(),
 		type: z
 			.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
-			.optional(),
+			.optional()
+			.describe('1 Main, 2 Billing, 3 Shipping, 4 Other.'),
 		street: z.string().max(100),
 		city: z.string().max(100).optional(),
 		state: z.string().max(100).optional(),
@@ -2515,7 +2543,8 @@ const companiesUpdateAddressInput = z.strictObject({
 			name: z.string().max(255).nullable().optional(),
 			type: z
 				.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
-				.optional(),
+				.optional()
+				.describe('1 Main, 2 Billing, 3 Shipping, 4 Other.'),
 			street: z.string().max(100).optional(),
 			city: z.string().max(100).optional(),
 			state: z.string().max(100).optional(),
@@ -2983,7 +3012,10 @@ const dealsCreateInput = z.strictObject({
 					z.literal(9),
 				])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'1 Social networks, 2 Email, 3 Customers reference, 4 Email campaign, 5 Advertising, 6 Public relationships, 7 SEM Campaign, 8 Google, 9 Visit.',
+				),
 			deal_source: z.string().max(255).optional(),
 			probability: z
 				.union([
@@ -3000,7 +3032,10 @@ const dealsCreateInput = z.strictObject({
 					z.literal(10),
 				])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'0 0%, 1 10%, 2 20%, 3 30%, 4 40%, 5 50%, 6 60%, 7 70%, 8 80%, 9 90%, 10 100%.',
+				),
 			pipeline_id: recordId
 				.describe('Pipeline, from pipelines.list.')
 				.optional(),
@@ -3057,7 +3092,10 @@ const dealsUpdateInput = z.strictObject({
 					z.literal(9),
 				])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'1 Social networks, 2 Email, 3 Customers reference, 4 Email campaign, 5 Advertising, 6 Public relationships, 7 SEM Campaign, 8 Google, 9 Visit.',
+				),
 			deal_source: z.string().max(255).optional(),
 			probability: z
 				.union([
@@ -3074,7 +3112,10 @@ const dealsUpdateInput = z.strictObject({
 					z.literal(10),
 				])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'0 0%, 1 10%, 2 20%, 3 30%, 4 40%, 5 50%, 6 60%, 7 70%, 8 80%, 9 90%, 10 100%.',
+				),
 			tags: z.string().min(1).describe('Tags as text.').optional(),
 			remarks: z.string().optional(),
 			custom_fields: customValues.optional(),
@@ -3400,7 +3441,10 @@ const pipelinesCreateStageInput = z.strictObject({
 				z.literal(10),
 			])
 			.nullable()
-			.optional(),
+			.optional()
+			.describe(
+				'0 0%, 1 10%, 2 20%, 3 30%, 4 40%, 5 50%, 6 60%, 7 70%, 8 80%, 9 90%, 10 100%.',
+			),
 	}),
 	time_zone: timeZone,
 });
@@ -3427,7 +3471,10 @@ const pipelinesUpdateStageInput = z.strictObject({
 					z.literal(10),
 				])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'0 0%, 1 10%, 2 20%, 3 30%, 4 40%, 5 50%, 6 60%, 7 70%, 8 80%, 9 90%, 10 100%.',
+				),
 		}),
 	),
 	time_zone: timeZone,
@@ -3773,7 +3820,10 @@ const tasksCreateInput = z.strictObject({
 				z.literal(4),
 				z.literal(8),
 			])
-			.optional(),
+			.optional()
+			.describe(
+				'1 Phone call, 2 Send email, 3 Contact, 5 Meeting, 6 Video conference, 7 Holiday, 4 Others, 8 Webinar.',
+			),
 		status: z
 			.union([
 				z.literal(1),
@@ -3783,14 +3833,27 @@ const tasksCreateInput = z.strictObject({
 				z.literal(5),
 				z.literal(6),
 			])
-			.optional(),
+			.optional()
+			.describe(
+				'1 Not started, 2 In progress, 3 Deferred, 4 Waiting, 5 Completed, 6 Expired.',
+			),
+		deals: related.describe('Deals it is about, by ID or address.').optional(),
 		task_type_id: recordId.describe('From taskTypes.list.').optional(),
+		related_companies: related
+			.describe('Companies it is about, by ID or address.')
+			.optional(),
 		location: z.string().optional(),
+		related_contacts: related
+			.describe(
+				'Contacts it is about, by ID or address. Check the reply: related_contacts_data has them.',
+			)
+			.optional(),
 		tags: z.array(z.string().min(1)).optional(),
 		priority: z
 			.union([z.literal(1), z.literal(2), z.literal(3)])
 			.nullable()
-			.optional(),
+			.optional()
+			.describe('1 High, 2 Medium, 3 Low.'),
 		phone_number: z.string().max(50).nullable().optional(),
 		outcome: z
 			.enum([
@@ -3831,7 +3894,10 @@ const tasksCreateWithGuestsInput = z.strictObject({
 				z.literal(4),
 				z.literal(8),
 			])
-			.optional(),
+			.optional()
+			.describe(
+				'1 Phone call, 2 Send email, 3 Contact, 5 Meeting, 6 Video conference, 7 Holiday, 4 Others, 8 Webinar.',
+			),
 		status: z
 			.union([
 				z.literal(1),
@@ -3841,15 +3907,33 @@ const tasksCreateWithGuestsInput = z.strictObject({
 				z.literal(5),
 				z.literal(6),
 			])
-			.optional(),
+			.optional()
+			.describe(
+				'1 Not started, 2 In progress, 3 Deferred, 4 Waiting, 5 Completed, 6 Expired.',
+			),
+		deals: related.describe('Deals it is about, by ID or address.').optional(),
 		task_type_id: recordId.describe('From taskTypes.list.').optional(),
+		related_companies: related
+			.describe('Companies it is about, by ID or address.')
+			.optional(),
 		location: z.string().optional(),
-		guest_users: z.array(email).min(1),
+		guest_users: z
+			.array(z.union([email, z.url({ protocol: /^https$/ })]))
+			.min(1)
+			.describe(
+				'Users of the account, by their address in the API such as https://api-plus.clientify.com/v2/users/101/, as the reference has it. The guide on webhooks shows an email address here, so that is taken too.',
+			),
+		related_contacts: related
+			.describe(
+				'Contacts it is about, by ID or address. Check the reply: related_contacts_data has them.',
+			)
+			.optional(),
 		tags: z.array(z.string().min(1)).optional(),
 		priority: z
 			.union([z.literal(1), z.literal(2), z.literal(3)])
 			.nullable()
-			.optional(),
+			.optional()
+			.describe('1 High, 2 Medium, 3 Low.'),
 		phone_number: z.string().max(50).nullable().optional(),
 		outcome: z
 			.enum([
@@ -3895,7 +3979,10 @@ const tasksUpdateInput = z.strictObject({
 					z.literal(4),
 					z.literal(8),
 				])
-				.optional(),
+				.optional()
+				.describe(
+					'1 Phone call, 2 Send email, 3 Contact, 5 Meeting, 6 Video conference, 7 Holiday, 4 Others, 8 Webinar.',
+				),
 			status: z
 				.union([
 					z.literal(1),
@@ -3905,14 +3992,29 @@ const tasksUpdateInput = z.strictObject({
 					z.literal(5),
 					z.literal(6),
 				])
+				.optional()
+				.describe(
+					'1 Not started, 2 In progress, 3 Deferred, 4 Waiting, 5 Completed, 6 Expired.',
+				),
+			deals: related
+				.describe('Deals it is about, by ID or address.')
 				.optional(),
 			task_type_id: recordId.describe('From taskTypes.list.').optional(),
+			related_companies: related
+				.describe('Companies it is about, by ID or address.')
+				.optional(),
 			location: z.string().optional(),
+			related_contacts: related
+				.describe(
+					'Contacts it is about, by ID or address. Check the reply: related_contacts_data has them.',
+				)
+				.optional(),
 			tags: z.array(z.string().min(1)).optional(),
 			priority: z
 				.union([z.literal(1), z.literal(2), z.literal(3)])
 				.nullable()
-				.optional(),
+				.optional()
+				.describe('1 High, 2 Medium, 3 Low.'),
 			phone_number: z.string().max(50).nullable().optional(),
 			outcome: z
 				.enum([
@@ -3934,7 +4036,12 @@ const tasksUpdateInput = z.strictObject({
 const tasksSetGuestsInput = z.strictObject({
 	task_id: segment.describe('A unique integer value identifying this task.'),
 	body: z.strictObject({
-		guest_users: z.array(email).min(1),
+		guest_users: z
+			.array(z.union([email, z.url({ protocol: /^https$/ })]))
+			.min(1)
+			.describe(
+				'Users of the account, by their address in the API such as https://api-plus.clientify.com/v2/users/101/, as the reference has it. The guide on webhooks shows an email address here, so that is taken too.',
+			),
 		not_send_mail: z
 			.boolean()
 			.describe('false lets Clientify send emails about it, true does not.'),
@@ -4797,8 +4904,7 @@ const channelsGetForwardingInput = z.strictObject({
 const channelsSetForwardingInput = z.strictObject({
 	channel_id: segment,
 	body: z.strictObject({
-		external_webhook: z
-			.url({ protocol: /^https$/ })
+		external_webhook: whole
 			.nullable()
 			.describe('An https address of yours, or null to stop.'),
 		external_webhook_filter: z
@@ -5100,7 +5206,10 @@ const customFieldsCreateInput = z.strictObject({
 				z.literal(20),
 				z.literal(21),
 			])
-			.optional(),
+			.optional()
+			.describe(
+				'1 Dropdown, 2 Date, 3 Text, 4 Text area, 5 Numeric, 6 Url, 7 Checkbox, 8 Currency, 9 Hidden, 10 Multiselect, 11 Search, 12 Location, 13 User, 14 Email, 15 Phone, 16 Description, 17 Percentage, 18 Date & Time, 19 Auto Number, 20 Long Number, 21 Decimal.',
+			),
 		default_value: z.string().max(5000).optional(),
 		dropdown_choices: z.array(inCustomFieldDropdownChoiceRequest).optional(),
 		visible: z.boolean().optional(),
@@ -5193,9 +5302,7 @@ const webhooksSetInput = z.strictObject({
 		'products',
 	]),
 	body: z.strictObject({
-		target: z
-			.url({ protocol: /^https$/ })
-			.describe('An https address of yours.'),
+		target: whole.describe('An https address of yours.'),
 		headers: z
 			.record(z.string().regex(/^[A-Za-z0-9-]{1,64}$/), z.string().min(1))
 			.describe(
@@ -5243,6 +5350,7 @@ export const clientifyEndpointInputSchemas: {
 	'contacts.get': typeof contactsGetInput;
 	'contacts.create': typeof contactsCreateInput;
 	'contacts.update': typeof contactsUpdateInput;
+	'contacts.setStatus': typeof contactsSetStatusInput;
 	'contacts.setConsent': typeof contactsSetConsentInput;
 	'contacts.setOwner': typeof contactsSetOwnerInput;
 	'contacts.delete': typeof contactsDeleteInput;
@@ -5488,6 +5596,7 @@ export const clientifyEndpointInputSchemas: {
 	'contacts.get': contactsGetInput,
 	'contacts.create': contactsCreateInput,
 	'contacts.update': contactsUpdateInput,
+	'contacts.setStatus': contactsSetStatusInput,
 	'contacts.setConsent': contactsSetConsentInput,
 	'contacts.setOwner': contactsSetOwnerInput,
 	'contacts.delete': contactsDeleteInput,
@@ -5745,6 +5854,14 @@ const contactsCreateOutput = z.looseObject({
 	company_id: reference.nullish(),
 });
 const contactsUpdateOutput = z.looseObject({
+	id: reference,
+	first_name: z.string().nullish(),
+	last_name: z.string().nullish(),
+	full_name: z.string().nullish(),
+	owner_name: z.string().nullish(),
+	company_id: reference.nullish(),
+});
+const contactsSetStatusOutput = z.looseObject({
 	id: reference,
 	first_name: z.string().nullish(),
 	last_name: z.string().nullish(),
@@ -6921,6 +7038,7 @@ export const clientifyEndpointOutputSchemas: {
 	'contacts.get': typeof contactsGetOutput;
 	'contacts.create': typeof contactsCreateOutput;
 	'contacts.update': typeof contactsUpdateOutput;
+	'contacts.setStatus': typeof contactsSetStatusOutput;
 	'contacts.setConsent': typeof contactsSetConsentOutput;
 	'contacts.setOwner': typeof contactsSetOwnerOutput;
 	'contacts.delete': typeof contactsDeleteOutput;
@@ -7166,6 +7284,7 @@ export const clientifyEndpointOutputSchemas: {
 	'contacts.get': contactsGetOutput,
 	'contacts.create': contactsCreateOutput,
 	'contacts.update': contactsUpdateOutput,
+	'contacts.setStatus': contactsSetStatusOutput,
 	'contacts.setConsent': contactsSetConsentOutput,
 	'contacts.setOwner': contactsSetOwnerOutput,
 	'contacts.delete': contactsDeleteOutput,

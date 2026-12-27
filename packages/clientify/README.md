@@ -35,7 +35,7 @@ pnpm add @corsair-dev/clientify
 | `companies.addTag` | `clientify.api.companies.addTag` | `write` | Put a tag on a company. The account's own automations may then message the customer. |
 | `companies.addWebsite` | `clientify.api.companies.addWebsite` | `write` | Add a website to a company. |
 | `companies.create` | `clientify.api.companies.create` | `write` | Create a company. Look with companies.list first. |
-| `companies.delete` | `clientify.api.companies.delete` | `destructive` | Delete a company. Clientify does not say what happens to its contacts and deals. |
+| `companies.delete` | `clientify.api.companies.delete` | `destructive` | Delete a company. It cannot be undone. Clientify does not say what happens to its contacts and deals. |
 | `companies.deleteAddress` | `clientify.api.companies.deleteAddress` | `destructive` | Delete an address of a company. |
 | `companies.deleteCustomValue` | `clientify.api.companies.deleteCustomValue` | `destructive` | Empty a custom field of a company. |
 | `companies.deleteEmail` | `clientify.api.companies.deleteEmail` | `destructive` | Delete an email address of a company. |
@@ -56,14 +56,14 @@ pnpm add @corsair-dev/clientify
 | `companies.listWebsites` | `clientify.api.companies.listWebsites` | `read` | List the websites of a company. |
 | `companies.logCall` | `clientify.api.companies.logCall` | `write` | Record a call with a company that already took place. It does not call anybody. The account's own automations may then message the customer. |
 | `companies.removeTag` | `clientify.api.companies.removeTag` | `write` | Take a tag off a company. |
-| `companies.setCustomValue` | `clientify.api.companies.setCustomValue` | `write` | Fill in a custom field of a company. customFields.list has the names. |
+| `companies.setCustomValue` | `clientify.api.companies.setCustomValue` | `write` | Fill in a custom field of a company. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer. |
 | `companies.update` | `clientify.api.companies.update` | `write` | Change the name, size or owner of a company. The rest has operations of its own. |
 | `companies.updateAddress` | `clientify.api.companies.updateAddress` | `write` | Change an address of a company. |
 | `companies.updateEmail` | `clientify.api.companies.updateEmail` | `write` | Change an email address of a company. |
 | `companies.updatePhone` | `clientify.api.companies.updatePhone` | `write` | Change a phone number of a company. |
 | `companies.updateWebsite` | `clientify.api.companies.updateWebsite` | `write` | Change a website of a company. |
 | `companyTags.create` | `clientify.api.companyTags.create` | `write` | Create a company tag. |
-| `companyTags.delete` | `clientify.api.companyTags.delete` | `destructive` | Delete a company tag from the account. Clientify does not say what happens to the records that use it. |
+| `companyTags.delete` | `clientify.api.companyTags.delete` | `destructive` | Delete a company tag from the account. It comes off every record that has it, and automations that start on it stop. |
 | `companyTags.list` | `clientify.api.companyTags.list` | `read` | List the tags for companies. |
 | `companyTags.update` | `clientify.api.companyTags.update` | `write` | Rename a company tag, everywhere it is used. |
 | `contacts.addAddress` | `clientify.api.contacts.addAddress` | `write` | Add an address to a contact. |
@@ -74,7 +74,7 @@ pnpm add @corsair-dev/clientify
 | `contacts.addTag` | `clientify.api.contacts.addTag` | `write` | Put a tag on a contact. The account's own automations may then message the customer. |
 | `contacts.addWebsite` | `clientify.api.contacts.addWebsite` | `write` | Add a website to a contact. |
 | `contacts.create` | `clientify.api.contacts.create` | `write` | Create a contact. Look with contacts.list first, because Clientify does not say what happens when the email exists. Consent and unsubscribing are set with contacts.setConsent. The account's own automations may then message the customer. |
-| `contacts.delete` | `clientify.api.contacts.delete` | `destructive` | Delete a contact. |
+| `contacts.delete` | `clientify.api.contacts.delete` | `destructive` | Delete a contact. It goes to the trash of Clientify. |
 | `contacts.deleteAddress` | `clientify.api.contacts.deleteAddress` | `destructive` | Delete an address of a contact. |
 | `contacts.deleteCustomValue` | `clientify.api.contacts.deleteCustomValue` | `destructive` | Empty a custom field of a contact. |
 | `contacts.deleteEmail` | `clientify.api.contacts.deleteEmail` | `destructive` | Delete an email address of a contact. |
@@ -104,21 +104,22 @@ pnpm add @corsair-dev/clientify
 | `contacts.removeCompany` | `clientify.api.contacts.removeCompany` | `write` | Take the link between a contact and one of their other companies away. |
 | `contacts.removeTag` | `clientify.api.contacts.removeTag` | `write` | Take a tag off a contact. |
 | `contacts.setConsent` | `clientify.api.contacts.setConsent` | `destructive` | Record whether a contact accepts the use of their data, and whether they get emails and WhatsApp messages. Taking off unsubscribed lets campaigns reach them again, so do it only when they asked for it. |
-| `contacts.setCustomValue` | `clientify.api.contacts.setCustomValue` | `write` | Fill in a custom field of a contact. customFields.list has the names. |
+| `contacts.setCustomValue` | `clientify.api.contacts.setCustomValue` | `write` | Fill in a custom field of a contact. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer. |
 | `contacts.setOwner` | `clientify.api.contacts.setOwner` | `write` | Give a contact to another user of the account. |
-| `contacts.update` | `clientify.api.contacts.update` | `write` | Change the details of a contact. What you leave out stays. Emails, phones, addresses, websites and tags have operations of their own. |
+| `contacts.setStatus` | `clientify.api.contacts.setStatus` | `destructive` | Give a contact another status, such as customer or lost. Automations of the account can start on it and message the contact. |
+| `contacts.update` | `clientify.api.contacts.update` | `write` | Change the details of a contact. What you leave out stays. Emails, phones, addresses, websites, tags and the status have operations of their own. An automation can wait for a field to get a value and then message the contact. |
 | `contacts.updateAddress` | `clientify.api.contacts.updateAddress` | `write` | Change an address of a contact. |
 | `contacts.updateEmail` | `clientify.api.contacts.updateEmail` | `write` | Change an email address of a contact. |
 | `contacts.updatePhone` | `clientify.api.contacts.updatePhone` | `write` | Change a phone number of a contact. |
 | `contacts.updateWebsite` | `clientify.api.contacts.updateWebsite` | `write` | Change a website of a contact. |
 | `contactTags.create` | `clientify.api.contactTags.create` | `write` | Create a contact tag. |
-| `contactTags.delete` | `clientify.api.contactTags.delete` | `destructive` | Delete a contact tag from the account. Clientify does not say what happens to the records that use it. |
+| `contactTags.delete` | `clientify.api.contactTags.delete` | `destructive` | Delete a contact tag from the account. It comes off every record that has it, and automations that start on it stop. |
 | `contactTags.list` | `clientify.api.contactTags.list` | `read` | List the tags for contacts. |
 | `contactTags.update` | `clientify.api.contactTags.update` | `write` | Rename a contact tag, everywhere it is used. |
 | `conversations.addNote` | `clientify.api.conversations.addNote` | `write` | Add a note to a conversation. Only the team sees it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
 | `conversations.addTags` | `clientify.api.conversations.addTags` | `write` | Put inbox tags on a conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
 | `conversations.assign` | `clientify.api.conversations.assign` | `write` | Give a conversation to a user with a seat in the inbox. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
-| `conversations.close` | `clientify.api.conversations.close` | `write` | Close a conversation. A bot or AI agent in it stops. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
+| `conversations.close` | `clientify.api.conversations.close` | `destructive` | Close a conversation. A bot or AI agent in it stops. Each channel can be set to send the customer a survey about the conversation when it is closed, and to let an AI rate it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
 | `conversations.get` | `clientify.api.conversations.get` | `read` | Read one conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
 | `conversations.launchAgent` | `clientify.api.conversations.launchAgent` | `destructive` | Let an AI agent take over a conversation. It tries to answer the last message of the customer at once. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
 | `conversations.launchChatbot` | `clientify.api.conversations.launchChatbot` | `destructive` | Let a chatbot take over a conversation from its first step. It messages the customer at once. It needs the Advanced API add-on, and 60 of these calls are allowed per minute. |
@@ -160,7 +161,7 @@ pnpm add @corsair-dev/clientify
 | `deals.move` | `clientify.api.deals.move` | `destructive` | Move a deal to another stage or pipeline. Automations of the account often start on a new stage and can message the customer. |
 | `deals.removeProduct` | `clientify.api.deals.removeProduct` | `destructive` | Take a product out of a deal. |
 | `deals.removeTag` | `clientify.api.deals.removeTag` | `write` | Take a tag off a deal. |
-| `deals.setCustomValue` | `clientify.api.deals.setCustomValue` | `write` | Fill in a custom field of a deal. customFields.list has the names. |
+| `deals.setCustomValue` | `clientify.api.deals.setCustomValue` | `write` | Fill in a custom field of a deal. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer. |
 | `deals.update` | `clientify.api.deals.update` | `write` | Change the details of a deal. What you leave out stays. Clientify does not say whether products and linked contacts replace the saved ones, so send all of them. deals.move changes the stage and deals.close ends the deal. An owner that Clientify does not know changes nothing. |
 | `deals.updateProduct` | `clientify.api.deals.updateProduct` | `write` | Change the quantity or discount of a product in a deal. |
 | `dealSources.create` | `clientify.api.dealSources.create` | `write` | Create a deal source. |
@@ -168,7 +169,7 @@ pnpm add @corsair-dev/clientify
 | `dealSources.list` | `clientify.api.dealSources.list` | `read` | List the sources of deals. |
 | `dealSources.update` | `clientify.api.dealSources.update` | `write` | Rename a deal source, everywhere it is used. |
 | `dealTags.create` | `clientify.api.dealTags.create` | `write` | Create a deal tag. |
-| `dealTags.delete` | `clientify.api.dealTags.delete` | `destructive` | Delete a deal tag from the account. Clientify does not say what happens to the records that use it. |
+| `dealTags.delete` | `clientify.api.dealTags.delete` | `destructive` | Delete a deal tag from the account. It comes off every record that has it, and automations that start on it stop. |
 | `dealTags.list` | `clientify.api.dealTags.list` | `read` | List the tags for deals. |
 | `dealTags.update` | `clientify.api.dealTags.update` | `write` | Rename a deal tag, everywhere it is used. |
 | `emailTemplates.create` | `clientify.api.emailTemplates.create` | `write` | Create an email template. It sends nothing. |
@@ -179,7 +180,7 @@ pnpm add @corsair-dev/clientify
 | `emailTemplates.list` | `clientify.api.emailTemplates.list` | `read` | List the email and WhatsApp templates. The ID of one is what automations and quotes.send take. |
 | `emailTemplates.listCategories` | `clientify.api.emailTemplates.listCategories` | `read` | List the categories for templates. |
 | `emailTemplates.listFolders` | `clientify.api.emailTemplates.listFolders` | `read` | List the folders for templates. |
-| `emailTemplates.update` | `clientify.api.emailTemplates.update` | `write` | Change an email template. Automations that use it send the new text from then on. |
+| `emailTemplates.update` | `clientify.api.emailTemplates.update` | `destructive` | Change an email template. Automations that use it send the new text from then on. |
 | `forms.get` | `clientify.api.forms.get` | `read` | Read one web form or chatbot. |
 | `forms.list` | `clientify.api.forms.list` | `read` | List the web forms and chatbots that collect contacts. |
 | `integrations.get` | `clientify.api.integrations.get` | `read` | Read whether one connection works. |
@@ -197,7 +198,7 @@ pnpm add @corsair-dev/clientify
 | `pipelines.create` | `clientify.api.pipelines.create` | `write` | Create a pipeline. |
 | `pipelines.createStage` | `clientify.api.pipelines.createStage` | `write` | Add a stage to a pipeline. |
 | `pipelines.delete` | `clientify.api.pipelines.delete` | `destructive` | Delete a pipeline. Clientify does not say what happens to its deals. |
-| `pipelines.deleteStage` | `clientify.api.pipelines.deleteStage` | `destructive` | Delete a stage of a pipeline. Clientify does not say what happens to the deals in it. |
+| `pipelines.deleteStage` | `clientify.api.pipelines.deleteStage` | `destructive` | Delete a stage of a pipeline. In the app Clientify asks which stage its deals go to. The API has no field for that and does not say what happens to them, so move the deals with deals.move first. |
 | `pipelines.get` | `clientify.api.pipelines.get` | `read` | Read one pipeline. |
 | `pipelines.list` | `clientify.api.pipelines.list` | `read` | List the pipelines. |
 | `pipelines.listStages` | `clientify.api.pipelines.listStages` | `read` | List the stages of the pipelines, with their chance of winning. |
@@ -215,13 +216,13 @@ pnpm add @corsair-dev/clientify
 | `quotes.cancel` | `clientify.api.quotes.cancel` | `destructive` | Cancel a quote. It also changes the deal of the quote when the quote says so. |
 | `quotes.create` | `clientify.api.quotes.create` | `write` | Create a quote with its lines. Nobody gets it until quotes.send or quotes.publish. A user can create 1,000 a month. |
 | `quotes.delete` | `clientify.api.quotes.delete` | `destructive` | Delete a quote. |
-| `quotes.get` | `clientify.api.quotes.get` | `read` | Read one quote with its lines, taxes and total. |
+| `quotes.get` | `clientify.api.quotes.get` | `read` | Read one quote with its lines, taxes and total. Links to its public page and PDF are left out, because whoever has one may be able to accept the quote. |
 | `quotes.getStats` | `clientify.api.quotes.getStats` | `read` | Read totals over the quotes. |
 | `quotes.list` | `clientify.api.quotes.list` | `read` | List the quotes, which Clientify calls presupuestos or budgets. A wrong name in order_by makes the request fail. |
 | `quotes.markPaid` | `clientify.api.quotes.markPaid` | `destructive` | Mark a quote as paid. It takes no money. A quote that is paid already gives an error. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status. |
 | `quotes.publish` | `clientify.api.quotes.publish` | `destructive` | Publish a quote. It also changes the deal of the quote when the quote says so. |
 | `quotes.reject` | `clientify.api.quotes.reject` | `destructive` | Mark a quote as rejected by the customer. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status. |
-| `quotes.send` | `clientify.api.quotes.send` | `destructive` | Email a quote to a customer, or send it by WhatsApp with inbox_channel_id. It is sent in the name of owner, at once or at programed_date_time. |
+| `quotes.send` | `clientify.api.quotes.send` | `destructive` | Email a quote to a customer, or send it by WhatsApp with inbox_channel_id. It is sent in the name of owner, at once or at programed_date_time. The quote then has the status sent, also one that was rejected or cancelled. An accepted or paid one keeps its status. |
 | `quotes.setDraft` | `clientify.api.quotes.setDraft` | `destructive` | Set a quote back to draft. It also changes the deal of the quote when the quote says so. |
 | `quotes.setPending` | `clientify.api.quotes.setPending` | `destructive` | Set a quote back to pending. It also changes the deal of the quote when the quote says so. |
 | `quotes.update` | `clientify.api.quotes.update` | `destructive` | Change a quote. New lines replace all the old ones. A customer who has the quote already sees a different one than before. |
@@ -235,7 +236,7 @@ pnpm add @corsair-dev/clientify
 | `tasks.complete` | `clientify.api.tasks.complete` | `write` | Mark a task as done. Clientify wants its name with it, from tasks.get. The account's own automations may then message the customer. |
 | `tasks.create` | `clientify.api.tasks.create` | `write` | Create a task for a user. No email goes out: tasks.createWithGuests invites people. |
 | `tasks.createWithGuests` | `clientify.api.tasks.createWithGuests` | `destructive` | Create a meeting or task with guests. With not_send_mail false Clientify can email them an invitation. |
-| `tasks.delete` | `clientify.api.tasks.delete` | `destructive` | Delete a task. |
+| `tasks.delete` | `clientify.api.tasks.delete` | `destructive` | Delete a task. It cannot be undone. |
 | `tasks.get` | `clientify.api.tasks.get` | `read` | Read one task. |
 | `tasks.list` | `clientify.api.tasks.list` | `read` | List the tasks and meetings of the account, the oldest start first. Without status_id all come back, also the completed ones. |
 | `tasks.setGuests` | `clientify.api.tasks.setGuests` | `destructive` | Change the guests of a task. With not_send_mail false Clientify can email them. |

@@ -132,12 +132,13 @@ describe('setting itself up', () => {
 				([url, init]) =>
 					init?.method + ' ' + String(url).split('/webhooks/')[1],
 			);
-	const subscribe = () =>
+	const subscribe = (current?: { vendorId: string }) =>
 		webhookContract.subscribe(ctx, {
 			target,
 			secret,
 			resource: '',
 			events: [],
+			current,
 		} as never);
 
 	it('takes the free webhooks and leaves the others alone', async () => {
@@ -162,6 +163,49 @@ describe('setting itself up', () => {
 		await subscribe();
 		expect(calls(spy)).toEqual(['DELETE contacts/', 'POST contacts/']);
 	});
+	it('leaves its own webhooks alone when they are only checked again', async () => {
+		const spy = account({
+			contacts: target,
+			deals: 'https://other.example.org',
+		});
+		const { vendorId } = await subscribe();
+		spy.mockClear();
+		expect(await subscribe({ vendorId })).toEqual({ vendorId });
+		expect(calls(spy).filter((x) => x.includes('contacts'))).toEqual([]);
+	});
+	it.each([true, false])(
+		'sets a webhook again when the reply to clearing it got lost (cleared: %s)',
+		async (cleared) => {
+			const saved: Record<string, string> = Object.fromEntries(
+				all.map((e) => [e, 'https://other.example.org']),
+			);
+			saved.contacts = target;
+			let lost = false;
+			const spy = mock().mockImplementation(async (url, init) => {
+				const entity = (String(url).split('/v2/webhooks/')[1] ?? '').slice(
+					0,
+					-1,
+				);
+				if (!entity) return Response.json(slots(saved));
+				if (init?.method === 'DELETE') {
+					if (cleared) delete saved[entity];
+					lost = true;
+					throw new Error('private');
+				}
+				saved[entity] = target;
+				return Response.json(
+					{ entity, target, is_active: true, events: [] },
+					{ status: 201 },
+				);
+			});
+			await expect(subscribe()).rejects.toThrow('connection failed');
+			expect(lost).toBe(true);
+			expect(saved.contacts).toBe(target);
+			expect(calls(spy).filter((x) => x.startsWith('POST'))).toEqual(
+				cleared ? ['POST contacts/'] : [],
+			);
+		},
+	);
 	it('says so when every webhook is taken', async () => {
 		const spy = account(
 			Object.fromEntries(all.map((e) => [e, 'https://other.example.org'])),

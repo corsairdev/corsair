@@ -1,7 +1,7 @@
 ---
 title: "Clientify API: Contacts"
 sidebarTitle: "Contacts"
-description: "Clientify API reference for Contacts: 45 `clientify.api.*` operations with input and output types."
+description: "Clientify API reference for Contacts: 46 `clientify.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -474,7 +474,7 @@ await corsair.clientify.api.contacts.create({
 
 `contacts.delete`
 
-Delete a contact.
+Delete a contact. It goes to the trash of Clientify.
 
 **Risk:** `destructive`
 
@@ -2299,7 +2299,7 @@ await corsair.clientify.api.contacts.setConsent({
 
 `contacts.setCustomValue`
 
-Fill in a custom field of a contact. customFields.list has the names.
+Fill in a custom field of a contact. customFields.list has the names. An automation of the account can wait for a field to get a value and then message the customer.
 
 **Risk:** `write`
 
@@ -2399,11 +2399,62 @@ JsonValue[] | {
 
 ---
 
+## setStatus
+
+`contacts.setStatus`
+
+Give a contact another status, such as customer or lost. Automations of the account can start on it and message the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.contacts.setStatus({
+	contact_id: 101,
+	body: { status: 'Client' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
 ## update
 
 `contacts.update`
 
-Change the details of a contact. What you leave out stays. Emails, phones, addresses, websites and tags have operations of their own.
+Change the details of a contact. What you leave out stays. Emails, phones, addresses, websites, tags and the status have operations of their own. An automation can wait for a field to get a value and then message the contact.
 
 **Risk:** `write`
 
@@ -2429,7 +2480,6 @@ await corsair.clientify.api.contacts.update({
 {
   first_name?: string,
   last_name?: string,
-  status?: string,
   title?: string,
   company_id?: number,
   company?: string,

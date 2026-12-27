@@ -125,7 +125,7 @@ export const webhookContract = {
 	eventName: ({ headers, rawBody }) => eventOf(headers, rawBody) ?? null,
 	// There is one webhook for each kind of record. This takes the free ones and never
 	// touches an address that isn't ours.
-	async subscribe(ctx: Account, { target, secret }) {
+	async subscribe(ctx: Account, { target, secret, current }) {
 		const slots = await slotsOf(ctx);
 		const ours = slots.filter((s) => s.target === target);
 		const free = slots.filter((s) => !s.target);
@@ -135,6 +135,9 @@ export const webhookContract = {
 				undefined,
 				'All six webhooks of the Clientify account send to another address. Clear one with webhooks.clear first.',
 			);
+		// The renewal of what works already leaves ours alone, also one that somebody switched
+		// off. Without it, ours may still have an older secret.
+		const stale = current?.vendorId === markOf(target) ? [] : ours;
 		const set = (entity: string) =>
 			sendAuthorized(ctx, 'webhooks.set', {
 				entity,
@@ -148,10 +151,11 @@ export const webhookContract = {
 				taken.push(entity);
 				await set(entity);
 			}
-			for (const { entity } of ours) {
-				// A saved webhook can't be changed, and ours may still have an older secret.
-				await clear(ctx, entity);
+			for (const { entity } of stale) {
+				// A saved webhook can't be changed. Noted first here too: it can be empty when
+				// the reply gets lost.
 				emptied = entity;
+				await clear(ctx, entity);
 				await set(entity);
 				emptied = undefined;
 			}
@@ -160,11 +164,14 @@ export const webhookContract = {
 			// still ours. A webhook that worked before gets another try. The first error says
 			// what went wrong.
 			const now = await slotsOf(ctx).catch(() => []);
+			// Set again only when the list shows it empty: it may never have been cleared, and
+			// somebody else may have taken it.
+			const empty = now.some((s) => s.entity === emptied && !s.target);
 			await Promise.allSettled([
 				...now
 					.filter((s) => s.target === target && taken.includes(s.entity))
 					.map((s) => clear(ctx, s.entity)),
-				...(emptied ? [set(emptied)] : []),
+				...(emptied && empty ? [set(emptied)] : []),
 			]);
 			throw error;
 		}
