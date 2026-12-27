@@ -117,6 +117,10 @@ describe('readReplayPart', () => {
 			Buffer.from(
 				[
 					'not json',
+					// No timestamp, no tab, and no event.
+					line({ type: 4, data: { href: 'https://a.test/' } }),
+					JSON.stringify([null, { type: 4, timestamp: 1 }]),
+					JSON.stringify([TAB]),
 					line({
 						type: 2,
 						timestamp: 1,
@@ -127,7 +131,7 @@ describe('readReplayPart', () => {
 				].join('\n'),
 			),
 		);
-		expect(part.skipped).toBe(2);
+		expect(part.skipped).toBe(5);
 		expect(part.events).toHaveLength(1);
 	});
 });
@@ -190,7 +194,7 @@ describe('ReplayTimeline', () => {
 		expect(steps.map((step) => step.text)).toEqual(['Connect WHOOP']);
 	});
 
-	it('leaves out an extension panel and reports it', () => {
+	it("keeps an extension panel apart from the page's text and reports it", () => {
 		const html = el('html', {}, el('head'), el('body', {}, text('Our page')));
 		const { steps, foreignElements } = timelineOf([
 			{ type: 2, timestamp: at(0), data: { node: html } },
@@ -209,8 +213,38 @@ describe('ReplayTimeline', () => {
 				},
 			},
 		]);
-		expect(steps.map((step) => step.text)).toEqual(['Our page']);
+		expect(steps.map(({ text, element }) => [text, element])).toEqual([
+			['Our page', undefined],
+			['Upgrade Now', 'div#panel'],
+		]);
 		expect([...foreignElements]).toEqual(['div#panel']);
+	});
+
+	it("names a click in the site's own overlay outside <body>", () => {
+		const close = el('button', {}, text('Close'));
+		const { steps } = timelineOf([
+			{
+				type: 2,
+				timestamp: at(0),
+				data: {
+					node: el('html', {}, el('body'), el('div', { class: 'menu' }, close)),
+				},
+			},
+			{ type: 3, timestamp: at(1), data: { source: 2, type: 2, id: close.id } },
+		]);
+		expect(steps.at(-1)).toMatchObject({ type: 'click', text: 'Close' });
+	});
+
+	it('counts page changes that no snapshot came before', () => {
+		const timeline = timelineOf([
+			{
+				type: 3,
+				timestamp: at(1),
+				data: { source: 0, texts: [{ id: 5, value: 'Connected' }] },
+			},
+		]);
+		expect(timeline.steps).toEqual([]);
+		expect(timeline.unreadChanges).toBe(1);
 	});
 
 	it('keeps typing in one field as one step', () => {
@@ -346,6 +380,107 @@ describe('sessionRecordings.timeline', () => {
 			'https://a.test/9',
 		]);
 		expect(rest.next_blob_key).toBeNull();
+	});
+
+	it('reads the page a later piece starts in the middle of', async () => {
+		const status = text('Not connected');
+		const button = el('button', {}, text('Sign in to WHOOP'));
+		const lines: Record<number, string[]> = {
+			// The tab's page, 11 parts before the piece that is asked for.
+			1: [
+				line({
+					type: 4,
+					timestamp: at(1),
+					data: { href: 'https://a.test/me' },
+				}),
+				line({
+					type: 2,
+					timestamp: at(1),
+					data: {
+						node: el('html', {}, el('body', {}, el('p', {}, status), button)),
+					},
+				}),
+			],
+			12: [
+				line({
+					type: 3,
+					timestamp: at(12),
+					data: { source: 0, texts: [{ id: status.id, value: 'Connected' }] },
+				}),
+				line({
+					type: 3,
+					timestamp: at(13),
+					data: { source: 2, type: 2, id: button.id },
+				}),
+			],
+		};
+		const urls = mockPostHog((url) => {
+			if (url.searchParams.has('blob_v2'))
+				return json({ sources: sources(13) });
+			const [first, last] = ['start_blob_key', 'end_blob_key'].map((key) =>
+				Number(url.searchParams.get(key)),
+			) as [number, number];
+			return jsonl(
+				Object.entries(lines)
+					.filter(([key]) => Number(key) >= first && Number(key) <= last)
+					.flatMap(([, part]) => part),
+			);
+		});
+		const result = await sessionRecordingsTimeline(ctx, {
+			id: 'r1',
+			start_blob_key: 12,
+		});
+		// Only what happened in the piece itself, read with the page it needs.
+		expect(result.steps.map(({ type, text }) => [type, text])).toEqual([
+			['screen', 'Connected'],
+			['click', 'Sign in to WHOOP'],
+		]);
+		expect(result.skipped_events).toBe(0);
+		expect(
+			urls.slice(1).map((url) => url.searchParams.get('start_blob_key')),
+		).toEqual(['12', '4', '0']);
+	});
+
+	it('orders steps by their exact time', async () => {
+		mockPostHog((url) =>
+			url.searchParams.has('blob_v2')
+				? json({ sources: sources(1) })
+				: jsonl([
+						line({
+							type: 5,
+							timestamp: at(1.049),
+							data: { tag: 'window hidden' },
+						}),
+						line(
+							{
+								type: 5,
+								timestamp: at(1.001),
+								data: { tag: 'window visible' },
+							},
+							'tab-b',
+						),
+					]),
+		);
+		const { steps } = await sessionRecordingsTimeline(ctx, { id: 'r1' });
+		expect(steps.map((step) => [step.seconds, step.type])).toEqual([
+			[1, 'tab_visible'],
+			[1, 'tab_hidden'],
+		]);
+	});
+
+	it('goes on past an event it cannot follow', async () => {
+		mockPostHog((url) =>
+			url.searchParams.has('blob_v2')
+				? json({ sources: sources(1) })
+				: jsonl([
+						line({ type: 2, timestamp: at(0), data: { node: el('html') } }),
+						line({ type: 3, timestamp: at(1), data: { source: 0, adds: 5 } }),
+						line({ type: 5, timestamp: at(2), data: { tag: 'window hidden' } }),
+					]),
+		);
+		const result = await sessionRecordingsTimeline(ctx, { id: 'r1' });
+		expect(result.steps.map((step) => step.type)).toEqual(['tab_hidden']);
+		expect(result.skipped_events).toBe(1);
 	});
 
 	it('says so when the recording is stored in a form it cannot read', async () => {

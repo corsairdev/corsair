@@ -1,5 +1,11 @@
 import type { BinaryResponse } from 'corsair/http';
-import { ReplayTimeline, readReplayPart } from '../replay';
+import type { ReplayPart } from '../replay';
+import {
+	ReplayTimeline,
+	readReplayPart,
+	sinceLastPage,
+	tabsWithoutPage,
+} from '../replay';
 import type { ApiRequest } from './api';
 import {
 	defineApiEndpoint,
@@ -99,6 +105,8 @@ export const sessionRecordingsSnapshots =
 		},
 	);
 
+type TabEvent = ReplayPart['events'][number];
+
 // A part is up to about 1 MB; eight at a time keeps one download small.
 const PARTS_PER_REQUEST = 8;
 const PARTS_PER_CALL = 48;
@@ -117,13 +125,47 @@ export const sessionRecordingsTimeline =
 					`[posthog] this recording is stored as ${sources[0]?.source}, which the timeline can't read; open it in PostHog instead`,
 				);
 			const keys = parts.map((part) => Number(part.blob_key));
+			const oldest = Math.min(...keys);
 			const last = Math.max(-1, ...keys);
+			const first = start_blob_key ?? oldest;
 			const timeline = new ReplayTimeline(
 				Date.parse(parts[0]?.start_timestamp ?? '') || 0,
 			);
-			const first = start_blob_key ?? Math.min(...keys);
-			let next = first;
 			let skipped = 0;
+			const follow = ({ window_id, event }: TabEvent, quiet = false) => {
+				try {
+					timeline.add(window_id, event, quiet);
+				} catch {
+					skipped += 1;
+				}
+			};
+
+			// A later piece can start in the middle of a page. PostHog takes a new
+			// snapshot every few minutes, so the page is usually one request back.
+			const restorePages = async (events: TabEvent[]) => {
+				const waiting = new Map<string, TabEvent[]>();
+				for (const tab of tabsWithoutPage(events))
+					if (!timeline.knows(tab)) waiting.set(tab, []);
+				let end = first - 1;
+				while (waiting.size && end >= oldest && end >= first - PARTS_PER_CALL) {
+					const begin = Math.max(oldest, end - PARTS_PER_REQUEST + 1);
+					const earlier = await readRange(send, id, begin, end);
+					for (const [tab, later] of waiting) {
+						const own = [
+							...earlier.events.filter(({ window_id }) => window_id === tab),
+							...later,
+						];
+						const page = sinceLastPage(own);
+						waiting.set(tab, own);
+						if (!page) continue;
+						for (const event of page) follow(event, true);
+						waiting.delete(tab);
+					}
+					end = begin - 1;
+				}
+			};
+
+			let next = first;
 			while (
 				next <= last &&
 				next < first + PARTS_PER_CALL &&
@@ -132,17 +174,20 @@ export const sessionRecordingsTimeline =
 				const end = Math.min(next + PARTS_PER_REQUEST - 1, last);
 				const part = await readRange(send, id, next, end);
 				skipped += part.skipped;
-				for (const { window_id, event } of part.events)
-					timeline.add(window_id, event);
+				if (first > oldest) await restorePages(part.events);
+				for (const event of part.events) follow(event);
 				next = end + 1;
 			}
 			return {
 				result: {
 					id,
-					// Parts of different tabs overlap in time.
-					steps: [...timeline.steps].sort((a, b) => a.seconds - b.seconds),
+					// Parts of different tabs overlap in time. `at` is exact and sorts as
+					// text; `seconds` is rounded.
+					steps: [...timeline.steps].sort((a, b) =>
+						a.at < b.at ? -1 : a.at > b.at ? 1 : 0,
+					),
 					next_blob_key: next <= last ? next : null,
-					skipped_events: skipped,
+					skipped_events: skipped + timeline.unreadChanges,
 					foreign_elements: [...timeline.foreignElements],
 				},
 				log: { id, start_blob_key },

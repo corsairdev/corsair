@@ -359,6 +359,7 @@ export const SessionRecordingsTimelineResponseSchema = z.object({
 				'request_slow',
 			]),
 			text: z.string().optional(),
+			/** The clicked or typed-in element; on a `screen` step, the element outside <body> that showed the text. */
 			element: z.string().optional(),
 			x: z.number().optional(),
 			y: z.number().optional(),
@@ -368,8 +369,9 @@ export const SessionRecordingsTimelineResponseSchema = z.object({
 	),
 	/** Set when parts are left to read. */
 	next_blob_key: z.number().nullable(),
+	/** Events that could not be read, page changes with no snapshot before them included. */
 	skipped_events: z.number(),
-	/** Elements a browser extension added. They can make a replay look broken when the page was fine. */
+	/** Elements outside <body>, nearly always a browser extension's. They can make a replay look broken when the page was fine. */
 	foreign_elements: z.array(z.string()),
 });
 

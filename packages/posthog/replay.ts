@@ -58,49 +58,71 @@ const CLICK = 2;
 const ELEMENT = 2;
 const TEXT = 3;
 
-// A first snapshot is a few MB unpacked; this only stops a broken or hostile one.
-const MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
+// For one downloaded range, all its events together. A first snapshot is a few
+// MB unpacked, so only a broken or hostile recording comes near this.
+const MAX_UNPACKED_BYTES = 96 * 1024 * 1024;
 const SLOW_REQUEST_MS = 3000;
 const PAGE_TEXT = 400;
 const CHANGE_TEXT = 200;
 const LABEL_TEXT = 80;
 
+/** What is left of MAX_UNPACKED_BYTES while a range is read. */
+type Budget = { left: number };
+
 /** PostHog stores gzipped bytes as a string with one character per byte. */
-function unpack(value: string): unknown {
-	return JSON.parse(
-		gunzipSync(Buffer.from(value, 'latin1'), {
-			maxOutputLength: MAX_UNPACKED_BYTES,
-		}).toString('utf8'),
-	);
+function unpack(value: string, budget: Budget): unknown {
+	if (budget.left < 1) throw new Error('recording range is too large');
+	const bytes = gunzipSync(Buffer.from(value, 'latin1'), {
+		maxOutputLength: budget.left,
+	});
+	budget.left -= bytes.length;
+	return JSON.parse(bytes.toString('utf8'));
 }
 
 const isPacked = (value: unknown): value is string =>
 	typeof value === 'string' && value.startsWith('\u001f\u008b');
 
-function unpackEvent(event: ReplayEvent): ReplayEvent {
+function unpackEvent(event: ReplayEvent, budget: Budget): ReplayEvent {
 	const { cv, ...rest } = event;
 	if (!cv) return event;
-	if (isPacked(rest.data)) return { ...rest, data: unpack(rest.data) };
+	if (isPacked(rest.data)) return { ...rest, data: unpack(rest.data, budget) };
 	if (!rest.data || typeof rest.data !== 'object') return rest;
 	return {
 		...rest,
 		data: Object.fromEntries(
 			Object.entries(rest.data).map(([key, value]) => [
 				key,
-				isPacked(value) ? unpack(value) : value,
+				isPacked(value) ? unpack(value, budget) : value,
 			]),
 		),
 	};
 }
 
+/** A JSON line as `[window_id, event]`; throws when it is anything else. */
+function readLine(line: string): [string, ReplayEvent] {
+	const value: unknown = JSON.parse(line);
+	const [windowId, event] = Array.isArray(value) ? value : [];
+	if (
+		typeof windowId !== 'string' ||
+		typeof event?.type !== 'number' ||
+		!Number.isFinite(event.timestamp)
+	)
+		throw new Error('not a recording event');
+	return [windowId, event];
+}
+
 /** Reads one downloaded range: JSON lines of `[window_id, event]`. */
 export function readReplayPart(bytes: Uint8Array): ReplayPart {
 	const part: ReplayPart = { events: [], skipped: 0 };
+	const budget: Budget = { left: MAX_UNPACKED_BYTES };
 	for (const line of Buffer.from(bytes).toString('utf8').split('\n')) {
 		if (!line.trim()) continue;
 		try {
-			const [windowId, event] = JSON.parse(line) as [string, ReplayEvent];
-			part.events.push({ window_id: windowId, event: unpackEvent(event) });
+			const [windowId, event] = readLine(line);
+			part.events.push({
+				window_id: windowId,
+				event: unpackEvent(event, budget),
+			});
 		} catch {
 			part.skipped += 1;
 		}
@@ -135,6 +157,10 @@ class Page {
 
 	constructor(private readonly foreign: Set<string>) {}
 
+	get isLoaded(): boolean {
+		return this.html !== undefined;
+	}
+
 	reset(root: any): void {
 		this.nodes.clear();
 		this.html = undefined;
@@ -156,15 +182,10 @@ class Page {
 			children: [],
 		});
 		const siblings = this.nodes.get(parent ?? -1)?.children;
-		const before = siblings?.indexOf(next ?? -1) ?? -1;
-		siblings?.splice(before < 0 ? siblings.length : before, 0, node.id);
-		// Browsers only put <head> and <body> in <html>: the rest is an extension's.
-		if (tag && this.isForeign(node.id)) {
-			const { id, class: name } = node.attributes ?? {};
-			this.foreign.add(
-				cut(id ? `${tag}#${id}` : name ? `${tag}.${name}` : tag, 60),
-			);
-		}
+		const before = typeof next === 'number' ? siblings?.indexOf(next) : -1;
+		if (before === undefined || before < 0) siblings?.push(node.id);
+		else siblings?.splice(before, 0, node.id);
+		if (tag && this.isForeign(node.id)) this.foreign.add(this.label(node.id));
 		for (const child of node.childNodes ?? []) this.add(child, node.id);
 	}
 
@@ -187,6 +208,18 @@ class Page {
 		if (node) node.attributes = { ...node.attributes, ...attributes };
 	}
 
+	/** An element as a selector would name it. */
+	private label(id: number): string {
+		const node = this.nodes.get(id);
+		const tag = node?.tag;
+		const { id: name, class: classes } = node?.attributes ?? {};
+		return cut(
+			name ? `${tag}#${name}` : classes ? `${tag}.${classes}` : `${tag}`,
+			60,
+		);
+	}
+
+	/** Browsers put only <head> and <body> in <html>; scripts add the rest, nearly always an extension's. */
 	private isForeign(id: number): boolean {
 		const node = this.nodes.get(id);
 		return (
@@ -197,29 +230,49 @@ class Page {
 		);
 	}
 
-	/** False for scripts, styles and anything a browser extension put on the page. */
-	private isPageText(id: number): boolean {
+	/** The element outside <body> that a node is in, or undefined for the page itself. */
+	outside(id: number): string | undefined {
+		for (
+			let at: number | undefined = id;
+			at !== undefined;
+			at = this.nodes.get(at)?.parent
+		)
+			if (this.nodes.get(at)?.tag && this.isForeign(at)) return this.label(at);
+		return undefined;
+	}
+
+	/** Elements outside <body>, for reading each one's text apart from the page's. */
+	outsiders(): number[] {
+		const html =
+			this.html === undefined ? undefined : this.nodes.get(this.html);
+		return (html?.children ?? []).filter(
+			(id) => this.nodes.get(id)?.tag && this.isForeign(id),
+		);
+	}
+
+	/** False inside scripts and styles. */
+	private isReadable(id: number): boolean {
 		for (
 			let at: number | undefined = id;
 			at !== undefined;
 			at = this.nodes.get(at)?.parent
 		) {
 			const node = this.nodes.get(at);
-			if (!node || UNSEEN_TAGS.has(node.tag ?? '') || this.isForeign(at))
-				return false;
+			if (!node || UNSEEN_TAGS.has(node.tag ?? '')) return false;
 		}
 		return true;
 	}
 
 	/** Readable text inside a node, in page order. */
 	textIn(id: number, max: number): string {
-		if (!this.isPageText(id)) return '';
+		if (!this.isReadable(id)) return '';
 		const parts: string[] = [];
 		let length = 0;
 		const walk = (at: number) => {
 			const node = this.nodes.get(at);
 			if (!node || length > max || UNSEEN_TAGS.has(node.tag ?? '')) return;
-			if (this.isForeign(at)) return;
+			// The page's text leaves out what isn't in <body>; that is read on its own.
+			if (at !== id && this.isForeign(at)) return;
 			if (node.text && clean(node.text)) {
 				parts.push(clean(node.text));
 				length += node.text.length;
@@ -280,34 +333,69 @@ class Page {
 	}
 }
 
+type TabEvent = ReplayPart['events'][number];
+
+/**
+ * Tabs whose page changes in these events before any snapshot of it: the page
+ * they start from is in an earlier part.
+ */
+export function tabsWithoutPage(events: TabEvent[]): Set<string> {
+	const first = new Map<string, number>();
+	for (const { window_id, event } of events)
+		if (
+			(event.type === FULL_SNAPSHOT || event.type === INCREMENTAL) &&
+			!first.has(window_id)
+		)
+			first.set(window_id, event.type);
+	return new Set(
+		[...first].filter(([, type]) => type === INCREMENTAL).map(([tab]) => tab),
+	);
+}
+
+/** One tab's events from its last snapshot on, with the address before it; undefined without one. */
+export function sinceLastPage(events: TabEvent[]): TabEvent[] | undefined {
+	const at = events.map(({ event }) => event.type).lastIndexOf(FULL_SNAPSHOT);
+	if (at < 0) return undefined;
+	return events.slice(events[at - 1]?.event.type === META ? at - 1 : at);
+}
+
 /**
  * Turns recording events into steps. Feed it parts in order; it keeps each
  * tab's page between them, so clicks can be named by the text on the button.
  */
 export class ReplayTimeline {
 	readonly steps: ReplayStep[] = [];
-	/** Elements a browser extension added next to the page itself. */
+	/** Elements outside <body>, nearly always added by a browser extension. */
 	readonly foreignElements = new Set<string>();
+	/** Page changes that could not be read, because no snapshot of the page came before them. */
+	unreadChanges = 0;
 	private readonly tabs = new Map<
 		string,
 		{
 			number: number;
 			page: Page;
 			url?: string;
-			/** The last text shown, so a redraw of it isn't a step. */
-			screen?: string;
+			/** The last text shown by the page ('') and by each element outside it, so a redraw isn't a step. */
+			shown: Map<string, string>;
 			input?: { id: number; step: ReplayStep };
 		}
 	>();
 
 	constructor(private readonly startedAt: number) {}
 
-	add(windowId: string, event: ReplayEvent): void {
+	/** True once the tab's page is known, so changes to it can be read. */
+	knows(windowId: string): boolean {
+		return this.tabs.get(windowId)?.page.isLoaded ?? false;
+	}
+
+	/** `quiet` follows the page without adding steps, for events before the first one asked for. */
+	add(windowId: string, event: ReplayEvent, quiet = false): void {
 		let tab = this.tabs.get(windowId);
 		if (!tab) {
 			tab = {
 				number: this.tabs.size + 1,
 				page: new Page(this.foreignElements),
+				shown: new Map(),
 			};
 			this.tabs.set(windowId, tab);
 		}
@@ -327,7 +415,7 @@ export class ReplayTimeline {
 				type,
 				...rest,
 			};
-			this.steps.push(step);
+			if (!quiet) this.steps.push(step);
 			return step;
 		};
 		const visit = (url: unknown) => {
@@ -337,10 +425,11 @@ export class ReplayTimeline {
 			push('page', { text: url });
 		};
 
-		const show = (text: string) => {
-			if (text === tab.screen) return;
-			tab.screen = text;
-			push('screen', { text });
+		/** `outside` names the element when the text isn't the page's own. */
+		const show = (text: string, outside?: string) => {
+			if (text.length < 3 || text === tab.shown.get(outside ?? '')) return;
+			tab.shown.set(outside ?? '', text);
+			push('screen', { text, ...(outside ? { element: outside } : {}) });
 		};
 
 		if (event.type === META) return visit(data.href);
@@ -349,7 +438,9 @@ export class ReplayTimeline {
 			const before = page.pageText();
 			page.reset(data.node);
 			const text = page.pageText();
-			if (text && text !== before) show(text);
+			if (text !== before) show(text);
+			for (const id of page.outsiders())
+				show(page.textIn(id, CHANGE_TEXT), page.outside(id));
 			return;
 		}
 
@@ -395,6 +486,10 @@ export class ReplayTimeline {
 		if (event.type !== INCREMENTAL) return;
 
 		if (data.source === MUTATION) {
+			if (!page.isLoaded) {
+				this.unreadChanges += 1;
+				return;
+			}
 			for (const removed of data.removes ?? []) page.remove(removed.id);
 			const adds = (data.adds ?? []).filter(
 				(add: any) => typeof add?.node?.id === 'number',
@@ -413,10 +508,16 @@ export class ReplayTimeline {
 				page.setText(id, value ?? '');
 				changed.push(id);
 			}
-			const text = clean(
-				changed.map((id) => page.textIn(id, CHANGE_TEXT)).join(' '),
-			);
-			if (text.length > 2) show(cut(text, CHANGE_TEXT));
+			const texts = new Map<string | undefined, string[]>();
+			for (const id of changed) {
+				const outside = page.outside(id);
+				texts.set(outside, [
+					...(texts.get(outside) ?? []),
+					page.textIn(id, CHANGE_TEXT),
+				]);
+			}
+			for (const [outside, parts] of texts)
+				show(cut(clean(parts.join(' ')), CHANGE_TEXT), outside);
 			return;
 		}
 

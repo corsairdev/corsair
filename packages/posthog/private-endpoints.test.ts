@@ -1083,6 +1083,8 @@ describe('PostHog retries', () => {
 	it('marks creates and captures as not safe to resend', () => {
 		expect(isNonIdempotent('insights.create')).toBe(true);
 		expect(isNonIdempotent('notebooks.create')).toBe(true);
+		expect(isNonIdempotent('sessionRecordings.summarize')).toBe(true);
+		expect(isNonIdempotent('sessionRecordings.summaries')).toBe(false);
 		expect(isNonIdempotent('events.eventCreate')).toBe(true);
 		expect(isNonIdempotent('events.trackPage')).toBe(true);
 		expect(isNonIdempotent('insights.update')).toBe(false);
@@ -1103,6 +1105,11 @@ describe('PostHog retries', () => {
 		).toBe(0);
 		expect(
 			(await handle(serverError, context('events.identityCreate'))).maxRetries,
+		).toBe(0);
+		// A second try could pay for a second scan.
+		expect(
+			(await handle(serverError, context('sessionRecordings.summarize')))
+				.maxRetries,
 		).toBe(0);
 	});
 
