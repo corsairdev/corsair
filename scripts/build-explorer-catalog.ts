@@ -55,6 +55,7 @@ import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
 	offeredAuthTypes,
+	offersSignIn,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
@@ -396,7 +397,11 @@ async function buildPluginEntry(
 	});
 
 	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
-	const problems = connectProblems(docsConfig.connect, { auth, api });
+	const problems = connectProblems(docsConfig.connect, {
+		auth,
+		api,
+		signIn: offersSignIn(entrySource, authTypes),
+	});
 	const recommended = readRecommendedAuth(
 		docsConfig.recommendedAuth,
 		entrySource,

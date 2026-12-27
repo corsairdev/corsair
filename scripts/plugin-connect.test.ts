@@ -5,6 +5,7 @@ import {
 	connectProblems,
 	needsKey,
 	offeredAuthTypes,
+	offersSignIn,
 	readConnect,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
@@ -23,6 +24,7 @@ const plugin = {
 		},
 		{ shortPath: 'items.create', riskLevel: 'write' },
 	],
+	signIn: true,
 };
 const problems = (connect: unknown) => connectProblems(connect, plugin);
 
@@ -54,6 +56,72 @@ connect:
 		problems({ check: { none: 'every read is billed', paid: true } })[0]!,
 		/no call to pay for/,
 	);
+});
+
+it("takes where to get the key, and refuses a link or steps a form can't show", () => {
+	const help = {
+		url: 'https://acme.com/settings/keys',
+		label: 'Create a key in Acme',
+		steps: 'Choose Create key and paste it here.',
+	};
+	assert.deepEqual(problems({ key_help: help }), []);
+	const guide = { url: 'https://help.acme.com/keys', label: "Acme's guide" };
+	assert.deepEqual(problems({ key_help: { ...help, guide } }), []);
+	// `unknown`: the point is to pass values the type wouldn't allow.
+	const said = (change: Record<string, unknown>) =>
+		problems({ key_help: { ...help, ...change } }).join();
+	assert.match(said({ url: 'http://acme.com' }), /url must be an https/);
+	assert.match(said({ url: 'javascript:alert(1)' }), /url must be an https/);
+	assert.match(said({ url: 'https://me:pw@acme.com' }), /url must be an https/);
+	assert.match(said({ label: '' }), /label must be one line/);
+	assert.match(said({ steps: undefined }), /steps must be one line/);
+	assert.match(said({ steps: 'a'.repeat(481) }), /steps must be one line/);
+	assert.match(said({ steps: 'One.\rTwo.' }), /steps must be one line/);
+	assert.match(said({ guide: { url: guide.url } }), /guide.label must be/);
+	assert.match(said({ href: 'x' }), /href is not a known setting/);
+	assert.match(
+		said({ guide: { ...guide, steps: 'x' } }),
+		/guide.steps is not a known setting/,
+	);
+	const oauthOnly = {
+		auth: [{ authType: 'oauth_2', accountFields: [] }],
+		api: [],
+		signIn: true,
+	};
+	assert.match(
+		connectProblems({ key_help: help }, oauthOnly).join(),
+		/there is none/,
+	);
+});
+
+it('takes a note to read before a sign-in, for an app that has one', () => {
+	const note = 'Acme only connects accounts on its Pro plan.';
+	assert.deepEqual(problems({ sign_in_note: note }), []);
+	assert.match(problems({ sign_in_note: '' })[0]!, /one line of 300/);
+	assert.match(
+		problems({ sign_in_note: 'a'.repeat(301) })[0]!,
+		/one line of 300/,
+	);
+	const keyOnly = {
+		auth: [{ authType: 'api_key', accountFields: ['api_key'] }],
+		api: [],
+		signIn: false,
+	};
+	assert.match(
+		connectProblems({ sign_in_note: note }, keyOnly).join(),
+		/for a sign-in, and there is none/,
+	);
+	// The docs pass only the key types, for an app that also signs people in (Wave).
+	assert.deepEqual(
+		connectProblems({ sign_in_note: note }, { ...keyOnly, signIn: true }),
+		[],
+	);
+	const offers = (types: string) =>
+		offersSignIn(`type O = { authType?: PickAuth<${types}> };`, []);
+	assert.equal(offers("'api_key' | 'managed'"), true);
+	assert.equal(offers("'api_key' | 'oauth_2'"), true);
+	assert.equal(offers("'api_key'"), false);
+	assert.equal(offersSignIn('no auth types here', ['oauth_2']), true);
 });
 
 it('refuses a field or a setting there is none of', () => {

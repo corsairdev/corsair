@@ -2752,7 +2752,7 @@ export async function generatePluginDocsForEntry(
 		titleFromPackageDir(packageDir) ??
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
-	const { offeredAuthTypes, connectProblems } = await import(
+	const { offeredAuthTypes, offersSignIn, connectProblems } = await import(
 		'./plugin-connect.ts'
 	);
 	const authTypes = longestAuthUnion(offeredAuthTypes(entrySource));
@@ -2826,7 +2826,14 @@ export async function generatePluginDocsForEntry(
 				],
 			}));
 		configErrors.push(
-			...connectProblems(docsConfig.connect, { auth, api: docData.api }),
+			...connectProblems(docsConfig.connect, {
+				auth,
+				api: docData.api,
+				signIn: offersSignIn(
+					entrySource,
+					selectedMethod ? [selectedMethod] : [],
+				),
+			}),
 		);
 	}
 	const outDir = join(docsRoot(root), pluginId);

@@ -6,6 +6,11 @@ import { parse as parseYaml } from 'yaml';
 // plugin instead of keeping a list of its own that new plugins are missing from.
 //
 //   connect:
+//     key_help:  # where a person gets the key: a form shows it above the boxes
+//       url: https://acme.com/settings/api-keys
+//       label: Create a key in Acme
+//       steps: Choose Create key and paste it here. A publishable key won't work.
+//     sign_in_note: Acme only connects accounts on its Pro plan.  # read before a sign-in: what the app's own page stops people for
 //     fields:
 //       api_key: { label: Client secret, placeholder: p8e-… }
 //       client_id: { required: true, label: Client ID, example: 1a2b3c }
@@ -52,7 +57,24 @@ export type ConnectCheck = {
 	paid?: true;
 };
 
+/** A page, and the words that link to it. */
+type HelpLink = { url: string; label: string };
+
+/** Where a person gets the key. Without it a form is only an empty box. */
+export type KeyHelp = HelpLink & {
+	/** What to do on that page, and which key won't work when the app has several kinds. */
+	steps: string;
+	/** The app's own instructions, when `url` is the page that makes the key. */
+	guide?: HelpLink;
+};
+
 export type PluginConnect = {
+	key_help?: KeyHelp;
+	/**
+	 * What a person must know before the app's own sign-in, such as a plan it asks for. Some apps stop people on a page
+	 * that never comes back, so nothing after the sign-in can say it.
+	 */
+	sign_in_note?: string;
 	/**
 	 * By field name. The names are each plugin's own (`authConfig.<type>.account`) and come from YAML, which nothing
 	 * compiles, so connectProblems checks them. The typed alternative is `ConnectFields<AuthConfig>`, keyed by that
@@ -82,6 +104,7 @@ type Operation = {
 };
 
 const KEY_TYPES = ['api_key', 'bot_token'];
+const SIGN_IN_TYPES = ['oauth_2', 'managed'];
 /** A whole domain at least: ".com" would take any address there is. */
 const HOST_SUFFIX = /^(?:\.[a-z0-9-]+){2,}$/;
 const TEXT = ['label', 'placeholder', 'example', 'needed_for'] as const;
@@ -137,6 +160,20 @@ export function offeredAuthTypes(source: string): string[][] {
 	}
 	visit(file);
 	return offered;
+}
+
+/**
+ * Whether people can sign in to the app, with Corsair's OAuth app or their own. Read from the source, because the
+ * catalog and the docs each list fewer types: `managed` is in neither. `fallback` is for a source with no `PickAuth`.
+ */
+export function offersSignIn(
+	source: string,
+	fallback: readonly string[],
+): boolean {
+	const offered = offeredAuthTypes(source).flat();
+	return (offered.length > 0 ? offered : fallback).some((type) =>
+		SIGN_IN_TYPES.includes(type),
+	);
 }
 
 /** The sign-ins the catalog can recommend. `managed_pricing` is Corsair's to offer, so a plugin doesn't recommend it. */
@@ -199,7 +236,8 @@ export function readConnect(yaml: string): unknown {
  */
 export function connectProblems(
 	connect: unknown,
-	plugin: { auth: Auth[]; api: Operation[] },
+	/** `signIn`: what offersSignIn says, as `auth` leaves out the sign-ins that store nothing a form asks for. */
+	plugin: { auth: Auth[]; api: Operation[]; signIn: boolean },
 ): string[] {
 	if (connect === undefined) return [];
 	if (!isMap(connect)) return ['connect must be a mapping'];
@@ -207,6 +245,8 @@ export function connectProblems(
 	for (const key of Object.keys(connect))
 		if (
 			![
+				'key_help',
+				'sign_in_note',
 				'fields',
 				'instead_of_key',
 				'without_key',
@@ -221,6 +261,17 @@ export function connectProblems(
 			.filter((a) => KEY_TYPES.includes(a.authType))
 			.flatMap((a) => a.accountFields),
 	);
+	problems.push(...keyHelpProblems(connect.key_help));
+	if (connect.key_help !== undefined && asked.size === 0)
+		problems.push('connect.key_help is for a key sign-in, and there is none');
+	if (connect.sign_in_note !== undefined) {
+		if (!isLine(connect.sign_in_note, 300))
+			problems.push(
+				'connect.sign_in_note must be one line of 300 characters or fewer',
+			);
+		if (!plugin.signIn)
+			problems.push('connect.sign_in_note is for a sign-in, and there is none');
+	}
 	if (connect.fields !== undefined && !isMap(connect.fields))
 		problems.push('connect.fields must be a mapping');
 	for (const [name, field] of Object.entries(
@@ -303,6 +354,57 @@ export function connectProblems(
 					);
 	}
 	return problems.concat(checkProblems(connect.check, plugin.api));
+}
+
+/** A form opens the link in a new tab, so it is a full https address with no sign-in in it. */
+// `unknown` here and in the three checks below: the block is YAML a person wrote, and this is where its shape is found out.
+function isPage(value: unknown): boolean {
+	if (typeof value !== 'string' || /\s/.test(value)) return false;
+	try {
+		const url = new URL(value);
+		return url.protocol === 'https:' && !url.username && !url.password;
+	} catch {
+		return false;
+	}
+}
+
+const isLine = (value: unknown, max: number) =>
+	typeof value === 'string' &&
+	value.trim() !== '' &&
+	value.length <= max &&
+	!/[\n\r\u2028\u2029]|\bTODO\b/.test(value);
+
+function linkProblems(
+	at: string,
+	link: Record<string, unknown>,
+	more: string[] = [],
+): string[] {
+	return [
+		...Object.keys(link)
+			.filter((key) => !['url', 'label', ...more].includes(key))
+			.map((key) => `${at}.${key} is not a known setting`),
+		...(isPage(link.url) ? [] : [`${at}.url must be an https address`]),
+		...(isLine(link.label, 60)
+			? []
+			: [`${at}.label must be one line of 60 characters or fewer`]),
+	];
+}
+
+function keyHelpProblems(help: unknown): string[] {
+	if (help === undefined) return [];
+	const at = 'connect.key_help';
+	if (!isMap(help)) return [`${at} must be a mapping`];
+	const problems = linkProblems(at, help, ['steps', 'guide']);
+	// Room for an app that needs two values from two pages (WhatsApp).
+	if (!isLine(help.steps, 480))
+		problems.push(`${at}.steps must be one line of 480 characters or fewer`);
+	if (help.guide !== undefined)
+		problems.push(
+			...(isMap(help.guide)
+				? linkProblems(`${at}.guide`, help.guide)
+				: [`${at}.guide must be a mapping`]),
+		);
+	return problems;
 }
 
 const matchesOperation = (entry: unknown, op: string) =>

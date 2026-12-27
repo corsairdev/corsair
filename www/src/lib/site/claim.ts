@@ -27,7 +27,7 @@ function skillParam(skill: string | undefined): string {
 	return skill && SKILL_RE.test(skill) ? `&skill=${skill}` : '';
 }
 
-/** `distinctId` (PostHog) and `campaign` (utm_* tags) ride along so Hub credits the sign-up, as /start's hand-off does. */
+/** `distinctId` (PostHog) and `campaign` (utm_* tags) ride along so Hub credits the sign-up. */
 export function claimUrl(
 	draft: Draft,
 	distinctId?: string,
