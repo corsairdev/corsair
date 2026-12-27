@@ -1,0 +1,361 @@
+---
+title: "Bandwidth API: Toll Free"
+sidebarTitle: "Toll Free"
+description: "Bandwidth API reference for Toll Free: 5 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteVerification
+
+`tollFree.deleteVerification`
+
+Delete the request of a toll-free number. Without a verified one its texts are blocked. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.tollFree.deleteVerification({ phoneNumber: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Valid Toll-Free telephone number in E.164 format. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getVerification
+
+`tollFree.getVerification`
+
+Read whether a toll-free number may send texts, and why not.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.tollFree.getVerification({ phoneNumber: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Valid Toll-Free telephone number in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `internalTicketNumber` | `string \| null` | No | — |
+| `declineReasonDescription` | `string \| null` | No | — |
+| `denialStatusCode` | `number \| string \| null` | No | — |
+| `rejectionCode` | `string \| null` | No | — |
+| `additionalDenialReasons` | `object[] \| null` | No | — |
+| `resubmitAllowed` | `boolean \| null` | No | — |
+| `decisionSource` | `string \| null` | No | — |
+| `verificationStatus` | `string \| null` | No | — |
+| `submissionStatus` | `string \| null` | No | — |
+| `createdDateTime` | `string \| null` | No | — |
+| `modifiedDateTime` | `string \| null` | No | — |
+| `submission` | `object \| null` | No | — |
+| `blocked` | `boolean \| null` | No | — |
+| `blockedReason` | `string \| null` | No | — |
+| `cvToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalDenialReasons full type">
+
+```text
+{
+  statusCode?: number | string | null,
+  reason?: string | null,
+  resubmitAllowed?: boolean | null,
+  rejectionCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submission full type">
+
+```text
+{
+  businessAddress?: {
+    name?: string | null,
+    addr1?: string | null,
+    addr2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    url?: string | null
+  } | null,
+  businessContact?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  messageVolume?: number | string | null,
+  useCase?: string | null,
+  useCaseSummary?: string | null,
+  productionMessageContent?: string | null,
+  optInWorkflow?: {
+    description?: string | null,
+    imageUrls?: string[] | null,
+    confirmationResponse?: string | null
+  } | null,
+  additionalInformation?: string | null,
+  isvReseller?: string | null,
+  privacyPolicyUrl?: string | null,
+  termsAndConditionsUrl?: string | null,
+  businessDba?: string | null,
+  businessRegistrationNumber?: string | null,
+  businessRegistrationType?: string | null,
+  businessRegistrationIssuingCountry?: string | null,
+  businessEntityType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUseCases
+
+`tollFree.listUseCases`
+
+List the uses you can name for a toll-free number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.tollFree.listUseCases({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## requestVerification
+
+`tollFree.requestVerification`
+
+Ask carriers to let toll-free numbers send texts. The company and contact details go to them, so they have to be true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.tollFree.requestVerification({
+	body: {
+		businessAddress: {
+			name: 'Acme',
+			addr1: '2230 Bandmate Way',
+			city: 'Raleigh',
+			state: 'NC',
+			zip: '27607',
+			url: 'https://example.org',
+		},
+		businessContact: {
+			firstName: 'Sam',
+			lastName: 'Rivera',
+			email: 'sam@example.org',
+			phoneNumber: '+19195551234',
+		},
+		messageVolume: 1000,
+		useCase: 'Appointments',
+		useCaseSummary: 'Reminders for appointments people booked.',
+		productionMessageContent: 'Your visit is tomorrow at 9.',
+		optInWorkflow: {
+			description: 'People tick a box when they book.',
+			imageUrls: ['https://example.org/opt-in.png'],
+		},
+		businessEntityType: 'PRIVATE_PROFIT',
+		privacyPolicyUrl: 'https://example.org/privacy',
+		termsAndConditionsUrl: 'https://example.org/terms',
+		phoneNumbers: ['+18005551234'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessAddress: {
+    name: string,
+    addr1: string,
+    addr2?: string | null,
+    city: string,
+    state: string,
+    zip: string,
+    url: string
+  },
+  businessContact: {
+    firstName: string,
+    lastName: string,
+    email: string,
+    phoneNumber: string
+  },
+  messageVolume: number,
+  phoneNumbers: string[],
+  useCase: string,
+  useCaseSummary: string,
+  productionMessageContent: string,
+  optInWorkflow: {
+    description: string,
+    imageUrls: string[],
+    confirmationResponse?: string | null
+  },
+  additionalInformation?: string | null,
+  isvReseller?: string | null,
+  privacyPolicyUrl?: string,
+  termsAndConditionsUrl?: string,
+  businessDba?: string,
+  businessRegistrationNumber?: string | null,
+  businessRegistrationType?: EIN | CBN | NEQ | PROVINCIAL_NUMBER | CRN | VAT | ACN | ABN | BRN | SIREN | SIRET | NZBN | UST_IDNR | CIF | NIF | CNPJ | UID | OTHER | null,
+  businessRegistrationIssuingCountry?: string | null,
+  businessEntityType: SOLE_PROPRIETOR | PRIVATE_PROFIT | PUBLIC_PROFIT | NON_PROFIT | GOVERNMENT,
+  helpMessageResponse?: string | null,
+  ageGatedContent?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateVerification
+
+`tollFree.updateVerification`
+
+Send a refused request again with better details. It replaces the one before, so send all of it. tollFree.getVerification says in resubmitAllowed whether you can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.tollFree.updateVerification({
+	phoneNumber: '+19195551234',
+	body: {
+		submission: {
+			businessAddress: {
+				name: 'Acme',
+				addr1: '2230 Bandmate Way',
+				city: 'Raleigh',
+				state: 'NC',
+				zip: '27607',
+				url: 'https://example.org',
+			},
+			businessContact: {
+				firstName: 'Sam',
+				lastName: 'Rivera',
+				email: 'sam@example.org',
+				phoneNumber: '+19195551234',
+			},
+			messageVolume: 1000,
+			useCase: 'Appointments',
+			useCaseSummary: 'Reminders for appointments people booked.',
+			productionMessageContent: 'Your visit is tomorrow at 9.',
+			optInWorkflow: {
+				description: 'People tick a box when they book.',
+				imageUrls: ['https://example.org/opt-in.png'],
+			},
+			businessEntityType: 'PRIVATE_PROFIT',
+			privacyPolicyUrl: 'https://example.org/privacy',
+			termsAndConditionsUrl: 'https://example.org/terms',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Valid Toll-Free telephone number in E.164 format. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  submission: {
+    businessAddress: {
+      name: string,
+      addr1: string,
+      addr2?: string | null,
+      city: string,
+      state: string,
+      zip: string,
+      url: string
+    },
+    businessContact: {
+      firstName: string,
+      lastName: string,
+      email: string,
+      phoneNumber: string
+    },
+    messageVolume: number,
+    useCase: string,
+    useCaseSummary: string,
+    productionMessageContent: string,
+    optInWorkflow: {
+      description: string,
+      imageUrls: string[],
+      confirmationResponse?: string | null
+    },
+    additionalInformation?: string | null,
+    isvReseller?: string | null,
+    privacyPolicyUrl?: string,
+    termsAndConditionsUrl?: string,
+    businessDba?: string,
+    businessRegistrationNumber?: string | null,
+    businessRegistrationType?: EIN | CBN | NEQ | PROVINCIAL_NUMBER | CRN | VAT | ACN | ABN | BRN | SIREN | SIRET | NZBN | UST_IDNR | CIF | NIF | CNPJ | UID | OTHER | null,
+    businessEntityType: SOLE_PROPRIETOR | PRIVATE_PROFIT | PUBLIC_PROFIT | NON_PROFIT | GOVERNMENT,
+    businessRegistrationIssuingCountry?: string | null,
+    helpMessageResponse?: string | null,
+    ageGatedContent?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

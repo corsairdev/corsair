@@ -1,0 +1,161 @@
+---
+title: "Bandwidth plugin"
+sidebarTitle: "Overview"
+description: "Make calls, send texts, order and move phone numbers, look up numbers, follow ports and campaigns, and read call reports in Bandwidth."
+---
+
+Use **Bandwidth** through Corsair: one client, typed API calls.
+
+**API credentials, not a login.** An account admin creates a client ID and a client secret in the Bandwidth app and gives them roles. A role decides what works: without the messaging role, for example, texts are refused. Tokens last an hour and are renewed by the plugin.
+
+**This reaches real people and costs money.** Calls, texts, codes, number orders and lookups are all billed. The laws of many countries, and the rules of Bandwidth, want the consent of the person before an automated call or text.
+
+**Before the first text to a US number** the number has to be on a registered campaign: `campaigns.list` shows yours, and `lineOptions.create` puts numbers on one. A toll-free number needs its own check: `tollFree.getVerification`.
+
+**A call needs a server of yours.** When the person answers, Bandwidth asks `answerUrl` for BXML that says what to do. `calls.runBxml` changes a call that is running.
+
+**Find and buy a number:** `availableNumbers.search`, then `numberOrders.create`, then `numberOrders.get` to see what came. `disconnects.create` gives numbers back, and they may be gone for good.
+
+**Where things live:** an account has sub-accounts (sites), those have locations (SIP peers), and a location holds the numbers. An application says which address on your server gets the calls or texts of a location.
+
+Write numbers with + and the country code, such as `+19195551234`. The text of a message is not kept by Bandwidth, so `messages.list` shows only who, when and how it went.
+
+**What you get:**
+
+- 200 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bandwidth better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bandwidth better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bandwidth better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bandwidth better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bandwidth } from '@corsair-dev/bandwidth';
+
+export const corsair = createCorsair({
+	plugins: [
+		bandwidth(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Bandwidth credentials for the selected tenant and account. Supply `api_key`, `account_id`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bandwidth()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bandwidth',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find numbers of the account by status, place, sub-account, location, tag or capability**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bandwidth.api.phoneNumbers.search({
+	body: {
+		queryCriteria: [{
+			parameter: 'phoneNumber',
+			values: ['+17042666035', '+19195551000'],
+			operation: 'EQ',
+		}],
+		pageSize: 100,
+		sort: { parameter: 'phoneNumber', order: 'ASC' },
+		multipleCriteriaOperator: 'AND',
+		fieldsToReturn: ['accountId', 'phoneNumber', 'subAccountId', 'locationId', 'countryCodeA3', 'phoneNumberType', 'status'],
+		afterCursor: 'bWF5IHRoZSBmb3JjZSBiZSB3aXRoIHlvdQ',
+	},
+});
+```
+
+
+**Send a text or picture message to one or more people**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bandwidth.api.messages.send({
+	body: {
+		applicationId: 'example-application-id',
+		to: ['+19195551234'],
+		from: '+19195554321',
+		text: 'Your table is ready.',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/bandwidth/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bandwidth/api">
+    Every `bandwidth.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

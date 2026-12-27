@@ -1,0 +1,408 @@
+---
+title: "Bandwidth API: Messages"
+sidebarTitle: "Messages"
+description: "Bandwidth API reference for Messages: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`messages.list`
+
+Find texts of the last 14 days by number, time, status or campaign. The text itself is not kept, only who, when and how it went. totalCount is a guess for large results.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.messages.list({ fromDateTime: '2027-01-01T00:00:00.000Z', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number \| string` | No | The ID of the message to search for. Special characters need to be encoded using URL encoding. Message IDs could come in different formats, e.g., 9e0df4ca-b18d-40d7-a59f-82fcdf5ae8e6 and 1589228074636lm4k2je7j7jklbn2 are valid message ID formats. Note that you must include at least one query parameter. |
+| `sourceTn` | `string` | No | The phone number that sent the message. Accepted values are: a single full phone number a comma separated list of full phone numbers (maximum of 10) or a single partial phone number (minimum of 5 characters e.g. '%2B1919'). |
+| `destinationTn` | `string` | No | The phone number that received the message. Accepted values are: a single full phone number a comma separated list of full phone numbers (maximum of 10) or a single partial phone number (minimum of 5 characters e.g. '%2B1919'). |
+| `messageStatus` | `RECEIVED \| QUEUED \| SENDING \| SENT \| FAILED \| DELIVERED \| ACCEPTED \| UNDELIVERED` | No | The status of the message. One of RECEIVED QUEUED SENDING SENT FAILED DELIVERED ACCEPTED UNDELIVERED. |
+| `messageDirection` | `INBOUND \| OUTBOUND` | No | The direction of the message. One of INBOUND OUTBOUND. |
+| `carrierName` | `string` | No | The name of the carrier used for this message. Possible values include but are not limited to Verizon and TMobile. Special characters need to be encoded using URL encoding (i.e. AT&T should be passed as AT%26T). |
+| `messageType` | `sms \| mms \| rcs` | No | The type of message. Either sms or mms. |
+| `errorCode` | `number` | No | The error code of the message. |
+| `fromDateTime` | `string` | No | The start of the date range to search in ISO 8601 format. Uses the message receive time. The date range to search in is currently 14 days. |
+| `toDateTime` | `string` | No | The end of the date range to search in ISO 8601 format. Uses the message receive time. The date range to search in is currently 14 days. |
+| `campaignId` | `number \| string` | No | The campaign ID of the message. |
+| `product` | `LOCAL_A2P \| P2P \| SHORT_CODE_REACH \| TOLL_FREE \| HOSTED_SHORT_CODE \| ALPHA_NUMERIC \| RBM_MEDIA \| RBM_RICH \| RBM_CONVERSATIONAL` | No | Messaging product associated with the message. |
+| `location` | `string` | No | Location Id associated with the message. |
+| `callingNumberCountryA3` | `string` | No | Calling number country in A3 format. |
+| `calledNumberCountryA3` | `string` | No | Called number country in A3 format. |
+| `fromSegmentCount` | `number` | No | Segment count (start range). |
+| `toSegmentCount` | `number` | No | Segment count (end range). |
+| `fromMessageSize` | `number` | No | Message size (start range). |
+| `toMessageSize` | `number` | No | Message size (end range). |
+| `sort` | `string` | No | Field and direction, such as sourceTn:desc. |
+| `pageToken` | `string` | No | A base64 encoded value used for pagination of results. |
+| `limit` | `number` | No | The maximum records requested in search result. Default 100. The sum of limit and after cannot be more than 10000. |
+| `limitTotalCount` | `boolean` | No | When set to true, the response's totalCount field will have a maximum value of 10,000. When set to false, or excluded, this will give an accurate totalCount of all messages that match the provided filters. If you are experiencing latency, try using this parameter to limit your results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  prevPage?: string | null,
+  nextPage?: string | null,
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  messageId?: number | string | null,
+  accountId?: number | string | null,
+  sourceTn?: string | null,
+  destinationTn?: string | null,
+  messageStatus?: string | null,
+  messageDirection?: string | null,
+  messageType?: string | null,
+  segmentCount?: number | string | null,
+  errorCode?: number | string | null,
+  receiveTime?: string | null,
+  carrierName?: string | null,
+  messageSize?: number | string | null,
+  messageLength?: number | string | null,
+  attachmentCount?: number | string | null,
+  recipientCount?: number | string | null,
+  campaignClass?: string | null,
+  campaignId?: number | string | null,
+  bwLatency?: number | string | null,
+  carrierLatency?: number | string | null,
+  callingNumberCountryA3?: string | null,
+  calledNumberCountryA3?: string | null,
+  product?: string | null,
+  location?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a text or picture message to one or more people. The media addresses have to be public. Texts to US numbers need a registered campaign and the consent of the person. Bandwidth charges for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.messages.send({
+	body: {
+		applicationId: 'example-application-id',
+		to: ['+19195551234'],
+		from: '+19195554321',
+		text: 'Your table is ready.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  applicationId: number | string,
+  to: string[],
+  from: string,
+  text?: string,
+  media?: string[],
+  tag?: string,
+  priority?: default | high,
+  expiration?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `applicationId` | `number \| string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `segmentCount` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `to` | `string[] \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `media` | `string[] \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `expiration` | `string \| null` | No | — |
+
+
+
+---
+
+## sendMultiChannel
+
+`messages.sendMultiChannel`
+
+Send a message over the first channel that works, in the order of channelList: RBM is RCS, then SMS or MMS. The person needs to have agreed to messages. Bandwidth charges for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.messages.sendMultiChannel({
+	body: {
+		to: '+19195551234',
+		channelList: [{
+			channel: 'RBM',
+			from: 'BandwidthRBM',
+			applicationId: 'example-application-id-1',
+			content: { text: 'Your table is ready.' },
+		}, {
+			channel: 'SMS',
+			from: '+19195554321',
+			applicationId: 'example-application-id-2',
+			content: { text: 'Your table is ready.' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  channelList: (
+    {
+      channel: SMS,
+      from: string,
+      applicationId: string,
+      content: {
+        text: string
+      }
+    } | {
+      channel: MMS,
+      from: string,
+      applicationId: string,
+      content: {
+        text?: string,
+        media: {
+          fileUrl: string,
+          thumbnailUrl?: string
+        }[]
+      }
+    } | {
+      channel: RBM,
+      from: string,
+      applicationId: string,
+      content: {
+        text: string,
+        suggestions?: (
+          {
+            type: REPLY | REQUEST_LOCATION,
+            text: string,
+            postbackData: string
+          } | {
+            type: DIAL_PHONE,
+            text: string,
+            postbackData: string,
+            phoneNumber: string
+          } | {
+            type: OPEN_URL,
+            text: string,
+            postbackData: string,
+            url: string,
+            application?: BROWSER | WEBVIEW,
+            webviewViewMode?: FULL | HALF | TALL
+          } | {
+            type: SHOW_LOCATION,
+            text: string,
+            postbackData: string,
+            latitude: string,
+            longitude: string,
+            label?: string
+          } | {
+            type: CREATE_CALENDAR_EVENT,
+            text: string,
+            postbackData: string,
+            title: string,
+            startTime: string,
+            endTime: string,
+            description?: string
+          }
+        )[]
+      } | {
+        media: {
+          fileUrl: string,
+          thumbnailUrl?: string
+        }[],
+        suggestions?: (
+          {
+            type: REPLY | REQUEST_LOCATION,
+            text: string,
+            postbackData: string
+          } | {
+            type: DIAL_PHONE,
+            text: string,
+            postbackData: string,
+            phoneNumber: string
+          } | {
+            type: OPEN_URL,
+            text: string,
+            postbackData: string,
+            url: string,
+            application?: BROWSER | WEBVIEW,
+            webviewViewMode?: FULL | HALF | TALL
+          } | {
+            type: SHOW_LOCATION,
+            text: string,
+            postbackData: string,
+            latitude: string,
+            longitude: string,
+            label?: string
+          } | {
+            type: CREATE_CALENDAR_EVENT,
+            text: string,
+            postbackData: string,
+            title: string,
+            startTime: string,
+            endTime: string,
+            description?: string
+          }
+        )[]
+      }
+    }
+  )[],
+  tag?: string,
+  priority?: default | high,
+  expiration?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  rel?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  time?: string | null,
+  direction?: string | null,
+  to?: string[] | null,
+  channelList?: (
+    {
+      from?: string | null,
+      applicationId?: number | string | null,
+      channel?: string | null,
+      content?: JsonValue | null,
+      owner?: string | null
+    } | {
+      from?: string | null,
+      applicationId?: number | string | null,
+      channel?: string | null,
+      content?: {
+        text?: JsonValue | null
+      } | null,
+      owner?: string | null
+    } | {
+      from?: string | null,
+      applicationId?: number | string | null,
+      channel?: string | null,
+      content?: {
+        text?: JsonValue | null,
+        media?: JsonValue | null
+      } | null,
+      owner?: string | null
+    }
+  )[] | null,
+  tag?: string | null,
+  priority?: string | null,
+  expiration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: {
+    parameter?: string | null,
+    field?: string | null,
+    header?: string | null,
+    reference?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

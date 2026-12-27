@@ -1,0 +1,221 @@
+---
+title: "Bandwidth API: Disconnects"
+sidebarTitle: "Disconnects"
+description: "Bandwidth API reference for Disconnects: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`disconnects.create`
+
+Give numbers back. Calls and texts to them stop, and somebody else can get them. There is no sure way to get a number back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.disconnects.create({
+	body: {
+		customerOrderId: 'example-customer-order-id',
+		disconnectOrderType: {
+			phoneNumbers: ['+14158714245', '+14352154439', '+14352154466'],
+			protected: 'UNCHANGED',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerOrderId?: number | string,
+  disconnectOrderType: {
+    phoneNumbers: string[],
+    protected?: TRUE | FALSE | UNCHANGED
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdByUser` | `string \| null` | No | — |
+| `customerOrderId` | `number \| string \| null` | No | — |
+| `disconnectOrderType` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `orderCreateDate` | `string \| null` | No | — |
+| `orderStatus` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="disconnectOrderType full type">
+
+```text
+{
+  disconnectMode?: string | null,
+  phoneNumbers?: string[] | null,
+  protected?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`disconnects.get`
+
+Read an order that gave numbers back.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.disconnects.get({ disconnectId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disconnectId` | `number \| string` | Yes | Disconnect Order ID |
+| `tndetail` | `boolean` | No | If set to true, displays the disconnect order's telephone order information in greater detail. The default is False. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerOrderId` | `number \| string \| null` | No | — |
+| `disconnectOrderType` | `object \| null` | No | — |
+| `disconnectedPhoneNumbers` | `string[] \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `orderCreateDate` | `string \| null` | No | — |
+| `orderStatus` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="disconnectOrderType full type">
+
+```text
+{
+  disconnectMode?: string | null,
+  phoneNumbers?: string[] | null,
+  protected?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disconnects.list`
+
+List the orders that gave numbers back.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.disconnects.list({ page: 1, size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | An ID of the first element in a page. This value will indicate the first value, not the page number, of the initial entry in the page being requested. The initial page is tagged with the ID `1` as a convention. The default is 1. |
+| `size` | `number` | No | The number of elements to retrieve |
+| `startDate` | `string` | No | The starting date of a search in yy-mm-dd format. startdate and enddate &lt;strong&gt;must&lt;/strong&gt; be used as a pair. |
+| `endDate` | `string` | No | The ending date of a search in yy-mm-dd format. startdate and enddate &lt;strong&gt;must&lt;/strong&gt; be used as a pair. |
+| `userid` | `string` | No | The user ID associated with disconnected phone numbers |
+| `status` | `string` | No | The status of the order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `phoneNumberCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  lastModifiedDate?: string | null,
+  orderDate?: string | null,
+  orderId?: number | string | null,
+  orderStatus?: string | null,
+  orderType?: string | null,
+  phoneNumberCount?: number | string | null,
+  phoneNumberDetails?: {
+    cities?: {
+      city?: string | null,
+      count?: number | string | null
+    }[] | null,
+    rateCenters?: {
+      count?: number | string | null,
+      rateCenter?: string | null
+    }[] | null,
+    states?: {
+      count?: number | string | null,
+      state?: string | null
+    }[] | null,
+    tiers?: {
+      count?: number | string | null,
+      tier?: number | string | null
+    }[] | null,
+    vendors?: {
+      count?: number | string | null,
+      onNetVendor?: boolean | null,
+      vendorId?: number | string | null,
+      vendorName?: string | null
+    }[] | null
+  } | null,
+  userId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

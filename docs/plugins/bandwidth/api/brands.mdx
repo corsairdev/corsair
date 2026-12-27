@@ -1,0 +1,408 @@
+---
+title: "Bandwidth API: Brands"
+sidebarTitle: "Brands"
+description: "Bandwidth API reference for Brands: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`brands.get`
+
+Read one brand and whether its identity is confirmed.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.brands.get({ brandId: 'BXXXXX1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `number \| string` | Yes | This can be the TCR-assigned brand ID, the Bandwidth-assigned identifier for this brand, or the customer profile ID that is associated to the brand in the given account (the last two IDs can be used even before the brand is successfully submitted to TCR). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  brandId?: number | string | null,
+  bandwidthId?: number | string | null,
+  accounts?: {
+    accountId?: number | string | null,
+    customerProfileId?: number | string | null
+  }[] | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  imported?: boolean | null,
+  brandIdentityStatus?: string | null,
+  authenticationStatus?: string | null,
+  brandType?: string | null,
+  brandRelationship?: string | null,
+  city?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  ein?: string | null,
+  einIssuingCountry?: string | null,
+  einIssuingCountryCodeA3?: string | null,
+  email?: string | null,
+  evpVettingScore?: number | string | null,
+  governmentEntity?: boolean | null,
+  phone?: string | null,
+  politicalCommitteeLocale?: string | null,
+  postalCode?: string | null,
+  country?: string | null,
+  countryCodeA3?: string | null,
+  russell3000?: boolean | null,
+  section527?: boolean | null,
+  state?: string | null,
+  street?: string | null,
+  stockExchange?: string | null,
+  stockSymbol?: string | null,
+  taxExemptStatus?: string | null,
+  website?: string | null,
+  vertical?: string | null,
+  businessContactEmail?: string | null,
+  businessContactEmailVerifiedDate?: string | null,
+  businessContactTitle?: string | null,
+  businessContactFirstName?: string | null,
+  businessContactLastName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brands.list`
+
+List the brands: the companies behind the campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.brands.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset for pagination (from zero, the first returned record). The default is 0. |
+| `limit` | `number` | No | Limit (page size) for pagination. The default is 50. |
+| `customerProfileId` | `object` | No | Filtering parameter for `customerProfileId`. |
+| `bandwidthId` | `object` | No | Filtering parameter for `bandwidthId`, the internally generated identified used by Bandwidth. |
+| `brandId` | `object` | No | Filtering and sorting parameter for `brandId`. This will be the TCR-assigned brand ID. |
+| `brandIdentityStatus` | `object` | No | Filtering and sorting parameter for `brandIdentityStatus`. `eq` accepts a single status or a list of statuses, e.g. `brandIdentityStatus[eq]=[VERIFIED,VETTED_VERIFIED]`. |
+| `brandType` | `object` | No | Filtering and sorting parameter for `brandType` |
+| `companyName` | `object` | No | Filtering and sorting parameter for `companyName` |
+| `displayName` | `object` | No | Filtering and sorting parameter for `displayName` |
+| `createdDate` | `object` | No | Sorting and filtering parameter for `createdDate`. |
+| `modifiedDate` | `object` | No | Sorting parameter for `modifiedDate`. |
+
+<AccordionGroup>
+<Accordion title="customerProfileId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="bandwidthId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="brandId full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="brandIdentityStatus full type">
+
+```text
+{
+  contains?: REGISTERING | SELF_DECLARED | VERIFIED | VETTED_VERIFIED | UNVERIFIED | ERROR,
+  eq?: REGISTERING | SELF_DECLARED | VERIFIED | VETTED_VERIFIED | UNVERIFIED | ERROR | (REGISTERING | SELF_DECLARED | VERIFIED | VETTED_VERIFIED | UNVERIFIED | ERROR)[],
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="brandType full type">
+
+```text
+{
+  contains?: PRIVATE_PROFIT | PUBLIC_PROFIT | NON_PROFIT | GOVERNMENT | SOLE_PROPRIETOR,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="companyName full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="displayName full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="createdDate full type">
+
+```text
+{
+  lt?: string,
+  gt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="modifiedDate full type">
+
+```text
+{
+  gt?: string,
+  lt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  brandId?: number | string | null,
+  bandwidthId?: number | string | null,
+  accounts?: {
+    accountId?: number | string | null,
+    customerProfileId?: number | string | null
+  }[] | null,
+  brandType?: string | null,
+  brandIdentityStatus?: string | null,
+  authenticationStatus?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  website?: string | null,
+  businessContactEmail?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVettings
+
+`brands.listVettings`
+
+List the checks of a brand and their scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.brands.listVettings({ brandId: 'BXXXXX1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `number \| string` | Yes | This can be the TCR-assigned brand ID, the Bandwidth-assigned identifier for this brand, or the customer profile ID that is associated to the brand in the given account (the last two IDs can be used even before the brand is successfully submitted to TCR). |
+| `bandwidthId` | `object` | No | Filtering parameter for `bandwidthId`, the internally generated identified used by Bandwidth. |
+| `vettingId` | `object` | No | Filtering parameter for the external vetting provider's vetting identifier. |
+
+<AccordionGroup>
+<Accordion title="bandwidthId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="vettingId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bandwidthId?: number | string | null,
+  evpId?: number | string | null,
+  vettingId?: number | string | null,
+  vettingToken?: string | null,
+  vettingClass?: string | null,
+  vettingStatus?: string | null,
+  vettingScore?: number | string | null,
+  reasons?: string[] | null,
+  vettingDetails?: Record<string, string> | null,
+  vettedDate?: string | null,
+  createdDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

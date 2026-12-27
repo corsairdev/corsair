@@ -1,0 +1,247 @@
+---
+title: "Bandwidth API: Tags"
+sidebarTitle: "Tags"
+description: "Bandwidth API reference for Tags: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`tags.delete`
+
+Take a tag off all numbers and delete it. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.tags.delete({ tagName: 'region', tagValue: 'east' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `string` | Yes | Name of tag. Only alphanumeric values, dashes and underscores are allowed. Between 1 and 255 characters. Is case sensitive. |
+| `tagValue` | `string` | Yes | Value of tag. Only alphanumeric values, dashes and underscores are allowed. Between 1 and 255 characters. Is case sensitive. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of phone numbers, with the numbers that have them.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.tags.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `object` | No | Filter by tag name. If omitted, all tag names will be included |
+| `tagValue` | `object` | No | Filter by tag value. If omitted, all tag values will be included |
+| `pageSize` | `number` | No | The number of records to return. If not specified, the default size is 500. |
+| `pageNumber` | `number` | No | The number of the page to return. If not specified, the default page is 0. |
+
+<AccordionGroup>
+<Accordion title="tagName full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="tagValue full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null,
+    phoneNumbers?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  description?: string | null,
+  code?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    parameter?: string | null,
+    field?: string | null,
+    header?: string | null,
+    reference?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Put a tag on numbers with MOVE, or take it off with REMOVE. MOVE replaces another value they have for the same tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.tags.update({
+	tagName: 'region',
+	tagValue: 'east',
+	body: {
+		action: 'MOVE',
+		phoneNumbers: ['+442046008993', '+442046008994', '+442046008995'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `string` | Yes | Name of tag. Only alphanumeric values, dashes and underscores are allowed. Between 1 and 255 characters. Is case sensitive. |
+| `tagValue` | `string` | Yes | Value of tag. Only alphanumeric values, dashes and underscores are allowed. Between 1 and 255 characters. Is case sensitive. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: MOVE | REMOVE,
+  phoneNumbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tagName?: string | null,
+  tagValue?: string | null,
+  phoneNumbers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  description?: string | null,
+  code?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    parameter?: string | null,
+    field?: string | null,
+    header?: string | null,
+    reference?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

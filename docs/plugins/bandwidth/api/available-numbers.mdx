@@ -1,0 +1,146 @@
+---
+title: "Bandwidth API: Available Numbers"
+sidebarTitle: "Available Numbers"
+description: "Bandwidth API reference for Available Numbers: 2 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listExchanges
+
+`availableNumbers.listExchanges`
+
+List the area codes and exchanges that have free numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.availableNumbers.listExchanges({ areaCode: '919', quantity: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `areaCode` | `string` | No | The allowed number ranges are [2-9] for the first digit and [0-9] for both the second and third digits. |
+| `state` | `string` | No | A 2 character state code |
+| `quantity` | `number` | No | Filters out any Npa-Nxx grouped phone numbers whose quantity falls short of the given quantity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availableNpaNxx` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availableNpaNxx full type">
+
+```text
+{
+  city?: string | null,
+  npa?: string | null,
+  nxx?: string | null,
+  quantity?: number | string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`availableNumbers.search`
+
+Find numbers you can order, by area code, city, state, ZIP or a word in the digits. Use one kind of place at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.availableNumbers.search({ areaCode: '919', quantity: 10, enableTNDetail: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCodeA3` | `string` | No | Country code in ISO 3166-1 alpha-3 format (e.g. USA, CAN, GBR). Only one country code may be specified. Required for all international (non-NANP) searches. When not provided, the search defaults to USA and CAN, and only NANP-specific search parameters are applicable. |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | No | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+| `areaCode` | `string` | No | The 1 to 6 digit area code associated with the phone number. The system defaults to return all area codes when the query parameter is not passed. The countryCodeA3 is a required parameter with areaCode. |
+| `city` | `string` | No | The name of the city. The system defaults to return all cities when the query parameter is not passed. The countryCodeA3 is a required parameter with city. Some phone number types like TOLL_FREE may not have any associated cities. |
+| `features` | `string` | No | **Deprecated** — use `capabilities` instead. The product features supported by the number. Multiple values can be specified by repeating the parameter. |
+| `quantity` | `number` | Yes | Maximum number of results to return. Defaults to 5000. - With `searchPattern` (consecutive search): must be **10**, **25**, **50**, or **100**. Returns up to 10 blocks, capped at 1000 total numbers. - With `enableConsecutive=true`: must not exceed **100**. |
+| `enableTNDetail` | `boolean` | No | If set to true, a list of details associated with the telephone number (rate center, abbreviation, city, etc.) will be displayed along with the TN. The default is false. |
+| `LCA` | `boolean` | No | If set to true, restricts results to phone numbers within the local calling area of the specified search criteria. Defaults to true. |
+| `endsIn` | `boolean` | No | Intended to be used with `localVanity` only. If set to true, the search will look for only numbers which end in the specified `localVanity` value; otherwise the `localVanity` sequence can be matched anywhere in the last 7 number digits. The default is false. |
+| `npaNxx` | `number` | No | The 6-digit prefix associated with the TN. - Allowed number ranges for NPA: [2-9] for the first digit, [0-9] for the second and third digits. - Allowed number ranges for NXX: [2-9] for the first digit, [0-9] for the second and third digits. |
+| `npaNxxx` | `number` | No | The 7-digit prefix associated with the TN. - Allowed number ranges for NPA: [2-9] for the first digit, [0-9] for the second and third digits. - Allowed number ranges for NXXX: [2-9] for the first digit, [0-9] for the remaining digits. |
+| `lata` | `number` | No | Local Access and Transport Area (LATA) code — a geographic region used in telecom routing. A maximum five-digit (XXXXX) numeric value. |
+| `rateCenter` | `string` | No | The abbreviation for the rate center. |
+| `state` | `string` | No | The two-letter state abbreviation (e.g. NC, ON). |
+| `tollFreeVanity` | `string` | No | The toll-free requested vanity number. Valid range is 7+ alphanumeric characters. |
+| `tollFreeWildCardPattern` | `string` | No | The toll-free requested wildcard pattern. Must be a 3-character pattern using digits and `*` as a wildcard (e.g. `8**`, `80*`). |
+| `localVanity` | `string` | No | Requested vanity number. Valid range is from 4 to 7 alphanumeric characters. |
+| `searchPattern` | `string` | No | Pattern used to search for consecutive blocks of available phone numbers. Supplying this parameter enables consecutive number search mode. |
+| `enableConsecutive` | `boolean` | No | If set to true, restricts results to consecutive phone numbers only (NANP searches only). - At least one geographic or toll-free filter must be provided: `areaCode`, `npaNxx`, `npaNxxx`, `rateCenter`, `city`, `zip`, `state`, `lata`, `tollFreeVanity`, `tollFreeWildCardPattern`, or `localVanity`. - `quantity` must not exceed **100**. |
+| `zip` | `number` | No | A five-digit (XXXXX) or nine-digit (XXXXX-XXXX) format value. |
+| `orderBy` | `string` | No | The field by which the results should be sorted. Possible values: fullNumber, npaNxxx, npaNxx, areaCode. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  phoneNumbers?: string[] | null,
+  resultCount?: number | string | null
+} | {
+  resultCount?: number | string | null,
+  telephoneNumberDetails?: (
+    {
+      city?: string | null,
+      countryCodeA3?: string | null,
+      fullNumber?: string | null,
+      lata?: number | string | null,
+      phoneNumberType?: string | null,
+      rateCenter?: string | null,
+      state?: string | null,
+      tier?: number | string | null,
+      vendorId?: number | string | null,
+      vendorName?: string | null
+    } | {
+      areaCode?: string | number | null,
+      city?: string | null,
+      countryCodeA3?: string | null,
+      fullNumber?: string | null,
+      phoneNumberType?: string | null,
+      tier?: number | string | null
+    }
+  )[] | null
+} | {
+  metadata?: {
+    availableEndingRange?: string | null,
+    availableQuantity?: number | string | null,
+    availableStartingRange?: string | null,
+    phoneNumberType?: string | null,
+    phoneNumbers?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

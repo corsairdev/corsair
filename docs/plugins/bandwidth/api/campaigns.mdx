@@ -1,0 +1,1009 @@
+---
+title: "Bandwidth API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Bandwidth API reference for Campaigns: 9 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deactivate
+
+`campaigns.deactivate`
+
+End a campaign for good. Texts from its numbers to US phones are blocked, and a new one costs fees and a review. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.campaigns.deactivate({ campaignId: 'example-campaign-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | This ID can be the TCR-assigned identifier for the campaign, or the internally generated identifier used by Bandwidth to track the campaign before it is submitted to TCR. The latter is returned when a campaign is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: number | string | null,
+  bandwidthId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Read one campaign with its sample texts and how carriers see it.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.get({ campaignId: 'CXXXXX1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | This ID can be the TCR-assigned identifier for the campaign, or the internally generated identifier used by Bandwidth to track the campaign before it is submitted to TCR. The latter is returned when a campaign is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: number | string | null,
+  bandwidthId?: number | string | null,
+  cspId?: number | string | null,
+  customerProfileId?: number | string | null,
+  brandId?: number | string | null,
+  brandDisplayName?: string | null,
+  campaignName?: string | null,
+  imported?: boolean | null,
+  status?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  accountId?: number | string | null,
+  approvals?: {
+    partnerId?: number | string | null,
+    decision?: string | null,
+    reason?: string | null,
+    messageClass?: string | null,
+    tpm?: number | string | null,
+    mmsTpm?: number | string | null,
+    brandTier?: string | null,
+    brandDailyCap?: number | string | null
+  }[] | null,
+  usecase?: string | null,
+  subUsecases?: string[] | null,
+  resellerId?: number | string | null,
+  description?: string | null,
+  embeddedLink?: boolean | null,
+  embeddedPhone?: boolean | null,
+  termsAndConditions?: boolean | null,
+  numberPool?: boolean | null,
+  ageGated?: boolean | null,
+  directLending?: boolean | null,
+  subscriberOptIn?: boolean | null,
+  subscriberOptOut?: boolean | null,
+  subscriberHelp?: boolean | null,
+  sample1?: string | null,
+  sample2?: string | null,
+  sample3?: string | null,
+  sample4?: string | null,
+  sample5?: string | null,
+  messageFlow?: string | null,
+  helpMessage?: string | null,
+  autoRenewal?: boolean | null,
+  helpKeywords?: string | null,
+  optinMessage?: string | null,
+  optinKeywords?: string | null,
+  optoutMessage?: string | null,
+  optoutKeywords?: string | null,
+  privacyPolicyLink?: string | null,
+  termsAndConditionsLink?: string | null,
+  embeddedLinkSample?: string | null,
+  vettingStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`campaigns.getHistory`
+
+List what happened to a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.getHistory({ campaignId: 'CXXXXX1', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | This ID can be the TCR-assigned identifier for the campaign, or the internally generated identifier used by Bandwidth to track the campaign before it is submitted to TCR. The latter is returned when a campaign is created. |
+| `offset` | `number` | No | Offset for pagination (from zero, the first returned record). The default is 0. |
+| `limit` | `number` | No | Limit (page size) for pagination. The default is 50. |
+| `createdDate` | `object` | No | Sorting and filtering parameter for `createdDate`. |
+| `message` | `object` | No | Filtering and sorting parameter for `message`. |
+| `userName` | `object` | No | Filtering and sorting parameter for `userName`. |
+
+<AccordionGroup>
+<Accordion title="createdDate full type">
+
+```text
+{
+  lt?: string,
+  gt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="userName full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  createdDate?: string | null,
+  userName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumber
+
+`campaigns.getNumber`
+
+Read the campaign and status of a number for US texting.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.getNumber({ phoneNumber: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number in full E.164 format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  campaignId?: number | string | null,
+  status?: string | null,
+  customerProfileId?: number | string | null,
+  brandId?: number | string | null,
+  nnid?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumberHistory
+
+`campaigns.getNumberHistory`
+
+List what happened to a number for US texting.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.getNumberHistory({ phoneNumber: '+19195551234', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number in full E.164 format |
+| `offset` | `number` | No | Offset for pagination (from zero, the first returned record). The default is 0. |
+| `limit` | `number` | No | Limit (page size) for pagination. The default is 50. |
+| `createdDate` | `object` | No | Sorting and filtering parameter for `createdDate`. |
+| `message` | `object` | No | Filtering and sorting parameter for `message`. |
+| `userName` | `object` | No | Filtering and sorting parameter for `userName`. |
+
+<AccordionGroup>
+<Accordion title="createdDate full type">
+
+```text
+{
+  lt?: string,
+  gt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="userName full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  createdDate?: string | null,
+  userName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List the campaigns: what US carriers know about your texts. Texts from numbers without one are blocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset for pagination (from zero, the first returned record). The default is 0. |
+| `limit` | `number` | No | Limit (page size) for pagination. The default is 50. |
+| `brandId` | `object` | No | Filtering and sorting parameter for `brandId`. This will be the TCR-assigned brand ID. |
+| `campaignName` | `object` | No | Sorting and filtering parameter for `campaignName`. |
+| `campaignId` | `object` | No | Filtering and sorting parameter for `campaignId`. This will be the TCR-assigned identifier for the campaign. |
+| `bandwidthId` | `object` | No | Filtering parameter for `bandwidthId`, the internally generated identified used by Bandwidth. |
+| `status` | `object` | No | Filtering and sorting parameter for `status`. |
+| `createdDate` | `object` | No | Sorting and filtering parameter for `createdDate`. |
+| `modifiedDate` | `object` | No | Sorting parameter for `modifiedDate`. |
+| `vettingStatus` | `object` | No | Filtering and sorting parameter for `vettingStatus`. |
+
+<AccordionGroup>
+<Accordion title="brandId full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="campaignName full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="campaignId full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="bandwidthId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  eq?: REGISTERING | REGISTERED | DECLINED | UNREGISTERING | EXPIRED | SUSPENDED | ERROR,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="createdDate full type">
+
+```text
+{
+  lt?: string,
+  gt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="modifiedDate full type">
+
+```text
+{
+  gt?: string,
+  lt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="vettingStatus full type">
+
+```text
+{
+  eq?: APPROVED | PENDING | REJECTED | UNKNOWN | SUSPENDED,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: number | string | null,
+  bandwidthId?: number | string | null,
+  campaignName?: string | null,
+  status?: string | null,
+  customerProfileId?: number | string | null,
+  brandId?: number | string | null,
+  brandDisplayName?: string | null,
+  usecase?: string | null,
+  description?: string | null,
+  numberPool?: boolean | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  vettingStatus?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllNumbers
+
+`campaigns.listAllNumbers`
+
+List all numbers that are registered for US texting.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.listAllNumbers({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset for pagination (from zero, the first returned record). The default is 0. |
+| `limit` | `number` | No | Limit (page size) for pagination. The default is 50. |
+| `status` | `object` | No | Filtering and sorting parameter for `status`. |
+| `phoneNumber` | `object` | No | Filtering and sorting parameter for `phoneNumber`. |
+| `campaignId` | `object` | No | Filtering and sorting parameter for `campaignId`. This will be the TCR-assigned identifier for the campaign. |
+| `customerProfileId` | `object` | No | Filtering parameter for `customerProfileId`. |
+| `createdDate` | `object` | No | Sorting and filtering parameter for `createdDate`. |
+| `modifiedDate` | `object` | No | Sorting parameter for `modifiedDate`. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  contains?: PROCESSING | SUCCESS | FAILURE,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="phoneNumber full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="campaignId full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="customerProfileId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+
+<Accordion title="createdDate full type">
+
+```text
+{
+  lt?: string,
+  gt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="modifiedDate full type">
+
+```text
+{
+  gt?: string,
+  lt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  campaignId?: number | string | null,
+  status?: string | null,
+  customerProfileId?: number | string | null,
+  brandId?: number | string | null,
+  nnid?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumbers
+
+`campaigns.listNumbers`
+
+List the numbers of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.campaigns.listNumbers({ campaignId: 'CXXXXX1', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | This ID can be the TCR-assigned identifier for the campaign, or the internally generated identifier used by Bandwidth to track the campaign before it is submitted to TCR. The latter is returned when a campaign is created. |
+| `offset` | `number` | No | Offset for pagination (from zero, the first returned record). The default is 0. |
+| `limit` | `number` | No | Limit (page size) for pagination. The default is 50. |
+| `phoneNumber` | `object` | No | Filtering and sorting parameter for `phoneNumber`. |
+| `createdDate` | `object` | No | Sorting and filtering parameter for `createdDate`. |
+| `modifiedDate` | `object` | No | Sorting parameter for `modifiedDate`. |
+| `customerProfileId` | `object` | No | Filtering parameter for `customerProfileId`. |
+
+<AccordionGroup>
+<Accordion title="phoneNumber full type">
+
+```text
+{
+  contains?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="createdDate full type">
+
+```text
+{
+  lt?: string,
+  gt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="modifiedDate full type">
+
+```text
+{
+  gt?: string,
+  lt?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="customerProfileId full type">
+
+```text
+{
+  contains?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  campaignId?: number | string | null,
+  status?: string | null,
+  customerProfileId?: number | string | null,
+  brandId?: number | string | null,
+  nnid?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  source?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nudge
+
+`campaigns.nudge`
+
+Ask the reviewer to look at a campaign that waits, or that was rejected and changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.campaigns.nudge({
+	campaignId: 'example-campaign-id',
+	body: { nudgeIntent: 'REVIEW' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number \| string` | Yes | This ID can be the TCR-assigned identifier for the campaign, or the internally generated identifier used by Bandwidth to track the campaign before it is submitted to TCR. The latter is returned when a campaign is created. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nudgeIntent: APPEAL_REJECTION | REVIEW,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,1354 @@
+---
+title: "Bandwidth API: Port Ins"
+sidebarTitle: "Port Ins"
+description: "Bandwidth API reference for Port Ins: 18 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`portIns.activate`
+
+Set when the numbers of an order switch over to Bandwidth. A time in the past does it now. From then on calls come in here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.portIns.activate({
+	orderId: 'example-order-id',
+	body: { autoActivationDate: '2014-08-30T18:30:00+03:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | The port-in order ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autoActivationDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activatedPhoneNumbers` | `string[] \| null` | No | — |
+| `notYetActivatedPhoneNumbers` | `string[] \| null` | No | — |
+| `autoActivationDate` | `string \| null` | No | — |
+| `activationInProgress` | `boolean \| null` | No | — |
+
+
+
+---
+
+## cancel
+
+`portIns.cancel`
+
+Cancel an order that brings numbers over. A draft is deleted. Numbers that have moved stay. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.portIns.cancel({ orderId: 'example-order-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `processingStatus` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  phoneNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkNumbers
+
+`portIns.checkNumbers`
+
+Check whether numbers can move to Bandwidth from another carrier, up to 5,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.checkNumbers({
+	body: {
+		phoneNumbers: ['+44203789761', '+44203657891', '+44161789761', '+35319876890', '+32278909878', '+32800789972', '+32800789907', '+19198729048', '+18887892789', '+49800890997'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupByRateCenter` | `boolean` | No | Controls how portable phone numbers are grouped in the response. When `true` (default) or omitted, numbers are grouped by rate center and each group includes a `rateCenter` object. Applies to US and Canada (NANP) numbers only; international and toll-free groups ignore this parameter. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+| `links` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  nonPortablePhoneNumbers?: {
+    countryCodeA3?: string | null,
+    phoneNumber?: string | null,
+    phoneNumberType?: string | null,
+    reasons?: string[] | null
+  }[] | null,
+  portablePhoneNumbers?: {
+    complianceRequirements?: {
+      name?: string | null
+    }[] | null,
+    countryCodeA3?: string | null,
+    earliestEstimate?: JsonValue | null,
+    losingCarrier?: {
+      name?: string | null,
+      spid?: string | null
+    } | null,
+    phoneNumberType?: string | null,
+    phoneNumbers?: string[] | null,
+    portType?: string | null,
+    portingDocuments?: {
+      name?: string | null
+    }[] | null,
+    rateCenter?: {
+      lata?: string | null,
+      name?: string | null,
+      state?: string | null,
+      tier?: string | null,
+      vendor?: string | null
+    } | null,
+    respOrg?: {
+      exception?: boolean | null,
+      id?: number | string | null
+    } | null,
+    vendor?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDocument
+
+`portIns.deleteDocument`
+
+Delete a paper from an order. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.portIns.deleteDocument({ portinOrderId: 'example-portin-order-id', documentId: 'example-document-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portinOrderId` | `number \| string` | Yes | ID of a port-in order to retrieve or modify |
+| `documentId` | `number \| string` | Yes | ID of the uploaded document |
+
+
+
+**Output:** `null`
+
+
+---
+
+## downloadDocument
+
+`portIns.downloadDocument`
+
+Download one paper, such as a signed letter. It holds personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.downloadDocument({ portinOrderId: '4bf48140-59ba-45d0-8d52-661574781ab0', documentId: 'd1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portinOrderId` | `number \| string` | Yes | ID of a port-in order to retrieve or modify |
+| `documentId` | `number \| string` | Yes | ID of the uploaded document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`portIns.get`
+
+Read an order that brings numbers over: status, dates and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.get({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | The port-in order ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  billingTelephoneNumber?: string | null,
+  errors?: {
+    code?: number | string | null,
+    description?: string | null,
+    phoneNumbers?: string[] | null
+  }[] | Record<string, JsonValue> | null,
+  loaAuthorizingPerson?: string | null,
+  locationId?: number | string | null,
+  newBillingTelephoneNumber?: string | null,
+  orderId?: number | string | null,
+  phoneNumberAttributes?: string[] | null,
+  phoneNumberGroups?: {
+    locationId?: number | string | null,
+    phoneNumbers?: string[] | null,
+    voiceConfigurationPackageId?: number | string | null
+  }[] | null,
+  phoneNumbers?: string[] | null,
+  processingStatus?: string | null,
+  status?: {
+    code?: number | string | null,
+    description?: string | null
+  } | null,
+  subAccountId?: number | string | null,
+  subscriber?: {
+    accountNumber?: string | null,
+    addressId?: number | string | null,
+    businessName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    middleInitial?: string | null,
+    name?: string | null,
+    pinNumber?: string | null,
+    serviceAddress?: {
+      addressLine2?: string | null,
+      addressType?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      houseNumber?: string | null,
+      housePrefix?: string | null,
+      houseSuffix?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      plusFour?: string | null,
+      postDirectional?: string | null,
+      preDirectional?: string | null,
+      resetAddressFields?: boolean | null,
+      stateCode?: string | null,
+      streetName?: string | null,
+      streetSuffix?: string | null,
+      zip?: string | null
+    } | null,
+    subscriberType?: string | null,
+    vatNumber?: string | null
+  } | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null,
+  triggered?: boolean | null,
+  wirelessInfo?: {
+    accountNumber?: string | null,
+    pinNumber?: string | null
+  } | null
+} | {
+  errors?: {
+    code?: number | string | null,
+    description?: string | null,
+    phoneNumbers?: string[] | null
+  }[] | null,
+  internal?: boolean | null,
+  loaAuthorizingPerson?: string | null,
+  locationId?: number | string | null,
+  orderId?: number | string | null,
+  phoneNumbers?: string[] | null,
+  processingStatus?: string | null,
+  respOrgException?: boolean | null,
+  rocRequired?: boolean | null,
+  status?: {
+    code?: number | string | null,
+    description?: string | null
+  } | null,
+  subAccountId?: number | string | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null,
+  targetRespOrgId?: number | string | null
+} | {
+  countryCodeA3?: string | null,
+  errors?: {
+    code?: number | string | null,
+    description?: string | null,
+    phoneNumbers?: string[] | null
+  }[] | null,
+  locationId?: number | string | null,
+  losingCarrierName?: string | null,
+  missingRequirements?: {
+    description?: string | null,
+    requirement?: string | null
+  }[] | null,
+  operatorCode?: string | null,
+  operatorRoutingPrefix?: string | null,
+  orderId?: number | string | null,
+  phoneNumberType?: string | null,
+  phoneNumbers?: string[] | null,
+  portType?: string | null,
+  processingStatus?: string | null,
+  requirementsPackageId?: number | string | null,
+  status?: {
+    code?: number | string | null,
+    description?: string | null
+  } | null,
+  subAccountId?: number | string | null,
+  subscriber?: {
+    addressId?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    middleInitial?: string | null,
+    subscriberType?: string | null
+  } | {
+    addressId?: number | string | null,
+    businessName?: string | null,
+    subscriberType?: string | null,
+    vatNumber?: string | null
+  } | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null,
+  voiceConfigurationPackageId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActivation
+
+`portIns.getActivation`
+
+See which numbers of an order work at Bandwidth already.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.getActivation({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | The port-in order ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activatedPhoneNumbers` | `string[] \| null` | No | — |
+| `notYetActivatedPhoneNumbers` | `string[] \| null` | No | — |
+| `autoActivationDate` | `string \| null` | No | — |
+| `activationInProgress` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getDocument
+
+`portIns.getDocument`
+
+Read the status of one paper.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.getDocument({ portinOrderId: '4bf48140-59ba-45d0-8d52-661574781ab0', documentId: 'd1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portinOrderId` | `number \| string` | Yes | ID of a port-in order to retrieve or modify |
+| `documentId` | `number \| string` | Yes | ID of the uploaded document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdDateTime?: string | null,
+  documentId?: number | string | null,
+  status?: string | null,
+  updatedDateTime?: string | null,
+  contentType?: string | null,
+  customReference?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`portIns.getStatistics`
+
+Count the orders that bring numbers over, by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.getStatistics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCounts` | `object \| null` | No | — |
+| `totalOrders` | `number \| string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statusCounts full type">
+
+```text
+{
+  EXCEPTION?: number | string | null,
+  FOC?: number | string | null,
+  PENDING_DOCUMENTS?: number | string | null,
+  SUBMITTED?: number | string | null,
+  REQUESTED_CANCEL?: number | string | null,
+  REQUESTED_SUPP?: number | string | null,
+  MISSING_REQUIREMENT?: number | string | null,
+  PENDING_CARRIER_APPROVAL?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatusHistory
+
+`portIns.getStatusHistory`
+
+List how the status of an order changed. Name the order or its PON.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.getStatusHistory({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pon` | `string` | No | &lt;p&gt;&lt;b class="required"&gt;*&lt;/b&gt; The port order number. Note that pon cannot be combined with any of the date-based query parameters (date, startdate, or enddate).&lt;/p&gt; |
+| `orderId` | `number \| string` | No | Unique identifier for a port-in order within our platform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pon?: JsonValue | null,
+  status?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`portIns.list`
+
+List the orders that bring numbers over from other carriers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.list({ page: '1', size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | Yes | 1 for the first page, then the ID in the next link. |
+| `size` | `number` | Yes | The number of port-ins retrieved. The default is 300. |
+| `status` | `object` | No | Filter and sort parameter for processing status. Legacy scalar form (`status=complete`) is preserved for backward compatibility. V3 bracket form adds sort control: `status[eq]=COMPLETE` (filter) and `status[sort]=ASC` (sort). Multiple values may be comma-separated for OR semantics (e.g. `status[eq]=PENDING,COMPLETE`). |
+| `startdate` | `string` | No | &lt;p&gt;The earliest date that the order was last modified. &lt;strong&gt;NOTE: &lt;/strong&gt; startdate and enddate must be simultaneously declared.&lt;/p&gt; |
+| `enddate` | `string` | No | &lt;p&gt;The latest date that the order was last modified. &lt;strong&gt;NOTE: &lt;/strong&gt; startdate and enddate must be simultaneously declared.&lt;/p&gt; |
+| `tn` | `number` | No | &lt;p&gt;&lt;b class="required"&gt;*&lt;/b&gt; The billing telephone number associated with the port-in(s). Note that tn cannot be combined with any of the date-based query parameters (date, startdate, or enddate).&lt;/p&gt; |
+| `countryCodeA3` | `string` | No | Country code of the address in ISO 3166-1 alpha-3 format. |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | No | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+| `customerOrderId` | `object` | No | Filter and sort parameter for Customer Order ID. Legacy scalar form (`customerOrderId=PO-58472159`) is preserved for backward compatibility. V3 bracket form adds sort control: `customerOrderId[eq]`, `customerOrderId[startsWith]`, `customerOrderId[sort]`. |
+| `pon` | `object` | No | Filter and sort parameter for PON (Port Order Number). Legacy scalar form (`pon=979E019287CDF6A1`) is preserved for backward compatibility. V3 bracket form adds sort control: `pon[eq]`, `pon[startsWith]`, `pon[sort]`. |
+| `date` | `string` | No | The date when orders were modified. Note that this differs from the last modified date of an order. For example, if an order reached FOC on 2020-01-15, and completed on 2020-01-16, searching by date 2020-01-15 will return an entry for the order in FOC state with last modified date of 1/15. |
+| `orderId` | `object` | No | V3 filter and sort parameter for Order ID. |
+| `orderDate` | `object` | No | V3 filter and sort parameter for order creation date (ISO 8601, YYYY-MM-DD). |
+| `lastUpdated` | `object` | No | V3 filter and sort parameter for last-modified date (ISO 8601, YYYY-MM-DD). |
+| `btn` | `object` | No | V3 filter and sort parameter for BTN (Billing Telephone Number). |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  eq?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="customerOrderId full type">
+
+```text
+{
+  eq?: string,
+  startsWith?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="pon full type">
+
+```text
+{
+  eq?: string,
+  startsWith?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="orderId full type">
+
+```text
+{
+  eq?: string,
+  startsWith?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="orderDate full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="lastUpdated full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="btn full type">
+
+```text
+{
+  eq?: string,
+  sort?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `lnpPortInfoForGivenStatus` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lnpPortInfoForGivenStatus full type">
+
+```text
+{
+  accountId?: number | string | null,
+  countOfTns?: number | string | null,
+  customerOrderId?: number | string | null,
+  userId?: number | string | null,
+  lastModifiedDate?: string | null,
+  orderDate?: string | null,
+  orderId?: number | string | null,
+  orderType?: string | null,
+  actualFocDate?: string | null,
+  billingTelephoneNumber?: string | null,
+  companyName?: string | null,
+  internal?: boolean | null,
+  lnpLosingCarrierId?: number | string | null,
+  lnpLosingCarrierName?: string | null,
+  processingStatus?: string | null,
+  requestedFocDate?: string | null,
+  respOrgException?: boolean | null,
+  controllingRespOrgId?: number | string | null,
+  targetRespOrgId?: number | string | null,
+  tags?: {
+    tagName?: string | null,
+    tagValue?: string | null
+  }[] | null,
+  vendorId?: number | string | null,
+  vendorName?: string | null,
+  pon?: string | null,
+  countryCodeA3?: string | null,
+  phoneNumberType?: string | null,
+  operatorCode?: string | null,
+  operatorRoutingPrefix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCarriers
+
+`portIns.listCarriers`
+
+List the carriers numbers can come from.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listCarriers({ countryCodeA3: 'USA', phoneNumberType: 'GEOGRAPHIC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCodeA3` | `string` | Yes | Country code of the address in ISO 3166-1 alpha-3 format. |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | Yes | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  losingCarriers?: {
+    countryCodeA3?: string | null,
+    name?: string | null,
+    phoneNumberType?: string | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDates
+
+`portIns.listDates`
+
+List the days on which the numbers of an order can move.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listDates({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | The port-in order ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  focDates?: {
+    start?: string | null,
+    end?: string | null
+  }[] | null,
+  unavailableFocDates?: {
+    date?: string | null,
+    reason?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  code?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`portIns.listDocuments`
+
+List the papers of an order and whether they were accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listDocuments({ portinOrderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portinOrderId` | `number \| string` | Yes | ID of a port-in order to retrieve or modify |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdDateTime?: string | null,
+  documentId?: number | string | null,
+  status?: string | null,
+  updatedDateTime?: string | null,
+  contentType?: string | null,
+  customReference?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeadTimes
+
+`portIns.listLeadTimes`
+
+List how long a move from another carrier takes, by country.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listLeadTimes({ countryCodeA3: 'USA', phoneNumberType: 'GEOGRAPHIC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCodeA3` | `string` | No | Country code of the address in ISO 3166-1 alpha-3 format. |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | No | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  leadTimes?: {
+    countryCodeA3?: string | null,
+    leadTime?: number | string | null,
+    phoneNumberType?: string | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNeededDocuments
+
+`portIns.listNeededDocuments`
+
+List the papers a move needs in a country.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listNeededDocuments({ countryCodeA3: 'USA', phoneNumberType: 'GEOGRAPHIC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCodeA3` | `string` | Yes | Country code of the address in ISO 3166-1 alpha-3 format. |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | Yes | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  referenceDocuments?: {
+    business?: {
+      description?: string | null,
+      requiredDocument?: boolean | null,
+      supportedFileTypes?: JsonValue[] | null,
+      template?: string | null,
+      type?: string | null
+    }[] | null,
+    countryCodeA3?: string | null,
+    phoneNumberType?: string | null,
+    residential?: {
+      description?: string | null,
+      requiredDocument?: boolean | null,
+      supportedFileTypes?: JsonValue[] | null,
+      template?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`portIns.listNotes`
+
+List the notes on an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listNotes({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[] \| Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  Description?: string | null,
+  Id?: number | string | null,
+  LastDateModifier?: string | null,
+  UserId?: number | string | null
+}[] | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumbers
+
+`portIns.listNumbers`
+
+List the numbers of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.portIns.listNumbers({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | The port-in order ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+
+
+
+---
+
