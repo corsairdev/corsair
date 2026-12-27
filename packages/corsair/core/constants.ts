@@ -33,6 +33,7 @@ export const BaseProviders = [
 	'activetrail',
 	'acuityscheduling',
 	'adapty',
+	'addevent',
 	'addressfinder',
 	'addresszen',
 	'adyen',
@@ -1998,6 +1999,7 @@ export const ProviderDisplayNames = {
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
 	adapty: 'Adapty',
+	addevent: 'AddEvent',
 	addressfinder: 'Addressfinder',
 	addresszen: 'Addresszen',
 	adyen: 'Adyen',
@@ -3970,6 +3972,7 @@ export type AllProviders =
 	| 'activetrail'
 	| 'acuityscheduling'
 	| 'adapty'
+	| 'addevent'
 	| 'addressfinder'
 	| 'addresszen'
 	| 'adyen'
