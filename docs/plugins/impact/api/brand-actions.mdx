@@ -82,7 +82,7 @@ await corsair.impact.api.brandActions.get({ ActionId: '1017.4321.123456' });
 
 `brandActions.getItem`
 
-Read one line of an action.
+Read one line of an action. A SKU with a space or a slash cannot be read here: brandActions.listItems has all lines.
 
 **Risk:** `read`
 
@@ -199,7 +199,7 @@ List the actions of a program, such as sales and leads that partners drove, with
 **Risk:** `read`
 
 ```ts
-await corsair.impact.api.brandActions.list({ CampaignId: '1017', Page: 1 });
+await corsair.impact.api.brandActions.list({ CampaignId: '1017', Page: 1, PageSize: 2000 });
 ```
 
 **Input**
@@ -215,7 +215,7 @@ await corsair.impact.api.brandActions.list({ CampaignId: '1017', Page: 1 });
 | `LockingDateStart` | `string` | No | Filters for actions with a LockingDate on or after this value (ISO 8601 with time component). |
 | `LockingDateEnd` | `string` | No | Filters for actions with a LockingDate on or before this value (ISO 8601 with time component). Requires LockingDateStart. |
 | `Page` | `number` | No | The first page is 1. |
-| `PageSize` | `number` | No | Records on a page, at least 2000. The default is 20000. |
+| `PageSize` | `number` | No | Records on a page, from 2000 to 20000. The default here is 2000, because larger pages can be too much for one reply. impact.com refuses a search with more than 10 pages: raise this then, or shorten the time. |
 | `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
 
 
@@ -352,7 +352,7 @@ List what changed on actions, such as corrections and reversals. Without StartDa
 **Risk:** `read`
 
 ```ts
-await corsair.impact.api.brandActions.listUpdates({ CampaignId: '1017', Page: 1 });
+await corsair.impact.api.brandActions.listUpdates({ CampaignId: '1017', Page: 1, PageSize: 2000 });
 ```
 
 **Input**
@@ -368,7 +368,7 @@ await corsair.impact.api.brandActions.listUpdates({ CampaignId: '1017', Page: 1 
 | `LockingDateStart` | `string` | No | Filters for updates with a LockingDate on or after this value (ISO 8601). |
 | `LockingDateEnd` | `string` | No | Filters for updates with a LockingDate on or before this value (ISO 8601). |
 | `Page` | `number` | No | The first page is 1. |
-| `PageSize` | `number` | No | Records on a page, at least 2000. The default is 20000. |
+| `PageSize` | `number` | No | Records on a page, from 2000 to 20000. The default here is 2000, because larger pages can be too much for one reply. impact.com refuses a search with more than 10 pages: raise this then, or shorten the time. |
 | `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
 
 
@@ -440,7 +440,7 @@ await corsair.impact.api.brandActions.listUpdates({ CampaignId: '1017', Page: 1 
 
 `brandActions.reverse`
 
-Reverse an action. The partner loses the whole payout for it. impact.com works on it in the background: brandSubmissions.get shows the outcome.
+Reverse an action before its locking date, so that the payout that is pending for it is cancelled. A payout that is due already is not taken back, and an action that follows from this one can stay and still be paid. The partner sees the reason. Until it locks it can be restored in impact.com, not here. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.
 
 **Risk:** `destructive`
 
@@ -488,7 +488,7 @@ await corsair.impact.api.brandActions.reverse({
 
 `brandActions.update`
 
-Correct an action or one line of it, which changes what the partner is paid. Amount is the new total of the order in whole currency units: 0 reverses the action and the partner gets nothing. For one line give Sku with its new Quantity and Amount. An action takes 1,000 corrections at most. impact.com works on it in the background: brandSubmissions.get shows the outcome.
+Correct an action or one line of it, before its locking date. Every change, a note too, works the payout out again with the contract that is active now. Amount is the new total of the order in whole units of the currency the action was reported in: 0 reverses the action and the partner gets nothing. For one line give Sku with its new Quantity and Amount. A DispositionCode of your own can approve or reject the action, and with open-ended locking a correction of the whole order always does one of the two. The partner sees the change and its reason, such as CONS_FRAUD. An action takes 1,000 corrections at most. Payouts for a task cannot be corrected, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.
 
 **Risk:** `destructive`
 

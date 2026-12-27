@@ -35,11 +35,13 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
-	/** The list a finished delete answers with, empty or not. */
+	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
+	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
+	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -266,7 +268,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a partner group. The partners stay, but no longer belong to it.',
+			'Delete a partner group. The partners stay, but no longer belong to it. The docs do not say who sees ads and deals that were limited to this group, so look at them first with brandAds.list and brandDeals.list.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -306,7 +308,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Accept a partner who applied. The contract starts and the partner can earn payouts. The decision is final. additionalProgramIds accepts them into other programs of the account too, under the public terms of each: a wrong ID there is ignored without a word.',
+			'Accept a partner who applied. The contract is binding from then on, and the partner can have proposed terms of their own. Read brandContracts.get first and show the person the payouts and the four fees ContractStartSlottingFee, FirstActionSlottingFee, MonthlySlottingFee and LaunchSlottingFee. The decision is final. The partner may be emailed. additionalProgramIds accepts them into other programs of the account too, under the public terms of each: a wrong ID there is ignored without a word.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -315,7 +317,8 @@ export const routes = {
 		path: '/:brand/Programs/{ProgramId}/Contracts',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Decline a partner who applied. The decision is final.',
+		description:
+			'Decline a partner who applied. The decision is final. The partner may be emailed, and may see reason.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -454,7 +457,8 @@ export const routes = {
 		path: '/:brand/Actions/{ActionId}/Items/{Sku}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one line of an action.',
+		description:
+			'Read one line of an action. A SKU with a space or a slash cannot be read here: brandActions.listItems has all lines.',
 		side: 'brand',
 	},
 	'brandActions.listUpdates': {
@@ -491,7 +495,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Correct an action or one line of it, which changes what the partner is paid. Amount is the new total of the order in whole currency units: 0 reverses the action and the partner gets nothing. For one line give Sku with its new Quantity and Amount. An action takes 1,000 corrections at most. impact.com works on it in the background: brandSubmissions.get shows the outcome.',
+			'Correct an action or one line of it, before its locking date. Every change, a note too, works the payout out again with the contract that is active now. Amount is the new total of the order in whole units of the currency the action was reported in: 0 reverses the action and the partner gets nothing. For one line give Sku with its new Quantity and Amount. A DispositionCode of your own can approve or reject the action, and with open-ended locking a correction of the whole order always does one of the two. The partner sees the change and its reason, such as CONS_FRAUD. An action takes 1,000 corrections at most. Payouts for a task cannot be corrected, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.',
 		side: 'brand',
 		urlencoded: true,
 		says: { Status: 'ok|queued' },
@@ -502,7 +506,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Reverse an action. The partner loses the whole payout for it. impact.com works on it in the background: brandSubmissions.get shows the outcome.',
+			'Reverse an action before its locking date, so that the payout that is pending for it is cancelled. A payout that is due already is not taken back, and an action that follows from this one can stay and still be paid. The partner sees the reason. Until it locks it can be restored in impact.com, not here. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.',
 		side: 'brand',
 		urlencoded: true,
 		says: { Status: 'ok|queued' },
@@ -513,7 +517,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Report a sale, lead or install, so that the partner behind it is paid. Name the event with EventTypeId, EventTypeCode or ActionTrackerId, and the partner with ClickId, OrderPromoCode, CustomerId or another trace. MediaPartnerId credits a partner no matter what the traces say, so only use it on purpose. Amounts are in whole currency units. impact.com works on it in the background: brandSubmissions.get shows the outcome.',
+			'Report a sale, lead or install, so that the partner behind it is paid. Name the event with EventTypeId, EventTypeCode or ActionTrackerId, and the partner with ClickId, OrderPromoCode, CustomerId or another trace. MediaPartnerId credits a partner no matter what the traces say, so only use it on purpose. Amounts are in whole currency units. For a task of a creator, with CreatorCampaignId, Amount is the payout itself and not the order: it cannot be corrected later, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.',
 		items: 'Items',
 		custom: 'Custom',
 		side: 'brand',
@@ -545,20 +549,9 @@ export const routes = {
 		path: '/:brand/ActionInquiries/{InquiryId}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one inquiry of a partner.',
-		side: 'brand',
-	},
-	'brandInquiries.resolve': {
-		method: 'PUT',
-		path: '/:brand/ActionInquiries',
-		query: [],
-		riskLevel: 'destructive',
 		description:
-			'Answer an inquiry of a partner. VALID creates the action and its payout, and needs ActionTrackerId. DECLINED needs RejectReason. The partner sees the answer and ResolutionNotes. TransactionAmount and FinalPayout replace what was worked out, in whole currency units.',
-		items: 'Items',
+			'Read one inquiry of a partner. impact.com leaves the answer to a person in its app.',
 		side: 'brand',
-		urlencoded: true,
-		says: { Status: 'ok|queued' },
 	},
 	'brandSubmissions.list': {
 		method: 'GET',
@@ -575,7 +568,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read what became of a conversion or a correction, with its errors. The ID is the last part of QueuedUri.',
+			'Read what became of a conversion or a correction. The ID is the last part of QueuedUri. Status goes from Queued and In Progress to Complete, which only means that impact.com has looked at it: when it failed, ErrorType and ErrorReason say why.',
 		side: 'brand',
 	},
 	'brandSubmissions.listFiles': {
@@ -642,7 +635,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a banner, text link or coupon ad. Partners can see and use it. Without TargetMediaPartners or TargetMediaPartnerGroups all partners get it.',
+			'Create a banner, text link or coupon ad. Partners can see and use it. Without TargetMediaPartners or TargetMediaPartnerGroups all partners get it. How impact.com reads several IDs there is not documented, so read the ad again with brandAds.get.',
+		urlencoded: true,
 		side: 'brand',
 		files: ['BannerCreativeFile'],
 		says: { Status: 'ok|queued' },
@@ -653,7 +647,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an ad that partners use. impact.com asks for name, program, type and language each time, so read the ad first. The reference does not say what happens to other fields you leave out.',
+			'Change an ad that partners use. impact.com asks for name, program, type and language each time, so read the ad first. The reference does not say what happens to other fields you leave out, so read it again afterwards.',
+		urlencoded: true,
 		side: 'brand',
 		files: ['BannerCreativeFile'],
 		says: { Status: 'ok|queued' },
@@ -736,7 +731,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Assign a promo code to a partner. Orders with this code are then credited to them, as CreditPolicy says. It does not create the code in the shop. Type LI matches the code as it is, RE reads it as a regular expression.',
+			'Assign a promo code to a partner. Orders with this code are then credited to them, as CreditPolicy says. It does not create the code in the shop. Type LI matches the code as it is. RE reads it as a regular expression, with capital and small letters told apart, and credits every order it matches.',
 		side: 'brand',
 		urlencoded: true,
 		says: { Status: 'ok|queued' },
@@ -780,7 +775,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give a partner the promo code they asked for. Orders with it are then credited to them.',
+			'Give a partner the promo code they asked for. Orders with it are then credited to them, as CreditPolicy says. MatchMode LI matches the code as it is. RE reads it as a regular expression, with capital and small letters told apart, and credits every order it matches.',
 		side: 'brand',
 		urlencoded: true,
 		says: { Status: 'ok|queued' },
@@ -909,7 +904,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add a product to a catalog. Partners see it at once in the catalog.',
+			'Add a product to a catalog. ProductBid is what a partner is paid for a sale of it. Partners see it at once in the catalog.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -919,7 +914,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a product of a catalog, such as its price or stock. Partners see it at once in the catalog.',
+			'Change a product of a catalog, such as its price or stock. ProductBid is what a partner is paid for a sale of it. Partners see it at once in the catalog.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -929,7 +924,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change up to 500 products of a catalog in one call, each named by its CatalogItemId. Partners see it at once in the catalog.',
+			'Change up to 500 products of a catalog in one call, each named by its CatalogItemId. ProductBid is what a partner is paid for a sale of it. Partners see it at once in the catalog.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -1272,7 +1267,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Archive a survey with its questions. Partners no longer see it.',
+			'Archive a survey with its questions. Partners no longer see it, and all answers can be lost: the help center of impact.com says that they are deleted. Save them first with brandSurveys.listResponses. It cannot be undone.',
 		side: 'brand',
 		says: { Status: 'ok|queued' },
 	},
@@ -1466,7 +1461,8 @@ export const routes = {
 		path: '/:partner/Actions/{actionId}/Items/{sku}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one line of an action.',
+		description:
+			'Read one line of an action. A SKU with a space or a slash cannot be read here: partnerActions.listItems has all lines.',
 		side: 'partner',
 	},
 	'partnerActions.listUpdates': {
@@ -1521,19 +1517,9 @@ export const routes = {
 		path: '/:partner/ActionInquiries/{InquiryId}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one inquiry with the answer of the brand.',
-		side: 'partner',
-	},
-	'partnerInquiries.create': {
-		method: 'POST',
-		path: '/:partner/ActionInquiries',
-		query: [],
-		riskLevel: 'destructive',
 		description:
-			'Ask a brand about an action that is missing, wrong or was declined. The brand sees it. Amounts are in whole currency units.',
+			'Read one inquiry with the answer of the brand. impact.com leaves sending a new one to a person in its app.',
 		side: 'partner',
-		urlencoded: true,
-		says: { Status: 'ok|queued' },
 	},
 	'partnerConversions.submit': {
 		method: 'POST',
@@ -1637,7 +1623,8 @@ export const routes = {
 		path: '/:partner/Catalogs',
 		query: ['CampaignId', 'Page', 'PageSize'],
 		riskLevel: 'read',
-		description: 'List the product catalogs of brands the partner can use.',
+		description:
+			'List the product catalogs of brands the partner can use. The FTP addresses are left out, because they hold a login.',
 		side: 'partner',
 	},
 	'partnerCatalogs.get': {
@@ -1884,7 +1871,7 @@ export const routes = {
 		query: ['Page', 'PageSize'],
 		riskLevel: 'read',
 		description:
-			'List the brands the agency works for. Every brand call takes such an ID as BrandId.',
+			'List the brands the agency works for. Every brand call takes such an ID as BrandId. The address in it that signs in as the brand is left out.',
 		side: 'agency',
 	},
 	'agencyBrands.get': {

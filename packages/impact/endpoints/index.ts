@@ -166,7 +166,6 @@ const brandConversions = { submit: operation('brandConversions.submit') };
 const brandInquiries = {
 	list: operation('brandInquiries.list'),
 	get: operation('brandInquiries.get'),
-	resolve: operation('brandInquiries.resolve'),
 };
 const brandSubmissions = {
 	list: operation('brandSubmissions.list'),
@@ -297,7 +296,6 @@ const partnerActions = {
 const partnerInquiries = {
 	list: operation('partnerInquiries.list'),
 	get: operation('partnerInquiries.get'),
-	create: operation('partnerInquiries.create'),
 };
 const partnerConversions = { submit: operation('partnerConversions.submit') };
 const partnerDeals = {

@@ -26,6 +26,10 @@ function shortCode(value: Unchecked, token: string) {
 		? ' (' + value + ')'
 		: '';
 }
+const lacksScope = (text: string, headers: Headers) =>
+	/insufficient[ _]?scope/i.test(
+		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
+	);
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
 	401: 'Reconnect the account',
@@ -50,13 +54,20 @@ function errorCode(value: Unchecked): Unchecked {
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
+function refusedFields(value: Unchecked, key: string) {
 	if (!value || typeof value !== 'object') return '';
-	// {"Status":"ERROR","Message":"…","Errors":[{"Field":"AccountId","Message":"…"}]}
-	if ('Errors' in value && Array.isArray(value.Errors)) {
-		const fields = value.Errors.map((error) => error?.Field).filter(
-			(name) => typeof name === 'string' && /^[\w.]{1,80}$/.test(name),
-		);
+	// {"Errors":[{"Field":"AccountId"}]}, and {"errors":[{"field":"EventTypeId"}]} for conversions.
+	const listed =
+		'Errors' in value ? value.Errors : 'errors' in value ? value.errors : null;
+	if (Array.isArray(listed)) {
+		const fields = listed
+			.map((error) => error?.Field ?? error?.field)
+			.filter(
+				(name) =>
+					typeof name === 'string' &&
+					/^[\w.]{1,80}$/.test(name) &&
+					!name.includes(key),
+			);
 		return fields.length ? '. Fields: ' + fields.slice(0, 8).join(', ') : '';
 	}
 	const inner = 'error' in value ? value.error : undefined;
@@ -71,20 +82,20 @@ function refusedFields(value: Unchecked) {
 		)
 		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
+		.filter((name) => /^[\w.]{1,80}$/.test(name) && !name.includes(key));
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // A 200 can still hold a refusal: success is false, or there is nothing but an
 // error in it. An error beside a record belongs to that record.
-function saysNo(value: Unchecked, empty = false) {
+function saysNo(value: Unchecked, empty = false, isJob = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-	// A job that failed is a record with an Id. A refusal has none.
+	// A job that failed is a record with an Id. Everywhere else ERROR is a refusal.
 	if (
 		'Status' in value &&
 		String(value.Status).toUpperCase() === 'ERROR' &&
-		!('Id' in value)
+		!(isJob && 'Id' in value)
 	)
 		return true;
 	if ('success' in value && typeof value.success === 'boolean')
@@ -112,6 +123,23 @@ function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
 		);
 	});
 }
+// Whether there is anything in it beside the words for how it went. 0 as an ID, an
+// empty record and {"message":"Not saved"} show nothing.
+const shows = (value: Unchecked, isId = false): boolean =>
+	value && typeof value === 'object'
+		? Object.entries(value).some(
+				([name, item]) => !REFUSAL.includes(name) && shows(item),
+			)
+		: Boolean(value === 0 ? !isId : value) && !(isId && value === '0');
+// Finds a value by a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
@@ -126,18 +154,17 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	if (route.says && !route.tells) return false;
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(
-			([, item]) =>
-				item !== null &&
-				item !== false &&
-				item !== '' &&
-				!(Array.isArray(item) && !item.length),
-		)
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			Object.values(value).every((item) => item === null) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return (
+		!route.tells ||
+		route.tells.some((path) =>
+			shows(at(value, path), /(^|[._])(id|uuid)$|[a-z]I[dD]$/i.test(path)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -157,6 +184,8 @@ function toFields(fields: Unchecked) {
 	return form.toString();
 }
 const MAX_UPLOAD = 25 * 1024 * 1024;
+const hasFile = (body: Unchecked, files: readonly string[]) =>
+	files.some((name) => body && typeof body === 'object' && name in body);
 /** A form with files in it. Links are read before the vendor is called. */
 async function toMultipart(fields: Unchecked, files: readonly string[]) {
 	const form = new FormData();
@@ -235,6 +264,9 @@ function flat(body: Unchecked, { items, custom }: Route): Fields {
 			fields['Item' + name + (index + 1)] = value;
 	return { ...fields, ...own };
 }
+// The address that signs in as a brand, and FTP addresses with their login, never
+// leave the plugin.
+const HIDDEN = /^(RestAccountURL|FTPLocations)$/i;
 // Tax IDs and bank accounts come back as their last 4 characters.
 const PRIVATE = [
 	...['EinSsnForeignTaxId', 'TaxId', 'BeneficiaryTaxPayerId'],
@@ -244,14 +276,16 @@ function shortened(value: Unchecked, within = ''): Unchecked {
 	if (Array.isArray(value)) return value.map((item) => shortened(item, within));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value).map(([name, item]) => [
-			name,
-			(PRIVATE.includes(name) || PRIVATE.includes(within + '.' + name)) &&
-			item &&
-			typeof item !== 'object'
-				? '***' + (String(item).length > 6 ? String(item).slice(-4) : '')
-				: shortened(item, name),
-		]),
+		Object.entries(value)
+			.filter(([name]) => !HIDDEN.test(name))
+			.map(([name, item]) => [
+				name,
+				(PRIVATE.includes(name) || PRIVATE.includes(within + '.' + name)) &&
+				item &&
+				typeof item !== 'object'
+					? '***' + (String(item).length > 6 ? String(item).slice(-4) : '')
+					: shortened(item, name),
+			]),
 	);
 }
 
@@ -326,7 +360,11 @@ export async function send(
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
 	let body: string | FormData | undefined;
 	if (args.body instanceof FormData) body = args.body;
-	else if (route.files) body = await toMultipart(args.body, route.files);
+	else if (
+		route.files &&
+		(!route.urlencoded || hasFile(args.body, route.files))
+	)
+		body = await toMultipart(args.body, route.files);
 	else if (route.urlencoded) {
 		body = toFields(
 			route.items || route.custom ? flat(args.body, route) : args.body,
@@ -340,7 +378,8 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -372,6 +411,9 @@ export async function send(
 				'impact.com ' +
 					id +
 					' reply is over 32 MB, which is more than this can read.' +
+					(route.query.includes('PageSize')
+						? ' Ask for fewer with PageSize or a shorter time.'
+						: '') +
 					warning,
 			);
 		bytes = Buffer.alloc(0);
@@ -399,23 +441,33 @@ export async function send(
 	} catch {
 		malformed = true;
 	}
-	const refused = response.ok && saysNo(value, route.empty);
+	const refused =
+		response.ok && saysNo(value, route.empty, id.startsWith('jobs.'));
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const status = refused
+			? innerStatus(value)
+			: // A missing scope is a permission. A new token would not help.
+				response.status === 401 && lacksScope(text, response.headers)
+				? 403
+				: response.status;
+		const message =
+			(reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), token) +
+			refusedFields(value, token) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'impact.com ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), token) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that read the body get this sentence too, never the vendor's text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'impact.com ' + id + ' failed with ' + status + '. ' + message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

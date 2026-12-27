@@ -8,7 +8,8 @@ connect:
   key_help:
     url: https://app.impact.com/
     label: Open impact.com
-    steps: Choose your profile, then Settings, then API under Technical. Create an access token with the scopes your agent needs, and copy its Account SID and Auth Token.
+    steps: You need the role Account Administrator or Implementation Specialist. Choose your profile, then Settings, then API under Technical. Create an access token with the
+      scopes your agent needs, and copy its Account SID and Auth Token.
     guide:
       url: https://integrations.impact.com/rest-apis/api-quick-start/create-an-api-key
       label: How to create an API key
@@ -33,8 +34,8 @@ overviewNote: '**Three kinds of account.** impact.com has an API for brands, one
   **Agencies** can use every brand operation for the brands they work for. Give `BrandId`, from `agencyBrands.list`.
 
 
-  **Create an access token** in impact.com: your profile, then Settings, then API under Technical. Give it only the scopes your agent needs. A call outside them answers 403.
-  Tokens from before April 2025 have no scopes, only read or read and write.
+  **Create an access token** in impact.com: your profile, then Settings, then API under Technical. This takes the role Account Administrator or Implementation Specialist. Give
+  it only the scopes your agent needs. A call outside them answers 403. Tokens from before April 2025 have no scopes, only read or read and write.
 
 
   **Names of IDs.** A program is called `CampaignId` in some calls and `ProgramId` in others, and a partner `MediaPartnerId`, `MediaId` or `PartnerId`. They are the same numbers.
@@ -50,8 +51,8 @@ overviewNote: '**Three kinds of account.** impact.com has an API for brands, one
   file. An account has 100 report exports and 10 click exports a day.
 
 
-  **This is real money.** Conversions, corrections, reversals and answers to inquiries change what partners are paid. Amounts are whole currency units such as `19.99`, and
-  percentages are numbers such as `15`.
+  **This is real money.** Conversions, corrections and reversals change what partners are paid. Inquiries can be read here. impact.com leaves sending and answering them to
+  people in its app. Amounts are whole currency units such as `19.99`, and percentages are numbers such as `15`.
 
 
   Tax IDs and bank account numbers show their last 4 characters. Where payouts go can only be changed in impact.com itself.'
@@ -243,6 +244,7 @@ apiExamples:
     args:
       CampaignId: '1017'
       Page: 1
+      PageSize: 2000
   brandActions.get:
     args:
       ActionId: '1017.4321.123456'
@@ -257,6 +259,7 @@ apiExamples:
     args:
       CampaignId: '1017'
       Page: 1
+      PageSize: 2000
   brandActions.getUpdate:
     args:
       ActionUpdateId: '1017.4321.123456.1'
@@ -297,13 +300,6 @@ apiExamples:
   brandInquiries.get:
     args:
       InquiryId: '5001'
-  brandInquiries.resolve:
-    args:
-      body:
-        Id: 999999999
-        ResolutionStatus: VALID
-        ActionTrackerId: 999999999
-        FinalPayout: 2.5
   brandSubmissions.list:
     args:
       Page: 1
@@ -394,6 +390,7 @@ apiExamples:
       body:
         PromoCode: SUMMER
         CreditPolicy: WINNER
+        MatchMode: LI
   brandCodeRequests.reject:
     args:
       RequestId: example-request-id
@@ -421,14 +418,6 @@ apiExamples:
   brandCatalogs.get:
     args:
       CatalogId: '2001'
-  brandCatalogs.upload:
-    args:
-      CatalogId: example-catalog-id
-      body:
-        data:
-          base64: aGVsbG8=
-          filename: example.csv
-          contentType: text/csv
   brandCatalogs.setPull:
     args:
       CatalogId: example-catalog-id
@@ -510,14 +499,6 @@ apiExamples:
   brandExceptionLists.deleteAllItems:
     args:
       ExceptionListId: example-exception-list-id
-  brandExceptionLists.replaceItems:
-    args:
-      ExceptionListId: example-exception-list-id
-      body:
-        File:
-          base64: aGVsbG8=
-          filename: example.csv
-          contentType: text/csv
   brandGeneralLists.list:
     args:
       Page: 1
@@ -555,14 +536,6 @@ apiExamples:
   brandGeneralLists.deleteAllItems:
     args:
       ListId: example-list-id
-  brandGeneralLists.replaceItems:
-    args:
-      ListId: example-list-id
-      body:
-        File:
-          base64: aGVsbG8=
-          filename: example.csv
-          contentType: text/csv
   brandCodeLists.get:
     args:
       ListId: '8001'
@@ -690,6 +663,7 @@ apiExamples:
   partnerActions.list:
     args:
       Page: 1
+      PageSize: 2000
   partnerActions.get:
     args:
       id: '1017.4321.123456'
@@ -703,6 +677,7 @@ apiExamples:
   partnerActions.listUpdates:
     args:
       Page: 1
+      PageSize: 2000
   partnerActions.getUpdate:
     args:
       id: '1017.4321.123456'
@@ -712,14 +687,6 @@ apiExamples:
   partnerInquiries.get:
     args:
       InquiryId: '5001'
-  partnerInquiries.create:
-    args:
-      body:
-        CampaignId: 999999999
-        OrderId: example-order-id
-        TransactionDate: '2026-01-15T09:00:00Z'
-        TransactionAmount: 1
-        InquiryType: UNTRACKED
   partnerConversions.submit:
     args:
       body:
@@ -881,3 +848,9 @@ apiExamples:
         START_DATE: '2027-01-01'
         END_DATE: '2027-01-31'
       ResultFormat: CSV
+  brandCatalogs.upload:
+    call: '{ CatalogId: ''<catalog ID>'', body: { data: ''<https link to a file with all products>'' } }'
+  brandExceptionLists.replaceItems:
+    call: '{ ExceptionListId: ''<list ID>'', body: { File: ''<https link to a file with all items>'' } }'
+  brandGeneralLists.replaceItems:
+    call: '{ ListId: ''<list ID>'', body: { File: ''<https link to a file with all items>'' } }'

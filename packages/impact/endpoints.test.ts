@@ -128,7 +128,7 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 		byId[c.id]!.binary ? '*/*' : 'application/json',
 	);
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' || byId[c.id]!.form || byId[c.id]!.files
+		c.method === 'GET' || init?.body instanceof FormData
 			? null
 			: byId[c.id]!.urlencoded
 				? 'application/x-www-form-urlencoded'
@@ -201,10 +201,31 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('limit_reached');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('Rate limit reached');
+	expect(error.message).toBe(
+		'impact.com ' + c.id + ' failed with 429. ' + message,
+	);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, {
+		key: account(byId[c.id]!.side),
+		_refreshAuth: refresh,
+	}).catch((e) => e);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -301,13 +322,25 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
-			expect(message).toContain('Check the outcome before retrying');
+			// Some refusals have a sentence of their own.
+			const { fails } = byId[c.id]!;
+			if (!fails || !message.includes(fails.say))
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -339,7 +372,6 @@ it.each([
 	'brandActions.update',
 	'brandActions.reverse',
 	'brandConversions.submit',
-	'brandInquiries.resolve',
 	'brandAds.create',
 	'brandAds.update',
 	'brandDeals.create',
@@ -374,7 +406,6 @@ it.each([
 	'brandSurveys.delete',
 	'brandSurveys.setCover',
 	'brandCustomFields.delete',
-	'partnerInquiries.create',
 	'partnerConversions.submit',
 	'partnerPayouts.setSchedule',
 	'agencyAccount.update',
@@ -415,6 +446,95 @@ it.each<[string, Json, string]>([
 		'brandActions.reverse',
 		{ body: { DispositionCode: 'REJECTED' } },
 		'body.ActionId',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Amount: 1, Reason: '' } },
+		'body.Reason',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Amount: 1, Reason: 'RESET' } },
+		'body.Reason',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Amount: 1, Reason: 'reset' } },
+		'body.Reason',
+	],
+	[
+		'brandActions.update',
+		{
+			body: { ActionId: '1', Reason: 'ORDER_UPDATE', DispositionCode: 'RESET' },
+		},
+		'body.DispositionCode',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Reason: 'ORDER_UPDATE', Amount: -50 } },
+		'body.Amount',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Reason: 'ORDER_UPDATE', Sku: 'a', Quantity: -3 } },
+		'body.Quantity',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Reason: 'ORDER_UPDATE', Quantity: 3 } },
+		'body.Sku',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Reason: 'ORDER_UPDATE', ItemSubTotalDelta: -3 } },
+		'body.Sku',
+	],
+	[
+		'brandActions.update',
+		{ body: { ActionId: '1', Reason: 'ORDER_UPDATE' } },
+		'body.Amount',
+	],
+	[
+		'brandConversions.submit',
+		{
+			body: {
+				CampaignId: 1,
+				EventDate: '2027-01-04T12:00:00Z',
+				OrderId: '1',
+				EventTypeId: 1,
+				CustomerId: 'c',
+				CreatorCampaignId: 5,
+			},
+		},
+		'body.MediaPartnerId',
+	],
+	[
+		'brandCodeRequests.approve',
+		{ RequestId: 1, body: { PromoCode: 'SUMMER', CreditPolicy: 'WINNER' } },
+		'body.MatchMode',
+	],
+	[
+		'brandCodeRequests.approve',
+		{
+			RequestId: 1,
+			body: { PromoCode: '.+', CreditPolicy: 'WINNER', MatchMode: 'RE' },
+		},
+		'body.PromoCode',
+	],
+	[
+		'partnerConversions.submit',
+		{
+			body: {
+				ClickId: 'c1',
+				CampaignId: 1,
+				EventDate: '2027-01-04T12:00:00Z',
+				OrderId: '1',
+				ActionTrackerId: 1,
+				MediaPartnerId: 1,
+				ConversionType: 'card',
+			},
+		},
+		'body.ConversionType',
 	],
 	[
 		'brandConversions.submit',
@@ -519,16 +639,6 @@ it.each<[string, Json, string]>([
 		{ CatalogId: 1, body: [{ Name: 'a' }] },
 		'body',
 	],
-	[
-		'brandInquiries.resolve',
-		{ body: { Id: 1, ResolutionStatus: 'VALID' } },
-		'body.ActionTrackerId',
-	],
-	[
-		'brandInquiries.resolve',
-		{ body: { Id: 1, ResolutionStatus: 'DECLINED' } },
-		'body.RejectReason',
-	],
 	['brandCodeRequests.approve', { RequestId: 1, body: {} }, 'body.PromoCode'],
 	[
 		'brandNotes.update',
@@ -565,6 +675,30 @@ it.each<[string, Json, string]>([
 	],
 	['partnerTrackingLinks.create', { ProgramId: 1, CustomPath: 'a' }, 'Type'],
 	['brandClicks.export', { ProgramId: 1 }, 'Date'],
+	[
+		'brandCatalogs.upload',
+		{
+			CatalogId: '<catalog ID>',
+			body: { data: '<https link to a file with all products>' },
+		},
+		'CatalogId',
+	],
+	[
+		'brandExceptionLists.replaceItems',
+		{
+			ExceptionListId: '<list ID>',
+			body: { File: '<https link to a file with all items>' },
+		},
+		'ExceptionListId',
+	],
+	[
+		'brandGeneralLists.replaceItems',
+		{
+			ListId: '<list ID>',
+			body: { File: '<https link to a file with all items>' },
+		},
+		'ListId',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -585,6 +719,126 @@ it('never retries a throttled write and warns after an uncertain one', async () 
 		await expect(call(c.id, c.args)).rejects.toThrow(
 			'Check the outcome before retrying',
 		);
+});
+it('never shows what signs in as a brand or at an FTP server', async () => {
+	const brand = {
+		Id: '1',
+		Name: 'Acme',
+		RestAccountURL:
+			'https://SIDX:private@api.impactradius.com/Advertisers/SIDX',
+	};
+	const catalog = {
+		Id: '2',
+		Name: 'Cups',
+		FTPLocations: ['ftp://user:private@ftp.example.org/a.xml'],
+	};
+	mock()
+		.mockResolvedValueOnce(Response.json([brand]))
+		.mockResolvedValueOnce(Response.json(brand))
+		.mockResolvedValueOnce(Response.json({ Catalogs: [catalog] }))
+		.mockResolvedValueOnce(Response.json(catalog));
+	const seen = [
+		await call('agencyBrands.list', {}),
+		await call('agencyBrands.get', { AdvertiserId: 1 }),
+		await call('partnerCatalogs.list', {}),
+		await call('partnerCatalogs.get', { Id: 2 }),
+	];
+	expect(seen[1]).toEqual({ Id: '1', Name: 'Acme' });
+	expect(seen[3]).toEqual({ Id: '2', Name: 'Cups' });
+	expect(JSON.stringify(seen)).not.toMatch(/private|SIDX|user/);
+});
+it('names the fields of a refused conversion', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ errors: [{ field: 'EventTypeId', message: 'private' }] },
+			{ status: 400 },
+		),
+	);
+	const { message } = await refusal(
+		cases.find((c) => c.id === 'brandConversions.submit')!,
+	);
+	expect(message).toContain('Fields: EventTypeId.');
+	expect(message).not.toContain('private');
+});
+it('takes the status ERROR beside an ID for a refusal, but for a job', async () => {
+	for (const id of [
+		'brandSurveys.create',
+		'brandSurveys.update',
+		'brandCatalogs.setPull',
+	]) {
+		mock().mockResolvedValueOnce(
+			Response.json({ Status: 'ERROR', Id: '7', Message: 'private' }),
+		);
+		const { message } = await refusal(cases.find((c) => c.id === id)!);
+		expect(message).toContain(id + ' failed with 400');
+	}
+});
+it('reads 2,000 actions a page unless told otherwise', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ Actions: [] }),
+	);
+	await call('brandActions.list', { CampaignId: 1 });
+	await call('brandActions.list', { CampaignId: 1, PageSize: 5000 });
+	expect(
+		spy.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('PageSize'),
+		),
+	).toEqual(['2000', '5000']);
+});
+it('sends an ad without a file as a plain form', async () => {
+	const ad = {
+		Name: 'Summer',
+		CampaignId: '1017',
+		AdType: 'TEXT_LINK',
+		Language: 'ENGLISH',
+		LinkText: 'Cups',
+	};
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ Status: 'OK', Uri: '/Advertisers/x/Ads/1' }),
+	);
+	await call('brandAds.create', {
+		body: { ...ad, TargetMediaPartners: ['1', '2'] },
+	});
+	const sent = spy.mock.calls[0]![1]!;
+	expect(new Headers(sent.headers).get('Content-Type')).toBe(
+		'application/x-www-form-urlencoded',
+	);
+	expect(
+		new URLSearchParams(String(sent.body)).get('TargetMediaPartners'),
+	).toBe('1,2');
+	await call('brandAds.create', {
+		body: {
+			...ad,
+			AdType: 'BANNER',
+			BannerCreativeFile: { base64: 'aGVsbG8=', filename: 'a.png' },
+		},
+	});
+	expect(spy.mock.calls[1]![1]!.body).toBeInstanceOf(FormData);
+	await expect(
+		call('brandAds.create', { body: { ...ad, TargetMediaPartners: [] } }),
+	).rejects.toThrow('body.TargetMediaPartners');
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('takes a code pattern only when it is narrow', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ Status: 'OK', Uri: '/Advertisers/x/PromoCodes/1' }),
+	);
+	const code = (Code: string, Type = 'RE') =>
+		call('brandPromoCodes.create', {
+			body: {
+				AssignedPartnerId: 1,
+				CampaignId: 1,
+				CreditPolicy: 'ALWAYS',
+				Code,
+				Type,
+			},
+		});
+	for (const wide of ['.*', '', '[A-Z]+', '\\d+', 'SUMMER|', 'SUMMER(', '^.'])
+		await expect(code(wide)).rejects.toThrow('body.Code');
+	expect(spy).not.toHaveBeenCalled();
+	await code('SUMMER[0-9]{2}');
+	await code('.*', 'LI');
+	expect(spy).toHaveBeenCalledTimes(2);
 });
 it('names the fields in the error shape of impact.com, also inside a 200', async () => {
 	const body = {

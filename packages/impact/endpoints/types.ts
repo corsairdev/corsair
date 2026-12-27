@@ -141,6 +141,29 @@ const filters = z
 	.describe(
 		'Filters by the names that reports.describe lists, such as {"START_DATE":"2027-01-01","END_DATE":"2027-01-31"}.',
 	);
+// A pattern that also matches these would give one partner the credit for every order.
+const ANY = ['', 'ZQXKWVJ', 'zqxkwvj', '48219370', 'ZQ7X-4KW_9'];
+const narrow = (pattern: string) => {
+	try {
+		const code = new RegExp(pattern);
+		return !ANY.some((other) => code.test(other));
+	} catch {
+		return false;
+	}
+};
+const BROAD =
+	'As a regular expression this matches codes of others too, or is not valid. Write the code itself with Type LI, or a pattern such as SUMMER[0-9]{2}';
+// RESET takes earlier corrections back and has no operation here.
+const reasonCode = z
+	.string()
+	.regex(
+		/^[A-Za-z][A-Za-z\d_ -]{0,63}$/,
+		'Give a reason code, such as ORDER_UPDATE',
+	)
+	.refine(
+		(v) => v.trim().toUpperCase() !== 'RESET',
+		'RESET undoes earlier corrections, so the partner is paid again. That is only possible in impact.com',
+	);
 const hashed = z
 	.string()
 	.regex(
@@ -1178,8 +1201,11 @@ const brandActionsListInput = z
 			.number()
 			.int()
 			.min(2000)
-			.optional()
-			.describe('Records on a page, at least 2000. The default is 20000.'),
+			.max(20000)
+			.default(2000)
+			.describe(
+				'Records on a page, from 2000 to 20000. The default here is 2000, because larger pages can be too much for one reply. impact.com refuses a search with more than 10 pages: raise this then, or shorten the time.',
+			),
 		BrandId: segment
 			.optional()
 			.describe(
@@ -1269,8 +1295,11 @@ const brandActionsListUpdatesInput = z
 			.number()
 			.int()
 			.min(2000)
-			.optional()
-			.describe('Records on a page, at least 2000. The default is 20000.'),
+			.max(20000)
+			.default(2000)
+			.describe(
+				'Records on a page, from 2000 to 20000. The default here is 2000, because larger pages can be too much for one reply. impact.com refuses a search with more than 10 pages: raise this then, or shorten the time.',
+			),
 		BrandId: segment
 			.optional()
 			.describe(
@@ -1309,35 +1338,26 @@ const brandActionsUpdateInput = z.strictObject({
 				.describe(
 					'Your unique order identifier. Required with ActionTrackerId if ActionId is not used.',
 				),
-			Reason: z
-				.string()
+			Reason: reasonCode.describe(
+				'Why, by a code the partner sees: ORDER_UPDATE, ITEM_RETURNED, CONS_FRAUD, CONS_ERROR, ORDER_ERROR, PUB_ACT_DISPUTE, ADV_ACT_DISPUTE, NOT_COMPLIANCE_TERMS, ITEM_OUT_OF_STOCK, TEST_ACTION, PARTNER_NOT_ACTIVE, CREDITED_DIFFERENT_MP or OTHER.',
+			),
+			DispositionCode: reasonCode
 				.describe(
-					'A valid reason code for the modification. Default reason codes: `ORDER_UPDATE`, `ITEM_RETURNED`, `CONS_FRAUD`, `CONS_ERROR`, `ORDER_ERROR`, `PUB_ACT_DISPUTE`, `ADV_ACT_DISPUTE`, `NOT_COMPLIANCE_TERMS`, `ITEM_OUT_OF_STOCK`, `TEST_ACTION`, `PARTNER_NOT_ACTIVE`, `CREDITED_DIFFERENT_MP`, `OTHER`.',
-				),
-			DispositionCode: z
-				.string()
-				.optional()
+					'ORDER_UPDATE for a plain correction. A code of your own, from the settings of the event, can approve or reject the action.',
+				)
+				.optional(),
+			Amount: amount
 				.describe(
-					'Submit `ORDER_UPDATE` as the default value for updating an action. Custom disposition codes may be used if configured in event type settings.',
-				),
-			Amount: z
-				.number()
-				.optional()
-				.describe(
-					'The new total sale amount for the order. Setting to 0 on a tracked action with a non-zero amount will reverse the action.',
-				),
+					'The new total of the order, or of the line when Sku is given. In the currency the action was reported in.',
+				)
+				.optional(),
 			CustomerStatus: z
 				.string()
 				.optional()
 				.describe(
 					'A new custom status for the customer (e.g., `NEW`, `EXISTING`). Must be configured in event type settings.',
 				),
-			Sku: z
-				.string()
-				.optional()
-				.describe(
-					'SKU of the item to update. For bulk item updates use indexed params (Sku, Sku2, Sku3, etc.).',
-				),
+			Sku: z.string().min(1).describe('The line to change.').optional(),
 			Category: z
 				.string()
 				.max(255)
@@ -1348,22 +1368,22 @@ const brandActionsUpdateInput = z.strictObject({
 			Quantity: z
 				.number()
 				.int()
-				.optional()
-				.describe(
-					'The new absolute quantity of the item. For bulk item updates use indexed params (Quantity, Quantity2, etc.).',
-				),
+				.min(0)
+				.describe('The new number of pieces of the line in Sku.')
+				.optional(),
 			ItemSubTotalDelta: z
 				.number()
-				.optional()
 				.describe(
-					"A relative delta amount to add or subtract from the item's SaleAmount. Use instead of Amount for partial adjustments.",
-				),
+					'What to add to the line in Sku, or to take off with a negative number. In place of Amount.',
+				)
+				.optional(),
 			Note: z
 				.string()
-				.optional()
+				.min(1)
 				.describe(
-					'General field used to pass information for event-level reporting purposes. If the field was empty on the original conversion, submitting a value here inserts it.',
-				),
+					'Taken once for each action, so send it together with the other changes.',
+				)
+				.optional(),
 			LocationId: identifier
 				.optional()
 				.describe(
@@ -1397,6 +1417,33 @@ const brandActionsUpdateInput = z.strictObject({
 				path: ['Amount'],
 				message: 'Give Amount or ItemSubTotalDelta, not both',
 			},
+		)
+		.refine(
+			(v) =>
+				v.Sku !== undefined ||
+				(v.Quantity === undefined && v.ItemSubTotalDelta === undefined),
+			{
+				path: ['Sku'],
+				message:
+					'Quantity and ItemSubTotalDelta need Sku, the line they are for',
+			},
+		)
+		.refine(
+			(v) =>
+				[
+					v.Amount,
+					v.CustomerStatus,
+					v.Category,
+					v.Quantity,
+					v.ItemSubTotalDelta,
+					v.Note,
+					v.LocationId,
+					v.LocationName,
+					v.GiftPurchase,
+				].some((x) => x !== undefined) ||
+				(v.DispositionCode !== undefined &&
+					v.DispositionCode !== 'ORDER_UPDATE'),
+			{ path: ['Amount'], message: 'Say what to change, such as Amount' },
 		),
 	BrandId: segment
 		.optional()
@@ -1760,6 +1807,17 @@ const brandConversionsSubmitInput = z.strictObject({
 				message: 'Give one of EventTypeId, EventTypeCode and ActionTrackerId',
 			},
 		)
+		.refine(
+			(v) =>
+				v.CreatorCampaignId === undefined ||
+				v.ClickId !== undefined ||
+				v.MediaPartnerId !== undefined,
+			{
+				path: ['MediaPartnerId'],
+				message:
+					'CreatorCampaignId needs the partner too: MediaPartnerId or ClickId',
+			},
+		)
 		.refine((v) => v.Amount === undefined || !v.Items, {
 			path: ['Amount'],
 			message: 'Give Amount or Items, not both',
@@ -1824,76 +1882,6 @@ const brandInquiriesListInput = z.strictObject({
 });
 const brandInquiriesGetInput = z.strictObject({
 	InquiryId: segment.describe('The unique identifier for the action inquiry.'),
-	BrandId: segment
-		.optional()
-		.describe(
-			'Only for an agency: the ID of the brand to work for, from agencyBrands.list.',
-		),
-});
-const brandInquiriesResolveInput = z.strictObject({
-	body: z
-		.strictObject({
-			Id: identifier.describe(
-				'Unique identifier for the action inquiry to update.',
-			),
-			ResolutionStatus: z
-				.enum(['VALID', 'DECLINED', 'INCOMPLETE'])
-				.describe('The new resolution status for the inquiry.'),
-			RejectReason: z
-				.enum([
-					'This transaction has been tracked successfully',
-					'Another marketing channel was credited with the sale',
-					'Another marketing channel was credited with the sale, due to a voucher/discount code used',
-					'Did not meet terms and conditions set by merchant',
-					'Transaction not completed - Order cancelled, changed, or returned',
-					'Transaction cannot be traced',
-					'Transaction not fully completed online',
-					'Enquiry does not provide complete information required for evaluation',
-					'Other',
-				])
-				.optional()
-				.describe("Required if ResolutionStatus is 'DECLINED'."),
-			ActionTrackerId: identifier
-				.optional()
-				.describe(
-					"Required if ResolutionStatus is 'VALID'. Unique ID for the event type.",
-				),
-			ResolutionNotes: z
-				.string()
-				.optional()
-				.describe(
-					'Optional notes about the resolution for the partner to see.',
-				),
-			TransactionAmount: z
-				.number()
-				.optional()
-				.describe('Overrides the transaction amount provided by the partner.'),
-			FinalPayout: z
-				.number()
-				.optional()
-				.describe(
-					'Manually sets the final payout, overriding system calculations.',
-				),
-			TransactionDate: moment
-				.optional()
-				.describe('Specifies a new transaction date.'),
-			PromoCode: z
-				.string()
-				.optional()
-				.describe('Specifies the promo code used.'),
-			CustomerId: identifier
-				.optional()
-				.describe('Your unique, non-PII customer identifier.'),
-			Items: inquiryLines.optional().optional(),
-		})
-		.refine(
-			(v) => v.ResolutionStatus !== 'VALID' || v.ActionTrackerId !== undefined,
-			{ path: ['ActionTrackerId'], message: 'VALID needs ActionTrackerId' },
-		)
-		.refine(
-			(v) => v.ResolutionStatus !== 'DECLINED' || v.RejectReason !== undefined,
-			{ path: ['RejectReason'], message: 'DECLINED needs RejectReason' },
-		),
 	BrandId: segment
 		.optional()
 		.describe(
@@ -2071,10 +2059,12 @@ const brandAdsCreateInput = z.strictObject({
 		LimitedTimeEndDate: moment.optional(),
 		TargetMediaPartners: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Array of partner IDs to restrict the ad to.'),
 		TargetMediaPartnerGroups: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Array of partner group IDs to restrict the ad to.'),
 		Season: z
@@ -2162,10 +2152,12 @@ const brandAdsUpdateInput = z.strictObject({
 		LimitedTimeEndDate: moment.optional(),
 		TargetMediaPartners: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Array of partner IDs to restrict the ad to.'),
 		TargetMediaPartnerGroups: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Array of partner group IDs to restrict the ad to.'),
 		Season: z
@@ -2578,32 +2570,39 @@ const brandPromoCodesGetInput = z.strictObject({
 		),
 });
 const brandPromoCodesCreateInput = z.strictObject({
-	body: z.strictObject({
-		AssignedPartnerId: identifier.describe(
-			'The partner account ID this promo code is assigned to.',
-		),
-		CampaignId: identifier.describe(
-			'The program ID this promo code applies to.',
-		),
-		CreditPolicy: z
-			.enum(['ALWAYS', 'INVOLVED', 'WINNER'])
-			.describe('How credit is awarded for actions involving this code.'),
-		Code: z.string().min(1).describe('The promo code value.'),
-		Type: z.enum(['LI', 'RE']).describe('LI for Exact match, RE for Regex.'),
-		StartDate: moment
-			.optional()
-			.describe('The date and time the promo code becomes active.'),
-		EndDate: moment
-			.optional()
-			.describe('The date and time the promo code expires.'),
-		DealId: identifier
-			.optional()
-			.describe('The unique identifier of a Deal to link this promo code to.'),
-		DealName: z
-			.string()
-			.optional()
-			.describe('The display name of the linked Deal.'),
-	}),
+	body: z
+		.strictObject({
+			AssignedPartnerId: identifier.describe(
+				'The partner account ID this promo code is assigned to.',
+			),
+			CampaignId: identifier.describe(
+				'The program ID this promo code applies to.',
+			),
+			CreditPolicy: z
+				.enum(['ALWAYS', 'INVOLVED', 'WINNER'])
+				.describe('How credit is awarded for actions involving this code.'),
+			Code: z.string().min(1).describe('The promo code value.'),
+			Type: z.enum(['LI', 'RE']).describe('LI for Exact match, RE for Regex.'),
+			StartDate: moment
+				.optional()
+				.describe('The date and time the promo code becomes active.'),
+			EndDate: moment
+				.optional()
+				.describe('The date and time the promo code expires.'),
+			DealId: identifier
+				.optional()
+				.describe(
+					'The unique identifier of a Deal to link this promo code to.',
+				),
+			DealName: z
+				.string()
+				.optional()
+				.describe('The display name of the linked Deal.'),
+		})
+		.refine((v) => v.Type !== 'RE' || narrow(v.Code), {
+			path: ['Code'],
+			message: BROAD,
+		}),
 	BrandId: segment
 		.optional()
 		.describe(
@@ -2652,24 +2651,29 @@ const brandCodeRequestsApproveInput = z.strictObject({
 	RequestId: segment.describe(
 		'The unique identifier for the request to approve.',
 	),
-	body: z.strictObject({
-		PromoCode: z.string().describe('Required for PROMOCODE_TRACKING.'),
-		CreditPolicy: z
-			.enum(['ALWAYS', 'INVOLVED', 'WINNER'])
-			.optional()
-			.describe('Required for PROMOCODE_TRACKING.'),
-		MatchMode: z
-			.enum(['LI', 'RE'])
-			.optional()
-			.describe('Required for PROMOCODE_TRACKING.'),
-		DealId: identifier
-			.optional()
-			.describe('Optional ID of a Deal to associate with the approved value.'),
-		DealName: z
-			.string()
-			.optional()
-			.describe('Optional display name of the associated Deal.'),
-	}),
+	body: z
+		.strictObject({
+			PromoCode: z.string().describe('Required for PROMOCODE_TRACKING.'),
+			CreditPolicy: z
+				.enum(['ALWAYS', 'INVOLVED', 'WINNER'])
+				.describe('Required for PROMOCODE_TRACKING.'),
+			MatchMode: z
+				.enum(['LI', 'RE'])
+				.describe('Required for PROMOCODE_TRACKING.'),
+			DealId: identifier
+				.optional()
+				.describe(
+					'Optional ID of a Deal to associate with the approved value.',
+				),
+			DealName: z
+				.string()
+				.optional()
+				.describe('Optional display name of the associated Deal.'),
+		})
+		.refine((v) => v.MatchMode !== 'RE' || narrow(v.PromoCode), {
+			path: ['PromoCode'],
+			message: BROAD,
+		}),
 	BrandId: segment
 		.optional()
 		.describe(
@@ -4805,8 +4809,11 @@ const partnerActionsListInput = z
 			.number()
 			.int()
 			.min(2000)
-			.optional()
-			.describe('Records on a page, at least 2000. The default is 20000.'),
+			.max(20000)
+			.default(2000)
+			.describe(
+				'Records on a page, from 2000 to 20000. The default here is 2000, because larger pages can be too much for one reply. impact.com refuses a search with more than 10 pages: raise this then, or shorten the time.',
+			),
 	})
 	.refine(together('StartDate', 'EndDate'), {
 		path: ['EndDate'],
@@ -4866,8 +4873,11 @@ const partnerActionsListUpdatesInput = z
 			.number()
 			.int()
 			.min(2000)
-			.optional()
-			.describe('Records on a page, at least 2000. The default is 20000.'),
+			.max(20000)
+			.default(2000)
+			.describe(
+				'Records on a page, from 2000 to 20000. The default here is 2000, because larger pages can be too much for one reply. impact.com refuses a search with more than 10 pages: raise this then, or shorten the time.',
+			),
 	})
 	.refine(together('StartDate', 'EndDate'), {
 		path: ['EndDate'],
@@ -4919,55 +4929,6 @@ const partnerInquiriesListInput = z.strictObject({
 const partnerInquiriesGetInput = z.strictObject({
 	InquiryId: segment.describe('The unique identifier for the action inquiry.'),
 });
-const partnerInquiriesCreateInput = z.strictObject({
-	body: z.strictObject({
-		CampaignId: identifier.describe(
-			'The unique identifier for the campaign associated with the inquiry.',
-		),
-		OrderId: identifier.describe(
-			'The order identifier for the transaction being disputed.',
-		),
-		TransactionDate: moment.describe(
-			'The date and time of the transaction being disputed.',
-		),
-		TransactionAmount: z
-			.number()
-			.describe('The value of the transaction being disputed.'),
-		InquiryType: z
-			.enum(['UNTRACKED', 'INCORRECT', 'DECLINED'])
-			.describe('The type of inquiry being raised.'),
-		MediaPartnerInquiryId: identifier
-			.optional()
-			.describe('Your own internal reference ID for the inquiry.'),
-		ResolutionDeadlineDate: moment
-			.optional()
-			.describe('The deadline by which the inquiry must be resolved.'),
-		ExpectedPayout: z
-			.number()
-			.optional()
-			.describe(
-				'The commission amount you expect to receive if the inquiry is approved.',
-			),
-		TrackingLink: z
-			.string()
-			.optional()
-			.describe(
-				'The tracking link associated with the transaction, if applicable.',
-			),
-		CustomerId: identifier
-			.optional()
-			.describe(
-				'A unique identifier for the customer associated with the transaction. Note that this value will be mapped to SubId1 in reporting.',
-			),
-		InquiryDate: moment
-			.optional()
-			.describe('The date and time the transaction was originally submitted.'),
-		InquiryNotes: z
-			.string()
-			.optional()
-			.describe('Additional notes or context to support the inquiry.'),
-	}),
-});
 const partnerConversionsSubmitInput = z.strictObject({
 	body: z
 		.strictObject({
@@ -4977,9 +4938,7 @@ const partnerConversionsSubmitInput = z.strictObject({
 			CampaignId: identifier.describe(
 				'The campaign this conversion should be attributed to.',
 			),
-			EventDate: moment.describe(
-				'The date/time of the transaction. Accepts `NOW` or an ISO 8601 timestamp.',
-			),
+			EventDate: moment.describe('When the sale happened.'),
 			MediaPartnerId: identifier.describe(
 				'Your account ID. You can use `MediaId` instead, but you must provide one of the two.',
 			),
@@ -5009,11 +4968,11 @@ const partnerConversionsSubmitInput = z.strictObject({
 					'The last four digits of the card used. Must be exactly 4 digits; invalid values are ignored with a warning.',
 				),
 			ConversionType: z
-				.string()
-				.optional()
+				.enum(['CLO', 'clo'])
 				.describe(
-					"The conversion type. The only accepted value is `CLO` or `clo` (case-insensitive). If absent or blank it'll default to partner. Similarly, unknown non-empty values will queue with a warning and default to partner. This field is required for CLO partners.",
-				),
+					'CLO for a card-linked offer. impact.com counts any other word as an ordinary sale.',
+				)
+				.optional(),
 			CurrencyCode: z
 				.string()
 				.optional()
@@ -6167,7 +6126,6 @@ export const impactEndpointInputSchemas: {
 	'brandConversions.submit': typeof brandConversionsSubmitInput;
 	'brandInquiries.list': typeof brandInquiriesListInput;
 	'brandInquiries.get': typeof brandInquiriesGetInput;
-	'brandInquiries.resolve': typeof brandInquiriesResolveInput;
 	'brandSubmissions.list': typeof brandSubmissionsListInput;
 	'brandSubmissions.get': typeof brandSubmissionsGetInput;
 	'brandSubmissions.listFiles': typeof brandSubmissionsListFilesInput;
@@ -6262,7 +6220,6 @@ export const impactEndpointInputSchemas: {
 	'partnerActions.getUpdate': typeof partnerActionsGetUpdateInput;
 	'partnerInquiries.list': typeof partnerInquiriesListInput;
 	'partnerInquiries.get': typeof partnerInquiriesGetInput;
-	'partnerInquiries.create': typeof partnerInquiriesCreateInput;
 	'partnerConversions.submit': typeof partnerConversionsSubmitInput;
 	'partnerDeals.list': typeof partnerDealsListInput;
 	'partnerDeals.get': typeof partnerDealsGetInput;
@@ -6354,7 +6311,6 @@ export const impactEndpointInputSchemas: {
 	'brandConversions.submit': brandConversionsSubmitInput,
 	'brandInquiries.list': brandInquiriesListInput,
 	'brandInquiries.get': brandInquiriesGetInput,
-	'brandInquiries.resolve': brandInquiriesResolveInput,
 	'brandSubmissions.list': brandSubmissionsListInput,
 	'brandSubmissions.get': brandSubmissionsGetInput,
 	'brandSubmissions.listFiles': brandSubmissionsListFilesInput,
@@ -6449,7 +6405,6 @@ export const impactEndpointInputSchemas: {
 	'partnerActions.getUpdate': partnerActionsGetUpdateInput,
 	'partnerInquiries.list': partnerInquiriesListInput,
 	'partnerInquiries.get': partnerInquiriesGetInput,
-	'partnerInquiries.create': partnerInquiriesCreateInput,
 	'partnerConversions.submit': partnerConversionsSubmitInput,
 	'partnerDeals.list': partnerDealsListInput,
 	'partnerDeals.get': partnerDealsGetInput,
@@ -8421,10 +8376,6 @@ const brandInquiriesGetOutput = z.looseObject({
 	FinalPayout: numeric.nullish(),
 	ResolutionDate: z.string().nullish(),
 	CreationDate: z.string().nullish(),
-	Uri: z.string().nullish(),
-});
-const brandInquiriesResolveOutput = z.looseObject({
-	Status: z.string().nullish(),
 	Uri: z.string().nullish(),
 });
 const brandSubmissionsListOutput = z.looseObject({
@@ -10861,10 +10812,6 @@ const partnerInquiriesGetOutput = z.looseObject({
 	CreationDate: z.string().nullish(),
 	Uri: z.string().nullish(),
 });
-const partnerInquiriesCreateOutput = z.looseObject({
-	Status: z.string().nullish(),
-	Uri: z.string().nullish(),
-});
 const partnerConversionsSubmitOutput = z.looseObject({
 	Status: z.string().nullish(),
 	QueuedUri: z.string().nullish(),
@@ -11130,7 +11077,6 @@ const partnerCatalogsListOutput = z.looseObject({
 			Locations: z.array(z.string()).nullish(),
 			Currency: z.string().nullish(),
 			ServiceAreas: z.string().nullish(),
-			FTPLocations: z.array(z.string()).nullish(),
 			ItemsUri: z.string().nullish(),
 			Uri: z.string().nullish(),
 		}),
@@ -11155,7 +11101,6 @@ const partnerCatalogsGetOutput = z.looseObject({
 	Locations: z.array(z.string()).nullish(),
 	Currency: z.string().nullish(),
 	ServiceAreas: z.string().nullish(),
-	FTPLocations: z.array(z.string()).nullish(),
 	ItemsUri: z.string().nullish(),
 	Uri: z.string().nullish(),
 });
@@ -12124,7 +12069,6 @@ const agencyBrandsListOutput = z.array(
 		DateCreated: z.string().nullish(),
 		FinancialSetup: z.string().nullish(),
 		AgencyOfRecord: z.string().nullish(),
-		RestAccountURL: z.string().nullish(),
 		Uri: z.string().nullish(),
 		AccountManager: z.string().nullish(),
 	}),
@@ -12152,7 +12096,6 @@ const agencyBrandsGetOutput = z.looseObject({
 	DateCreated: z.string().nullish(),
 	FinancialSetup: z.string().nullish(),
 	AgencyOfRecord: z.string().nullish(),
-	RestAccountURL: z.string().nullish(),
 	Uri: z.string().nullish(),
 	AccountManager: z.string().nullish(),
 });
@@ -12262,7 +12205,6 @@ export const impactEndpointOutputSchemas: {
 	'brandConversions.submit': typeof brandConversionsSubmitOutput;
 	'brandInquiries.list': typeof brandInquiriesListOutput;
 	'brandInquiries.get': typeof brandInquiriesGetOutput;
-	'brandInquiries.resolve': typeof brandInquiriesResolveOutput;
 	'brandSubmissions.list': typeof brandSubmissionsListOutput;
 	'brandSubmissions.get': typeof brandSubmissionsGetOutput;
 	'brandSubmissions.listFiles': typeof brandSubmissionsListFilesOutput;
@@ -12357,7 +12299,6 @@ export const impactEndpointOutputSchemas: {
 	'partnerActions.getUpdate': typeof partnerActionsGetUpdateOutput;
 	'partnerInquiries.list': typeof partnerInquiriesListOutput;
 	'partnerInquiries.get': typeof partnerInquiriesGetOutput;
-	'partnerInquiries.create': typeof partnerInquiriesCreateOutput;
 	'partnerConversions.submit': typeof partnerConversionsSubmitOutput;
 	'partnerDeals.list': typeof partnerDealsListOutput;
 	'partnerDeals.get': typeof partnerDealsGetOutput;
@@ -12449,7 +12390,6 @@ export const impactEndpointOutputSchemas: {
 	'brandConversions.submit': brandConversionsSubmitOutput,
 	'brandInquiries.list': brandInquiriesListOutput,
 	'brandInquiries.get': brandInquiriesGetOutput,
-	'brandInquiries.resolve': brandInquiriesResolveOutput,
 	'brandSubmissions.list': brandSubmissionsListOutput,
 	'brandSubmissions.get': brandSubmissionsGetOutput,
 	'brandSubmissions.listFiles': brandSubmissionsListFilesOutput,
@@ -12544,7 +12484,6 @@ export const impactEndpointOutputSchemas: {
 	'partnerActions.getUpdate': partnerActionsGetUpdateOutput,
 	'partnerInquiries.list': partnerInquiriesListOutput,
 	'partnerInquiries.get': partnerInquiriesGetOutput,
-	'partnerInquiries.create': partnerInquiriesCreateOutput,
 	'partnerConversions.submit': partnerConversionsSubmitOutput,
 	'partnerDeals.list': partnerDealsListOutput,
 	'partnerDeals.get': partnerDealsGetOutput,
