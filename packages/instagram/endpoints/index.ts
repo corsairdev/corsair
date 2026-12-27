@@ -11,6 +11,7 @@ import * as Reel from './reel';
 import * as Video from './video';
 
 export const ProfileEndpoints = {
+	listAccounts: Profile.listAccounts,
 	get: Profile.get,
 	insights: Profile.insights,
 	contentPublishingLimit: Profile.contentPublishingLimit,
