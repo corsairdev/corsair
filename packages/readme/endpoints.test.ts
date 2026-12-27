@@ -581,7 +581,14 @@ it('leaves the keys of the project and of its services out', async () => {
 				speakeasy: { key: 'private' },
 			},
 			mcp: { openai_challenge_token: 'private' },
-			webhooks: [{ url: 'https://hooks.example.org/a?key=private' }],
+			// A parser would make https://hooks.example.org/ of the second one.
+			webhooks: [
+				{ url: 'https://hooks.example.org/a?key=private' },
+				{ url: 'https://hooks.example.org/private/..' },
+				{ url: 'https://private@hooks.example.org' },
+				{ url: 'https://hooks.example.org\\private' },
+				{ url: 'https://open.example.org/' },
+			],
 		},
 	};
 	mock()
@@ -609,7 +616,8 @@ it('leaves the keys of the project and of its services out', async () => {
 	]);
 	expect(seen).toContain('Build');
 	expect(seen).toContain('https://example.org/login');
-	expect(seen).toContain('hooks.example.org');
+	expect(seen.split('https://hooks.example.org/***')).toHaveLength(9);
+	expect(seen).toContain('"https://open.example.org"');
 	expect(seen).not.toContain('private');
 });
 it('says when an export is not ready yet', async () => {

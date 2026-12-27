@@ -155,13 +155,14 @@ function drop(node: object, [head, ...rest]: string[]): void {
 		if (child && typeof child === 'object') drop(child, rest);
 }
 
-// A webhook address can hold a key in its login, path or query.
+// A webhook address can hold a key in its login, path or query. This looks at the
+// address as it was saved: a parser would turn https://host/key/.. into https://host/.
 function maskUrl(value: Unchecked) {
 	if (typeof value !== 'string' || !value) return value;
 	try {
-		const url = new URL(value);
-		const bare = !url.username && !url.password && !url.search && !url.hash;
-		return bare && url.pathname === '/' ? url.origin : url.origin + '/***';
+		const { protocol, host } = new URL(value);
+		const bare = /^[a-z][a-z\d+.-]*:\/\/[^\s/?#@\\]+\/?$/i.test(value);
+		return protocol + '//' + host + (bare ? '' : '/***');
 	} catch {
 		return '***';
 	}
