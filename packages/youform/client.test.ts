@@ -23,12 +23,12 @@ test('keeps the signing secret out of the address', async () => {
 	mock.mockResolvedValueOnce(Response.json({ success: true, data: { id: 1 } }));
 	await api.webhooks.create({
 		form_id: 'kyir3qrg',
-		webhook_url: 'https://example.com/hook',
+		webhook_url: 'https://hooks.acme.test/hook',
 		signing_secret: 'a-long-signing-secret',
 	});
 	const [address, init] = mock.mock.calls[0]!;
 	expect(String(address)).toBe(
-		'https://app.youform.com/api/webhooks?form_id=kyir3qrg&webhook_url=https%3A%2F%2Fexample.com%2Fhook',
+		'https://app.youform.com/api/webhooks?form_id=kyir3qrg&webhook_url=https%3A%2F%2Fhooks.acme.test%2Fhook',
 	);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		signing_secret: 'a-long-signing-secret',
@@ -41,10 +41,27 @@ test('keeps the signing secret out of the address', async () => {
 		expect(
 			inputs['webhooks.create'].safeParse({
 				form_id: 'kyir3qrg',
-				webhook_url: 'https://example.com/hook',
+				webhook_url: 'https://hooks.acme.test/hook',
 				...bad,
 			}).success,
 		).toBe(false);
+});
+
+test('refuses a hidden address and what stands in the examples', async () => {
+	const good = {
+		form_id: 'kyir3qrg',
+		webhook_url: 'https://hooks.acme.test/hook',
+		signing_secret: 'a-long-signing-secret',
+	};
+	for (const [bad, why] of [
+		[{ webhook_url: 'https://crm.acme.test/[set]' }, 'Give the whole value'],
+		[{ webhook_url: 'https://example.com/hooks/youform' }, 'only for examples'],
+		[{ signing_secret: 'use-a-long-random-text' }, 'Take one of your own'],
+	] as const)
+		expect(await words(api.webhooks.create({ ...good, ...bad }))).toContain(
+			why,
+		);
+	expect(mock).not.toHaveBeenCalled();
 });
 
 test('a list of forms leaves out the questions, one form has them', async () => {
@@ -94,16 +111,44 @@ test('a form without submissions has no latest one', async () => {
 });
 
 test('sends the refill switch as a form field', async () => {
-	mock.mockResolvedValueOnce(Response.json({ success: true }));
-	await api.submissions.setRefillLink({ id: 761506, enable: false });
-	const { body } = mock.mock.calls[0]![1]!;
-	expect([...(body as FormData)]).toEqual([['enable', 'false']]);
+	for (const [enable, value] of [
+		[false, '0'],
+		[true, '1'],
+	] as const) {
+		mock.mockResolvedValueOnce(Response.json({ success: true }));
+		await api.submissions.setRefillLink({ id: 761506, enable });
+		const { body } = mock.mock.calls.at(-1)![1]!;
+		expect([...(body as FormData)]).toEqual([['enable', value]]);
+	}
 	expect(
 		inputs['submissions.setRefillLink'].safeParse({ id: 761506 }).success,
 	).toBe(false);
 	expect(endpointMeta['submissions.setRefillLink'].riskLevel).toBe(
 		'destructive',
 	);
+});
+
+test('the refill link is confirmed with a message, and only there', async () => {
+	const switched = () =>
+		api.submissions.setRefillLink({ id: 761506, enable: true });
+	mock.mockResolvedValueOnce(
+		Response.json({ message: 'Refill link enabled.' }),
+	);
+	await expect(switched()).resolves.toEqual({
+		message: 'Refill link enabled.',
+	});
+	for (const no of [
+		{ message: 'No', error: 'x' },
+		{ message: 'No', success: false },
+		{ message: 'No', status: 'rejected' },
+		{ message: 'No', code: 400 },
+		{ message: '' },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(no));
+		expect(await words(switched())).toContain(
+			'Check the outcome before retrying.',
+		);
+	}
 });
 
 test('takes a yes or the changed record, and not a bare message', async () => {

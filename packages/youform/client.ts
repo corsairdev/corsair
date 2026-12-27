@@ -1,4 +1,4 @@
-import { hidden } from './address';
+import { hidden, refuseExample, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Target } from './transport';
 import { run } from './transport';
@@ -37,7 +37,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key],
 	};
-	const reply = await run(id, routes[id], target, args, problem);
+	if (id === 'webhooks.create') {
+		refuseHidden(args.webhook_url);
+		refuseExample(args.webhook_url, args.signing_secret);
+	}
+	// In a form body, PHP can read the text "false" as true.
+	const sent =
+		id === 'submissions.setRefillLink'
+			? { ...args, enable: args.enable ? 1 : 0 }
+			: args;
+	const reply = await run(id, routes[id], target, sent, problem);
 	if (id === 'forms.get') masked(Object(reply).data);
 	if (id === 'forms.list') {
 		const { data } = Object(Object(reply).data);

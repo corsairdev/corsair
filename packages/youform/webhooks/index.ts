@@ -17,7 +17,8 @@ const events = {
 type Event = keyof typeof events;
 
 const descriptions: Record<(typeof events)[Event], string> = {
-	'submission.received': 'Someone sent in a form.',
+	'submission.received':
+		'Someone sent in a form. The test Youform sends when a webhook is made looks the same and carries the newest submission, so compare submissionId with the ones you have.',
 };
 
 const id = z.union([z.string().min(1), z.number()]).transform(String);

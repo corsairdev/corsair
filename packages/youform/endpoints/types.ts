@@ -234,7 +234,9 @@ export const youformEndpointOutputSchemas = {
 			}),
 		]),
 	}),
-	'submissions.setRefillLink': changed.nullable(),
+	'submissions.setRefillLink': z
+		.union([changed, z.looseObject({ message: z.string().min(1) })])
+		.nullable(),
 	'webhooks.create': z.looseObject({
 		success: z.literal(true),
 		data: z.looseObject({ id: text }),

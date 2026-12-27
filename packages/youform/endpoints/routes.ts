@@ -85,9 +85,10 @@ export const routes = {
 		path: '/submissions/{id}/refill-link',
 		body: 'multipart',
 		empty: true,
+		said: true,
 		riskLevel: 'destructive',
 		description:
-			'Turn the refill link of a submission on or off. With it on, whoever has the link sees the answers that were given and can send them again. Needs a Pro plan.',
+			'Turn the refill link of a submission on or off. With it on, whoever has the link sees the answers that were given and can send them again. Youform answers with a message, not with the link: that is the address of the form followed by ?submission= and the uid of the submission from submissions.list. Needs a Pro plan.',
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -96,7 +97,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Send each new submission of a form, with all answers, to an address. Youform sends a test at once, and switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks. If the answer is lost, look in the Integrations page of the form.',
+			'Send each new submission of a form, with all answers, to an address. Youform sends a test at once, with the answers of the newest submission or made-up ones, and it looks like a new submission. It switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks. If the answer is lost, look in the Integrations page of the form.',
 	},
 	'webhooks.delete': {
 		method: 'DELETE',
