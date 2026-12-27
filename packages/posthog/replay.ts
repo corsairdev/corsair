@@ -175,11 +175,16 @@ class Page {
 		this.add(root);
 	}
 
-	/** Adds a node and everything in it, before `next` when that is given. */
-	add(node: any, parent?: number, next?: number | null): void {
-		if (typeof node?.id !== 'number') return;
+	/**
+	 * Adds a node and everything in it, before `next` when that is given. False
+	 * when its parent isn't on the page. That check also keeps this a tree: a
+	 * node put inside itself has just been removed, so nothing here can loop.
+	 */
+	add(node: any, parent?: number, next?: number | null): boolean {
+		if (typeof node?.id !== 'number') return false;
 		// A moved node is sent as an add with the id it already had.
 		this.remove(node.id);
+		if (parent !== undefined && !this.nodes.has(parent)) return false;
 		const tag = node.type === ELEMENT ? String(node.tagName) : undefined;
 		if (tag === 'html') this.html = node.id;
 		this.nodes.set(node.id, {
@@ -195,6 +200,7 @@ class Page {
 		else siblings?.splice(before, 0, node.id);
 		if (tag && this.isForeign(node.id)) this.foreign.add(this.label(node.id));
 		for (const child of node.childNodes ?? []) this.add(child, node.id);
+		return true;
 	}
 
 	remove(id: number): void {
@@ -429,7 +435,12 @@ export class ReplayTimeline {
 				seconds: Math.max(0, Math.round((at - this.startedAt) / 100) / 10),
 				tab: tab.number,
 				type,
-				...rest,
+				// One bad number would fail the output check, and every step with it.
+				...Object.fromEntries(
+					Object.entries(rest).filter(
+						([, value]) => typeof value !== 'number' || Number.isFinite(value),
+					),
+				),
 			};
 			if (!quiet) this.steps.push(step);
 			return step;
@@ -480,7 +491,9 @@ export class ReplayTimeline {
 			if (data.plugin === 'rrweb/network@1') {
 				for (const request of data.payload?.requests ?? []) {
 					const status = request.responseStatus ?? request.status;
-					const ms = Math.round(request.duration ?? 0);
+					const ms = Number.isFinite(request.duration)
+						? Math.round(request.duration)
+						: 0;
 					const failed = typeof status === 'number' && status >= 400;
 					if (!failed && ms < SLOW_REQUEST_MS) continue;
 					push(
@@ -510,8 +523,10 @@ export class ReplayTimeline {
 			const adds = (data.adds ?? []).filter(
 				(add: any) => typeof add?.node?.id === 'number',
 			);
+			let unattached = false;
 			for (const { parentId, nextId, node } of adds)
-				page.add(node, parentId, nextId);
+				if (!page.add(node, parentId ?? -1, nextId)) unattached = true;
+			if (unattached) this.unreadChanges += 1;
 			// rrweb lists a new element's children as adds of their own: reading
 			// only the outermost ones gives each text once, in page order.
 			const ids = new Set(adds.map((add: any) => add.node.id));

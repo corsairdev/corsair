@@ -9,6 +9,7 @@ import {
 	sessionRecordingsList,
 	sessionRecordingsSnapshots,
 	sessionRecordingsSummaries,
+	sessionRecordingsSummarize,
 	sessionRecordingsTimeline,
 } from './endpoints/recordings';
 import { ReplayTimeline, readReplayPart } from './replay';
@@ -295,6 +296,48 @@ describe('ReplayTimeline', () => {
 		});
 	});
 
+	it('cannot be made to loop by a node inside itself', () => {
+		const body = el('body', {}, text('Our page'));
+		const html = el('html', {}, body);
+		// Damaged: a child with its parent's id, in a snapshot and in a change.
+		body.childNodes!.push({ ...el('p'), id: body.id });
+		const timeline = timelineOf([
+			{ type: 2, timestamp: at(0), data: { node: html } },
+			{
+				type: 3,
+				timestamp: at(1),
+				data: {
+					source: 0,
+					adds: [{ parentId: html.id, nextId: null, node: { ...html } }],
+				},
+			},
+			{ type: 3, timestamp: at(2), data: { source: 2, type: 2, id: body.id } },
+		]);
+		expect(timeline.steps.at(-1)?.type).toBe('click');
+		expect(timeline.unreadChanges).toBe(1);
+	});
+
+	it('drops a number it cannot use, not the step', () => {
+		const { steps } = timelineOf([
+			{
+				type: 6,
+				timestamp: at(1),
+				data: {
+					plugin: 'rrweb/network@1',
+					payload: {
+						requests: [
+							{ name: '/broken', responseStatus: 500, duration: 'abc' },
+							{ name: '/ok', responseStatus: 200, duration: 'abc' },
+						],
+					},
+				},
+			},
+		]);
+		expect(steps).toEqual([
+			expect.objectContaining({ text: '/broken', status: 500, ms: 0 }),
+		]);
+	});
+
 	it('keeps typing that goes on after the part before was read quietly', () => {
 		const field = el('input', { name: 'email' });
 		const timeline = new ReplayTimeline(START);
@@ -488,6 +531,40 @@ describe('sessionRecordings.timeline', () => {
 		).toEqual(['12', '4', '0']);
 	});
 
+	it('counts a damaged earlier event once, however often it is read', async () => {
+		const change = (tab: string) =>
+			line(
+				{
+					type: 3,
+					timestamp: at(9),
+					data: { source: 0, texts: [{ id: 5, value: tab }] },
+				},
+				tab,
+			);
+		mockPostHog((url) => {
+			if (url.searchParams.has('blob_v2'))
+				return json({ sources: sources(24) });
+			const first = Number(url.searchParams.get('start_blob_key'));
+			// Two tabs, met in different ranges, both with their page in part 0.
+			const page = (tab: string) =>
+				line(
+					{
+						type: 2,
+						timestamp: at(0),
+						data: { node: el('html', {}, el('body')) },
+					},
+					tab,
+				);
+			if (first === 0) return jsonl([page('a'), page('b'), 'not json']);
+			return jsonl([change(first === 8 ? 'a' : 'b')]);
+		});
+		const result = await sessionRecordingsTimeline(ctx, {
+			id: 'r1',
+			start_blob_key: 8,
+		});
+		expect(result.skipped_events).toBe(1);
+	});
+
 	it('looks back for a page once, not again for every range', async () => {
 		const change = (key: number) =>
 			line({
@@ -661,6 +738,22 @@ describe('sessionRecordings.list', () => {
 			sessionRecordingsList(ctx, { session_id: 'a' } as never),
 		).rejects.toThrow('session_id');
 		expect(urls).toHaveLength(0);
+	});
+});
+
+describe('sessionRecordings.summarize', () => {
+	it("is sent once, also at PostHog's limit", async () => {
+		const urls = mockPostHog(
+			() =>
+				new Response('{}', {
+					status: 429,
+					headers: { 'Content-Type': 'application/json', 'Retry-After': '1' },
+				}),
+		);
+		await expect(
+			sessionRecordingsSummarize(ctx, { id: 'r1' }),
+		).rejects.toMatchObject({ status: 429 });
+		expect(urls).toHaveLength(1);
 	});
 });
 

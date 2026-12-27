@@ -351,12 +351,14 @@ async function currentProjectFor(
 	const known = currentProjects.get(credentials.key);
 	if (known) return known;
 
-	let lookup = currentProjectLookups.get(credentials.key);
+	// A caller that waits out a limit doesn't share a lookup with one that won't.
+	const lookupKey = `${noWait ? 'no-wait' : 'wait'}:${credentials.key}`;
+	let lookup = currentProjectLookups.get(lookupKey);
 	if (!lookup) {
 		lookup = lookUpCurrentProject(credentials, noWait).finally(() => {
-			currentProjectLookups.delete(credentials.key);
+			currentProjectLookups.delete(lookupKey);
 		});
-		currentProjectLookups.set(credentials.key, lookup);
+		currentProjectLookups.set(lookupKey, lookup);
 	}
 	return lookup;
 }
