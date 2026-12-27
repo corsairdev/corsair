@@ -14,7 +14,7 @@ pnpm add @corsair-dev/aryeo
 |-----------|--------------|------|-------------|
 | `addresses.create` | `aryeo.api.addresses.create` | `write` | Save an address for an order or a listing. |
 | `addresses.get` | `aryeo.api.addresses.get` | `read` | Read one address. |
-| `addresses.update` | `aryeo.api.addresses.update` | `write` | Correct an address. Every order, listing and appointment that uses it changes too. |
+| `addresses.update` | `aryeo.api.addresses.update` | `destructive` | Correct an address. Every order, listing and appointment that uses it changes too: the property website shows the new address, and a booked photographer goes to it. Aryeo does not say that anybody is told. For another place, make a new address with addresses.create. |
 | `appointments.accept` | `aryeo.api.appointments.accept` | `destructive` | Accept an appointment that was offered to a team member. |
 | `appointments.cancel` | `aryeo.api.appointments.cancel` | `destructive` | Cancel an appointment. |
 | `appointments.checkAvailability` | `aryeo.api.appointments.checkAvailability` | `read` | Check whether a team member is free at the time of an appointment. |
@@ -27,7 +27,7 @@ pnpm add @corsair-dev/aryeo
 | `appointments.postpone` | `aryeo.api.appointments.postpone` | `destructive` | Take the time off an appointment until a new one is found. |
 | `appointments.reschedule` | `aryeo.api.appointments.reschedule` | `destructive` | Move an appointment to another time. |
 | `appointments.schedule` | `aryeo.api.appointments.schedule` | `destructive` | Give an appointment that has no time yet its time and its team. |
-| `appointments.setItems` | `aryeo.api.appointments.setItems` | `destructive` | Replace the order items that are done at an appointment. Items that are not in the list come off. |
+| `appointments.setItems` | `aryeo.api.appointments.setItems` | `destructive` | Replace the order items that are done at an appointment. Items that are not in the list come off. Aryeo does not say whether anybody gets a message: appointments.update can change the items too, and asks for it. |
 | `appointments.update` | `aryeo.api.appointments.update` | `destructive` | Change the team, items, time or length of an appointment. The lists replace the saved ones. appointments.reschedule is the usual way to move one. |
 | `coupons.list` | `aryeo.api.coupons.list` | `read` | List the coupons. |
 | `customers.addCredit` | `aryeo.api.customers.addCredit` | `destructive` | Give a customer credit for later orders, or take credit away with type debit. The amount is in cents. |
@@ -47,7 +47,7 @@ pnpm add @corsair-dev/aryeo
 | `listings.getStats` | `aryeo.api.listings.getStats` | `read` | Read how often a listing was viewed. |
 | `listings.list` | `aryeo.api.listings.list` | `read` | List the listings, and search them by address, agent, status, price or size. |
 | `listings.searchDetails` | `aryeo.api.listings.searchDetails` | `read` | Look up public facts about the property of a listing, such as rooms and size. |
-| `listings.update` | `aryeo.api.listings.update` | `write` | Change the title, description, size, rooms, MLS number or type of a listing. The property website shows it. Aryeo does not say whether fields you leave out stay, so read the listing first and send all of these that it should keep. listings.updateStatus changes status and price. |
+| `listings.update` | `aryeo.api.listings.update` | `destructive` | Change the title, description, size, rooms, MLS number or type of a listing. The property website shows it. Aryeo does not say whether fields you leave out stay, so read the listing first and send all of these that it should keep. listings.updateStatus changes status and price. |
 | `listings.updateStatus` | `aryeo.api.listings.updateStatus` | `destructive` | Change the status, price, address, showcase or draft state of a listing. The property website shows it at once. |
 | `orderForms.createSession` | `aryeo.api.orderForms.createSession` | `destructive` | Prepare a filled-in order form and get its link. The link opens without a sign-in and shows the data of the customer, so give it only to them. Nobody gets a message, and nothing is ordered until they send the form. |
 | `orderForms.list` | `aryeo.api.orderForms.list` | `read` | List the order forms that customers book with. |
@@ -65,7 +65,7 @@ pnpm add @corsair-dev/aryeo
 | `orders.list` | `aryeo.api.orders.list` | `read` | List the orders, and search them by address, customer, payment or fulfillment. |
 | `orders.recordPayment` | `aryeo.api.orders.recordPayment` | `destructive` | Record that an order was paid outside of Aryeo, such as in cash or by check. It takes no money, but the customer then owes less. Amounts are in cents. |
 | `orders.redeemPromotionCode` | `aryeo.api.orders.redeemPromotionCode` | `destructive` | Use a promotion code on an order, a product in it or a fee. It counts as one use of the code. |
-| `orders.refundPayment` | `aryeo.api.orders.refundPayment` | `destructive` | Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first. |
+| `orders.refundPayment` | `aryeo.api.orders.refundPayment` | `destructive` | Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first. An error says so when Aryeo recorded another amount. |
 | `orders.removeDiscount` | `aryeo.api.orders.removeDiscount` | `destructive` | Take a discount off an order again. The customer owes more. |
 | `orders.removeTag` | `aryeo.api.orders.removeTag` | `write` | Take a tag off an order. The tag itself stays in Aryeo. |
 | `orders.removeTax` | `aryeo.api.orders.removeTax` | `destructive` | Take a tax off an order. The customer owes less. |
@@ -101,7 +101,7 @@ pnpm add @corsair-dev/aryeo
 | `territories.list` | `aryeo.api.territories.list` | `read` | List the areas that the company serves, or those around one address. |
 | `videos.delete` | `aryeo.api.videos.delete` | `destructive` | Delete a video from its listing. The API has no way to bring it back. |
 | `videos.get` | `aryeo.api.videos.get` | `read` | Read one video of a listing, with its links. |
-| `videos.rename` | `aryeo.api.videos.rename` | `write` | Change the title of a video. The property website can show it. |
+| `videos.rename` | `aryeo.api.videos.rename` | `destructive` | Change the title of a video. The property website can show it. |
 
 ## Auth
 

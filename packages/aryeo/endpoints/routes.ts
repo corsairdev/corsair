@@ -33,13 +33,25 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -102,7 +114,7 @@ export const routes = {
 		description:
 			'Read one order with its payment, status and invoice links. Anybody who has a link can open it without a sign-in, so give them only to the customer.',
 		csv: ['include'],
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'orders.create': {
 		method: 'POST',
@@ -111,7 +123,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create an order for a customer, who then owes its total. With notify true the customer and the team hear about it, which needs an address and a customer. Amounts of custom items are in cents.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'orders.setNotes': {
 		method: 'PUT',
@@ -120,7 +132,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Replace the internal notes of an order. Only the team sees them. null removes them.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'orders.setBillingAddress': {
 		method: 'PUT',
@@ -129,7 +141,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the billing address of an order. Send the whole address: Aryeo does not say what happens to the parts you leave out.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'orders.recordPayment': {
 		method: 'POST',
@@ -138,7 +150,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record that an order was paid outside of Aryeo, such as in cash or by check. It takes no money, but the customer then owes less. Amounts are in cents.',
-		tells: ['data'],
+		repeats: { tip_amount: 'data.tip_amount' },
+		advice:
+			'The payment is recorded by now. Read the order with orders.get, and do not send it again.',
+		tells: ['data.id'],
 	},
 	'orders.refundPayment': {
 		method: 'POST',
@@ -146,8 +161,12 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first.',
-		tells: ['data'],
+			'Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first. An error says so when Aryeo recorded another amount.',
+		repeats: { amount: 'data.amount', tip_amount: 'data.tip_amount' },
+		shows: ['data.id', 'data.amount', 'data.total_amount', 'data.completed_at'],
+		advice:
+			'The refund was made by now. Read the order with orders.get, and do not send it again.',
+		tells: ['data.id'],
 	},
 	'orders.getPaymentInfo': {
 		method: 'GET',
@@ -164,7 +183,12 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take a discount off an order, from a saved coupon or for this order only. The customer owes less.',
-		tells: ['data'],
+		repeats: {
+			'coupon_data.percent_off': 'data.coupon.percent_off',
+			'coupon_data.amount_off': 'data.coupon.amount_off',
+		},
+		advice: 'Read the order with orders.get, and do not send this again.',
+		tells: ['data.id'],
 	},
 	'orders.removeDiscount': {
 		method: 'DELETE',
@@ -182,6 +206,7 @@ export const routes = {
 		description:
 			'Use a promotion code on an order, a product in it or a fee. It counts as one use of the code.',
 		open: true,
+		tells: ['message'],
 	},
 	'orders.addTax': {
 		method: 'POST',
@@ -189,7 +214,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Add a tax to an order. The customer owes more.',
-		tells: ['data'],
+		repeats: { 'tax_rate_data.applied_rate': 'data.applied_rate' },
+		advice: 'Read the order with orders.get, and do not send this again.',
+		tells: ['data.id'],
 	},
 	'orders.removeTax': {
 		method: 'DELETE',
@@ -206,7 +233,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put a tag on an order. Take one from Aryeo by tag_id, or make a new one with tag.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'orders.setTags': {
 		method: 'PUT',
@@ -215,7 +242,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace all tags of an order. Tags that are not in the list come off, and an empty list takes all of them off.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'orders.removeTag': {
 		method: 'DELETE',
@@ -240,7 +267,12 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add an item to an order. The customer owes more. Take it from a product variant, or give title, subtitle, description and unit_price_amount for a custom one. Amounts are in cents.',
-		tells: ['data'],
+		repeats: {
+			quantity: 'data.quantity',
+			unit_price_amount: 'data.unit_price_amount',
+		},
+		advice: 'Read the order with orders.get, and do not send this again.',
+		tells: ['data.id'],
 	},
 	'orderItems.update': {
 		method: 'PUT',
@@ -249,7 +281,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an item of an order. A new quantity or price changes what the customer owes. Amounts are in cents.',
-		tells: ['data'],
+		repeats: {
+			quantity: 'data.quantity',
+			unit_price_amount: 'data.unit_price_amount',
+		},
+		tells: ['data.id'],
 	},
 	'orderItems.delete': {
 		method: 'DELETE',
@@ -308,7 +344,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Book an appointment for an order. Check scheduling.listTimeslots first. The team and the customer get a message when you say so.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'appointments.schedule': {
 		method: 'PUT',
@@ -317,7 +353,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give an appointment that has no time yet its time and its team.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'appointments.reschedule': {
 		method: 'PUT',
@@ -325,7 +361,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Move an appointment to another time.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'appointments.update': {
 		method: 'PUT',
@@ -334,7 +370,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the team, items, time or length of an appointment. The lists replace the saved ones. appointments.reschedule is the usual way to move one.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'appointments.setItems': {
 		method: 'PUT',
@@ -342,8 +378,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the order items that are done at an appointment. Items that are not in the list come off.',
-		tells: ['data'],
+			'Replace the order items that are done at an appointment. Items that are not in the list come off. Aryeo does not say whether anybody gets a message: appointments.update can change the items too, and asks for it.',
+		tells: ['data.id'],
 	},
 	'appointments.postpone': {
 		method: 'PUT',
@@ -351,7 +387,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Take the time off an appointment until a new one is found.',
-		tells: ['data'],
+		becomes: { 'data.status': ['POSTPONED', 'UNSCHEDULED'] },
+		tells: ['data.id'],
 	},
 	'appointments.cancel': {
 		method: 'PUT',
@@ -359,7 +396,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Cancel an appointment.',
-		tells: ['data'],
+		becomes: { 'data.status': ['CANCELED'] },
+		tells: ['data.id'],
 	},
 	'appointments.accept': {
 		method: 'PUT',
@@ -367,7 +405,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Accept an appointment that was offered to a team member.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'appointments.decline': {
 		method: 'PUT',
@@ -376,7 +414,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Decline an appointment that was offered to a team member. The reason has to be one of those the company set up.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'appointments.deleteDraft': {
 		method: 'DELETE',
@@ -485,7 +523,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Block time in the calendar of team members, so that nobody books them.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'scheduling.getBlock': {
 		method: 'GET',
@@ -564,16 +602,16 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a listing for an address, to which photos and videos can be added in Aryeo.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'listings.update': {
 		method: 'PUT',
 		path: '/listings/{listing_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change the title, description, size, rooms, MLS number or type of a listing. The property website shows it. Aryeo does not say whether fields you leave out stay, so read the listing first and send all of these that it should keep. listings.updateStatus changes status and price.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'listings.updateStatus': {
 		method: 'PUT',
@@ -582,7 +620,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the status, price, address, showcase or draft state of a listing. The property website shows it at once.',
-		tells: ['data'],
+		repeats: {
+			status: 'data.status',
+			price: 'data.price.list_price',
+			is_showcase: 'data.is_showcase',
+			address_id: 'data.address.id',
+		},
+		tells: ['data.id'],
 	},
 	'listings.searchDetails': {
 		method: 'GET',
@@ -617,10 +661,10 @@ export const routes = {
 		method: 'PUT',
 		path: '/videos/{video_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change the title of a video. The property website can show it.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'videos.delete': {
 		method: 'DELETE',
@@ -637,7 +681,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Save an address for an order or a listing.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'addresses.get': {
 		method: 'GET',
@@ -650,10 +694,10 @@ export const routes = {
 		method: 'PATCH',
 		path: '/addresses/{address_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Correct an address. Every order, listing and appointment that uses it changes too.',
-		tells: ['data'],
+			'Correct an address. Every order, listing and appointment that uses it changes too: the property website shows the new address, and a booked photographer goes to it. Aryeo does not say that anybody is told. For another place, make a new address with addresses.create.',
+		tells: ['data.id'],
 	},
 	'customers.list': {
 		method: 'GET',
@@ -692,7 +736,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a customer who can sign in and order. With customer_team_id they join that team and see its orders. Aryeo has activation emails for customers and does not say whether this sends one.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'customers.listUsers': {
 		method: 'GET',
@@ -734,7 +778,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a person who can sign in as a customer, in an existing team or a new one. An admin of a team can manage it. Aryeo has activation emails for customers and does not say whether this sends one.',
-		tells: ['id', 'quickbooks_customer_id', 'object', 'type', 'name'],
+		tells: ['id'],
 	},
 	'customers.addCredit': {
 		method: 'POST',
@@ -743,7 +787,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give a customer credit for later orders, or take credit away with type debit. The amount is in cents.',
-		tells: ['data'],
+		repeats: { type: 'data.type', amount: 'data.amount' },
+		advice: 'The credit is recorded by now. Do not send it again.',
+		tells: ['data.user_id'],
 	},
 	'customerTeams.getMember': {
 		method: 'GET',
@@ -772,7 +818,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add a person to the customer team with this affiliate ID. They can then see and place orders of the team.',
-		tells: ['data'],
+		becomes: { 'data.status': ['active', 'invited'] },
+		tells: ['data.id'],
 	},
 	'customerTeams.addTag': {
 		method: 'POST',
@@ -781,7 +828,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put a tag on a customer team. Take one from Aryeo by tag_id, or make a new one with tag.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'customerTeams.setTags': {
 		method: 'PUT',
@@ -869,7 +916,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put a tag on a product. Take one from Aryeo by tag_id, or make a new one with tag.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'products.setTags': {
 		method: 'PUT',
@@ -878,7 +925,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace all tags of a product. Tags that are not in the list come off, and an empty list takes all of them off.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'products.removeTag': {
 		method: 'DELETE',
@@ -911,7 +958,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Prepare a filled-in order form and get its link. The link opens without a sign-in and shows the data of the customer, so give it only to them. Nobody gets a message, and nothing is ordered until they send the form.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'tags.create': {
 		method: 'POST',
@@ -919,7 +966,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a tag.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'tags.update': {
 		method: 'PUT',
@@ -949,7 +996,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a task for a team member.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'tasks.update': {
 		method: 'PUT',
@@ -958,7 +1005,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a task. Aryeo does not say whether fields you leave out stay, so read it first and send all of them.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'tasks.complete': {
 		method: 'PUT',
@@ -966,7 +1013,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Mark a task as done.',
-		tells: ['data'],
+		becomes: { 'data.is_completed': [true] },
+		tells: ['data.id'],
 	},
 	'tasks.reopen': {
 		method: 'PUT',
@@ -974,7 +1022,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Open a task again that was done.',
-		tells: ['data'],
+		becomes: { 'data.is_completed': [false] },
+		tells: ['data.id'],
 	},
 	'tasks.delete': {
 		method: 'DELETE',

@@ -49,6 +49,75 @@ it('says so when a new session comes without its link', async () => {
 		).rejects.toThrow('has no link');
 	}
 });
+it('says so when an order has no link', async () => {
+	for (const data of [
+		{ object: 'ORDER', id: 'o1' },
+		{ ...order(), payment_url: null, status_url: '', invoice_url: null },
+	]) {
+		reply(data);
+		await expect(
+			endpoints.orders.revealLinks(ctx, { order_id: 'o1' }),
+		).rejects.toThrow('no payment, status or invoice link');
+	}
+});
+const refund = {
+	date: '2027-01-04T17:03:26',
+	reason: 'duplicate',
+	amount: 1000,
+	tip_amount: 0,
+} as const;
+it('says so when another amount was refunded', async () => {
+	const back = (shown: object) =>
+		reply({
+			id: 'r1',
+			amount: 1000,
+			tip_amount: 0,
+			total_amount: 1000,
+			completed_at: '2027-01-04T17:03:26Z',
+			...shown,
+		});
+	const send = () =>
+		endpoints.orders.refundPayment(ctx, { payment_id: 'p1', body: refund });
+	back({});
+	await expect(send()).resolves.toMatchObject({ data: { amount: 1000 } });
+	back({ amount: 100000, total_amount: 100000 });
+	await expect(send()).rejects.toThrow(
+		'data.amount is 100000 and not 1000. The refund was made by now.',
+	);
+	back({ amount: null });
+	await expect(send()).rejects.toThrow('Check the outcome before retrying');
+});
+it('says so when another payment was recorded', async () => {
+	const send = () =>
+		endpoints.orders.recordPayment(ctx, {
+			order_id: 'o1',
+			body: {
+				amount: 500,
+				tip_amount: 100,
+				currency: 'usd',
+				collection_source: 'CASH',
+				date: '2027-01-04',
+			},
+		});
+	// The amount with the tip and without it are both right.
+	for (const [applicable_amount, total_amount] of [
+		[500, 600],
+		[600, 600],
+		[500, 500],
+	]) {
+		reply({ id: 'p1', tip_amount: 100, applicable_amount, total_amount });
+		await expect(send()).resolves.toBeTruthy();
+	}
+	reply({
+		id: 'p1',
+		tip_amount: 100,
+		applicable_amount: 50000,
+		total_amount: 50000,
+	});
+	await expect(send()).rejects.toThrow('of 50000 and not of 500');
+	reply({ id: 'p1', tip_amount: 100 });
+	await expect(send()).rejects.toThrow('does not show the amount');
+});
 it('shows them when somebody asks for the links', async () => {
 	reply(order());
 	expect(

@@ -1249,13 +1249,6 @@ const ordersRevealLinksInput = z.strictObject({
 });
 const ordersCreateInput = z.strictObject({
 	body: z.strictObject({
-		fulfillment_status: z
-			.enum(['FULFILLED', 'UNFULFILLED'])
-			.nullable()
-			.optional()
-			.describe(
-				"The fulfillment status of the order. Defaults to 'UNFULFILLED'.",
-			),
 		internal_notes: z
 			.string()
 			.max(2550)
