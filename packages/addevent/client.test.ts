@@ -103,6 +103,23 @@ test('an event ends after it starts, also when one of them is only a day', () =>
 	expect(ends('2026-11-28 10:00', '2026-11-28')).toBe(true);
 	expect(ends('2026-11-28', '2026-11-29 09:00')).toBe(true);
 	expect(ends('2026-11-28', '2026-11-27')).toBe(false);
+	for (const [id, args] of [
+		['events.create', event],
+		['events.update', { event_id: 'evt-1' }],
+	] as const) {
+		const day = (datetime_end: string, all_day_event: boolean) =>
+			inputs[id].safeParse({
+				...args,
+				datetime_start: '2026-11-28 10:00',
+				datetime_end,
+				all_day_event,
+			}).success;
+		expect([
+			day('2026-11-28 09:00', true),
+			day('2026-11-28 09:00', false),
+			day('2026-11-27 11:00', true),
+		]).toEqual([true, false, false]);
+	}
 });
 
 test('refuses halves of pairs and an empty change', () => {
@@ -127,6 +144,15 @@ test('refuses halves of pairs and an empty change', () => {
 	expect(inputs['calendars.update'].safeParse({ calendar_id: 1 }).success).toBe(
 		false,
 	);
+	// An update can take the organizer away.
+	expect(
+		inputs['events.update'].safeParse({
+			event_id: 'evt-1',
+			organizer_name: '',
+			organizer_email: '',
+		}).success,
+	).toBe(true);
+	expect(make({ organizer_name: '', organizer_email: '' })).toBe(false);
 });
 
 test('lists of ids go out in one value', async () => {

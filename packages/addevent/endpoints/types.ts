@@ -32,6 +32,20 @@ const line = z
 		(value) => value.trim() !== '' && !/[\r\n]/.test(value),
 		'Give one line of text',
 	);
+/** On an all-day event only the days count. */
+const endsAfterStart = ({
+	datetime_start: start,
+	datetime_end: end,
+	all_day_event: whole,
+}: {
+	datetime_start?: string;
+	datetime_end?: string;
+	all_day_event?: boolean;
+}) => {
+	if (start === undefined || end === undefined) return true;
+	const length = whole ? 10 : Math.min(start.length, end.length);
+	return end.slice(0, length) >= start.slice(0, length);
+};
 
 const paginationReply = z.looseObject({
 	current_page: count.nullish(),
@@ -46,9 +60,9 @@ const linksReply = z.looseObject({
 	previous_page_url: text.nullish(),
 });
 const calendarStatsReply = z.looseObject({
-	subscriber_active_count: count.nullish(),
 	subscribers_all_count: count.nullish(),
 	events_count: count.nullish(),
+	subscribers_active_count: count.nullish(),
 });
 const calendarReply = z.looseObject({
 	id: text.nullish(),
@@ -438,11 +452,7 @@ export const addeventEndpointInputSchemas = {
 			'organizer_name and organizer_email go together',
 		)
 		.refine(
-			(value) =>
-				value.datetime_start === undefined ||
-				value.datetime_end === undefined ||
-				value.datetime_end >=
-					value.datetime_start.slice(0, value.datetime_end.length),
+			(value) => endsAfterStart(value),
 			'datetime_end is before datetime_start',
 		),
 	'rsvps.create': z
@@ -609,9 +619,11 @@ export const addeventEndpointInputSchemas = {
 				.optional()
 				.describe('Name shown on the page. Give organizer_email too.'),
 			organizer_email: z
-				.email()
+				.union([z.literal(''), z.email()])
 				.optional()
-				.describe('Address shown on the page. Give organizer_name too.'),
+				.describe(
+					'Address shown on the page. Give organizer_name too. The reference allows an empty text, which clears it. Then empty organizer_name too.',
+				),
 			reminder: z
 				.number()
 				.int()
@@ -670,11 +682,7 @@ export const addeventEndpointInputSchemas = {
 			'organizer_name and organizer_email go together',
 		)
 		.refine(
-			(value) =>
-				value.datetime_start === undefined ||
-				value.datetime_end === undefined ||
-				value.datetime_end >=
-					value.datetime_start.slice(0, value.datetime_end.length),
+			(value) => endsAfterStart(value),
 			'datetime_end is before datetime_start',
 		),
 	'events.delete': z.strictObject({
