@@ -259,7 +259,6 @@ export async function send(
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
 	let body: string | FormData | undefined;
 	if (args.body instanceof FormData) body = args.body;
-	else if (route.files) body = await toMultipart(args.body, route.files);
 	else {
 		const content = route.fixed
 			? {
@@ -417,11 +416,17 @@ export async function withRenewal<T>(
 		return run(ctx.key);
 	}
 }
-export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withRenewal(ctx, routes[id].riskLevel, (key) => {
+export async function sendAuthorized(ctx: Caller, id: Id, input: Fields) {
+	const { files } = routes[id] as Route;
+	// Read once, so that a call that is sent again has the same file.
+	const args = files
+		? { ...input, body: await toMultipart(input.body, files) }
+		: input;
+	return withRenewal(ctx, routes[id].riskLevel, (key) => {
 		const credential = parsed(key);
 		const { host, client_id: clientId, token } = credential;
 		const run = (access: string) =>
 			send(access, { host, clientId }, id, args, routes[id]);
 		return token ? run(token) : serverToServer(credential, run);
 	});
+}

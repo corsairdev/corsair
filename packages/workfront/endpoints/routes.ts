@@ -662,7 +662,7 @@ export const routes = {
 		method: 'POST',
 		path: '/attask/api/v22.0/note',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a comment. People who follow the record see it, and Workfront can email them.',
 		tells: ['data'],

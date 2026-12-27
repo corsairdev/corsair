@@ -48,16 +48,23 @@ const when = z
 const text = z.string().nullable();
 const amount = z.number().nullable();
 // Passwords and keys can be named here like any other field, so they are refused.
+// owner:password, OR:1:apiKey and password_Mod name a login too.
+const isLogin = (name: string) =>
+	!name.startsWith('DE:') &&
+	name
+		.split(':')
+		.some((part) =>
+			/^(password|apiKey|sessionID|username)(_\w+)?$/i.test(part),
+		);
 const fieldName = z
 	.string()
+	// A longer one never gets to the pattern.
+	.max(200, { abort: true })
 	.regex(
-		/^(DE:[^,]+|[A-Za-z_]\w*(:(DE:[^,]+|\w+))*(:\*)?|\*)$/,
+		/^(DE:[^,]+|[A-Za-z_]\w*(:\w+)*(:DE:[^,]+|:\*)?|\*)$/,
 		'Use a name such as name, owner:name, tasks:* or DE:Region',
 	)
-	.refine(
-		(v) => !/(^|:)(password|apiKey|sessionID|username)$/i.test(v),
-		'Logins are not read here',
-	);
+	.refine((v) => !isLogin(v), 'Logins are not read here');
 const fieldNames = z
 	.array(fieldName)
 	.min(1)
@@ -75,10 +82,8 @@ const filters = z
 	.record(z.string().min(1), filterValue)
 	.refine(
 		(v) =>
-			!Object.keys(v).some((name) =>
-				/^(method|sessionID|apiKey|username|password|updates|action)$/i.test(
-					name,
-				),
+			!Object.keys(v).some(
+				(name) => isLogin(name) || /^(method|updates|action)$/i.test(name),
 			),
 		'This name is not a field to search by',
 	)
@@ -3151,10 +3156,10 @@ const tasksSummarizeOutput = z.looseObject({
 const expensesSummarizeOutput = z.looseObject({
 	data: z.record(z.string(), z.json()),
 });
-const documentsUploadFileOutput = z.looseObject({
-	handle: z.string().optional(),
-	data: z.looseObject({ handle: z.string() }).optional(),
-});
+const documentsUploadFileOutput = z.union([
+	z.looseObject({ data: z.looseObject({ handle: z.string().min(1) }) }),
+	z.looseObject({ handle: z.string().min(1) }),
+]);
 const documentsListOutput = z.looseObject({ data: z.array(record) });
 const documentsGetOutput = z.looseObject({
 	data: z.union([record, z.array(record).min(1)]),

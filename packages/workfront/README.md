@@ -26,7 +26,7 @@ pnpm add @corsair-dev/workfront
 | `assignments.update` | `workfront.api.assignments.update` | `destructive` | Change an assignment. Fields you leave out stay. |
 | `baselines.create` | `workfront.api.baselines.create` | `write` | Create a baseline. It keeps the dates, work and costs of a project as they are now, to compare later. |
 | `baselines.list` | `workfront.api.baselines.list` | `read` | Find baselines: snapshots of a project. |
-| `comments.create` | `workfront.api.comments.create` | `write` | Create a comment. People who follow the record see it, and Workfront can email them. |
+| `comments.create` | `workfront.api.comments.create` | `destructive` | Create a comment. People who follow the record see it, and Workfront can email them. |
 | `comments.delete` | `workfront.api.comments.delete` | `destructive` | Delete a comment. It cannot be undone. |
 | `comments.get` | `workfront.api.comments.get` | `read` | Read one comment. |
 | `comments.like` | `workfront.api.comments.like` | `write` | Like a comment, in your name. |

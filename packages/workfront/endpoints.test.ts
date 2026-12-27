@@ -369,6 +369,7 @@ it.each([
 	'issues.convertToProject',
 	'assignments.update',
 	'assignments.delete',
+	'comments.create',
 	'comments.update',
 	'comments.delete',
 	'hours.update',
@@ -680,6 +681,7 @@ it('never reads a login', async () => {
 	for (const field of [
 		'password',
 		'owner:password',
+		'owner:password:*',
 		'apiKey',
 		'user:apikey',
 		'username',
@@ -688,11 +690,61 @@ it('never reads a login', async () => {
 		await expect(call('users.list', { fields: [field] })).rejects.toThrow(
 			'input at fields.0',
 		);
-	for (const name of ['apiKey', 'method', 'updates', 'password'])
+	for (const name of [
+		'apiKey',
+		'method',
+		'updates',
+		'password',
+		'owner:password',
+		'OR:1:apiKey',
+		'password_Mod',
+		'owner:username_Range',
+	])
 		await expect(
 			call('users.list', { filters: { [name]: 'x' } }),
 		).rejects.toThrow('input at filters');
 	expect(spy).not.toHaveBeenCalled();
+});
+it('checks a long name of a field quickly', async () => {
+	const spy = mock();
+	const started = Date.now();
+	for (const field of [
+		'a:' + 'DE:'.repeat(60) + ',',
+		'a' + ':DE:0'.repeat(20000) + ',',
+	])
+		await expect(call('users.list', { fields: [field] })).rejects.toThrow(
+			'input at fields.0',
+		);
+	expect(Date.now() - started).toBeLessThan(1000);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('sends the same file again after a refused token, and needs a handle back', async () => {
+	const args = {
+		body: {
+			uploadedFile: {
+				base64: 'aGVsbG8=',
+				filename: 'brief.txt',
+				contentType: 'text/plain',
+			},
+		},
+	};
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+		.mockResolvedValueOnce(Response.json({ data: { handle: 'h1' } }));
+	const ctx = { key, _refreshAuth: async () => signIn('fresh') };
+	expect(await call('documents.uploadFile', args, ctx)).toEqual({
+		data: { handle: 'h1' },
+	});
+	const [first, second] = spy.mock.calls.map(
+		([, init]) => init!.body as FormData,
+	);
+	// The same form, so the file was read once.
+	expect(second).toBe(first);
+	expect(await (second!.get('uploadedFile') as File).text()).toBe('hello');
+	spy.mockResolvedValueOnce(Response.json({ data: { handle: '' } }));
+	await expect(call('documents.uploadFile', args)).rejects.toThrow(
+		'documents.uploadFile',
+	);
 });
 it('puts the ID and the custom fields into the body', async () => {
 	const spy = mock().mockResolvedValueOnce(
