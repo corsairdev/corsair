@@ -1,11 +1,18 @@
 const MARK = '[set]';
 
-/** Undoes the encoding of an address, also when it was encoded more than once. */
-function decoded(text: string): string {
-	const plain = text.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
-		String.fromCharCode(Number.parseInt(code, 16)),
+/** Undoes the encoding of a text, also when it was encoded more than once. Both limits keep a made-up address from costing time. */
+function decoded(text: string) {
+	let plain = text;
+	for (let round = 0; round < 5 && plain.length <= 20_000; round++) {
+		const next = plain.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
+			String.fromCharCode(Number.parseInt(code, 16)),
+		);
+		if (next === plain) return plain;
+		plain = next;
+	}
+	throw new Error(
+		'An address is too long, or encoded too many times. Nothing was sent.',
 	);
-	return plain === text ? text : decoded(plain);
 }
 
 /**
@@ -31,21 +38,17 @@ export function refuseHidden(...values: unknown[]) {
 		);
 }
 
-/** Refuses what stands in our examples: example.com belongs to someone else, who would receive what is sent, and a printed secret is none. */
-// The fields that take an address, an email or a secret; they can be left out.
+/** Refuses an address or email on a domain that is kept for examples: example.com belongs to someone else, who would receive what is sent. */
+// The fields that take an address or an email; they can be left out.
 export function refuseExample(...values: unknown[]) {
 	for (const value of values) {
 		const text = String(value ?? '').trim();
-		if (text === 'use-a-long-random-text')
-			throw new Error(
-				'This secret stands in the documentation, so everyone knows it. Take one of your own. Nothing was sent.',
-			);
 		const host = URL.canParse(text)
 			? new URL(text).hostname
 			: text.slice(text.lastIndexOf('@') + 1);
 		if (/(^|\.)example\.(com|org|net)\.?$/i.test(host))
 			throw new Error(
-				`${host} is only for examples. Give an address of your own. Nothing was sent.`,
+				'Addresses on example.com, example.org and example.net are only for examples. Give one of your own. Nothing was sent.',
 			);
 	}
 }

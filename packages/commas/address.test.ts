@@ -31,6 +31,23 @@ test('refuses to save the mark, also encoded', () => {
 	).not.toThrow();
 });
 
+test('stops early on an address that would take long to decode', () => {
+	for (const value of [
+		'%'.repeat(9000) + '3'.repeat(9001),
+		'%'.repeat(20) + '3'.repeat(21),
+		`https://a.acme.test/${'x'.repeat(20_000)}`,
+	]) {
+		const start = Date.now();
+		expect(() => refuseHidden(value)).toThrow(
+			'too long, or encoded too many times',
+		);
+		expect(Date.now() - start).toBeLessThan(500);
+	}
+	expect(() =>
+		refuseHidden(`https://a.acme.test/${'x'.repeat(2000)}`),
+	).not.toThrow();
+});
+
 test('refuses what stands in the examples', () => {
 	for (const value of [
 		'https://example.com/hook',
@@ -40,9 +57,6 @@ test('refuses what stands in the examples', () => {
 		'https://bob:pw@example.net/x',
 	])
 		expect(() => refuseExample(value)).toThrow('only for examples');
-	expect(() => refuseExample('use-a-long-random-text')).toThrow(
-		'Take one of your own',
-	);
 	for (const value of [
 		undefined,
 		'https://hooks.acme.test/example.com',
