@@ -1,0 +1,236 @@
+---
+title: "Instapage API: Images"
+sidebarTitle: "Images"
+description: "Instapage API reference for Images: 4 `instapage.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Instapage API reference](/plugins/instapage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`images.delete`
+
+Delete an image from a workspace for good. Images of the free folder cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instapage.api.images.delete({ workspaceId: '907068', imageId: '904715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `imageId` | `number \| string` | Yes | Image ID, from images.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## list
+
+`images.list`
+
+List the images in a folder with their address and alternative text. An address that starts with // needs https: in front.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.images.list({ workspaceId: '7068', folderId: 'upload' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `folderId` | `string \| number` | Yes | Folder ID, from images.listFolders: a number, or upload, free or purchased |
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  folderId?: string | number | null,
+  uri?: string | number | null,
+  thumbnail?: string | number | null,
+  fileName?: string | number | null,
+  altText?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`images.listFolders`
+
+List the image folders of a workspace. Nothing can be uploaded to one that is readOnly.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.images.listFolders({ workspaceId: '7068' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folderId?: string | number | null,
+  folderName?: string | number | null,
+  systemFolder?: boolean | number | string | null,
+  readOnly?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`images.upload`
+
+Add an image to a folder of a workspace, for use on pages and in collections.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapage.api.images.upload({
+	workspaceId: '907068',
+	folderId: 'upload',
+	image: { base64: 'SGVsbG8=', filename: 'image.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `folderId` | `string \| number` | Yes | Folder ID, from images.listFolders: a number, or upload, free or purchased |
+| `image` | `string \| object` | Yes | The image file. Instapage advises at most 4000 by 4000 pixels |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  imageId: string | number,
+  folderId?: string | number | null,
+  title?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

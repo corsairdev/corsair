@@ -1,0 +1,380 @@
+---
+title: "Instapage API: Collections"
+sidebarTitle: "Collections"
+description: "Instapage API reference for Collections: 7 `instapage.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Instapage API reference](/plugins/instapage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPage
+
+`collections.createPage`
+
+Add a page to a collection and fill its placeholders. It is not live until collections.publishPage.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapage.api.collections.createPage({
+	workspaceId: '907068',
+	collectionId: '900011',
+	name: 'My New Collection Page Example',
+	placeholders: [{
+		name: 'Headline',
+		type: 'text',
+		valueObject: { textValue: 'This is an example headline!' },
+	}, {
+		name: 'Hero Image',
+		type: 'image',
+		valueObject: { mediaIndexId: 902103 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `collectionId` | `number \| string` | Yes | Collection ID, from collections.list |
+| `name` | `string` | Yes | Name of the page, for the dashboard |
+| `urlSuffix` | `string` | No | Last part of its address. Instapage makes one if left out |
+| `placeholders` | `object[]` | Yes | The values, by the names in collections.get. A text takes valueObject.textValue, an image takes valueObject.mediaIndexId, which is an ID from images.list |
+
+<AccordionGroup>
+<Accordion title="placeholders full type">
+
+```text
+(
+  {
+    name: string,
+    type: text,
+    valueObject: {
+      textValue: string
+    }
+  } | {
+    name: string,
+    type: image,
+    valueObject: {
+      mediaIndexId: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: string | number | null,
+  draftBaseUrl?: string | number | null,
+  draftUrlSuffix?: string | number | null,
+  publicBaseUrl?: string | number | null,
+  publicUrlSuffix?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePage
+
+`collections.deletePage`
+
+Delete a page from a collection. The API cannot bring it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instapage.api.collections.deletePage({ workspaceId: '907068', collectionId: '900011', collectionPageId: '900003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `collectionId` | `number \| string` | Yes | Collection ID, from collections.list |
+| `collectionPageId` | `number \| string` | Yes | ID of the page in the collection, from collections.listPages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Get one collection with its placeholders and their default values. A new page in it fills these.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.collections.get({ workspaceId: '7068', collectionId: '11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `collectionId` | `number \| string` | Yes | Collection ID, from collections.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  placeholders?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    defaultValueObject?: Record<string, JsonValue> | JsonValue[] | null
+  }[] | null,
+  pagesCount?: {
+    all?: number | string | null,
+    published?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List the collections of a workspace. A collection is one template with many pages that fill its placeholders.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.collections.list({ workspaceId: '7068' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  pagesCount?: {
+    all?: number | string | null,
+    published?: number | string | null
+  } | JsonValue[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`collections.listPages`
+
+List the pages of a collection with their address and state: not_published, published or published_has_changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.collections.listPages({ workspaceId: '7068', collectionId: '11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `collectionId` | `number \| string` | Yes | Collection ID, from collections.list |
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  url?: string | number | null,
+  draftUrlSuffix?: string | number | null,
+  publicUrlSuffix?: string | number | null,
+  draftBaseUrl?: string | number | null,
+  publicBaseUrl?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishPage
+
+`collections.publishPage`
+
+Put a page of a collection live. Everyone can open it shortly after.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapage.api.collections.publishPage({ workspaceId: '907068', collectionId: '900011', collectionPageId: '900003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `collectionId` | `number \| string` | Yes | Collection ID, from collections.list |
+| `collectionPageId` | `number \| string` | Yes | ID of the page in the collection, from collections.listPages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## unpublishPage
+
+`collections.unpublishPage`
+
+Take a page of a collection offline. Visitors can no longer open it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapage.api.collections.unpublishPage({ workspaceId: '907068', collectionId: '900011', collectionPageId: '900003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `collectionId` | `number \| string` | Yes | Collection ID, from collections.list |
+| `collectionPageId` | `number \| string` | Yes | ID of the page in the collection, from collections.listPages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+

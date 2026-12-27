@@ -1,0 +1,316 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { instapage, instapageEndpointSchemas as schemas } from './index';
+
+const api = createCorsair({
+	plugins: [instapage({ key: 'fixture', permissions: { mode: 'open' } })],
+}).instapage.api;
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const page = { workspaceId: 7068, pageId: 9371 };
+const mail = {
+	...page,
+	recipients: ['sam@example.org'],
+	isBranded: true,
+	fromName: 'Example',
+	replyTo: 'sam@example.org',
+	subject: 'New lead',
+};
+const failure = (work: Promise<object | string | null>) =>
+	work.then(
+		() => new Error('no failure'),
+		(error: Error) => error,
+	);
+
+it.each([
+	[
+		'a removed member',
+		() =>
+			api.teamMembers.remove({ workspaceId: 1, emails: ['sam@example.org'] }),
+		'DELETE',
+		[{ email: 'sam@example.org' }],
+	],
+	[
+		'an invitation',
+		() =>
+			api.teamMembers.invite({
+				workspaceId: 1,
+				members: [{ email: 'sam@example.org', accessLevel: 'viewer' }],
+			}),
+		'POST',
+		[{ email: 'sam@example.org', accessLevel: 'viewer' }],
+	],
+	[
+		'a role',
+		() =>
+			api.teamMembers.update({
+				workspaceId: 1,
+				members: [
+					{
+						email: 'sam@example.org',
+						targetAccessLevel: 'editor',
+						inheritOwnerContextInPublicApi: false,
+					},
+				],
+			}),
+		'PUT',
+		[
+			{
+				email: 'sam@example.org',
+				targetAccessLevel: 'editor',
+				inheritOwnerContextInPublicApi: false,
+			},
+		],
+	],
+	[
+		'no group',
+		() => api.pages.setGroup({ ...page, groupId: null }),
+		'PATCH',
+		{ groupId: null },
+	],
+	[
+		'a cleared description',
+		() => api.pages.updateSeo({ ...page, description: null }),
+		'PATCH',
+		{ description: null },
+	],
+	[
+		'no recipients',
+		() => api.leadNotifications.update({ ...page, recipients: [] }),
+		'PUT',
+		{ recipients: [] },
+	],
+] as const)('sends %s as Instapage wants it', async (_, call, method, body) => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 201 }));
+	await expect(call()).resolves.toBeNull();
+	const [, init] = mock.mock.calls[0]!;
+	expect(init?.method).toBe(method);
+	expect(JSON.parse(String(init?.body))).toEqual(body);
+});
+
+it.each([
+	[
+		'a role change that says nothing about the plan',
+		() =>
+			schemas['teamMembers.update'].input.safeParse({
+				workspaceId: 1,
+				members: [{ email: 'sam@example.org', targetAccessLevel: 'editor' }],
+			}),
+	],
+	[
+		'the same person twice',
+		() =>
+			schemas['teamMembers.invite'].input.safeParse({
+				workspaceId: 1,
+				members: [
+					{ email: 'sam@example.org', accessLevel: 'viewer' },
+					{ email: 'Sam@example.org', accessLevel: 'editor' },
+				],
+			}),
+	],
+	[
+		'an own domain without an address',
+		() =>
+			schemas['pages.publish'].input.safeParse({
+				...page,
+				publicationMethod: 'customDomain',
+			}),
+	],
+	[
+		'WordPress with an address',
+		() =>
+			schemas['pages.publish'].input.safeParse({
+				...page,
+				publicationMethod: 'wordpress',
+				targetUrl: 'example.org',
+			}),
+	],
+	[
+		'milliseconds',
+		() =>
+			schemas['submissions.list'].input.safeParse({
+				workspaceId: 1,
+				timeframe: { start: 1_726_150_655_561 },
+			}),
+	],
+	[
+		'an end before its start',
+		() =>
+			schemas['analytics.get'].input.safeParse({
+				workspaceId: 1,
+				timeframe: { start: 20, end: 10 },
+			}),
+	],
+	[
+		'an empty SEO change',
+		() => schemas['pages.updateSeo'].input.safeParse(page),
+	],
+	[
+		'an empty change of the emails',
+		() => schemas['leadNotifications.update'].input.safeParse(page),
+	],
+	[
+		'a branded email without a subject',
+		() =>
+			schemas['leadNotifications.replace'].input.safeParse({
+				...mail,
+				subject: undefined,
+			}),
+	],
+	[
+		'a subject that Instapage would ignore',
+		() =>
+			schemas['leadNotifications.replace'].input.safeParse({
+				...mail,
+				isBranded: false,
+			}),
+	],
+	[
+		'16 recipients',
+		() =>
+			schemas['leadNotifications.addRecipients'].input.safeParse({
+				...page,
+				recipients: Array(16).fill('sam@example.org'),
+			}),
+	],
+	[
+		'an AMP page',
+		() =>
+			schemas['pages.updateContent'].input.safeParse({
+				...page,
+				content: [
+					{
+						id: 1,
+						type: 1,
+						variation_name: 'A',
+						page_blocks: [],
+						elements: [],
+						is_amp: true,
+					},
+				],
+			}),
+	],
+	[
+		'101 submissions',
+		() =>
+			schemas['submissions.delete'].input.safeParse({
+				workspaceId: 1,
+				submissions: Array(101).fill('a'),
+			}),
+	],
+])('refuses %s', (_, parse) => {
+	expect(parse().success).toBe(false);
+});
+
+it('keeps everything in the content of a page', async () => {
+	const content = [
+		{
+			id: 1,
+			type: 1,
+			variation_name: 'A',
+			page_blocks: [{ id: 'b', more: { deep: [1] } }],
+			elements: [],
+			is_amp: null,
+			other: { kept: true },
+		},
+	];
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { content }, meta: { pageId: 9371 } }),
+	);
+	const read = await api.pages.getContent(page);
+	expect(read.data.content).toEqual(content);
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { pageId: 9371, versionId: 22, publishedVersionId: null },
+			meta: {},
+		}),
+	);
+	await api.pages.updateContent({ ...page, content });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({ content });
+});
+
+it('reads a workspace without submissions', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ data: [], meta: { limit: 100, nextPageToken: null } }),
+	);
+	await expect(api.submissions.list({ workspaceId: 1 })).resolves.toMatchObject(
+		{ data: [] },
+	);
+});
+
+it.each([
+	[401, () => api.workspaces.list({}), 'wrong, expired or revoked'],
+	[
+		403,
+		() =>
+			api.pages.changeUrl({
+				...page,
+				targetUrl: 'example.org',
+				publicationMethod: 'customDomain',
+			}),
+		'has a running experiment',
+	],
+	[
+		400,
+		() => api.groups.delete({ workspaceId: 1, groupId: 2 }),
+		'still has pages',
+	],
+	[409, () => api.workspaces.create({ name: 'Example' }), 'this name is taken'],
+	[422, () => api.pages.preview(page), 'could not be turned into HTML'],
+])('explains a %i', async (status, call, words) => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				title: 'ExampleException',
+				details: 'private sam@example.org',
+				meta: {},
+			},
+			{ status },
+		),
+	);
+	const error = await failure(call());
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error.message).toContain(`(${status} ExampleException)`);
+	expect(error.message).toContain(words);
+	expect(error.message).not.toContain('private');
+});
+
+it('names the fields of a page that were not accepted', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				title: 'Invalid content data',
+				errors: [
+					'Property "id" must be an int, got string',
+					'Property "type" must exist',
+					'private',
+				],
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await failure(
+		api.pages.updateContent({
+			...page,
+			content: [
+				{ id: 1, type: 1, variation_name: 'A', page_blocks: [], elements: [] },
+			],
+		}),
+	);
+	expect(error.message).toContain('Check id, type.');
+	expect(error.message).not.toContain('private');
+});
+
+it('takes an error with a good status for no success', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ title: 'ExampleException', details: 'private' }),
+	);
+	const error = await failure(api.pages.unpublish(page));
+	expect(error.message).toContain('Check the outcome before retrying.');
+	expect(error.message).not.toContain('private');
+});

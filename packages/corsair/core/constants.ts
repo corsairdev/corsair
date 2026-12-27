@@ -803,6 +803,7 @@ export const BaseProviders = [
 	'hyros',
 	'immich',
 	'inngest',
+	'instapage',
 	'invoiceninja',
 	'jellyfin',
 	'jobtread',
@@ -2767,6 +2768,7 @@ export const ProviderDisplayNames = {
 	hyros: 'HYROS',
 	immich: 'Immich',
 	inngest: 'Inngest',
+	instapage: 'Instapage',
 	invoiceninja: 'Invoice Ninja',
 	jellyfin: 'Jellyfin',
 	jobtread: 'JobTread',
@@ -4738,6 +4740,7 @@ export type AllProviders =
 	| 'hyros'
 	| 'immich'
 	| 'inngest'
+	| 'instapage'
 	| 'invoiceninja'
 	| 'jellyfin'
 	| 'jobtread'

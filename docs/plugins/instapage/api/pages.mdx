@@ -1,0 +1,872 @@
+---
+title: "Instapage API: Pages"
+sidebarTitle: "Pages"
+description: "Instapage API reference for Pages: 17 `instapage.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Instapage API reference](/plugins/instapage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeUrl
+
+`pages.changeUrl`
+
+Move a live page to another address or another way of publishing. The page no longer opens at the old address. It has to be published and without a running experiment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapage.api.pages.changeUrl({
+	workspaceId: '907068',
+	pageId: '909371',
+	targetUrl: 'example.pagedemo.co',
+	publicationMethod: 'freeDomain',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `targetUrl` | `string` | Yes | The new address without `https://`, such as offer.example.com or name.pagedemo.co |
+| `publicationMethod` | `customDomain \| freeDomain \| wordpress \| drupal` | Yes | customDomain for an own domain from domains.list, freeDomain for name.pagedemo.co, or wordpress or drupal for a site with the Instapage plugin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## create
+
+`pages.create`
+
+Make a new page from Instapage JSON, such as the content of pages.getContent. It is not live until it is published. AMP pages cannot be made this way, and trial accounts and viewers cannot use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapage.api.pages.create({
+	workspaceId: '907068',
+	title: 'My New Page',
+	content: [{
+		id: 900101,
+		page_blocks: [{ id: 'block-1' }],
+		elements: [{ id: 900001, type: 'headline' }],
+		type: 1,
+		variation_name: 'A',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `title` | `string` | Yes | Title of the page |
+| `content` | `object[]` | Yes | The variations of the page. Start from the content of pages.getContent, since Instapage refuses any other structure |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: number,
+  type: number,
+  variation_name: string,
+  page_blocks: JsonValue[],
+  elements: JsonValue[],
+  is_amp?: false | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pageId: string | number,
+  workspaceId?: string | number | null,
+  title?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Delete a page with its personalizations. The API cannot bring it back. Running experiments on it have to be stopped first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instapage.api.pages.delete({ workspaceId: '907068', pageId: '909371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## get
+
+`pages.get`
+
+Get one landing page: title, address, state, group and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.get({ workspaceId: '7068', pageId: '9371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  publishStatus?: string | number | null,
+  publishMethod?: string | number | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  publishedAt?: number | string | null,
+  isDeleted?: boolean | number | string | null,
+  pageType?: string | number | null,
+  totalPersonalizedExperienceCount?: number | string | null,
+  isScheduled?: boolean | number | string | null,
+  groupId?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContent
+
+`pages.getContent`
+
+Get the whole content of a page as Instapage JSON: every variation with its blocks and elements. Use it to copy, change or keep a page. Not for AMP pages. Trial accounts and viewers cannot use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.getContent({ workspaceId: '7068', pageId: '9371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSeo
+
+`pages.getSeo`
+
+Get what search engines see of a page: title, description, keywords, main address, icon, Schema.org markup and whether it is hidden from them.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.getSeo({ workspaceId: '7068', pageId: '9371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | number | null,
+  description?: string | number | null,
+  keywords?: string | number | null,
+  canonicalUrl?: string | number | null,
+  favicon?: string | number | null,
+  hideSearchEngines?: boolean | number | string | null,
+  schemaContent?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+List the landing pages of a workspace with their address and whether they are published. Filter by state, way of publishing, group and dates. Dates are in seconds since 1970.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.list({ workspaceId: '7068' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+| `isDeleted` | `boolean` | No | true gives only the deleted pages |
+| `publishStatus` | `published \| unpublished \| publishedHasChanges` | No | Only pages in this state. publishedHasChanges is a live page with newer changes that are not live |
+| `publishMethod` | `cmsPlugin \| customDomain \| pageDemo` | No | Only pages published this way: on WordPress or Drupal, on an own domain, or as a demo page |
+| `publishedAfter` | `number` | No | Only pages published after this moment, in seconds since 1970 |
+| `publishedBefore` | `number` | No | Only pages published before this moment, in seconds since 1970 |
+| `createdAfter` | `number` | No | Only pages created after this moment, in seconds since 1970 |
+| `createdBefore` | `number` | No | Only pages created before this moment, in seconds since 1970 |
+| `updatedAfter` | `number` | No | Only pages updated after this moment, in seconds since 1970 |
+| `updatedBefore` | `number` | No | Only pages updated before this moment, in seconds since 1970 |
+| `withGroupId` | `number \| string \| null` | No | Only pages of this group, or the text null for pages in no group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  publishStatus?: string | number | null,
+  publishMethod?: string | number | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  publishedAt?: number | string | null,
+  isDeleted?: boolean | number | string | null,
+  pageType?: string | number | null,
+  totalPersonalizedExperienceCount?: number | string | null,
+  isScheduled?: boolean | number | string | null,
+  groupId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariations
+
+`pages.listVariations`
+
+List the A/B variations of a page with their names, which one is the control and which are paused. Instapage allows 5 of these calls a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.listVariations({ workspaceId: '7068', pageId: '9371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `version` | `number \| string` | No | Version ID, from pages.listVersions. The newest one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  customName?: string | number | null,
+  paused?: boolean | number | string | null,
+  isControl?: boolean | number | string | null,
+  hasMobile?: boolean | number | string | null,
+  mobileId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  version?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`pages.listVersions`
+
+List the saved versions of a page, newest first, with which one is live. Archived ones are in it too.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.listVersions({ workspaceId: '7068', pageId: '9371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+| `perPage` | `number` | No | How many on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  isArchived?: boolean | number | string | null,
+  isCurrent?: boolean | number | string | null,
+  isPublished?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  currentVersion?: number | string | null,
+  publishedVersion?: number | string | null,
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`pages.preview`
+
+Get a saved version of a page as finished HTML, without publishing it. Nothing changes. The HTML can be long. Instapage allows 5 previews a minute, together with pages.previewContent.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.preview({ workspaceId: '7068', pageId: '9371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `version` | `number \| string` | No | Version ID, from pages.listVersions. The newest one if left out |
+| `variation` | `string` | No | Name of the variation, such as A, from pages.listVariations. The first one if left out |
+
+
+
+**Output:** `string`
+
+
+---
+
+## previewContent
+
+`pages.previewContent`
+
+Get the HTML that changed content would give, before saving it with pages.updateContent. Nothing is saved. The content can be up to 5 MB. Instapage allows 5 previews a minute, together with pages.preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.previewContent({
+	workspaceId: '7068',
+	pageId: '9371',
+	content: [{
+		id: 101,
+		page_blocks: [{ id: 'block-1' }],
+		elements: [{ id: 1, type: 'headline' }],
+		type: 1,
+		variation_name: 'A',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `content` | `object[]` | Yes | Whole variations, as for pages.updateContent. Each id has to be on the page already |
+| `variation` | `string` | No | Which variation of the content to show, such as A. The first one if left out |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: number,
+  type: number,
+  variation_name: string,
+  page_blocks: JsonValue[],
+  elements: JsonValue[],
+  is_amp?: false | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## publish
+
+`pages.publish`
+
+Put the newest version of a page live, or bring a live page up to date. Everyone can open it at once. A planned publishing or unpublishing of the page is dropped. The plan limits how many pages are live.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapage.api.pages.publish({
+	workspaceId: '907068',
+	pageId: '909371',
+	publicationMethod: 'customDomain',
+	targetUrl: 'offer.example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `targetUrl` | `string` | No | Address without `https://`, such as offer.example.com or name.pagedemo.co. Leave it out for wordpress and drupal |
+| `publicationMethod` | `customDomain \| freeDomain \| wordpress \| drupal` | Yes | customDomain for an own domain from domains.list, freeDomain for name.pagedemo.co, or wordpress or drupal for a site with the Instapage plugin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## search
+
+`pages.search`
+
+Find landing pages in all workspaces by ID, title or address.
+
+**Risk:** `read`
+
+```ts
+await corsair.instapage.api.pages.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. A page holds 100 |
+| `id` | `number \| string` | No | Only the page with this ID |
+| `title` | `string` | No | Text in the title. Capitals do not matter |
+| `url` | `string` | No | The published address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  workspaceId?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestedPageId?: string | number | null,
+  requestedPageTitle?: string | number | null,
+  requestedPageUrl?: string | number | null,
+  pagination?: {
+    currentPage?: number | string | null,
+    perPage?: number | string | null,
+    totalItemsCount?: number | string | null,
+    totalPagesCount?: number | string | null,
+    nextPage?: number | string | null,
+    previousPage?: number | string | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setGroup
+
+`pages.setGroup`
+
+Put a page in a group of its workspace, or take it out of its group.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapage.api.pages.setGroup({ workspaceId: '907068', pageId: '909371', groupId: 907340 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `groupId` | `number \| null` | Yes | Group ID, from groups.list. null takes the page out of its group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## unpublish
+
+`pages.unpublish`
+
+Take a live page offline. Visitors can no longer open it. A planned publishing or unpublishing of the page is dropped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapage.api.pages.unpublish({ workspaceId: '907068', pageId: '909371' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
+## updateContent
+
+`pages.updateContent`
+
+Save changed content as a new version of a page. Older versions stay, and a live page does not change until pages.publish. Each variation you send replaces the one with the same id as a whole, the others stay as they are.
+
+**Risk:** `write`
+
+```ts
+await corsair.instapage.api.pages.updateContent({
+	workspaceId: '907068',
+	pageId: '909371',
+	content: [{
+		id: 900101,
+		page_blocks: [{ id: 'block-1' }],
+		elements: [{ id: 900001, type: 'headline' }],
+		type: 1,
+		variation_name: 'A',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `content` | `object[]` | Yes | Whole variations, taken from pages.getContent and changed. Each id has to be on the page already |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: number,
+  type: number,
+  variation_name: string,
+  page_blocks: JsonValue[],
+  elements: JsonValue[],
+  is_amp?: false | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pageId: string | number,
+  versionId: string | number,
+  publishedVersionId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSeo
+
+`pages.updateSeo`
+
+Change what search engines see of a page. Only the values you give change, and the old ones are not kept. Publish the page afterwards to bring them live. If one value is not accepted, none is saved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instapage.api.pages.updateSeo({ workspaceId: '907068', pageId: '909371', description: 'Handmade stools for small spaces.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | Workspace ID, from workspaces.list |
+| `pageId` | `number \| string` | Yes | Page ID, from pages.list or pages.search |
+| `title` | `string \| null` | No | Title in search results and in the browser tab. null clears it |
+| `description` | `string \| null` | No | Text under the title in search results. Search engines show about 160 characters. null clears it |
+| `keywords` | `string \| null` | No | Short phrases, separated by commas. null clears it |
+| `canonicalUrl` | `string \| null` | No | The main address of this content, when it is on more than one. null clears it |
+| `favicon` | `string \| null` | No | https address of a square JPG or PNG up to 1 MB, with sides that are a multiple of 48 and at most 1024 pixels. null clears it |
+| `hideSearchEngines` | `boolean` | No | true asks search engines to leave the page out of their results |
+| `schemaContent` | `string \| null` | No | Schema.org markup: one JSON-LD object as text. null clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+| `meta` | `JsonValue` | No | — |
+
+
+
+---
+
