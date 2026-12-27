@@ -35,7 +35,7 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -112,7 +112,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add another person to a customer, lead or vendor that is there already. Link them with Entity_RecordID. For a new lead use leads.create. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.',
+			'Add another person to a customer, lead or vendor that is there already. Link them with Entity_RecordID. For a new lead use leads.create. The main contact of a customer may be sent to QuickBooks, and with QuickBooks Desktop a second one too. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.',
 	},
 	'contacts.update': {
 		method: 'PATCH',
@@ -120,7 +120,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a contact. Only the fields you send change. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.',
+			'Change a contact. Only the fields you send change. Consent, portal access and the company it belongs to are changed with records.update. The main contact of a customer may be sent to QuickBooks, and with QuickBooks Desktop a second one too. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.',
 		empty: true,
 	},
 	'activities.create': {
@@ -146,7 +146,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a record in any table, such as a customer, estimate, invoice or payment. Lines go along in a list named after their table with two underscores, such as __InvoiceLine, 50 at most. Records of QuickBooks and Xero tables are sent there by themselves. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.',
+			'Create a record in any table, such as a customer, estimate, invoice or payment. Lines go along in a list named after their table with two underscores, such as __InvoiceLine, 50 at most. Records of QuickBooks and Xero tables are sent there by themselves. By its name, IsToBeEmailed puts an invoice or estimate in line to be emailed to the customer: set it only when the user asks for that. IsOptOutOfMarketing and IsOptOutOfBilling hold what a person agreed to: false means that they get those emails again. Tables of users, roles, permissions and API keys are refused. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.',
 	},
 	'records.update': {
 		method: 'PATCH',
@@ -154,7 +154,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a record in any table. Only the fields you send change. Lines in a list such as __InvoiceLine are changed when they have a RecordID and added when they have none. Lines you leave out stay. Records of QuickBooks and Xero tables are sent there by themselves. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.',
+			'Change a record in any table. Only the fields you send change. Lines in a list such as __InvoiceLine are changed when they have a RecordID and added when they have none. Lines you leave out stay. Records of QuickBooks and Xero tables are sent there by themselves. By its name, IsToBeEmailed puts an invoice or estimate in line to be emailed to the customer: set it only when the user asks for that. IsOptOutOfMarketing and IsOptOutOfBilling hold what a person agreed to: false means that they get those emails again. Tables of users, roles, permissions and API keys are refused. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.',
 		empty: true,
 	},
 	'records.delete': {
@@ -163,7 +163,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a record from a table. Method does not say if it is removed in QuickBooks or Xero too.',
+			'Delete a record from a table. It cannot be brought back. Invoices of a deleted customer and activities of a deleted contact stay, without their link. An invoice is probably deleted in QuickBooks too. QuickBooks Desktop can refuse a customer who has transactions. To keep a customer, set IsActive to false with records.update. Tables of users, roles, permissions and API keys are refused.',
 		empty: true,
 	},
 	'records.sync': {

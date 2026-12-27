@@ -21,6 +21,8 @@ type Case = {
 	response: Value;
 	/** Set when the plugin leaves a credential out of the reply. */
 	result?: Value;
+	/** The least that a finished change answers. */
+	plain?: Json;
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
@@ -254,11 +256,13 @@ it('always creates a lead, never a customer', async () => {
 		IsLeadStatusOnly: true,
 	});
 });
-it('keeps portal passwords out of records at any depth', async () => {
+it('keeps passwords out of every reply at any depth', async () => {
 	const person = {
 		FirstName: 'Amy',
 		PortalPassword: 'private',
 		portalPassword: 'private',
+		PasswordHash: 'private',
+		PORTAL_PASSWORD2: { old: 'private' },
 	};
 	mock().mockResolvedValueOnce(
 		Response.json({ ...person, Contacts: [person] }),
@@ -273,6 +277,32 @@ it('keeps portal passwords out of records at any depth', async () => {
 		FirstName: 'Amy',
 		Contacts: [{ FirstName: 'Amy' }],
 	});
+	mock().mockResolvedValueOnce(
+		Response.json({ userId: 4, password: 'private' }),
+	);
+	expect(await call('account.get', {})).toEqual({ userId: 4 });
+});
+it('changes consent and the company of a contact only where approval is asked', async () => {
+	const body = { IsOptOutOfMarketing: false, Entity_RecordID: 99 };
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json(fieldsOf(...Object.keys(body))))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(
+		await call('records.update', { table: 'Contacts', recordId: 5, body }),
+	).toBeNull();
+	expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toEqual(body);
+	expect(endpointMeta['records.update'].riskLevel).toBe('destructive');
+});
+it('wants the RecordID of a new record before it calls it made', async () => {
+	const creates = cases.filter((c) => c.id.endsWith('.create'));
+	expect(creates.length).toBe(4);
+	for (const c of creates)
+		for (const body of ['0', '-1', '1.5', 'true', '"22"', '{"RecordID":22}']) {
+			answer(c, new Response(body));
+			expect((await refusal(c)).message).toContain(
+				'Check the outcome before retrying',
+			);
+		}
 });
 it('goes on with the token of nextLink', async () => {
 	const spy = mock().mockResolvedValueOnce(
@@ -621,6 +651,59 @@ it.each<[string, Json, string]>([
 		'records.query',
 		{ table: 'Contacts', skip: 10, skiptoken: 'a' },
 		'skiptoken',
+	],
+	['leads.create', { body: { IsOptOutOfMarketing: false } }, 'body'],
+	['leads.create', { body: { IsOptOutOfBilling: true } }, 'body'],
+	['contacts.create', { body: { IsOptOutOfMarketing: false } }, 'body'],
+	['contacts.create', { body: { IsOptOutOfBilling: true } }, 'body'],
+	[
+		'contacts.update',
+		{ recordId: 5, body: { IsOptOutOfMarketing: false } },
+		'body',
+	],
+	[
+		'contacts.update',
+		{ recordId: 5, body: { IsOptOutOfBilling: true } },
+		'body',
+	],
+	[
+		'activities.update',
+		{ recordId: 5, body: { IsOptOutOfMarketing: false } },
+		'body',
+	],
+	[
+		'activities.update',
+		{ recordId: 5, body: { IsOptOutOfBilling: true } },
+		'body',
+	],
+	['contacts.update', { recordId: 5, body: { Entity_RecordID: 99 } }, 'body'],
+	[
+		'contacts.update',
+		{ recordId: 5, body: { Name: { PortalPassword: 'x' } } },
+		'body',
+	],
+	[
+		'records.create',
+		{ table: 'Contacts', body: { Name: [{ a: { passwordHash: 'x' } }] } },
+		'body',
+	],
+	[
+		'records.create',
+		{
+			table: 'Customer',
+			body: { Name: 'a', __Contacts: [{ __UserRoleLink: [{ a: 1 }] }] },
+		},
+		'body',
+	],
+	[
+		'records.update',
+		{ table: 'UserRoleLink', recordId: 3, body: { Name: 'x' } },
+		'table',
+	],
+	[
+		'records.update',
+		{ table: 'user_permissions', recordId: 3, body: { Name: 'x' } },
+		'table',
 	],
 	[
 		'files.setAttachToEmail',

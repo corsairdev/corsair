@@ -90,18 +90,34 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// An empty record or list says as little as no field at all.
+const filled = (item: Unchecked) =>
+	item !== undefined &&
+	item !== null &&
+	item !== false &&
+	item !== '' &&
+	!(typeof item === 'object' && !Object.keys(item).length);
+/** The value at a path such as transfer.id. */
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
 function saysDone(value: Unchecked, route: Route) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(([, item]) => item !== null && item !== false && item !== '')
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			!Object.values(value).some(filled) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return !route.tells || route.tells.some((path) => filled(at(value, path)));
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -112,12 +128,12 @@ function innerStatus(value: Unchecked) {
 	return status >= 400 && status < 600 ? status : 400;
 }
 
-// Contacts carry the password of the customer portal. It stays out of every reply,
-// also out of the records of another table that come along.
+// Contacts carry the password of the customer portal. It stays out of every reply, also
+// out of the records of another table that come along, and so does a hash of one.
 function dropPasswords(value: Unchecked): void {
 	if (!value || typeof value !== 'object') return;
 	for (const [name, item] of Object.entries(value))
-		if (/^(portal)?password$/i.test(name)) Reflect.deleteProperty(value, name);
+		if (/password/i.test(name)) Reflect.deleteProperty(value, name);
 		else dropPasswords(item);
 }
 
@@ -290,7 +306,7 @@ export async function send(
 		);
 	if (route.empty) return null;
 
-	if (id.startsWith('records.')) dropPasswords(value);
+	dropPasswords(value);
 	return value;
 }
 

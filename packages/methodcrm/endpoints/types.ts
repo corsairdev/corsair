@@ -21,7 +21,7 @@ const table = z
 	.describe('Name of the table, from tables.list.');
 // A record write that takes any table must not hand out access to the account.
 const RIGHTS =
-	/^(users?|user_?(role|permission|right)s?|roles?|permissions?|api_?keys?)$/i;
+	/^((users?|roles?|permissions?|api_?keys?)$|user_?(role|permission|right))/i;
 export const dataTable = table.refine(
 	(v) => !RIGHTS.test(v),
 	'Users and their rights are managed in Method itself',
@@ -29,6 +29,14 @@ export const dataTable = table.refine(
 // Lines of a table that belongs to the record, such as __InvoiceLine.
 const linesOf = (v: Record<string, unknown>) =>
 	Object.entries(v).filter(([name]) => name.startsWith('__'));
+// Every field name in a record, also the ones inside its lines and values.
+const namesIn = (value: unknown): string[] =>
+	typeof value === 'object' && value !== null
+		? Object.entries(value).flatMap(([name, item]) => [
+				...(Array.isArray(value) ? [] : [name]),
+				...namesIn(item),
+			])
+		: [];
 const isRow = (row: unknown) =>
 	typeof row === 'object' && row !== null && !Array.isArray(row);
 export const recordId = z
@@ -65,18 +73,15 @@ const fields = z
 		'Send lines as a list of records, 50 at most in one request',
 	)
 	.refine(
-		(v) => !linesOf(v).some(([name]) => RIGHTS.test(name.slice(2))),
+		(v) =>
+			!namesIn(v).some(
+				(name) => name.startsWith('__') && RIGHTS.test(name.slice(2)),
+			),
 		'Users and their rights are managed in Method itself',
 	)
 	.refine(
 		// It would stay readable in the record of the approval.
-		(v) =>
-			![
-				v,
-				...linesOf(v).flatMap(([, rows]) => (Array.isArray(rows) ? rows : [])),
-			].some((row) =>
-				Object.keys(Object(row)).some((name) => /password/i.test(name)),
-			),
+		(v) => !namesIn(v).some((name) => /password/i.test(name)),
 		'Set a portal password in Method itself',
 	)
 	.describe(
@@ -90,9 +95,21 @@ const plainFields = fields
 		'Portal access is set with records.update',
 	)
 	.refine(
+		// IsOptOutOfMarketing: false would write to someone again who said no.
+		(v) =>
+			!namesIn(v).some((name) =>
+				/opt_?out|opt_?in(?![a-z])|unsubscri|consent/i.test(name),
+			),
+		'Consent to marketing and billing emails is changed with records.update',
+	)
+	.refine(
 		(v) => !linesOf(v).length,
 		'Lines of other tables go with records.create or records.update',
 	);
+const contactChange = plainFields.refine(
+	(v) => !Object.keys(v).some((name) => /^entity(_recordid)?$/i.test(name)),
+	'Moving a contact to another company is done with records.update',
+);
 // Name is required, and what makes it a lead is set by the plugin.
 const leadFields = plainFields
 	.refine(
@@ -183,7 +200,7 @@ const leadsCreateInput = z.strictObject({ body: leadFields });
 const contactsCreateInput = z.strictObject({ body: plainFields });
 const contactsUpdateInput = z.strictObject({
 	recordId: recordId.describe('RecordId of the record'),
-	body: plainFields,
+	body: contactChange,
 });
 const activitiesCreateInput = z.strictObject({ body: plainFields });
 const activitiesUpdateInput = z.strictObject({
@@ -309,12 +326,12 @@ const recordsQueryOutput = z.looseObject({
 });
 const recordsGetOutput = z.record(z.string(), z.json());
 const recordsCountOutput = z.number();
-const leadsCreateOutput = z.number().int();
-const contactsCreateOutput = z.number().int();
+const leadsCreateOutput = z.number().int().min(1);
+const contactsCreateOutput = z.number().int().min(1);
 const contactsUpdateOutput = z.null();
-const activitiesCreateOutput = z.number().int();
+const activitiesCreateOutput = z.number().int().min(1);
 const activitiesUpdateOutput = z.null();
-const recordsCreateOutput = z.number().int();
+const recordsCreateOutput = z.number().int().min(1);
 const recordsUpdateOutput = z.null();
 const recordsDeleteOutput = z.null();
 const recordsSyncOutput = z.null();

@@ -18,6 +18,7 @@ const upload: Route = {
 	path: '/files',
 	query: [],
 	riskLevel: 'write',
+	tells: ['id'],
 	description:
 		'Attach a file of up to 50 MB to a record. It does not go along when the record is emailed, unless files.setAttachToEmail says so.',
 };
@@ -38,7 +39,7 @@ const uploadInput = z.strictObject({
 	file: FileInputSchema,
 });
 const uploaded = z.looseObject({
-	id: z.string(),
+	id: z.string().min(1),
 	filename: z.string().nullish(),
 	fileExtension: z.string().nullish(),
 	size: z.number().nullish(),
