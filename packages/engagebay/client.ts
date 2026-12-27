@@ -457,7 +457,9 @@ export async function send(
 			'EngageBay answered ' + id + ' in a way it does not document.' + warning,
 		);
 	const other =
-		route.riskLevel === 'read' ? [] : contradicted(args.body, value);
+		route.riskLevel === 'read'
+			? []
+			: contradicted(args.asked ?? args.body, value);
 	if (other.length) throw changedOther(id, route, other);
 	const noRecord = saysSuccess(value) || !Object.keys(Object(value)).length;
 	if (route.empty || (route.mayBeEmpty && noRecord)) return null;
@@ -542,6 +544,10 @@ async function whole(key: string, id: Id, args: Fields, route: Route) {
 		...(ownerId === undefined ? {} : { owner_id: ownerId }),
 		...rest,
 		...change,
+		// The name that EngageBay sorts by would stay the old one.
+		...(change.name !== undefined && 'name_sort' in rest
+			? { name_sort: change.name }
+			: {}),
 	};
 	// A record that comes back without its links could lose them.
 	const unknown = route.links?.filter((name) => body[name] === undefined);
@@ -579,7 +585,14 @@ export async function sendAuthorized(
 	// EngageBay takes no null. An event that nobody booked goes without it.
 	if (id === 'events.update' && fieldOf(body, 'subscriber_id') === null)
 		body = { ...(body as Fields), subscriber_id: undefined };
-	const result = await send(ctx.key, id, { ...args, body }, route);
+	// Only what was asked for has to show in the reply. EngageBay works out other fields of
+	// the record again, such as name_sort. Those that must stay are in route.keeps.
+	const result = await send(
+		ctx.key,
+		id,
+		{ ...args, body, asked: args.body },
+		route,
+	);
 	checkKept(id, body, result, route);
 	return result;
 }

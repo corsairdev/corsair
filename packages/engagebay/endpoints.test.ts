@@ -411,6 +411,7 @@ describe('a record that goes back whole', () => {
 		expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toEqual({
 			...saved,
 			...body,
+			name_sort: 'New',
 		});
 	});
 	it('changes nothing when the saved one can not be read', async () => {
@@ -451,6 +452,37 @@ describe('a record that goes back whole', () => {
 				Response.json({ ...named, owner: { id: owner! } }),
 			);
 		await expect(call(change.id, change.args)).resolves.toBeTruthy();
+	});
+	it('takes a record whose other fields were worked out again for done', async () => {
+		for (const [id, ask] of [
+			['deals.update', { name: 'Yearly plan' }],
+			['tasks.update', { closed_date: 1800453600 }],
+		] as [string, Json][]) {
+			const c = cases.find((x) => x.id === id)!;
+			const old: Json = {
+				...(c.before![0]!.response as Json),
+				name_sort: 'old',
+				is_due: true,
+				probability: 0.1,
+			};
+			const spy = mock();
+			spy.mockResolvedValueOnce(Response.json(old)).mockResolvedValueOnce(
+				Response.json({
+					...old,
+					...ask,
+					name_sort: 'yearly plan',
+					is_due: false,
+					probability: 0.5,
+					updated_time: 1,
+				}),
+			);
+			await expect(
+				call(id, { body: { id: old.id!, ...ask } }),
+			).resolves.toBeTruthy();
+			expect(
+				JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)).name_sort,
+			).toBe(ask.name ?? 'old');
+		}
 	});
 	// 3.2 and 6.2 of the reference show no links at all.
 	it.each<[string, Json]>([
