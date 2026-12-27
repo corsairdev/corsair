@@ -367,11 +367,11 @@ it('hides a value in JSON where it stands, and changes nothing else', () => {
 		log: HIDDEN,
 	});
 	const long = `[${`{"password":"${'x'.repeat(3000)}","id":9007199254740993},`.repeat(3000)}"${'\\n'.repeat(2_000_000)}"]`;
-	const started = Date.now();
+	const before = process.cpuUsage();
 	expect(hide({ log: long })).toEqual({
 		log: long.replace(/x{3000}/g, HIDDEN),
 	});
-	expect(Date.now() - started).toBeLessThan(5000);
+	expect(process.cpuUsage(before).user).toBeLessThan(5_000_000);
 });
 
 it('names the servers of a record and of a text', () => {
@@ -391,42 +391,51 @@ it('names the servers of a record and of a text', () => {
 	expect(servers('  host: db.test\n  user: bob')).toEqual(['host=db.test']);
 });
 
-it('takes no longer than the length of a text', () => {
-	const started = Date.now();
-	for (const text of [
-		'a'.repeat(100_000),
-		'a-'.repeat(50_000),
-		'password '.repeat(12_500),
-		'password:'.repeat(12_500),
-		'"'.repeat(100_000),
-		'https://'.repeat(12_500),
-		`password="${'x'.repeat(100_000)}`,
-		'curl -u '.repeat(12_500),
-		'mysql '.repeat(15_000),
-		'docker login '.repeat(10_000),
-		'password=x '.repeat(25_000),
-		'password=x;'.repeat(10_000),
-		'password=$a$ '.repeat(10_000),
-		'password: """a'.repeat(7_500),
-		"password='".repeat(10_000),
-		'key: [{('.repeat(12_500),
-		'name: a, value: b, '.repeat(5_000),
-		'- name: token\n'.repeat(7_500),
-		'name=token,a=b,'.repeat(7_500),
-		'password:\n'.repeat(10_000),
-		' '.repeat(100_000),
-		'\n'.repeat(100_000),
-		`password: a${' '.repeat(100_000)}b`,
-		`password: a${';'.repeat(100_000)}b`,
-		`{"a":1, "b":"${' '.repeat(100_000)}c"}`,
-		`https://${'.'.repeat(100_000)}a`,
-		'password: *a\na: &a b\n'.repeat(5_000),
-		'{password: x '.repeat(7_500),
-		'name: token, value: [{('.repeat(5_000),
-		'password: {a: '.repeat(5_000),
-	]) {
-		hide({ log: text });
-		hideText(text, undefined, true);
-	}
-	expect(Date.now() - started).toBeLessThan(8000);
+it('grows no faster than the length of a text', () => {
+	// The time this takes on its own: what other jobs use on a busy machine
+	// doesn't count, and a slow one is as slow for the short texts.
+	const cost = (scale: number) => {
+		const before = process.cpuUsage();
+		for (const text of [
+			'a'.repeat(25_000 * scale),
+			'a-'.repeat(12_500 * scale),
+			'password '.repeat(3_125 * scale),
+			'password:'.repeat(3_125 * scale),
+			'"'.repeat(25_000 * scale),
+			'https://'.repeat(3_125 * scale),
+			`password="${'x'.repeat(25_000 * scale)}`,
+			'curl -u '.repeat(3_125 * scale),
+			'mysql '.repeat(3_750 * scale),
+			'docker login '.repeat(2_500 * scale),
+			'password=x '.repeat(6_250 * scale),
+			'password=x;'.repeat(2_500 * scale),
+			'password=$a$ '.repeat(2_500 * scale),
+			'password: """a'.repeat(1_875 * scale),
+			"password='".repeat(2_500 * scale),
+			'key: [{('.repeat(3_125 * scale),
+			'name: a, value: b, '.repeat(1_250 * scale),
+			'- name: token\n'.repeat(1_875 * scale),
+			'name=token,a=b,'.repeat(1_875 * scale),
+			'password:\n'.repeat(2_500 * scale),
+			' '.repeat(25_000 * scale),
+			'\n'.repeat(25_000 * scale),
+			`password: a${' '.repeat(25_000 * scale)}b`,
+			`password: a${';'.repeat(25_000 * scale)}b`,
+			`{"a":1, "b":"${' '.repeat(25_000 * scale)}c"}`,
+			`https://${'.'.repeat(25_000 * scale)}a`,
+			'password: *a\na: &a b\n'.repeat(1_250 * scale),
+			'{password: x '.repeat(1_875 * scale),
+			'name: token, value: [{('.repeat(1_250 * scale),
+			'password: {a: '.repeat(1_250 * scale),
+		]) {
+			hide({ log: text });
+			hideText(text, undefined, true);
+		}
+		const { user, system } = process.cpuUsage(before);
+		return user + system;
+	};
+	cost(1); // the first run also compiles
+	const short = Math.min(cost(1), cost(1));
+	// Four times the text: 4 when time follows length, 16 when it follows its square.
+	expect(cost(4) / short).toBeLessThan(10);
 });
