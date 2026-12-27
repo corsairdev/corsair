@@ -132,17 +132,30 @@ export async function requestDigitalOceanOperation(
 	input: DigitalOceanEndpointInput,
 	route: DigitalOceanRoute,
 ) {
-	return makeDigitalOceanRequest(
-		resolvePath(route.path, input, route),
-		ctx.key,
-		{
+	const send = (key: string) =>
+		makeDigitalOceanRequest(resolvePath(route.path, input, route), key, {
 			method: route.method,
 			body: requestBody(route, input),
 			query: buildQuery(route, input),
 			// headers is optional unknown on DigitalOceanEndpointInput; callers pass string header maps.
 			headers: input.headers as Record<string, string> | undefined,
-		},
-	);
+		});
+	try {
+		return await send(ctx.key);
+	} catch (error) {
+		// Core renews a sign-in and repeats a read. A write is repeated here, once:
+		// DigitalOcean checks the token first, so a 401 means nothing ran.
+		const renew = (
+			ctx as DigitalOceanContext & { _refreshAuth?: () => Promise<string> }
+		)._refreshAuth;
+		if (
+			route.riskLevel === 'read' ||
+			!renew ||
+			!(error instanceof Error && 'status' in error && error.status === 401)
+		)
+			throw error;
+		return send(await renew());
+	}
 }
 
 export async function executeDigitalOceanOperation(
