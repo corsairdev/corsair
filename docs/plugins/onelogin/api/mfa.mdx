@@ -1,7 +1,7 @@
 ---
 title: "OneLogin API: Mfa"
 sidebarTitle: "Mfa"
-description: "OneLogin API reference for Mfa: 10 `onelogin.api.*` operations with input and output types."
+description: "OneLogin API reference for Mfa: 11 `onelogin.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -21,7 +21,7 @@ Check the code a person read out after mfa.sendChallenge. A wrong one is refused
 await corsair.onelogin.api.mfa.checkCode({
 	user_id: 'example-user-id',
 	challenge_id: 'example-challenge-id',
-	body: { otp: '123456' },
+	body: { otp: '123456', device_id: 'example-device-id' },
 });
 ```
 
@@ -38,7 +38,8 @@ await corsair.onelogin.api.mfa.checkCode({
 
 ```text
 {
-  otp: string
+  otp: string,
+  device_id?: number | string
 }
 ```
 </Accordion>
@@ -74,7 +75,7 @@ await corsair.onelogin.api.mfa.checkCode({
 
 `mfa.confirmEnrollment`
 
-Finish an enrolment with the code the person got. The factor works from then on.
+Finish an enrolment with the code the person got. The factor works from then on. A code is good for 2 minutes unless mfa.enroll said more in expires_in.
 
 **Risk:** `destructive`
 
@@ -141,14 +142,14 @@ await corsair.onelogin.api.mfa.confirmEnrollment({
 
 `mfa.enroll`
 
-Enrol a person in a factor. OneLogin can text, call or email them. verified true skips the check that the phone or mailbox is really theirs.
+Enrol a person in a factor that gets its code by text message or email. OneLogin sends it, and mfa.confirmEnrollment takes it. Give expires_in 900, because that call can wait for an approval. An authenticator app, OneLogin Protect and a phone call need mfa.enrollAndShow. verified true skips the check that the phone or mailbox is really theirs.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.onelogin.api.mfa.enroll({
 	user_id: 'example-user-id',
-	body: { factor_id: 999999999, display_name: 'Work phone' },
+	body: { factor_id: 999999999, display_name: 'Work phone', expires_in: 900 },
 });
 ```
 
@@ -199,6 +200,84 @@ await corsair.onelogin.api.mfa.enroll({
   type_display_name?: string | null,
   user_display_name?: string | null,
   expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrollAndShow
+
+`mfa.enrollAndShow`
+
+Enrol a person in an authenticator app, OneLogin Protect or a phone call, and show what they need to finish it in factor_data: the address behind the QR code, or the number to type into the phone. Whoever has it can set up the factor in their place, so give it to this person only. mfa.getEnrollment shows when they are done. An authenticator app also needs its first code in mfa.confirmEnrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mfa.enrollAndShow({
+	user_id: 'example-user-id',
+	body: { factor_id: 999999999, display_name: 'Authenticator', expires_in: 900 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  factor_id: number,
+  display_name: string,
+  verified?: boolean,
+  expires_in?: number,
+  redirect_to?: string,
+  custom_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null,
+  factor_data?: {
+    verification_token?: string | null,
+    totp_url?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null,
+  factor_data?: {
+    verification_token?: string | null,
+    totp_url?: string | null
+  } | null
 }[]
 ```
 </Accordion>
@@ -438,7 +517,7 @@ await corsair.onelogin.api.mfa.removeDevice({ user_id: 'example-user-id', device
 
 `mfa.sendChallenge`
 
-Ask a person to prove who they are: OneLogin sends a code or a prompt to their device.
+Ask a person to prove who they are: OneLogin sends a code or a prompt to their device. A phone call asks them to type a number that is not shown here, so take another device.
 
 **Risk:** `destructive`
 

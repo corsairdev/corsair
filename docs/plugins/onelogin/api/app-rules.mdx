@@ -21,13 +21,13 @@ Create an app rule. appRules.listConditions and appRules.listActions show what i
 await corsair.onelogin.api.appRules.create({
 	app_id: 'example-app-id',
 	body: {
-		name: 'Give support a licence',
+		name: 'Support team gets the support apps',
 		match: 'all',
-		enabled: true,
+		enabled: false,
 		position: null,
-		conditions: [{ source: 'last_login', operator: '>', value: '90' }],
+		conditions: [{ source: 'member_of', operator: '~', value: 'CN=Support' }],
 		actions: [{
-			action: 'set_role',
+			action: 'add_role',
 			value: ['345678'],
 		}],
 	},
@@ -184,6 +184,8 @@ await corsair.onelogin.api.appRules.list({ app_id: '928532' });
 |------|------|----------|-------------|
 | `app_id` | `number \| string` | Yes | — |
 | `enabled` | `boolean` | No | — |
+| `has_condition_type` | `builtin \| custom \| none` | No | none finds the ones without a condition, which fit everybody. |
+| `has_condition` | `string` | No | Only the ones with this condition, such as member_of:*. |
 
 
 
@@ -262,7 +264,7 @@ List the values an action can set.
 **Risk:** `read`
 
 ```ts
-await corsair.onelogin.api.appRules.listActionValues({ app_id: '928532', action: 'set_role' });
+await corsair.onelogin.api.appRules.listActionValues({ app_id: '928532', action: 'add_role' });
 ```
 
 **Input**
@@ -446,13 +448,13 @@ await corsair.onelogin.api.appRules.update({
 	app_id: 'example-app-id',
 	rule_id: 'example-rule-id',
 	body: {
-		name: 'Give support a licence',
+		name: 'Support team gets the support apps',
 		match: 'all',
-		enabled: true,
+		enabled: false,
 		position: null,
-		conditions: [{ source: 'last_login', operator: '>', value: '90' }],
+		conditions: [{ source: 'member_of', operator: '~', value: 'CN=Support' }],
 		actions: [{
-			action: 'set_role',
+			action: 'add_role',
 			value: ['345678'],
 		}],
 	},

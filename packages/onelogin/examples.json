@@ -318,6 +318,27 @@
       }
     ],
     [
+      "mfa.checkCode",
+      {
+        "user_id": "87735981",
+        "challenge_id": "afc1a96d-2006-452a-a484-b2d084b00d76",
+        "body": {
+          "otp": "123456"
+        }
+      }
+    ],
+    [
+      "mfa.checkCode",
+      {
+        "user_id": "87735981",
+        "challenge_id": "afc1a96d-2006-452a-a484-b2d084b00d76",
+        "body": {
+          "otp": "123456",
+          "device_id": "98765"
+        }
+      }
+    ],
+    [
       "reports.emailResult",
       {
         "report_id": "4711",
@@ -386,7 +407,7 @@
           "type": "pre-authentication",
           "function": "{{base64Function}}",
           "disabled": false,
-          "runtime": "nodejs",
+          "runtime": "nodejs22.x",
           "retries": 0,
           "timeout": 1,
           "options": {
@@ -411,12 +432,12 @@
     [
       "hooks.update",
       {
-        "hook_id": "d360aded-6063-4c60-8add-45f32772ff71",
+        "hook_id": "h1",
         "body": {
           "type": "pre-authentication",
           "function": "{{base64Function}}",
           "disabled": false,
-          "runtime": "nodejs18.x",
+          "runtime": "nodejs22.x",
           "retries": 0,
           "timeout": 1,
           "options": {
@@ -897,20 +918,20 @@
       {
         "app_id": "example-app-id",
         "body": {
-          "name": "Give support a licence",
+          "name": "Support team gets the support apps",
           "match": "all",
-          "enabled": true,
+          "enabled": false,
           "position": null,
           "conditions": [
             {
-              "source": "last_login",
-              "operator": ">",
-              "value": "90"
+              "source": "member_of",
+              "operator": "~",
+              "value": "CN=Support"
             }
           ],
           "actions": [
             {
-              "action": "set_role",
+              "action": "add_role",
               "value": ["345678"]
             }
           ]
@@ -923,20 +944,20 @@
         "app_id": "example-app-id",
         "rule_id": "example-rule-id",
         "body": {
-          "name": "Give support a licence",
+          "name": "Support team gets the support apps",
           "match": "all",
-          "enabled": true,
+          "enabled": false,
           "position": null,
           "conditions": [
             {
-              "source": "last_login",
-              "operator": ">",
-              "value": "90"
+              "source": "member_of",
+              "operator": "~",
+              "value": "CN=Support"
             }
           ],
           "actions": [
             {
-              "action": "set_role",
+              "action": "add_role",
               "value": ["345678"]
             }
           ]
@@ -961,20 +982,20 @@
       "mappings.create",
       {
         "body": {
-          "name": "Give support a licence",
+          "name": "Support team gets the support apps",
           "match": "all",
-          "enabled": true,
+          "enabled": false,
           "position": null,
           "conditions": [
             {
-              "source": "last_login",
-              "operator": ">",
-              "value": "90"
+              "source": "member_of",
+              "operator": "~",
+              "value": "CN=Support"
             }
           ],
           "actions": [
             {
-              "action": "set_role",
+              "action": "add_role",
               "value": ["345678"]
             }
           ]
@@ -986,20 +1007,20 @@
       {
         "mapping_id": "example-mapping-id",
         "body": {
-          "name": "Give support a licence",
+          "name": "Support team gets the support apps",
           "match": "all",
-          "enabled": true,
+          "enabled": false,
           "position": null,
           "conditions": [
             {
-              "source": "last_login",
-              "operator": ">",
-              "value": "90"
+              "source": "member_of",
+              "operator": "~",
+              "value": "CN=Support"
             }
           ],
           "actions": [
             {
-              "action": "set_role",
+              "action": "add_role",
               "value": ["345678"]
             }
           ]
@@ -1056,7 +1077,19 @@
         "user_id": "example-user-id",
         "body": {
           "factor_id": 999999999,
-          "display_name": "Work phone"
+          "display_name": "Work phone",
+          "expires_in": 900
+        }
+      }
+    ],
+    [
+      "mfa.enrollAndShow",
+      {
+        "user_id": "example-user-id",
+        "body": {
+          "factor_id": 999999999,
+          "display_name": "Authenticator",
+          "expires_in": 900
         }
       }
     ],
@@ -1092,7 +1125,8 @@
         "user_id": "example-user-id",
         "challenge_id": "example-challenge-id",
         "body": {
-          "otp": "123456"
+          "otp": "123456",
+          "device_id": "example-device-id"
         }
       }
     ],
@@ -1221,7 +1255,7 @@
           "type": "pre-authentication",
           "function": "ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=",
           "disabled": true,
-          "runtime": "nodejs18.x",
+          "runtime": "nodejs22.x",
           "timeout": 1,
           "retries": 0,
           "env_vars": ["API_KEY"],
@@ -1239,7 +1273,7 @@
           "type": "pre-authentication",
           "function": "ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=",
           "disabled": true,
-          "runtime": "nodejs18.x",
+          "runtime": "nodejs22.x",
           "timeout": 1,
           "retries": 0,
           "env_vars": ["API_KEY"],
@@ -2813,6 +2847,64 @@
       ]
     ],
     [
+      "mfa.enrollAndShow",
+      [
+        {
+          "id": "a89ea78d-59fd-4ec2-8b62-b6796ff9e7b3",
+          "status": "pending",
+          "auth_factor_name": "SMS",
+          "type_display_name": "OneLogin SMS",
+          "user_display_name": "OneLogin SMS",
+          "expires_at": "2020-07-21T17:27:34Z"
+        }
+      ]
+    ],
+    [
+      "mfa.enrollAndShow",
+      [
+        {
+          "id": "500b41d2-4c6d-4fb3-928b-44d8c0afa19b",
+          "status": "pending",
+          "auth_factor_name": "OneLogin Voice",
+          "type_display_name": "OneLogin Voice",
+          "user_display_name": "OneLogin Voice",
+          "expires_at": "2020-07-21T18:11:54Z",
+          "factor_data": {
+            "verification_token": "144613"
+          }
+        }
+      ]
+    ],
+    [
+      "mfa.enrollAndShow",
+      [
+        {
+          "id": "83bf1253-2011-4f75-aa67-c100330156f5",
+          "status": "pending",
+          "auth_factor_name": "OneLogin Email",
+          "type_display_name": "OneLogin Email",
+          "user_display_name": "OneLogin Email",
+          "expires_at": "2020-07-21T18:14:09Z"
+        }
+      ]
+    ],
+    [
+      "mfa.enrollAndShow",
+      [
+        {
+          "id": "922f6f3b-424a-43eb-aafb-3f45596f0fc5",
+          "status": "pending",
+          "auth_factor_name": "Google Authenticator",
+          "type_display_name": "Authenticator",
+          "user_display_name": "Authenticator",
+          "factor_data": {
+            "verification_token": "d5j3sck2s7hh3nxzkxj5p7nt5yk2a75d",
+            "totp_url": "otpauth://totp/brandon.simons%2Badmin%40onelogin.com?secret=d5j3sck2s7hh3nxzkxj5p7nt5yk2a75d&issuer=bsimons"
+          }
+        }
+      ]
+    ],
+    [
       "mfa.confirmEnrollment",
       [
         {
@@ -3389,34 +3481,6 @@
       {
         "name": "UnprocessableEntityError",
         "message": "instance.function does not match pattern \"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$\""
-      }
-    ],
-    [
-      "hooks.listLogs",
-      {
-        "items": [
-          {
-            "request_id": "54dfe2d2-5124-47f6-9343-ebd33e65eb14",
-            "correlation_id": "a915055b-2a07-4440-83c5-3f8bcad80d8f",
-            "created_at": "2020-10-19T20:03:07.610Z",
-            "events": [
-              "2020-10-19T20:03:07.579Z\t8b2319a4-0d2f-44f8-917f-51afe1d36086\tINFO\t{",
-              "  user: {",
-              "    user_identifier: 'sam@onelogin.com',",
-              "    policy_id: 129314",
-              "  },",
-              "  device: {",
-              "    user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/85.0.4183.121 Safari/537.36',",
-              "    is_mobile: false",
-              "  },",
-              "  location: { ip: '114.23.220.238', country_code: 'NZ' },",
-              "  correlation_id: 'a915055b-2a07-4440-83c5-3f8bcad80d8f',",
-              "  request_id: '54dfe2d2-5124-47f6-9343-ebd33e65eb14'",
-              "}",
-              ""
-            ]
-          }
-        ]
       }
     ],
     [

@@ -35,11 +35,13 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and the pattern of its value. One is enough. */
 	says?: Readonly<Record<string, string>>;
-	/** The list a finished delete answers with, empty or not. */
+	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
+	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
+	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -54,6 +56,12 @@ export type Route = {
 	urlencoded?: true;
 	/** The page a list is on comes in the headers. They go into the reply, beside the items. */
 	paged?: true;
+	/** The scopes that allow it, one of them is enough. From the page of the call. */
+	scopes: string;
+	/** Checks a code. A 401 can be a wrong one, so it is never sent again. This call makes a new one. */
+	code?: string;
+	/** The reply repeats the list of IDs that was sent, also an empty one. */
+	sameIds?: true;
 	/** The input field with filters by custom attribute. Each goes out as custom_attributes.<name>. */
 	attributes?: string;
 	/** The reply is a file. */
@@ -92,6 +100,7 @@ export const routes = {
 			'List people, or find them by email, name, app or your own ID. A * stands for any text, such as *@example.com. updated_since gives only those who changed.',
 		csv: ['user_ids', 'fields'],
 		paged: true,
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 		attributes: 'custom_attribute',
 	},
 	'users.get': {
@@ -101,6 +110,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read one person with status, group, roles and custom attributes. status 1 is active, 2 suspended, 3 locked, 7 waits for a password.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'users.create': {
 		method: 'POST',
@@ -109,6 +119,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a person. OneLogin sends no invitation: users.sendInvite does that, and until they set a password they cannot sign in. Mappings can give them roles, and roles give access to apps.',
+		scopes: 'Manage Users or Manage All',
 		tells: ['id'],
 	},
 	'users.update': {
@@ -117,7 +128,8 @@ export const routes = {
 		query: ['mappings'],
 		riskLevel: 'destructive',
 		description:
-			'Change a person. Fields you leave out stay. Mappings run on every change, so even a new department can give or take roles and with them access to apps. status 2 suspends them. For roles use users.addRoles and users.removeRoles. Passwords are not taken here: users.sendInvite lets the person set one.',
+			'Change a person. Fields you leave out stay. Mappings run on every change, so even a new department can give or take roles and with them access to apps. status 2 suspends them, and an app with provisioning can suspend or delete their account there too. A new email address can hand the account over: password resets most likely go there, so make sure that the mailbox is theirs. For roles use users.addRoles and users.removeRoles. Passwords are not taken here: users.sendInvite lets the person set one.',
+		scopes: 'Manage Users or Manage All',
 		tells: ['id'],
 	},
 	'users.delete': {
@@ -126,8 +138,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a person. They can no longer sign in to any app through OneLogin. It cannot be undone.',
+			'Delete a person. They can no longer sign in to any app through OneLogin. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage Users or Manage All',
 	},
 	'users.unlock': {
 		method: 'POST',
@@ -136,6 +149,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Unlock a person who was locked out.',
 		says: { message: 'user unlocked' },
+		scopes: 'Manage All',
 	},
 	'users.lock': {
 		method: 'PUT',
@@ -145,6 +159,7 @@ export const routes = {
 		description:
 			'Lock a person out for some minutes. 0 locks them for as long as their policy says, or until someone unlocks them when they have no policy.',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage All',
 	},
 	'users.logOut': {
 		method: 'PUT',
@@ -154,6 +169,7 @@ export const routes = {
 		description:
 			'End the OneLogin session of a person. Apps they opened before stay open.',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage Users or Manage All',
 	},
 	'users.logOutMany': {
 		method: 'POST',
@@ -163,6 +179,7 @@ export const routes = {
 		description:
 			'End the OneLogin sessions of many people at once. role_id, group_id and status narrow it down together. all true logs out everybody in the account and takes no filter.',
 		says: { message: '\\d+ users? logged out|no matching users found' },
+		scopes: 'Manage Users or Manage All',
 	},
 	'users.setState': {
 		method: 'PUT',
@@ -172,6 +189,7 @@ export const routes = {
 		description:
 			'Set the approval of a person: 0 unapproved, 1 approved, 2 rejected, 3 unlicensed. Only this call takes a person out of 3.',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage All',
 	},
 	'users.addRoles': {
 		method: 'PUT',
@@ -181,6 +199,7 @@ export const routes = {
 		description:
 			'Give a person roles. They get access to every app of these roles at once.',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage Users or Manage All',
 	},
 	'users.removeRoles': {
 		method: 'PUT',
@@ -188,8 +207,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take roles from a person, and with them the access to their apps. Roles that came from a mapping or from provisioning stay.',
+			'Take roles from a person, and with them the access to their apps. Roles that came from a mapping or from provisioning stay. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage All',
 	},
 	'users.sendInvite': {
 		method: 'POST',
@@ -199,6 +219,7 @@ export const routes = {
 		description:
 			'Email a person a link to set their password. The address has to be written with the same capital letters as in OneLogin. personal_email sends it somewhere else: whoever reads that mailbox can take over the account, so make sure that it is theirs.',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage All',
 	},
 	'users.listApps': {
 		method: 'GET',
@@ -207,6 +228,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the apps a person can open. ignore_visibility true adds the ones that are hidden in the portal.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'users.listPrivileges': {
 		method: 'GET',
@@ -215,6 +237,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the admin privileges given to a person directly. This needs the Delegated Administration feature.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'users.listEffectivePrivileges': {
 		method: 'GET',
@@ -223,6 +246,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List all admin privileges of a person, also the ones that come from roles. This needs the Delegated Administration feature.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'users.listCustomAttributes': {
 		method: 'GET',
@@ -231,6 +255,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the custom attributes a person can have. The values are in users.get.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'users.getCustomAttribute': {
 		method: 'GET',
@@ -238,6 +263,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one custom attribute definition.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'users.createCustomAttribute': {
 		method: 'POST',
@@ -246,6 +272,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add a custom attribute, so that people can have a value for it.',
+		scopes: 'Manage Users or Manage All',
 		tells: ['id'],
 	},
 	'users.updateCustomAttribute': {
@@ -255,6 +282,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Rename a custom attribute. Mappings and app parameters use the shortname, so changing that can break them.',
+		scopes: 'Manage Users or Manage All',
 		tells: ['id'],
 	},
 	'users.deleteCustomAttribute': {
@@ -265,6 +293,7 @@ export const routes = {
 		description:
 			'Delete a custom attribute with the values of everybody. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage Users or Manage All',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -274,6 +303,7 @@ export const routes = {
 		description:
 			'List the groups. A group decides which security policy its members have.',
 		paged: true,
+		scopes: 'Read All or Manage All',
 	},
 	'groups.get': {
 		method: 'GET',
@@ -281,6 +311,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one group with its policy, members and admins.',
+		scopes: 'Read All or Manage All',
 	},
 	'groups.create': {
 		method: 'POST',
@@ -289,6 +320,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a group without members. users.update puts people into it with group_id.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'groups.update': {
@@ -298,6 +330,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Rename a group or give it another security policy, which counts for all members at once. Fields you leave out stay.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'groups.delete': {
@@ -308,6 +341,7 @@ export const routes = {
 		description:
 			'Delete a group. The members stay, but lose the policy of the group. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'roles.list': {
 		method: 'GET',
@@ -317,6 +351,7 @@ export const routes = {
 		description: 'List the roles. A role gives its members access to its apps.',
 		csv: ['fields'],
 		paged: true,
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'roles.get': {
 		method: 'GET',
@@ -325,6 +360,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read one role. Its apps, users and admins have calls of their own.',
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'roles.create': {
 		method: 'POST',
@@ -332,6 +368,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Create a role. Its users get access to its apps at once.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'roles.rename': {
@@ -341,6 +378,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Rename a role. Mappings of other tools that go by the name can stop working.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'roles.delete': {
@@ -349,8 +387,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a role. Its members lose the access it gave them. It cannot be undone.',
+			'Delete a role. Its members lose the access it gave them. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'roles.listApps': {
 		method: 'GET',
@@ -360,6 +399,7 @@ export const routes = {
 		description:
 			'List the apps of a role. assigned false lists the ones it does not have.',
 		paged: true,
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'roles.setApps': {
 		method: 'PUT',
@@ -367,7 +407,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the apps of a role with this list. Apps that are not in it are taken from all members. Read roles.listApps first and send the whole list.',
+			'Replace the apps of a role with this list. Apps that are not in it are taken from all members. Read roles.listApps first and send the whole list. An empty list takes all of them away. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
+		sameIds: true,
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'roles.listUsers': {
@@ -378,6 +420,7 @@ export const routes = {
 		description:
 			'List the members of a role. include_unassigned true adds everybody else, with assigned false.',
 		paged: true,
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'roles.addUsers': {
 		method: 'POST',
@@ -385,6 +428,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Add people to a role. They get access to its apps at once.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'roles.removeUsers': {
@@ -393,8 +437,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take people out of a role, and with it the access to its apps.',
+			'Take people out of a role, and with it the access to its apps. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'roles.listAdmins': {
 		method: 'GET',
@@ -403,6 +448,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'List the people who may manage a role.',
 		paged: true,
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'roles.addAdmins': {
 		method: 'POST',
@@ -411,6 +457,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let people manage a role: they can add and remove its members.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'roles.removeAdmins': {
@@ -420,6 +467,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Take the right to manage a role from people.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'apps.list': {
 		method: 'GET',
@@ -430,6 +478,7 @@ export const routes = {
 			'List the apps of the account. A name can hold *, such as workday*. auth_method: 0 password, 1 OpenID, 2 SAML, 3 API, 4 Google, 6 forms, 7 WS-Fed, 8 OpenID Connect.',
 		hide: ['*.sso.client_secret'],
 		paged: true,
+		scopes: 'Read All or Manage All',
 	},
 	'apps.get': {
 		method: 'GET',
@@ -439,6 +488,7 @@ export const routes = {
 		description:
 			'Read one app with its sign-in settings, roles and parameters. A client secret is not shown.',
 		hide: ['sso.client_secret'],
+		scopes: 'Read All or Manage All',
 	},
 	'apps.create': {
 		method: 'POST',
@@ -447,6 +497,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add an app from a connector of connectors.list. Nobody can open it before a role has it. An OpenID Connect app comes back with its client secret, which apps.get does not show again.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'apps.update': {
@@ -457,6 +508,7 @@ export const routes = {
 		description:
 			'Change an app. Fields you leave out stay. A wrong redirect address or sign-in setting stops everybody from opening it. A new name under parameters adds a parameter.',
 		hide: ['sso.client_secret'],
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'apps.delete': {
@@ -467,6 +519,7 @@ export const routes = {
 		description:
 			'Delete an app. Nobody can open it through OneLogin any more, and its settings are gone. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'apps.deleteParameter': {
 		method: 'DELETE',
@@ -476,6 +529,7 @@ export const routes = {
 		description:
 			'Delete a parameter that was added to an app. Its value is no longer sent when people sign in. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'apps.listUsers': {
 		method: 'GET',
@@ -484,6 +538,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'List the people who can open an app.',
 		paged: true,
+		scopes: 'Read All or Manage All',
 	},
 	'connectors.list': {
 		method: 'GET',
@@ -493,14 +548,16 @@ export const routes = {
 		description:
 			'List the connectors in the catalog of OneLogin, which apps are made from. A name can hold *.',
 		paged: true,
+		scopes: 'Manage All',
 	},
 	'appRules.list': {
 		method: 'GET',
 		path: '/api/2/apps/{app_id}/rules',
-		query: ['enabled'],
+		query: ['enabled', 'has_condition_type', 'has_condition'],
 		riskLevel: 'read',
 		description:
 			'List the rules of an app, which set roles, groups or values for its users. Only the ones that are on come back: enabled false lists the ones that are off.',
+		scopes: 'Manage All',
 	},
 	'appRules.get': {
 		method: 'GET',
@@ -508,6 +565,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read an app rule with its conditions and actions.',
+		scopes: 'Manage All',
 	},
 	'appRules.create': {
 		method: 'POST',
@@ -516,6 +574,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create an app rule. appRules.listConditions and appRules.listActions show what it can look at and do. Rules only run when a person changes or when somebody reapplies the mappings in OneLogin, not at once.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'appRules.update': {
@@ -525,6 +584,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace an app rule. OneLogin needs all of it each time, so read it first and send it back whole. Rules only run when a person changes or when somebody reapplies the mappings in OneLogin, not at once.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'appRules.delete': {
@@ -535,6 +595,7 @@ export const routes = {
 		description:
 			'Delete an app rule. What it did to people before stays. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'appRules.sort': {
 		method: 'PUT',
@@ -543,6 +604,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Set the order in which they run. Send the IDs of all of them, or OneLogin refuses it.',
+		scopes: 'Manage All',
 	},
 	'appRules.listConditions': {
 		method: 'GET',
@@ -550,6 +612,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List what a condition can look at.',
+		scopes: 'Manage All',
 	},
 	'appRules.listOperators': {
 		method: 'GET',
@@ -557,6 +620,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the operators for something a condition can look at.',
+		scopes: 'Manage All',
 	},
 	'appRules.listConditionValues': {
 		method: 'GET',
@@ -565,6 +629,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the values for something a condition can look at. Empty when any text will do.',
+		scopes: 'Manage All',
 	},
 	'appRules.listActions': {
 		method: 'GET',
@@ -572,6 +637,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List what an action can do.',
+		scopes: 'Manage All',
 	},
 	'appRules.listActionValues': {
 		method: 'GET',
@@ -579,14 +645,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the values an action can set.',
+		scopes: 'Manage All',
 	},
 	'mappings.list': {
 		method: 'GET',
 		path: '/api/2/mappings',
-		query: ['enabled'],
+		query: ['enabled', 'has_condition_type', 'has_condition'],
 		riskLevel: 'read',
 		description:
 			'List the user mappings, which set role, group or status of people by their attributes. Only the ones that are on come back: enabled false lists the ones that are off.',
+		scopes: 'Manage All',
 	},
 	'mappings.get': {
 		method: 'GET',
@@ -594,6 +662,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read a user mapping with its conditions and actions.',
+		scopes: 'Manage All',
 	},
 	'mappings.create': {
 		method: 'POST',
@@ -601,7 +670,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can change role, group or status of everybody it fits, and with them their access.',
+			'Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. Nothing happens at once: a mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Save it with enabled false first, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'mappings.update': {
@@ -610,7 +680,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can change role, group or status of everybody it fits, and with them their access.',
+			'Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. Nothing happens at once: a mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Save it with enabled false first, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'mappings.delete': {
@@ -621,6 +692,7 @@ export const routes = {
 		description:
 			'Delete a user mapping. What it did to people before stays. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'mappings.sort': {
 		method: 'PUT',
@@ -629,6 +701,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Set the order in which they run. Send the IDs of all of them, or OneLogin refuses it.',
+		scopes: 'Manage All',
 	},
 	'mappings.listConditions': {
 		method: 'GET',
@@ -636,6 +709,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List what a condition can look at.',
+		scopes: 'Manage All',
 	},
 	'mappings.listOperators': {
 		method: 'GET',
@@ -643,6 +717,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the operators for something a condition can look at.',
+		scopes: 'Manage All',
 	},
 	'mappings.listConditionValues': {
 		method: 'GET',
@@ -651,6 +726,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the values for something a condition can look at. Empty when any text will do.',
+		scopes: 'Manage All',
 	},
 	'mappings.listActions': {
 		method: 'GET',
@@ -658,6 +734,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List what an action can do.',
+		scopes: 'Manage All',
 	},
 	'mappings.listActionValues': {
 		method: 'GET',
@@ -665,6 +742,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the values an action can set.',
+		scopes: 'Manage All',
 	},
 	'mappings.test': {
 		method: 'POST',
@@ -672,7 +750,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Check for some people whether a mapping would apply to them. Nothing is changed.',
+			'Check for some people whether a saved mapping would apply to them, also one that is off. Nothing is changed.',
+		scopes: 'Manage All',
 	},
 	'policies.list': {
 		method: 'GET',
@@ -681,6 +760,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the security policies, in short. policies.get shows the settings.',
+		scopes: 'Read All or Manage All',
 	},
 	'policies.get': {
 		method: 'GET',
@@ -689,6 +769,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read one security policy with its settings. Settings of the other kind are missing, which does not mean that they are off.',
+		scopes: 'Read All or Manage All',
 	},
 	'policies.create': {
 		method: 'POST',
@@ -696,8 +777,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a security policy. It counts for nobody before a person, a group or an app gets it. This needs the Custom Security Policies feature.',
-		tells: ['data'],
+			'Create a security policy. It counts for nobody before a person, a group or an app gets it. These take the second factor away from everybody who has the policy: otp_auth_enabled false, an empty authentication_factor_ids, and ip_addresses, where nobody is asked for one. password_redirect_url sends people to that address to type a new password. This needs the Custom Security Policies feature.',
+		tells: ['data.0.id'],
+		scopes: 'Manage All',
 	},
 	'policies.update': {
 		method: 'PUT',
@@ -705,8 +787,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a security policy for everybody who has it, at once. Fields you leave out stay, but a list you send replaces the saved one. An IP restriction or a factor nobody has can lock people out, so check it first.',
-		tells: ['data'],
+			'Change a security policy for everybody who has it, at once. Fields you leave out stay, but a list you send replaces the saved one. An IP restriction or a factor nobody has can lock people out, so check it first. These take the second factor away from everybody who has the policy: otp_auth_enabled false, an empty authentication_factor_ids, and ip_addresses, where nobody is asked for one. password_redirect_url sends people to that address to type a new password.',
+		tells: ['data.0.id'],
+		scopes: 'Manage All',
 	},
 	'policies.setDefault': {
 		method: 'PUT',
@@ -714,8 +797,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Make a user policy the default. It counts at once for everybody without a policy of their own, so a strict one can lock them out.',
-		tells: ['data'],
+			'Make a user policy the default. It counts at once for everybody without a policy of their own, so a strict one can lock them out, and one without a second factor leaves them with the password alone. Read it first with policies.get.',
+		tells: ['data.0.id'],
+		scopes: 'Manage All',
 	},
 	'policies.delete': {
 		method: 'DELETE',
@@ -725,6 +809,7 @@ export const routes = {
 		description:
 			'Delete a security policy. People, groups and apps that had it fall back to the default one. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'mfa.listFactors': {
 		method: 'GET',
@@ -733,6 +818,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the kinds of second factor that are set up for the account. Their IDs go into a policy.',
+		scopes: 'Read All or Manage All',
 	},
 	'mfa.listAvailable': {
 		method: 'GET',
@@ -740,6 +826,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the factors a person can still enrol in.',
+		scopes: 'Manage All',
 	},
 	'mfa.listDevices': {
 		method: 'GET',
@@ -747,6 +834,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the factors a person has enrolled in.',
+		scopes: 'Manage Users or Manage All',
 	},
 	'mfa.enroll': {
 		method: 'POST',
@@ -754,9 +842,20 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Enrol a person in a factor. OneLogin can text, call or email them. verified true skips the check that the phone or mailbox is really theirs.',
+			'Enrol a person in a factor that gets its code by text message or email. OneLogin sends it, and mfa.confirmEnrollment takes it. Give expires_in 900, because that call can wait for an approval. An authenticator app, OneLogin Protect and a phone call need mfa.enrollAndShow. verified true skips the check that the phone or mailbox is really theirs.',
 		hide: ['*.factor_data', 'factor_data'],
 		tells: ['id'],
+		scopes: 'Manage All',
+	},
+	'mfa.enrollAndShow': {
+		method: 'POST',
+		path: '/api/2/mfa/users/{user_id}/registrations',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Enrol a person in an authenticator app, OneLogin Protect or a phone call, and show what they need to finish it in factor_data: the address behind the QR code, or the number to type into the phone. Whoever has it can set up the factor in their place, so give it to this person only. mfa.getEnrollment shows when they are done. An authenticator app also needs its first code in mfa.confirmEnrollment.',
+		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'mfa.confirmEnrollment': {
 		method: 'PUT',
@@ -764,8 +863,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Finish an enrolment with the code the person got. The factor works from then on.',
+			'Finish an enrolment with the code the person got. The factor works from then on. A code is good for 2 minutes unless mfa.enroll said more in expires_in.',
 		tells: ['id'],
+		code: 'mfa.enroll',
+		scopes: 'Manage All',
 	},
 	'mfa.getEnrollment': {
 		method: 'GET',
@@ -774,6 +875,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'See whether a person has confirmed an enrolment by phone call or app. The status goes from pending to accepted.',
+		scopes: 'Manage All',
 	},
 	'mfa.removeDevice': {
 		method: 'DELETE',
@@ -783,6 +885,7 @@ export const routes = {
 		description:
 			'Remove a factor from a person. Without another one they may sign in with the password alone or have to enrol again, as their policy says. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'mfa.sendChallenge': {
 		method: 'POST',
@@ -790,9 +893,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask a person to prove who they are: OneLogin sends a code or a prompt to their device.',
+			'Ask a person to prove who they are: OneLogin sends a code or a prompt to their device. A phone call asks them to type a number that is not shown here, so take another device.',
 		hide: ['*.factor_data', 'factor_data'],
 		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'mfa.checkCode': {
 		method: 'PUT',
@@ -801,7 +905,9 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Check the code a person read out after mfa.sendChallenge. A wrong one is refused.',
+		code: 'mfa.sendChallenge',
 		says: { 'status.error': 'false' },
+		scopes: 'Manage All',
 	},
 	'mfa.getChallenge': {
 		method: 'GET',
@@ -810,6 +916,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'See whether a person has answered a prompt or call after mfa.sendChallenge.',
+		scopes: 'Manage All',
 	},
 	'hardwareTokens.list': {
 		method: 'GET',
@@ -819,6 +926,7 @@ export const routes = {
 		description:
 			'List the hardware tokens of the account. Their seeds are never shown.',
 		paged: true,
+		scopes: 'Manage Users or Manage All',
 	},
 	'hardwareTokens.get': {
 		method: 'GET',
@@ -826,6 +934,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one hardware token.',
+		scopes: 'Manage All',
 	},
 	'hardwareTokens.delete': {
 		method: 'DELETE',
@@ -835,6 +944,7 @@ export const routes = {
 		description:
 			'Delete a hardware token. A person who uses it can no longer sign in with it. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'events.list': {
 		method: 'GET',
@@ -863,6 +973,7 @@ export const routes = {
 		description:
 			'Search what happened in the account, newest first: sign-ins, changes, failures. Filter by type, person, app, time, IP address or risk. A window from since to until can span 365 days.',
 		csv: ['event_type_id'],
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'events.get': {
 		method: 'GET',
@@ -870,6 +981,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one event.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'events.listTypes': {
 		method: 'GET',
@@ -877,6 +989,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the kinds of event with their IDs.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'reports.list': {
 		method: 'GET',
@@ -886,6 +999,7 @@ export const routes = {
 		description:
 			'List the saved reports of the account. All report calls need an API credential that a super user made.',
 		paged: true,
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'reports.run': {
 		method: 'POST',
@@ -894,6 +1008,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Run a saved report and read its rows. OneLogin stops after 20 seconds: a large report has to go by email with reports.emailResult.',
+		scopes: 'Read Users, Read All or Manage All',
 	},
 	'reports.emailResult': {
 		method: 'POST',
@@ -908,6 +1023,7 @@ export const routes = {
 			message:
 				'(?!.*\\b(?:not|error|fail|unable|denied|invalid)).*(?:report|email|sent|queued|success|accepted|started|running).*',
 		},
+		scopes: 'Manage All',
 	},
 	'riskRules.list': {
 		method: 'GET',
@@ -915,6 +1031,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the rules for the risk score of a sign-in.',
+		scopes: 'Read All or Manage All',
 	},
 	'riskRules.get': {
 		method: 'GET',
@@ -922,6 +1039,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one risk rule.',
+		scopes: 'Read All or Manage All',
 	},
 	'riskRules.create': {
 		method: 'POST',
@@ -930,6 +1048,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Raise or lower the risk score of sign-ins from some addresses or countries. A high score can make OneLogin ask for a factor or refuse the sign-in. It can take 10 minutes to count.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'riskRules.update': {
@@ -939,6 +1058,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a risk rule. Fields you leave out stay, but filters replaces the saved list. It can take 10 minutes to count.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'riskRules.delete': {
@@ -948,6 +1068,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete a risk rule. Sign-ins it stopped can work again. It can take 10 minutes to count. It cannot be undone.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'riskRules.getScores': {
@@ -957,6 +1078,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Count the sign-ins by risk, from minimal to very high. Without dates it covers the last 30 days, and no more than 90 days back.',
+		scopes: 'Read All or Manage All',
 	},
 	'privileges.list': {
 		method: 'GET',
@@ -965,6 +1087,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the admin privileges that were defined. This needs the Delegated Administration feature.',
+		scopes: 'Read All or Manage All',
 	},
 	'privileges.get': {
 		method: 'GET',
@@ -973,6 +1096,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read one admin privilege. This needs the Delegated Administration feature.',
+		scopes: 'Read All or Manage All',
 	},
 	'privileges.create': {
 		method: 'POST',
@@ -980,7 +1104,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Define an admin privilege. It gives nobody anything before a role or a person gets it. This needs the Delegated Administration feature.',
+			'Define an admin privilege. It gives nobody anything before a role or a person gets it. * as action and scope makes a super user of everybody who does. This needs the Delegated Administration feature.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'privileges.update': {
@@ -989,7 +1114,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace an admin privilege. Everybody who has it gets the new rights at once. This needs the Delegated Administration feature.',
+			'Replace an admin privilege. Everybody who has it gets the new rights at once. * as action and scope makes them super users. This needs the Delegated Administration feature.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'privileges.delete': {
@@ -1000,6 +1126,7 @@ export const routes = {
 		description:
 			'Delete an admin privilege. Everybody who had it loses the rights. It cannot be undone. This needs the Delegated Administration feature.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'privileges.listRoles': {
 		method: 'GET',
@@ -1008,6 +1135,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the roles that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature.',
+		scopes: 'Read All or Manage All',
 	},
 	'privileges.addRoles': {
 		method: 'POST',
@@ -1015,8 +1143,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give an admin privilege to roles, and so to all their members. This needs the Delegated Administration feature.',
+			'Give an admin privilege to roles, and so to all their members. Read it first with privileges.get: with * as action and scope it makes super users. This needs the Delegated Administration feature.',
 		says: { success: 'true' },
+		scopes: 'Manage All',
 	},
 	'privileges.removeRole': {
 		method: 'DELETE',
@@ -1026,6 +1155,7 @@ export const routes = {
 		description:
 			'Take an admin privilege from a role and its members. This needs the Delegated Administration feature.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'privileges.listUsers': {
 		method: 'GET',
@@ -1034,6 +1164,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the people that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature.',
+		scopes: 'Read All or Manage All',
 	},
 	'privileges.addUsers': {
 		method: 'POST',
@@ -1041,8 +1172,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give an admin privilege to people. This needs the Delegated Administration feature.',
+			'Give an admin privilege to people. Read it first with privileges.get: with * as action and scope it makes super users. This needs the Delegated Administration feature.',
 		says: { success: 'true' },
+		scopes: 'Manage All',
 	},
 	'privileges.removeUser': {
 		method: 'DELETE',
@@ -1052,6 +1184,7 @@ export const routes = {
 		description:
 			'Take an admin privilege from a person. This needs the Delegated Administration feature.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'hooks.list': {
 		method: 'GET',
@@ -1059,8 +1192,9 @@ export const routes = {
 		query: ['limit', 'page', 'cursor'],
 		riskLevel: 'read',
 		description:
-			'List the Smart Hooks: your own code that OneLogin runs when somebody signs in or is moved over.',
+			'List the Smart Hooks: your own code that OneLogin runs when somebody signs in or is moved over from another directory.',
 		paged: true,
+		scopes: 'Manage All',
 	},
 	'hooks.get': {
 		method: 'GET',
@@ -1068,6 +1202,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one Smart Hook with its code in base64.',
+		scopes: 'Manage All',
 	},
 	'hooks.create': {
 		method: 'POST',
@@ -1075,7 +1210,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a Smart Hook. An account can have one of each type. Code with a fault can stop everybody from signing in, so create it with disabled true and test it.',
+			'Create a pre-authentication Smart Hook. An account can have one. The code decides for each sign-in which policy counts, so it can pick a weaker one and skip the second factor. Code with a fault can stop everybody from signing in, so create it with disabled true and test it.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'hooks.update': {
@@ -1084,7 +1220,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a Smart Hook. OneLogin takes the whole hook only, so read it first and send all of it back, conditions and options too. Code with a fault can stop everybody from signing in, so save it with disabled true and test it.',
+			'Replace a Smart Hook. OneLogin takes the whole hook only, so read it first and send all of it back, conditions and options too. The code decides for each sign-in which policy counts, so it can pick a weaker one and skip the second factor. Code with a fault can stop everybody from signing in, so save it with disabled true and test it.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'hooks.delete': {
@@ -1092,16 +1229,10 @@ export const routes = {
 		path: '/api/2/hooks/{hook_id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a Smart Hook with its code. It cannot be undone.',
+		description:
+			'Delete a Smart Hook with its code. OneLogin only queues it, so the hook can run for some minutes more: hooks.list shows when it is gone. It cannot be undone.',
 		empty: true,
-	},
-	'hooks.listLogs': {
-		method: 'GET',
-		path: '/api/2/hooks/{hook_id}/logs',
-		query: ['request_id', 'correlation_id', 'limit', 'page', 'cursor'],
-		riskLevel: 'read',
-		description: 'List what a Smart Hook wrote while it ran.',
-		paged: true,
+		scopes: 'Manage All',
 	},
 	'hooks.listVariables': {
 		method: 'GET',
@@ -1110,6 +1241,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the variables that Smart Hooks can use. Their values are never shown.',
+		scopes: 'Manage All',
 	},
 	'hooks.createVariable': {
 		method: 'POST',
@@ -1118,6 +1250,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Save a variable for Smart Hooks. A hook sees it once its name is in env_vars.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'hooks.setVariable': {
@@ -1127,6 +1260,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give a variable another value. Every Smart Hook that uses it gets the new one, and the old one is lost.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'hooks.deleteVariable': {
@@ -1137,6 +1271,7 @@ export const routes = {
 		description:
 			'Delete a variable for all Smart Hooks. Code that reads it can fail, and with it the sign-in. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'authServers.list': {
 		method: 'GET',
@@ -1144,6 +1279,7 @@ export const routes = {
 		query: ['name'],
 		riskLevel: 'read',
 		description: 'List the authorization servers that protect your own APIs.',
+		scopes: 'Manage All',
 	},
 	'authServers.get': {
 		method: 'GET',
@@ -1151,6 +1287,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one authorization server.',
+		scopes: 'Manage All',
 	},
 	'authServers.create': {
 		method: 'POST',
@@ -1159,6 +1296,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create an authorization server for one of your APIs. No app can get tokens from it before authServers.addClient.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'authServers.update': {
@@ -1168,6 +1306,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an authorization server. Apps that use another audience or address than the new ones stop working.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'authServers.delete': {
@@ -1178,6 +1317,7 @@ export const routes = {
 		description:
 			'Delete an authorization server with its scopes, claims and clients. Apps can no longer get tokens from it. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'authServers.listScopes': {
 		method: 'GET',
@@ -1185,6 +1325,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the scopes of an authorization server.',
+		scopes: 'Manage All',
 	},
 	'authServers.addScope': {
 		method: 'POST',
@@ -1192,6 +1333,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add a scope to an authorization server. No app has it yet.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'authServers.updateScope': {
@@ -1200,6 +1342,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a scope. Apps that ask for the old value are refused.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'authServers.deleteScope': {
@@ -1210,6 +1353,7 @@ export const routes = {
 		description:
 			'Delete a scope. Apps can no longer ask for it. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'authServers.listClaims': {
 		method: 'GET',
@@ -1218,6 +1362,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the claims that go into the tokens of an authorization server.',
+		scopes: 'Manage All',
 	},
 	'authServers.addClaim': {
 		method: 'POST',
@@ -1226,6 +1371,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Put a field of a person into every new token, where the receiving app can read it.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'authServers.updateClaim': {
@@ -1234,6 +1380,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change what a claim holds in every new token.',
+		scopes: 'Manage All',
 		tells: ['id'],
 	},
 	'authServers.deleteClaim': {
@@ -1244,6 +1391,7 @@ export const routes = {
 		description:
 			'Take a claim out of every new token. Apps that need it can fail. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'authServers.listClients': {
 		method: 'GET',
@@ -1252,6 +1400,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the apps that can get tokens from an authorization server.',
+		scopes: 'Manage All',
 	},
 	'authServers.addClient': {
 		method: 'POST',
@@ -1260,6 +1409,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let an OpenID Connect app get tokens for your API, with these scopes.',
+		scopes: 'Manage All',
 		tells: ['app_id', 'api_auth_id'],
 	},
 	'authServers.updateClient': {
@@ -1268,6 +1418,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Replace the scopes an app can ask for.',
+		scopes: 'Manage All',
 		tells: ['app_id', 'api_auth_id'],
 	},
 	'authServers.removeClient': {
@@ -1278,6 +1429,7 @@ export const routes = {
 		description:
 			'Stop an app from getting tokens for your API. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'brands.list': {
 		method: 'GET',
@@ -1286,6 +1438,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the brands: how sign-in pages, portal and messages look. OneLogin calls this an early preview.',
+		scopes: 'Manage All',
 	},
 	'brands.get': {
 		method: 'GET',
@@ -1293,6 +1446,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one brand. OneLogin calls this an early preview.',
+		scopes: 'Read All or Manage All',
 	},
 	'brands.create': {
 		method: 'POST',
@@ -1302,6 +1456,7 @@ export const routes = {
 		description:
 			'Create a brand. An app gets it with brand_id in apps.update. OneLogin calls this an early preview.',
 		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'brands.update': {
 		method: 'PUT',
@@ -1311,6 +1466,7 @@ export const routes = {
 		description:
 			'Change a brand. People see it on the sign-in page at once. Fields you leave out stay. OneLogin calls this an early preview.',
 		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'brands.delete': {
 		method: 'DELETE',
@@ -1320,6 +1476,7 @@ export const routes = {
 		description:
 			'Delete a brand. Apps that used it get the main one. It cannot be undone. OneLogin calls this an early preview.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'brands.listApps': {
 		method: 'GET',
@@ -1328,6 +1485,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the apps that use a brand. OneLogin calls this an early preview.',
+		scopes: 'Manage All',
 	},
 	'messageTemplates.list': {
 		method: 'GET',
@@ -1336,6 +1494,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the texts of emails and text messages that OneLogin sends for a brand. master as the brand stands for the main one. OneLogin calls this an early preview.',
+		scopes: 'Read All or Manage All',
 	},
 	'messageTemplates.get': {
 		method: 'GET',
@@ -1343,6 +1502,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one message text. OneLogin calls this an early preview.',
+		scopes: 'Manage All',
 	},
 	'messageTemplates.create': {
 		method: 'POST',
@@ -1352,6 +1512,7 @@ export const routes = {
 		description:
 			'Create a message text for a brand. OneLogin sends it to people from then on. OneLogin calls this an early preview.',
 		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'messageTemplates.update': {
 		method: 'PUT',
@@ -1361,6 +1522,7 @@ export const routes = {
 		description:
 			'Replace a message text. OneLogin sends the new one from then on. OneLogin calls this an early preview.',
 		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'messageTemplates.delete': {
 		method: 'DELETE',
@@ -1370,6 +1532,7 @@ export const routes = {
 		description:
 			'Delete a message text. OneLogin sends its own again. It cannot be undone. OneLogin calls this an early preview.',
 		empty: true,
+		scopes: 'Manage All',
 	},
 	'signUpForms.list': {
 		method: 'GET',
@@ -1378,6 +1541,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'List the forms where people can register themselves.',
 		paged: true,
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'signUpForms.get': {
 		method: 'GET',
@@ -1385,14 +1549,17 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one registration form.',
+		scopes: 'Read Users, Manage Users, Read All or Manage All',
 	},
 	'signUpForms.create': {
 		method: 'POST',
 		path: '/api/2/self_registration_profiles',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Create a form where people can register themselves.',
-		tells: ['default_role_id', 'default_group_id'],
+		description:
+			'Create a form where people can register themselves. With enabled true and moderated false, everybody who has the address and can confirm an email gets an account, with the role in default_role_id and its apps.',
+		tells: ['id', 'url'],
+		scopes: 'Manage Users or Manage All',
 	},
 	'signUpForms.update': {
 		method: 'PUT',
@@ -1400,8 +1567,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a registration form, such as who can register and what they get. Fields you leave out stay.',
-		tells: ['default_role_id', 'default_group_id'],
+			'Change a registration form, such as who can register and what they get. With enabled true and moderated false, everybody who has the address and can confirm an email gets an account, with the role in default_role_id and its apps. Fields you leave out stay.',
+		tells: ['id', 'url'],
+		scopes: 'Manage Users or Manage All',
 	},
 	'signUpForms.delete': {
 		method: 'DELETE',
@@ -1411,6 +1579,7 @@ export const routes = {
 		description:
 			'Delete a registration form. People who registered stay. It cannot be undone.',
 		empty: true,
+		scopes: 'Manage Users or Manage All',
 	},
 	'signUpForms.addField': {
 		method: 'POST',
@@ -1419,6 +1588,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Ask for a custom attribute in a registration form.',
 		tells: ['custom_attribute_id'],
+		scopes: 'Manage Users or Manage All',
 	},
 	'signUpForms.removeField': {
 		method: 'DELETE',
@@ -1427,6 +1597,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Take a custom attribute out of a registration form.',
 		empty: true,
+		scopes: 'Manage Users or Manage All',
 	},
 	'childAccounts.list': {
 		method: 'GET',
@@ -1436,6 +1607,7 @@ export const routes = {
 		description:
 			'List the customer accounts of a reseller. Only resellers can use it.',
 		hide: ['*.remotetoken'],
+		scopes: 'Read All or Manage All',
 	},
 	'childAccounts.get': {
 		method: 'GET',
@@ -1445,6 +1617,7 @@ export const routes = {
 		description:
 			'Read one customer account of a reseller. Only resellers can use it.',
 		hide: ['remotetoken'],
+		scopes: 'Read All or Manage All',
 	},
 	'childAccounts.update': {
 		method: 'PUT',
@@ -1455,6 +1628,7 @@ export const routes = {
 			'Change the name, address or contact details of a customer account. Fields you leave out stay. Only resellers can use it.',
 		hide: ['remotetoken', 'api_credential'],
 		tells: ['id'],
+		scopes: 'Manage All',
 	},
 	'account.getRateLimit': {
 		method: 'GET',
@@ -1463,5 +1637,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read how many calls are left in this hour. All connections of the account share 5,000 calls an hour to the older routes.',
+		scopes: 'Read All or Manage All',
 	},
 } as const satisfies Record<string, Route>;

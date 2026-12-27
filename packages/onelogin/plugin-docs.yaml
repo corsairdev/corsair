@@ -8,8 +8,8 @@ connect:
   key_help:
     url: https://app.onelogin.com/login
     label: Open OneLogin
-    steps: As an account owner or admin, open Developers, then API Credentials, and choose New Credential. Read All is enough to look, Manage All is needed to change roles,
-      apps and policies. Copy the client ID and the client secret.
+    steps: As an account owner or admin, open Developers, then API Credentials, and choose New Credential. Read All is enough to look, Manage Users to change people and groups,
+      Manage All for roles, apps, policies and everything else. Copy the client ID and the client secret.
     guide:
       url: https://developers.onelogin.com/api-docs/2/getting-started/working-with-api-credentials
       label: How API credentials work
@@ -28,7 +28,7 @@ connect:
       required: true
       label: Client secret
   check:
-    op: roles.list
+    op: users.list
     args:
       limit: 1
 overviewNote: '**Create an API credential** in OneLogin under Developers, then API Credentials. You have to be an account owner or admin. The scope decides what works: Read
@@ -37,7 +37,12 @@ overviewNote: '**Create an API credential** in OneLogin under Developers, then A
 
 
   **This decides who gets in where.** Roles give access to apps, groups decide the security policy, and mappings change both by themselves whenever a person changes. So even
-  a new department can give or take access. `mappings.test` shows whom a mapping fits before you change anything.
+  a new department can give or take access. A new mapping does nothing at once: it runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin.
+  To try one, save it with `enabled` false, check some people with `mappings.test`, then switch it on.
+
+
+  **It can reach further than OneLogin.** When a person is suspended, deleted or loses a role, an app with provisioning can suspend or delete their account there as well. The
+  settings of the app in OneLogin say so.
 
 
   **A policy, a Smart Hook or an IP restriction can lock everybody out**, you included. Read the current one first and keep a second admin signed in.
@@ -51,7 +56,11 @@ overviewNote: '**Create an API credential** in OneLogin under Developers, then A
 
 
   Passwords, temporary codes that skip a second factor, and the secrets of hardware tokens are not handled here. A code that a person reads out can be checked with `mfa.checkCode`.
-  `users.sendInvite` lets a person set their own password. The client secret of an app is shown once, by `apps.create`.'
+  `mfa.enrollAndShow` returns the QR address of an authenticator app or the number for a phone call, for that person only. `users.sendInvite` lets a person set their own password.
+  The client secret of an app is shown once, by `apps.create`.
+
+
+  Smart Hooks of the type `user-migration` get passwords as people type them. They can be set up in OneLogin only, and what hooks write into their log isn''t shown here.'
 examples:
   write:
     path: groups.create
@@ -274,16 +283,16 @@ apiExamples:
     args:
       app_id: example-app-id
       body:
-        name: Give support a licence
+        name: Support team gets the support apps
         match: all
-        enabled: true
+        enabled: false
         position: null
         conditions:
-        - source: last_login
-          operator: '>'
-          value: '90'
+        - source: member_of
+          operator: '~'
+          value: CN=Support
         actions:
-        - action: set_role
+        - action: add_role
           value:
           - '345678'
   appRules.update:
@@ -291,16 +300,16 @@ apiExamples:
       app_id: example-app-id
       rule_id: example-rule-id
       body:
-        name: Give support a licence
+        name: Support team gets the support apps
         match: all
-        enabled: true
+        enabled: false
         position: null
         conditions:
-        - source: last_login
-          operator: '>'
-          value: '90'
+        - source: member_of
+          operator: '~'
+          value: CN=Support
         actions:
-        - action: set_role
+        - action: add_role
           value:
           - '345678'
   appRules.delete:
@@ -330,39 +339,39 @@ apiExamples:
   appRules.listActionValues:
     args:
       app_id: '928532'
-      action: set_role
+      action: add_role
   mappings.get:
     args:
       mapping_id: '196671'
   mappings.create:
     args:
       body:
-        name: Give support a licence
+        name: Support team gets the support apps
         match: all
-        enabled: true
+        enabled: false
         position: null
         conditions:
-        - source: last_login
-          operator: '>'
-          value: '90'
+        - source: member_of
+          operator: '~'
+          value: CN=Support
         actions:
-        - action: set_role
+        - action: add_role
           value:
           - '345678'
   mappings.update:
     args:
       mapping_id: example-mapping-id
       body:
-        name: Give support a licence
+        name: Support team gets the support apps
         match: all
-        enabled: true
+        enabled: false
         position: null
         conditions:
-        - source: last_login
-          operator: '>'
-          value: '90'
+        - source: member_of
+          operator: '~'
+          value: CN=Support
         actions:
-        - action: set_role
+        - action: add_role
           value:
           - '345678'
   mappings.delete:
@@ -381,7 +390,7 @@ apiExamples:
       source: last_login
   mappings.listActionValues:
     args:
-      action: set_role
+      action: add_role
   mappings.test:
     args:
       mapping_id: '196671'
@@ -424,6 +433,14 @@ apiExamples:
       body:
         factor_id: 999999999
         display_name: Work phone
+        expires_in: 900
+  mfa.enrollAndShow:
+    args:
+      user_id: example-user-id
+      body:
+        factor_id: 999999999
+        display_name: Authenticator
+        expires_in: 900
   mfa.confirmEnrollment:
     args:
       user_id: example-user-id
@@ -449,6 +466,7 @@ apiExamples:
       challenge_id: example-challenge-id
       body:
         otp: '123456'
+        device_id: example-device-id
   mfa.getChallenge:
     args:
       user_id: '87735981'
@@ -577,7 +595,7 @@ apiExamples:
         type: pre-authentication
         function: ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=
         disabled: true
-        runtime: nodejs18.x
+        runtime: nodejs22.x
         timeout: 1
         retries: 0
         env_vars:
@@ -591,7 +609,7 @@ apiExamples:
         type: pre-authentication
         function: ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=
         disabled: true
-        runtime: nodejs18.x
+        runtime: nodejs22.x
         timeout: 1
         retries: 0
         env_vars:
@@ -601,10 +619,6 @@ apiExamples:
   hooks.delete:
     args:
       hook_id: example-hook-id
-  hooks.listLogs:
-    args:
-      hook_id: d360aded-6063-4c60-8add-45f32772ff71
-      limit: 20
   hooks.createVariable:
     args:
       body:

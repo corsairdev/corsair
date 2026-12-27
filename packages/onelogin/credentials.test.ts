@@ -4,7 +4,32 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { onelogin } from './index';
 
 const TOKEN_URL = 'https://acme.onelogin.com/auth/oauth2/v2/token';
-const good = [{ id: 123, name: 'Sample Role', apps: [123, 456] }];
+const good = [
+	{
+		activated_at: null,
+		distinguished_name: null,
+		external_id: null,
+		firstname: 'Mike',
+		last_login: null,
+		lastname: 'Tester',
+		directory_id: null,
+		invitation_sent_at: null,
+		member_of: null,
+		updated_at: '2019-08-22T18:43:55.188Z',
+		created_at: '2019-08-22T18:43:55.188Z',
+		id: 56781966,
+		invalid_login_attempts: 0,
+		locked_until: null,
+		username: null,
+		email: 'mike.tester@onelogin.com',
+		phone: null,
+		state: 1,
+		group_id: null,
+		password_changed_at: '2019-08-22T18:43:55.172Z',
+		status: 1,
+		samaccountname: null,
+	},
+];
 // The shape in the vendor's sign-in guide.
 const token = (value: string) =>
 	Response.json({
@@ -36,10 +61,10 @@ it('signs in once for calls that arrive together and keeps the token', async () 
 	);
 	const api = client('client-1', 'secret');
 	await Promise.all([
-		api.roles.list({ limit: 20 }),
-		api.roles.list({ limit: 20 }),
+		api.users.list({ email: '*@example.com', limit: 20 }),
+		api.users.list({ email: '*@example.com', limit: 20 }),
 	]);
-	await api.roles.list({ limit: 20 });
+	await api.users.list({ email: '*@example.com', limit: 20 });
 	expect(signIns(spy)).toHaveLength(1);
 	const [call] = signIns(spy);
 	expect(call![1]?.method).toBe('POST');
@@ -72,8 +97,9 @@ it('replaces a refused token once and gives up on the second refusal', async () 
 				);
 	});
 	const api = client('client-2', 'secret');
-	await api.roles.list({ limit: 20 });
-	expect(seen).toEqual(['Bearer t1', 'Bearer t2']);
+	await api.users.list({ email: '*@example.com', limit: 20 });
+	// The one in the middle asks whether the token itself is still good.
+	expect(seen).toEqual(['Bearer t1', 'Bearer t1', 'Bearer t2']);
 	mock().mockImplementation(async (url) =>
 		String(url) === TOKEN_URL
 			? token('t' + ++made)
@@ -87,15 +113,18 @@ it('replaces a refused token once and gives up on the second refusal', async () 
 				),
 	);
 	await expect(
-		client('client-3', 'secret').roles.list({ limit: 20 }),
-	).rejects.toMatchObject({ status: 401 });
+		client('client-3', 'secret').users.list({
+			email: '*@example.com',
+			limit: 20,
+		}),
+	).rejects.toMatchObject({ status: 403 });
 });
 it.each([400, 401, 404])('reports %d as a failed sign-in', async (status) => {
 	mock().mockImplementation(async () =>
 		Response.json({ status: { error: true, message: 'private' } }, { status }),
 	);
 	const refused = await client('client-bad' + status, 'secret')
-		.roles.list({ limit: 20 })
+		.users.list({ email: '*@example.com', limit: 20 })
 		.catch((e) => e);
 	expect(refused).toMatchObject({ status: 401 });
 	expect(refused.message).toContain('Check the subdomain, the client ID');
@@ -114,7 +143,7 @@ it.each([
 	const app = createCorsair({
 		plugins: [onelogin({ clientId: 'client-9', key: 'secret', subdomain })],
 	});
-	await app.onelogin.api.roles.list({ limit: 20 });
+	await app.onelogin.api.users.list({ email: '*@example.com', limit: 20 });
 	expect(String(spy.mock.calls.at(-1)![0])).toMatch(
 		/^https:\/\/acme\.onelogin\.com\/api\//,
 	);
@@ -130,10 +159,71 @@ it.each([
 	const app = createCorsair({
 		plugins: [onelogin({ clientId: 'client', key: 'secret', subdomain })],
 	});
-	await expect(app.onelogin.api.roles.list({ limit: 20 })).rejects.toThrow(
-		'subdomain',
-	);
+	await expect(
+		app.onelogin.api.users.list({ email: '*@example.com', limit: 20 }),
+	).rejects.toThrow('subdomain');
 	expect(spy).not.toHaveBeenCalled();
+});
+it('takes a refusal for a missing scope when the token still works, and never sends a change twice', async () => {
+	// The newer routes answer a missing scope with the same words as a bad token.
+	const spy = mock().mockImplementation(async (url) => {
+		if (String(url) === TOKEN_URL) return token('c');
+		if (String(url).endsWith('/auth/rate_limit'))
+			return Response.json({ data: {} });
+		return Response.json(
+			{ message: 'private', name: 'UnauthorizedError', statusCode: 401 },
+			{ status: 401 },
+		);
+	});
+	const api = client('client-v2', 'secret');
+	const error = await api.users
+		.update({ user_id: 1, body: { title: 'a' } })
+		.catch((e) => e);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.body.message).toContain('The API credential works');
+	expect(error.message).toContain('Manage Users or Manage All');
+	expect(error.message).not.toMatch(/private|econnect/);
+	const sent = spy.mock.calls.filter(([, init]) => init?.method === 'PUT');
+	expect(sent).toHaveLength(1);
+	expect(signIns(spy)).toHaveLength(1);
+	const read = await api.roles.list({ limit: 1 }).catch((e) => e);
+	expect(read.message).toContain('Read Users, Read All or Manage All');
+	expect((await api.policies.list({}).catch((e) => e)).message).toMatch(
+		/It takes .*Manage All/,
+	);
+});
+it('does not send a code twice', async () => {
+	const spy = mock().mockImplementation(async (url) =>
+		String(url) === TOKEN_URL
+			? token('d')
+			: Response.json(
+					{ name: 'InvalidCredentials', statusCode: 401 },
+					{ status: 401 },
+				),
+	);
+	const api = client('client-code', 'secret');
+	for (const run of [
+		() =>
+			api.mfa.checkCode({
+				user_id: 1,
+				challenge_id: 'c1',
+				body: { otp: '123456', device_id: 9 },
+			}),
+		() =>
+			api.mfa.confirmEnrollment({
+				user_id: 1,
+				registration_id: 'r1',
+				body: { otp: '123456' },
+			}),
+	]) {
+		spy.mockClear();
+		const error = await run().catch((e) => e);
+		expect(error).toMatchObject({ status: 400 });
+		expect(error.message).toContain('refused the code or the credential');
+		expect(
+			spy.mock.calls.filter(([url]) => String(url) !== TOKEN_URL),
+		).toHaveLength(1);
+	}
 });
 it('does not sign in again when the credential lacks a scope', async () => {
 	const spy = mock().mockImplementation(async (url) =>
@@ -155,19 +245,24 @@ it('does not sign in again when the credential lacks a scope', async () => {
 		.users.delete({ user_id: 1 })
 		.catch((e) => e);
 	expect(error).toMatchObject({ status: 403 });
-	expect(error.message).toContain('does not have the scope');
+	expect(error.message).toContain(
+		'its scope does not allow this. It takes Manage',
+	);
 	expect(signIns(spy)).toHaveLength(1);
 });
 it('names what is missing or malformed before a request, without repeating it', async () => {
 	const spy = mock();
-	await expect(client('client').roles.list({ limit: 20 })).rejects.toThrow(
-		'api_key',
-	);
 	await expect(
-		client(undefined, 'secret').roles.list({ limit: 20 }),
+		client('client').users.list({ email: '*@example.com', limit: 20 }),
+	).rejects.toThrow('api_key');
+	await expect(
+		client(undefined, 'secret').users.list({
+			email: '*@example.com',
+			limit: 20,
+		}),
 	).rejects.toThrow('client_id');
 	const error = await client('client', 'bad\nsecret')
-		.roles.list({ limit: 20 })
+		.users.list({ email: '*@example.com', limit: 20 })
 		.catch((e) => e);
 	expect(String(error)).toContain('api_key');
 	expect(String(error)).not.toContain('bad');
@@ -196,7 +291,7 @@ it.each(['api_key', 'client_id'] as const)(
 			await app.keys.onelogin.issue_new_dek();
 			const { keys, api } = app.onelogin;
 			await keys.issue_new_dek();
-			await api.roles.list({ limit: 20 });
+			await api.users.list({ email: '*@example.com', limit: 20 });
 			expect(form(signIns(spy)[0]!)).toMatchObject({
 				client_id: 'for-' + saved,
 				client_secret: 'option',
@@ -204,15 +299,17 @@ it.each(['api_key', 'client_id'] as const)(
 			spy.mockClear();
 			if (saved === 'api_key') await keys.set_api_key('stored');
 			else await keys.set_client_id('stored');
-			await expect(api.roles.list({ limit: 20 })).rejects.toThrow(
-				saved === 'api_key' ? 'subdomain' : 'api_key',
-			);
+			await expect(
+				api.users.list({ email: '*@example.com', limit: 20 }),
+			).rejects.toThrow(saved === 'api_key' ? 'subdomain' : 'api_key');
 			expect(spy).not.toHaveBeenCalled();
 			await keys.set_api_key('stored');
 			await keys.set_client_id('stored-' + saved);
-			await expect(api.roles.list({ limit: 20 })).rejects.toThrow('subdomain');
+			await expect(
+				api.users.list({ email: '*@example.com', limit: 20 }),
+			).rejects.toThrow('subdomain');
 			await keys.set_subdomain('acme');
-			await api.roles.list({ limit: 20 });
+			await api.users.list({ email: '*@example.com', limit: 20 });
 			expect(form(signIns(spy)[0]!)).toMatchObject({
 				client_id: 'stored-' + saved,
 				client_secret: 'stored',

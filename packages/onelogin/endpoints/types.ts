@@ -64,7 +64,10 @@ const rule = {
 				value: z.union([z.string(), z.number()]),
 			}),
 		)
-		.describe('An empty list means everybody.'),
+		.min(1, 'Without a condition it fits everybody. Name at least one')
+		.describe(
+			'Who it is for. At least one, because without a condition it fits everybody.',
+		),
 };
 const mappingActions = z
 	.array(
@@ -138,6 +141,38 @@ const person = {
 	preferred_locale_code: z.string().optional(),
 	custom_attributes: customAttributes.optional(),
 };
+// Everybody who signs in from these addresses skips the second factor.
+const number4 = (address: string) =>
+	/^\d{1,3}(\.\d{1,3}){3}$/.test(address)
+		? address.split('.').reduce((sum, part) => sum * 256 + Number(part), 0)
+		: Number.NaN;
+const bypass = z
+	.array(
+		z
+			.string()
+			.regex(
+				/^\d{1,3}(\.\d{1,3}){3}(-\d{1,3}(\.\d{1,3}){3})?$/,
+				'Use an address such as 192.0.2.1 or a range such as 192.0.2.1-192.0.2.9',
+			)
+			.refine((v) => {
+				const [from, to = from] = v.split('-').map(number4) as [
+					number,
+					number?,
+				];
+				return (
+					to! >= from &&
+					to! - from < 65_536 &&
+					v.split(/[.-]/).every((part) => Number(part) < 256)
+				);
+			}, 'A range goes up and holds 65,536 addresses at most, because everybody in it skips the second factor'),
+	)
+	.max(200);
+const runtime = z
+	.string()
+	.regex(
+		/^nodejs(2[2-9]|[3-9]\d)\.x$/,
+		'OneLogin takes nodejs22.x or nodejs24.x. Older ones are refused',
+	);
 const mappingRuns = z
 	.enum(['async', 'sync', 'disabled'])
 	.optional()
@@ -242,11 +277,10 @@ const policySettings = {
 		.describe(
 			'MFA factor IDs allowed for password reset. Full-replace on update.',
 		),
-	ip_addresses: z
-		.array(z.string())
+	ip_addresses: bypass
 		.optional()
 		.describe(
-			'MFA IP bypass list: users signing in from these addresses are not prompted for MFA. Each entry is a single IPv4 address ("10.0.0.1") or an ascending range ("10.0.0.1-10.0.0.9"). Full-replace on update; send [] to clear. Applies to both user',
+			'Addresses where nobody is asked for a second factor. The list replaces the saved one, and an empty one clears it.',
 		),
 	mfa_registration_enabled: z
 		.boolean()
@@ -586,6 +620,14 @@ const enrolment = z.looseObject({
 	type_display_name: z.string().nullish(),
 	user_display_name: z.string().nullish(),
 	expires_at: z.string().nullish(),
+});
+const shownEnrolment = enrolment.extend({
+	factor_data: z
+		.looseObject({
+			verification_token: z.string().nullish(),
+			totp_url: z.string().nullish(),
+		})
+		.nullish(),
 });
 const challenge = z.looseObject({
 	id: reference,
@@ -1042,6 +1084,15 @@ const connectorsListInput = z
 const appRulesListInput = z.strictObject({
 	app_id: segment,
 	enabled: z.boolean().optional(),
+	has_condition_type: z
+		.enum(['builtin', 'custom', 'none'])
+		.optional()
+		.describe('none finds the ones without a condition, which fit everybody.'),
+	has_condition: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Only the ones with this condition, such as member_of:*.'),
 });
 const appRulesGetInput = z.strictObject({ app_id: segment, rule_id: segment });
 const appRulesCreateInput = z.strictObject({
@@ -1072,7 +1123,18 @@ const appRulesListActionValuesInput = z.strictObject({
 	app_id: segment,
 	action: segment,
 });
-const mappingsListInput = z.strictObject({ enabled: z.boolean().optional() });
+const mappingsListInput = z.strictObject({
+	enabled: z.boolean().optional(),
+	has_condition_type: z
+		.enum(['builtin', 'custom', 'none'])
+		.optional()
+		.describe('none finds the ones without a condition, which fit everybody.'),
+	has_condition: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Only the ones with this condition, such as member_of:*.'),
+});
 const mappingsGetInput = z.strictObject({ mapping_id: segment });
 const mappingsCreateInput = z.strictObject({
 	body: z.strictObject({ ...rule, actions: mappingActions }),
@@ -1123,7 +1185,30 @@ const mfaEnrollInput = z.strictObject({
 	body: z.strictObject({
 		factor_id: z.number().int().positive().describe('From mfa.listAvailable.'),
 		display_name: z.string().min(1),
-		verified: z.boolean().optional(),
+		verified: z
+			.boolean()
+			.optional()
+			.describe('true skips the check that it is really theirs.'),
+		expires_in: z
+			.number()
+			.int()
+			.min(120)
+			.max(900)
+			.optional()
+			.describe('Seconds the code is good for. The default is 120.'),
+		redirect_to: z.url().optional(),
+		custom_message: z.string().max(160).optional(),
+	}),
+});
+const mfaEnrollAndShowInput = z.strictObject({
+	user_id: segment,
+	body: z.strictObject({
+		factor_id: z.number().int().positive().describe('From mfa.listAvailable.'),
+		display_name: z.string().min(1),
+		verified: z
+			.boolean()
+			.optional()
+			.describe('true skips the check that it is really theirs.'),
 		expires_in: z
 			.number()
 			.int()
@@ -1172,7 +1257,14 @@ const mfaSendChallengeInput = z.strictObject({
 const mfaCheckCodeInput = z.strictObject({
 	user_id: segment,
 	challenge_id: segment,
-	body: z.strictObject({ otp: z.string().regex(/^\d{4,10}$/) }),
+	body: z.strictObject({
+		otp: z.string().regex(/^\d{4,10}$/),
+		device_id: identifier
+			.optional()
+			.describe(
+				'The device the code comes from, needed for an authenticator app.',
+			),
+	}),
 });
 const mfaGetChallengeInput = z.strictObject({
 	user_id: segment,
@@ -1398,19 +1490,23 @@ const hooksListInput = z
 const hooksGetInput = z.strictObject({ hook_id: segment });
 const hooksCreateInput = z.strictObject({
 	body: z.strictObject({
-		type: z.enum(['pre-authentication', 'user-migration']),
+		type: z
+			.literal('pre-authentication')
+			.describe(
+				'Code that runs before a sign-in. A user-migration hook gets passwords, so it can only be set up in OneLogin.',
+			),
 		function: z.string().min(1).describe('The JavaScript code in base64.'),
 		disabled: z
 			.boolean()
 			.describe('false runs it for every sign-in from now on.'),
-		runtime: z.string().min(1).describe('Such as nodejs18.x.'),
+		runtime: runtime.describe('nodejs22.x or nodejs24.x.'),
 		context_version: z.string().optional(),
 		timeout: z
 			.number()
 			.int()
 			.min(1)
 			.max(10)
-			.describe('Seconds. pre-authentication allows 1.'),
+			.describe('Seconds. OneLogin allows 1 here.'),
 		retries: z.number().int().min(0).max(4),
 		env_vars: z
 			.array(z.string())
@@ -1438,19 +1534,23 @@ const hooksCreateInput = z.strictObject({
 const hooksUpdateInput = z.strictObject({
 	hook_id: segment,
 	body: z.strictObject({
-		type: z.enum(['pre-authentication', 'user-migration']),
+		type: z
+			.literal('pre-authentication')
+			.describe(
+				'Code that runs before a sign-in. A user-migration hook gets passwords, so it can only be set up in OneLogin.',
+			),
 		function: z.string().min(1).describe('The JavaScript code in base64.'),
 		disabled: z
 			.boolean()
 			.describe('false runs it for every sign-in from now on.'),
-		runtime: z.string().min(1).describe('Such as nodejs18.x.'),
+		runtime: runtime.describe('nodejs22.x or nodejs24.x.'),
 		context_version: z.string().optional(),
 		timeout: z
 			.number()
 			.int()
 			.min(1)
 			.max(10)
-			.describe('Seconds. pre-authentication allows 1.'),
+			.describe('Seconds. OneLogin allows 1 here.'),
 		retries: z.number().int().min(0).max(4),
 		env_vars: z
 			.array(z.string())
@@ -1476,26 +1576,6 @@ const hooksUpdateInput = z.strictObject({
 	}),
 });
 const hooksDeleteInput = z.strictObject({ hook_id: segment });
-const hooksListLogsInput = z
-	.strictObject({
-		hook_id: segment,
-		request_id: z.string().optional(),
-		correlation_id: z.string().optional(),
-		limit: z.number().int().min(1).max(1000).optional(),
-		page: z.number().int().min(1).optional(),
-		cursor: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page.',
-			),
-	})
-	.refine(
-		(v) =>
-			v.cursor === undefined || (v.limit === undefined && v.page === undefined),
-		{ path: ['cursor'], message: 'A cursor goes without limit and page' },
-	);
 const hooksListVariablesInput = z.strictObject({});
 const hooksCreateVariableInput = z.strictObject({
 	body: z.strictObject({ name: z.string().min(1), value: z.string().min(1) }),
@@ -1911,6 +1991,7 @@ export const oneloginEndpointInputSchemas: {
 	'mfa.listAvailable': typeof mfaListAvailableInput;
 	'mfa.listDevices': typeof mfaListDevicesInput;
 	'mfa.enroll': typeof mfaEnrollInput;
+	'mfa.enrollAndShow': typeof mfaEnrollAndShowInput;
 	'mfa.confirmEnrollment': typeof mfaConfirmEnrollmentInput;
 	'mfa.getEnrollment': typeof mfaGetEnrollmentInput;
 	'mfa.removeDevice': typeof mfaRemoveDeviceInput;
@@ -1948,7 +2029,6 @@ export const oneloginEndpointInputSchemas: {
 	'hooks.create': typeof hooksCreateInput;
 	'hooks.update': typeof hooksUpdateInput;
 	'hooks.delete': typeof hooksDeleteInput;
-	'hooks.listLogs': typeof hooksListLogsInput;
 	'hooks.listVariables': typeof hooksListVariablesInput;
 	'hooks.createVariable': typeof hooksCreateVariableInput;
 	'hooks.setVariable': typeof hooksSetVariableInput;
@@ -2073,6 +2153,7 @@ export const oneloginEndpointInputSchemas: {
 	'mfa.listAvailable': mfaListAvailableInput,
 	'mfa.listDevices': mfaListDevicesInput,
 	'mfa.enroll': mfaEnrollInput,
+	'mfa.enrollAndShow': mfaEnrollAndShowInput,
 	'mfa.confirmEnrollment': mfaConfirmEnrollmentInput,
 	'mfa.getEnrollment': mfaGetEnrollmentInput,
 	'mfa.removeDevice': mfaRemoveDeviceInput,
@@ -2110,7 +2191,6 @@ export const oneloginEndpointInputSchemas: {
 	'hooks.create': hooksCreateInput,
 	'hooks.update': hooksUpdateInput,
 	'hooks.delete': hooksDeleteInput,
-	'hooks.listLogs': hooksListLogsInput,
 	'hooks.listVariables': hooksListVariablesInput,
 	'hooks.createVariable': hooksCreateVariableInput,
 	'hooks.setVariable': hooksSetVariableInput,
@@ -3054,6 +3134,10 @@ const mfaListDevicesOutput = z.array(
 	}),
 );
 const mfaEnrollOutput = z.union([enrolment, z.array(enrolment)]);
+const mfaEnrollAndShowOutput = z.union([
+	shownEnrolment,
+	z.array(shownEnrolment),
+]);
 const mfaConfirmEnrollmentOutput = z.union([enrolment, z.array(enrolment)]);
 const mfaGetEnrollmentOutput = z.union([enrolment, z.array(enrolment)]);
 const mfaRemoveDeviceOutput = z.null();
@@ -3452,24 +3536,6 @@ const hooksUpdateOutput = z.looseObject({
 	message: z.string().nullish(),
 });
 const hooksDeleteOutput = z.null();
-const hooksListLogsOutput = z.looseObject({
-	items: z.array(
-		z.looseObject({
-			request_id: reference.nullish(),
-			correlation_id: reference.nullish(),
-			created_at: z.string().nullish(),
-			events: z.array(z.string()).nullish(),
-		}),
-	),
-	total: z.number().optional().describe('How many there are on all pages.'),
-	page: z.number().optional(),
-	pages: z.number().optional(),
-	next_cursor: z
-		.string()
-		.optional()
-		.describe('Pass it as cursor for the next page. Missing on the last one.'),
-	previous_cursor: z.string().optional(),
-});
 const hooksListVariablesOutput = z.array(
 	z.looseObject({
 		id: reference.nullish(),
@@ -3938,6 +4004,7 @@ export const oneloginEndpointOutputSchemas: {
 	'mfa.listAvailable': typeof mfaListAvailableOutput;
 	'mfa.listDevices': typeof mfaListDevicesOutput;
 	'mfa.enroll': typeof mfaEnrollOutput;
+	'mfa.enrollAndShow': typeof mfaEnrollAndShowOutput;
 	'mfa.confirmEnrollment': typeof mfaConfirmEnrollmentOutput;
 	'mfa.getEnrollment': typeof mfaGetEnrollmentOutput;
 	'mfa.removeDevice': typeof mfaRemoveDeviceOutput;
@@ -3975,7 +4042,6 @@ export const oneloginEndpointOutputSchemas: {
 	'hooks.create': typeof hooksCreateOutput;
 	'hooks.update': typeof hooksUpdateOutput;
 	'hooks.delete': typeof hooksDeleteOutput;
-	'hooks.listLogs': typeof hooksListLogsOutput;
 	'hooks.listVariables': typeof hooksListVariablesOutput;
 	'hooks.createVariable': typeof hooksCreateVariableOutput;
 	'hooks.setVariable': typeof hooksSetVariableOutput;
@@ -4100,6 +4166,7 @@ export const oneloginEndpointOutputSchemas: {
 	'mfa.listAvailable': mfaListAvailableOutput,
 	'mfa.listDevices': mfaListDevicesOutput,
 	'mfa.enroll': mfaEnrollOutput,
+	'mfa.enrollAndShow': mfaEnrollAndShowOutput,
 	'mfa.confirmEnrollment': mfaConfirmEnrollmentOutput,
 	'mfa.getEnrollment': mfaGetEnrollmentOutput,
 	'mfa.removeDevice': mfaRemoveDeviceOutput,
@@ -4137,7 +4204,6 @@ export const oneloginEndpointOutputSchemas: {
 	'hooks.create': hooksCreateOutput,
 	'hooks.update': hooksUpdateOutput,
 	'hooks.delete': hooksDeleteOutput,
-	'hooks.listLogs': hooksListLogsOutput,
 	'hooks.listVariables': hooksListVariablesOutput,
 	'hooks.createVariable': hooksCreateVariableOutput,
 	'hooks.setVariable': hooksSetVariableOutput,

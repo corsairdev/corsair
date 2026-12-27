@@ -188,10 +188,30 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('TooManyRequests');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('Rate limit reached');
+	expect(error.message).toBe(
+		'OneLogin ' + c.id + ' failed with 429. ' + message,
+	);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, { key, _refreshAuth: refresh }).catch(
+		(e) => e,
+	);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -216,7 +236,7 @@ it('names the refused fields and keeps their messages out', async () => {
 	expect(message).not.toContain('private');
 });
 it('does not take an empty answer or a refused token for a working sign-in', async () => {
-	const check = cases.find((c) => c.id === 'roles.list')!;
+	const check = cases.find((c) => c.id === 'users.list')!;
 	mock()
 		.mockResolvedValueOnce(new Response(''))
 		.mockResolvedValueOnce(Response.json({}))
@@ -234,7 +254,7 @@ it('does not take an empty answer or a refused token for a working sign-in', asy
 		await expect(call(check.id, check.args)).rejects.toThrow(
 			'Invalid or empty',
 		);
-	expect(await refusal(check)).toMatchObject({ status: 401 });
+	expect(await refusal(check)).toMatchObject({ status: 403 });
 });
 it('never reports a finished change as failed', async () => {
 	const change = cases.find(
@@ -289,13 +309,25 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
-			expect(message).toContain('Check the outcome before retrying');
+			// Some refusals have a sentence of their own.
+			const { fails } = byId[c.id]!;
+			if (!fails || !message.includes(fails.say))
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -355,6 +387,7 @@ it.each([
 	'policies.setDefault',
 	'policies.delete',
 	'mfa.enroll',
+	'mfa.enrollAndShow',
 	'mfa.confirmEnrollment',
 	'mfa.removeDevice',
 	'mfa.sendChallenge',
@@ -400,6 +433,114 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'mappings.create',
+		{
+			body: {
+				name: 'a',
+				match: 'all',
+				enabled: false,
+				position: null,
+				conditions: [],
+				actions: [{ action: 'set_status', value: ['2'] }],
+			},
+		},
+		'body.conditions',
+	],
+	[
+		'mappings.update',
+		{
+			mapping_id: 1,
+			body: {
+				name: 'a',
+				match: 'all',
+				enabled: false,
+				position: null,
+				conditions: [],
+				actions: [{ action: 'set_status', value: ['2'] }],
+			},
+		},
+		'body.conditions',
+	],
+	[
+		'appRules.create',
+		{
+			app_id: 1,
+			body: {
+				name: 'a',
+				match: 'all',
+				enabled: false,
+				position: null,
+				conditions: [],
+				actions: [{ action: 'add_role', value: ['1'] }],
+			},
+		},
+		'body.conditions',
+	],
+	[
+		'policies.update',
+		{ policy_id: 1, body: { ip_addresses: ['0.0.0.0-255.255.255.255'] } },
+		'body.ip_addresses.0',
+	],
+	[
+		'policies.update',
+		{ policy_id: 1, body: { ip_addresses: ['0.0.0.0-127.255.255.255'] } },
+		'body.ip_addresses.0',
+	],
+	[
+		'policies.update',
+		{ policy_id: 1, body: { ip_addresses: ['10.0.0.9-10.0.0.1'] } },
+		'body.ip_addresses.0',
+	],
+	[
+		'policies.update',
+		{ policy_id: 1, body: { ip_addresses: ['300.1.1.1'] } },
+		'body.ip_addresses.0',
+	],
+	[
+		'policies.update',
+		{ policy_id: 1, body: { ip_addresses: ['0.0.0.0/0'] } },
+		'body.ip_addresses.0',
+	],
+	[
+		'policies.update',
+		{ policy_id: 1, body: { ip_addresses: ['*'] } },
+		'body.ip_addresses.0',
+	],
+	[
+		'hooks.create',
+		{
+			body: {
+				type: 'user-migration',
+				function:
+					'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
+				disabled: true,
+				runtime: 'nodejs22.x',
+				timeout: 1,
+				retries: 0,
+				env_vars: ['API_KEY'],
+				packages: { axios: '1.7.2' },
+			},
+		},
+		'body.type',
+	],
+	[
+		'hooks.create',
+		{
+			body: {
+				type: 'pre-authentication',
+				function:
+					'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
+				disabled: true,
+				runtime: 'nodejs18.x',
+				timeout: 1,
+				retries: 0,
+				env_vars: ['API_KEY'],
+				packages: { axios: '1.7.2' },
+			},
+		},
+		'body.runtime',
+	],
 	['users.logOutMany', { body: {} }, 'body'],
 	['users.logOutMany', { body: { all: false } }, 'body'],
 	['users.logOutMany', { body: { all: true, role_id: 1 } }, 'body'],
@@ -436,7 +577,7 @@ it.each<[string, Json, string]>([
 				type: 'pre-authentication',
 				function:
 					'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
-				runtime: 'nodejs18.x',
+				runtime: 'nodejs22.x',
 				timeout: 1,
 				retries: 0,
 				env_vars: ['API_KEY'],
@@ -547,6 +688,39 @@ it('never retries a throttled write and warns after an uncertain one', async () 
 		await expect(call(c.id, c.args)).rejects.toThrow(
 			'Check the outcome before retrying',
 		);
+});
+it('takes an emptied role only when an empty list was sent', async () => {
+	const set = (body: number[], reply: Value) => {
+		mock().mockResolvedValueOnce(Response.json(reply));
+		return call('roles.setApps', { role_id: 1, body });
+	};
+	expect(await set([], [])).toEqual([]);
+	expect(await set([2, 1], [{ id: 1 }, { id: 2 }])).toEqual([
+		{ id: 1 },
+		{ id: 2 },
+	]);
+	for (const [body, reply] of [
+		[[1], []],
+		[[], [{ id: 1 }]],
+		[[1, 2], [{ id: 1 }]],
+		[[1], {}],
+	] as [number[], Value][])
+		await expect(set(body, reply)).rejects.toThrow('Check the outcome');
+});
+it('shows what an authenticator app needs only where it was asked for', async () => {
+	const factor = {
+		id: 'a1',
+		status: 'pending',
+		factor_data: {
+			verification_token: 'seed',
+			totp_url: 'otpauth://totp/seed',
+		},
+	};
+	const input = { user_id: 1, body: { factor_id: 2, display_name: 'App' } };
+	mock().mockImplementation(async () => Response.json([factor]));
+	expect(await call('mfa.enrollAndShow', input)).toEqual([factor]);
+	expect(JSON.stringify(await call('mfa.enroll', input))).not.toContain('seed');
+	expect(endpointMeta['mfa.enrollAndShow'].riskLevel).toBe('destructive');
 });
 it('says which page a list is on and takes its cursor', async () => {
 	const headers = {

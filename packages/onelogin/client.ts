@@ -28,6 +28,10 @@ function shortCode(value: Unchecked, key: string) {
 		? ' (' + value + ')'
 		: '';
 }
+const lacksScope = (text: string, headers: Headers) =>
+	/insufficient[ _]?(scope|permission|privilege)/i.test(
+		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
+	);
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
 	401: 'Reconnect the account',
@@ -56,7 +60,7 @@ function errorCode(value: Unchecked): Unchecked {
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
+function refusedFields(value: Unchecked, key: string) {
 	if (!value || typeof value !== 'object') return '';
 	const inner = 'error' in value ? value.error : undefined;
 	const all: Record<string, Unchecked> = {
@@ -70,7 +74,7 @@ function refusedFields(value: Unchecked) {
 		)
 		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
+		.filter((name) => /^[\w.]{1,80}$/.test(name) && !name.includes(key));
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
 // The vendor's code or sentence picks one of these. It is never passed on itself.
@@ -127,6 +131,23 @@ function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
 		);
 	});
 }
+// Whether there is anything in it beside the words for how it went. 0 as an ID, an
+// empty record and {"message":"Not saved"} show nothing.
+const shows = (value: Unchecked, isId = false): boolean =>
+	value && typeof value === 'object'
+		? Object.entries(value).some(
+				([name, item]) => !REFUSAL.includes(name) && shows(item),
+			)
+		: Boolean(value === 0 ? !isId : value) && !(isId && value === '0');
+// Finds a value by a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
@@ -141,18 +162,17 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	if (route.says && !route.tells) return false;
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(
-			([, item]) =>
-				item !== null &&
-				item !== false &&
-				item !== '' &&
-				!(Array.isArray(item) && !item.length),
-		)
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			Object.values(value).every((item) => item === null) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return (
+		!route.tells ||
+		route.tells.some((path) =>
+			shows(at(value, path), /(^|[._])(id|uuid)$|[a-z]I[dD]$/i.test(path)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -209,9 +229,14 @@ function pageOf(headers: Headers) {
 		Object.entries(page).filter(([, value]) => value !== undefined),
 	);
 }
-/** OneLogin answers 401 also when the credential lacks a scope. A new token would not help. */
-const lacksScope = (status: number, text: string) =>
-	status === 401 && /insufficient (permission|privilege)/i.test(text);
+/** The IDs in a list of records, or in a list of IDs. */
+const idsOf = (value: Unchecked) =>
+	Array.isArray(value)
+		? value.map((item) => String(at(item, 'id') ?? item)).sort()
+		: [];
+const scopeText = (route: Route) =>
+	'The API credential works, but its scope does not allow this. It takes ' +
+	route.scopes;
 
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
@@ -293,7 +318,8 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -342,29 +368,31 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const unscoped = lacksScope(response.status, text);
-		const status = unscoped
-			? 403
-			: refused
-				? innerStatus(value)
+		const status = refused
+			? innerStatus(value)
+			: // A missing scope is a permission. A new token would not help.
+				response.status === 401 && lacksScope(text, response.headers)
+				? 403
 				: response.status;
+		const message =
+			(hint(value) ??
+				(status === 403 ? scopeText(route) : reasons[status]) ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), token) +
+			refusedFields(value, token) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'OneLogin ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(unscoped
-					? 'The API credential does not have the scope for this, such as Manage All'
-					: (hint(value) ??
-						reasons[status] ??
-						(status >= 500 ? 'Service unavailable' : 'Request refused'))) +
-				shortCode(errorCode(value), token) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that read the body get this sentence too, never the vendor's text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'OneLogin ' + id + ' failed with ' + status + '. ' + message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -377,7 +405,14 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.riskLevel !== 'read' && !saysDone(value, route))
+	const same =
+		route.sameIds &&
+		Array.isArray(value) &&
+		String(idsOf(value)) === String(idsOf(args.body));
+	if (
+		route.riskLevel !== 'read' &&
+		!(route.sameIds ? same : saysDone(value, route))
+	)
 		throw new Error(
 			'OneLogin answered ' + id + ' in a way it does not document.' + warning,
 		);
@@ -390,6 +425,35 @@ export async function send(
 		: value;
 }
 
+/** A refusal that a new sign-in would not change. */
+function refusal(route: Route, id: string, status: number, message: string) {
+	return new ApiError(
+		{ method: route.method, url: id },
+		{
+			status,
+			ok: false,
+			statusText: 'Request failed',
+			url: id,
+			body: { message },
+		},
+		'OneLogin ' + id + ' failed with ' + status + '. ' + message,
+	);
+}
+/** Whether the token itself is still good. Every credential may ask for its limits. */
+async function tokenWorks(credentials: Credentials, token: string) {
+	try {
+		const { ok } = await fetch(base(credentials) + '/auth/rate_limit', {
+			headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+			redirect: 'manual',
+			signal: AbortSignal.timeout(15_000),
+		});
+		return ok;
+	} catch {
+		return false;
+	}
+}
+const refused = (error: Unchecked) =>
+	error instanceof ApiError && error.status === 401;
 export async function sendAuthorized(
 	ctx: { key: string },
 	id: Id,
@@ -397,19 +461,39 @@ export async function sendAuthorized(
 ) {
 	// Made by the key builder in index.ts.
 	const credentials = JSON.parse(ctx.key) as Credentials;
+	const route: Route = routes[id];
 	const token = await accessToken(credentials);
 	try {
-		return await send(credentials, token, id, args, routes[id]);
+		return await send(credentials, token, id, args, route);
 	} catch (error) {
-		if (!(error instanceof ApiError) || error.status !== 401) throw error;
-		// A refused call never ran, so it can be sent once more with a new token.
+		if (!refused(error)) throw error;
+		if (route.code)
+			throw refusal(
+				route,
+				id,
+				400,
+				'OneLogin refused the code or the credential. Nothing was sent again. Get a new code with ' +
+					route.code +
+					'.',
+			);
+		// The newer routes answer a missing scope like a bad token. With a token that
+		// still works, sending the same again would change nothing.
+		if (await tokenWorks(credentials, token))
+			throw refusal(route, id, 403, scopeText(route) + '.');
 		forget(credentials, token);
-		return send(
+	}
+	try {
+		return await send(
 			credentials,
 			await accessToken(credentials),
 			id,
 			args,
-			routes[id],
+			route,
 		);
+	} catch (error) {
+		// This token is new.
+		throw refused(error)
+			? refusal(route, id, 403, scopeText(route) + '.')
+			: error;
 	}
 }

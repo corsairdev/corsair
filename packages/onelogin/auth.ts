@@ -47,6 +47,8 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		// A wrong ID or secret is a 401. The request always has the documented form, so a
 		// 400 or 404 is about the account too, such as a wrong subdomain.
 		const status = [400, 404].includes(response.status) ? 401 : response.status;
+		const message =
+			'Check the subdomain, the client ID and the client secret. Nothing was changed.';
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{
@@ -54,9 +56,9 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				body: { message },
 			},
-			`OneLogin sign-in failed (${status}). Check the subdomain, the client ID and the client secret. Nothing was changed.`,
+			`OneLogin sign-in failed (${status}). ${message}`,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

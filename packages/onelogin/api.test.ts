@@ -14,6 +14,8 @@ if (!(key && clientId && subdomain))
 		const app = createCorsair({
 			plugins: [onelogin({ key, clientId, subdomain })],
 		});
-		expect(await app.onelogin.api.roles.list({ limit: 20 })).toBeDefined();
+		expect(
+			await app.onelogin.api.users.list({ email: '*@example.com', limit: 20 }),
+		).toBeDefined();
 	},
 );

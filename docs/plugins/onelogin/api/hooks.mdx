@@ -1,7 +1,7 @@
 ---
 title: "OneLogin API: Hooks"
 sidebarTitle: "Hooks"
-description: "OneLogin API reference for Hooks: 10 `onelogin.api.*` operations with input and output types."
+description: "OneLogin API reference for Hooks: 9 `onelogin.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every o
 
 `hooks.create`
 
-Create a Smart Hook. An account can have one of each type. Code with a fault can stop everybody from signing in, so create it with disabled true and test it.
+Create a pre-authentication Smart Hook. An account can have one. The code decides for each sign-in which policy counts, so it can pick a weaker one and skip the second factor. Code with a fault can stop everybody from signing in, so create it with disabled true and test it.
 
 **Risk:** `destructive`
 
@@ -23,7 +23,7 @@ await corsair.onelogin.api.hooks.create({
 		type: 'pre-authentication',
 		function: 'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
 		disabled: true,
-		runtime: 'nodejs18.x',
+		runtime: 'nodejs22.x',
 		timeout: 1,
 		retries: 0,
 		env_vars: ['API_KEY'],
@@ -43,7 +43,7 @@ await corsair.onelogin.api.hooks.create({
 
 ```text
 {
-  type: pre-authentication | user-migration,
+  type: pre-authentication,
   function: string,
   disabled: boolean,
   runtime: string,
@@ -154,7 +154,7 @@ await corsair.onelogin.api.hooks.createVariable({
 
 `hooks.delete`
 
-Delete a Smart Hook with its code. It cannot be undone.
+Delete a Smart Hook with its code. OneLogin only queues it, so the hook can run for some minutes more: hooks.list shows when it is gone. It cannot be undone.
 
 **Risk:** `destructive`
 
@@ -260,7 +260,7 @@ await corsair.onelogin.api.hooks.get({ hook_id: 'd360aded-6063-4c60-8add-45f3277
 
 `hooks.list`
 
-List the Smart Hooks: your own code that OneLogin runs when somebody signs in or is moved over.
+List the Smart Hooks: your own code that OneLogin runs when somebody signs in or is moved over from another directory.
 
 **Risk:** `read`
 
@@ -311,60 +311,6 @@ await corsair.onelogin.api.hooks.list({ limit: 20 });
   } | null,
   created_at?: string | null,
   updated_at?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listLogs
-
-`hooks.listLogs`
-
-List what a Smart Hook wrote while it ran.
-
-**Risk:** `read`
-
-```ts
-await corsair.onelogin.api.hooks.listLogs({ hook_id: 'd360aded-6063-4c60-8add-45f32772ff71', limit: 20 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `hook_id` | `number \| string` | Yes | — |
-| `request_id` | `string` | No | — |
-| `correlation_id` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `page` | `number` | No | — |
-| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-| `total` | `number` | No | How many there are on all pages. |
-| `page` | `number` | No | — |
-| `pages` | `number` | No | — |
-| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
-| `previous_cursor` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  request_id?: number | string | null,
-  correlation_id?: number | string | null,
-  created_at?: string | null,
-  events?: string[] | null
 }[]
 ```
 </Accordion>
@@ -461,7 +407,7 @@ await corsair.onelogin.api.hooks.setVariable({
 
 `hooks.update`
 
-Replace a Smart Hook. OneLogin takes the whole hook only, so read it first and send all of it back, conditions and options too. Code with a fault can stop everybody from signing in, so save it with disabled true and test it.
+Replace a Smart Hook. OneLogin takes the whole hook only, so read it first and send all of it back, conditions and options too. The code decides for each sign-in which policy counts, so it can pick a weaker one and skip the second factor. Code with a fault can stop everybody from signing in, so save it with disabled true and test it.
 
 **Risk:** `destructive`
 
@@ -472,7 +418,7 @@ await corsair.onelogin.api.hooks.update({
 		type: 'pre-authentication',
 		function: 'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
 		disabled: true,
-		runtime: 'nodejs18.x',
+		runtime: 'nodejs22.x',
 		timeout: 1,
 		retries: 0,
 		env_vars: ['API_KEY'],
@@ -493,7 +439,7 @@ await corsair.onelogin.api.hooks.update({
 
 ```text
 {
-  type: pre-authentication | user-migration,
+  type: pre-authentication,
   function: string,
   disabled: boolean,
   runtime: string,

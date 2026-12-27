@@ -13,20 +13,20 @@ Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every o
 
 `mappings.create`
 
-Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can change role, group or status of everybody it fits, and with them their access.
+Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. Nothing happens at once: a mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Save it with enabled false first, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.onelogin.api.mappings.create({
 	body: {
-		name: 'Give support a licence',
+		name: 'Support team gets the support apps',
 		match: 'all',
-		enabled: true,
+		enabled: false,
 		position: null,
-		conditions: [{ source: 'last_login', operator: '>', value: '90' }],
+		conditions: [{ source: 'member_of', operator: '~', value: 'CN=Support' }],
 		actions: [{
-			action: 'set_role',
+			action: 'add_role',
 			value: ['345678'],
 		}],
 	},
@@ -175,6 +175,8 @@ await corsair.onelogin.api.mappings.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `enabled` | `boolean` | No | — |
+| `has_condition_type` | `builtin \| custom \| none` | No | none finds the ones without a condition, which fit everybody. |
+| `has_condition` | `string` | No | Only the ones with this condition, such as member_of:*. |
 
 
 
@@ -248,7 +250,7 @@ List the values an action can set.
 **Risk:** `read`
 
 ```ts
-await corsair.onelogin.api.mappings.listActionValues({ action: 'set_role' });
+await corsair.onelogin.api.mappings.listActionValues({ action: 'add_role' });
 ```
 
 **Input**
@@ -413,7 +415,7 @@ await corsair.onelogin.api.mappings.sort({
 
 `mappings.test`
 
-Check for some people whether a mapping would apply to them. Nothing is changed.
+Check for some people whether a saved mapping would apply to them, also one that is off. Nothing is changed.
 
 **Risk:** `read`
 
@@ -456,7 +458,7 @@ await corsair.onelogin.api.mappings.test({
 
 `mappings.update`
 
-Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can change role, group or status of everybody it fits, and with them their access.
+Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. Nothing happens at once: a mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Save it with enabled false first, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.
 
 **Risk:** `destructive`
 
@@ -464,13 +466,13 @@ Replace a user mapping. OneLogin needs all of it each time, so read it first and
 await corsair.onelogin.api.mappings.update({
 	mapping_id: 'example-mapping-id',
 	body: {
-		name: 'Give support a licence',
+		name: 'Support team gets the support apps',
 		match: 'all',
-		enabled: true,
+		enabled: false,
 		position: null,
-		conditions: [{ source: 'last_login', operator: '>', value: '90' }],
+		conditions: [{ source: 'member_of', operator: '~', value: 'CN=Support' }],
 		actions: [{
-			action: 'set_role',
+			action: 'add_role',
 			value: ['345678'],
 		}],
 	},

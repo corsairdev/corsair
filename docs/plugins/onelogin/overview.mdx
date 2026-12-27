@@ -8,7 +8,9 @@ Use **OneLogin** through Corsair: one client, typed API calls.
 
 **Create an API credential** in OneLogin under Developers, then API Credentials. You have to be an account owner or admin. The scope decides what works: Read Users and Read All only look, Manage Users changes people and groups, and Manage All is needed for roles, apps, policies and everything else. Any admin can delete or disable the credential at any time.
 
-**This decides who gets in where.** Roles give access to apps, groups decide the security policy, and mappings change both by themselves whenever a person changes. So even a new department can give or take access. `mappings.test` shows whom a mapping fits before you change anything.
+**This decides who gets in where.** Roles give access to apps, groups decide the security policy, and mappings change both by themselves whenever a person changes. So even a new department can give or take access. A new mapping does nothing at once: it runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin. To try one, save it with `enabled` false, check some people with `mappings.test`, then switch it on.
+
+**It can reach further than OneLogin.** When a person is suspended, deleted or loses a role, an app with provisioning can suspend or delete their account there as well. The settings of the app in OneLogin say so.
 
 **A policy, a Smart Hook or an IP restriction can lock everybody out**, you included. Read the current one first and keep a second admin signed in.
 
@@ -16,7 +18,9 @@ Use **OneLogin** through Corsair: one client, typed API calls.
 
 **Lists come in pages.** `items` holds the page, `total` says how many there are, and `next_cursor` leads to the next one. `events.list` has its own cursor, in `pagination.next_cursor`.
 
-Passwords, temporary codes that skip a second factor, and the secrets of hardware tokens are not handled here. A code that a person reads out can be checked with `mfa.checkCode`. `users.sendInvite` lets a person set their own password. The client secret of an app is shown once, by `apps.create`.
+Passwords, temporary codes that skip a second factor, and the secrets of hardware tokens are not handled here. A code that a person reads out can be checked with `mfa.checkCode`. `mfa.enrollAndShow` returns the QR address of an authenticator app or the number for a phone call, for that person only. `users.sendInvite` lets a person set their own password. The client secret of an app is shown once, by `apps.create`.
+
+Smart Hooks of the type `user-migration` get passwords as people type them. They can be set up in OneLogin only, and what hooks write into their log isn't shown here.
 
 **What you get:**
 
