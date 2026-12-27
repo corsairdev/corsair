@@ -100,6 +100,24 @@ test('says on every write what a permission does to someone who exists', () => {
 	for (const block of blocks) expect(block).toContain('merge_strategy: 3');
 });
 
+test('says what async leaves out, and promises delivery to unsubscribed people for email only', () => {
+	for (const id of [
+		'people.merge',
+		'activities.create',
+		'activities.createWithPerson',
+		'audiences.setSubscriptions',
+	] as const)
+		expect(endpointMeta[id].description).toContain(
+			'leave async out when you need the outcome',
+		);
+	const readme = readFileSync(join(__dirname, 'README.md'), 'utf8');
+	expect(readme).toContain(
+		'Transactional emails also go to people who unsubscribed',
+	);
+	expect(readme).not.toContain('Transactional messages also go');
+	expect(readme).toContain('without a status for anyone');
+});
+
 test('permissions stay out of sends, events and their definitions', () => {
 	const send = {
 		asset: { campaign_id: 'c1' },
