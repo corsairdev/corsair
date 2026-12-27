@@ -15,10 +15,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Left open: the reference gives no fields for these.
 const open = z.json();
-// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+// The API reference does not say what comes back. Nothing at all, false, 0 or a word is not taken for a finished change.
 const done = z.union([
-	z.record(z.string(), z.json()),
-	z.array(z.json()),
+	z
+		.record(z.string(), z.json())
+		.refine((reply) => Object.keys(reply).length > 0, 'Nothing came back'),
+	z.array(z.json()).min(1),
 	z.literal(true),
 ]);
 // Named values that differ per account.
@@ -50,7 +52,7 @@ const written = z.looseObject({
 const batchScoreItemInput = z.strictObject({
 	kpiId: id.describe('The id of the KPI'),
 	periodStartDate: moment.describe(
-		"Any calendar date inside the target period, as YYYY-MM-DD or an ISO datetime - it does not have to be the first day of the period. The time and timezone are ignored. The period is resolved from the KPI's own cadence using the company weekly start day and fiscal calendar.",
+		'The periodStartDate that scores.get gives for the period.',
 	),
 	value: z
 		.number()
@@ -114,7 +116,7 @@ const issueResponseReply = z.looseObject({
 	deleted: flag.nullish(),
 	description: text.nullish(),
 	intervalCode: text.nullish(),
-	rating: map.nullish(),
+	rating: count.nullish(),
 	priority: count.nullish(),
 	title: text.nullish(),
 	createdDate: text.nullish(),
@@ -136,23 +138,23 @@ const issueSummaryResponseReply = z.looseObject({
 	description: text.nullish(),
 	ownerFirstName: text.nullish(),
 	ownerLastName: text.nullish(),
-	teamName: map.nullish(),
+	teamName: text.nullish(),
 	intervalCode: text.nullish(),
 	priority: count.nullish(),
 	completed: flag.nullish(),
 	archived: flag.nullish(),
 	deleted: flag.nullish(),
-	createdDate: map.nullish(),
-	updatedDate: map.nullish(),
-	completedDate: map.nullish(),
-	archivedDate: map.nullish(),
-	createdByUserId: map.nullish(),
-	completedByUserId: map.nullish(),
-	archivedByUserId: map.nullish(),
-	deletedDate: map.nullish(),
-	deletedByUserId: map.nullish(),
-	updatedByUserId: map.nullish(),
-	who: map.nullish(),
+	createdDate: text.nullish(),
+	updatedDate: text.nullish(),
+	completedDate: text.nullish(),
+	archivedDate: text.nullish(),
+	createdByUserId: text.nullish(),
+	completedByUserId: text.nullish(),
+	archivedByUserId: text.nullish(),
+	deletedDate: text.nullish(),
+	deletedByUserId: text.nullish(),
+	updatedByUserId: text.nullish(),
+	who: text.nullish(),
 	isPublic: flag.nullish(),
 	imported: flag.nullish(),
 });
@@ -191,19 +193,19 @@ const todoSummaryResponseReply = z.looseObject({
 	dueDate: text.nullish(),
 	ownerFirstName: text.nullish(),
 	ownerLastName: text.nullish(),
-	teamName: map.nullish(),
-	originalDueDate: map.nullish(),
+	teamName: text.nullish(),
+	originalDueDate: text.nullish(),
 	dueDateChanged: flag.nullish(),
 	completed: flag.nullish(),
 	archived: flag.nullish(),
 	deleted: flag.nullish(),
-	createdDate: map.nullish(),
-	completedDate: map.nullish(),
-	archivedDate: map.nullish(),
-	deletedDate: map.nullish(),
+	createdDate: text.nullish(),
+	completedDate: text.nullish(),
+	archivedDate: text.nullish(),
+	deletedDate: text.nullish(),
 	repeat: text.nullish(),
-	seriesId: map.nullish(),
-	milestoneId: map.nullish(),
+	seriesId: text.nullish(),
+	milestoneId: text.nullish(),
 });
 const todoSummaryPaginationReply = z.looseObject({ nextToken: text.nullish() });
 const teamResponseReply = z.looseObject({
@@ -226,9 +228,9 @@ const scorecardScoreReply = z.looseObject({
 	periodStartDate: text.nullish(),
 	isFuture: flag.nullish(),
 	partialInterval: flag.nullish(),
-	value: map.nullish(),
-	goal: map.nullish(),
-	note: map.nullish(),
+	value: count.nullish(),
+	goal: open.nullish(),
+	note: text.nullish(),
 });
 const scorecardKpiReply = z.looseObject({
 	id: text.nullish(),
@@ -236,9 +238,9 @@ const scorecardKpiReply = z.looseObject({
 	unit: text.nullish(),
 	currency: text.nullish(),
 	ownerName: text.nullish(),
-	defaultGoal: map.nullish(),
-	average: map.nullish(),
-	total: map.nullish(),
+	defaultGoal: open.nullish(),
+	average: count.nullish(),
+	total: count.nullish(),
 	scores: z.array(scorecardScoreReply).nullish(),
 });
 const scorecardGroupReply = z.looseObject({
@@ -256,7 +258,7 @@ const kpiScoreResponseReply = z.looseObject({
 	label: text.nullish(),
 	isFuture: flag.nullish(),
 	value: z.union([count, text]).nullish(),
-	goal: map.nullish(),
+	goal: open.nullish(),
 	note: text.nullish(),
 });
 const kpiGroupSummaryResponseReply = z.looseObject({
@@ -292,7 +294,7 @@ const companyKpiScoreReply = z.looseObject({
 	periodStartDate: text.nullish(),
 	periodDisplayDate: text.nullish(),
 	value: count.nullish(),
-	goal: z.union([periodValueGoalReply, periodRangeGoalReply, map]).nullish(),
+	goal: open.nullish(),
 	note: text.nullish(),
 });
 const companyKpiResponseReply = z.looseObject({
@@ -315,17 +317,17 @@ const companyKpiPaginationReply = z.looseObject({ nextToken: text.nullish() });
 const kpiQueryItemResponseReply = z.looseObject({
 	_id: text.nullish(),
 	currency: text.nullish(),
-	defaultGoal: map.nullish(),
+	defaultGoal: open.nullish(),
 	periodInterval: text.nullish(),
 	title: text.nullish(),
 	unit: text.nullish(),
-	userId: map.nullish(),
+	userId: text.nullish(),
 	userFullName: text.nullish(),
 	type: text.nullish(),
 	attachmentCount: count.nullish(),
 	isSmart: flag.nullish(),
 	isUsedInFormula: flag.nullish(),
-	lastScoreUpdatedAt: map.nullish(),
+	lastScoreUpdatedAt: text.nullish(),
 	teams: z.array(teamReply).nullish(),
 	scorecards: z.array(scorecardReply).nullish(),
 });
@@ -374,8 +376,8 @@ const rockResponseReply = z.looseObject({
 	ordinal: count.nullish(),
 	userOrdinal: count.nullish(),
 	planningBoardOrdinal: count.nullish(),
-	comments: z.array(map).nullish(),
-	attachments: z.array(map).nullish(),
+	comments: z.array(open).nullish(),
+	attachments: z.array(open).nullish(),
 	followers: z.array(text).nullish(),
 	additionalTeamIds: z.array(text).nullish(),
 	rockQuarterYearDueDate: text.nullish(),
@@ -403,13 +405,13 @@ const milestoneSummaryResponseReply = z.looseObject({
 	teamId: text.nullish(),
 	userId: text.nullish(),
 	title: text.nullish(),
-	description: map.nullish(),
+	description: text.nullish(),
 	isDone: flag.nullish(),
 	dueDate: text.nullish(),
-	completedDate: map.nullish(),
+	completedDate: text.nullish(),
 	rockTitle: text.nullish(),
-	ownerFirstName: map.nullish(),
-	ownerLastName: map.nullish(),
+	ownerFirstName: text.nullish(),
+	ownerLastName: text.nullish(),
 });
 const milestoneSummaryPaginationReply = z.looseObject({
 	nextToken: text.nullish(),
@@ -703,26 +705,11 @@ export const ninetyEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('true when it is done, false to open it again.'),
-			linkedItemId: id
-				.optional()
-				.describe(
-					'The id of a To-Do, Rock, or Milestone to link this existing Issue to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token.',
-				),
-			linkedItemType: z
-				.enum(['todo', 'rock', 'milestone'])
-				.optional()
-				.describe('The type of item linkedItemId refers to.'),
 		})
 		.refine(
 			({ issueId: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
-		)
-		.refine(
-			(value) =>
-				(value.linkedItemId === undefined) ===
-				(value.linkedItemType === undefined),
-			'linkedItemId and linkedItemType go together',
 		),
 	'issues.moveToTeam': z.strictObject({
 		issueId: segment.describe('Id of the Issue.'),
@@ -731,52 +718,36 @@ export const ninetyEndpointInputSchemas = {
 	'issues.delete': z.strictObject({
 		issueId: segment.describe('Id of the Issue.'),
 	}),
-	'issues.create': z
-		.strictObject({
-			title: z.string().min(1).describe('Title of the Issue'),
-			teamId: id.describe(
-				'Team the Issue is for: an id from teams.listAvailable.',
-			),
-			interval: z
-				.enum(['SHORT_TERM', 'LONG_TERM'])
-				.optional()
-				.describe(
-					'Issue classification. Defaults to SHORT_TERM if not provided.',
-				),
-			description: z
-				.string()
-				.optional()
-				.describe('HTML description of the Issue'),
-			priority: z
-				.number()
-				.int()
-				.min(0)
-				.max(5)
-				.optional()
-				.describe(
-					'Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top.',
-				),
-			linkedItemId: id
-				.optional()
-				.describe(
-					'The id of a To-Do, Rock, or Milestone to link the new Issue to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token.',
-				),
-			linkedItemType: z
-				.enum(['todo', 'rock', 'milestone'])
-				.optional()
-				.describe('The type of item linkedItemId refers to.'),
-			userId: id
-				.optional()
-				.describe(
-					"id of the user to assign the Issue to. Defaults to the person who made the token. Must be a user in the person who made the token's company - assigning outside it is rejected.",
-				),
-		})
-		.refine(
-			(value) =>
-				(value.linkedItemId === undefined) ===
-				(value.linkedItemType === undefined),
-			'linkedItemId and linkedItemType go together',
+	'issues.create': z.strictObject({
+		title: z.string().min(1).describe('Title of the Issue'),
+		teamId: id.describe(
+			'Team the Issue is for: an id from teams.listAvailable.',
 		),
+		interval: z
+			.enum(['SHORT_TERM', 'LONG_TERM'])
+			.optional()
+			.describe(
+				'Issue classification. Defaults to SHORT_TERM if not provided.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe('HTML description of the Issue'),
+		priority: z
+			.number()
+			.int()
+			.min(0)
+			.max(5)
+			.optional()
+			.describe(
+				'Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top.',
+			),
+		userId: id
+			.optional()
+			.describe(
+				"id of the user to assign the Issue to. Defaults to the person who made the token. Must be a user in the person who made the token's company - assigning outside it is rejected.",
+			),
+	}),
 	'issues.addComment': z.strictObject({
 		issueId: segment.describe('Id of the Issue.'),
 		text: z
@@ -799,46 +770,27 @@ export const ninetyEndpointInputSchemas = {
 		issueId: segment.describe('Id of the Issue.'),
 		linkedItemId: segment.describe('Id of the linked item.'),
 	}),
-	'todos.create': z
-		.strictObject({
-			title: z.string().min(1).describe('The title of the To-Do'),
-			description: z
-				.string()
-				.optional()
-				.describe('The description of the To-Do'),
-			dueDate: day.optional().describe('Due date in YYYY-MM-DD format'),
-			teamId: id
-				.optional()
-				.describe(
-					'Team that sees the To-Do: an id from teams.listAvailable. Left out, the To-Do is private.',
-				),
-			repeat: z
-				.string()
-				.optional()
-				.describe(
-					'How often it comes back, such as weekly or monthly. Left out, it does not.',
-				),
-			userId: id
-				.optional()
-				.describe(
-					'id of the user to assign the To-Do to. Defaults to the person who made the token.',
-				),
-			linkedItemId: id
-				.optional()
-				.describe(
-					'The id of a Rock, Issue, or Milestone to link this To-Do to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token.',
-				),
-			linkedItemType: z
-				.enum(['rock', 'issue', 'milestone'])
-				.optional()
-				.describe('The type of item linkedItemId refers to.'),
-		})
-		.refine(
-			(value) =>
-				(value.linkedItemId === undefined) ===
-				(value.linkedItemType === undefined),
-			'linkedItemId and linkedItemType go together',
-		),
+	'todos.create': z.strictObject({
+		title: z.string().min(1).describe('The title of the To-Do'),
+		description: z.string().optional().describe('The description of the To-Do'),
+		dueDate: day.optional().describe('Due date in YYYY-MM-DD format'),
+		teamId: id
+			.optional()
+			.describe(
+				'Team that sees the To-Do: an id from teams.listAvailable. Left out, the To-Do is private.',
+			),
+		repeat: z
+			.string()
+			.optional()
+			.describe(
+				'How often it comes back, such as weekly or monthly. Left out, it does not.',
+			),
+		userId: id
+			.optional()
+			.describe(
+				'id of the user to assign the To-Do to. Defaults to the person who made the token.',
+			),
+	}),
 	'todos.list': z
 		.strictObject({
 			teamId: id
@@ -959,30 +911,16 @@ export const ninetyEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('How often it comes back, such as weekly or monthly.'),
-			userId: id
-				.optional()
-				.describe('Hand it to this person: an id from users.list.'),
-			linkedItemId: id
-				.optional()
-				.describe(
-					'The id of a Rock, Issue, or Milestone to link this existing To-Do to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token.',
-				),
-			linkedItemType: z
-				.enum(['rock', 'issue', 'milestone'])
-				.optional()
-				.describe('The type of item linkedItemId refers to.'),
 		})
 		.refine(
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
-		)
-		.refine(
-			(value) =>
-				(value.linkedItemId === undefined) ===
-				(value.linkedItemType === undefined),
-			'linkedItemId and linkedItemType go together',
 		),
+	'todos.assign': z.strictObject({
+		id: segment.describe('Its id.'),
+		userId: id.describe('Who takes it: an id from users.list.'),
+	}),
 	'todos.moveToTeam': z.strictObject({
 		id: segment.describe('Its id.'),
 		teamId: id.describe('Team it moves to: an id from teams.listAvailable.'),
@@ -1143,7 +1081,9 @@ export const ninetyEndpointInputSchemas = {
 	'scores.update': z
 		.strictObject({
 			kpiId: segment.describe('Id of the KPI, from kpis.list.'),
-			periodStartDate: moment.describe('A day in the period.'),
+			periodStartDate: moment.describe(
+				'The periodStartDate that scores.get gives for the period.',
+			),
 			value: z
 				.number()
 				.nullable()
@@ -1181,25 +1121,39 @@ export const ninetyEndpointInputSchemas = {
 		),
 	'scores.delete': z.strictObject({
 		kpiId: segment.describe('Id of the KPI, from kpis.list.'),
-		periodStartDate: moment.describe('A day in the period.'),
+		periodStartDate: moment.describe(
+			'The periodStartDate that scores.get gives for the period.',
+		),
 	}),
-	'scores.enterMany': z.strictObject({
-		items: z
-			.array(batchScoreItemInput)
-			.min(1)
-			.max(100)
-			.describe(
-				'Between 1 and 100 scores to write. Each one names a KPI and a period; a KPI may appear more than once as long as each appearance targets a different period.',
-			),
-	}),
+	'scores.enterMany': z
+		.strictObject({
+			items: z
+				.array(batchScoreItemInput)
+				.min(1)
+				.max(100)
+				.describe(
+					'Between 1 and 100 scores to write. Each one names a KPI and a period; a KPI may appear more than once as long as each appearance targets a different period.',
+				),
+		})
+		.refine(
+			({ items }) =>
+				new Set(
+					items.map(
+						(item) => `${item.kpiId} ${item.periodStartDate.slice(0, 10)}`,
+					),
+				).size === items.length,
+			'A KPI is in the list twice for the same period',
+		),
 	'scores.create': z.strictObject({
 		kpiId: segment.describe('Id of the KPI, from kpis.list.'),
 		value: z.number().describe('The score value'),
-		periodStartDate: moment.describe('A day in the period.'),
+		periodStartDate: moment.describe('A day in the middle of the period.'),
 	}),
 	'scores.deleteNote': z.strictObject({
 		kpiId: segment.describe('Id of the KPI, from kpis.list.'),
-		periodStartDate: moment.describe('A day in the period.'),
+		periodStartDate: moment.describe(
+			'The periodStartDate that scores.get gives for the period.',
+		),
 	}),
 	'rocks.list': z.strictObject({
 		sortField: z
@@ -1349,26 +1303,11 @@ export const ninetyEndpointInputSchemas = {
 				.enum(['Current', 'Next', 'Later', 'Future'])
 				.optional()
 				.describe('The future scope of the Rock: Current, Next, Later, Future'),
-			linkedItemId: id
-				.optional()
-				.describe(
-					'The id of a To-Do, Issue, or Milestone to link this existing Rock to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token.',
-				),
-			linkedItemType: z
-				.enum(['todo', 'issue', 'milestone'])
-				.optional()
-				.describe('The type of item linkedItemId refers to.'),
 		})
 		.refine(
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
-		)
-		.refine(
-			(value) =>
-				(value.linkedItemId === undefined) ===
-				(value.linkedItemType === undefined),
-			'linkedItemId and linkedItemType go together',
 		),
 	'rocks.moveToTeam': z.strictObject({
 		id: segment.describe('Its id.'),
@@ -1384,31 +1323,15 @@ export const ninetyEndpointInputSchemas = {
 	}),
 	'rocks.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'rocks.listMilestones': z.strictObject({ id: segment.describe('Its id.') }),
-	'rocks.create': z
-		.strictObject({
-			rock: createRockDataInput.describe('The Rock data'),
-			addCreatorToFollowersList: z
-				.boolean()
-				.optional()
-				.describe(
-					"When true, the person who made the token is added to the Rock's followers list. Left out, Ninety uses false.",
-				),
-			linkedItemId: id
-				.optional()
-				.describe(
-					'The id of a To-Do, Issue, or Milestone to link the new Rock to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token.',
-				),
-			linkedItemType: z
-				.enum(['todo', 'issue', 'milestone'])
-				.optional()
-				.describe('The type of item linkedItemId refers to.'),
-		})
-		.refine(
-			(value) =>
-				(value.linkedItemId === undefined) ===
-				(value.linkedItemType === undefined),
-			'linkedItemId and linkedItemType go together',
-		),
+	'rocks.create': z.strictObject({
+		rock: createRockDataInput.describe('The Rock data'),
+		addCreatorToFollowersList: z
+			.boolean()
+			.optional()
+			.describe(
+				"When true, the person who made the token is added to the Rock's followers list. Left out, Ninety uses false.",
+			),
+	}),
 	'rocks.link': z.strictObject({
 		rockId: segment.describe('Id of the Rock.'),
 		linkedItemId: id.describe(
@@ -1913,7 +1836,7 @@ export const ninetyEndpointOutputSchemas = {
 		deleted: flag.nullish(),
 		description: text.nullish(),
 		intervalCode: text.nullish(),
-		rating: map.nullish(),
+		rating: count.nullish(),
 		priority: count.nullish(),
 		title: text.nullish(),
 		createdDate: text.nullish(),
@@ -1932,7 +1855,7 @@ export const ninetyEndpointOutputSchemas = {
 		deleted: flag.nullish(),
 		description: text.nullish(),
 		intervalCode: text.nullish(),
-		rating: map.nullish(),
+		rating: count.nullish(),
 		priority: count.nullish(),
 		title: text.nullish(),
 		createdDate: text.nullish(),
@@ -1951,7 +1874,7 @@ export const ninetyEndpointOutputSchemas = {
 		deleted: flag.nullish(),
 		description: text.nullish(),
 		intervalCode: text.nullish(),
-		rating: map.nullish(),
+		rating: count.nullish(),
 		priority: count.nullish(),
 		title: text.nullish(),
 		createdDate: text.nullish(),
@@ -1971,7 +1894,7 @@ export const ninetyEndpointOutputSchemas = {
 		deleted: flag.nullish(),
 		description: text.nullish(),
 		intervalCode: text.nullish(),
-		rating: map.nullish(),
+		rating: count.nullish(),
 		priority: count.nullish(),
 		title: text.nullish(),
 		createdDate: text.nullish(),
@@ -2027,6 +1950,22 @@ export const ninetyEndpointOutputSchemas = {
 		comments: z.array(commentResponseReply).nullish(),
 	}),
 	'todos.update': z.looseObject({
+		id: text,
+		title: text.nullish(),
+		description: text.nullish(),
+		dueDate: text.nullish(),
+		isPersonal: flag.nullish(),
+		completed: flag.nullish(),
+		archived: flag.nullish(),
+		teamId: text.nullish(),
+		teamName: text.nullish(),
+		userId: text.nullish(),
+		companyId: text.nullish(),
+		createdDate: text.nullish(),
+		updatedDate: text.nullish(),
+		comments: z.array(commentResponseReply).nullish(),
+	}),
+	'todos.assign': z.looseObject({
 		id: text,
 		title: text.nullish(),
 		description: text.nullish(),
@@ -2099,7 +2038,7 @@ export const ninetyEndpointOutputSchemas = {
 		periodStartDate: text.nullish(),
 		value: count.nullish(),
 		note: text.nullish(),
-		goal: z.union([periodValueGoalReply, periodRangeGoalReply, map]).nullish(),
+		goal: open.nullish(),
 	}),
 	'scores.delete': z.null(),
 	'scores.enterMany': written,
@@ -2143,8 +2082,8 @@ export const ninetyEndpointOutputSchemas = {
 		ordinal: count.nullish(),
 		userOrdinal: count.nullish(),
 		planningBoardOrdinal: count.nullish(),
-		comments: z.array(map).nullish(),
-		attachments: z.array(map).nullish(),
+		comments: z.array(open).nullish(),
+		attachments: z.array(open).nullish(),
 		followers: z.array(text).nullish(),
 		additionalTeamIds: z.array(text).nullish(),
 		rockQuarterYearDueDate: text.nullish(),
@@ -2177,8 +2116,8 @@ export const ninetyEndpointOutputSchemas = {
 		ordinal: count.nullish(),
 		userOrdinal: count.nullish(),
 		planningBoardOrdinal: count.nullish(),
-		comments: z.array(map).nullish(),
-		attachments: z.array(map).nullish(),
+		comments: z.array(open).nullish(),
+		attachments: z.array(open).nullish(),
 		followers: z.array(text).nullish(),
 		additionalTeamIds: z.array(text).nullish(),
 		rockQuarterYearDueDate: text.nullish(),
@@ -2211,8 +2150,8 @@ export const ninetyEndpointOutputSchemas = {
 		ordinal: count.nullish(),
 		userOrdinal: count.nullish(),
 		planningBoardOrdinal: count.nullish(),
-		comments: z.array(map).nullish(),
-		attachments: z.array(map).nullish(),
+		comments: z.array(open).nullish(),
+		attachments: z.array(open).nullish(),
 		followers: z.array(text).nullish(),
 		additionalTeamIds: z.array(text).nullish(),
 		rockQuarterYearDueDate: text.nullish(),
@@ -2245,8 +2184,8 @@ export const ninetyEndpointOutputSchemas = {
 		ordinal: count.nullish(),
 		userOrdinal: count.nullish(),
 		planningBoardOrdinal: count.nullish(),
-		comments: z.array(map).nullish(),
-		attachments: z.array(map).nullish(),
+		comments: z.array(open).nullish(),
+		attachments: z.array(open).nullish(),
 		followers: z.array(text).nullish(),
 		additionalTeamIds: z.array(text).nullish(),
 		rockQuarterYearDueDate: text.nullish(),
@@ -2279,8 +2218,8 @@ export const ninetyEndpointOutputSchemas = {
 		ordinal: count.nullish(),
 		userOrdinal: count.nullish(),
 		planningBoardOrdinal: count.nullish(),
-		comments: z.array(map).nullish(),
-		attachments: z.array(map).nullish(),
+		comments: z.array(open).nullish(),
+		attachments: z.array(open).nullish(),
 		followers: z.array(text).nullish(),
 		additionalTeamIds: z.array(text).nullish(),
 		rockQuarterYearDueDate: text.nullish(),

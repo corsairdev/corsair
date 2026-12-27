@@ -13,12 +13,12 @@ Part of the [Ninety API reference](/plugins/ninety/api), which lists every opera
 
 `scores.create`
 
-Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.
+Enter the score of a KPI for a period that has none. Give a day in the middle of the period: one at its edge can land in the period beside it. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.
 
 **Risk:** `write`
 
 ```ts
-await corsair.ninety.api.scores.create({ kpiId: '64d6a32564d6a32564d6a325', value: 42, periodStartDate: '2026-12-01' });
+await corsair.ninety.api.scores.create({ kpiId: '64d6a32564d6a32564d6a325', value: 42, periodStartDate: '2026-12-02' });
 ```
 
 **Input**
@@ -27,7 +27,7 @@ await corsair.ninety.api.scores.create({ kpiId: '64d6a32564d6a32564d6a325', valu
 |------|------|----------|-------------|
 | `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
 | `value` | `number` | Yes | The score value |
-| `periodStartDate` | `string \| string` | Yes | A day in the period. |
+| `periodStartDate` | `string \| string` | Yes | A day in the middle of the period. |
 
 
 
@@ -47,12 +47,12 @@ await corsair.ninety.api.scores.create({ kpiId: '64d6a32564d6a32564d6a325', valu
 
 `scores.delete`
 
-Delete the score of a KPI for one period.
+Delete the score of a KPI for one period, for good. Take periodStartDate from scores.get: another day can delete the score of the period beside it.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.ninety.api.scores.delete({ kpiId: '64d6a32564d6a32564d6a325', periodStartDate: '2026-12-01' });
+await corsair.ninety.api.scores.delete({ kpiId: '64d6a32564d6a32564d6a325', periodStartDate: '2026-11-30T00:00:00.000Z' });
 ```
 
 **Input**
@@ -60,7 +60,7 @@ await corsair.ninety.api.scores.delete({ kpiId: '64d6a32564d6a32564d6a325', peri
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
-| `periodStartDate` | `string \| string` | Yes | A day in the period. |
+| `periodStartDate` | `string \| string` | Yes | The periodStartDate that scores.get gives for the period. |
 
 
 
@@ -73,12 +73,12 @@ await corsair.ninety.api.scores.delete({ kpiId: '64d6a32564d6a32564d6a325', peri
 
 `scores.deleteNote`
 
-Delete the note of a KPI for one period. The score stays.
+Delete the note of a KPI for one period, for good. The score stays. Take periodStartDate from scores.get: another day can delete the note of the period beside it.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.ninety.api.scores.deleteNote({ kpiId: '64d6a32564d6a32564d6a325', periodStartDate: '2026-12-01' });
+await corsair.ninety.api.scores.deleteNote({ kpiId: '64d6a32564d6a32564d6a325', periodStartDate: '2026-11-30T00:00:00.000Z' });
 ```
 
 **Input**
@@ -86,7 +86,7 @@ await corsair.ninety.api.scores.deleteNote({ kpiId: '64d6a32564d6a32564d6a325', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
-| `periodStartDate` | `string \| string` | Yes | A day in the period. |
+| `periodStartDate` | `string \| string` | Yes | The periodStartDate that scores.get gives for the period. |
 
 
 
@@ -99,7 +99,7 @@ await corsair.ninety.api.scores.deleteNote({ kpiId: '64d6a32564d6a32564d6a325', 
 
 `scores.enterMany`
 
-Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.
+Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. Take each periodStartDate from scores.get, because a day at the edge of a period can land in the one beside it. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.
 
 **Risk:** `destructive`
 
@@ -107,7 +107,7 @@ Enter up to 100 scores in one call. Each one replaces the score and note there a
 await corsair.ninety.api.scores.enterMany({
 	items: [{
 		kpiId: '64d6a32564d6a32564d6a325',
-		periodStartDate: '2026-12-01',
+		periodStartDate: '2026-11-30T00:00:00.000Z',
 		value: 42,
 		note: 'Two deals slipped to next week.',
 	}],
@@ -210,7 +210,7 @@ await corsair.ninety.api.scores.get({ kpiId: '64d6a32564d6a32564d6a325', date: '
 | `label` | `string \| number \| null` | No | — |
 | `isFuture` | `boolean \| number \| string \| null` | No | — |
 | `value` | `number \| string \| string \| number \| null` | No | — |
-| `goal` | `Record<string, JsonValue> \| null` | No | — |
+| `goal` | `JsonValue \| null` | No | — |
 | `note` | `string \| number \| null` | No | — |
 
 
@@ -276,17 +276,17 @@ await corsair.ninety.api.scores.getScorecard({ teamId: '507f1f77bcf86cd799439011
     unit?: string | number | null,
     currency?: string | number | null,
     ownerName?: string | number | null,
-    defaultGoal?: Record<string, JsonValue> | null,
-    average?: Record<string, JsonValue> | null,
-    total?: Record<string, JsonValue> | null,
+    defaultGoal?: JsonValue | null,
+    average?: number | string | null,
+    total?: number | string | null,
     scores?: {
       label?: string | number | null,
       periodStartDate?: string | number | null,
       isFuture?: boolean | number | string | null,
       partialInterval?: boolean | number | string | null,
-      value?: Record<string, JsonValue> | null,
-      goal?: Record<string, JsonValue> | null,
-      note?: Record<string, JsonValue> | null
+      value?: number | string | null,
+      goal?: JsonValue | null,
+      note?: string | number | null
     }[] | null
   }[] | null
 }[] | null
@@ -302,14 +302,14 @@ await corsair.ninety.api.scores.getScorecard({ teamId: '507f1f77bcf86cd799439011
 
 `scores.update`
 
-Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first. What you leave out stays, and null clears it. The goal counts for this period only.
+Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first, and give the periodStartDate from there: another day can land in the period beside it. What you leave out stays, and null clears it. The goal counts for this period only.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ninety.api.scores.update({
 	kpiId: '64d6a32564d6a32564d6a325',
-	periodStartDate: '2026-12-01',
+	periodStartDate: '2026-11-30T00:00:00.000Z',
 	value: 42,
 	note: 'Two deals slipped to next week.',
 	goal: { orientation: 'gte', value: 40 },
@@ -321,7 +321,7 @@ await corsair.ninety.api.scores.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
-| `periodStartDate` | `string \| string` | Yes | A day in the period. |
+| `periodStartDate` | `string \| string` | Yes | The periodStartDate that scores.get gives for the period. |
 | `value` | `number \| null` | No | The score value. Omit to leave unchanged; null clears it. |
 | `note` | `string \| null` | No | The note. Omit to leave unchanged; null clears it. |
 | `goal` | `object \| null` | No | Goal for this period only. null takes it away. The goal of the KPI itself stays. |
@@ -352,23 +352,7 @@ await corsair.ninety.api.scores.update({
 | `periodStartDate` | `string \| number \| null` | No | — |
 | `value` | `number \| string \| null` | No | — |
 | `note` | `string \| number \| null` | No | — |
-| `goal` | `object \| Record<string, JsonValue> \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="goal full type">
-
-```text
-{
-  orientation?: string | number | null,
-  value?: number | string | null
-} | {
-  orientation?: string | number | null,
-  min?: number | string | null,
-  max?: number | string | null
-} | Record<string, JsonValue> | null
-```
-</Accordion>
-</AccordionGroup>
+| `goal` | `JsonValue \| null` | No | — |
 
 
 

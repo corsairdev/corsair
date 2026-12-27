@@ -1,7 +1,7 @@
 ---
 title: "Ninety API: Todos"
 sidebarTitle: "Todos"
-description: "Ninety API reference for Todos: 10 `ninety.api.*` operations with input and output types."
+description: "Ninety API reference for Todos: 11 `ninety.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -50,6 +50,65 @@ await corsair.ninety.api.todos.addComment({ id: '507f1f77bcf86cd799439014', text
 
 ---
 
+## assign
+
+`todos.assign`
+
+Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninety.api.todos.assign({ id: '507f1f77bcf86cd799439014', userId: '507f1f77bcf86cd799439013' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `userId` | `string \| number` | Yes | Who takes it: an id from users.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `teamName` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## create
 
 `todos.create`
@@ -72,8 +131,6 @@ await corsair.ninety.api.todos.create({ title: 'Send the Q2 proposal', dueDate: 
 | `teamId` | `string \| number` | No | Team that sees the To-Do: an id from teams.listAvailable. Left out, the To-Do is private. |
 | `repeat` | `string` | No | How often it comes back, such as weekly or monthly. Left out, it does not. |
 | `userId` | `string \| number` | No | id of the user to assign the To-Do to. Defaults to the person who made the token. |
-| `linkedItemId` | `string \| number` | No | The id of a Rock, Issue, or Milestone to link this To-Do to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token. |
-| `linkedItemType` | `rock \| issue \| milestone` | No | The type of item linkedItemId refers to. |
 
 
 
@@ -361,19 +418,19 @@ await corsair.ninety.api.todos.listCompany({});
   dueDate?: string | number | null,
   ownerFirstName?: string | number | null,
   ownerLastName?: string | number | null,
-  teamName?: Record<string, JsonValue> | null,
-  originalDueDate?: Record<string, JsonValue> | null,
+  teamName?: string | number | null,
+  originalDueDate?: string | number | null,
   dueDateChanged?: boolean | number | string | null,
   completed?: boolean | number | string | null,
   archived?: boolean | number | string | null,
   deleted?: boolean | number | string | null,
-  createdDate?: Record<string, JsonValue> | null,
-  completedDate?: Record<string, JsonValue> | null,
-  archivedDate?: Record<string, JsonValue> | null,
-  deletedDate?: Record<string, JsonValue> | null,
+  createdDate?: string | number | null,
+  completedDate?: string | number | null,
+  archivedDate?: string | number | null,
+  deletedDate?: string | number | null,
   repeat?: string | number | null,
-  seriesId?: Record<string, JsonValue> | null,
-  milestoneId?: Record<string, JsonValue> | null
+  seriesId?: string | number | null,
+  milestoneId?: string | number | null
 }[]
 ```
 </Accordion>
@@ -481,7 +538,7 @@ await corsair.ninety.api.todos.unlink({ todoId: '507f1f77bcf86cd799439014', link
 
 `todos.update`
 
-Change, complete or archive a To-Do. What you leave out stays. Another userId hands it to that person, who can get a notification.
+Change, complete or archive a To-Do. What you leave out stays. todos.assign hands it to somebody else, and todos.moveToTeam puts it on a team.
 
 **Risk:** `write`
 
@@ -500,9 +557,6 @@ await corsair.ninety.api.todos.update({ id: '507f1f77bcf86cd799439014', complete
 | `title` | `string` | No | The title of the todo |
 | `description` | `string` | No | The description of the todo |
 | `repeat` | `string` | No | How often it comes back, such as weekly or monthly. |
-| `userId` | `string \| number` | No | Hand it to this person: an id from users.list. |
-| `linkedItemId` | `string \| number` | No | The id of a Rock, Issue, or Milestone to link this existing To-Do to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token. |
-| `linkedItemType` | `rock \| issue \| milestone` | No | The type of item linkedItemId refers to. |
 
 
 

@@ -59,7 +59,12 @@ Add an Issue to a team. It is yours unless userId names somebody else.
 **Risk:** `write`
 
 ```ts
-await corsair.ninety.api.issues.create({ title: 'Cash flow projections are off', teamId: '507f1f77bcf86cd799439011' });
+await corsair.ninety.api.issues.create({
+	title: 'Cash flow projections are off',
+	teamId: '507f1f77bcf86cd799439011',
+	userId: '507f1f77bcf86cd799439013',
+	priority: 4,
+});
 ```
 
 **Input**
@@ -71,8 +76,6 @@ await corsair.ninety.api.issues.create({ title: 'Cash flow projections are off',
 | `interval` | `SHORT_TERM \| LONG_TERM` | No | Issue classification. Defaults to SHORT_TERM if not provided. |
 | `description` | `string` | No | HTML description of the Issue |
 | `priority` | `number` | No | Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top. |
-| `linkedItemId` | `string \| number` | No | The id of a To-Do, Rock, or Milestone to link the new Issue to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token. |
-| `linkedItemType` | `todo \| rock \| milestone` | No | The type of item linkedItemId refers to. |
 | `userId` | `string \| number` | No | id of the user to assign the Issue to. Defaults to the person who made the token. Must be a user in the person who made the token's company - assigning outside it is rejected. |
 
 
@@ -93,7 +96,7 @@ await corsair.ninety.api.issues.create({ title: 'Cash flow projections are off',
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `intervalCode` | `string \| number \| null` | No | — |
-| `rating` | `Record<string, JsonValue> \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
 | `title` | `string \| number \| null` | No | — |
 | `createdDate` | `string \| number \| null` | No | — |
@@ -179,7 +182,7 @@ await corsair.ninety.api.issues.get({ issueId: '507f1f77bcf86cd799439021' });
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `intervalCode` | `string \| number \| null` | No | — |
-| `rating` | `Record<string, JsonValue> \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
 | `title` | `string \| number \| null` | No | — |
 | `createdDate` | `string \| number \| null` | No | — |
@@ -291,7 +294,7 @@ await corsair.ninety.api.issues.list({});
   deleted?: boolean | number | string | null,
   description?: string | number | null,
   intervalCode?: string | number | null,
-  rating?: Record<string, JsonValue> | null,
+  rating?: number | string | null,
   priority?: number | string | null,
   title?: string | number | null,
   createdDate?: string | number | null,
@@ -372,23 +375,23 @@ await corsair.ninety.api.issues.listCompany({});
   description?: string | number | null,
   ownerFirstName?: string | number | null,
   ownerLastName?: string | number | null,
-  teamName?: Record<string, JsonValue> | null,
+  teamName?: string | number | null,
   intervalCode?: string | number | null,
   priority?: number | string | null,
   completed?: boolean | number | string | null,
   archived?: boolean | number | string | null,
   deleted?: boolean | number | string | null,
-  createdDate?: Record<string, JsonValue> | null,
-  updatedDate?: Record<string, JsonValue> | null,
-  completedDate?: Record<string, JsonValue> | null,
-  archivedDate?: Record<string, JsonValue> | null,
-  createdByUserId?: Record<string, JsonValue> | null,
-  completedByUserId?: Record<string, JsonValue> | null,
-  archivedByUserId?: Record<string, JsonValue> | null,
-  deletedDate?: Record<string, JsonValue> | null,
-  deletedByUserId?: Record<string, JsonValue> | null,
-  updatedByUserId?: Record<string, JsonValue> | null,
-  who?: Record<string, JsonValue> | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  completedDate?: string | number | null,
+  archivedDate?: string | number | null,
+  createdByUserId?: string | number | null,
+  completedByUserId?: string | number | null,
+  archivedByUserId?: string | number | null,
+  deletedDate?: string | number | null,
+  deletedByUserId?: string | number | null,
+  updatedByUserId?: string | number | null,
+  who?: string | number | null,
   isPublic?: boolean | number | string | null,
   imported?: boolean | number | string | null
 }[]
@@ -485,7 +488,7 @@ await corsair.ninety.api.issues.moveToTeam({ issueId: '507f1f77bcf86cd799439021'
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `intervalCode` | `string \| number \| null` | No | — |
-| `rating` | `Record<string, JsonValue> \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
 | `title` | `string \| number \| null` | No | — |
 | `createdDate` | `string \| number \| null` | No | — |
@@ -558,8 +561,6 @@ await corsair.ninety.api.issues.update({ issueId: '507f1f77bcf86cd799439021', co
 | `description` | `string` | No | HTML description of the Issue |
 | `priority` | `number` | No | Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top. |
 | `completed` | `boolean` | No | true when it is done, false to open it again. |
-| `linkedItemId` | `string \| number` | No | The id of a To-Do, Rock, or Milestone to link this existing Issue to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token. |
-| `linkedItemType` | `todo \| rock \| milestone` | No | The type of item linkedItemId refers to. |
 
 
 
@@ -579,7 +580,7 @@ await corsair.ninety.api.issues.update({ issueId: '507f1f77bcf86cd799439021', co
 | `deleted` | `boolean \| number \| string \| null` | No | — |
 | `description` | `string \| number \| null` | No | — |
 | `intervalCode` | `string \| number \| null` | No | — |
-| `rating` | `Record<string, JsonValue> \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
 | `priority` | `number \| string \| null` | No | — |
 | `title` | `string \| number \| null` | No | — |
 | `createdDate` | `string \| number \| null` | No | — |

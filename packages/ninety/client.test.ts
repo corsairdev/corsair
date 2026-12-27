@@ -29,9 +29,19 @@ test('a new score never replaces one', async () => {
 			value: 42,
 		});
 	for (const [reply, words] of [
-		[{ kpiId: 'k1', value: 0 }, 'has a score already'],
-		[{ kpiId: 'k1', value: 7 }, 'Use scores.update to replace it.'],
-		[{ kpiId: 'k1' }, 'could not be read'],
+		[
+			{ kpiId: 'k1', periodStartDate: '2026-11-30T00:00:00.000Z', value: 0 },
+			'has a score already',
+		],
+		[
+			{ kpiId: 'k1', periodStartDate: '2026-11-30T00:00:00.000Z', value: 7 },
+			'Use scores.update to replace it.',
+		],
+		[
+			{ kpiId: 'k1', periodStartDate: '2026-11-30T00:00:00.000Z' },
+			'could not be read',
+		],
+		[{ kpiId: 'k1', value: null }, 'could not be read'],
 	] as const) {
 		mock.mockReset().mockResolvedValueOnce(Response.json(reply));
 		await expect(enter()).rejects.toThrow(words);
@@ -41,7 +51,13 @@ test('a new score never replaces one', async () => {
 	}
 	mock
 		.mockReset()
-		.mockResolvedValueOnce(Response.json({ kpiId: 'k1', value: null }))
+		.mockResolvedValueOnce(
+			Response.json({
+				kpiId: 'k1',
+				periodStartDate: '2026-11-30T00:00:00.000Z',
+				value: null,
+			}),
+		)
 		.mockResolvedValueOnce(
 			Response.json({
 				id: 's1',
@@ -53,7 +69,8 @@ test('a new score never replaces one', async () => {
 	expect(sent()[1]).toEqual({
 		url: '/scorecard/kpis/k1/scores',
 		method: 'POST',
-		body: { periodStartDate: '2026-12-01T10:00:00Z', value: 42 },
+		// The period that was looked at, not the day that was given.
+		body: { periodStartDate: '2026-11-30T00:00:00.000Z', value: 42 },
 	});
 	for (const id of [
 		'scores.update',
@@ -130,9 +147,16 @@ test('says which scores of many were not written', async () => {
 		'Check the outcome before retrying.',
 	);
 	expect(takes('scores.enterMany', { items: [] })).toBe(false);
-	expect(takes('scores.enterMany', { items: Array(101).fill(item) })).toBe(
-		false,
-	);
+	const many = (length: number) => ({
+		items: Array.from({ length }, (_, n) => ({ ...item, kpiId: `k${n}` })),
+	});
+	expect(takes('scores.enterMany', many(100))).toBe(true);
+	expect(takes('scores.enterMany', many(101))).toBe(false);
+	expect(
+		takes('scores.enterMany', {
+			items: [item, { ...item, periodStartDate: '2026-12-01T00:00:00Z' }],
+		}),
+	).toBe(false);
 });
 
 test('who can see a Rock is changed on its own, with approval', () => {
@@ -160,14 +184,19 @@ test('what people are told and cannot be taken back needs approval', () => {
 });
 
 test('links, private To-Dos and milestones take only what fits together', () => {
-	expect(takes('todos.create', { title: 'x', linkedItemId: 'r1' })).toBe(false);
-	expect(
-		takes('todos.create', {
-			title: 'x',
-			linkedItemId: 'r1',
-			linkedItemType: 'rock',
-		}),
-	).toBe(true);
+	// A save that links as well can save and then report a failure.
+	const link = { linkedItemId: 'r1', linkedItemType: 'rock' };
+	for (const [id, args] of [
+		['todos.create', { title: 'x' }],
+		['todos.update', { id: 't1', title: 'x' }],
+		['issues.create', { title: 'x', teamId: 't1' }],
+		['issues.update', { issueId: 'i1', title: 'x' }],
+		['rocks.update', { id: 'r2', title: 'x' }],
+	] as const) {
+		expect(takes(id, args)).toBe(true);
+		expect(takes(id, { ...args, ...link })).toBe(false);
+	}
+	expect(takes('todos.link', { todoId: 't1', ...link })).toBe(true);
 	expect(takes('todos.create', { title: 'x', teamId: '' })).toBe(false);
 	expect(takes('todos.list', { isPersonal: true, teamId: 't1' })).toBe(false);
 	expect(takes('todos.update', { id: 't1' })).toBe(false);
@@ -205,7 +234,10 @@ test('says what a refusal means', async () => {
 			linkedItemId: 'r1',
 			linkedItemType: 'rock',
 		});
-		await expect(failed).rejects.toMatchObject({ status });
+		await expect(failed).rejects.toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
 		await expect(failed).rejects.toThrow(words);
 		await expect(failed).rejects.not.toThrow('private');
 	}
@@ -224,4 +256,74 @@ test('an ordinary change never moves an item to another team', async () => {
 		expect(takes(`${id}.moveToTeam`, { [key]: 'x1', teamId: 't2' })).toBe(true);
 		expect(endpointMeta[`${id}.moveToTeam`].riskLevel).toBe('destructive');
 	}
+});
+
+test('reads an Issue with a priority, and the other values the reference calls objects', async () => {
+	const issue = {
+		id: 'i1',
+		title: 'Cash flow',
+		teamId: 't1',
+		rating: 3,
+		priority: 3,
+		completedDate: null,
+	};
+	mock.mockImplementation(async () => Response.json(issue));
+	await expect(
+		api.issues.create({ title: 'Cash flow', teamId: 't1', priority: 3 }),
+	).resolves.toEqual(issue);
+	const kpi = {
+		id: 'k1',
+		title: 'Sales',
+		userId: 'u1',
+		lastScoreUpdatedAt: '2024-03-15T10:30:00.000Z',
+		defaultGoal: { orientation: 'gte', value: 40 },
+	};
+	mock.mockImplementation(async () => Response.json({ items: [kpi] }));
+	await expect(api.kpis.list({})).resolves.toMatchObject({ items: [kpi] });
+	const todo = {
+		id: 't1',
+		title: 'Call',
+		createdDate: '2024-03-15T00:00:00.000Z',
+		archivedDate: null,
+		teamName: 'Sales',
+	};
+	mock.mockImplementation(async () =>
+		Response.json({ data: [todo], pagination: { nextToken: null } }),
+	);
+	await expect(api.todos.listCompany({})).resolves.toMatchObject({
+		data: [todo],
+	});
+});
+
+test('handing a To-Do to somebody is its own decision, and the reply has to show it', async () => {
+	expect(takes('todos.update', { id: 't1', title: 'x', userId: 'u2' })).toBe(
+		false,
+	);
+	expect(endpointMeta['todos.assign'].riskLevel).toBe('destructive');
+	const todo = (userId: string) => ({
+		id: 't1',
+		title: 'x',
+		isPersonal: true,
+		completed: false,
+		archived: false,
+		userId,
+		companyId: 'c1',
+		createdDate: 'x',
+		updatedDate: 'x',
+	});
+	mock.mockImplementation(async () => Response.json(todo('u2')));
+	await expect(
+		api.todos.assign({ id: 't1', userId: 'u2' }),
+	).resolves.toMatchObject({ userId: 'u2' });
+	// Without a person asked for, whoever the reply names is right.
+	await expect(api.todos.create({ title: 'x' })).resolves.toMatchObject({
+		userId: 'u2',
+	});
+	mock.mockImplementation(async () => Response.json(todo('me')));
+	await expect(api.todos.assign({ id: 't1', userId: 'u2' })).rejects.toThrow(
+		'does not show userId as it was sent. Check the outcome',
+	);
+	await expect(api.todos.create({ title: 'x', userId: 'u2' })).rejects.toThrow(
+		'does not show userId as it was sent. Check the outcome',
+	);
 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { routes } from './endpoints/routes';
-import { run } from './transport';
+import { NinetyAPIError, notSent, run } from './transport';
 
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
@@ -31,6 +31,7 @@ function request(resolved: string, id: Id, args: Loose) {
 
 /** null when nobody entered a score for the period yet. */
 const current = z.looseObject({
+	periodStartDate: z.string().min(1),
 	value: z.union([z.number(), z.string(), z.null()]),
 });
 
@@ -43,13 +44,19 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			await request(resolved, 'scores.get', { kpiId: args.kpiId, date }),
 		);
 		if (!found.success)
-			throw new Error(
+			throw new NinetyAPIError(
 				`Ninety ${id}: the score there is now could not be read. Nothing was changed.`,
 			);
 		if (found.data.value !== null)
-			throw new Error(
-				`Ninety ${id}: this period has a score already. Nothing was changed. Use scores.update to replace it.`,
+			throw notSent(
+				id,
+				'This period has a score already. Nothing was changed. Use scores.update to replace it.',
 			);
+		// The period that was looked at, not the day, which Ninety can take for the period beside it.
+		return request(resolved, id, {
+			...args,
+			periodStartDate: found.data.periodStartDate,
+		});
 	}
 	return request(resolved, id, args);
 }

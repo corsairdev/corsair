@@ -36,7 +36,7 @@ pnpm add @corsair-dev/ninety
 | `milestones.create` | `ninety.api.milestones.create` | `write` | Add a milestone to a Rock. It is yours. |
 | `milestones.get` | `ninety.api.milestones.get` | `read` | Get one milestone. |
 | `milestones.listCompany` | `ninety.api.milestones.listCompany` | `read` | List the milestones of the whole company. Owners and Admins only. |
-| `milestones.update` | `ninety.api.milestones.update` | `write` | Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it. There is no call that deletes a milestone. |
+| `milestones.update` | `ninety.api.milestones.update` | `write` | Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it, and an empty list removes them all: read milestones.get first and send everybody who stays. There is no call that deletes a milestone. |
 | `orgChart.get` | `ninety.api.orgChart.get` | `read` | Read the Org Chart (Accountability Chart) of the company: every seat, what it is accountable for and who holds it. |
 | `orgChart.listHolders` | `ninety.api.orgChart.listHolders` | `read` | List who holds which seat on all charts. A seat that is missing here is vacant. Owners and Admins only. |
 | `orgChart.listSeats` | `ninety.api.orgChart.listSeats` | `read` | List the seats of all charts, personal and shared ones too, without their holders. Owners and Admins only. |
@@ -52,17 +52,18 @@ pnpm add @corsair-dev/ninety
 | `rocks.setTeams` | `ninety.api.rocks.setTeams` | `destructive` | Set which other teams can see a Rock. The list replaces the one there, so read rocks.get first. An empty list leaves only its own team. |
 | `rocks.unlink` | `ninety.api.rocks.unlink` | `write` | Remove the link between a Rock and another item. Both items stay. |
 | `rocks.update` | `ninety.api.rocks.update` | `write` | Change, complete or archive a Rock. What you leave out stays. The status DONE completes it. Another userId hands it to that person, who can get a notification. |
-| `scores.create` | `ninety.api.scores.create` | `write` | Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score. |
-| `scores.delete` | `ninety.api.scores.delete` | `destructive` | Delete the score of a KPI for one period. |
-| `scores.deleteNote` | `ninety.api.scores.deleteNote` | `destructive` | Delete the note of a KPI for one period. The score stays. |
-| `scores.enterMany` | `ninety.api.scores.enterMany` | `destructive` | Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again. |
+| `scores.create` | `ninety.api.scores.create` | `write` | Enter the score of a KPI for a period that has none. Give a day in the middle of the period: one at its edge can land in the period beside it. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score. |
+| `scores.delete` | `ninety.api.scores.delete` | `destructive` | Delete the score of a KPI for one period, for good. Take periodStartDate from scores.get: another day can delete the score of the period beside it. |
+| `scores.deleteNote` | `ninety.api.scores.deleteNote` | `destructive` | Delete the note of a KPI for one period, for good. The score stays. Take periodStartDate from scores.get: another day can delete the note of the period beside it. |
+| `scores.enterMany` | `ninety.api.scores.enterMany` | `destructive` | Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. Take each periodStartDate from scores.get, because a day at the edge of a period can land in the one beside it. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again. |
 | `scores.get` | `ninety.api.scores.get` | `read` | Get the score of one KPI for the period with date in it. value null means that nobody entered one yet. |
 | `scores.getScorecard` | `ninety.api.scores.getScorecard` | `read` | Read the Scorecard of a team: its KPIs with their scores for the last 13 periods, or for the one with date in it. Match the label of a period, not its dates. |
-| `scores.update` | `ninety.api.scores.update` | `destructive` | Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first. What you leave out stays, and null clears it. The goal counts for this period only. |
+| `scores.update` | `ninety.api.scores.update` | `destructive` | Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first, and give the periodStartDate from there: another day can land in the period beside it. What you leave out stays, and null clears it. The goal counts for this period only. |
 | `teams.getVision` | `ninety.api.teams.getVision` | `read` | Read the Vision (V/TO) of a team beside that of the leadership team: Core Values, Core Focus, 1-year and 3-year goals. Parts that were not shared come back empty. |
 | `teams.list` | `ninety.api.teams.list` | `read` | List the teams you are on. |
 | `teams.listAvailable` | `ninety.api.teams.listAvailable` | `read` | List the teams you can create work for or read, with whether you are a member. |
 | `todos.addComment` | `ninety.api.todos.addComment` | `destructive` | Comment on a To-Do. It is posted under your name and notifies everyone who follows the item. Nobody can edit or delete it afterwards, so agree the words first. |
+| `todos.assign` | `ninety.api.todos.assign` | `destructive` | Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you. |
 | `todos.create` | `ninety.api.todos.create` | `write` | Add a To-Do. Without teamId it is private to its owner. It is yours unless userId names somebody else, and that person can get a notification. |
 | `todos.delete` | `ninety.api.todos.delete` | `destructive` | Delete a To-Do. A private one is gone for good. One on a team stays in the Trash for 90 days, by the help center. It no longer counts in the completion rate. To keep it, set archived with todos.update. |
 | `todos.get` | `ninety.api.todos.get` | `read` | Get one To-Do with its comments. |
@@ -71,7 +72,7 @@ pnpm add @corsair-dev/ninety
 | `todos.listCompany` | `ninety.api.todos.listCompany` | `read` | List the To-Dos of the whole company, without private ones. Owners and Admins only. |
 | `todos.moveToTeam` | `ninety.api.todos.moveToTeam` | `destructive` | Move a To-Do to a team. Everyone in that team then sees it, also when it was private to its owner before. |
 | `todos.unlink` | `ninety.api.todos.unlink` | `write` | Remove the link between a To-Do and another item. Both items stay. |
-| `todos.update` | `ninety.api.todos.update` | `write` | Change, complete or archive a To-Do. What you leave out stays. Another userId hands it to that person, who can get a notification. |
+| `todos.update` | `ninety.api.todos.update` | `write` | Change, complete or archive a To-Do. What you leave out stays. todos.assign hands it to somebody else, and todos.moveToTeam puts it on a team. |
 | `users.get` | `ninety.api.users.get` | `read` | Get one person. |
 | `users.list` | `ninety.api.users.list` | `read` | List the people of the company with role and teams, or look one up by email. |
 | `users.listForTeam` | `ninety.api.users.listForTeam` | `read` | List the people of one team. |

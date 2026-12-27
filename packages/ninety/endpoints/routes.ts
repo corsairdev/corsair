@@ -70,6 +70,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/issues',
 		body: 'json',
+		shows: { userId: 'userId' },
 		riskLevel: 'write',
 		description:
 			'Add an Issue to a team. It is yours unless userId names somebody else.',
@@ -103,6 +104,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/todos',
 		body: 'json',
+		shows: { userId: 'userId' },
 		riskLevel: 'write',
 		description:
 			'Add a To-Do. Without teamId it is private to its owner. It is yours unless userId names somebody else, and that person can get a notification.',
@@ -145,7 +147,16 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change, complete or archive a To-Do. What you leave out stays. Another userId hands it to that person, who can get a notification.',
+			'Change, complete or archive a To-Do. What you leave out stays. todos.assign hands it to somebody else, and todos.moveToTeam puts it on a team.',
+	},
+	'todos.assign': {
+		method: 'PATCH',
+		path: '/v1/todos/{id}',
+		body: 'json',
+		shows: { userId: 'userId' },
+		riskLevel: 'destructive',
+		description:
+			'Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you.',
 	},
 	'todos.moveToTeam': {
 		method: 'PATCH',
@@ -248,7 +259,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first. What you leave out stays, and null clears it. The goal counts for this period only.',
+			'Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first, and give the periodStartDate from there: another day can land in the period beside it. What you leave out stays, and null clears it. The goal counts for this period only.',
 	},
 	'scores.delete': {
 		method: 'DELETE',
@@ -256,7 +267,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete the score of a KPI for one period.',
+		description:
+			'Delete the score of a KPI for one period, for good. Take periodStartDate from scores.get: another day can delete the score of the period beside it.',
 	},
 	'scores.enterMany': {
 		method: 'POST',
@@ -264,7 +276,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.',
+			'Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. Take each periodStartDate from scores.get, because a day at the edge of a period can land in the one beside it. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.',
 	},
 	'scores.create': {
 		method: 'POST',
@@ -272,7 +284,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.',
+			'Enter the score of a KPI for a period that has none. Give a day in the middle of the period: one at its edge can land in the period beside it. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.',
 	},
 	'scores.deleteNote': {
 		method: 'DELETE',
@@ -280,7 +292,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete the note of a KPI for one period. The score stays.',
+		description:
+			'Delete the note of a KPI for one period, for good. The score stays. Take periodStartDate from scores.get: another day can delete the note of the period beside it.',
 	},
 	'rocks.list': {
 		method: 'POST',
@@ -317,6 +330,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/rocks/{id}',
 		body: 'json',
+		shows: { userId: 'userId' },
 		riskLevel: 'write',
 		description:
 			'Change, complete or archive a Rock. What you leave out stays. The status DONE completes it. Another userId hands it to that person, who can get a notification.',
@@ -404,7 +418,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it. There is no call that deletes a milestone.',
+			'Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it, and an empty list removes them all: read milestones.get first and send everybody who stays. There is no call that deletes a milestone.',
 	},
 	'milestones.create': {
 		method: 'POST',

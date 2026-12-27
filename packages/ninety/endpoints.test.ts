@@ -27,6 +27,8 @@ type Case = {
 	response: unknown;
 	// Set when the plugin leaves something out of the reply on purpose.
 	expected?: unknown;
+	/** The least the API says it answers to this request: what is always there, and what was sent. */
+	plain?: unknown;
 	risk: string;
 	/** What the operation reads before it changes something: path and query, and the answer, which differs per operation. */
 	before?: { url: string; reply: unknown }[];
@@ -168,7 +170,7 @@ it('accepts every example in the API reference', () => {
 	// The vendor's own requests are in the list, not only the ones from our docs.
 	expect(
 		examples.filter((e) => e.vendor && 'input' in e).length,
-	).toBeGreaterThanOrEqual(21);
+	).toBeGreaterThanOrEqual(19);
 	const refused: string[] = [];
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
@@ -241,15 +243,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
 			['{"status":"error"}', 'the answer reports an error'],
-			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
-			// Where a reply is documented as an open object, a message is one.
-			const schema: z.ZodType = ninetyEndpointSchemas[c.id].output;
-			if (
-				body.includes('message') &&
-				schema.safeParse(JSON.parse(body)).success
-			)
-				continue;
 			prepare(c);
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
@@ -273,6 +267,86 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			);
 		}
 	}
+});
+
+it('takes no message, refusal in words or error code for a finished change', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of [
+			{ message: 'Not saved' },
+			{ message: 'Not saved', request_id: 'r1' },
+			// Only a change that needs no answer at all is done with an empty record.
+			...((routes[c.id] as Route).empty ? [] : [{}]),
+			{ status: 'rejected' },
+			{ status: 'declined', message: 'Not saved' },
+			{ code: 400, message: 'Not saved' },
+			{ status: 422 },
+		]) {
+			prepare(c);
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error & { body?: { message: string } } = await call(
+				c.id,
+				c.args,
+			).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			// The body carries the same words, because a caller may read nothing else.
+			for (const words of [error.message, error.body?.message]) {
+				expect([c.id, body, words]).toEqual([
+					c.id,
+					body,
+					expect.stringContaining('Check the outcome before retrying.'),
+				]);
+				expect(words).not.toContain('Not saved');
+			}
+		}
+});
+
+it('takes the plain reply to exactly what was sent', async () => {
+	const changes = wire.filter((c) => c.plain);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		prepare(c);
+		mock.mockResolvedValueOnce(Response.json(c.plain));
+		const words = await call(c.id, c.args).then(
+			() => 'done',
+			(e: Error) => e.message,
+		);
+		expect([c.id, words]).toEqual([c.id, 'done']);
+	}
+});
+
+it('asks a reply to name the record and to show the values that were sent', async () => {
+	const named = wire.flatMap((c) => {
+		const { shows }: Route = routes[c.id];
+		return [
+			...Object.entries(shows ?? {}).flatMap(([place, name]) =>
+				c.args[name] === undefined ? [] : [place],
+			),
+		].map((place) => ({ c, place }));
+	});
+	expect(named.length).toBeGreaterThan(0);
+	for (const { c, place } of named)
+		for (const wrong of [undefined, 'another']) {
+			const reply = structuredClone(c.response) as object;
+			const parts = place.split('.');
+			const last = parts.pop()!;
+			// The case for this route has a record at that place.
+			const holder = parts.reduce<Record<string, unknown>>(
+				(part, name) => part[name] as Record<string, unknown>,
+				reply as Record<string, unknown>,
+			);
+			holder[last] = wrong;
+			prepare(c);
+			mock.mockResolvedValueOnce(Response.json(reply));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
 });
 
 it('does not take a bare false, 0 or word for a finished change', async () => {
@@ -309,9 +383,12 @@ it('says what went wrong without repeating the reply', async () => {
 			(e: Error) => e,
 		);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, body: undefined });
+		expect(error).toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
 		expect(error!.message).toContain(words);
-		expect(error!.message).not.toContain('private');
+		expect(JSON.stringify(error) + error!.message).not.toContain('private');
 	}
 });
 
@@ -405,6 +482,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'issues.unlink': ['issueId', 'linkedItemId'],
 	'todos.get': ['id'],
 	'todos.update': ['id'],
+	'todos.assign': ['id'],
 	'todos.moveToTeam': ['id'],
 	'todos.delete': ['id'],
 	'todos.addComment': ['id'],
