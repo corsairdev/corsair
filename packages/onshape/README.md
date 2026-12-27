@@ -61,7 +61,9 @@ pnpm add @corsair-dev/onshape
 | `companies.listUsers` | `onshape.api.companies.listUsers` | `read` | List the members of a company. |
 | `documents.copy` | `onshape.api.documents.copy` | `write` | Copy a workspace into a new private document. The plugin then reads the copy, which is one more call, and says so when it is public all the same, as on the Free plan. |
 | `documents.copyPublic` | `onshape.api.documents.copyPublic` | `destructive` | Copy a workspace into a new document that everyone can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it. |
+| `documents.copyToFolder` | `onshape.api.documents.copyToFolder` | `destructive` | Copy a workspace into a new document in a folder or a project. Everyone who can open that folder or project can open the copy too: look with folders.getAccess who they are. The copy is not public. The plugin reads it afterwards, which is one more call, and says so when it is public all the same. |
 | `documents.create` | `onshape.api.documents.create` | `write` | Create a private document. When Onshape makes it public all the same, as on the Free plan, the operation says so with its ID. |
+| `documents.createInFolder` | `onshape.api.documents.createInFolder` | `destructive` | Create a document in a folder or a project. Everyone who can open that folder or project can open the document too: look with folders.getAccess who they are. It is not public, and when Onshape makes it public all the same, as on the Free plan, the operation says so with its ID. |
 | `documents.createPublic` | `onshape.api.documents.createPublic` | `destructive` | Create a document that everyone on the internet can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it. |
 | `documents.delete` | `onshape.api.documents.delete` | `destructive` | Move a document to the trash. A user can take it out again in Onshape for 30 days, or 90 on Enterprise. Then it is deleted for good. |
 | `documents.deleteForever` | `onshape.api.documents.deleteForever` | `destructive` | Delete a document for good, with all its versions and parts. |
@@ -83,7 +85,7 @@ pnpm add @corsair-dev/onshape
 | `drawings.listFormats` | `onshape.api.drawings.listFormats` | `read` | List the formats a drawing can be exported to. |
 | `drawings.listViews` | `onshape.api.drawings.listViews` | `read` | List the views of a drawing. |
 | `drawings.modify` | `onshape.api.drawings.modify` | `write` | Add or change notes, dimensions and other annotations of a drawing. It runs for a while: follow it with drawings.getModification. |
-| `elements.copy` | `onshape.api.elements.copy` | `write` | Copy a tab from another document or workspace into this workspace. |
+| `elements.copy` | `onshape.api.elements.copy` | `write` | Copy a tab from another document or workspace into this workspace. Everyone who can open this document can open the copy too. |
 | `elements.decodeConfiguration` | `onshape.api.elements.decodeConfiguration` | `read` | Read the values in a configuration text. |
 | `elements.delete` | `onshape.api.elements.delete` | `destructive` | Delete a tab. The last tab of a document cannot be deleted. |
 | `elements.encodeConfiguration` | `onshape.api.elements.encodeConfiguration` | `read` | Turn values of configuration inputs into the text that other operations take as configuration. |

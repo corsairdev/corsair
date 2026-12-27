@@ -157,6 +157,7 @@ const documents = {
 	getAccess: operation('documents.getAccess'),
 	getPermissions: operation('documents.getPermissions'),
 	create: operation('documents.create'),
+	createInFolder: operation('documents.createInFolder'),
 	createPublic: operation('documents.createPublic'),
 	update: operation('documents.update'),
 	updateNotes: operation('documents.updateNotes'),
@@ -167,6 +168,7 @@ const documents = {
 	setPublic: operation('documents.setPublic'),
 	setLinkAccess: operation('documents.setLinkAccess'),
 	copy: operation('documents.copy'),
+	copyToFolder: operation('documents.copyToFolder'),
 	copyPublic: operation('documents.copyPublic'),
 };
 const versions = {

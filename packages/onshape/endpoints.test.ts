@@ -472,6 +472,11 @@ it('reads a document again to see if it is private', async () => {
 			{ did, wid: did, body: { newName: 'a' } },
 			{ newDocumentId: did },
 		],
+		[
+			'documents.copyToFolder',
+			{ did, wid: did, body: { newName: 'a', parentId: did } },
+			{ newDocumentId: did },
+		],
 		['documents.setPublic', { did, body: { public: false } }, {}],
 	] as [string, Json, Json][]) {
 		for (const [found, text] of [
@@ -786,6 +791,7 @@ it('says what went wrong when a 200 carries it', async () => {
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'documents.createInFolder',
 	'documents.createPublic',
 	'documents.delete',
 	'documents.deleteForever',
@@ -793,6 +799,7 @@ it.each([
 	'documents.unshare',
 	'documents.setPublic',
 	'documents.setLinkAccess',
+	'documents.copyToFolder',
 	'documents.copyPublic',
 	'workspaces.delete',
 	'workspaces.merge',
@@ -831,6 +838,40 @@ it.each([
 });
 it.each<[string, Json, string]>([
 	['documents.create', { body: { name: 'a', isPublic: true } }, 'body'],
+	[
+		'documents.create',
+		{ body: { name: 'a', parentId: '5f0c3b2a9d1e4c7788aa1122' } },
+		'body',
+	],
+	[
+		'documents.create',
+		{ body: { name: 'a', projectId: '5f0c3b2a9d1e4c7788aa1122' } },
+		'body',
+	],
+	[
+		'documents.copy',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			body: { newName: 'a', parentId: '5f0c3b2a9d1e4c7788aa1122' },
+		},
+		'body',
+	],
+	['documents.createInFolder', { body: { name: 'a' } }, 'body'],
+	[
+		'documents.copyToFolder',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			body: { newName: 'a' },
+		},
+		'body',
+	],
+	[
+		'publications.create',
+		{ body: { name: 'a', parentId: '5f0c3b2a9d1e4c7788aa1122' } },
+		'body',
+	],
 	[
 		'documents.update',
 		{ did: 'e60c4803eaf2ac8be492c18e', body: { isPublic: true } },

@@ -284,15 +284,19 @@ export async function send(
 	try {
 		response = await ask(url);
 		// An export is made on another server of Onshape, which wants the token too.
-		for (let hop = 0; route.binary && hop < 3; hop++) {
+		for (let hop = 0, from: URL = url; route.binary && hop < 3; hop++) {
 			const to = response.headers.get('location');
 			if (response.status < 300 || response.status > 399 || !to) break;
-			const next = new URL(to, url);
+			// A short address belongs to the server that sent it, not to the first one.
+			const next = new URL(to, from);
+			// Nobody reads this answer, so its connection is let go.
+			await response.body?.cancel();
 			if (!ofOnshape(next)) {
 				outside = true;
 				break;
 			}
 			response = await ask(next);
+			from = next;
 		}
 	} catch {
 		throw new Error('Onshape ' + id + ' connection failed.' + warning);
@@ -432,7 +436,8 @@ export async function withRenewal<T>(
 }
 // The replies of these two do not say who can open the document, so it is read again.
 const shouldBePrivate = (id: Id, args: Fields, reply: Unchecked) => {
-	if (id === 'documents.copy') return at(reply, 'newDocumentId');
+	if (id === 'documents.copy' || id === 'documents.copyToFolder')
+		return at(reply, 'newDocumentId');
 	return id === 'documents.setPublic' && at(args, 'body.public') === false
 		? args.did
 		: undefined;

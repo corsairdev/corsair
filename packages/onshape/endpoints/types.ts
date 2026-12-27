@@ -444,6 +444,15 @@ const propertiesTableTemplateShape = z.looseObject({
 	templateGroupId: reference.nullish(),
 	viewRef: z.string().nullish(),
 });
+const ownerShape = z.looseObject({
+	href: z.string().nullish(),
+	id: reference.nullish(),
+	image: z.string().nullish(),
+	isEnterpriseOwnedResource: z.boolean().nullish(),
+	name: z.string().nullish(),
+	type: numeric.nullish(),
+	viewRef: z.string().nullish(),
+});
 const partMetadataShape = z.looseObject({
 	appearance: z
 		.looseObject({
@@ -606,15 +615,6 @@ const webhookShape = z.looseObject({
 	projectId: reference.nullish(),
 	scope: z.string().nullish(),
 	url: z.string().nullish(),
-	viewRef: z.string().nullish(),
-});
-const ownerShape = z.looseObject({
-	href: z.string().nullish(),
-	id: reference.nullish(),
-	image: z.string().nullish(),
-	isEnterpriseOwnedResource: z.boolean().nullish(),
-	name: z.string().nullish(),
-	type: numeric.nullish(),
 	viewRef: z.string().nullish(),
 });
 const featureDefinitionResponseShape = z.looseObject({
@@ -900,6 +900,14 @@ const metadataObjectShape = z.looseObject({
 	properties: z.array(metadataPropertyBrief).nullish(),
 	thumbnail: thumbnailBrief.nullish(),
 });
+const copyDocumentShape = z.looseObject({
+	newDocumentId: reference.nullish(),
+	newDocumentName: z.string().nullish(),
+	newOwner: ownerShape.nullish(),
+	newParentId: reference.nullish(),
+	newProjectId: reference.nullish(),
+	newWorkspaceId: reference.nullish(),
+});
 const billOfMaterialsRowBrief = z.looseObject({
 	headerIdToValue: z.record(z.string(), z.json()).nullish(),
 	href: z.string().nullish(),
@@ -969,14 +977,6 @@ const thumbnailSizeShape = z.looseObject({
 	size: z.string().nullish(),
 	uniqueId: reference.nullish(),
 	viewOrientation: z.string().nullish(),
-});
-const copyDocumentShape = z.looseObject({
-	newDocumentId: reference.nullish(),
-	newDocumentName: z.string().nullish(),
-	newOwner: ownerShape.nullish(),
-	newParentId: reference.nullish(),
-	newProjectId: reference.nullish(),
-	newWorkspaceId: reference.nullish(),
 });
 const commentAttachmentShape = z.looseObject({
 	fileName: z.string().nullish(),
@@ -1343,39 +1343,6 @@ const taskShape = z.looseObject({
 	workflowableObjectType: numeric.nullish(),
 	workspaceId: reference.nullish(),
 });
-const documentElementShape = z.looseObject({
-	accelerationUnits: z.string().nullish(),
-	angleUnits: z.string().nullish(),
-	angularVelocityUnits: z.string().nullish(),
-	applicationTarget: applicationTargetShape.nullish(),
-	areaUnits: z.string().nullish(),
-	dataType: z.string().nullish(),
-	deleted: z.boolean().nullish(),
-	densityUnits: z.string().nullish(),
-	elementType: z.string().nullish(),
-	energyUnits: z.string().nullish(),
-	filename: z.string().nullish(),
-	forceUnits: z.string().nullish(),
-	foreignDataId: reference.nullish(),
-	frequencyUnits: z.string().nullish(),
-	id: reference.nullish(),
-	lengthUnits: z.string().nullish(),
-	massUnits: z.string().nullish(),
-	microversionId: reference.nullish(),
-	momentUnits: z.string().nullish(),
-	name: z.string().nullish(),
-	pressureUnits: z.string().nullish(),
-	prettyType: z.string().nullish(),
-	safeToShow: z.boolean().nullish(),
-	specifiedUnit: z.string().nullish(),
-	thumbnailInfo: thumbnailBrief.nullish(),
-	thumbnails: z.string().nullish(),
-	timeUnits: z.string().nullish(),
-	type: z.string().nullish(),
-	unupdatable: z.boolean().nullish(),
-	volumeUnits: z.string().nullish(),
-	zip: z.looseObject({ files: z.array(z.string()).nullish() }).nullish(),
-});
 const documentShape = z.looseObject({
 	canMove: z.boolean().nullish(),
 	connectionName: z.string().nullish(),
@@ -1442,6 +1409,39 @@ const documentShape = z.looseObject({
 	duplicateNameViolationError: z.string().nullish(),
 	isUpgradedToLatestVersion: z.boolean().nullish(),
 	requireApprovedDrawingTemplatesPreference: z.boolean().nullish(),
+});
+const documentElementShape = z.looseObject({
+	accelerationUnits: z.string().nullish(),
+	angleUnits: z.string().nullish(),
+	angularVelocityUnits: z.string().nullish(),
+	applicationTarget: applicationTargetShape.nullish(),
+	areaUnits: z.string().nullish(),
+	dataType: z.string().nullish(),
+	deleted: z.boolean().nullish(),
+	densityUnits: z.string().nullish(),
+	elementType: z.string().nullish(),
+	energyUnits: z.string().nullish(),
+	filename: z.string().nullish(),
+	forceUnits: z.string().nullish(),
+	foreignDataId: reference.nullish(),
+	frequencyUnits: z.string().nullish(),
+	id: reference.nullish(),
+	lengthUnits: z.string().nullish(),
+	massUnits: z.string().nullish(),
+	microversionId: reference.nullish(),
+	momentUnits: z.string().nullish(),
+	name: z.string().nullish(),
+	pressureUnits: z.string().nullish(),
+	prettyType: z.string().nullish(),
+	safeToShow: z.boolean().nullish(),
+	specifiedUnit: z.string().nullish(),
+	thumbnailInfo: thumbnailBrief.nullish(),
+	thumbnails: z.string().nullish(),
+	timeUnits: z.string().nullish(),
+	type: z.string().nullish(),
+	unupdatable: z.boolean().nullish(),
+	volumeUnits: z.string().nullish(),
+	zip: z.looseObject({ files: z.array(z.string()).nullish() }).nullish(),
 });
 const globalTreeNodeSummaryShape = z.looseObject({
 	canMove: z.boolean().nullish(),
@@ -2065,16 +2065,6 @@ const documentsCreateInput = z.strictObject({
 			.describe(
 				"The document's owner type. `USER=0` | `COMPANY=1` | `ONSHAPE=2`. The default is 0.",
 			),
-		parentId: onshapeId
-			.describe(
-				'The folder it goes into. Everyone who can open the folder gets it too.',
-			)
-			.optional(),
-		projectId: identifier
-			.optional()
-			.describe(
-				"The `projectId` of the containing project. Must match the parent folder's `projectId`. Inherited from the parent folder if omitted.",
-			),
 		tags: z
 			.array(z.string().min(1))
 			.min(1)
@@ -2082,6 +2072,57 @@ const documentsCreateInput = z.strictObject({
 			.optional()
 			.describe('Array of strings to set as tags for the document.'),
 	}),
+});
+const documentsCreateInFolderInput = z.strictObject({
+	body: z
+		.strictObject({
+			description: z.string().optional().describe('Document description.'),
+			isEmptyContent: z
+				.boolean()
+				.optional()
+				.describe('Set to `true` to generate an empty document.'),
+			name: z.string().min(1).describe('Document name.'),
+			notRevisionManaged: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to indicate that revisions are not managed for this document.',
+				),
+			ownerId: identifier
+				.optional()
+				.describe(
+					'If `ownerType=USER`, this is the user ID. If `ownerType=COMPANY`, this is the company ID.',
+				),
+			ownerType: z
+				.number()
+				.int()
+				.min(0)
+				.max(1)
+				.optional()
+				.describe(
+					"The document's owner type. `USER=0` | `COMPANY=1` | `ONSHAPE=2`. The default is 0.",
+				),
+			parentId: onshapeId
+				.describe(
+					'The folder it goes into. Everyone who can open the folder gets it too.',
+				)
+				.optional(),
+			projectId: identifier
+				.optional()
+				.describe(
+					"The `projectId` of the containing project. Must match the parent folder's `projectId`. Inherited from the parent folder if omitted.",
+				),
+			tags: z
+				.array(z.string().min(1))
+				.min(1)
+				.max(50)
+				.optional()
+				.describe('Array of strings to set as tags for the document.'),
+		})
+		.refine(
+			(v) => v.parentId !== undefined || v.projectId !== undefined,
+			'Give the folder or the project it goes into',
+		),
 });
 const documentsCreatePublicInput = z.strictObject({
 	body: z.strictObject({
@@ -2238,14 +2279,6 @@ const documentsCopyInput = z.strictObject({
 			.max(1)
 			.optional()
 			.describe('Type of owner. `0: User, 1: Company`'),
-		parentId: onshapeId
-			.describe(
-				'The folder it goes into. Everyone who can open the folder gets it too.',
-			)
-			.optional(),
-		projectId: identifier
-			.optional()
-			.describe('Optionally add the new document to the specified project.'),
 		repointAppElementVersionRefs: z
 			.boolean()
 			.optional()
@@ -2253,6 +2286,44 @@ const documentsCopyInput = z.strictObject({
 				'`true` to re-point version references in application elements to the initial version in the new document.',
 			),
 	}),
+});
+const documentsCopyToFolderInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	body: z
+		.strictObject({
+			newName: z.string().min(1).describe('Name for the new document.'),
+			ownerId: identifier
+				.optional()
+				.describe(
+					'Owner of the new document. Can be a user ID or company ID, depending on `ownerTypeIndex`.',
+				),
+			ownerTypeIndex: z
+				.number()
+				.int()
+				.min(0)
+				.max(1)
+				.optional()
+				.describe('Type of owner. `0: User, 1: Company`'),
+			parentId: onshapeId
+				.describe(
+					'The folder it goes into. Everyone who can open the folder gets it too.',
+				)
+				.optional(),
+			projectId: identifier
+				.optional()
+				.describe('Optionally add the new document to the specified project.'),
+			repointAppElementVersionRefs: z
+				.boolean()
+				.optional()
+				.describe(
+					'`true` to re-point version references in application elements to the initial version in the new document.',
+				),
+		})
+		.refine(
+			(v) => v.parentId !== undefined || v.projectId !== undefined,
+			'Give the folder or the project it goes into',
+		),
 });
 const documentsCopyPublicInput = z.strictObject({
 	did: onshapeId,
@@ -7002,12 +7073,6 @@ const publicationsCreateInput = z.strictObject({
 		name: z.string().min(1),
 		ownerId: identifier.optional(),
 		ownerType: z.number().int().min(0).max(1).optional(),
-		parentId: onshapeId
-			.describe(
-				'The folder it goes into. Everyone who can open the folder gets it too.',
-			)
-			.optional(),
-		projectId: identifier.optional(),
 	}),
 });
 const publicationsUpdateInput = z.strictObject({
@@ -7447,6 +7512,7 @@ export const onshapeEndpointInputSchemas: {
 	'documents.getAccess': typeof documentsGetAccessInput;
 	'documents.getPermissions': typeof documentsGetPermissionsInput;
 	'documents.create': typeof documentsCreateInput;
+	'documents.createInFolder': typeof documentsCreateInFolderInput;
 	'documents.createPublic': typeof documentsCreatePublicInput;
 	'documents.update': typeof documentsUpdateInput;
 	'documents.updateNotes': typeof documentsUpdateNotesInput;
@@ -7457,6 +7523,7 @@ export const onshapeEndpointInputSchemas: {
 	'documents.setPublic': typeof documentsSetPublicInput;
 	'documents.setLinkAccess': typeof documentsSetLinkAccessInput;
 	'documents.copy': typeof documentsCopyInput;
+	'documents.copyToFolder': typeof documentsCopyToFolderInput;
 	'documents.copyPublic': typeof documentsCopyPublicInput;
 	'versions.list': typeof versionsListInput;
 	'versions.get': typeof versionsGetInput;
@@ -7672,6 +7739,7 @@ export const onshapeEndpointInputSchemas: {
 	'documents.getAccess': documentsGetAccessInput,
 	'documents.getPermissions': documentsGetPermissionsInput,
 	'documents.create': documentsCreateInput,
+	'documents.createInFolder': documentsCreateInFolderInput,
 	'documents.createPublic': documentsCreatePublicInput,
 	'documents.update': documentsUpdateInput,
 	'documents.updateNotes': documentsUpdateNotesInput,
@@ -7682,6 +7750,7 @@ export const onshapeEndpointInputSchemas: {
 	'documents.setPublic': documentsSetPublicInput,
 	'documents.setLinkAccess': documentsSetLinkAccessInput,
 	'documents.copy': documentsCopyInput,
+	'documents.copyToFolder': documentsCopyToFolderInput,
 	'documents.copyPublic': documentsCopyPublicInput,
 	'versions.list': versionsListInput,
 	'versions.get': versionsGetInput,
@@ -8371,6 +8440,7 @@ const documentsGetOutput = documentShape;
 const documentsGetAccessOutput = aclShape;
 const documentsGetPermissionsOutput = z.array(z.string());
 const documentsCreateOutput = documentShape;
+const documentsCreateInFolderOutput = documentShape;
 const documentsCreatePublicOutput = documentShape;
 const documentsUpdateOutput = globalTreeNodeSummaryShape;
 const documentsUpdateNotesOutput = globalTreeNodeSummaryShape;
@@ -8381,6 +8451,7 @@ const documentsUnshareOutput = undocumented.nullable();
 const documentsSetPublicOutput = undocumented.nullable();
 const documentsSetLinkAccessOutput = undocumented.nullable();
 const documentsCopyOutput = copyDocumentShape;
+const documentsCopyToFolderOutput = copyDocumentShape;
 const documentsCopyPublicOutput = copyDocumentShape;
 const versionsListOutput = z.array(versionShape);
 const versionsGetOutput = versionShape;
@@ -9760,6 +9831,7 @@ export const onshapeEndpointOutputSchemas: {
 	'documents.getAccess': typeof documentsGetAccessOutput;
 	'documents.getPermissions': typeof documentsGetPermissionsOutput;
 	'documents.create': typeof documentsCreateOutput;
+	'documents.createInFolder': typeof documentsCreateInFolderOutput;
 	'documents.createPublic': typeof documentsCreatePublicOutput;
 	'documents.update': typeof documentsUpdateOutput;
 	'documents.updateNotes': typeof documentsUpdateNotesOutput;
@@ -9770,6 +9842,7 @@ export const onshapeEndpointOutputSchemas: {
 	'documents.setPublic': typeof documentsSetPublicOutput;
 	'documents.setLinkAccess': typeof documentsSetLinkAccessOutput;
 	'documents.copy': typeof documentsCopyOutput;
+	'documents.copyToFolder': typeof documentsCopyToFolderOutput;
 	'documents.copyPublic': typeof documentsCopyPublicOutput;
 	'versions.list': typeof versionsListOutput;
 	'versions.get': typeof versionsGetOutput;
@@ -9985,6 +10058,7 @@ export const onshapeEndpointOutputSchemas: {
 	'documents.getAccess': documentsGetAccessOutput,
 	'documents.getPermissions': documentsGetPermissionsOutput,
 	'documents.create': documentsCreateOutput,
+	'documents.createInFolder': documentsCreateInFolderOutput,
 	'documents.createPublic': documentsCreatePublicOutput,
 	'documents.update': documentsUpdateOutput,
 	'documents.updateNotes': documentsUpdateNotesOutput,
@@ -9995,6 +10069,7 @@ export const onshapeEndpointOutputSchemas: {
 	'documents.setPublic': documentsSetPublicOutput,
 	'documents.setLinkAccess': documentsSetLinkAccessOutput,
 	'documents.copy': documentsCopyOutput,
+	'documents.copyToFolder': documentsCopyToFolderOutput,
 	'documents.copyPublic': documentsCopyPublicOutput,
 	'versions.list': versionsListOutput,
 	'versions.get': versionsGetOutput,

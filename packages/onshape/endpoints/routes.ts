@@ -230,6 +230,22 @@ export const routes = {
 		fixed: { isPublic: false },
 		tells: ['id'],
 	},
+	'documents.createInFolder': {
+		method: 'POST',
+		path: '/documents',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Create a document in a folder or a project. Everyone who can open that folder or project can open the document too: look with folders.getAccess who they are. It is not public, and when Onshape makes it public all the same, as on the Free plan, the operation says so with its ID.',
+		fault: {
+			field: 'public',
+			is: true,
+			status: 409,
+			say: 'The document {id} was created, but it is public: everyone can open and copy it. Tell the user, or delete it',
+		},
+		fixed: { isPublic: false },
+		tells: ['id'],
+	},
 	'documents.createPublic': {
 		method: 'POST',
 		path: '/documents',
@@ -316,6 +332,16 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Copy a workspace into a new private document. The plugin then reads the copy, which is one more call, and says so when it is public all the same, as on the Free plan.',
+		fixed: { isPublic: false },
+		tells: ['newDocumentId'],
+	},
+	'documents.copyToFolder': {
+		method: 'POST',
+		path: '/documents/{did}/workspaces/{wid}/copy',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Copy a workspace into a new document in a folder or a project. Everyone who can open that folder or project can open the copy too: look with folders.getAccess who they are. The copy is not public. The plugin reads it afterwards, which is one more call, and says so when it is public all the same.',
 		fixed: { isPublic: false },
 		tells: ['newDocumentId'],
 	},
@@ -528,7 +554,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Copy a tab from another document or workspace into this workspace.',
+			'Copy a tab from another document or workspace into this workspace. Everyone who can open this document can open the copy too.',
 		tells: ['id'],
 	},
 	'elements.move': {

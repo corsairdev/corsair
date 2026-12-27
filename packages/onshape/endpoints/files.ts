@@ -370,6 +370,8 @@ const download =
 		);
 		return FileOutputSchema.parse(
 			toFileOutput(bytes, found.contentType, {
+				// Without a limit of its own, the core keeps files over 700,000 bytes back.
+				maxBytes: 100 * MB,
 				filename:
 					found.filename ??
 					// Several parts come as a zip, also under the address of one STL file.

@@ -63,6 +63,41 @@ it('follows an export to another server of Onshape, with the token', async () =>
 		token: 'Bearer mock-access',
 	});
 });
+it('follows a short address from the server that sent it, and closes what it leaves', async () => {
+	const first = 'https://cad-usw2.onshape.com/api/parts/export?x=1';
+	const open = (to: string) =>
+		new Response('moved', { status: 307, headers: { Location: to } });
+	const steps = [open(first), open('../files/7')];
+	mock()
+		.mockResolvedValueOnce(steps[0]!)
+		.mockResolvedValueOnce(steps[1]!)
+		.mockResolvedValueOnce(new Response('solid'));
+	await endpoints.parts.downloadStl(ctx(), part);
+	expect(asked(1).call).toBe('GET ' + first);
+	expect(asked(2)).toMatchObject({
+		call: 'GET https://cad-usw2.onshape.com/api/files/7',
+		token: 'Bearer mock-access',
+	});
+	const away = open('https://example.org/file.stl');
+	mock().mockReset().mockResolvedValueOnce(away);
+	await expect(endpoints.parts.downloadStl(ctx(), part)).rejects.toThrow(
+		'outside Onshape',
+	);
+	// A closed body has nothing left to read.
+	for (const { body } of [...steps, away])
+		expect((await body!.getReader().read()).done).toBe(true);
+});
+it('returns the content of a file over the usual limit', async () => {
+	const bytes = new Uint8Array(800_000).fill(7);
+	mock().mockResolvedValueOnce(
+		new Response(bytes, { headers: { 'Content-Type': 'application/step' } }),
+	);
+	const found = await endpoints.files.download(ctx(), { did, wid, eid });
+	expect(found.contentOmitted).toBeUndefined();
+	expect(
+		Buffer.from(found.contentBase64!, 'base64').equals(Buffer.from(bytes)),
+	).toBe(true);
+});
 it('takes the ID of a part with a slash', async () => {
 	mock().mockResolvedValueOnce(new Response('solid'));
 	expect(
