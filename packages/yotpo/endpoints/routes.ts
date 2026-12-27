@@ -35,11 +35,13 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
-	/** The list a finished delete answers with, empty or not. */
+	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
+	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
+	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -90,7 +92,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add a product to the catalog that Yotpo keeps. Yotpo has no way to delete it again, only to mark it as discontinued. An external_id that is in use is refused. It does not add anything to the shop itself.',
-		tells: ['product'],
+		tells: ['product.yotpo_id'],
 	},
 	'products.update': {
 		method: 'PATCH',
@@ -123,7 +125,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add a variant, such as a colour or size, to a product in the Yotpo catalog. Yotpo has no way to delete it again.',
-		tells: ['variant'],
+		tells: ['variant.yotpo_id'],
 	},
 	'variants.update': {
 		method: 'PATCH',
@@ -163,7 +165,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a product collection in Yotpo. Yotpo has no way to delete it again.',
-		tells: ['collection'],
+		tells: ['collection.yotpo_id'],
 	},
 	'collections.update': {
 		method: 'PATCH',
@@ -219,7 +221,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send an order to Yotpo. Once the order has a fulfillment with the status success, Yotpo can email the customer a review request, unless custom_properties.suppress_review_request is "true". The products in it have to be in the catalog already. An order cannot be deleted. It earns no loyalty points: loyaltyOrders.create does that.',
-		tells: ['order'],
+		tells: ['order.yotpo_id'],
 	},
 	'orders.update': {
 		method: 'PATCH',
@@ -261,7 +263,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record that items of an order were sent. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update.',
-		tells: ['fulfillment'],
+		tells: ['fulfillment.yotpo_id'],
 	},
 	'fulfillments.update': {
 		method: 'PATCH',
@@ -371,7 +373,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add up to 3 pictures to a review that reviews.create just sent in. They can be shown in the shop.',
+			'Add up to 4 pictures to a review that reviews.create just sent in. Yotpo writes 3 in one place and 4 in another. They can be shown in the shop.',
 		says: { code: '200' },
 		auth: 'none',
 	},
@@ -705,7 +707,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Answer a question as the store. A public answer shows on the product page.',
+			'Answer a question as the store. With public true the answer shows on the product page. With public false Yotpo only emails it to the customer who asked.',
 		says: { 'status.code': '200' },
 	},
 	'questions.archive': {
@@ -897,7 +899,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Save an https address that can receive events. Nothing is sent before a subscription uses it. The same address again makes a second one. Yotpo does not sign its deliveries.',
-		tells: ['webhook_target'],
+		tells: ['webhook_target.yotpo_id'],
 	},
 	'webhookTargets.update': {
 		method: 'PATCH',
@@ -938,7 +940,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Save a choice of events, such as review_create or swell/points/earned. Yotpo takes a misspelled name without a word, and then nothing is sent.',
-		tells: ['webhook_filter'],
+		tells: ['webhook_filter.yotpo_id'],
 	},
 	'webhookFilters.update': {
 		method: 'PATCH',
@@ -979,7 +981,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send the events of a filter to a target. When active is true, the real events of the store, with customer data, go there at once. Yotpo does not sign its deliveries.',
-		tells: ['webhook_subscription'],
+		tells: ['webhook_subscription.yotpo_id'],
 	},
 	'webhookSubscriptions.update': {
 		method: 'PATCH',
@@ -1032,7 +1034,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Create a loyalty customer, or change the one with this email address. opted_in true signs them up for the loyalty program, so only send it when they agreed. tags replaces all their tags. Joining can earn points or rewards, and the account's automations may message the customer.",
+			"Create a loyalty customer, or change the one with this email address. opted_in true signs them up for the loyalty program, so only send it when they agreed. null lets the settings of the store decide, which can sign them up. false keeps a new customer out. Yotpo does not say whether it also takes out one who is in already, so look with loyaltyCustomers.get first. tags replaces all their tags. Joining can earn points or rewards. The account's automations may message the customer.",
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		empty: true,
@@ -1096,9 +1098,9 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add up to 20 tags to a customer. Tags can decide which campaigns a customer takes part in. Give customer_email or customer_id.',
+		emptied: 'added_tags',
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
-		tells: ['added_tags'],
 	},
 	'loyaltyCustomers.removeTags': {
 		method: 'PUT',
@@ -1107,9 +1109,9 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Take up to 20 tags off a customer. Tags can decide which campaigns a customer takes part in. Give customer_email or customer_id.',
+		emptied: 'removed_tags',
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
-		tells: ['removed_tags'],
 	},
 	'loyaltyPoints.adjust': {
 		method: 'POST',
@@ -1117,7 +1119,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add points to a customer, or take them away with a negative number. Points are worth money in the shop. It shows in the history the customer sees unless visible_to_customer is false.',
+			"Add points to a customer, or take them away with a negative number. Points are worth money in the shop. It shows in the history the customer sees unless visible_to_customer is false. Nothing stops the balance from going below zero, so read it first with loyaltyCustomers.get. A second call counts again. A customer who is not in the program is refused. The account's automations may message the customer.",
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		tells: ['id'],
@@ -1128,7 +1130,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record that a customer did something, such as filling in a survey. They get the points or rewards of the custom action campaign with this action_name, or reward_points in their place. Yotpo works on it in the background: done means accepted. loyaltyCustomers.get with with_history shows the result.',
+			"Record that a customer did something, such as filling in a survey. They get the points or rewards of the custom action campaign with this action_name, or reward_points in their place. Yotpo works on it in the background: done means accepted. loyaltyCustomers.get with with_history shows the result. The account's automations may message the customer.",
 		tells: ['type', 'merchant_id'],
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
@@ -1150,7 +1152,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send an order to the loyalty program. The customer gets points or rewards for it, and a referral can be completed. Amounts are in cents. The order cannot be deleted: loyaltyOrders.refund takes points back. When you give customer, always give its tags, or the stored ones can be cleared.',
+			"Send an order to the loyalty program. The customer gets points or rewards for it, and a referral can be completed. Amounts are in cents. The order cannot be deleted: loyaltyOrders.refund takes points back. An order whose status is none of those in the settings of the store is accepted, but earns nothing until you send it again with one that is. A person Yotpo does not know becomes a customer. ignore_ip_ua true switches off the fraud checks on referrals. When you give customer, always give its tags, or the stored ones can be cleared. The account's automations may message the customer.",
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		empty: true,
@@ -1161,7 +1163,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record a refund of an order in the loyalty program, so that the customer loses the points for it. No money is paid back here. The amount is in cents and has to be more than 0. Yotpo works on it in the background.',
+			'Record a refund of an order in the loyalty program, so that the customer loses the points for it. No money is paid back here. The amount is in cents. Compare it with the order first: Yotpo does not stop a refund that is larger. id is your own ID for this refund. Use the same one when you try again, because a new one takes the points again. Yotpo works on it in the background.',
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		empty: true,
@@ -1230,7 +1232,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add up to 10,000 coupon codes to a reward. Customers get one each time they redeem it. If one code appears twice or belongs to another reward, none is added.',
+			'Add up to 10,000 coupon codes to a reward. Customers get one each time they redeem it. If one code appears twice or belongs to another reward, none is added. The API cannot take a code out again.',
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		tells: ['id'],
@@ -1250,7 +1252,12 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Spend points of a customer on a reward and get its coupon code. The points go at once, unless delay_points_deduction is true: then they go when an order with the code comes in, and the balance can go below zero. Give one of customer_email, phone_number, pos_account_id or customer_id.',
+			"Spend points of a customer on a reward and get its coupon code. The points go at once, unless delay_points_deduction is true: then they go when an order with the code comes in, and the balance can go below zero. It makes a real coupon in the shop, which the API cannot delete. Give one of customer_email, phone_number, pos_account_id or customer_id. A reward that goes into a cart needs the shop's own integration: its token is left out here. The account's automations may message the customer.",
+		hide: ['token'],
+		fails: {
+			when: { approved: 'false', code: 'pending', reward_text: 'pending' },
+			say: 'No coupon was issued. The reward may have run out of codes. Read the balance with loyaltyCustomers.get, and do not redeem again before that',
+		},
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		tells: ['id'],
@@ -1272,7 +1279,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark a coupon as used, such as one taken in a store. It cannot be undone and no points come back. The code still works in the shop unless delete_code is true. Take id, reward_text as code, and customer_id from loyaltyRewards.listIssued.',
+			'Mark a coupon as used, such as one taken in a store. It cannot be undone and no points come back. delete_code true also tries to delete the code in the shop. When that fails, Yotpo still says it is done, so check there. Take id, reward_text as code, and customer_id from loyaltyRewards.listIssued.',
 		host: 'https://loyalty.yotpo.com',
 		empty: true,
 	},
@@ -1327,7 +1334,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Put a customer into a VIP tier by hand. AWARD_ENTRY_REWARDS also gives them the rewards for joining it. It lasts until planned_end_at, or without an end when that is null. The customer ID is the yotpo_customer_id from loyaltyCustomers.get.',
+			"Put a customer into a VIP tier by hand. AWARD_ENTRY_REWARDS also gives them the rewards for joining it. It lasts until planned_end_at, or without an end when that is null. The customer ID is the yotpo_customer_id from loyaltyCustomers.get. The account's automations may message the customer.",
 		nullOut: ['planned_end_at'],
 		says: { status: 'success' },
 	},

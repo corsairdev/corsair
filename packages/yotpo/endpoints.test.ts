@@ -199,10 +199,28 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('limit_reached');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('Rate limit reached');
+	expect(error.message).toBe('Yotpo ' + c.id + ' failed with 429. ' + message);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, { key, _refreshAuth: refresh }).catch(
+		(e) => e,
+	);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -293,13 +311,25 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
-			expect(message).toContain('Check the outcome before retrying');
+			// Some refusals have a sentence of their own.
+			const { fails } = byId[c.id]!;
+			if (!fails || !message.includes(fails.say))
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -498,7 +528,7 @@ it.each<[string, Json, string]>([
 	],
 	[
 		'loyaltyOrders.refund',
-		{ body: { order_id: '1', total_amount_cents: 0 } },
+		{ body: { id: 'r1', order_id: '1', total_amount_cents: 0 } },
 		'body.total_amount_cents',
 	],
 	[
@@ -520,6 +550,133 @@ it.each<[string, Json, string]>([
 		'body.customer_email',
 	],
 	[
+		'loyaltyOrders.refund',
+		{ body: { order_id: '1', total_amount_cents: 100 } },
+		'body.id',
+	],
+	[
+		'loyaltyOrders.create',
+		{
+			body: {
+				customer_email: 'sam@example.org',
+				total_amount_cents: -1,
+				currency_code: 'USD',
+				order_id: '1',
+			},
+		},
+		'body.total_amount_cents',
+	],
+	[
+		'loyaltyOrders.create',
+		{
+			body: {
+				customer_email: 'sam@example.org',
+				total_amount_cents: 1,
+				currency_code: 'USD',
+				order_id: '1',
+				customer: { tags: '', opted_in_at: '2022-01-01T99:99' },
+			},
+		},
+		'body.customer.opted_in_at',
+	],
+	[
+		'loyaltyCustomers.save',
+		{ body: { email: 'sam@example.org' } },
+		'body.opted_in',
+	],
+	[
+		'loyaltyCustomers.save',
+		{ body: { email: '***', opted_in: true } },
+		'body.email',
+	],
+	[
+		'referrals.sendInvites',
+		{ body: { email: 'sam@example.org', emails: [] } },
+		'body.emails',
+	],
+	[
+		'referrals.sendInvites',
+		{
+			body: {
+				email: 'sam@example.org',
+				emails: [
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+					'a@example.org',
+				],
+			},
+		},
+		'body.emails',
+	],
+	[
+		'referrals.sendInvites',
+		{ body: { email: 'sam@example.org', emails: [''] } },
+		'body.emails.0',
+	],
+	[
+		'reviews.create',
+		{
+			body: {
+				sku: '1',
+				product_title: 'a',
+				display_name: 'a',
+				email: 'sam@example.org',
+				review_content: 'a',
+				review_title: 'a',
+				review_score: -7,
+			},
+		},
+		'body.review_score',
+	],
+	[
 		'loyaltyRewards.markUsed',
 		{ body: { id: 1, code: 'A', customer_id: 1 } },
 		'body.delete_code',
@@ -531,7 +688,7 @@ it.each<[string, Json, string]>([
 	],
 	[
 		'referrals.sendInvites',
-		{ body: { emails: 'a@example.org' } },
+		{ body: { emails: ['a@example.org'] } },
 		'body.email',
 	],
 	['loyaltyCustomers.get', { with_history: true }, 'customer_email'],
@@ -622,6 +779,73 @@ it('never retries a throttled write and warns after an uncertain one', async () 
 		await expect(call(c.id, c.args)).rejects.toThrow(
 			'Check the outcome before retrying',
 		);
+});
+it('does not take a redemption without a coupon for done', async () => {
+	const redeem = (more: Json) =>
+		call('loyaltyRewards.redeem', {
+			body: {
+				customer_email: 'sam@example.org',
+				redemption_option_id: 12,
+				...more,
+			},
+		});
+	for (const body of [
+		{ id: 1, approved: false, reward_text: 'Pending' },
+		{ id: 1, approved: false, code: 'A1' },
+		{ id: 1, approved: true, code: 'Pending' },
+		{ approved: false },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		const error = await redeem({}).catch((e) => e);
+		expect(error.message).toContain('No coupon was issued');
+		expect(error.body.message).toContain('do not redeem again');
+	}
+	mock().mockResolvedValueOnce(
+		Response.json({ id: 1, approved: true, code: 'A1B2', token: 'private' }),
+	);
+	expect(await redeem({})).toEqual({ id: 1, approved: true, code: 'A1B2' });
+	const spy = mock().mockClear();
+	await expect(redeem({ customer_id: '7' })).rejects.toThrow(
+		'body.customer_email',
+	);
+	await expect(redeem({ points_to_redeem: 0 })).rejects.toThrow(
+		'body.points_to_redeem',
+	);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('stops review emails only with a value Yotpo knows', async () => {
+	const order = (custom_properties: Json) => ({
+		yotpo_order_id: 1,
+		body: { order: { custom_properties } },
+	});
+	const spy = mock().mockImplementation(async () => Response.json({}));
+	for (const yes of [true, 'true', false, 'false'])
+		await call('orders.update', order({ suppress_review_request: yes }));
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual({
+		order: { custom_properties: { suppress_review_request: true } },
+	});
+	expect(spy).toHaveBeenCalledTimes(4);
+	for (const near of ['yes', 'True', '1', 1, ''])
+		await expect(
+			call('orders.update', order({ suppress_review_request: near })),
+		).rejects.toThrow('suppress_review_request');
+	expect(spy).toHaveBeenCalledTimes(4);
+	// A store has properties of its own.
+	await call('orders.update', order({ membership: 'gold', fit: 'slim' }));
+	for (const name of ['Membership', 'a b', 'a'.repeat(33)])
+		await expect(call('orders.update', order({ [name]: 'x' }))).rejects.toThrow(
+			'lower-case letters',
+		);
+	expect(spy).toHaveBeenCalledTimes(5);
+});
+it('says when a customer is locked by another request', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({ error: 'private' }, { status: 423 }),
+	);
+	expect(
+		(await refusal(cases.find((c) => c.id === 'loyaltyPoints.adjust')!))
+			.message,
+	).toContain('again after a few seconds');
 });
 it('finds an error code that comes with HTTP 200', async () => {
 	for (const body of [

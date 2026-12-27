@@ -13,7 +13,7 @@ Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operati
 
 `loyaltyOrders.create`
 
-Send an order to the loyalty program. The customer gets points or rewards for it, and a referral can be completed. Amounts are in cents. The order cannot be deleted: loyaltyOrders.refund takes points back. When you give customer, always give its tags, or the stored ones can be cleared.
+Send an order to the loyalty program. The customer gets points or rewards for it, and a referral can be completed. Amounts are in cents. The order cannot be deleted: loyaltyOrders.refund takes points back. An order whose status is none of those in the settings of the store is accepted, but earns nothing until you send it again with one that is. A person Yotpo does not know becomes a customer. ignore_ip_ua true switches off the fraud checks on referrals. When you give customer, always give its tags, or the stored ones can be cleared. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -85,7 +85,7 @@ await corsair.yotpo.api.loyaltyOrders.create({
   customer?: {
     tags?: string,
     has_account?: boolean,
-    opted_in?: boolean,
+    opted_in?: boolean | null,
     opted_in_at?: string
   }
 }
@@ -104,13 +104,13 @@ await corsair.yotpo.api.loyaltyOrders.create({
 
 `loyaltyOrders.refund`
 
-Record a refund of an order in the loyalty program, so that the customer loses the points for it. No money is paid back here. The amount is in cents and has to be more than 0. Yotpo works on it in the background.
+Record a refund of an order in the loyalty program, so that the customer loses the points for it. No money is paid back here. The amount is in cents. Compare it with the order first: Yotpo does not stop a refund that is larger. id is your own ID for this refund. Use the same one when you try again, because a new one takes the points again. Yotpo works on it in the background.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.yotpo.api.loyaltyOrders.refund({
-	body: { order_id: 'example-order-id', total_amount_cents: 250 },
+	body: { id: 'example-id', order_id: 'example-order-id', total_amount_cents: 2500 },
 });
 ```
 
@@ -125,7 +125,7 @@ await corsair.yotpo.api.loyaltyOrders.refund({
 
 ```text
 {
-  id?: number | string,
+  id: number | string,
   order_id: number | string,
   total_amount_cents: number,
   items?: {

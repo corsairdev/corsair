@@ -343,7 +343,7 @@ await corsair.yotpo.api.loyaltyRewards.listIssued({
 
 `loyaltyRewards.markUsed`
 
-Mark a coupon as used, such as one taken in a store. It cannot be undone and no points come back. The code still works in the shop unless delete_code is true. Take id, reward_text as code, and customer_id from loyaltyRewards.listIssued.
+Mark a coupon as used, such as one taken in a store. It cannot be undone and no points come back. delete_code true also tries to delete the code in the shop. When that fails, Yotpo still says it is done, so check there. Take id, reward_text as code, and customer_id from loyaltyRewards.listIssued.
 
 **Risk:** `destructive`
 
@@ -389,7 +389,7 @@ await corsair.yotpo.api.loyaltyRewards.markUsed({
 
 `loyaltyRewards.redeem`
 
-Spend points of a customer on a reward and get its coupon code. The points go at once, unless delay_points_deduction is true: then they go when an order with the code comes in, and the balance can go below zero. Give one of customer_email, phone_number, pos_account_id or customer_id.
+Spend points of a customer on a reward and get its coupon code. The points go at once, unless delay_points_deduction is true: then they go when an order with the code comes in, and the balance can go below zero. It makes a real coupon in the shop, which the API cannot delete. Give one of customer_email, phone_number, pos_account_id or customer_id. A reward that goes into a cart needs the shop's own integration: its token is left out here. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -439,7 +439,6 @@ await corsair.yotpo.api.loyaltyRewards.redeem({
 | `is_pos` | `boolean \| null` | No | — |
 | `at_checkout` | `boolean \| null` | No | — |
 | `amount` | `number \| string \| null` | No | — |
-| `token` | `string \| null` | No | — |
 | `third_party_id` | `number \| string \| null` | No | — |
 | `third_party_rule_id` | `number \| string \| null` | No | — |
 | `code` | `string \| null` | No | — |
@@ -452,7 +451,7 @@ await corsair.yotpo.api.loyaltyRewards.redeem({
 
 `loyaltyRewards.uploadCodes`
 
-Add up to 10,000 coupon codes to a reward. Customers get one each time they redeem it. If one code appears twice or belongs to another reward, none is added.
+Add up to 10,000 coupon codes to a reward. Customers get one each time they redeem it. If one code appears twice or belongs to another reward, none is added. The API cannot take a code out again.
 
 **Risk:** `destructive`
 

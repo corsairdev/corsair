@@ -113,8 +113,21 @@ const metadataFields = z
 	.describe(
 		'What to list, by group, such as {"order_product_properties":["color","size"]}.',
 	);
+// Two at once could name two different customers.
 const oneShopper = (names: string[]) => (v: object) =>
-	names.some((name) => Reflect.get(v, name) !== undefined);
+	names.filter((name) => Reflect.get(v, name) !== undefined).length === 1;
+// Yotpo only knows these. Any other word is taken without an error and stops nothing.
+const yesOrNo = z.union([z.boolean(), z.enum(['true', 'false'])]);
+// A store names properties of its own beside the ones Yotpo describes.
+const properties = <T extends z.ZodRawShape>(known: T) =>
+	z
+		.object(known)
+		.catchall(z.union([z.string(), z.number(), z.boolean()]))
+		.refine((v) => Object.keys(v).length <= 100, 'At most 100 properties')
+		.refine(
+			(v) => Object.keys(v).every((name) => /^[a-z\d_]{1,32}$/.test(name)),
+			'Name a property with lower-case letters, digits and _, 32 at most',
+		);
 
 const productsListInput = z
 	.strictObject({
@@ -913,8 +926,7 @@ const ordersCreateInput = z.strictObject({
 							.describe(
 								"A unique customer identifier, used to create profiles, attribute events, and merge profiles. If you don't have a unique identifier for the customer, omit this property. On Shopify, use the Shopify customer ID. Max. length: 255 characters.",
 							),
-						email: z
-							.string()
+						email: email
 							.optional()
 							.describe(
 								'The email address of the customer. Max. length: 255 characters.',
@@ -1057,55 +1069,53 @@ const ordersCreateInput = z.strictObject({
 					})
 					.optional()
 					.describe('The shipping address for this order.'),
-				custom_properties: z
-					.strictObject({
-						suppress_review_request: z
-							.string()
-							.optional()
-							.describe(
-								'When `"true"`, prevents Yotpo from sending automatic review requests for this order. To suppress requests for specific products only, set this on the relevant line items instead.',
-							),
-						coupon_used: z
-							.string()
-							.optional()
-							.describe(
-								'Indicates if a coupon was used in the purchase (review metadata).',
-							),
-						delivery_type: z
-							.string()
-							.optional()
-							.describe(
-								'The type of shipping or delivery used (review metadata).',
-							),
-						customer_state: z
-							.string()
-							.optional()
-							.describe(
-								'The state the customer is located in (review metadata). Max. length: 64 characters.',
-							),
-						customer_country: z
-							.string()
-							.optional()
-							.describe(
-								'The country the customer is located in (review metadata). Must be a valid 2-character ISO code. Default value: `US`. Required if you use Google seller ratings and gather site reviews from outside the US. Max. length: 64 characters.',
-							),
-						customer_address: z
-							.string()
-							.optional()
-							.describe("The customer's home address (review metadata)."),
-						customer_phonenumber: z
-							.string()
-							.optional()
-							.describe(
-								"The customer's phone number in E.164 format (review metadata). Max. length: 64 characters.",
-							),
-						custom: z
-							.string()
-							.optional()
-							.describe(
-								'Any other information you want to link to the order (review metadata).',
-							),
-					})
+				custom_properties: properties({
+					suppress_review_request: yesOrNo
+						.optional()
+						.describe(
+							'When `"true"`, prevents Yotpo from sending automatic review requests for this order. To suppress requests for specific products only, set this on the relevant line items instead.',
+						),
+					coupon_used: z
+						.string()
+						.optional()
+						.describe(
+							'Indicates if a coupon was used in the purchase (review metadata).',
+						),
+					delivery_type: z
+						.string()
+						.optional()
+						.describe(
+							'The type of shipping or delivery used (review metadata).',
+						),
+					customer_state: z
+						.string()
+						.optional()
+						.describe(
+							'The state the customer is located in (review metadata). Max. length: 64 characters.',
+						),
+					customer_country: z
+						.string()
+						.optional()
+						.describe(
+							'The country the customer is located in (review metadata). Must be a valid 2-character ISO code. Default value: `US`. Required if you use Google seller ratings and gather site reviews from outside the US. Max. length: 64 characters.',
+						),
+					customer_address: z
+						.string()
+						.optional()
+						.describe("The customer's home address (review metadata)."),
+					customer_phonenumber: z
+						.string()
+						.optional()
+						.describe(
+							"The customer's phone number in E.164 format (review metadata). Max. length: 64 characters.",
+						),
+					custom: z
+						.string()
+						.optional()
+						.describe(
+							'Any other information you want to link to the order (review metadata).',
+						),
+				})
 					.optional()
 					.describe(
 						'A key-value set of additional properties. Values are strings. Booleans and numbers are accepted and stored as their string form (`true` is stored as `"true"`). Max. properties: 100. Learn more',
@@ -1136,57 +1146,55 @@ const ordersCreateInput = z.strictObject({
 								.describe(
 									'The coupon code used in the purchase. Case sensitive. Max. length: 255 characters.',
 								),
-							custom_properties: z
-								.strictObject({
-									suppress_review_request: z
-										.string()
-										.optional()
-										.describe(
-											'When `"true"`, prevents Yotpo from sending automatic review requests for this product in the order.',
-										),
-									color: z
-										.string()
-										.optional()
-										.describe(
-											"The color of the line item's product (review metadata).",
-										),
-									size: z
-										.string()
-										.optional()
-										.describe(
-											"The size of the line item's product (review metadata).",
-										),
-									vendor: z
-										.string()
-										.optional()
-										.describe(
-											"The vendor of the line item's product (review metadata).",
-										),
-									material: z
-										.string()
-										.optional()
-										.describe(
-											"The material of the line item's product (review metadata).",
-										),
-									model: z
-										.string()
-										.optional()
-										.describe(
-											"The model of the line item's product (review metadata).",
-										),
-									coupon_used: z
-										.string()
-										.optional()
-										.describe(
-											'Indicates if a coupon was used in the purchase of this line item (review metadata).',
-										),
-									custom: z
-										.string()
-										.optional()
-										.describe(
-											'Any other information you want to link to the line item (review metadata).',
-										),
-								})
+							custom_properties: properties({
+								suppress_review_request: yesOrNo
+									.optional()
+									.describe(
+										'When `"true"`, prevents Yotpo from sending automatic review requests for this product in the order.',
+									),
+								color: z
+									.string()
+									.optional()
+									.describe(
+										"The color of the line item's product (review metadata).",
+									),
+								size: z
+									.string()
+									.optional()
+									.describe(
+										"The size of the line item's product (review metadata).",
+									),
+								vendor: z
+									.string()
+									.optional()
+									.describe(
+										"The vendor of the line item's product (review metadata).",
+									),
+								material: z
+									.string()
+									.optional()
+									.describe(
+										"The material of the line item's product (review metadata).",
+									),
+								model: z
+									.string()
+									.optional()
+									.describe(
+										"The model of the line item's product (review metadata).",
+									),
+								coupon_used: z
+									.string()
+									.optional()
+									.describe(
+										'Indicates if a coupon was used in the purchase of this line item (review metadata).',
+									),
+								custom: z
+									.string()
+									.optional()
+									.describe(
+										'Any other information you want to link to the line item (review metadata).',
+									),
+							})
 								.optional()
 								.describe(
 									'A key-value set of additional properties for the line item. Values are strings. Booleans and numbers are accepted and stored as their string form (`true` is stored as `"true"`).',
@@ -1361,8 +1369,7 @@ const ordersUpdateInput = z.strictObject({
 							.describe(
 								"A unique customer identifier, used to create profiles, attribute events, and merge profiles. If you don't have a unique identifier for the customer, omit this property. On Shopify, use the Shopify customer ID. Max. length: 255 characters.",
 							),
-						email: z
-							.string()
+						email: email
 							.optional()
 							.describe(
 								'The email address of the customer. Max. length: 255 characters.',
@@ -1506,55 +1513,53 @@ const ordersUpdateInput = z.strictObject({
 					})
 					.optional()
 					.describe('The shipping address for this order.'),
-				custom_properties: z
-					.strictObject({
-						suppress_review_request: z
-							.string()
-							.optional()
-							.describe(
-								'When `"true"`, prevents Yotpo from sending automatic review requests for this order. To suppress requests for specific products only, set this on the relevant line items instead.',
-							),
-						coupon_used: z
-							.string()
-							.optional()
-							.describe(
-								'Indicates if a coupon was used in the purchase (review metadata).',
-							),
-						delivery_type: z
-							.string()
-							.optional()
-							.describe(
-								'The type of shipping or delivery used (review metadata).',
-							),
-						customer_state: z
-							.string()
-							.optional()
-							.describe(
-								'The state the customer is located in (review metadata). Max. length: 64 characters.',
-							),
-						customer_country: z
-							.string()
-							.optional()
-							.describe(
-								'The country the customer is located in (review metadata). Must be a valid 2-character ISO code. Default value: `US`. Required if you use Google seller ratings and gather site reviews from outside the US. Max. length: 64 characters.',
-							),
-						customer_address: z
-							.string()
-							.optional()
-							.describe("The customer's home address (review metadata)."),
-						customer_phonenumber: z
-							.string()
-							.optional()
-							.describe(
-								"The customer's phone number in E.164 format (review metadata). Max. length: 64 characters.",
-							),
-						custom: z
-							.string()
-							.optional()
-							.describe(
-								'Any other information you want to link to the order (review metadata).',
-							),
-					})
+				custom_properties: properties({
+					suppress_review_request: yesOrNo
+						.optional()
+						.describe(
+							'When `"true"`, prevents Yotpo from sending automatic review requests for this order. To suppress requests for specific products only, set this on the relevant line items instead.',
+						),
+					coupon_used: z
+						.string()
+						.optional()
+						.describe(
+							'Indicates if a coupon was used in the purchase (review metadata).',
+						),
+					delivery_type: z
+						.string()
+						.optional()
+						.describe(
+							'The type of shipping or delivery used (review metadata).',
+						),
+					customer_state: z
+						.string()
+						.optional()
+						.describe(
+							'The state the customer is located in (review metadata). Max. length: 64 characters.',
+						),
+					customer_country: z
+						.string()
+						.optional()
+						.describe(
+							'The country the customer is located in (review metadata). Must be a valid 2-character ISO code. Default value: `US`. Required if you use Google seller ratings and gather site reviews from outside the US. Max. length: 64 characters.',
+						),
+					customer_address: z
+						.string()
+						.optional()
+						.describe("The customer's home address (review metadata)."),
+					customer_phonenumber: z
+						.string()
+						.optional()
+						.describe(
+							"The customer's phone number in E.164 format (review metadata). Max. length: 64 characters.",
+						),
+					custom: z
+						.string()
+						.optional()
+						.describe(
+							'Any other information you want to link to the order (review metadata).',
+						),
+				})
 					.optional()
 					.describe(
 						'A key-value set of additional properties. Values are strings. Booleans and numbers are accepted and stored as their string form (`true` is stored as `"true"`). Max. properties: 100. Learn more',
@@ -1585,57 +1590,55 @@ const ordersUpdateInput = z.strictObject({
 								.describe(
 									'The coupon code used in the purchase. Case sensitive. Max. length: 255 characters.',
 								),
-							custom_properties: z
-								.strictObject({
-									suppress_review_request: z
-										.string()
-										.optional()
-										.describe(
-											'When `"true"`, prevents Yotpo from sending automatic review requests for this product in the order.',
-										),
-									color: z
-										.string()
-										.optional()
-										.describe(
-											"The color of the line item's product (review metadata).",
-										),
-									size: z
-										.string()
-										.optional()
-										.describe(
-											"The size of the line item's product (review metadata).",
-										),
-									vendor: z
-										.string()
-										.optional()
-										.describe(
-											"The vendor of the line item's product (review metadata).",
-										),
-									material: z
-										.string()
-										.optional()
-										.describe(
-											"The material of the line item's product (review metadata).",
-										),
-									model: z
-										.string()
-										.optional()
-										.describe(
-											"The model of the line item's product (review metadata).",
-										),
-									coupon_used: z
-										.string()
-										.optional()
-										.describe(
-											'Indicates if a coupon was used in the purchase of this line item (review metadata).',
-										),
-									custom: z
-										.string()
-										.optional()
-										.describe(
-											'Any other information you want to link to the line item (review metadata).',
-										),
-								})
+							custom_properties: properties({
+								suppress_review_request: yesOrNo
+									.optional()
+									.describe(
+										'When `"true"`, prevents Yotpo from sending automatic review requests for this product in the order.',
+									),
+								color: z
+									.string()
+									.optional()
+									.describe(
+										"The color of the line item's product (review metadata).",
+									),
+								size: z
+									.string()
+									.optional()
+									.describe(
+										"The size of the line item's product (review metadata).",
+									),
+								vendor: z
+									.string()
+									.optional()
+									.describe(
+										"The vendor of the line item's product (review metadata).",
+									),
+								material: z
+									.string()
+									.optional()
+									.describe(
+										"The material of the line item's product (review metadata).",
+									),
+								model: z
+									.string()
+									.optional()
+									.describe(
+										"The model of the line item's product (review metadata).",
+									),
+								coupon_used: z
+									.string()
+									.optional()
+									.describe(
+										'Indicates if a coupon was used in the purchase of this line item (review metadata).',
+									),
+								custom: z
+									.string()
+									.optional()
+									.describe(
+										'Any other information you want to link to the line item (review metadata).',
+									),
+							})
 								.optional()
 								.describe(
 									'A key-value set of additional properties for the line item. Values are strings. Booleans and numbers are accepted and stored as their string form (`true` is stored as `"true"`).',
@@ -1801,8 +1804,7 @@ const ordersRecordInput = z.strictObject({
 							.describe(
 								"A unique customer identifier, used to create profiles, attribute events, and merge profiles. If you don't have a unique identifier for the customer, omit this property. On Shopify, use the Shopify customer ID. Max. length: 255 characters.",
 							),
-						email: z
-							.string()
+						email: email
 							.optional()
 							.describe(
 								'The email address of the customer. Max. length: 255 characters.',
@@ -1984,57 +1986,55 @@ const ordersRecordInput = z.strictObject({
 								.describe(
 									'The coupon code used in the purchase. Case sensitive. Max. length: 255 characters.',
 								),
-							custom_properties: z
-								.strictObject({
-									suppress_review_request: z
-										.string()
-										.optional()
-										.describe(
-											'When `"true"`, prevents Yotpo from sending automatic review requests for this product in the order.',
-										),
-									color: z
-										.string()
-										.optional()
-										.describe(
-											"The color of the line item's product (review metadata).",
-										),
-									size: z
-										.string()
-										.optional()
-										.describe(
-											"The size of the line item's product (review metadata).",
-										),
-									vendor: z
-										.string()
-										.optional()
-										.describe(
-											"The vendor of the line item's product (review metadata).",
-										),
-									material: z
-										.string()
-										.optional()
-										.describe(
-											"The material of the line item's product (review metadata).",
-										),
-									model: z
-										.string()
-										.optional()
-										.describe(
-											"The model of the line item's product (review metadata).",
-										),
-									coupon_used: z
-										.string()
-										.optional()
-										.describe(
-											'Indicates if a coupon was used in the purchase of this line item (review metadata).',
-										),
-									custom: z
-										.string()
-										.optional()
-										.describe(
-											'Any other information you want to link to the line item (review metadata).',
-										),
-								})
+							custom_properties: properties({
+								suppress_review_request: yesOrNo
+									.optional()
+									.describe(
+										'When `"true"`, prevents Yotpo from sending automatic review requests for this product in the order.',
+									),
+								color: z
+									.string()
+									.optional()
+									.describe(
+										"The color of the line item's product (review metadata).",
+									),
+								size: z
+									.string()
+									.optional()
+									.describe(
+										"The size of the line item's product (review metadata).",
+									),
+								vendor: z
+									.string()
+									.optional()
+									.describe(
+										"The vendor of the line item's product (review metadata).",
+									),
+								material: z
+									.string()
+									.optional()
+									.describe(
+										"The material of the line item's product (review metadata).",
+									),
+								model: z
+									.string()
+									.optional()
+									.describe(
+										"The model of the line item's product (review metadata).",
+									),
+								coupon_used: z
+									.string()
+									.optional()
+									.describe(
+										'Indicates if a coupon was used in the purchase of this line item (review metadata).',
+									),
+								custom: z
+									.string()
+									.optional()
+									.describe(
+										'Any other information you want to link to the line item (review metadata).',
+									),
+							})
 								.optional()
 								.describe(
 									'A key-value set of additional properties for the line item. Values are strings. Booleans and numbers are accepted and stored as their string form (`true` is stored as `"true"`).',
@@ -2210,55 +2210,53 @@ const ordersRecordInput = z.strictObject({
 					.describe(
 						'Fulfillment actions related to the order. Review requests are sent only for fulfilled orders (`status` = `success` with a `fulfillment_date`). Max. objects: 100. See order fulfillments',
 					),
-				custom_properties: z
-					.strictObject({
-						suppress_review_request: z
-							.string()
-							.optional()
-							.describe(
-								'When `"true"`, prevents Yotpo from sending automatic review requests for this order. To suppress requests for specific products only, set this on the relevant line items instead.',
-							),
-						coupon_used: z
-							.string()
-							.optional()
-							.describe(
-								'Indicates if a coupon was used in the purchase (review metadata).',
-							),
-						delivery_type: z
-							.string()
-							.optional()
-							.describe(
-								'The type of shipping or delivery used (review metadata).',
-							),
-						customer_state: z
-							.string()
-							.optional()
-							.describe(
-								'The state the customer is located in (review metadata). Max. length: 64 characters.',
-							),
-						customer_country: z
-							.string()
-							.optional()
-							.describe(
-								'The country the customer is located in (review metadata). Must be a valid 2-character ISO code. Default value: `US`. Required if you use Google seller ratings and gather site reviews from outside the US. Max. length: 64 characters.',
-							),
-						customer_address: z
-							.string()
-							.optional()
-							.describe("The customer's home address (review metadata)."),
-						customer_phonenumber: z
-							.string()
-							.optional()
-							.describe(
-								"The customer's phone number in E.164 format (review metadata). Max. length: 64 characters.",
-							),
-						custom: z
-							.string()
-							.optional()
-							.describe(
-								'Any other information you want to link to the order (review metadata).',
-							),
-					})
+				custom_properties: properties({
+					suppress_review_request: yesOrNo
+						.optional()
+						.describe(
+							'When `"true"`, prevents Yotpo from sending automatic review requests for this order. To suppress requests for specific products only, set this on the relevant line items instead.',
+						),
+					coupon_used: z
+						.string()
+						.optional()
+						.describe(
+							'Indicates if a coupon was used in the purchase (review metadata).',
+						),
+					delivery_type: z
+						.string()
+						.optional()
+						.describe(
+							'The type of shipping or delivery used (review metadata).',
+						),
+					customer_state: z
+						.string()
+						.optional()
+						.describe(
+							'The state the customer is located in (review metadata). Max. length: 64 characters.',
+						),
+					customer_country: z
+						.string()
+						.optional()
+						.describe(
+							'The country the customer is located in (review metadata). Must be a valid 2-character ISO code. Default value: `US`. Required if you use Google seller ratings and gather site reviews from outside the US. Max. length: 64 characters.',
+						),
+					customer_address: z
+						.string()
+						.optional()
+						.describe("The customer's home address (review metadata)."),
+					customer_phonenumber: z
+						.string()
+						.optional()
+						.describe(
+							"The customer's phone number in E.164 format (review metadata). Max. length: 64 characters.",
+						),
+					custom: z
+						.string()
+						.optional()
+						.describe(
+							'Any other information you want to link to the order (review metadata).',
+						),
+				})
 					.optional()
 					.describe(
 						'A key-value set of additional properties. Values are strings. Booleans and numbers are accepted and stored as their string form (`true` is stored as `"true"`). Max. properties: 100. Learn more',
@@ -2486,7 +2484,7 @@ const customersListInput = z
 			.describe(
 				'Flag for Yotpo product information to be included in the response. Choose one or several of the following: reviews, loyalty, or all. For example "loyalty". Defaults to "all".',
 			),
-		email: z.string().optional().describe('The customer’s email address.'),
+		email: email.optional().describe('The customer’s email address.'),
 		phone_number: z
 			.string()
 			.optional()
@@ -2519,8 +2517,7 @@ const customersSaveInput = z.strictObject({
 						.describe(
 							"A unique customer identifier, used to create profiles, attribute events, and merge profiles. If you don't have a unique identifier for the customer, omit this property. On Shopify, use the Shopify customer ID.",
 						),
-					email: z
-						.string()
+					email: email
 						.optional()
 						.describe('The email address of the customer.'),
 					phone_number: z
@@ -2670,7 +2667,7 @@ const reviewsCreateInput = z.strictObject({
 			.optional()
 			.describe('The url of the product image'),
 		display_name: z.string().min(1).describe("The reviewer's name"),
-		email: z.string().min(1).describe('The email of the reviewer'),
+		email: email.describe('The email of the reviewer'),
 		is_incentivized: z
 			.boolean()
 			.optional()
@@ -2690,7 +2687,12 @@ const reviewsCreateInput = z.strictObject({
 			.describe('The type of incentive provided for the review'),
 		review_content: z.string().min(1).describe('The content of the review'),
 		review_title: z.string().min(1).describe('The title of the review'),
-		review_score: z.number().int().describe('The review score'),
+		review_score: z
+			.number()
+			.int()
+			.min(1)
+			.max(5)
+			.describe('Stars, from 1 to 5.'),
 		order_metadata: z
 			.strictObject({
 				external_order_id: identifier.optional().describe('Your order ID'),
@@ -3778,7 +3780,7 @@ const questionsCreateInput = z.strictObject({
 			.min(1)
 			.describe('The content of the question itself'),
 		display_name: z.string().min(1).describe("The customer's name"),
-		email: z.string().min(1).describe("The customer's email"),
+		email: email.describe("The customer's email"),
 		sku: z
 			.string()
 			.min(1)
@@ -3810,7 +3812,7 @@ const questionsCreateAndEmailInput = z.strictObject({
 			.min(1)
 			.describe('The question the customer asks'),
 		display_name: z.string().min(1).describe("The customer's name"),
-		email: z.string().min(1).describe("The customer's email"),
+		email: email.describe("The customer's email"),
 		sku: z
 			.string()
 			.min(1)
@@ -4114,18 +4116,14 @@ const reviewPagesCheckSubdomainInput = z.strictObject({
 });
 const syndicationListRetailersInput = z.strictObject({});
 const privacyCheckInput = z.strictObject({
-	email: z
-		.string()
-		.min(1)
-		.describe(
-			'Check if data exists for the user associated with this email address.',
-		),
+	email: email.describe(
+		'Check if data exists for the user associated with this email address.',
+	),
 });
 const privacyEmailShopperDataInput = z.strictObject({
-	email: z
-		.string()
-		.min(1)
-		.describe('The email address of the user you want to retrieve data about.'),
+	email: email.describe(
+		'The email address of the user you want to retrieve data about.',
+	),
 });
 const privacyEraseShopperInput = z.strictObject({
 	body: z.strictObject({
@@ -4263,8 +4261,7 @@ const webhookSubscriptionsDeleteInput = z.strictObject({
 });
 const loyaltyCustomersGetInput = z
 	.strictObject({
-		customer_email: z
-			.string()
+		customer_email: email
 			.optional()
 			.describe(
 				"The customer's email address. Required if no `pos_account_id`, `customer_id` or `phone_number` is passed.",
@@ -4339,7 +4336,7 @@ const loyaltyCustomersSaveInput = z.strictObject({
 			.describe(
 				'Your ID for the customer. Optional: customers are matched by `email`. Without it, the customer has no store account ID, so Fetch Customer Details by `customer_id` returns 404.',
 			),
-		email: z.string().min(1).describe("The customer's email address."),
+		email: email.describe("The customer's email address."),
 		first_name: z.string().optional().describe("The customer's first name."),
 		last_name: z.string().optional().describe("The customer's last name."),
 		phone_number: z
@@ -4367,9 +4364,9 @@ const loyaltyCustomersSaveInput = z.strictObject({
 			),
 		opted_in: z
 			.boolean()
-			.optional()
+			.nullable()
 			.describe(
-				'Whether the customer should be opted in to loyalty program. If null, will rely on the account settings of opt in.',
+				'true signs the customer up for the loyalty program, false does not. null lets the settings of the store decide.',
 			),
 		pos_account_id: identifier
 			.optional()
@@ -4391,12 +4388,9 @@ const loyaltyCustomersSaveInput = z.strictObject({
 });
 const loyaltyCustomersSetBirthdayInput = z.strictObject({
 	body: z.strictObject({
-		customer_email: z
-			.string()
-			.min(1)
-			.describe(
-				"The customer's email address. Required if no customer_id is passed.",
-			),
+		customer_email: email.describe(
+			"The customer's email address. Required if no customer_id is passed.",
+		),
 		customer_id: identifier
 			.optional()
 			.describe(
@@ -4424,14 +4418,14 @@ const loyaltyCustomersSetBirthdayInput = z.strictObject({
 	}),
 });
 const loyaltyCustomersGetAnniversaryInput = z.strictObject({
-	customer_email: z.string().min(1).describe("The customer's email address."),
+	customer_email: email.describe("The customer's email address."),
 	campaign_id: identifier
 		.optional()
 		.describe('Scope the result to a specific anniversary campaign.'),
 });
 const loyaltyCustomersSetAnniversaryInput = z.strictObject({
 	body: z.strictObject({
-		customer_email: z.string().min(1).describe("The customer's email address."),
+		customer_email: email.describe("The customer's email address."),
 		day: z
 			.number()
 			.int()
@@ -4455,13 +4449,12 @@ const loyaltyCustomersSetAnniversaryInput = z.strictObject({
 });
 const loyaltyCustomersDeleteAnniversaryInput = z.strictObject({
 	body: z.strictObject({
-		customer_email: z.string().min(1).describe("The customer's email address."),
+		customer_email: email.describe("The customer's email address."),
 	}),
 });
 const loyaltyCustomersListTagsInput = z
 	.strictObject({
-		customer_email: z
-			.string()
+		customer_email: email
 			.optional()
 			.describe(
 				"The customer's email address. Required if no `customer_id` is passed.",
@@ -4479,8 +4472,7 @@ const loyaltyCustomersListTagsInput = z
 const loyaltyCustomersAddTagsInput = z.strictObject({
 	body: z
 		.strictObject({
-			customer_email: z
-				.string()
+			customer_email: email
 				.optional()
 				.describe(
 					"The customer's email address. Required if no `customer_id` is passed.",
@@ -4504,8 +4496,7 @@ const loyaltyCustomersAddTagsInput = z.strictObject({
 const loyaltyCustomersRemoveTagsInput = z.strictObject({
 	body: z
 		.strictObject({
-			customer_email: z
-				.string()
+			customer_email: email
 				.optional()
 				.describe(
 					"The customer's email address. Required if no `customer_id` is passed.",
@@ -4528,12 +4519,9 @@ const loyaltyCustomersRemoveTagsInput = z.strictObject({
 });
 const loyaltyPointsAdjustInput = z.strictObject({
 	body: z.strictObject({
-		customer_email: z
-			.string()
-			.min(1)
-			.describe(
-				"The customer's email address. Required if no customer_id is passed.",
-			),
+		customer_email: email.describe(
+			"The customer's email address. Required if no customer_id is passed.",
+		),
 		customer_id: identifier
 			.optional()
 			.describe(
@@ -4569,12 +4557,9 @@ const loyaltyPointsRecordActionInput = z.strictObject({
 			.describe(
 				'The type of action. Almost always set this to `CustomAction`. The default is CustomAction.',
 			),
-		customer_email: z
-			.string()
-			.min(1)
-			.describe(
-				'The email address used to identify the customer who performed the action. Required if no customer_id is passed.',
-			),
+		customer_email: email.describe(
+			'The email address used to identify the customer who performed the action. Required if no customer_id is passed.',
+		),
 		customer_id: identifier
 			.optional()
 			.describe(
@@ -4622,8 +4607,7 @@ const loyaltyPointsRecordActionInput = z.strictObject({
 const loyaltyPointsEndActionTierInput = z.strictObject({
 	body: z
 		.strictObject({
-			customer_email: z
-				.string()
+			customer_email: email
 				.optional()
 				.describe(
 					'The email address used to identify the customer who performed the action. Required if no customer_id is passed.',
@@ -4652,10 +4636,9 @@ const loyaltyPointsEndActionTierInput = z.strictObject({
 const loyaltyOrdersCreateInput = z.strictObject({
 	body: z
 		.strictObject({
-			customer_email: z
-				.string()
-				.min(1)
-				.describe('The email address of the customer who placed the order.'),
+			customer_email: email.describe(
+				'The email address of the customer who placed the order.',
+			),
 			customer_id: identifier
 				.optional()
 				.describe(
@@ -4664,7 +4647,8 @@ const loyaltyOrdersCreateInput = z.strictObject({
 			total_amount_cents: z
 				.number()
 				.int()
-				.describe('The total amount the customer spent in cents.'),
+				.min(0)
+				.describe('What the customer spent, in cents.'),
 			currency_code: z
 				.string()
 				.min(1)
@@ -4702,17 +4686,16 @@ const loyaltyOrdersCreateInput = z.strictObject({
 				),
 			ignore_ip_ua: z
 				.boolean()
-				.optional()
 				.describe(
-					'If set to true, this will ignore the ip_address & user_agent fraud checks, allowing a referral to be completed even if no ip_address or user_agent are provided. If these params are provided while set to true, the fraud checks will be ignored. The default is false.',
-				),
+					'true switches off the fraud checks on referrals. The default is false.',
+				)
+				.optional(),
 			discount_amount_cents: z
 				.number()
 				.int()
-				.optional()
-				.describe(
-					'The total amount the customer saved using a discount in cents.',
-				),
+				.min(0)
+				.describe('What the customer saved with a discount, in cents.')
+				.optional(),
 			tags: z
 				.string()
 				.optional()
@@ -4763,15 +4746,15 @@ const loyaltyOrdersCreateInput = z.strictObject({
 						quantity: z
 							.number()
 							.int()
+							.min(1)
 							.describe(
 								'The quantity of this product purchased by the customer in this order.',
 							),
 						price_cents: z
 							.number()
 							.int()
-							.describe(
-								'The total price of this item (for 1 quantity) in cents.',
-							),
+							.min(0)
+							.describe('The price of one of this item, in cents.'),
 						collections: z
 							.string()
 							.optional()
@@ -4810,14 +4793,15 @@ const loyaltyOrdersCreateInput = z.strictObject({
 						),
 					opted_in: z
 						.boolean()
-						.optional()
+						.nullable()
 						.describe(
-							'Whether the customer should be opted in to loyalty program. If null, will rely on the account settings of opt in.',
-						),
+							'Whether the customer joins the loyalty program, only true when they agreed. Left out or null, the settings of the store decide.',
+						)
+						.optional(),
 					opted_in_at: z
 						.string()
 						.regex(
-							/^\d{4}-\d\d-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|(\+|-)([01]\d|2[0-3]):?[0-5]\d)?)?$/,
+							/^\d{4}-\d\d-\d\d((T| )([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|(\+|-)([01]\d|2[0-3]):?[0-5]\d)?)?$/,
 						)
 						.refine(exists, 'Use a date that exists')
 						.optional()
@@ -4838,11 +4822,9 @@ const loyaltyOrdersCreateInput = z.strictObject({
 });
 const loyaltyOrdersRefundInput = z.strictObject({
 	body: z.strictObject({
-		id: identifier
-			.optional()
-			.describe(
-				"Your ID for this refund. Send it on every request: refunds are deduplicated by `id` for each order, so retrying with the same `id` is safe. Without an `id`, every request creates a new refund, up to the order's remaining amount. Requests are processed asynchronously, and a `201` response acknowledges receipt.",
-			),
+		id: identifier.describe(
+			'Your own ID for this refund. The same ID for the same order counts once.',
+		),
 		order_id: identifier.describe(
 			'The identifier used to uniquely identify the order in your system. It must match the order_id used when the order was created initially.',
 		),
@@ -4886,8 +4868,7 @@ const loyaltyCampaignsListInput = z
 			.describe(
 				"Defaults to false. Enable to get a particular customer's status for each campaign. Either `customer_id` or `customer_email` are required for this to work. Requires `customer_email` or `customer_id`.",
 			),
-		customer_email: z
-			.string()
+		customer_email: email
 			.optional()
 			.describe(
 				'The email address used to identify the customer. Required if no `customer_id` is passed.',
@@ -4973,8 +4954,7 @@ const loyaltyRewardsListInput = z.strictObject({
 		.describe(
 			'By default, all redemption options will be returned. If set to `true`, only offline redemption options will be returned.',
 		),
-	customer_email: z
-		.string()
+	customer_email: email
 		.optional()
 		.describe(
 			"The customer's email address. Use this param to fetch only the redemptions a specific customer is qualified for.",
@@ -5033,8 +5013,7 @@ const loyaltyRewardsListIssuedInput = z
 			.describe(
 				'Number of records per page: a whole number of 1 or more. Defaults to 20. At most 500. A value of 0, a negative number or a non-whole number returns 400.',
 			),
-		customer_email: z
-			.string()
+		customer_email: email
 			.optional()
 			.describe(
 				"Use to filter only for the rewards relevant for this customer's Email",
@@ -5080,8 +5059,7 @@ const loyaltyRewardsFindCodeInput = z
 const loyaltyRewardsRedeemInput = z.strictObject({
 	body: z
 		.strictObject({
-			customer_email: z
-				.string()
+			customer_email: email
 				.optional()
 				.describe(
 					'The email address of the customer redeeming points. Only required if no `phone_number` or `pos_account_id` is passed.',
@@ -5120,10 +5098,9 @@ const loyaltyRewardsRedeemInput = z.strictObject({
 			points_to_redeem: z
 				.number()
 				.int()
-				.optional()
-				.describe(
-					'Number of points to be redeemed in this transaction. This is required for generic variable redemption. If nothing is passed, error message will be returned.',
-				),
+				.min(1)
+				.describe('Points to spend. Needed for a reward with a variable value.')
+				.optional(),
 		})
 		.refine(
 			oneShopper([
@@ -5243,12 +5220,9 @@ const loyaltyTiersAssignInput = z.strictObject({
 const referralsListProgramsInput = z.strictObject({});
 const referralsGetLinkInput = z.strictObject({
 	body: z.strictObject({
-		email: z
-			.string()
-			.min(1)
-			.describe(
-				'The email address of the referring customer who needs the referral link.',
-			),
+		email: email.describe(
+			'The email address of the referring customer who needs the referral link.',
+		),
 		first_name: z
 			.string()
 			.optional()
@@ -5266,8 +5240,7 @@ const referralsGetLinkInput = z.strictObject({
 const referralsSendInvitesInput = z.strictObject({
 	body: z
 		.strictObject({
-			email: z
-				.string()
+			email: email
 				.optional()
 				.describe(
 					"The referrer's email address. Required if no `customer_id` is passed.",
@@ -5278,10 +5251,10 @@ const referralsSendInvitesInput = z.strictObject({
 					'The identifier used to uniquely identify the referring customer in your system. Required if no customer_email is passed.',
 				),
 			emails: z
-				.union([z.string(), z.array(z.string())])
-				.describe(
-					'The addresses to send the referral link to: a comma-separated string, or a JSON array of strings.',
-				),
+				.array(email)
+				.min(1)
+				.max(50)
+				.describe('The friends, 50 at most in one call.'),
 		})
 		.refine(oneShopper(['email', 'customer_id']), {
 			path: ['email'],
@@ -5300,12 +5273,9 @@ const loyaltyPrivacyEmailShopperDataInput = z.strictObject({
 });
 const loyaltyPrivacyAnonymizeShopperInput = z.strictObject({
 	body: z.strictObject({
-		email: z
-			.string()
-			.min(1)
-			.describe(
-				'The email address of the end-user requesting the data deletion.',
-			),
+		email: email.describe(
+			'The email address of the end-user requesting the data deletion.',
+		),
 		all_stores: z
 			.boolean()
 			.describe(
@@ -9322,7 +9292,6 @@ const loyaltyRewardsRedeemOutput = z.looseObject({
 	is_pos: z.boolean().nullish(),
 	at_checkout: z.boolean().nullish(),
 	amount: numeric.nullish(),
-	token: z.string().nullish(),
 	third_party_id: reference.nullish(),
 	third_party_rule_id: reference.nullish(),
 	code: z.string().nullish(),
