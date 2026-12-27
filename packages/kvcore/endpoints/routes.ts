@@ -158,7 +158,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
+			'Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',

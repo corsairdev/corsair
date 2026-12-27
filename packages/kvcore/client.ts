@@ -77,13 +77,19 @@ function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
+	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
+	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
+	if (
+		bare &&
+		'status' in value &&
+		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
+	)
+		return true;
 	const errors = 'errors' in value ? value.errors : undefined;
 	const failed =
 		('error' in value && Boolean(value.error)) ||
 		(Array.isArray(errors) ? errors.length > 0 : Boolean(errors));
-	return (
-		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
-	);
+	return failed && (empty || bare);
 }
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
@@ -96,8 +102,10 @@ const FAILED =
 function saysItWorked(value: Unchecked): boolean {
 	if (value === null) return true;
 	if (Array.isArray(value))
-		return value.every(
-			(item) => !item || typeof item !== 'object' || saysItWorked(item),
+		return value.every((item) =>
+			item && typeof item === 'object'
+				? !saysNo(item) && saysItWorked(item)
+				: typeof item !== 'string' || !FAILED.test(item),
 		);
 	if (typeof value !== 'object')
 		return (
@@ -132,7 +140,13 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+	// A switch that is off now, or an amount of 0, is an answer too.
+	return (
+		!route.tells ||
+		route.tells.some(
+			(name) => name in value && !['', null].includes(Reflect.get(value, name)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -274,7 +288,10 @@ export async function send(
 		} else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
-		malformed = true;
+		// A bare sentence, where the reference shows no reply.
+		if (route.open && response.ok && !/[<{[]/.test(text) && saysItWorked(text))
+			value = { message: text.trim() };
+		else malformed = true;
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
@@ -382,6 +399,20 @@ function checkSent(reply: Unchecked, args: Fields) {
 		'BoldTrail (kvCORE) answered contacts.sendText in a way it does not document. Check the outcome before retrying.',
 	);
 }
+const scheduled = z.object({ user_id: z.union([z.number(), z.string()]) });
+// The reply lists the users that are going to be deleted. One that is missing stays.
+function checkScheduled(reply: Unchecked, args: Fields) {
+	const listed = (Array.isArray(reply) ? reply : [reply]).flatMap(
+		(item) => scheduled.safeParse(item).data?.user_id ?? [],
+	);
+	const { user_ids: asked } = z
+		.object({ user_ids: z.array(z.string()) })
+		.parse(args.body);
+	if (asked.every((id) => listed.some((saved) => String(saved) === id))) return;
+	throw new Error(
+		'BoldTrail (kvCORE) answered users.scheduleDeletion, but its reply leaves out at least one of the users. Read them with users.listScheduledDeletions.',
+	);
+}
 export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
@@ -393,5 +424,6 @@ export async function sendAuthorized(
 	const reply = await send(ctx.key, id, args, routes[id]);
 	if (id === 'contacts.removeTags') checkRemoved(reply, args);
 	if (id === 'contacts.sendText') checkSent(reply, args);
+	if (id === 'users.scheduleDeletion') checkScheduled(reply, args);
 	return reply;
 }

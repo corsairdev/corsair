@@ -251,6 +251,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ status: 422, success: false, message: 'private' }, 422],
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+			[{ status: 'error', message: 'private' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -264,11 +265,7 @@ it('takes only the documented answer to a change for done', async () => {
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
 		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = [
-			'{"status":"rejected"}',
-			'{"message":"Not saved"}',
-			'{"status":"error","message":"private"}',
-		];
+		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && !open) words.push('{}');
 		for (const body of words) {
@@ -344,6 +341,21 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'teams.create',
+		{ body: { name: 'a', visibility: 1, show_user_on_site: 1 } },
+		'body',
+	],
+	[
+		'teams.addUser',
+		{ team_id: 1, body: { user_id: 1, is_admin: 0, is_primary: 1 } },
+		'body',
+	],
+	[
+		'users.update',
+		{ user_id: 1, body: { email: 'a@example.org', primary_office_id: 1 } },
+		'body',
+	],
 	[
 		'contacts.createLead',
 		{
@@ -487,12 +499,24 @@ it('reads a reply the reference does not show', async () => {
 		'false',
 		'0',
 		'"Failed"',
+		'["Failed"]',
+		'[{"success":false,"id":1}]',
 		'{"message":"Could not be updated"}',
 		'{"status":"pending"}',
 	]) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect((await refusal(change)).message).toContain(
 			'in a way it does not document. Check the outcome before retrying',
+		);
+	}
+	mock().mockResolvedValueOnce(new Response('Successfully created'));
+	expect(await call(change.id, change.args)).toEqual({
+		message: 'Successfully created',
+	});
+	for (const body of ['Could not be created', '<p>Successfully created</p>']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			"but its reply couldn't be read",
 		);
 	}
 });

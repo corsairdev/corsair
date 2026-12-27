@@ -114,6 +114,24 @@ it('says when a tag is still on the contact', async () => {
 	await expect(remove()).rejects.toThrow('A locked tag needs an admin');
 	await expect(remove()).rejects.toThrow("doesn't list the tags");
 });
+it('checks that every user is on the list for deletion', async () => {
+	const user = (user_id: number) => ({
+		user_id,
+		name: 'a',
+		deletion_date: '2027-04-01',
+	});
+	const schedule = () =>
+		endpoints.users.scheduleDeletion(ctx, {
+			body: { user_ids: [1, '2'], delete_date: '2027-04-01' },
+		});
+	mock()
+		.mockResolvedValueOnce(Response.json([user(1), user(2)]))
+		.mockResolvedValueOnce(Response.json([user(1)]))
+		.mockResolvedValueOnce(Response.json(user(2)));
+	await expect(schedule()).resolves.toHaveLength(2);
+	for (let i = 0; i < 2; i++)
+		await expect(schedule()).rejects.toThrow('leaves out at least one');
+});
 it('keeps what the plain operations leave out', () => {
 	expect(routes['contacts.create'].riskLevel).toBe('write');
 	for (const id of [

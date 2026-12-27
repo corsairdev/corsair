@@ -1811,12 +1811,6 @@ const teamsCreateInput = z.strictObject({
 			.describe('MLS IDs with commas between them, used to find the listings.')
 			.optional(),
 		about: z.string().optional().describe('Details about the team'),
-		show_user_on_site: z
-			.number()
-			.int()
-			.positive()
-			.describe('ID of the user shown on the website.')
-			.optional(),
 	}),
 	child_account_id: childAccount,
 	child_user_external_id: childUser,
@@ -1851,12 +1845,6 @@ const teamsUpdateInput = z.strictObject({
 			.describe('MLS IDs with commas between them, used to find the listings.')
 			.optional(),
 		about: z.string().optional().describe('Details about the team'),
-		show_user_on_site: z
-			.number()
-			.int()
-			.positive()
-			.describe('ID of the user shown on the website.')
-			.optional(),
 	}),
 	child_account_id: childAccount,
 	child_user_external_id: childUser,
@@ -1875,11 +1863,6 @@ const teamsAddUserInput = z.strictObject({
 			.positive()
 			.describe('ID of the user, from users.list.'),
 		is_admin: flag.describe('1 makes the user an admin, 0 does not.'),
-		is_primary: flag
-			.describe(
-				'1 makes this the primary office of the user, instead of the one they have.',
-			)
-			.optional(),
 	}),
 	child_account_id: childAccount,
 	child_user_external_id: childUser,
@@ -2060,14 +2043,6 @@ const usersUpdateInput = z.strictObject({
 				),
 			visibility: flag
 				.describe('1 shows the user on the website, 0 hides them.')
-				.optional(),
-			primary_office_id: z
-				.number()
-				.int()
-				.positive()
-				.describe(
-					'ID of the main office. The website of the user is made on its domain.',
-				)
 				.optional(),
 		}),
 	),
@@ -2647,13 +2622,6 @@ const transactionsUpdateUserInput = z.strictObject({
 			.int()
 			.positive()
 			.describe('The id of the user being updated.'),
-		transaction_id: z
-			.number()
-			.int()
-			.positive()
-			.describe('ID of the transaction.')
-			.optional(),
-		role: z.string().min(1).describe('Such as agent.').optional(),
 	}),
 });
 const transactionsRemoveUserInput = z.strictObject({
@@ -2694,13 +2662,6 @@ const transactionsUpdateContactInput = z.strictObject({
 			.int()
 			.positive()
 			.describe('The id of the contact being updated.'),
-		transaction_id: z
-			.number()
-			.int()
-			.positive()
-			.describe('ID of the transaction.')
-			.optional(),
-		role: z.string().min(1).describe('Such as buyer or seller.').optional(),
 	}),
 });
 const transactionsRemoveContactInput = z.strictObject({
