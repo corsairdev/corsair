@@ -1,0 +1,1634 @@
+---
+title: "Ninja Forms API reference"
+sidebarTitle: "API"
+description: "API reference for the Ninja Forms plugin in Corsair: every `ninjaforms.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Actions
+
+### add
+
+`actions.add`
+
+Adds an action that runs each time someone sends the form, for example an email. It works at once when the form is on the site. Emails go out as HTML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.actions.add({ form_id: 900012, type: 'successmessage', success_msg: '<p>Thank you, we start baking.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `type` | `email \| redirect \| successmessage \| save` | Yes | email sends an email, redirect sends the visitor to another page, successmessage shows a text, save stores the submission |
+| `label` | `string` | No | Name of the action |
+| `active` | `boolean` | No | false keeps the action without running it. While the save action is off, submissions are not stored |
+| `to` | `string` | No | Who gets the email: addresses separated by commas, &#123;wp:admin_email&#125; for the administrator, or &#123;field:KEY&#125; for the address a visitor typed into the field with that key |
+| `subject` | `string` | No | Subject of the email. Can hold &#123;field:KEY&#125; |
+| `message` | `string` | No | Text of the email, as HTML. &#123;fields_table&#125; puts in all answers, &#123;field:KEY&#125; one of them and &#123;calc:NAME&#125; a calculation. Leave a space before and after each |
+| `from_name` | `string` | No | Name of the sender. |
+| `from_address` | `string` | No | Address of the sender. It has to be one the site may send from. |
+| `reply_to` | `string` | No | Where answers go. |
+| `cc` | `string` | No | Who gets a copy. |
+| `bcc` | `string` | No | Who gets a hidden copy. |
+| `redirect_url` | `string` | No | Where a redirect action sends the visitor |
+| `success_msg` | `string` | No | What a successmessage action shows, as HTML. Can hold &#123;field:KEY&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`actions.delete`
+
+Deletes an action of a form. Without its save action a form no longer stores submissions. actions.update with active false only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninjaforms.api.actions.delete({ form_id: 900012, action_id: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `action_id` | `number \| string` | Yes | Id of the action, from actions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### list
+
+`actions.list`
+
+Lists what happens after someone sends the form: emails, redirects, texts and storing the submission.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.actions.list({ form_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  label?: string | number | null,
+  active?: string | number | null,
+  order?: string | number | null,
+  to?: string | number | null,
+  email_subject?: string | number | null,
+  redirect_url?: string | number | null,
+  success_msg?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`actions.update`
+
+Changes an action, or switches it on or off. What you leave out stays. An email that gets a new message goes out as HTML from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.actions.update({ form_id: 900012, action_id: 900007, label: 'Email to the bakery' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `action_id` | `number \| string` | Yes | Id of the action, from actions.list |
+| `label` | `string` | No | Name of the action |
+| `active` | `boolean` | No | false keeps the action without running it. While the save action is off, submissions are not stored |
+| `to` | `string` | No | Who gets the email: addresses separated by commas, &#123;wp:admin_email&#125; for the administrator, or &#123;field:KEY&#125; for the address a visitor typed into the field with that key |
+| `subject` | `string` | No | Subject of the email. Can hold &#123;field:KEY&#125; |
+| `message` | `string` | No | Text of the email, as HTML. &#123;fields_table&#125; puts in all answers, &#123;field:KEY&#125; one of them and &#123;calc:NAME&#125; a calculation. Leave a space before and after each |
+| `from_name` | `string` | No | Name of the sender. Empty takes it away |
+| `from_address` | `"" \| string` | No | Address of the sender. It has to be one the site may send from. Empty takes it away |
+| `reply_to` | `"" \| string` | No | Where answers go. Empty takes it away |
+| `cc` | `"" \| string` | No | Who gets a copy. Empty takes it away |
+| `bcc` | `"" \| string` | No | Who gets a hidden copy. Empty takes it away |
+| `redirect_url` | `string` | No | Where a redirect action sends the visitor |
+| `success_msg` | `string` | No | What a successmessage action shows, as HTML. Can hold &#123;field:KEY&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number` | Yes | — |
+| `updated` | `number \| string` | Yes | — |
+
+
+
+---
+
+## Calculations
+
+### add
+
+`calculations.add`
+
+Adds a calculation to a form, such as a total price. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.calculations.add({ form_id: 900012, name: 'total', formula: '{field:how_many_1798408569193} * 3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `name` | `string` | Yes | Name of the calculation. Texts show the result with &#123;calc:NAME&#125; |
+| `formula` | `string` | Yes | Numbers, + - / and brackets, with &#123;field:KEY&#125; for an answer and &#123;calc:NAME&#125; for another calculation. forms.get shows the keys |
+| `decimal_places` | `number` | No | Digits behind the point |
+| `decimal_point` | `string` | No | Sign before the decimals |
+| `thousands_sep` | `string` | No | Sign between thousands. Empty for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
+| `calculation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calculation full type">
+
+```text
+{
+  name?: string | number | null,
+  eq?: string | number | null,
+  dec?: number | string | null,
+  dec_point?: string | number | null,
+  thousands_sep?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`calculations.delete`
+
+Deletes a calculation. Texts and formulas that use it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninjaforms.api.calculations.delete({ form_id: 900012, name: 'total' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `name` | `string` | Yes | Name of the calculation. Texts show the result with &#123;calc:NAME&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
+
+
+
+---
+
+### list
+
+`calculations.list`
+
+Lists the calculations of a form with their formulas.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.calculations.list({ form_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `calculations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calculations full type">
+
+```text
+{
+  name?: string | number | null,
+  eq?: string | number | null,
+  dec?: number | string | null,
+  dec_point?: string | number | null,
+  thousands_sep?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`calculations.update`
+
+Changes the formula of a calculation or how its result is written. What you leave out stays. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.calculations.update({
+	form_id: 900012,
+	name: 'total',
+	formula: '{field:how_many_1798408569193} * 3',
+	decimal_places: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `name` | `string` | Yes | Name of the calculation. Texts show the result with &#123;calc:NAME&#125; |
+| `formula` | `string` | No | Numbers, + - / and brackets, with &#123;field:KEY&#125; for an answer and &#123;calc:NAME&#125; for another calculation. forms.get shows the keys |
+| `decimal_places` | `number` | No | Digits behind the point |
+| `decimal_point` | `string` | No | Sign before the decimals |
+| `thousands_sep` | `string` | No | Sign between thousands. Empty for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
+| `updated` | `number \| string` | Yes | — |
+
+
+
+---
+
+## Fields
+
+### add
+
+`fields.add`
+
+Adds a field to a form, before the button unless order says otherwise. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.fields.add({
+	form_id: 900012,
+	type: 'textarea',
+	label: 'Notes',
+	placeholder: 'Sliced, please',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `type` | `string` | Yes | Type of the field, from fields.listTypes, such as textbox, textarea, email, number, listselect or listradio |
+| `label` | `string` | No | Name above the field |
+| `key` | `string` | No | Name of the field in formulas and emails. Ninja Forms adds a number to it, so read the final one with forms.get. Give one when the label has accents |
+| `required` | `boolean` | No | Whether it has to be filled in |
+| `placeholder` | `string` | No | Text shown while the field is empty |
+| `default_value` | `string` | No | What the field starts with. For an html field this is its content |
+| `help_text` | `string` | No | Text behind the question mark next to the label |
+| `admin_label` | `string` | No | Name shown to administrators instead of the label |
+| `personally_identifiable` | `boolean` | No | Marks answers as personal data for the export and erase tools of WordPress. Set it for names, addresses, emails and phone numbers |
+| `number_of_stars` | `number` | No | How many stars a starrating field has. Such a field needs it |
+| `options` | `object[]` | No | The choices of a list field, in order |
+| `order` | `number` | No | Place in the form, 1 is the first |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label: string,
+  value: string,
+  calc?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number` | Yes | — |
+| `field_id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### listTypes
+
+`fields.listTypes`
+
+Lists the types of field this site can add. Add-ons bring more.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.fields.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `field_types` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_types full type">
+
+```text
+{
+  name?: string | number | null,
+  nicename?: string | number | null,
+  section?: string | number | null,
+  icon?: string | number | null,
+  default_label?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`fields.remove`
+
+Removes a field and every answer people gave to it. When there are answers it stops and says how many submissions hold one. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninjaforms.api.fields.remove({ form_id: 900012, field_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `field_id` | `number \| string` | Yes | Id of the field, from forms.get |
+| `answers_to_delete` | `number` | No | How many submissions lose their answer, as the refusal says. Save them with submissions.export first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `field_id` | `string \| number` | Yes | — |
+| `submissions_affected` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### reorder
+
+`fields.reorder`
+
+Puts the fields of a form in a new order. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.fields.reorder({
+	form_id: 900012,
+	field_ids: [900007, 900005, 900006, 900008],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `field_ids` | `(number \| string)[]` | Yes | Ids of all fields of the form in their new order, the button too, from forms.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `reordered` | `number \| string` | Yes | — |
+| `field_order` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### update
+
+`fields.update`
+
+Changes a field. What you leave out stays. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.fields.update({
+	form_id: 900012,
+	field_id: 900005,
+	label: 'Which bread?',
+	help_text: 'We bake it on Fridays.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `field_id` | `number \| string` | Yes | Id of the field, from forms.get |
+| `label` | `string` | No | Name above the field |
+| `key` | `string` | No | Name of the field in formulas and emails. Those that use the old one stop working |
+| `required` | `boolean` | No | Whether it has to be filled in |
+| `placeholder` | `string` | No | Text shown while the field is empty |
+| `default_value` | `string` | No | What the field starts with. For an html field this is its content |
+| `help_text` | `string` | No | Text behind the question mark next to the label |
+| `admin_label` | `string` | No | Name shown to administrators instead of the label |
+| `options` | `object[]` | No | The whole new list of choices of a list field, in order. Choices that are not in it are gone |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  label: string,
+  value: string,
+  calc?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `field_id` | `string \| number` | Yes | — |
+| `updated` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Forms
+
+### create
+
+`forms.create`
+
+Creates a form with its fields and what happens after it is sent. Nobody sees it until it is put on a page. Without actions, each submission is emailed to the administrator of the site.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninjaforms.api.forms.create({
+	title: 'Bread order',
+	fields: [{
+		type: 'firstname',
+		label: 'First name',
+		required: true,
+		personally_identifiable: true,
+	}, {
+		type: 'listselect',
+		label: 'Which bread?',
+		options: [{ label: 'Rye', value: 'rye' }, { label: 'Wheat', value: 'wheat' }],
+	}],
+	submit_label: 'Send order',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the form |
+| `fields` | `object[]` | No | The fields, in order. A button to send the form is added by itself |
+| `submit_label` | `string` | No | Text on the button |
+| `actions` | `object[]` | No | What happens after someone sends the form. Storing the submission and a thank-you text are added when they are not in the list |
+| `success_message` | `string` | No | What visitors read after sending. For a form without a successmessage action |
+| `show_title` | `boolean` | No | Shows the title above the form |
+| `form_title_heading_level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | Size of the title, 1 is the largest |
+| `default_label_pos` | `above \| below \| left \| right \| hidden` | No | Where labels stand |
+| `clear_complete` | `boolean` | No | Empties the form after it was sent |
+| `hide_complete` | `boolean` | No | Hides the form after it was sent |
+| `logged_in` | `boolean` | No | Only people who are logged in to the site can use the form |
+| `wrapper_class` | `string` | No | CSS class around the form |
+| `element_class` | `string` | No | CSS class of the form itself |
+| `currency` | `string` | No | Currency of the form, as three capitals |
+| `not_logged_in_msg` | `string` | No | What people read who are not logged in |
+| `sub_limit_number` | `number` | No | The form closes after this many submissions |
+| `sub_limit_msg` | `string` | No | What people read once the form is closed |
+| `honeypot_enabled` | `boolean` | No | Adds a hidden trap against spam |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  type: string,
+  label?: string,
+  key?: string,
+  required?: boolean,
+  placeholder?: string,
+  default_value?: string,
+  help_text?: string,
+  admin_label?: string,
+  personally_identifiable?: boolean,
+  number_of_stars?: number,
+  options?: {
+    label: string,
+    value: string,
+    calc?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type: email | redirect | successmessage | save,
+  label?: string,
+  active?: boolean,
+  to?: string,
+  subject?: string,
+  message?: string,
+  from_name?: string,
+  from_address?: string,
+  reply_to?: string,
+  cc?: string,
+  bcc?: string,
+  redirect_url?: string,
+  success_msg?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number` | Yes | — |
+| `field_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`forms.delete`
+
+Deletes a form with everything in it, also all its submissions. This cannot be undone. Ninja Forms keeps this off until an administrator allows it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninjaforms.api.forms.delete({ form_id: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### duplicate
+
+`forms.duplicate`
+
+Copies a form with its fields, actions and calculations, without its submissions. Its public link is not copied, its emails are.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninjaforms.api.forms.duplicate({ form_id: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `new_title` | `string` | No | Title of the copy. Left out, the old one with "copy" behind it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `new_form_id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### export
+
+`forms.export`
+
+Gives a form as the text of a .nff file, to keep it or to import it on another site. Submissions are not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.forms.export({ form_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `form_title` | `string \| number \| null` | No | — |
+| `content` | `string \| number` | Yes | — |
+| `filename` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`forms.get`
+
+Gives one form with its settings, fields, actions and calculations. The text of its emails is not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.forms.get({ form_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `include_fields` | `boolean` | No | false leaves the fields out |
+| `include_actions` | `boolean` | No | false leaves the actions out |
+| `include_calculations` | `boolean` | No | false leaves the calculations out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `form` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  created_at?: string | number | null,
+  settings?: {
+    title?: string | number | null,
+    show_title?: string | number | null,
+    form_title_heading_level?: string | number | null,
+    default_label_pos?: string | number | null,
+    clear_complete?: string | number | null,
+    hide_complete?: string | number | null,
+    ajax_submit?: string | number | null,
+    logged_in?: string | number | null,
+    not_logged_in_msg?: string | number | null,
+    allow_public_link?: string | number | null,
+    sub_limit_number?: string | number | null,
+    sub_limit_msg?: string | number | null,
+    wrapper_class?: string | number | null,
+    element_class?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  fields?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    key?: string | number | null,
+    order?: string | number | null,
+    required?: string | number | null,
+    settings?: JsonValue | null
+  }[] | null,
+  field_count?: number | string | null,
+  actions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    active?: string | number | null,
+    order?: string | number | null,
+    to?: string | number | null,
+    email_subject?: string | number | null,
+    redirect_url?: string | number | null,
+    success_msg?: string | number | null
+  }[] | null,
+  action_count?: number | string | null,
+  calculations?: {
+    name?: string | number | null,
+    eq?: string | number | null,
+    dec?: number | string | null,
+    dec_point?: string | number | null,
+    thousands_sep?: string | number | null
+  }[] | null,
+  calculation_count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### import
+
+`forms.import`
+
+Creates a form from the text of a .nff file. A public link in it is left out, its emails are kept and go out once people use the form.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninjaforms.api.forms.import({ content: '{"settings":{"title":"Bread order"},"fields":[{"type":"textbox","label":"Name","key":"name"}],"actions":[{"type":"save","label":"Record Submission","active":"1"}]}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | The text of the .nff file, as forms.export gives it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number` | Yes | — |
+| `form_title` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`forms.list`
+
+Lists the forms, the newest first, with how many fields and actions each has.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Only forms with this text in the title |
+| `limit` | `number` | No | How many at most. Left out, all of them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `forms` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  created_at?: string | number | null,
+  field_count?: number | string | null,
+  action_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPublicLink
+
+`forms.setPublicLink`
+
+Switches the public link of a form on or off. With it, anyone who has the address can open and send the form without a page on the site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.forms.setPublicLink({ form_id: 900012, enable: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `enable` | `boolean` | Yes | true gives the form a public address, false takes it away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `public_link` | `string \| number \| null` | No | — |
+| `public_link_key` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### update
+
+`forms.update`
+
+Changes the title or the look of a form. What you leave out stays. Visitors of a page with this form see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.forms.update({ form_id: 900012, show_title: true, default_label_pos: 'left' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `title` | `string` | No | Title of the form |
+| `show_title` | `boolean` | No | Shows the title above the form |
+| `form_title_heading_level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | Size of the title, 1 is the largest |
+| `default_label_pos` | `above \| below \| left \| right \| hidden` | No | Where labels stand |
+| `clear_complete` | `boolean` | No | Empties the form after it was sent |
+| `hide_complete` | `boolean` | No | Hides the form after it was sent |
+| `logged_in` | `boolean` | No | Only people who are logged in to the site can use the form |
+| `wrapper_class` | `string` | No | CSS class around the form |
+| `element_class` | `string` | No | CSS class of the form itself |
+| `currency` | `string` | No | Currency of the form, as three capitals |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number` | Yes | — |
+| `updated` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Pages
+
+### create
+
+`pages.create`
+
+Creates a page or post with a form on it. With the status publish visitors see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.pages.create({ form_id: 900012, post_title: 'Order bread', post_status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `post_title` | `string` | Yes | Title of the new page. It must not be taken yet |
+| `post_status` | `draft \| pending \| private \| publish` | Yes | draft keeps it to the people who edit the site |
+| `post_content` | `string` | No | Text above the form, as HTML or blocks |
+| `post_type` | `page \| post` | No | Whether it is a page or a blog post. Left out, page |
+| `embed_method` | `block \| shortcode \| metabox` | No | Left out, block. shortcode suits the classic editor. metabox shows the form below the content, instead of one that was set that way before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `post_id` | `string \| number` | Yes | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `permalink` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### embedForm
+
+`pages.embedForm`
+
+Puts a form on an existing page or post. If the page is published, visitors see the form at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.pages.embedForm({ form_id: 900012, post_id: 900035 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `post_id` | `number \| string` | Yes | Id of the page or post, from pages.find |
+| `embed_method` | `block \| shortcode \| metabox` | No | Left out, block. shortcode suits the classic editor. metabox shows the form below the content, instead of one that was set that way before |
+| `placement` | `at_beginning \| at_end \| before \| after` | No | Where the form goes. Left out, at_end |
+| `block_index` | `number` | No | With before or after: the index of the block, from pages.find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `post_id` | `string \| number` | Yes | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `permalink` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### find
+
+`pages.find`
+
+Finds the page or post a form should go on, and lists its blocks so you can choose a place.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.pages.find({ form_id: 12, post_id: 35 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `post_id` | `number \| string` | No | Id of the page or post in WordPress |
+| `post_title` | `string` | No | Its exact title, when you do not have the id |
+| `post_type` | `page \| post` | No | Whether it is a page or a blog post. Left out, page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `page_found` | `boolean \| number \| string \| null` | No | — |
+| `post_id` | `string \| number` | Yes | — |
+| `post_title` | `string \| number \| null` | No | — |
+| `post_content` | `string \| number \| null` | No | — |
+| `content_blocks` | `object[] \| null` | No | — |
+| `available_methods` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_blocks full type">
+
+```text
+{
+  index?: number | string | null,
+  type?: string | number | null,
+  preview?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Settings
+
+### get
+
+`settings.get`
+
+Gives the settings that hold for all forms, such as currency and date format. The secret keys of reCAPTCHA, hCaptcha and Turnstile are left out, and so are settings of add-ons.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  version?: string | number | null,
+  date_format?: string | number | null,
+  currency?: string | number | null,
+  currency_symbol?: string | number | null,
+  opinionated_styles?: string | number | null,
+  recaptcha_site_key?: string | number | null,
+  recaptcha_site_key_3?: string | number | null,
+  recaptcha_theme?: string | number | null,
+  recaptcha_lang?: string | number | null,
+  hcaptcha_site_key?: string | number | null,
+  hcaptcha_theme?: string | number | null,
+  hcaptcha_size?: string | number | null,
+  turnstile_site_key?: string | number | null,
+  turnstile_theme?: string | number | null,
+  turnstile_size?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`settings.update`
+
+Changes settings that hold for all forms of the site at once. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.settings.update({ date_format: 'd/m/Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_format` | `string` | No | How dates are written, in the signs of the PHP function date |
+| `currency` | `string` | No | Currency for forms without their own, as three capitals |
+| `opinionated_styles` | `"" \| light \| dark` | No | Look Ninja Forms gives its forms. Empty leaves it to the theme of the site |
+| `recaptcha_theme` | `light \| dark` | No | Look of reCAPTCHA |
+| `recaptcha_lang` | `string` | No | Language of reCAPTCHA |
+| `hcaptcha_theme` | `light \| dark` | No | Look of hCaptcha |
+| `hcaptcha_size` | `normal \| compact` | No | Size of hCaptcha |
+| `turnstile_theme` | `light \| dark \| auto` | No | Look of Turnstile |
+| `turnstile_size` | `normal \| compact` | No | Size of Turnstile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `updated` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Submissions
+
+### delete
+
+`submissions.delete`
+
+Deletes a submission for good. Ninja Forms keeps this off until an administrator allows it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninjaforms.api.submissions.delete({ submission_id: 904812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | Id of the submission, from submissions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `submission_id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `permanent` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### export
+
+`submissions.export`
+
+Gives the submissions of a form with all answers, as a CSV table or as JSON.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.submissions.export({ form_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `format` | `csv \| json` | No | Left out, csv |
+| `submission_ids` | `(number \| string)[]` | No | Only these submissions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `format` | `string \| number` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `submissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submissions full type">
+
+```text
+{
+  id?: string | number | null,
+  form_id?: string | number | null,
+  seq_num?: number | string | null,
+  date?: string | number | null,
+  modified?: string | number | null,
+  status?: string | number | null,
+  user_id?: string | number | null,
+  field_values?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`submissions.get`
+
+Gives one submission with its date, the user who sent it and the raw answers. submissions.getAnswers gives them with the names of the fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.submissions.get({ submission_id: 4812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | Id of the submission, from submissions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `submission` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="submission full type">
+
+```text
+{
+  id?: string | number | null,
+  form_id?: string | number | null,
+  form_title?: string | number | null,
+  seq_num?: number | string | null,
+  date?: string | number | null,
+  modified?: string | number | null,
+  status?: string | number | null,
+  user_id?: string | number | null,
+  user_name?: string | number | null,
+  field_values?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAnswers
+
+`submissions.getAnswers`
+
+Gives the answers of one submission with the name and type of each field.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.submissions.getAnswers({ submission_id: 4812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | Id of the submission, from submissions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `submission_id` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field_id?: string | number | null,
+  field_key?: string | number | null,
+  field_label?: string | number | null,
+  field_type?: string | number | null,
+  value?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`submissions.list`
+
+Lists the submissions of a form with their dates, without the answers. It gives all of them at once, so narrow it down on a busy form. Those in the trash are not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaforms.api.submissions.list({ form_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `where` | `Record<string, string \| number \| string[]>` | No | Only submissions with exactly these answers, as field id and answer |
+| `submission_ids` | `(number \| string)[]` | No | Only these submissions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `submissions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="submissions full type">
+
+```text
+{
+  id?: string | number | null,
+  form_id?: string | number | null,
+  seq_num?: number | string | null,
+  date?: string | number | null,
+  modified?: string | number | null,
+  status?: string | number | null,
+  user_id?: string | number | null,
+  field_values?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### trash
+
+`submissions.trash`
+
+Puts a submission in the trash. It can be put back in WordPress, which empties its trash after 30 days. Ninja Forms keeps this off until an administrator allows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.submissions.trash({ submission_id: 904812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | Id of the submission, from submissions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `submission_id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `permanent` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`submissions.update`
+
+Changes answers in a submission. The old ones are gone. Ninja Forms keeps this off until an administrator allows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninjaforms.api.submissions.update({
+	submission_id: 904812,
+	field_values: { 5: 'Robin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `number \| string` | Yes | Id of the submission, from submissions.list |
+| `field_values` | `Record<string, string \| number \| string[]>` | Yes | The new answers, as field id and answer. A field with several choices takes a list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `submission_id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `updated` | `number \| string` | Yes | — |
+
+
+
+---
+

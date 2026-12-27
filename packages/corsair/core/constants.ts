@@ -829,6 +829,7 @@ export const BaseProviders = [
 	'metricool',
 	'mindee',
 	'nifty',
+	'ninjaforms',
 	'officernd',
 	'novu',
 	'onepagecrm',
@@ -2793,6 +2794,7 @@ export const ProviderDisplayNames = {
 	metricool: 'Metricool',
 	mindee: 'Mindee',
 	nifty: 'Nifty',
+	ninjaforms: 'Ninja Forms',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
@@ -4764,6 +4766,7 @@ export type AllProviders =
 	| 'metricool'
 	| 'mindee'
 	| 'nifty'
+	| 'ninjaforms'
 	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
