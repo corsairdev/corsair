@@ -615,6 +615,29 @@ it('shows the client secret of a new app once and leaves it out of every read', 
 	expect(reads).toContain('c1');
 	expect(reads).not.toContain('private');
 });
+it('leaves codes and authenticator seeds out of MFA replies', async () => {
+	const factor = {
+		id: 'a1',
+		status: 'pending',
+		device_id: '9',
+		factor_data: {
+			verification_token: 'private',
+			totp_url: 'otpauth://totp/private',
+		},
+	};
+	const { factor_data: _, ...rest } = factor;
+	const enroll = { user_id: 1, body: { factor_id: 2, display_name: 'Phone' } };
+	const challenge = { user_id: 1, body: { device_id: 9 } };
+	mock()
+		.mockResolvedValueOnce(Response.json([factor]))
+		.mockResolvedValueOnce(Response.json(factor))
+		.mockResolvedValueOnce(Response.json([factor]))
+		.mockResolvedValueOnce(Response.json(factor));
+	expect(await call('mfa.enroll', enroll)).toEqual([rest]);
+	expect(await call('mfa.enroll', enroll)).toEqual(rest);
+	expect(await call('mfa.sendChallenge', challenge)).toEqual([rest]);
+	expect(await call('mfa.sendChallenge', challenge)).toEqual(rest);
+});
 it('finds a refusal inside a 200', async () => {
 	const roles = { user_id: 1, body: { role_id_array: [1] } };
 	mock()

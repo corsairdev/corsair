@@ -118,8 +118,8 @@ pnpm add @corsair-dev/onelogin
 | `privileges.delete` | `onelogin.api.privileges.delete` | `destructive` | Delete an admin privilege. Everybody who had it loses the rights. It cannot be undone. This needs the Delegated Administration feature. |
 | `privileges.get` | `onelogin.api.privileges.get` | `read` | Read one admin privilege. This needs the Delegated Administration feature. |
 | `privileges.list` | `onelogin.api.privileges.list` | `read` | List the admin privileges that were defined. This needs the Delegated Administration feature. |
-| `privileges.listRoles` | `onelogin.api.privileges.listRoles` | `read` | List the roles that have an admin privilege. This needs the Delegated Administration feature. |
-| `privileges.listUsers` | `onelogin.api.privileges.listUsers` | `read` | List the people that have an admin privilege. This needs the Delegated Administration feature. |
+| `privileges.listRoles` | `onelogin.api.privileges.listRoles` | `read` | List the roles that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature. |
+| `privileges.listUsers` | `onelogin.api.privileges.listUsers` | `read` | List the people that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature. |
 | `privileges.removeRole` | `onelogin.api.privileges.removeRole` | `destructive` | Take an admin privilege from a role and its members. This needs the Delegated Administration feature. |
 | `privileges.removeUser` | `onelogin.api.privileges.removeUser` | `destructive` | Take an admin privilege from a person. This needs the Delegated Administration feature. |
 | `privileges.update` | `onelogin.api.privileges.update` | `destructive` | Replace an admin privilege. Everybody who has it gets the new rights at once. This needs the Delegated Administration feature. |
@@ -159,7 +159,7 @@ pnpm add @corsair-dev/onelogin
 | `users.deleteCustomAttribute` | `onelogin.api.users.deleteCustomAttribute` | `destructive` | Delete a custom attribute with the values of everybody. It cannot be undone. |
 | `users.get` | `onelogin.api.users.get` | `read` | Read one person with status, group, roles and custom attributes. status 1 is active, 2 suspended, 3 locked, 7 waits for a password. |
 | `users.getCustomAttribute` | `onelogin.api.users.getCustomAttribute` | `read` | Read one custom attribute definition. |
-| `users.list` | `onelogin.api.users.list` | `read` | List people, or find them by email, name, status, app or your own ID. A * stands for any text, such as *@example.com. updated_since gives only those who changed. |
+| `users.list` | `onelogin.api.users.list` | `read` | List people, or find them by email, name, app or your own ID. A * stands for any text, such as *@example.com. updated_since gives only those who changed. |
 | `users.listApps` | `onelogin.api.users.listApps` | `read` | List the apps a person can open. ignore_visibility true adds the ones that are hidden in the portal. |
 | `users.listCustomAttributes` | `onelogin.api.users.listCustomAttributes` | `read` | List the custom attributes a person can have. The values are in users.get. |
 | `users.listEffectivePrivileges` | `onelogin.api.users.listEffectivePrivileges` | `read` | List all admin privileges of a person, also the ones that come from roles. This needs the Delegated Administration feature. |

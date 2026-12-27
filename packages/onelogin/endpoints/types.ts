@@ -1346,7 +1346,14 @@ const privilegesUpdateInput = z.strictObject({
 	}),
 });
 const privilegesDeleteInput = z.strictObject({ privilege_id: segment });
-const privilegesListRolesInput = z.strictObject({ privilege_id: segment });
+const privilegesListRolesInput = z.strictObject({
+	privilege_id: segment,
+	after_cursor: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('afterCursor of the page before.'),
+});
 const privilegesAddRolesInput = z.strictObject({
 	privilege_id: segment,
 	body: z.strictObject({ roles: ids }),
@@ -1355,7 +1362,14 @@ const privilegesRemoveRoleInput = z.strictObject({
 	privilege_id: segment,
 	role_id: segment,
 });
-const privilegesListUsersInput = z.strictObject({ privilege_id: segment });
+const privilegesListUsersInput = z.strictObject({
+	privilege_id: segment,
+	after_cursor: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('afterCursor of the page before.'),
+});
 const privilegesAddUsersInput = z.strictObject({
 	privilege_id: segment,
 	body: z.strictObject({ users: ids }),
@@ -1690,7 +1704,23 @@ const messageTemplatesDeleteInput = z.strictObject({
 	brand_id: segment,
 	template_id: segment,
 });
-const signUpFormsListInput = z.strictObject({});
+const signUpFormsListInput = z
+	.strictObject({
+		limit: z.number().int().min(1).max(50).optional(),
+		page: z.number().int().min(1).optional(),
+		cursor: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.cursor === undefined || (v.limit === undefined && v.page === undefined),
+		{ path: ['cursor'], message: 'A cursor goes without limit and page' },
+	);
 const signUpFormsGetInput = z.strictObject({ profile_id: segment });
 const signUpFormsCreateInput = z.strictObject({
 	body: z.strictObject({
@@ -3038,7 +3068,15 @@ const mfaCheckCodeOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const mfaGetChallengeOutput = z.looseObject({ status: z.json() });
+const mfaGetChallengeOutput = z
+	.array(
+		z.looseObject({
+			id: reference.nullish(),
+			status: z.string().describe('pending, accepted or rejected.'),
+			device_id: reference.nullish(),
+		}),
+	)
+	.min(1);
 const hardwareTokensListOutput = z.looseObject({
 	items: z.array(
 		z.looseObject({
@@ -3635,33 +3673,43 @@ const messageTemplatesUpdateOutput = z.looseObject({
 	brand_id: reference.nullish(),
 });
 const messageTemplatesDeleteOutput = z.null();
-const signUpFormsListOutput = z.array(
-	z.looseObject({
-		activated_at: z.json().nullish(),
-		distinguished_name: z.json().nullish(),
-		external_id: z.json().nullish(),
-		firstname: z.string().nullish(),
-		last_login: z.string().nullish(),
-		lastname: z.string().nullish(),
-		directory_id: z.json().nullish(),
-		invitation_sent_at: z.json().nullish(),
-		member_of: z.json().nullish(),
-		updated_at: z.string().nullish(),
-		created_at: z.string().nullish(),
-		id: reference.nullish(),
-		invalid_login_attempts: numeric.nullish(),
-		locked_until: z.json().nullish(),
-		username: z.json().nullish(),
-		email: z.string().nullish(),
-		phone: z.json().nullish(),
-		state: numeric.nullish(),
-		group_id: z.json().nullish(),
-		password_changed_at: z.string().nullish(),
-		status: numeric.nullish(),
-		samaccountname: z.json().nullish(),
-		profile_picture_url: z.json().nullish(),
-	}),
-);
+const signUpFormsListOutput = z.looseObject({
+	items: z.array(
+		z.looseObject({
+			activated_at: z.json().nullish(),
+			distinguished_name: z.json().nullish(),
+			external_id: z.json().nullish(),
+			firstname: z.string().nullish(),
+			last_login: z.string().nullish(),
+			lastname: z.string().nullish(),
+			directory_id: z.json().nullish(),
+			invitation_sent_at: z.json().nullish(),
+			member_of: z.json().nullish(),
+			updated_at: z.string().nullish(),
+			created_at: z.string().nullish(),
+			id: reference.nullish(),
+			invalid_login_attempts: numeric.nullish(),
+			locked_until: z.json().nullish(),
+			username: z.json().nullish(),
+			email: z.string().nullish(),
+			phone: z.json().nullish(),
+			state: numeric.nullish(),
+			group_id: z.json().nullish(),
+			password_changed_at: z.string().nullish(),
+			status: numeric.nullish(),
+			samaccountname: z.json().nullish(),
+			profile_picture_url: z.json().nullish(),
+		}),
+	),
+	total: z.number().optional().describe('How many there are on all pages.'),
+	page: z.number().optional(),
+	pages: z.number().optional(),
+	next_cursor: z
+		.string()
+		.optional()
+		.describe('Pass it as cursor for the next page. Missing on the last one.'),
+	previous_cursor: z.string().optional(),
+});
 const signUpFormsGetOutput = z.looseObject({
 	activated_at: z.string().nullish(),
 	distinguished_name: z.json().nullish(),

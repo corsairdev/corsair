@@ -89,7 +89,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List people, or find them by email, name, status, app or your own ID. A * stands for any text, such as *@example.com. updated_since gives only those who changed.',
+			'List people, or find them by email, name, app or your own ID. A * stands for any text, such as *@example.com. updated_since gives only those who changed.',
 		csv: ['user_ids', 'fields'],
 		paged: true,
 		attributes: 'custom_attribute',
@@ -1004,10 +1004,10 @@ export const routes = {
 	'privileges.listRoles': {
 		method: 'GET',
 		path: '/api/1/privileges/{privilege_id}/roles',
-		query: [],
+		query: ['after_cursor'],
 		riskLevel: 'read',
 		description:
-			'List the roles that have an admin privilege. This needs the Delegated Administration feature.',
+			'List the roles that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature.',
 	},
 	'privileges.addRoles': {
 		method: 'POST',
@@ -1030,10 +1030,10 @@ export const routes = {
 	'privileges.listUsers': {
 		method: 'GET',
 		path: '/api/1/privileges/{privilege_id}/users',
-		query: [],
+		query: ['after_cursor'],
 		riskLevel: 'read',
 		description:
-			'List the people that have an admin privilege. This needs the Delegated Administration feature.',
+			'List the people that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature.',
 	},
 	'privileges.addUsers': {
 		method: 'POST',
@@ -1374,9 +1374,10 @@ export const routes = {
 	'signUpForms.list': {
 		method: 'GET',
 		path: '/api/2/self_registration_profiles',
-		query: [],
+		query: ['limit', 'page', 'cursor'],
 		riskLevel: 'read',
 		description: 'List the forms where people can register themselves.',
+		paged: true,
 	},
 	'signUpForms.get': {
 		method: 'GET',

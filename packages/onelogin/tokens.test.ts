@@ -61,3 +61,21 @@ test('keeps no failed sign-in', async () => {
 	await expect(store.get('a', fails)).rejects.toThrow('refused');
 	expect(store.keys()).toEqual([]);
 });
+
+test('shares a sign-in that is under way, however many others come and go', async () => {
+	const store = tokenStore(2);
+	let finish = (_: { value: string; until: number }) => {};
+	const slow = jest.fn(
+		() =>
+			new Promise<{ value: string; until: number }>((done) => {
+				finish = done;
+			}),
+	);
+	const first = store.get('slow', slow);
+	for (const key of ['b', 'c', 'd']) await store.get(key, lasts(5000));
+	const second = store.get('slow', slow);
+	finish({ value: 'one', until: Date.now() + 5000 });
+	expect(await Promise.all([first, second])).toEqual(['one', 'one']);
+	expect(slow).toHaveBeenCalledTimes(1);
+	expect(store.keys()).toEqual(['d', 'slow']);
+});
