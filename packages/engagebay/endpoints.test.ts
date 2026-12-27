@@ -64,7 +64,11 @@ const refusal = (c: Case): Promise<ApiError> =>
 		() => {
 			throw new Error(c.id + ' was not refused');
 		},
-		(error: ApiError) => error,
+		(error: ApiError) => {
+			// What a caller gets to see is the body.
+			expect(error.body).toEqual({ message: error.message });
+			return error;
+		},
 	);
 
 it('has a request fixture for every route', () => {
@@ -87,6 +91,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 			.slice(0, -1)
 			.map(([url, init]) => [init?.method, String(url)]),
 	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	// fetch refuses what a mock takes, such as a GET with a body.
+	for (const [sentTo, options] of spy.mock.calls)
+		expect(() => new Request(sentTo, options)).not.toThrow();
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
@@ -217,6 +224,57 @@ it('asks the second address of a read only when the first does not exist', async
 			expect(await refusal(c)).toMatchObject({ status: 404 });
 		}
 });
+it('keeps a missing right apart from a key that is not accepted', async () => {
+	const c = cases.find((x) => x.id === 'contacts.delete')!;
+	for (const [body, status] of [
+		[{ message: 'Invalid Access', status: 401 }, 401],
+		[{ error: 'UnAuthenticated User', status: '401' }, 401],
+		[{}, 401],
+		[{ message: 'private: not authorized', status: 401 }, 403],
+	] as const) {
+		mock().mockResolvedValueOnce(Response.json(body, { status: 401 }));
+		const error = await refusal(c);
+		expect(error).toMatchObject({ status });
+		expect(error.message).not.toContain('private');
+	}
+});
+it('gives every sentence of its own a status that says if something went out', async () => {
+	const send = cases.find((x) => x.id === 'sequences.addContact')!;
+	const read = cases.find((x) => x.id === 'tags.list')!;
+	mock().mockRejectedValueOnce(new Error('private'));
+	expect(await refusal(send)).toMatchObject({
+		status: 409,
+		statusText: 'Outcome unclear',
+	});
+	mock().mockResolvedValueOnce(Response.json({ message: 'Not added' }));
+	expect(await refusal(send)).toMatchObject({ status: 409 });
+	mock().mockRejectedValueOnce(new Error('private'));
+	expect(await refusal(read)).toMatchObject({ status: 503 });
+	const wrong = { ...send, args: { ...send.args, sequenceId: 'delete' } };
+	expect(await refusal(wrong)).toMatchObject({
+		status: 400,
+		statusText: 'Not sent',
+	});
+});
+it('sends the ID of a product twice and leaves out an empty booking', async () => {
+	const spy = mock();
+	const body = (c: Case) => {
+		answer(c, Response.json(c.response));
+		return call(c.id, c.args).then(() =>
+			JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)),
+		);
+	};
+	const product = cases.find((x) => x.id === 'products.replace')!;
+	expect((await body(product)).id).toBe(product.args.id);
+	const event = cases.find((x) => x.id === 'events.update')!;
+	expect(event.args.body).toMatchObject({ subscriber_id: null });
+	expect('subscriber_id' in (await body(event))).toBe(false);
+	answer(
+		event,
+		Response.json({ ...(event.response as Json), contact_ids: [] }),
+	);
+	expect((await refusal(event)).message).toContain('another contact_ids');
+});
 it('answers null for an email address that nobody has', async () => {
 	mock().mockResolvedValueOnce(Response.json([]));
 	const args = { email: 'nobody@example.org' };
@@ -245,11 +303,33 @@ it.each<[string, Json, Json]>([
 	mock().mockResolvedValueOnce(Response.json([{ id: 5 }]));
 	expect(await call(id, args)).toEqual([{ id: 5 }]);
 });
+it('does not take a reply for done that contradicts the change', async () => {
+	const change = (body: Json, reply: Json) => {
+		mock().mockResolvedValueOnce(Response.json({ id: 5, ...reply }));
+		return call('products.update', { body: { id: 5, ...body } });
+	};
+	const wrong: Json[] = [{ price: 90 }, { price: '90' }, { name: 'Old' }];
+	for (const reply of wrong) {
+		const error = await change({ price: '100', name: 'New' }, reply).catch(
+			(e) => e,
+		);
+		expect(error).toMatchObject({ status: 409 });
+		expect(error.message).toContain(
+			'now shows another ' + Object.keys(reply)[0],
+		);
+	}
+	// The same value in another form, or not shown at all, is no contradiction.
+	const right: Json[] = [{ price: 100, name: ' new' }, { price: '100.00' }, {}];
+	for (const reply of right)
+		await expect(
+			change({ price: '100', name: 'New' }, reply),
+		).resolves.toBeTruthy();
+});
 it('does not take another record for the one it changed', async () => {
 	const change = cases.find((c) => c.id === 'contacts.update')!;
 	mock().mockResolvedValueOnce(Response.json({ id: 1 }));
 	const { message } = await refusal(change);
-	expect(message).toContain('does not fit body.id. Check the outcome');
+	expect(message).toContain('now shows another id. Look at the record');
 });
 it('takes a change without a documented reply for done, but not other words', async () => {
 	const record = cases.find((c) => c.id === 'contacts.update')!;
@@ -287,7 +367,7 @@ it('writes to nobody at a placeholder address', async () => {
 	const spy = mock();
 	spy.mockClear();
 	const mailers = cases.filter((c) => byId[c.id]!.mails);
-	expect(mailers).toHaveLength(4);
+	expect(mailers).toHaveLength(7);
 	for (const c of mailers) {
 		const args = JSON.parse(
 			JSON.stringify(c.args).replace(/@[\w.]+/, '@mail.example.org'),
@@ -314,13 +394,14 @@ describe('a record that goes back whole', () => {
 		spy.mockResolvedValueOnce(Response.json(rest));
 		const { message } = await refusal(change);
 		expect(message).toContain(
-			'changed nothing: deals.get does not show contact_ids',
+			'changed nothing: deals.get does not show contact_ids. Ask the person',
 		);
+		expect(message).not.toMatch(/for none/);
 		expect(spy).toHaveBeenCalledTimes(1);
 		// With the links in the change it goes through.
 		spy
 			.mockResolvedValueOnce(Response.json(rest))
-			.mockResolvedValueOnce(Response.json(saved));
+			.mockResolvedValueOnce(Response.json({ ...saved, name: 'New' }));
 		const body = {
 			id: saved.id!,
 			name: 'New',
@@ -342,19 +423,58 @@ describe('a record that goes back whole', () => {
 		}
 	});
 	it('says so when another value changed as well', async () => {
-		answer(
-			change,
-			Response.json({
-				...saved,
-				amount: 60000,
-				closed_date: 0,
-				contact_ids: [],
-			}),
-		);
-		const { message } = await refusal(change);
-		expect(message).toContain('made the change of deals.update');
-		expect(message).toContain('another closed_date, contact_ids');
+		const text = { ...saved, description: 'Terms: 30 days' };
+		const good: Json = { ...text, amount: 60000 };
+		const { closed_date: _, contact_ids: __, ...gone } = good;
+		for (const [reply, lost] of [
+			[
+				{ ...good, closed_date: 0, contact_ids: [] },
+				'closed_date, contact_ids',
+			],
+			[gone, 'closed_date, contact_ids'],
+			[{ ...good, description: '' }, 'description'],
+			[{ ...good, owner_id: 7 }, 'owner_id'],
+		] as [Json, string][]) {
+			mock()
+				.mockResolvedValueOnce(Response.json(text))
+				.mockResolvedValueOnce(Response.json(reply));
+			const error = await refusal(change);
+			expect(error.message).toContain('made the change of deals.update');
+			expect(error.message).toContain('another ' + lost + '. Look at');
+			expect(error.status).toBe(409);
+		}
+		// The owner can come as a record of its own, and an amount as 60000.0.
+		const { owner_id: owner, ...named } = good;
+		mock()
+			.mockResolvedValueOnce(Response.json(text))
+			.mockResolvedValueOnce(
+				Response.json({ ...named, owner: { id: owner! } }),
+			);
+		await expect(call(change.id, change.args)).resolves.toBeTruthy();
 	});
+	// 3.2 and 6.2 of the reference show no links at all.
+	it.each<[string, Json]>([
+		['deals.update', { amount: 5 }],
+		['tasks.update', { task_milestone: 'completed' }],
+	])(
+		'%s asks for the links on the reply the reference shows',
+		async (id, body) => {
+			const [, read] = examples.replies.find(
+				([name]) => name === byId[id]!.saved,
+			)!;
+			const spy = mock();
+			spy.mockClear();
+			spy.mockResolvedValueOnce(Response.json(read));
+			const error = await call(id, {
+				body: { id: (read as Json).id!, ...body },
+			}).catch((e: ApiError) => e);
+			expect(spy).toHaveBeenCalledTimes(1);
+			expect(error).toMatchObject({ status: 400, statusText: 'Not sent' });
+			expect(String(error)).toContain('Ask the person what is linked');
+			// Callers cut what they show at 200 letters.
+			expect((error as ApiError).message.length).toBeLessThanOrEqual(200);
+		},
+	);
 	it('keeps the owner that a record only shows by name', async () => {
 		const task = cases.find((c) => c.id === 'tasks.update')!;
 		const { owner_id: _, ...rest } = task.before![0]!.response as Json;
@@ -441,14 +561,14 @@ it('never reports a finished change as failed', async () => {
 	)!;
 	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
-		['"text"', 'but its reply was unexpected'],
+		['{"unexpected":1}', 'Check the outcome'],
 		['{"id":', "but its reply couldn't be read"],
 		['<html>', "but its reply couldn't be read"],
 	];
 	for (const [body, text] of replies) {
 		mock().mockResolvedValueOnce(new Response(body));
 		const { message } = await refusal(change);
-		expect(message).toContain('EngageBay accepted ' + change.id);
+		expect(message).toContain(change.id);
 		expect(message).toContain(text);
 		expect(message).toContain('Check the outcome before retrying');
 	}
@@ -481,8 +601,11 @@ it('takes only the documented answer to a change for done', async () => {
 			'{"status":"rejected"}',
 			'{"message":"Not saved"}',
 			'{"status":"error","message":"private"}',
+			'{"id":1,"status":"FAILED"}',
+			'{"id":1,"message":"Not saved"}',
+			...['false', '0', '"Failed"', '["x"]'],
 		];
-		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		if (empty) words.push('{"id":0}');
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
@@ -491,6 +614,14 @@ it('takes only the documented answer to a change for done', async () => {
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
+	}
+});
+it('does not take an error beside a record for done', async () => {
+	for (const c of cases.filter((x) => byId[x.id]!.riskLevel !== 'read')) {
+		answer(c, Response.json({ id: 1, error: 'private words' }));
+		const { message } = await refusal(c);
+		expect(message).toMatch(/failed with 400|Check the outcome/);
+		expect(message).not.toContain('private');
 	}
 });
 it('keeps a saved record whose own status is a failure', async () => {
@@ -514,14 +645,12 @@ it.each([
 	'deals.moveToMilestone',
 	'deals.delete',
 	'tracks.update',
-	'tracks.delete',
 	'events.create',
 	'events.update',
 	'tasks.delete',
 	'forms.addContact',
 	'sequences.addContact',
 	'customFields.update',
-	'customFields.delete',
 	'tickets.create',
 	'tickets.delete',
 	'products.replace',
@@ -698,6 +827,327 @@ it.each<[string, Json, string]>([
 		},
 		'body',
 	],
+	[
+		'contacts.create',
+		{ body: { properties: [{ name: 'email', value: 'not an email' }] } },
+		'body.properties.0.value',
+	],
+	[
+		'contacts.update',
+		{ body: { id: 1, properties: [{ name: 'email', value: '' }] } },
+		'body.properties.0.value',
+	],
+	[
+		'contacts.createBatch',
+		{
+			body: {
+				contacts: [
+					{
+						properties: [
+							{ name: 'email', value: 'a@example.org', type: 'SYSTEM' },
+						],
+					},
+					{
+						properties: [
+							{ name: 'email', value: 'A@example.org', type: 'SYSTEM' },
+						],
+					},
+				],
+			},
+		},
+		'body.contacts',
+	],
+	[
+		'events.update',
+		{
+			body: {
+				id: '5270109991993344',
+				name: 'sampleEvent',
+				start_time: '1542868560',
+				end_time: '1542868560',
+				source_type: 'API',
+				owner_id: '5676618345349120',
+				created_time: '1542782746',
+			},
+		},
+		'body.contact_ids',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi &#64;sam' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi @<b>sam</b>' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: '<i>hi</i>&#x40;sam' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: '&amp;#64;sam' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: '&commat;sam' } },
+		'body.content',
+	],
+	[
+		'broadcasts.send',
+		{
+			recipients: 3,
+			body: {
+				emailIds: ['a@acme.test'],
+				template_id: 1,
+				from_email: 'b@acme.test',
+			},
+		},
+		'recipients',
+	],
+	[
+		'broadcasts.send',
+		{
+			body: {
+				emailIds: ['a@acme.test'],
+				template_id: 1,
+				from_email: 'b@acme.test',
+			},
+		},
+		'recipients',
+	],
+	[
+		'broadcasts.send',
+		{
+			recipients: 101,
+			body: {
+				emailIds: [
+					'a0@acme.test',
+					'a1@acme.test',
+					'a2@acme.test',
+					'a3@acme.test',
+					'a4@acme.test',
+					'a5@acme.test',
+					'a6@acme.test',
+					'a7@acme.test',
+					'a8@acme.test',
+					'a9@acme.test',
+					'a10@acme.test',
+					'a11@acme.test',
+					'a12@acme.test',
+					'a13@acme.test',
+					'a14@acme.test',
+					'a15@acme.test',
+					'a16@acme.test',
+					'a17@acme.test',
+					'a18@acme.test',
+					'a19@acme.test',
+					'a20@acme.test',
+					'a21@acme.test',
+					'a22@acme.test',
+					'a23@acme.test',
+					'a24@acme.test',
+					'a25@acme.test',
+					'a26@acme.test',
+					'a27@acme.test',
+					'a28@acme.test',
+					'a29@acme.test',
+					'a30@acme.test',
+					'a31@acme.test',
+					'a32@acme.test',
+					'a33@acme.test',
+					'a34@acme.test',
+					'a35@acme.test',
+					'a36@acme.test',
+					'a37@acme.test',
+					'a38@acme.test',
+					'a39@acme.test',
+					'a40@acme.test',
+					'a41@acme.test',
+					'a42@acme.test',
+					'a43@acme.test',
+					'a44@acme.test',
+					'a45@acme.test',
+					'a46@acme.test',
+					'a47@acme.test',
+					'a48@acme.test',
+					'a49@acme.test',
+					'a50@acme.test',
+					'a51@acme.test',
+					'a52@acme.test',
+					'a53@acme.test',
+					'a54@acme.test',
+					'a55@acme.test',
+					'a56@acme.test',
+					'a57@acme.test',
+					'a58@acme.test',
+					'a59@acme.test',
+					'a60@acme.test',
+					'a61@acme.test',
+					'a62@acme.test',
+					'a63@acme.test',
+					'a64@acme.test',
+					'a65@acme.test',
+					'a66@acme.test',
+					'a67@acme.test',
+					'a68@acme.test',
+					'a69@acme.test',
+					'a70@acme.test',
+					'a71@acme.test',
+					'a72@acme.test',
+					'a73@acme.test',
+					'a74@acme.test',
+					'a75@acme.test',
+					'a76@acme.test',
+					'a77@acme.test',
+					'a78@acme.test',
+					'a79@acme.test',
+					'a80@acme.test',
+					'a81@acme.test',
+					'a82@acme.test',
+					'a83@acme.test',
+					'a84@acme.test',
+					'a85@acme.test',
+					'a86@acme.test',
+					'a87@acme.test',
+					'a88@acme.test',
+					'a89@acme.test',
+					'a90@acme.test',
+					'a91@acme.test',
+					'a92@acme.test',
+					'a93@acme.test',
+					'a94@acme.test',
+					'a95@acme.test',
+					'a96@acme.test',
+					'a97@acme.test',
+					'a98@acme.test',
+					'a99@acme.test',
+					'a100@acme.test',
+				],
+				template_id: 1,
+				from_email: 'b@acme.test',
+			},
+		},
+		'recipients',
+	],
+	[
+		'broadcasts.send',
+		{
+			recipients: 100,
+			body: {
+				emailIds: [
+					'a0@acme.test',
+					'a1@acme.test',
+					'a2@acme.test',
+					'a3@acme.test',
+					'a4@acme.test',
+					'a5@acme.test',
+					'a6@acme.test',
+					'a7@acme.test',
+					'a8@acme.test',
+					'a9@acme.test',
+					'a10@acme.test',
+					'a11@acme.test',
+					'a12@acme.test',
+					'a13@acme.test',
+					'a14@acme.test',
+					'a15@acme.test',
+					'a16@acme.test',
+					'a17@acme.test',
+					'a18@acme.test',
+					'a19@acme.test',
+					'a20@acme.test',
+					'a21@acme.test',
+					'a22@acme.test',
+					'a23@acme.test',
+					'a24@acme.test',
+					'a25@acme.test',
+					'a26@acme.test',
+					'a27@acme.test',
+					'a28@acme.test',
+					'a29@acme.test',
+					'a30@acme.test',
+					'a31@acme.test',
+					'a32@acme.test',
+					'a33@acme.test',
+					'a34@acme.test',
+					'a35@acme.test',
+					'a36@acme.test',
+					'a37@acme.test',
+					'a38@acme.test',
+					'a39@acme.test',
+					'a40@acme.test',
+					'a41@acme.test',
+					'a42@acme.test',
+					'a43@acme.test',
+					'a44@acme.test',
+					'a45@acme.test',
+					'a46@acme.test',
+					'a47@acme.test',
+					'a48@acme.test',
+					'a49@acme.test',
+					'a50@acme.test',
+					'a51@acme.test',
+					'a52@acme.test',
+					'a53@acme.test',
+					'a54@acme.test',
+					'a55@acme.test',
+					'a56@acme.test',
+					'a57@acme.test',
+					'a58@acme.test',
+					'a59@acme.test',
+					'a60@acme.test',
+					'a61@acme.test',
+					'a62@acme.test',
+					'a63@acme.test',
+					'a64@acme.test',
+					'a65@acme.test',
+					'a66@acme.test',
+					'a67@acme.test',
+					'a68@acme.test',
+					'a69@acme.test',
+					'a70@acme.test',
+					'a71@acme.test',
+					'a72@acme.test',
+					'a73@acme.test',
+					'a74@acme.test',
+					'a75@acme.test',
+					'a76@acme.test',
+					'a77@acme.test',
+					'a78@acme.test',
+					'a79@acme.test',
+					'a80@acme.test',
+					'a81@acme.test',
+					'a82@acme.test',
+					'a83@acme.test',
+					'a84@acme.test',
+					'a85@acme.test',
+					'a86@acme.test',
+					'a87@acme.test',
+					'a88@acme.test',
+					'a89@acme.test',
+					'a90@acme.test',
+					'a91@acme.test',
+					'a92@acme.test',
+					'a93@acme.test',
+					'a94@acme.test',
+					'a95@acme.test',
+					'a96@acme.test',
+					'a97@acme.test',
+					'a98@acme.test',
+					'a99@acme.test',
+					'a100@acme.test',
+				],
+				template_id: 1,
+				from_email: 'b@acme.test',
+			},
+		},
+		'body.emailIds',
+	],
 	['customFields.update', { body: { id: 5, scope: 'DEAL' } }, 'body'],
 	[
 		'customFields.update',
@@ -722,12 +1172,16 @@ it.each<[string, Json, string]>([
 	],
 	[
 		'broadcasts.send',
-		{ body: { emailIds: [], template_id: 1, from_email: 'a@example.org' } },
+		{
+			recipients: 1,
+			body: { emailIds: [], template_id: 1, from_email: 'a@example.org' },
+		},
 		'body.emailIds',
 	],
 	[
 		'broadcasts.send',
 		{
+			recipients: 2,
 			body: {
 				emailIds: ['a@example.org', 'A@example.org'],
 				template_id: 1,
@@ -769,6 +1223,7 @@ it('takes a blank answer where the reply says nothing', async () => {
 });
 
 it.each([
+	[{ message: 'Invalid Access' }, 'The key is not accepted'],
 	[
 		{ message: 'A Contact with this email address already exists' },
 		'There is one with this email address or name already',

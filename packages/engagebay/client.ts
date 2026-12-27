@@ -11,6 +11,34 @@ type Id = keyof typeof routes;
 type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
+type Said = { statusText?: string; method?: string; retryAfter?: number };
+/** Callers show the body of an ApiError and hide the text of any other error, so what
+ * this plugin has to say stands in both. The words of the vendor never do. */
+export const say = (
+	id: string,
+	status: number,
+	message: string,
+	{ statusText = 'Request failed', method = 'POST', retryAfter }: Said = {},
+) =>
+	new ApiError(
+		{ method: method as Route['method'], url: id },
+		{ status, ok: false, statusText, url: id, body: { message } },
+		message,
+		{ retryAfter },
+	);
+/** Refused by this plugin. Nothing went out. */
+export const notSent = (id: string, message: string) =>
+	say(id, 400, message, { statusText: 'Not sent' });
+/** A read can be tried again. A change must not be repeated before someone looked. */
+export const unclear = (
+	id: string,
+	route: Pick<Route, 'riskLevel'>,
+	message: string,
+) =>
+	route.riskLevel === 'read'
+		? say(id, 502, message)
+		: say(id, 409, message, { statusText: 'Outcome unclear' });
+
 export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
 	if (!value) return;
@@ -30,9 +58,9 @@ function shortCode(value: Unchecked, key: string) {
 }
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
-	401: 'The key is not accepted, or its user may not do this',
+	401: 'EngageBay gave no reason. The key can be wrong, or its user is not allowed to do this',
 	402: 'The plan does not cover this',
-	403: 'The account or its granted access does not allow this',
+	403: 'The user of this key is not allowed to do this, or the plan does not cover it',
 	404: 'Not found',
 	409: 'Conflicts with the current record',
 	422: 'Check the supplied values',
@@ -71,6 +99,7 @@ function refusedFields(value: Unchecked) {
 }
 // The vendor's code or sentence picks one of these. It is never passed on itself.
 const hints: [RegExp, string][] = [
+	[/"(invalid access|unauthenticated user)"/i, 'The key is not accepted'],
 	[/already exists/i, 'There is one with this email address or name already'],
 	[/provide all the required fields/i, 'A required field is missing'],
 ];
@@ -92,28 +121,88 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+const fieldOf = (row: Unchecked, name: string): Unchecked =>
+	row && typeof row === 'object' ? Reflect.get(row, name) : undefined;
 const saysSuccess = (value: Unchecked) =>
 	/^success$/i.test(String(fieldOf(value, 'status')));
+const REFUSED = /^(error|fail\w*|denied|rejected|refused|invalid)$/i;
+const DENIES =
+	/\b(not|nothing|never|cannot|unable|unsuccess\w*|fail\w*|errors?|denied|rejected|refused|invalid)\b|n['\u2019]t\b/i;
+// A refusal can stand beside the record: {"id":1,"status":"FAILED"} or {"id":1,"message":"Not
+// saved"}.
+const denies = (value: Unchecked) =>
+	REFUSED.test(String(fieldOf(value, 'status'))) ||
+	Boolean(fieldOf(value, 'error')) ||
+	['message', 'success'].some((name) => {
+		const text = fieldOf(value, name);
+		return typeof text === 'string' && DENIES.test(text);
+	});
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
 function saysDone(value: Unchecked, route: Route) {
+	if (denies(value)) return false;
 	// The batch call answers {"status":"success"}. Many other changes have no reply in
 	// the reference, so the same words or a record with an ID will do there.
-	if (route.accepted || route.empty || route.mayBeEmpty) {
-		if (saysSuccess(value)) return true;
-		if (route.accepted) return false;
-		if (route.empty && fieldOf(value, 'id')) return true;
-	}
-	if (value === null || typeof value !== 'object' || Array.isArray(value))
-		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(([, item]) => item !== null && item !== false && item !== '')
-		.map(([name]) => name);
-	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+	if (route.accepted) return saysSuccess(value);
+	if ((route.empty || route.mayBeEmpty) && saysSuccess(value)) return true;
+	if (route.empty && fieldOf(value, 'id')) return true;
+	if (value === null) return true;
+	if (value === true) return Boolean(route.empty || route.mayBeEmpty);
+	// false, 0 and "Failed" are answers, and none of them is a yes.
+	if (typeof value !== 'object') return false;
+	if (Array.isArray(value)) return !route.empty && !route.tells;
+	if (!Object.keys(value).length)
+		return Boolean(route.empty || route.mayBeEmpty);
+	if (route.empty) return false;
+	// An ID of 0 stands for no record.
+	return (
+		!route.tells || route.tells.some((name) => Boolean(fieldOf(value, name)))
+	);
 }
+// Numbers, switches and short words come back as they went out. Times, addresses and HTML
+// can change their form on the way, so they prove nothing.
+const comparable = (name: string, value: Unchecked) =>
+	!/(^|_)(time|date)s?$/.test(name) &&
+	(typeof value === 'number' ||
+		typeof value === 'boolean' ||
+		(typeof value === 'string' &&
+			/\S/.test(value) &&
+			!/[<>&]|:\/\/|\d[-/]\d/.test(value)));
+const plain = (value: Unchecked) => {
+	const text = String(typeof value === 'boolean' ? Number(value) : value)
+		.trim()
+		.toLowerCase()
+		.replace(/^true$/, '1')
+		.replace(/^false$/, '0');
+	return Number.isNaN(Number(text)) ? text : Number(text);
+};
+/** The fields of a change that its own reply contradicts. */
+const contradicted = (sent: Unchecked, value: Unchecked) =>
+	Object.entries(sent && typeof sent === 'object' ? sent : {})
+		.filter(([name, wanted]) => {
+			const got = fieldOf(value, name);
+			return (
+				comparable(name, wanted) &&
+				comparable(name, got) &&
+				plain(got) !== plain(wanted)
+			);
+		})
+		.map(([name]) => name);
+export const changedOther = (
+	id: string,
+	route: Pick<Route, 'riskLevel'>,
+	names: string[],
+) =>
+	unclear(
+		id,
+		route,
+		'EngageBay made the change of ' +
+			id +
+			', but now shows another ' +
+			names.join(', ') +
+			'. Look at the record before you change it again.',
+	);
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -131,10 +220,22 @@ function dropPasswords(value: Unchecked): void {
 		if (/^password/i.test(name)) Reflect.deleteProperty(value, name);
 		else dropPasswords(item);
 }
+// EngageBay also answers 401 when a user may not do something. Only these two texts are
+// about the key, and only then does it help to enter it again.
+function statusOf(status: number, value: Unchecked) {
+	const said = [fieldOf(value, 'message'), fieldOf(value, 'error')].filter(
+		Boolean,
+	);
+	return status === 401 &&
+		said.length &&
+		!said.some((text) =>
+			/^(invalid access|unauthenticated user)\b/i.test(String(text)),
+		)
+		? 403
+		: status;
+}
 const rowsOf = (value: Unchecked): Unchecked[] =>
 	Array.isArray(value) ? value : [value];
-const fieldOf = (row: Unchecked, name: string): Unchecked =>
-	row && typeof row === 'object' ? Reflect.get(row, name) : undefined;
 // A filter that the server does not know can return everything, and an update can
 // answer with another record. Returns the input that a row does not fit.
 function misfit(value: Unchecked, route: Route, args: Fields) {
@@ -243,7 +344,9 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		// fetch refuses a GET with a body, and a look-up before a change has none to send.
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -258,7 +361,9 @@ export async function send(
 			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
 	} catch {
-		throw new Error('EngageBay ' + id + ' connection failed.' + warning);
+		throw route.riskLevel === 'read'
+			? say(id, 503, 'EngageBay ' + id + ' connection failed.')
+			: unclear(id, route, 'EngageBay ' + id + ' connection failed.' + warning);
 	}
 	// The reference gives two addresses for a few reads.
 	if (route.alternate && [404, 405].includes(response.status)) {
@@ -271,13 +376,19 @@ export async function send(
 		bytes = await readBody(response);
 	} catch {
 		if (response.ok)
-			throw new Error('EngageBay ' + id + ' connection failed.' + warning);
+			throw unclear(
+				id,
+				route,
+				'EngageBay ' + id + ' connection failed.' + warning,
+			);
 		// An error keeps its status and its wait, even when its text can't be read.
 		bytes = Buffer.alloc(0);
 	}
 	if (!bytes) {
 		if (response.ok)
-			throw new Error(
+			throw unclear(
+				id,
+				route,
 				'EngageBay ' +
 					id +
 					' reply is over 32 MB, which is more than this can read.' +
@@ -306,10 +417,13 @@ export async function send(
 	if (route.single && Array.isArray(value)) value = value[0] ?? null;
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
-		throw new ApiError(
-			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+		const status = statusOf(
+			refused ? innerStatus(value) : response.status,
+			value,
+		);
+		throw say(
+			id,
+			status,
 			'EngageBay ' +
 				id +
 				' failed with ' +
@@ -322,11 +436,13 @@ export async function send(
 				refusedFields(value) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
-			{ retryAfter: retryAfter(response.headers) },
+			{ method: route.method, retryAfter: retryAfter(response.headers) },
 		);
 	}
 	if (malformed)
-		throw new Error(
+		throw unclear(
+			id,
+			route,
 			route.riskLevel === 'read'
 				? 'EngageBay ' + id + ' returned an unreadable reply.'
 				: 'EngageBay accepted ' +
@@ -335,15 +451,22 @@ export async function send(
 						warning,
 		);
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
-		throw new Error(
+		throw unclear(
+			id,
+			route,
 			'EngageBay answered ' + id + ' in a way it does not document.' + warning,
 		);
+	const other =
+		route.riskLevel === 'read' ? [] : contradicted(args.body, value);
+	if (other.length) throw changedOther(id, route, other);
 	const noRecord = saysSuccess(value) || !Object.keys(Object(value)).length;
 	if (route.empty || (route.mayBeEmpty && noRecord)) return null;
 
 	const odd = misfit(value, route, args);
 	if (odd)
-		throw new Error(
+		throw unclear(
+			id,
+			route,
 			route.riskLevel === 'read'
 				? 'EngageBay ' +
 						id +
@@ -363,27 +486,43 @@ export async function send(
 
 // The addresses in our examples belong to nobody. Mail to them bounces, and that harms
 // the sender's reputation.
-const placeholder = (value: Unchecked): boolean =>
-	Array.isArray(value)
-		? value.some(placeholder)
-		: /@(.+\.)?example\.(com|net|org)$/i.test(String(value));
+const placeholder = (value: Unchecked): boolean => {
+	if (Array.isArray(value)) return value.some(placeholder);
+	// A contact has its address among its properties.
+	if (value && typeof value === 'object')
+		return ['properties', 'value'].some((name) =>
+			placeholder(fieldOf(value, name)),
+		);
+	return /@(.+\.)?example\.(com|net|org)$/i.test(String(value));
+};
 const savedRecord = z.looseObject({ id: z.union([z.number(), z.string()]) });
-const text = (value: Unchecked) =>
-	JSON.stringify(
-		Array.isArray(value) ? value.map(String).sort() : String(value),
+// Some replies name the owner only as a record of its own.
+const shown = (record: Unchecked, name: string) =>
+	fieldOf(record, name) ??
+	(name === 'owner_id' ? fieldOf(fieldOf(record, 'owner'), 'id') : undefined);
+// One text for a value, whatever its order. Nothing, "" and [] are the same.
+function text(value: Unchecked) {
+	const list = (Array.isArray(value) ? value : [value ?? '']).map((item) =>
+		String(fieldOf(item, 'labelActualName') ?? item),
 	);
+	return list.sort().join(' ');
+}
+// What went out has to come back. A field that is missing in the reply counts as lost.
+function checkKept(id: Id, body: Unchecked, result: Unchecked, route: Route) {
+	if (!result) return;
+	const lost = (route.keeps ?? []).filter(
+		(name) => text(shown(result, name)) !== text(shown(body, name)),
+	);
+	if (lost.length) throw changedOther(id, route, lost);
+}
 // EngageBay does not say what an update does to the fields it leaves out. So the saved
 // record is read first and goes back whole, with the change in it.
-async function sendWhole(key: string, id: Id, args: Fields, route: Route) {
+async function whole(key: string, id: Id, args: Fields, route: Route) {
 	const read = route.saved as Id;
 	const nothing = (why: string) =>
-		new Error('EngageBay ' + id + ' changed nothing: ' + why + '.');
+		notSent(id, 'EngageBay ' + id + ' changed nothing: ' + why + '.');
 	// The body of these is an object with an ID, checked by its schema.
-	const change = Object.fromEntries(
-		Object.entries(args.body as Fields).filter(
-			([, value]) => value !== undefined,
-		),
-	);
+	const change = args.body as Fields;
 	const reply = await send(
 		key,
 		read,
@@ -411,44 +550,36 @@ async function sendWhole(key: string, id: Id, args: Fields, route: Route) {
 			read +
 				' does not show ' +
 				unknown.join(', ') +
-				' of it. Give all of them with the change, [] for none',
+				'. Ask the person what is linked and give all of it. [] takes every link away',
 		);
-	const result = await send(key, id, { body }, route);
-	const lost = [
-		'amount',
-		'closed_date',
-		'owner_id',
-		'track_id',
-		...(route.links ?? []),
-	]
-		.filter(
-			(name) => fieldOf(result, name) !== undefined && body[name] !== undefined,
-		)
-		.filter((name) => text(fieldOf(result, name)) !== text(body[name]));
-	if (lost.length)
-		throw new Error(
-			'EngageBay made the change of ' +
-				id +
-				', but now shows another ' +
-				lost.join(', ') +
-				'. Look at the record before you change it again.',
-		);
-	return result;
+	return body;
 }
 
-export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) => {
+export async function sendAuthorized(
+	ctx: { key: string },
+	id: Id,
+	args: Fields,
+) {
 	const route: Route = routes[id];
 	if (
 		route.mails?.some((name) =>
 			placeholder(args[name] ?? fieldOf(args.body, name)),
 		)
 	)
-		throw new Error(
+		throw notSent(
+			id,
 			'EngageBay ' +
 				id +
 				' sent nothing: an address at example.org is a placeholder.',
 		);
-	return route.saved
-		? sendWhole(ctx.key, id, args, route)
-		: send(ctx.key, id, args, route);
-};
+	let { body } = args;
+	if (route.saved) body = await whole(ctx.key, id, args, route);
+	// The reference wants the ID in the address and in the body.
+	if (id === 'products.replace') body = { id: args.id, ...(body as Fields) };
+	// EngageBay takes no null. An event that nobody booked goes without it.
+	if (id === 'events.update' && fieldOf(body, 'subscriber_id') === null)
+		body = { ...(body as Fields), subscriber_id: undefined };
+	const result = await send(ctx.key, id, { ...args, body }, route);
+	checkKept(id, body, result, route);
+	return result;
+}

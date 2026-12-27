@@ -58,6 +58,8 @@ export type Route = {
 	mails?: readonly string[];
 	/** Fields of the saved record without which it is not sent back. */
 	links?: readonly string[];
+	/** Fields that have to come back as they went out. */
+	keeps?: readonly string[];
 	/** The reply is a file. It comes back as base64 with its type and size. */
 	binary?: true;
 };
@@ -106,7 +108,8 @@ export const routes = {
 		description:
 			'Create a contact. EngageBay tells contacts apart by their email address, so look with contacts.getByEmail first. The contact can then get broadcasts of the account. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.',
 		mayBeEmpty: true,
-		tells: ['id', 'owner_id', 'name', 'email', 'score'],
+		mails: ['properties'],
+		tells: ['id'],
 	},
 	'contacts.createBatch': {
 		method: 'POST',
@@ -114,8 +117,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create up to 100 contacts in the background. Success means that EngageBay took the list, not that the contacts are there: look with contacts.getByEmail some minutes later. Only one batch can run at a time. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.',
+			'Create up to 100 contacts in the background. Success means that EngageBay took the list, not that the contacts are there: look with contacts.getByEmail some minutes later, one call for each. EngageBay does not say if someone who is a contact already is skipped, changed or added twice, so look for them first. Only one batch can run at a time. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.',
 		accepted: true,
+		mails: ['contacts'],
 	},
 	'contacts.update': {
 		method: 'PUT',
@@ -123,10 +127,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change or add fields of a contact. Fields you leave out stay. A phone, website or email of the same subtype is replaced. Nothing can be removed here, and the score and tags have calls of their own. After a new primary email address, emails go there. Automations of the account can start on this and message the contact.',
+			'Change or add fields of a contact. Fields you leave out stay. A phone, website or email of the same subtype is replaced. A field cannot be removed, but an empty text may empty it. The score and tags have calls of their own. After a new primary email address, emails go there. Automations of the account can start on this and message the contact.',
 		mayBeEmpty: true,
 		matches: { 'body.id': 'id' },
-		tells: ['id', 'owner_id', 'name', 'email', 'score'],
+		mails: ['properties'],
+		tells: ['id'],
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -145,7 +150,7 @@ export const routes = {
 		description:
 			'Give a contact to another user of the account. Automations of the account can start on this and message the contact.',
 		matches: { subscriberId: 'id' },
-		tells: ['id', 'owner_id', 'name', 'email', 'score'],
+		tells: ['id'],
 	},
 	'contacts.addScore': {
 		method: 'POST',
@@ -261,7 +266,7 @@ export const routes = {
 		description:
 			'Create a company. EngageBay does not say what happens when there is one with the same name or website, so search first. Automations of the account can start on this. EngageBay can raise the fee of the plan when the account holds more data.',
 		mayBeEmpty: true,
-		tells: ['id', 'owner_id', 'name', 'name_sort', 'url'],
+		tells: ['id'],
 	},
 	'companies.update': {
 		method: 'PUT',
@@ -269,10 +274,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change or add fields of a company. Fields you leave out stay. A phone or email of the same subtype is replaced. Nothing can be removed here. Automations of the account can start on this.',
+			'Change or add fields of a company. Fields you leave out stay. A phone or email of the same subtype is replaced. A field cannot be removed, but an empty text may empty it. Automations of the account can start on this.',
 		mayBeEmpty: true,
 		matches: { 'body.id': 'id' },
-		tells: ['id', 'owner_id', 'name', 'name_sort', 'url'],
+		tells: ['id'],
 	},
 	'companies.delete': {
 		method: 'DELETE',
@@ -334,7 +339,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a deal. To link it to a contact use deals.createForContact. Automations of the account can start on this and message the contact of the deal.',
-		tells: ['id', 'track_id', 'contact_ids', 'company_ids', 'deal_ids'],
+		tells: ['id'],
 	},
 	'deals.createForContact': {
 		method: 'POST',
@@ -343,7 +348,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a deal for the contact with an email address. Automations of the account can start on this and message the contact of the deal.',
-		tells: ['id', 'track_id', 'contact_ids', 'company_ids', 'deal_ids'],
+		tells: ['id'],
 	},
 	'deals.updateFields': {
 		method: 'PUT',
@@ -351,10 +356,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change or add custom fields of a deal. Fields you leave out stay. Nothing can be removed here. For the name, amount or date use deals.update. Automations of the account can start on this and message the contact of the deal.',
+			'Change or add custom fields of a deal. Fields you leave out stay. A field cannot be removed, but an empty text may empty it. For the name, amount or date use deals.update. Automations of the account can start on this and message the contact of the deal.',
 		mayBeEmpty: true,
 		matches: { 'body.id': 'id' },
-		tells: ['id', 'track_id', 'contact_ids', 'company_ids', 'deal_ids'],
+		tells: ['id'],
 	},
 	'deals.update': {
 		method: 'POST',
@@ -362,11 +367,20 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, amount, description, currency, close date, owner or links of a deal. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. Use deals.moveToMilestone for another milestone. Automations of the account can start on this and message the contact of the deal.',
+			'Change the name, amount, description, currency, close date, owner or links of a deal. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. When that read does not show the linked contacts and companies, ask the person for them: without them the links could be lost. Look at the close date and the description afterwards: EngageBay does not say in which form it takes the date here, and does not show the description in its examples. Use deals.moveToMilestone for another milestone. Automations of the account can start on this and message the contact of the deal.',
 		matches: { 'body.id': 'id' },
 		saved: 'deals.get',
 		links: ['contact_ids', 'company_ids'],
-		tells: ['id', 'track_id', 'contact_ids', 'company_ids', 'deal_ids'],
+		keeps: [
+			'amount',
+			'closed_date',
+			'description',
+			'owner_id',
+			'track_id',
+			'contact_ids',
+			'company_ids',
+		],
+		tells: ['id'],
 	},
 	'deals.moveToMilestone': {
 		method: 'PUT',
@@ -380,7 +394,7 @@ export const routes = {
 			'body.track_id': 'track_id',
 			'body.milestoneLabelName': 'milestoneLabelName',
 		},
-		tells: ['id', 'track_id', 'contact_ids', 'company_ids', 'deal_ids'],
+		tells: ['id'],
 	},
 	'deals.delete': {
 		method: 'DELETE',
@@ -415,7 +429,7 @@ export const routes = {
 		description:
 			'Create a deal track with its milestones, in the order you give them.',
 		single: true,
-		tells: ['id', 'name', 'milestones', 'isDefault', 'created_time'],
+		tells: ['id'],
 	},
 	'tracks.update': {
 		method: 'PUT',
@@ -426,16 +440,8 @@ export const routes = {
 			'Rename a deal track or change its milestones. A list of milestones replaces the saved one: take it from tracks.get and keep every milestone that has deals. EngageBay does not say what happens to the deals of one that is missing. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out.',
 		matches: { 'body.id': 'id' },
 		saved: 'tracks.get',
-		tells: ['id', 'name', 'milestones', 'isDefault', 'created_time'],
-	},
-	'tracks.delete': {
-		method: 'DELETE',
-		path: '/panel/tracks/{id}',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Delete a deal track. EngageBay does not say what happens to its deals, and tracks are not in the Trash. Look with deals.list first and move the deals.',
-		empty: true,
+		keeps: ['milestones'],
+		tells: ['id'],
 	},
 	'events.list': {
 		method: 'GET',
@@ -463,7 +469,7 @@ export const routes = {
 		description:
 			'Add an event to the calendar of a user. Times go in seconds here, although the lists show milliseconds. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders. Automations of the account can start on this.',
 		fixed: { source_type: 'API' },
-		tells: ['id', 'owner_id', 'subscriber_id', 'contact_ids', 'company_ids'],
+		tells: ['id'],
 	},
 	'events.update': {
 		method: 'PUT',
@@ -473,7 +479,8 @@ export const routes = {
 		description:
 			'Change a calendar event. EngageBay does not say if fields you leave out are kept, and there is no call to read one event. So take the event from events.list and send back all of it, with start_time and end_time divided by 1000. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders.',
 		matches: { 'body.id': 'id' },
-		tells: ['id', 'owner_id', 'subscriber_id', 'contact_ids', 'company_ids'],
+		keeps: ['owner_id', 'contact_ids', 'company_ids', 'deal_ids'],
+		tells: ['id'],
 	},
 	'tasks.list': {
 		method: 'POST',
@@ -501,7 +508,7 @@ export const routes = {
 		description:
 			'Create a task. The account can be set to email its owner about it. Automations of the account can start on this.',
 		fixed: { entiy_group_name: 'task' },
-		tells: ['id', 'owner_id', 'queue_id', 'contact_ids', 'company_ids'],
+		tells: ['id'],
 	},
 	'tasks.update': {
 		method: 'PUT',
@@ -509,12 +516,20 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a task, or set its status. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. The account can be set to email a new owner. Automations of the account can start on this.',
+			'Change a task, or set its status. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. When that read does not show the linked contacts and companies, ask the person for them: without them the links could be lost. The account can be set to email a new owner. Automations of the account can start on this.',
 		mayBeEmpty: true,
 		matches: { 'body.id': 'id' },
 		saved: 'tasks.get',
 		links: ['contact_ids', 'company_ids', 'deal_ids'],
-		tells: ['id', 'owner_id', 'queue_id', 'contact_ids', 'company_ids'],
+		keeps: [
+			'closed_date',
+			'description',
+			'owner_id',
+			'contact_ids',
+			'company_ids',
+			'deal_ids',
+		],
+		tells: ['id'],
 	},
 	'tasks.delete': {
 		method: 'DELETE',
@@ -533,7 +548,7 @@ export const routes = {
 		description:
 			'Add a note to a contact, company or deal. The text can be HTML. A name after @ would email that user, so it is refused. Automations of the account can start on this.',
 		matches: { 'body.parentId': 'parentId' },
-		tells: ['id', 'parentId', 'owner_id', 'subject', 'content'],
+		tells: ['id'],
 	},
 	'forms.list': {
 		method: 'GET',
@@ -614,13 +629,7 @@ export const routes = {
 		description:
 			'Add a field to contacts, companies, deals or tickets. The reference does not show how to give the choices of a LIST or MULTICHECKBOX, so people add those in EngageBay.',
 		matches: { 'body.scope': 'scope' },
-		tells: [
-			'id',
-			'field_type',
-			'version',
-			'field_label',
-			'field_label_case_sensitive',
-		],
+		tells: ['id'],
 	},
 	'customFields.update': {
 		method: 'POST',
@@ -631,22 +640,8 @@ export const routes = {
 			'Change a custom field. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. EngageBay does not say what happens to the values that are saved, for example after a new type. The choices of a LIST or MULTICHECKBOX stay as they are: people change those in EngageBay.',
 		matches: { 'body.id': 'id', 'body.scope': 'scope' },
 		saved: 'customFields.list',
-		tells: [
-			'id',
-			'field_type',
-			'version',
-			'field_label',
-			'field_label_case_sensitive',
-		],
-	},
-	'customFields.delete': {
-		method: 'DELETE',
-		path: '/panel/customfields/{scope}/{fieldId}',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Delete a custom field. EngageBay does not say what happens to the values in it, so count on losing them for every record.',
-		empty: true,
+		keeps: ['field_type', 'field_data'],
+		tells: ['id'],
 	},
 	'tickets.list': {
 		method: 'POST',
@@ -674,13 +669,7 @@ export const routes = {
 		description:
 			'Open a ticket for a customer. EngageBay and the automations of the account can email the requester about it.',
 		mails: ['requester_email'],
-		tells: [
-			'id',
-			'subscriber_id',
-			'group_id',
-			'last_note_id',
-			'requester_name',
-		],
+		tells: ['id'],
 	},
 	'tickets.delete': {
 		method: 'DELETE',
@@ -738,7 +727,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a product.',
 		mayBeEmpty: true,
-		tells: ['id', 'owner_id', 'name', 'description', 'image_url'],
+		tells: ['id'],
 	},
 	'products.update': {
 		method: 'PUT',
@@ -749,7 +738,7 @@ export const routes = {
 			'Change the name, price, quantity or custom fields of a product. Fields you leave out stay. Nothing can be removed here. For the discount, currency, picture or description use products.replace.',
 		mayBeEmpty: true,
 		matches: { 'body.id': 'id' },
-		tells: ['id', 'owner_id', 'name', 'description', 'image_url'],
+		tells: ['id'],
 	},
 	'products.replace': {
 		method: 'PUT',
@@ -760,7 +749,7 @@ export const routes = {
 			'Replace a product. EngageBay empties every field that is left out, so all of them are required: read the product first and send back what stays.',
 		mayBeEmpty: true,
 		matches: { id: 'id' },
-		tells: ['id', 'owner_id', 'name', 'description', 'image_url'],
+		tells: ['id'],
 	},
 	'products.delete': {
 		method: 'DELETE',
@@ -795,7 +784,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Email a template to a list of addresses. Sending it again emails everybody again. EngageBay does not say if people who unsubscribed are left out, so leave them out of the list yourself.',
+			'Email a template at once to up to 100 addresses. Write only to people who agreed to get email: EngageBay bans unsolicited bulk email, and does not say if people who unsubscribed are left out. contacts.getByEmail shows an unsubscribeList. Sending it again emails everybody again. The API has no list of broadcasts, so after an error people have to look in EngageBay before anyone sends again.',
 		empty: true,
 		mails: ['emailIds', 'from_email'],
 	},

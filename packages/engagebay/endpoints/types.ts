@@ -139,13 +139,34 @@ const property = z
 		message: 'Give an address as JSON text',
 	});
 const properties = z.array(property).min(1);
+// EngageBay tells contacts apart by their email address.
+const contactProperty = property.refine(
+	(v) => v.name !== 'email' || email.safeParse(v.value).success,
+	{ path: ['value'], message: 'Give a whole email address' },
+);
+const contactProperties = z.array(contactProperty).min(1);
+const addressesOf = (
+	contacts: { properties: { name: string; value: string }[] }[],
+) =>
+	contacts.flatMap(({ properties: fields }) =>
+		fields.filter((v) => v.name === 'email').map((v) => v.value.toLowerCase()),
+	);
+const isUnique = (list: string[]) => new Set(list).size === list.length;
+const linked = (what: string) =>
+	z
+		.array(recordId)
+		.describe(
+			'All ' +
+				what +
+				' that are linked, not only new ones. [] takes every link away.',
+		);
 const newTags = z.array(z.union([z.strictObject({ tag }), tag])).optional();
 const tagObjects = z.array(z.strictObject({ tag })).min(1);
 // A saved tag can have a name that a new one could not have.
 const savedTags = z.array(z.strictObject({ tag: z.string().min(1) })).min(1);
 const newContact = {
 	score: z.number().int().optional().describe('The lead score.'),
-	properties,
+	properties: contactProperties,
 	tags: newTags,
 	owner_id: recordId
 		.optional()
@@ -227,12 +248,12 @@ const ORDER = {
 	message: 'The end can not be before the start',
 };
 // "@username" in a note sends that user an email with the note.
-const quiet = z
-	.string()
-	.refine(
-		(v) => !/(^|[^\w.%+-])@\w/.test(v),
-		'A name after @ emails the note to that user, so leave the @ out',
-	);
+const named = (text: string) => /(^|[^\w.%+-])@\w/.test(text);
+const quiet = z.string().refine((v) => {
+	// The text is HTML, so the @ can be written as a code or have a tag inside.
+	const text = v.replace(/&(amp;)?(#0*64|#x0*40|commat);?/gi, '@');
+	return !['', ' '].some((gap) => named(text.replace(/<[^>]*>/g, gap)));
+}, 'A name after @ emails the note to that user, so leave the @ out');
 const productFields = {
 	name: z.string().min(1),
 	price: z.number().min(0),
@@ -728,12 +749,17 @@ export const engagebayEndpointInputSchemas = {
 	}),
 	'contacts.create': z.strictObject({ body: z.strictObject(newContact) }),
 	'contacts.createBatch': z.strictObject({
-		body: z.strictObject({
-			contacts: z.array(z.strictObject(newContact)).min(1).max(100),
-		}),
+		body: z
+			.strictObject({
+				contacts: z.array(z.strictObject(newContact)).min(1).max(100),
+			})
+			.refine((v) => isUnique(addressesOf(v.contacts)), {
+				path: ['contacts'],
+				message: 'An email address is in the list twice',
+			}),
 	}),
 	'contacts.update': z.strictObject({
-		body: z.strictObject({ id: recordId, properties }),
+		body: z.strictObject({ id: recordId, properties: contactProperties }),
 	}),
 	'contacts.delete': z.strictObject({ id: recordId }),
 	'contacts.setOwner': z.strictObject({
@@ -909,16 +935,12 @@ export const engagebayEndpointInputSchemas = {
 				amount: z.number().optional(),
 				description: z.string().optional(),
 				currency_type: z.string().min(1).optional().describe('Such as USD-$.'),
-				closed_date: seconds.optional().describe('The close date in seconds.'),
+				closed_date: seconds
+					.optional()
+					.describe('The close date in seconds, as deals.get shows it.'),
 				owner_id: recordId.optional().describe('From users.list.'),
-				contact_ids: z
-					.array(recordId)
-					.optional()
-					.describe('All contacts of the deal, not only new ones.'),
-				company_ids: z
-					.array(recordId)
-					.optional()
-					.describe('All companies of the deal, not only new ones.'),
+				contact_ids: linked('contacts').optional(),
+				company_ids: linked('companies').optional(),
 			})
 			.refine(hasChange, NO_CHANGE),
 	}),
@@ -944,7 +966,6 @@ export const engagebayEndpointInputSchemas = {
 			})
 			.refine(hasChange, NO_CHANGE),
 	}),
-	'tracks.delete': z.strictObject({ id: recordId }),
 	'events.list': z
 		.strictObject({ start_time: millis, end_time: millis })
 		.refine(inOrder, ORDER),
@@ -967,11 +988,15 @@ export const engagebayEndpointInputSchemas = {
 					.min(1)
 					.describe('As events.list shows it, such as API or WEB.'),
 				created_time: seconds.describe('As events.list shows it.'),
-				contact_ids: z.array(recordId).optional(),
-				company_ids: z.array(recordId).optional(),
-				deal_ids: z.array(recordId).optional(),
+				contact_ids: linked('contacts'),
+				company_ids: linked('companies'),
+				deal_ids: linked('deals'),
 				event_ids: z.array(recordId).optional(),
-				subscriber_id: recordId.optional(),
+				subscriber_id: recordId
+					.nullable()
+					.describe(
+						'The contact who booked it, as events.list shows it. null when it shows none.',
+					),
 				color: z.string().optional(),
 				user_data: z.string().optional(),
 				user_time_zone: z.string().optional(),
@@ -1069,9 +1094,9 @@ export const engagebayEndpointInputSchemas = {
 				owner_id: recordId
 					.optional()
 					.describe('Who has to do it, from users.list.'),
-				contact_ids: z.array(recordId).optional(),
-				company_ids: z.array(recordId).optional(),
-				deal_ids: z.array(recordId).optional(),
+				contact_ids: linked('contacts').optional(),
+				company_ids: linked('companies').optional(),
+				deal_ids: linked('deals').optional(),
 			})
 			.refine(hasChange, NO_CHANGE),
 	}),
@@ -1127,10 +1152,6 @@ export const engagebayEndpointInputSchemas = {
 				is_searchable: switchText.optional(),
 			})
 			.refine((v) => hasChange({ ...v, scope: undefined }), NO_CHANGE),
-	}),
-	'customFields.delete': z.strictObject({
-		scope: z.enum(['CONTACT', 'DEAL', 'COMPANY', 'TICKET']),
-		fieldId: recordId,
 	}),
 	'tickets.list': z.strictObject({
 		page_size: z
@@ -1286,24 +1307,38 @@ export const engagebayEndpointInputSchemas = {
 		contactId: recordId,
 		productId: recordId,
 	}),
-	'broadcasts.send': z.strictObject({
-		body: z.strictObject({
-			emailIds: z
-				.array(email)
+	'broadcasts.send': z
+		.strictObject({
+			recipients: z
+				.number()
+				.int()
 				.min(1)
-				.refine(
-					(v) => new Set(v.map((x) => x.toLowerCase())).size === v.length,
-					'An address is in the list twice',
-				)
-				.describe('Email addresses, not IDs.'),
-			template_id: recordId.describe(
-				'The number in the address bar when the email template is open in EngageBay.',
-			),
-			from_email: email.describe(
-				'An address that is verified under From Emails in the account settings.',
-			),
+				.max(100)
+				.describe(
+					'How many addresses emailIds has. It has to match, so that everybody sees how many people get the email.',
+				),
+			body: z.strictObject({
+				emailIds: z
+					.array(email)
+					.min(1)
+					.max(100)
+					.refine(
+						(v) => isUnique(v.map((x) => x.toLowerCase())),
+						'An address is in the list twice',
+					)
+					.describe('Email addresses, not IDs.'),
+				template_id: recordId.describe(
+					'The number in the address bar when the email template is open in EngageBay.',
+				),
+				from_email: email.describe(
+					'An address that is verified under From Emails in the account settings.',
+				),
+			}),
+		})
+		.refine((v) => v.recipients === v.body.emailIds.length, {
+			path: ['recipients'],
+			message: 'This is not the number of addresses in emailIds',
 		}),
-	}),
 };
 export const engagebayEndpointOutputSchemas = {
 	'contacts.list': z.array(contact),
@@ -1345,7 +1380,6 @@ export const engagebayEndpointOutputSchemas = {
 	'tracks.get': track,
 	'tracks.create': track,
 	'tracks.update': track,
-	'tracks.delete': z.null(),
 	'events.list': z.array(eventRecord),
 	'events.listForContact': z.array(eventRecord),
 	'events.create': eventRecord,
@@ -1370,7 +1404,6 @@ export const engagebayEndpointOutputSchemas = {
 	'customFields.list': z.array(fieldRecord),
 	'customFields.create': fieldRecord,
 	'customFields.update': fieldRecord,
-	'customFields.delete': z.null(),
 	'tickets.list': z.array(ticket),
 	'tickets.get': ticket,
 	'tickets.create': ticket,

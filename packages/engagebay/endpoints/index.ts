@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import { sendAuthorized } from '../client';
+import { notSent, sendAuthorized, unclear } from '../client';
 import type { EngagebayContext } from '../index';
 import type { Route } from './routes';
 import { routes } from './routes';
@@ -49,7 +49,8 @@ function operation<K extends Id>(
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success)
-			throw new Error(
+			throw notSent(
+				id,
 				'Invalid EngageBay ' +
 					id +
 					' input at ' +
@@ -60,8 +61,9 @@ function operation<K extends Id>(
 		const raw = await sendAuthorized(
 			ctx,
 			id,
-			// Every input schema is an object. The client reads the fields its route names.
-			input.data as Record<string, unknown>,
+			// A field that is undefined was not given, so it can't take the place of a saved
+			// value. Every input schema is an object of JSON values.
+			JSON.parse(JSON.stringify(input.data)) as Record<string, unknown>,
 		);
 		const route: Route = routes[id];
 		const output = outputs[id].safeParse(raw);
@@ -74,7 +76,9 @@ function operation<K extends Id>(
 			!Array.isArray(raw) &&
 			!Object.keys(raw).length;
 		if (!output.success || empty)
-			throw new Error(
+			throw unclear(
+				id,
+				routes[id],
 				(routes[id].riskLevel === 'read'
 					? 'Invalid or empty EngageBay ' + id + ' response at '
 					: // The change is made by now. Only the reply is not what the reference shows.
@@ -150,7 +154,6 @@ export const endpoints = {
 		get: operation('tracks.get'),
 		create: operation('tracks.create'),
 		update: operation('tracks.update'),
-		delete: operation('tracks.delete'),
 	},
 	events: {
 		list: operation('events.list'),
@@ -183,7 +186,6 @@ export const endpoints = {
 		list: operation('customFields.list'),
 		create: operation('customFields.create'),
 		update: operation('customFields.update'),
-		delete: operation('customFields.delete'),
 	},
 	tickets: {
 		list: operation('tickets.list'),

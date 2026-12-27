@@ -14,12 +14,17 @@ connect:
 overviewNote: 'To get the key, sign in to EngageBay as an admin and open Account Settings, then API & Tracking Code. Copy the **REST API Key**, not the JavaScript one.
 
 
+  EngageBay counts the calls of a month: 500 on the free plan, then 25,000, 50,000 and 75,000. `deals.update`, `tasks.update`, `tracks.update` and `customFields.update` take
+  two each, and after `contacts.createBatch` every look-up is one more.
+
+
   **Automations.** Many changes can start an automation of the account, such as a new contact, a tag, a score, a deal in another milestone or a new task. An automation can
   email or text the contact. Look at the automations in EngageBay before you change many records.
 
 
   **Emails that go out by themselves.** `sequences.addContact` starts a series of emails, `forms.addContact` can send a confirmation and an automatic answer, and `broadcasts.send`
-  emails at once. The API has no call to take someone out of a sequence, form or list.
+  emails up to 100 people at once. EngageBay bans unsolicited bulk email, so write only to people who agreed. The API has no call to take someone out of a sequence, form or
+  list.
 
 
   **Consent.** The API can''t unsubscribe a contact or subscribe one again. `contacts.get` shows a `status` and an `unsubscribeList`, which the reference does not explain.
@@ -35,7 +40,8 @@ overviewNote: 'To get the key, sign in to EngageBay as an admin and open Account
   **Deals.** `deals.list` shows one track. Without `track_id` that is the default track only.
 
 
-  Webhooks of EngageBay are not signed, so this plugin has no events.'
+  Webhooks of EngageBay are not signed, so this plugin has no events. Deal tracks and custom fields can''t be deleted here: EngageBay does not say what happens to the deals
+  and values in them.'
 examples:
   read:
     path: users.getProfile
@@ -305,9 +311,6 @@ apiExamples:
       body:
         id: 5729175541383168
         name: Renewals
-  tracks.delete:
-    args:
-      id: 5676424065187840
   events.list:
     args:
       start_time: 1542220200000
@@ -334,6 +337,9 @@ apiExamples:
         created_time: 1798761600
         contact_ids:
         - 5134228568145920
+        company_ids: []
+        deal_ids: []
+        subscriber_id: null
   tasks.list:
     args:
       taskStatus: not_started
@@ -397,10 +403,6 @@ apiExamples:
         id: 5718248825815040
         scope: CONTACT
         field_label: Shirt colour
-  customFields.delete:
-    args:
-      scope: CONTACT
-      fieldId: 5718248825815040
   tickets.list:
     args:
       page_size: 10
@@ -476,6 +478,7 @@ apiExamples:
       productId: 6372906833543168
   broadcasts.send:
     args:
+      recipients: 2
       body:
         emailIds:
         - peter@example.org
