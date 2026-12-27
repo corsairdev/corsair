@@ -16,7 +16,7 @@ description: "API reference for OpenStreetMap: every `openstreetmap.api.*` opera
 
 Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits.
 
-**Risk:** `write` · **Key:** needed
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.openstreetmap.api.changesets.close({ changeset_id: 999999999 });
@@ -330,7 +330,7 @@ await corsair.openstreetmap.api.changesets.listComments({ user: 1234 });
 
 Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done.
 
-**Risk:** `write` · **Key:** needed
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.openstreetmap.api.changesets.open({ comment: 'Adding a cafe I visited', source: 'survey' });
@@ -444,7 +444,7 @@ await corsair.openstreetmap.api.changesets.upload({
 | `create` | `object[]` | No | — |
 | `modify` | `object[]` | No | — |
 | `delete` | `object[]` | No | — |
-| `skip_used` | `boolean` | No | Leave out deletes of elements that others still use. Without it the whole upload is refused. |
+| `skip_used` | `boolean` | No | Leave out deletes of elements that others still use or that are gone already. The reply marks them with skipped. Without it the whole upload is refused. |
 
 <AccordionGroup>
 <Accordion title="create full type">
@@ -544,7 +544,8 @@ await corsair.openstreetmap.api.changesets.upload({
   type: string,
   old_id?: number,
   new_id?: number,
-  new_version?: number
+  new_version?: number,
+  skipped?: true
 }[]
 ```
 </Accordion>

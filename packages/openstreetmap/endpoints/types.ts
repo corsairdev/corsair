@@ -380,7 +380,7 @@ const changesetsUploadInput = z
 			.boolean()
 			.optional()
 			.describe(
-				'Leave out deletes of elements that others still use. Without it the whole upload is refused.',
+				'Leave out deletes of elements that others still use or that are gone already. The reply marks them with skipped. Without it the whole upload is refused.',
 			),
 	})
 	.refine((v) => [v.create, v.modify, v.delete].some((x) => x?.length), {
@@ -651,6 +651,7 @@ const changesetsUploadOutput = z.strictObject({
 				old_id: z.number().optional(),
 				new_id: z.number().optional(),
 				new_version: z.number().optional(),
+				skipped: z.literal(true).optional(),
 			}),
 		)
 		.min(1),

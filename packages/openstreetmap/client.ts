@@ -410,7 +410,7 @@ export async function send(
 	if (route.gives) {
 		const given =
 			route.xml === 'changes' && typeof value === 'string'
-				? readResult(value)
+				? readResult(value, args as Changes)
 				: value;
 		return { [route.gives]: given };
 	}

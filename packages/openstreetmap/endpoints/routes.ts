@@ -197,7 +197,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/0.6/changeset/create',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done.',
 		xml: 'changeset',
@@ -208,7 +208,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/0.6/changeset/{changeset_id}/close',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits.',
 		empty: true,

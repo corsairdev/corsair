@@ -84,21 +84,36 @@ export function changesXml(changeset: number | string, changes: Changes) {
 	);
 }
 
-/** The new IDs and versions in a diffResult. Undefined when it is something else. */
-export function readResult(text: string) {
-	if (!/<diffResult[\s>]/.test(text)) return;
-	return [...text.matchAll(/<(node|way|relation)\s([^>]*?)\/?>/g)].map(
-		([, type, inside]) => {
-			const number = (name: string) => {
-				const found = new RegExp(`(?:^|\\s)${name}="(-?\\d+)"`).exec(inside!);
-				return found ? Number(found[1]) : undefined;
-			};
-			return {
-				type,
-				old_id: number('old_id'),
-				new_id: number('new_id'),
-				new_version: number('new_version'),
-			};
-		},
+/**
+ * The new IDs and versions in a diffResult, which has one element for each edit, in
+ * the same order. Undefined when it is something else or a part of it is missing.
+ */
+export function readResult(text: string, changes: Changes) {
+	const document = text.trimEnd();
+	if (!/<diffResult[\s>]/.test(document) || !document.endsWith('</diffResult>'))
+		return;
+	const results = [
+		...document.matchAll(/<(node|way|relation)\s([^>]*?)\/?>/g),
+	].map(([, type, inside]) => {
+		const number = (name: string) => {
+			const found = new RegExp(`(?:^|\\s)${name}="(-?\\d+)"`).exec(inside!);
+			return found ? Number(found[1]) : undefined;
+		};
+		return {
+			type,
+			old_id: number('old_id'),
+			new_id: number('new_id'),
+			new_version: number('new_version'),
+		};
+	});
+	const { create = [], modify = [], delete: gone = [] } = changes;
+	const edits = create.length + modify.length;
+	if (results.length !== edits + gone.length) return;
+	// A deleted element has no new ID. With skip_used, one that is still used, or was
+	// deleted before, comes back with the ID it has.
+	return results.map((result, i) =>
+		i >= edits && result.new_id !== undefined
+			? { ...result, skipped: true }
+			: result,
 	);
 }

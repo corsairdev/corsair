@@ -336,6 +336,8 @@ it('keeps a saved record whose own status is a failure', async () => {
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'changesets.open',
+	'changesets.close',
 	'changesets.upload',
 	'changesets.comment',
 	'elements.create',
@@ -670,7 +672,7 @@ it('uploads changes in an order the server takes', async () => {
 			],
 			skip_used: true,
 		},
-		'<?xml version="1.0"?>\n<diffResult version="0.6"><node old_id="-1" new_id="101" new_version="1"/>\n<way new_version="1" new_id="102" old_id="-3"/><way old_id="5"/></diffResult>',
+		'<?xml version="1.0"?>\n<diffResult version="0.6"><node old_id="-1" new_id="101" new_version="1"/>\n<way new_version="1" new_id="102" old_id="-3"/><way old_id="5"/><node old_id="4" new_id="4" new_version="1"/></diffResult>',
 	);
 	expect(body).toBe(
 		'<osmChange version="0.6" generator="Corsair"><create><node id="-1" changeset="10" lat="1" lon="2"></node><way id="-3" changeset="10"><nd ref="-1"/><nd ref="8"/><tag k="highway" v="path"/></way></create><delete if-unused="true"><way id="5" version="6" changeset="10"></way><node id="4" version="1" changeset="10" lat="1" lon="2"></node></delete></osmChange>',
@@ -680,6 +682,8 @@ it('uploads changes in an order the server takes', async () => {
 			{ type: 'node', old_id: -1, new_id: 101, new_version: 1 },
 			{ type: 'way', old_id: -3, new_id: 102, new_version: 1 },
 			{ type: 'way', old_id: 5 },
+			// Something else still uses it.
+			{ type: 'node', old_id: 4, new_id: 4, new_version: 1, skipped: true },
 		],
 	});
 	const many = Array.from({ length: 51 }, (_, i) => ({
@@ -691,6 +695,31 @@ it('uploads changes in an order the server takes', async () => {
 	await expect(
 		call('changesets.upload', { changeset_id: 10, create: many }),
 	).rejects.toThrow('At most 50');
+});
+it('does not take a part of an answer for all of it', async () => {
+	const create = [1, 2].map((id) => ({
+		type: 'node',
+		id: -id,
+		lat: 1,
+		lon: 2,
+	}));
+	const whole =
+		'<diffResult version="0.6"><node old_id="-1" new_id="101" new_version="1"/><node old_id="-2" new_id="102" new_version="1"/></diffResult>';
+	const cut = whole.indexOf('new_id="102"');
+	for (const text of [
+		whole.slice(0, cut),
+		whole.replace('</diffResult>', ''),
+		whole.replace(/<node old_id="-2"[^>]*>/, ''),
+	]) {
+		mock().mockResolvedValueOnce(new Response(text));
+		await expect(
+			call('changesets.upload', { changeset_id: 10, create }),
+		).rejects.toThrow('changesets.upload');
+	}
+	mock().mockResolvedValueOnce(new Response(whole));
+	expect(
+		await call('changesets.upload', { changeset_id: 10, create }),
+	).toMatchObject({ results: [{ new_id: 101 }, { new_id: 102 }] });
 });
 it('reads without a sign-in and asks for one before an edit', async () => {
 	const spy = mock();

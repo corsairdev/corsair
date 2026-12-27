@@ -12,13 +12,13 @@ pnpm add @corsair-dev/openstreetmap
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `changesets.close` | `openstreetmap.api.changesets.close` | `write` | Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits. |
+| `changesets.close` | `openstreetmap.api.changesets.close` | `destructive` | Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits. |
 | `changesets.comment` | `openstreetmap.api.changesets.comment` | `destructive` | Write a public comment on a closed changeset. The mapper gets it by email, and it can't be deleted. |
 | `changesets.get` | `openstreetmap.api.changesets.get` | `read` | Read one changeset. include_discussion true adds the comments on it. |
 | `changesets.getChanges` | `openstreetmap.api.changesets.getChanges` | `read` | Read what a changeset changed, as an osmChange XML document with create, modify and delete. |
 | `changesets.list` | `openstreetmap.api.changesets.list` | `read` | Find changesets, newest first: by mapper, area or time. Each is a group of edits with a comment. |
 | `changesets.listComments` | `openstreetmap.api.changesets.listComments` | `read` | List comments on changesets, newest first, by their author or time. |
-| `changesets.open` | `openstreetmap.api.changesets.open` | `write` | Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done. |
+| `changesets.open` | `openstreetmap.api.changesets.open` | `destructive` | Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done. |
 | `changesets.subscribe` | `openstreetmap.api.changesets.subscribe` | `write` | Get an email for new comments on a changeset. |
 | `changesets.unsubscribe` | `openstreetmap.api.changesets.unsubscribe` | `write` | Get no more emails for comments on a changeset. |
 | `changesets.upload` | `openstreetmap.api.changesets.upload` | `destructive` | Create, change and delete up to 50 elements of the public map in one go: all of it works or nothing does. Best for a new way with its new nodes. Edit by hand only: changes to many places need the agreement of the community first. |
