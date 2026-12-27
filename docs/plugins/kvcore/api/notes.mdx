@@ -1,0 +1,200 @@
+---
+title: "BoldTrail (kvCORE) API: Notes"
+sidebarTitle: "Notes"
+description: "BoldTrail (kvCORE) API reference for Notes: 4 `kvcore.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BoldTrail (kvCORE) API reference](/plugins/kvcore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add a note to a contact. Hashtags in the text are added to the contact as tags. The account's own campaigns may then message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.notes.create({
+	contact_id: '123',
+	body: { title: 'My Note Title', details: 'This is a note body.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `body` | `object` | Yes | — |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  title?: string,
+  details: string,
+  action_owner_user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Read one note on a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.notes.get({ contact_id: '123', action_id: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `action_id` | `number \| string` | Yes | ID of the action to get. |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List the notes on a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.notes.list({ contact_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_id?: number | string | null,
+  date?: string | null,
+  title?: string | null,
+  details?: string | null,
+  action_owner_user_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notes.update`
+
+Change a note on a contact. Send the title, text and date it should have: BoldTrail puts the current time in when the date is left out. Hashtags in the text are added to the contact as tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.notes.update({
+	contact_id: '123',
+	action_id: '456',
+	body: { date: '2022-08-22 08:50:22', title: 'My Note Title', details: 'This is a note body.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `action_id` | `number \| string` | Yes | ID of the action to get. |
+| `body` | `object` | Yes | — |
+| `child_account_id` | `number \| string` | No | Only with a super account token: the child account to work in, from superAccount.listAccounts. |
+| `child_user_external_id` | `string` | No | Only with a super account token: work in the account of the user with this external_id_2. Don't send it together with child_account_id. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date: string,
+  title: string,
+  details: string,
+  action_owner_user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `action_owner_user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
