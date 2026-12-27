@@ -197,6 +197,42 @@ describe.each(MODES)('%s', (authType) => {
 		expect(renew.spent).toHaveLength(1);
 	});
 
+	it('keeps the renewed token when the whole call is tried again', async () => {
+		const { api } = await signIn(authType);
+		const renew = renewals();
+		// More refusals than one request waits out by itself, so the call starts over.
+		let limited = 5;
+		const calls = wire(renew, ({ token }) => {
+			if (token === 'Bearer first') return refused();
+			if (limited-- <= 0) return Response.json({ tag: { name: 'web' } });
+			return Response.json(
+				{ id: 'too_many_requests', message: 'Slow down' },
+				{ status: 429, headers: { 'Retry-After': '0' } },
+			);
+		});
+		await api.tags.createNewTag({ name: 'web' });
+		expect(calls.filter(({ token }) => token === 'Bearer first')).toHaveLength(
+			1,
+		);
+		expect(renew.spent).toHaveLength(1);
+	}, 30_000);
+
+	it('never repeats a write after a server error, which may have run', async () => {
+		const { api } = await signIn(authType);
+		const calls = wire(renewals(), () =>
+			Response.json({ id: 'server_error', message: 'Oops' }, { status: 500 }),
+		);
+		await expect(api.tags.createNewTag({ name: 'web' })).rejects.toMatchObject({
+			status: 500,
+		});
+		expect(calls).toHaveLength(1);
+		calls.length = 0;
+		await expect(api.tags.listAllTags({})).rejects.toMatchObject({
+			status: 500,
+		});
+		expect(calls).toHaveLength(3);
+	}, 15_000);
+
 	it('never repeats a write that failed for another reason', async () => {
 		const { api } = await signIn(authType);
 		const renew = renewals();

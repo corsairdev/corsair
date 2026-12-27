@@ -154,7 +154,9 @@ export async function requestDigitalOceanOperation(
 			!(error instanceof Error && 'status' in error && error.status === 401)
 		)
 			throw error;
-		return send(await renew());
+		// Kept on the context, so a later retry of this call starts with it.
+		ctx.key = await renew();
+		return send(ctx.key);
 	}
 }
 
