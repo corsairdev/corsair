@@ -45,6 +45,12 @@ export const link = z
 	.string()
 	.regex(/^\/v1\/[a-z_]+\/[\w-]{1,64}$/)
 	.describe('The address of a record, such as /v1/contacts/1000.');
+/** The address of a record of one of these types. */
+const linkTo = (...types: string[]) =>
+	z
+		.string()
+		.regex(new RegExp('^/v1/(' + types.join('|') + ')/[1-9]\\d*$'))
+		.describe('Its address, such as /v1/' + types[0] + '/1000.');
 export const idOf = (type: string) =>
 	z
 		.union([
@@ -89,9 +95,42 @@ const recordKind = z
 			'email',
 		]),
 	);
-const created = z.looseObject({ location: z.string() });
+const created = z.looseObject({
+	location: z.string().regex(/^\/v1\/[a-z_]+\/[\w-]+$/),
+});
 // Most updates answer with nothing, some with the address of the record.
 const updated = z.looseObject({ location: z.string().nullish() }).nullable();
+const extraText = z.strictObject({ value: z.string() }).optional();
+const extraDate = z
+	.strictObject({ value: moment.describe('Such as 2025-03-07T18:00:04.000Z.') })
+	.optional();
+// An empty object would clear every one of them.
+const extraFields = z
+	.strictObject({
+		'com.marketcircle.daylite/extra1': extraText,
+		'com.marketcircle.daylite/extra2': extraText,
+		'com.marketcircle.daylite/extra3': extraText,
+		'com.marketcircle.daylite/extra4': extraText,
+		'com.marketcircle.daylite/extra5': extraText,
+		'com.marketcircle.daylite/extra6': extraText,
+		'com.marketcircle.daylite/extra7': extraText,
+		'com.marketcircle.daylite/extra8': extraText,
+		'com.marketcircle.daylite/extra9': extraText,
+		'com.marketcircle.daylite/extra10': extraText,
+		'com.marketcircle.daylite/extra11': extraText,
+		'com.marketcircle.daylite/extra12': extraText,
+		'com.marketcircle.daylite/extra_date_1': extraDate,
+		'com.marketcircle.daylite/extra_date_2': extraDate,
+		'com.marketcircle.daylite/extra_date_3': extraDate,
+		'com.marketcircle.daylite/extra_date_4': extraDate,
+	})
+	.refine(
+		(v) => Object.values(v).some((x) => x !== undefined),
+		'Give at least one field. Daylite clears every extra field when it gets none',
+	)
+	.describe(
+		'Values of the extra (custom) fields, by the identifier that extraFields.list shows. Fields you leave out stay. Never send {} or null: Daylite would clear all of them. To clear one text field, send it with an empty value, then read the record: Daylite does not document clearing a single one.',
+	);
 const some = <T extends z.ZodType>(schema: T) =>
 	schema.refine(
 		// An update without a single field would change nothing and still look done.
@@ -389,7 +428,9 @@ const addressesEntry = z.strictObject({
 		),
 });
 const companiesEntry = z.strictObject({
-	company: link.describe('Reference, e.g. `/v1/companies/1000`. Required.'),
+	company: linkTo('companies').describe(
+		'Reference, e.g. `/v1/companies/1000`. Required.',
+	),
 	title: z.string().max(128).optional().describe('Job title at the company.'),
 	department: z.string().max(128).optional().describe('Department.'),
 	role: z
@@ -402,7 +443,7 @@ const companiesEntry = z.strictObject({
 		.describe("Whether this is the contact's default company."),
 });
 const opportunitiesEntry = z.strictObject({
-	opportunity: link.describe(
+	opportunity: linkTo('opportunities').describe(
 		'Reference, e.g. `/v1/opportunities/1000`. Required.',
 	),
 	title: z.string().max(128).optional().describe('Title on the opportunity.'),
@@ -414,7 +455,9 @@ const opportunitiesEntry = z.strictObject({
 		),
 });
 const projectsEntry = z.strictObject({
-	project: link.describe('Reference, e.g. `/v1/projects/1000`. Required.'),
+	project: linkTo('projects').describe(
+		'Reference, e.g. `/v1/projects/1000`. Required.',
+	),
 	title: z.string().max(128).optional().describe('Title on the project.'),
 	role: z
 		.string()
@@ -422,30 +465,36 @@ const projectsEntry = z.strictObject({
 		.describe('Role name. Created if it does not exist.'),
 });
 const contactsEntry = z.strictObject({
-	contact: link.describe('Reference, e.g. `/v1/contacts/1001`. Required.'),
-	relationship_type: link
+	contact: linkTo('contacts').describe(
+		'Reference, e.g. `/v1/contacts/1001`. Required.',
+	),
+	relationship_type: linkTo('relationship_types')
 		.optional()
 		.describe(
 			'Optional relationship type reference, e.g. `/v1/relationship_types/3000`.',
 		),
 });
 const appointmentsEntry = z.strictObject({
-	appointment: link.describe('Reference, e.g. `/v1/appointments/1000`.'),
+	appointment: linkTo('appointments').describe(
+		'Reference, e.g. `/v1/appointments/1000`.',
+	),
 });
 const groupsEntry = z.strictObject({
-	group: link.describe('Reference, e.g. `/v1/groups/1000`.'),
+	group: linkTo('groups').describe('Reference, e.g. `/v1/groups/1000`.'),
 });
 const notesEntry = z.strictObject({
-	note: link.describe('Reference, e.g. `/v1/notes/1000`.'),
+	note: linkTo('notes').describe('Reference, e.g. `/v1/notes/1000`.'),
 });
 const tasksEntry = z.strictObject({
-	task: link.describe('Reference, e.g. `/v1/tasks/1000`.'),
+	task: linkTo('tasks').describe('Reference, e.g. `/v1/tasks/1000`.'),
 });
 const formsEntry = z.strictObject({
-	form: link.describe('Reference, e.g. `/v1/forms/1000`.'),
+	form: linkTo('forms').describe('Reference, e.g. `/v1/forms/1000`.'),
 });
 const emailMessagesEntry = z.strictObject({
-	email_message: link.describe('Reference, e.g. `/v1/emails/1000`.'),
+	email_message: linkTo('emails').describe(
+		'Reference, e.g. `/v1/emails/1000`.',
+	),
 });
 const emailsEntry2 = z.strictObject({
 	label: z.string().optional(),
@@ -478,59 +527,70 @@ const addressesEntry2 = z.strictObject({
 	note: z.string().optional(),
 });
 const contactsEntry2 = z.strictObject({
-	contact: link.describe('Example: `/v1/contacts/5001`'),
+	contact: linkTo('contacts').describe('Example: `/v1/contacts/5001`'),
 	role: z.string().optional(),
 	title: z.string().optional(),
 	department: z.string().optional(),
 });
 const opportunitiesEntry2 = z.strictObject({
-	opportunity: link.describe('opportunity reference'),
+	opportunity: linkTo('opportunities').describe('opportunity reference'),
 	title: z.string().optional(),
 	role: z.string().optional(),
 });
 const projectsEntry2 = z.strictObject({
-	project: link.describe('project reference'),
+	project: linkTo('projects').describe('project reference'),
 	title: z.string().optional(),
 	role: z.string().optional(),
 });
 const companiesEntry2 = z.strictObject({
-	company: link.describe('Company reference'),
+	company: linkTo('companies').describe('Company reference'),
 	direction: z
 		.string()
 		.optional()
 		.describe('Direction of the link. Example: `forward`'),
 });
 const appointmentsEntry2 = z.strictObject({
-	appointment: link.describe('appointment reference'),
+	appointment: linkTo('appointments').describe('appointment reference'),
 });
-const formsEntry2 = z.strictObject({ form: link.describe('form reference') });
-const notesEntry2 = z.strictObject({ note: link.describe('note reference') });
-const tasksEntry2 = z.strictObject({ task: link.describe('task reference') });
+const formsEntry2 = z.strictObject({
+	form: linkTo('forms').describe('form reference'),
+});
+const notesEntry2 = z.strictObject({
+	note: linkTo('notes').describe('note reference'),
+});
+const tasksEntry2 = z.strictObject({
+	task: linkTo('tasks').describe('task reference'),
+});
 const groupsEntry2 = z.strictObject({
-	group: link.describe('group reference'),
+	group: linkTo('groups').describe('group reference'),
 });
 const contactsEntry3 = z.strictObject({
-	contact: link.describe('Contact reference'),
+	contact: linkTo('contacts').describe('Contact reference'),
 	role: z.string().optional(),
 	title: z.string().optional(),
 });
 const companiesEntry3 = z.strictObject({
-	company: link.describe('Company reference'),
+	company: linkTo('companies').describe('Company reference'),
 	role: z.string().optional(),
 	title: z.string().optional(),
 });
 const contactsEntry4 = z.strictObject({
-	contact: link.describe('Reference, e.g. `/v1/contacts/1000`.'),
+	contact: linkTo('contacts').describe('Reference, e.g. `/v1/contacts/1000`.'),
 });
 const companiesEntry4 = z.strictObject({
-	company: link.describe('Reference, e.g. `/v1/companies/1000`.'),
+	company: linkTo('companies').describe(
+		'Reference, e.g. `/v1/companies/1000`.',
+	),
 });
 const opportunitiesEntry3 = z.strictObject({
-	opportunity: link.describe('Reference, e.g. `/v1/opportunities/1000`.'),
+	opportunity: linkTo('opportunities').describe(
+		'Reference, e.g. `/v1/opportunities/1000`.',
+	),
 });
 const projectsEntry3 = z.strictObject({
-	project: link.describe('Reference, e.g. `/v1/projects/1000`.'),
+	project: linkTo('projects').describe('Reference, e.g. `/v1/projects/1000`.'),
 });
+const resourcesEntry = linkTo('resources');
 const valuesEntry = z.strictObject({
 	name: z
 		.string()
@@ -552,7 +612,7 @@ const valuesEntry = z.strictObject({
 		),
 });
 const invitationsEntry = z.strictObject({
-	invitee: link.describe(
+	invitee: linkTo('users', 'contacts').describe(
 		'Reference of the user or contact to invite, e.g. `/v1/users/1000` or `/v1/contacts/2000`. Required.',
 	),
 	status: z
@@ -1018,62 +1078,7 @@ const contactsCreateInput = z.strictObject({
 				.describe(
 					'List of keyword names (max 64). Keywords that do not exist are created.',
 				),
-			extra_fields: z
-				.strictObject({
-					'com.marketcircle.daylite/extra1': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra2': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra3': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra4': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra5': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra6': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra7': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra8': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra9': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra10': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra11': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra12': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra_date_1': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_2': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_3': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_4': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-				})
-				.nullable()
+			extra_fields: extraFields
 				.optional()
 				.describe(
 					"Extra (custom) field values, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
@@ -1162,10 +1167,10 @@ const contactsCreateInput = z.strictObject({
 				.describe(
 					'Emails to link to the contact. Write-only: linked emails are not returned on the contact; use `{type}/{id}/emails` instead.',
 				),
-			owner: link
+			owner: linkTo('users')
 				.optional()
 				.describe(
-					'Reference to the user responsible for the contact, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+					'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 				),
 		})
 		.refine((v) => Object.values(v).some((x) => x !== undefined), {
@@ -1226,62 +1231,7 @@ const contactsUpdateInput = z.strictObject({
 				.describe(
 					'List of keyword names (max 64). Keywords that do not exist are created.',
 				),
-			extra_fields: z
-				.strictObject({
-					'com.marketcircle.daylite/extra1': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra2': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra3': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra4': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra5': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra6': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra7': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra8': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra9': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra10': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra11': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra12': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra_date_1': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_2': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_3': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_4': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-				})
-				.nullable()
+			extra_fields: extraFields
 				.optional()
 				.describe(
 					"Extra (custom) field values, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
@@ -1390,61 +1340,7 @@ const companiesCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Keywords. Ones that are not there yet are made.'),
-		extra_fields: z
-			.strictObject({
-				'com.marketcircle.daylite/extra1': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra2': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra3': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra4': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra5': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra6': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra7': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra8': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra9': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra10': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra11': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra12': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra_date_1': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_2': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_3': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_4': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-			})
+		extra_fields: extraFields
 			.optional()
 			.describe(
 				'Each extra field will use its default name even if you have customized it',
@@ -1525,7 +1421,9 @@ const companiesCreateInput = z.strictObject({
 		owner: z
 			.string()
 			.optional()
-			.describe('URL of the User that is responsible for the company'),
+			.describe(
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
+			),
 	}),
 });
 const companiesUpdateInput = z.strictObject({
@@ -1550,61 +1448,7 @@ const companiesUpdateInput = z.strictObject({
 			keywords: change(keywordsEntry)
 				.optional()
 				.describe('Keywords. Ones that are not there yet are made.'),
-			extra_fields: z
-				.strictObject({
-					'com.marketcircle.daylite/extra1': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra2': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra3': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra4': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra5': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra6': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra7': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra8': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra9': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra10': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra11': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra12': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra_date_1': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_2': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_3': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_4': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-				})
+			extra_fields: extraFields
 				.optional()
 				.describe(
 					'Each extra field will use its default name even if you have customized it',
@@ -1723,61 +1567,7 @@ const opportunitiesCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Keywords. Ones that are not there yet are made.'),
-		extra_fields: z
-			.strictObject({
-				'com.marketcircle.daylite/extra1': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra2': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra3': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra4': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra5': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra6': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra7': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra8': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra9': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra10': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra11': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra12': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra_date_1': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_2': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_3': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_4': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-			})
+		extra_fields: extraFields
 			.optional()
 			.describe(
 				'Each extra field will use its default name even if you have customized it',
@@ -1817,7 +1607,12 @@ const opportunitiesCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('List of Groups Example: `/v1/groups/1001`'),
-		owner: z.string().optional(),
+		owner: z
+			.string()
+			.optional()
+			.describe(
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
+			),
 	}),
 });
 const opportunitiesUpdateInput = z.strictObject({
@@ -1857,61 +1652,7 @@ const opportunitiesUpdateInput = z.strictObject({
 			keywords: change(keywordsEntry)
 				.optional()
 				.describe('Keywords. Ones that are not there yet are made.'),
-			extra_fields: z
-				.strictObject({
-					'com.marketcircle.daylite/extra1': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra2': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra3': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra4': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra5': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra6': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra7': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra8': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra9': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra10': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra11': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra12': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra_date_1': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_2': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_3': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_4': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-				})
+			extra_fields: extraFields
 				.optional()
 				.describe(
 					'Each extra field will use its default name even if you have customized it',
@@ -1982,61 +1723,7 @@ const projectsCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Keywords. Ones that are not there yet are made.'),
-		extra_fields: z
-			.strictObject({
-				'com.marketcircle.daylite/extra1': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra2': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra3': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra4': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra5': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra6': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra7': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra8': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra9': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra10': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra11': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra12': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra_date_1': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_2': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_3': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_4': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-			})
+		extra_fields: extraFields
 			.optional()
 			.describe(
 				'Each extra field will use its default name even if you have customized it',
@@ -2105,9 +1792,11 @@ const projectsCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('List of Groups Example: `/v1/groups/1001`'),
-		owner: link
+		owner: linkTo('users')
 			.optional()
-			.describe('URL of the User Example: `/v1/users/1000`'),
+			.describe(
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
+			),
 	}),
 });
 const projectsUpdateInput = z.strictObject({
@@ -2119,61 +1808,7 @@ const projectsUpdateInput = z.strictObject({
 			keywords: change(keywordsEntry)
 				.optional()
 				.describe('Keywords. Ones that are not there yet are made.'),
-			extra_fields: z
-				.strictObject({
-					'com.marketcircle.daylite/extra1': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra2': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra3': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra4': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra5': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra6': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra7': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra8': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra9': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra10': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra11': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra12': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra_date_1': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_2': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_3': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_4': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-				})
+			extra_fields: extraFields
 				.optional()
 				.describe(
 					'Each extra field will use its default name even if you have customized it',
@@ -2315,7 +1950,7 @@ const tasksCreateInput = z.strictObject({
 			.int()
 			.optional()
 			.describe('Estimated time in seconds.'),
-		parent_task: link
+		parent_task: linkTo('tasks')
 			.nullable()
 			.optional()
 			.describe(
@@ -2368,10 +2003,10 @@ const tasksCreateInput = z.strictObject({
 			.describe(
 				'Emails to link to the task. Write-only: use `tasks/{id}/emails` to list them.',
 			),
-		owner: link
+		owner: linkTo('users')
 			.optional()
 			.describe(
-				'Reference to the user responsible for the task, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 			),
 	}),
 });
@@ -2433,7 +2068,7 @@ const tasksUpdateInput = z.strictObject({
 				.int()
 				.optional()
 				.describe('Estimated time in seconds.'),
-			parent_task: link
+			parent_task: linkTo('tasks')
 				.nullable()
 				.optional()
 				.describe(
@@ -2585,7 +2220,7 @@ const appointmentsCreateInput = z.strictObject({
 					"End time in the appointment's `timezone`, without an offset, e.g. `2025-04-10T10:15:00`. Ignored if `utc_end` is also sent.",
 				),
 			resources: z
-				.array(keywordsEntry)
+				.array(resourcesEntry)
 				.min(1)
 				.optional()
 				.describe(
@@ -2638,10 +2273,10 @@ const appointmentsCreateInput = z.strictObject({
 				.describe(
 					'Emails to link to the appointment. Write-only: use `appointments/{id}/emails` to list them.',
 				),
-			owner: link
+			owner: linkTo('users')
 				.optional()
 				.describe(
-					'Reference to the user responsible for the appointment, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+					'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 				),
 		})
 		.refine(
@@ -2732,7 +2367,7 @@ const appointmentsUpdateInput = z.strictObject({
 				.describe(
 					"End time in the appointment's `timezone`, without an offset, e.g. `2025-04-10T10:15:00`. Ignored if `utc_end` is also sent.",
 				),
-			resources: change(keywordsEntry)
+			resources: change(resourcesEntry)
 				.optional()
 				.describe(
 					'References of the resources booked for the appointment, e.g. `["/v1/resources/1000"]`. At most 10, and all must be active.',
@@ -2879,10 +2514,10 @@ const notesCreateInput = z.strictObject({
 				.describe(
 					'Emails to link to the note. Write-only: use `notes/{id}/emails` to list them.',
 				),
-			owner: link
+			owner: linkTo('users')
 				.optional()
 				.describe(
-					'Reference to the user responsible for the note, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+					'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 				),
 		})
 		.refine((v) => Object.values(v).some((x) => x !== undefined), {
@@ -3004,62 +2639,7 @@ const groupsCreateInput = z.strictObject({
 			.describe(
 				'List of keyword names (max 64). Keywords that do not exist are created.',
 			),
-		extra_fields: z
-			.strictObject({
-				'com.marketcircle.daylite/extra1': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra2': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra3': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra4': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra5': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra6': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra7': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra8': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra9': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra10': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra11': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra12': z
-					.strictObject({ value: z.string().optional() })
-					.optional(),
-				'com.marketcircle.daylite/extra_date_1': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_2': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_3': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-				'com.marketcircle.daylite/extra_date_4': z
-					.strictObject({ value: moment.optional() })
-					.optional()
-					.describe(''),
-			})
-			.nullable()
+		extra_fields: extraFields
 			.optional()
 			.describe(
 				"Extra (custom) field values of the group, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
@@ -3070,7 +2650,7 @@ const groupsCreateInput = z.strictObject({
 				'Start date, e.g. `2025-04-01T00:00:00Z`. Required if `end` is set.',
 			),
 		end: moment.optional().describe('End date. Must be after `start`.'),
-		parent_group: link
+		parent_group: linkTo('groups')
 			.nullable()
 			.optional()
 			.describe(
@@ -3123,10 +2703,10 @@ const groupsCreateInput = z.strictObject({
 			.describe(
 				'Emails to link to the group. Write-only: use `groups/{id}/emails` to list them.',
 			),
-		owner: link
+		owner: linkTo('users')
 			.optional()
 			.describe(
-				'Reference to the user responsible for the group, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 			),
 	}),
 });
@@ -3155,62 +2735,7 @@ const groupsUpdateInput = z.strictObject({
 				.describe(
 					'List of keyword names (max 64). Keywords that do not exist are created.',
 				),
-			extra_fields: z
-				.strictObject({
-					'com.marketcircle.daylite/extra1': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra2': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra3': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra4': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra5': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra6': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra7': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra8': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra9': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra10': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra11': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra12': z
-						.strictObject({ value: z.string().optional() })
-						.optional(),
-					'com.marketcircle.daylite/extra_date_1': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_2': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_3': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-					'com.marketcircle.daylite/extra_date_4': z
-						.strictObject({ value: moment.optional() })
-						.optional()
-						.describe(''),
-				})
-				.nullable()
+			extra_fields: extraFields
 				.optional()
 				.describe(
 					"Extra (custom) field values of the group, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
@@ -3221,7 +2746,7 @@ const groupsUpdateInput = z.strictObject({
 					'Start date, e.g. `2025-04-01T00:00:00Z`. Required if `end` is set.',
 				),
 			end: moment.optional().describe('End date. Must be after `start`.'),
-			parent_group: link
+			parent_group: linkTo('groups')
 				.nullable()
 				.optional()
 				.describe(
@@ -3297,7 +2822,7 @@ const formsSearchInput = z.strictObject({
 const formsCreateInput = z.strictObject({
 	body: z.strictObject({
 		name: z.string().optional().describe('Name of the form.'),
-		definition: link.describe(
+		definition: linkTo('form_definitions').describe(
 			"Reference of the form definition to base the form on, e.g. `/v1/form_definitions/1000`. Required; it can't be changed after the form is created.",
 		),
 		values: z
@@ -3361,10 +2886,10 @@ const formsCreateInput = z.strictObject({
 			.describe(
 				'Emails to link to the form. Write-only: use `forms/{id}/emails` to list them.',
 			),
-		owner: link
+		owner: linkTo('users')
 			.optional()
 			.describe(
-				'Reference to the user responsible for the form, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 			),
 	}),
 });
@@ -3627,10 +3152,10 @@ const emailsCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Forms linked to the email.'),
-		owner: link
+		owner: linkTo('users')
 			.optional()
 			.describe(
-				'Reference to the user responsible for the email, e.g. `/v1/users/1000`. Defaults to the user making the request.',
+				'The user responsible for it, such as /v1/users/1000. Without one it is the user of this connection. An owner may change its rights and can be told when others change it later.',
 			),
 	}),
 });
@@ -3731,7 +3256,7 @@ const appointmentsChangeInvitationsInput = z.strictObject({
 const groupsChangeSubgroupsInput = z.strictObject({
 	id: idOf('groups'),
 	body: z.strictObject({
-		subgroups: change(link).describe(
+		subgroups: change(linkTo('groups')).describe(
 			'References of groups to make subgroups of this group, e.g. `{"add": ["/v1/groups/2001"]}` (max 32 subgroups, nested at most 5 levels deep). To detach a subgroup, set that group\'s `parent_group` to `null`.',
 		),
 	}),
@@ -3739,7 +3264,7 @@ const groupsChangeSubgroupsInput = z.strictObject({
 const tasksChangeSubtasksInput = z.strictObject({
 	id: idOf('tasks'),
 	body: z.strictObject({
-		subtasks: change(link).describe(
+		subtasks: change(linkTo('tasks')).describe(
 			'References of tasks to make subtasks of this task, e.g. `{"add": ["/v1/tasks/2001"]}` (max 32 subtasks, nested at most 5 levels deep). To detach a subtask, set that task\'s `parent_task` to `null`.',
 		),
 	}),
@@ -3832,7 +3357,7 @@ const recordsSetOwnerInput = z
 				z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
 			])
 			.describe('The number or the address of the record.'),
-		body: z.strictObject({ owner: link }),
+		body: z.strictObject({ owner: linkTo('users') }),
 	})
 	.refine(({ type, id }) => fits(type, id), {
 		path: ['id'],
@@ -4004,21 +3529,21 @@ const rolesSearchInput = z.strictObject({
 const rolesCreateInput = z.strictObject({
 	body: z
 		.strictObject({
-			contact: link
+			contact: linkTo('contacts')
 				.optional()
 				.describe('Reference of the contact, e.g. `/v1/contacts/1000`.'),
-			company: link
+			company: linkTo('companies')
 				.optional()
 				.describe('Reference of the company, e.g. `/v1/companies/1000`.'),
-			opportunity: link
+			opportunity: linkTo('opportunities')
 				.optional()
 				.describe(
 					'Reference of the opportunity, e.g. `/v1/opportunities/1000`.',
 				),
-			project: link
+			project: linkTo('projects')
 				.optional()
 				.describe('Reference of the project, e.g. `/v1/projects/1000`.'),
-			type: link
+			type: linkTo('role_types')
 				.optional()
 				.describe(
 					'Reference of the role type, e.g. `/v1/role_types/1000`. Optional.',
@@ -4049,21 +3574,21 @@ const rolesUpdateInput = z.strictObject({
 	id: idOf('roles'),
 	body: some(
 		z.strictObject({
-			contact: link
+			contact: linkTo('contacts')
 				.optional()
 				.describe('Reference of the contact, e.g. `/v1/contacts/1000`.'),
-			company: link
+			company: linkTo('companies')
 				.optional()
 				.describe('Reference of the company, e.g. `/v1/companies/1000`.'),
-			opportunity: link
+			opportunity: linkTo('opportunities')
 				.optional()
 				.describe(
 					'Reference of the opportunity, e.g. `/v1/opportunities/1000`.',
 				),
-			project: link
+			project: linkTo('projects')
 				.optional()
 				.describe('Reference of the project, e.g. `/v1/projects/1000`.'),
-			type: link
+			type: linkTo('role_types')
 				.optional()
 				.describe(
 					'Reference of the role type, e.g. `/v1/role_types/1000`. Optional.',
@@ -4125,10 +3650,9 @@ const roleTypesCreateInput = z.strictObject({
 			.describe('Name of the role type, e.g. `Decision Maker`. Required.'),
 		entities: z
 			.array(z.enum(['Contact', 'Company', 'Opportunity', 'Project']))
-			.optional()
-			.describe(
-				'The types of record the role type can be used with. Replaces the current list. Defaults to all four.',
-			),
+			.min(1)
+			.describe('The types of record it can be used with.')
+			.optional(),
 		is_active: z
 			.boolean()
 			.optional()
@@ -4146,10 +3670,9 @@ const roleTypesUpdateInput = z.strictObject({
 				.describe('Name of the role type, e.g. `Decision Maker`.'),
 			entities: z
 				.array(z.enum(['Contact', 'Company', 'Opportunity', 'Project']))
-				.optional()
-				.describe(
-					'The types of record the role type can be used with. Replaces the current list.',
-				),
+				.min(1)
+				.describe('The types of record it can be used with.')
+				.optional(),
 			is_active: z
 				.boolean()
 				.optional()
@@ -4182,25 +3705,25 @@ const relationshipsSearchInput = z.strictObject({
 const relationshipsCreateInput = z.strictObject({
 	body: z
 		.strictObject({
-			source_contact: link
+			source_contact: linkTo('contacts')
 				.optional()
 				.describe('Reference of the source contact, e.g. `/v1/contacts/1000`.'),
-			destination_contact: link
+			destination_contact: linkTo('contacts')
 				.optional()
 				.describe(
 					'Reference of the destination contact, e.g. `/v1/contacts/1001`.',
 				),
-			source_company: link
+			source_company: linkTo('companies')
 				.optional()
 				.describe(
 					'Reference of the source company, e.g. `/v1/companies/1000`.',
 				),
-			destination_company: link
+			destination_company: linkTo('companies')
 				.optional()
 				.describe(
 					'Reference of the destination company, e.g. `/v1/companies/1001`.',
 				),
-			relationship_type: link
+			relationship_type: linkTo('relationship_types')
 				.nullable()
 				.optional()
 				.describe(
@@ -4224,25 +3747,25 @@ const relationshipsUpdateInput = z.strictObject({
 	id: idOf('relationships'),
 	body: some(
 		z.strictObject({
-			source_contact: link
+			source_contact: linkTo('contacts')
 				.optional()
 				.describe('Reference of the source contact, e.g. `/v1/contacts/1000`.'),
-			destination_contact: link
+			destination_contact: linkTo('contacts')
 				.optional()
 				.describe(
 					'Reference of the destination contact, e.g. `/v1/contacts/1001`.',
 				),
-			source_company: link
+			source_company: linkTo('companies')
 				.optional()
 				.describe(
 					'Reference of the source company, e.g. `/v1/companies/1000`.',
 				),
-			destination_company: link
+			destination_company: linkTo('companies')
 				.optional()
 				.describe(
 					'Reference of the destination company, e.g. `/v1/companies/1001`.',
 				),
-			relationship_type: link
+			relationship_type: linkTo('relationship_types')
 				.nullable()
 				.optional()
 				.describe(
@@ -4508,16 +4031,27 @@ const formDefinitionsUpdateInput = z.strictObject({
 					'The types of record it can be added to: contact, company, opportunity, project, task, appointment, group, note, email.',
 				)
 				.optional(),
-			key_definitions: change(formField.partial({ type: true }))
-				.optional()
-				.describe(
-					'The fields on the form (max 64), each identified by `name`. Sending an array replaces the fields it names and adds new ones. Send `{"add": [...], "remove": [{"name": "..."}]}` to add or remove specific fields.',
-				),
+			key_definitions: z
+				.strictObject({ add: z.array(formField).min(1).max(64) })
+				.describe('Fields to add. The others stay.')
+				.optional(),
 		}),
 	),
 });
 const formDefinitionsDeleteInput = z.strictObject({
 	id: idOf('form_definitions'),
+});
+const formDefinitionsRemoveFieldsInput = z.strictObject({
+	id: idOf('form_definitions'),
+	body: z.strictObject({
+		key_definitions: z
+			.strictObject({
+				remove: z
+					.array(z.strictObject({ name: z.string().min(1).max(256) }))
+					.min(1),
+			})
+			.describe('The fields to take out, by name.'),
+	}),
 });
 const usersListInput = z.strictObject({});
 const usersGetInput = z.strictObject({
@@ -4831,6 +4365,7 @@ export const dayliteEndpointInputSchemas: {
 	'formDefinitions.create': typeof formDefinitionsCreateInput;
 	'formDefinitions.update': typeof formDefinitionsUpdateInput;
 	'formDefinitions.delete': typeof formDefinitionsDeleteInput;
+	'formDefinitions.removeFields': typeof formDefinitionsRemoveFieldsInput;
 	'users.list': typeof usersListInput;
 	'users.get': typeof usersGetInput;
 	'teams.list': typeof teamsListInput;
@@ -4970,6 +4505,7 @@ export const dayliteEndpointInputSchemas: {
 	'formDefinitions.create': formDefinitionsCreateInput,
 	'formDefinitions.update': formDefinitionsUpdateInput,
 	'formDefinitions.delete': formDefinitionsDeleteInput,
+	'formDefinitions.removeFields': formDefinitionsRemoveFieldsInput,
 	'users.list': usersListInput,
 	'users.get': usersGetInput,
 	'teams.list': teamsListInput,
@@ -5667,6 +5203,7 @@ const formDefinitionsGetOutput = z.looseObject({
 const formDefinitionsCreateOutput = created;
 const formDefinitionsUpdateOutput = updated;
 const formDefinitionsDeleteOutput = z.null();
+const formDefinitionsRemoveFieldsOutput = updated;
 const usersListOutput = z.array(
 	z.looseObject({
 		self: z.string().nullish(),
@@ -5925,6 +5462,7 @@ export const dayliteEndpointOutputSchemas: {
 	'formDefinitions.create': typeof formDefinitionsCreateOutput;
 	'formDefinitions.update': typeof formDefinitionsUpdateOutput;
 	'formDefinitions.delete': typeof formDefinitionsDeleteOutput;
+	'formDefinitions.removeFields': typeof formDefinitionsRemoveFieldsOutput;
 	'users.list': typeof usersListOutput;
 	'users.get': typeof usersGetOutput;
 	'teams.list': typeof teamsListOutput;
@@ -6064,6 +5602,7 @@ export const dayliteEndpointOutputSchemas: {
 	'formDefinitions.create': formDefinitionsCreateOutput,
 	'formDefinitions.update': formDefinitionsUpdateOutput,
 	'formDefinitions.delete': formDefinitionsDeleteOutput,
+	'formDefinitions.removeFields': formDefinitionsRemoveFieldsOutput,
 	'users.list': usersListOutput,
 	'users.get': usersGetOutput,
 	'teams.list': teamsListOutput,

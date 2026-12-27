@@ -13,13 +13,13 @@ pnpm add @corsair-dev/daylite
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.get` | `daylite.api.account.get` | `read` | Read which user and account this connection belongs to, and what it may do. |
-| `appointments.changeInvitations` | `daylite.api.appointments.changeInvitations` | `destructive` | Invite people to an appointment, or take them off it. Users who are invited are notified. |
+| `appointments.changeInvitations` | `daylite.api.appointments.changeInvitations` | `destructive` | Invite people to an appointment, or take them off it. Users who are invited are notified. Guests from outside may not hear of it: Daylite only says that users are notified. Check in Daylite, or tell them. |
 | `appointments.create` | `daylite.api.appointments.create` | `write` | Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
-| `appointments.delete` | `daylite.api.appointments.delete` | `destructive` | Move an appointment to the trash. Called again on one that is in the trash, it deletes it for good. |
+| `appointments.delete` | `daylite.api.appointments.delete` | `destructive` | Move an appointment to the trash. Called again on one that is in the trash, it deletes it for good. Guests from outside may not hear of the cancellation: Daylite only says that users are notified. Check in Daylite, or tell them. |
 | `appointments.get` | `daylite.api.appointments.get` | `read` | Read one appointment. Daylite leaves empty fields out. |
 | `appointments.list` | `daylite.api.appointments.list` | `read` | List all appointments with their address and name. In a big database appointments.search is faster. |
 | `appointments.search` | `daylite.api.appointments.search` | `read` | Find appointments by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page. |
-| `appointments.update` | `daylite.api.appointments.update` | `write` | Change an appointment. Fields you leave out stay. Lists take add and remove. The people who are invited are not changed. |
+| `appointments.update` | `daylite.api.appointments.update` | `write` | Change an appointment. Fields you leave out stay. Lists take add and remove. The people who are invited are not changed. Guests from outside may not hear of a new time or place: Daylite only says that users are notified. Check in Daylite, or tell them. |
 | `categories.delete` | `daylite.api.categories.delete` | `destructive` | Delete a category for good. Records that had it are left without one. |
 | `categories.get` | `daylite.api.categories.get` | `read` | Read one of the categories. |
 | `categories.list` | `daylite.api.categories.list` | `read` | List the categories of a type of record. |
@@ -59,7 +59,8 @@ pnpm add @corsair-dev/daylite
 | `formDefinitions.delete` | `daylite.api.formDefinitions.delete` | `destructive` | Move a form definition to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `formDefinitions.get` | `daylite.api.formDefinitions.get` | `read` | Read one of the form definitions, which forms are based on. |
 | `formDefinitions.list` | `daylite.api.formDefinitions.list` | `read` | List the form definitions, which forms are based on. |
-| `formDefinitions.update` | `daylite.api.formDefinitions.update` | `write` | Change a form definition. Lists of fields take add and remove. A list of entities replaces the one that is there. |
+| `formDefinitions.removeFields` | `daylite.api.formDefinitions.removeFields` | `destructive` | Take fields out of a form definition that everyone uses. Daylite does not say what happens to the answers that forms already hold in them, so read those forms with forms.search first. |
+| `formDefinitions.update` | `daylite.api.formDefinitions.update` | `write` | Change a form definition for everyone, or add fields to it. A field whose name is there already is skipped. A list of entities replaces the one that is there. formDefinitions.removeFields takes fields out. |
 | `forms.create` | `daylite.api.forms.create` | `write` | Fill in a form, based on a form definition. Keywords that are not there yet are made. The reply is the address of the new record. |
 | `forms.delete` | `daylite.api.forms.delete` | `destructive` | Move a form to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `forms.get` | `daylite.api.forms.get` | `read` | Read one form. Daylite leaves empty fields out. |
@@ -136,7 +137,7 @@ pnpm add @corsair-dev/daylite
 | `roleTypes.get` | `daylite.api.roleTypes.get` | `read` | Read one of the types a role can have. |
 | `roleTypes.list` | `daylite.api.roleTypes.list` | `read` | List the types a role can have. |
 | `roleTypes.search` | `daylite.api.roleTypes.search` | `read` | Find types a role can have by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page. |
-| `roleTypes.update` | `daylite.api.roleTypes.update` | `write` | Change a type of role for everyone. A list of entities replaces the one that is there. |
+| `roleTypes.update` | `daylite.api.roleTypes.update` | `write` | Change a type of role for everyone. A list of entities replaces the one that is there, and the types of record you leave out are switched off. |
 | `tasks.changeSubtasks` | `daylite.api.tasks.changeSubtasks` | `write` | Put tasks under a task, or take them out. 32 at most, 5 levels deep. When the task is done, they are marked done too. |
 | `tasks.create` | `daylite.api.tasks.create` | `write` | Create a task. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `tasks.delete` | `daylite.api.tasks.delete` | `destructive` | Move a task to the trash. Called again on one that is in the trash, it deletes it for good. Its subtasks go along. |

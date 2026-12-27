@@ -15,9 +15,10 @@ import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { DayliteSchema } from './schema';
-import { createPersonalTokens, stored } from './tokens';
+import { createPersonalTokens, endOf, stillGood, stored } from './tokens';
 export const dayliteAuthConfig = {
-	api_key: { account: ['refresh_token'] as const },
+	// The plugin keeps the current access token in api_key and its end in expires_at.
+	api_key: { account: ['refresh_token', 'expires_at'] as const },
 	oauth_2: {},
 	managed: {},
 } as const satisfies PluginAuthConfig;
@@ -117,18 +118,27 @@ export function daylite<const T extends DaylitePluginOptions>(
 			if (options.authType !== 'api_key')
 				throw new AuthMissingError('daylite', 'api_key');
 			const { keys } = ctx;
-			const renewed = await personalToken(
-				ctx.tenantId ?? 'default',
-				async () => {
-					const token = await stored(async () => keys?.get_refresh_token?.());
-					if (token && /[^!-~]/.test(token))
+			const renewed = await personalToken({
+				read: async () => {
+					const [refresh, access, end] = await Promise.all([
+						stored(async () => keys?.get_refresh_token?.()),
+						stored(async () => keys?.get_api_key?.()),
+						stored(async () => keys?.get_expires_at?.()),
+					]);
+					if (refresh && /[^!-~]/.test(refresh))
 						throw new AuthMissingError('daylite', 'refresh_token');
-					return token;
+					return { refresh, access: stillGood(refresh, access, end) };
 				},
-				async (next) => {
-					await keys?.set_refresh_token(next);
+				save: async (next) => {
+					await keys?.set_refresh_token(next.refresh);
+					try {
+						await keys?.set_api_key(next.access);
+						await keys?.set_expires_at(endOf(next));
+					} catch {
+						// The account is safe. Another process only has to renew once more.
+					}
 				},
-			);
+			});
 			const value =
 				renewed ??
 				(await stored(async () => keys?.get_api_key?.())) ??

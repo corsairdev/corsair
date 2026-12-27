@@ -277,6 +277,7 @@ const formDefinitions = {
 	create: operation('formDefinitions.create'),
 	update: operation('formDefinitions.update'),
 	delete: operation('formDefinitions.delete'),
+	removeFields: operation('formDefinitions.removeFields'),
 };
 const users = {
 	list: operation('users.list'),

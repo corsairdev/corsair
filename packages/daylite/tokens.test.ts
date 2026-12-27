@@ -1,4 +1,5 @@
-import { createPersonalTokens } from './tokens';
+import type { Token } from './tokens';
+import { createPersonalTokens, endOf, stillGood, WAITS } from './tokens';
 
 const now = 1_800_000_000_000;
 beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(now));
@@ -23,115 +24,222 @@ function daylite(first = 'refresh-0') {
 		return answer(n);
 	});
 }
-function store(value?: string) {
-	const box = { value };
+/** An account in the database. Each read and each saved field takes its time. */
+function store(value?: string, ms = 0) {
+	const wait = () => new Promise((done) => setTimeout(done, ms));
+	const box: { refresh?: string; access?: string; end?: string } = {
+		refresh: value,
+	};
 	return {
 		box,
-		read: async () => box.value,
-		save: jest.fn(async (next: string) => {
-			box.value = next;
+		read: jest.fn(async () => {
+			await wait();
+			const { refresh, access, end } = box;
+			return { refresh, access: stillGood(refresh, access, end) };
+		}),
+		save: jest.fn(async (next: Token) => {
+			await wait();
+			box.refresh = next.refresh;
+			await wait();
+			box.access = next.access;
+			await wait();
+			box.end = endOf(next);
 		}),
 	};
 }
+// The same steps as in production, without its two seconds.
+const fresh = () => createPersonalTokens([5, 10, 20, 40]);
 
-it('renews the way the reference shows and saves the next token', async () => {
+it('renews the way the reference shows and saves both tokens', async () => {
 	const spy = daylite();
-	const { read, save, box } = store('refresh-0');
-	expect(await createPersonalTokens()('t', read, save)).toBe('access-1');
-	expect(box.value).toBe('refresh-1');
+	const db = store('refresh-0');
+	expect(await fresh()(db)).toBe('access-1');
+	expect(db.box).toMatchObject({ refresh: 'refresh-1', access: 'access-1' });
 	const [url, init] = spy.mock.calls[0]!;
 	expect(String(url)).toBe(
 		'https://api.marketcircle.net/v1/personal_token/refresh_token?refresh_token=refresh-0',
 	);
 	expect(init?.method ?? 'GET').toBe('GET');
 });
-it('keeps an access token for its hour and then renews it', async () => {
+it('uses an access token for its hour and then renews it', async () => {
 	const spy = daylite();
-	const { read, save } = store('refresh-0');
-	const get = createPersonalTokens();
-	for (let i = 0; i < 3; i++)
-		expect(await get('t', read, save)).toBe('access-1');
+	const db = store('refresh-0');
+	const get = fresh();
+	for (let i = 0; i < 3; i++) expect(await get(db)).toBe('access-1');
 	expect(spy).toHaveBeenCalledTimes(1);
 	jest.spyOn(Date, 'now').mockReturnValue(now + 3_550_000);
-	expect(await get('t', read, save)).toBe('access-2');
+	expect(await get(db)).toBe('access-2');
+});
+it('makes one renewal for ten calls from two processes', async () => {
+	const spy = daylite();
+	const db = store('refresh-0');
+	const [one, two] = [fresh(), fresh()];
+	for (let i = 0; i < 10; i++)
+		expect(await (i % 2 ? two : one)(db)).toBe('access-1');
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('gives two processes that renew at the same moment the same login', async () => {
+	const spy = daylite();
+	const db = store('refresh-0', 15);
+	const both = [fresh(), fresh()];
+	expect(await Promise.all(both.map((get) => get(db)))).toEqual([
+		'access-1',
+		'access-1',
+	]);
+	// The second asked with a spent token, and then read what the first had saved.
+	expect(spy).toHaveBeenCalledTimes(2);
+	expect(db.box.refresh).toBe('refresh-1');
+});
+it('waits about two seconds for another process', () => {
+	const total = WAITS.reduce((sum, ms) => sum + ms, 0);
+	expect(total).toBeGreaterThanOrEqual(1_800);
+	expect(total).toBeLessThanOrEqual(2_500);
 });
 it('renews once for calls that arrive together', async () => {
 	const spy = daylite();
-	const { read, save } = store('refresh-0');
-	const get = createPersonalTokens();
-	await get('t', read, save);
-	jest.spyOn(Date, 'now').mockReturnValue(now + 3_600_000);
-	const all = await Promise.all([1, 2, 3, 4].map(() => get('t', read, save)));
-	expect(new Set(all)).toEqual(new Set(['access-2']));
+	const db = store('refresh-0', 1);
+	const get = fresh();
+	const all = await Promise.all([1, 2, 3, 4].map(() => get(db)));
+	expect(new Set(all)).toEqual(new Set(['access-1']));
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('keeps two accounts of one workspace apart', async () => {
+	// Each account has a login of its own at Daylite.
+	const good: Record<string, string> = { a: 'a-0', b: 'b-0' };
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async (input) => {
+			const given = new URL(String(input)).searchParams.get('refresh_token')!;
+			const who = given[0]!;
+			if (good[who] !== given)
+				return Response.json({ error: 'invalid_grant' }, { status: 400 });
+			good[who] = who + '-1';
+			return Response.json({
+				access_token: who,
+				refresh_token: who + '-1',
+				expires_in: 3600,
+			});
+		});
+	const get = fresh();
+	const [a, b] = [store('a-0'), store('b-0')];
+	for (let i = 0; i < 3; i++) {
+		expect(await get(a)).toBe('a');
+		expect(await get(b)).toBe('b');
+	}
 	expect(spy).toHaveBeenCalledTimes(2);
+	expect([a.box.refresh, b.box.refresh]).toEqual(['a-1', 'b-1']);
 });
-it('goes on with the token another process saved', async () => {
-	daylite('refresh-7');
-	const box = store('old');
-	const read = jest.fn(async () => 'refresh-7').mockResolvedValueOnce('old');
-	expect(await createPersonalTokens()('t', read, box.save)).toBe('access-1');
-	expect(box.save).toHaveBeenCalledWith('refresh-1');
-});
-it('takes a new personal token when someone connects again', async () => {
-	daylite();
-	const mine = store('refresh-0');
-	const get = createPersonalTokens();
-	await get('t', mine.read, mine.save);
-	jest.restoreAllMocks();
-	daylite('fresh');
-	mine.box.value = 'fresh';
-	expect(await get('t', mine.read, mine.save)).toBe('access-1');
-});
-it('says what to do when the token is gone, without showing it', async () => {
-	daylite();
-	const { read, save } = store('used-token');
-	const error = await createPersonalTokens()('t', read, save).catch((e) => e);
-	expect(error).toMatchObject({ status: 401 });
-	expect(error.message).toContain('Make a new one');
-	jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('used-token'));
-	expect(
-		String(await createPersonalTokens()('t', read, save).catch((e) => e)),
-	).not.toContain('used-token');
-	expect(save).not.toHaveBeenCalled();
+it('gets over a read and a save that fail once right after a renewal', async () => {
+	for (const field of ['read', 'save'] as const) {
+		const spy = daylite();
+		const db = store('refresh-0');
+		if (field === 'read')
+			db.read.mockResolvedValueOnce({
+				refresh: 'refresh-0',
+				access: undefined,
+			});
+		db[field].mockRejectedValueOnce(new Error('database is down'));
+		expect(await fresh()(db)).toBe('access-1');
+		expect(db.box.refresh).toBe('refresh-1');
+		expect(spy).toHaveBeenCalledTimes(1);
+		jest.restoreAllMocks();
+		jest.spyOn(Date, 'now').mockReturnValue(now);
+	}
 });
 it('keeps a token it could not save and saves it at the next call', async () => {
-	const spy = daylite();
-	const { read, save, box } = store('refresh-0');
-	const get = createPersonalTokens();
-	save.mockRejectedValueOnce(new Error('database is down'));
-	await expect(get('t', read, save)).rejects.toThrow('database is down');
-	expect(box.value).toBe('refresh-0');
-	// The old one is spent, so asking Daylite again would lose the account.
-	expect(await get('t', read, save)).toBe('access-1');
-	expect(box.value).toBe('refresh-1');
-	expect(spy).toHaveBeenCalledTimes(1);
+	for (const field of ['read', 'save'] as const) {
+		const spy = daylite();
+		const db = store('refresh-0');
+		const get = fresh();
+		if (field === 'read')
+			db.read.mockResolvedValueOnce({
+				refresh: 'refresh-0',
+				access: undefined,
+			});
+		for (let i = 0; i < 4; i++)
+			db[field].mockRejectedValueOnce(new Error('database is down'));
+		await expect(get(db)).rejects.toThrow('database is down');
+		expect(db.box.refresh).toBe('refresh-0');
+		// The old one is spent, so asking Daylite again would lose the account.
+		expect(await get(db)).toBe('access-1');
+		expect(db.box.refresh).toBe('refresh-1');
+		expect(spy).toHaveBeenCalledTimes(1);
+		jest.restoreAllMocks();
+		jest.spyOn(Date, 'now').mockReturnValue(now);
+	}
 });
 it('renews a kept token that is too old by the time it can be saved', async () => {
 	daylite();
-	const { read, save, box } = store('refresh-0');
-	const get = createPersonalTokens();
-	save.mockRejectedValueOnce(new Error('database is down'));
-	await get('t', read, save).catch(() => undefined);
+	const db = store('refresh-0');
+	const get = fresh();
+	for (let i = 0; i < 4; i++)
+		db.save.mockRejectedValueOnce(new Error('database is down'));
+	await get(db).catch(() => undefined);
 	jest.spyOn(Date, 'now').mockReturnValue(now + 3_600_000);
-	expect(await get('t', read, save)).toBe('access-2');
-	expect(box.value).toBe('refresh-2');
+	expect(await get(db)).toBe('access-2');
+	expect(db.box.refresh).toBe('refresh-2');
+});
+it('goes on with a token another process saved without its access token', async () => {
+	daylite('refresh-7');
+	const db = store('refresh-7');
+	db.read.mockResolvedValueOnce({ refresh: 'old', access: undefined });
+	expect(await fresh()(db)).toBe('access-1');
+	expect(db.box.refresh).toBe('refresh-1');
+});
+it('takes a new personal token when someone connects again', async () => {
+	daylite();
+	const db = store('refresh-0');
+	const get = fresh();
+	await get(db);
+	jest.restoreAllMocks();
+	jest.spyOn(Date, 'now').mockReturnValue(now);
+	daylite('fresh');
+	// Hub replaces the refresh token alone. The old access token still has most of its hour.
+	db.box.refresh = 'fresh';
+	const spy = jest.spyOn(globalThis, 'fetch');
+	expect(await get(db)).toBe('access-1');
+	expect(spy).toHaveBeenCalledTimes(1);
+	expect(db.box.refresh).toBe('refresh-1');
 });
 it('leaves a token alone that someone saved during the renewal', async () => {
-	const { read, save, box } = store('refresh-0');
+	const db = store('refresh-0');
 	const seen: string[] = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
 		const given = new URL(String(input)).searchParams.get('refresh_token')!;
 		seen.push(given);
 		// Someone connects another login while the first answer is on its way.
-		if (given === 'refresh-0') box.value = 'other-0';
+		if (given === 'refresh-0') db.box.refresh = 'other-0';
 		return answer(given === 'refresh-0' ? 1 : 9);
 	});
-	expect(await createPersonalTokens()('t', read, save)).toBe('access-9');
+	expect(await fresh()(db)).toBe('access-9');
 	expect(seen).toEqual(['refresh-0', 'other-0']);
-	expect(box.value).toBe('refresh-9');
-	expect(save).not.toHaveBeenCalledWith('refresh-1');
+	expect(db.box.refresh).toBe('refresh-9');
+	expect(db.save).toHaveBeenCalledTimes(1);
+});
+it('says what to do when the token is gone, without showing it', async () => {
+	daylite();
+	const db = store('used-token');
+	const error = await fresh()(db).catch((e) => e);
+	expect(error).toMatchObject({ status: 401 });
+	expect(error.message).toContain('Make a new one');
+	jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('used-token'));
+	expect(String(await fresh()(db).catch((e) => e))).not.toContain('used-token');
+	expect(db.save).not.toHaveBeenCalled();
+});
+it('gives a saved access token only for its own login and its own hour', () => {
+	const token = { refresh: 'r', access: 'a', until: now + 3_600_000 };
+	const end = endOf(token);
+	expect(stillGood('r', 'a', end)).toBe('a');
+	for (const [refresh, access, saved] of [
+		['other', 'a', end],
+		['r', 'other', end],
+		['r', 'a', undefined],
+		['r', 'a', 'never.' + end.split('.')[1]],
+		['r', 'a', endOf({ ...token, until: now + 30_000 })],
+		[undefined, 'a', end],
+	] as const)
+		expect(stillGood(refresh, access, saved)).toBeUndefined();
 });
 it('has nothing to give without a saved token', async () => {
-	const { read, save } = store();
-	expect(await createPersonalTokens()('t', read, save)).toBeUndefined();
+	expect(await fresh()(store())).toBeUndefined();
 });

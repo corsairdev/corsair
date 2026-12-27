@@ -177,10 +177,16 @@ it('reads and adds the text of an email as HTML', async () => {
 	});
 });
 it('says to check first when an upload answers something else', async () => {
-	mock().mockResolvedValueOnce(Response.json({ saved: true }));
-	await expect(
-		endpoints.emails.setBody(ctx(), { id: 4005, html: '<p>Hi</p>' }),
-	).rejects.toThrow('Check the outcome before retrying');
+	for (const body of [
+		{ saved: true },
+		{ result: 'error' },
+		{ result: 'company_not_found' },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		await expect(
+			endpoints.emails.setBody(ctx(), { id: 4005, html: '<p>Hi</p>' }),
+		).rejects.toThrow('Check the outcome before retrying');
+	}
 });
 it('refuses an address of another type', async () => {
 	const spy = mock();

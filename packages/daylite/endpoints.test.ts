@@ -21,6 +21,8 @@ type Case = {
 	response: Value;
 	/** Set when the plugin leaves a credential out of the reply. */
 	result?: Value;
+	/** The least that a finished change answers. */
+	plain?: Json;
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
@@ -266,6 +268,80 @@ it('reads the page Daylite shows for a wrong token as a failed sign-in', async (
 		await refusal(cases.find((c) => c.id === 'account.get')!),
 	).toMatchObject({ status: 401 });
 });
+it('never clears every extra field by accident', async () => {
+	const spy = mock();
+	const nothing: Value[] = [
+		{},
+		null,
+		{ 'com.marketcircle.daylite/extra1': {} },
+	];
+	for (const type of [
+		'contacts',
+		'companies',
+		'groups',
+		'opportunities',
+		'projects',
+	])
+		for (const extra_fields of nothing)
+			await expect(
+				call(type + '.update', { id: 5, body: { extra_fields } }),
+			).rejects.toThrow('input at body.extra_fields');
+	await expect(
+		call('groups.update', { id: 5, body: { extra_fields: {} } }),
+	).rejects.toThrow('Daylite clears every extra field when it gets none');
+	expect(spy).not.toHaveBeenCalled();
+});
+it('wants the address of a new record before it calls it made', async () => {
+	const creates = cases.filter((c) => c.id.endsWith('.create'));
+	expect(creates.length).toBeGreaterThan(10);
+	for (const c of creates)
+		for (const location of ['', 'saved', null]) {
+			answer(c, Response.json({ location }));
+			expect((await refusal(c)).message).toContain(
+				'Check the outcome before retrying',
+			);
+		}
+});
+it('links only to the type of record that a field is for', async () => {
+	const spy = mock();
+	for (const [id, args, place] of [
+		[
+			'tasks.create',
+			{ body: { title: 'a', contacts: [{ contact: '/v1/companies/5' }] } },
+			'body.contacts.0.contact',
+		],
+		[
+			'tasks.update',
+			{ id: 1, body: { projects: { add: [{ project: '/v1/tasks/5' }] } } },
+			'body.projects.add.0.project',
+		],
+		[
+			'forms.create',
+			{ body: { definition: '/v1/forms/5' } },
+			'body.definition',
+		],
+		[
+			'appointments.changeInvitations',
+			{
+				id: 1,
+				body: { invitations: { add: [{ invitee: '/v1/companies/5' }] } },
+			},
+			'body.invitations.add.0.invitee',
+		],
+		[
+			'groups.changeSubgroups',
+			{ id: 1, body: { subgroups: { add: ['/v1/tasks/5'] } } },
+			'body.subgroups.add.0',
+		],
+		[
+			'records.setOwner',
+			{ type: 'contacts', id: 1, body: { owner: '/v1/contacts/2' } },
+			'body.owner',
+		],
+	] as [string, Json, string][])
+		await expect(call(id, args)).rejects.toThrow('input at ' + place);
+	expect(spy).not.toHaveBeenCalled();
+});
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
 	const c = byRisk('read');
@@ -386,6 +462,28 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+it('takes a reply with only the ID or another proof for done, and no empty record', async () => {
+	const saved = cases.filter((c) => byId[c.id]!.tells);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		answer(c, Response.json(c.plain!));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+		const fields = byId[c.id]!.tells!.map((path) => path.split('.')[0]!);
+		for (const body of [
+			Object.fromEntries(fields.map((name) => [name, {}])),
+			{
+				errorMessage: 'private',
+				workflowError: 'private',
+				failureReason: 'private',
+			},
+		]) {
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
 		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
@@ -423,6 +521,7 @@ it('hides every part of a saved address but its host', async () => {
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'formDefinitions.removeFields',
 	'contacts.delete',
 	'groups.delete',
 	'records.setOwner',
@@ -530,6 +629,17 @@ it.each<[string, Json, string]>([
 		'body.extra_fields',
 	],
 	['trash.get', { type: 'contacts', id: 0 }, 'id'],
+	['roleTypes.update', { id: 5, body: { entities: [] } }, 'body.entities'],
+	[
+		'formDefinitions.update',
+		{ id: 5, body: { key_definitions: { remove: [{ name: 'Rating' }] } } },
+		'body.key_definitions',
+	],
+	[
+		'formDefinitions.update',
+		{ id: 5, body: { entities: [] } },
+		'body.entities',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');

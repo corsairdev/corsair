@@ -37,7 +37,7 @@ export type Route = {
 	mayBeEmpty?: true;
 	/** Daylite leaves an empty list of results out of its answer. */
 	search?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -92,6 +92,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a contact. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'contacts.update': {
 		method: 'PATCH',
@@ -144,6 +145,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a company. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'companies.update': {
 		method: 'PATCH',
@@ -196,6 +198,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create an opportunity. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'opportunities.update': {
 		method: 'PATCH',
@@ -248,6 +251,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a project. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'projects.update': {
 		method: 'PATCH',
@@ -301,6 +305,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a task. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'tasks.update': {
 		method: 'PATCH',
@@ -354,6 +359,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'appointments.update': {
 		method: 'PATCH',
@@ -361,7 +367,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change an appointment. Fields you leave out stay. Lists take add and remove. The people who are invited are not changed.',
+			'Change an appointment. Fields you leave out stay. Lists take add and remove. The people who are invited are not changed. Guests from outside may not hear of a new time or place: Daylite only says that users are notified. Check in Daylite, or tell them.',
 		tells: ['location'],
 		mayBeEmpty: true,
 	},
@@ -371,7 +377,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move an appointment to the trash. Called again on one that is in the trash, it deletes it for good.',
+			'Move an appointment to the trash. Called again on one that is in the trash, it deletes it for good. Guests from outside may not hear of the cancellation: Daylite only says that users are notified. Check in Daylite, or tell them.',
 		empty: true,
 	},
 	'notes.list': {
@@ -407,6 +413,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a note. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'notes.update': {
 		method: 'PATCH',
@@ -460,6 +467,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a group. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'groups.update': {
 		method: 'PATCH',
@@ -513,6 +521,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Fill in a form, based on a form definition. Keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'forms.update': {
 		method: 'PATCH',
@@ -611,6 +620,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'File an email that was sent or received elsewhere. Nothing is sent. Add its text with emails.setBody. Daylite does not notice when the same email is filed twice. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
+		tells: ['location'],
 	},
 	'emails.update': {
 		method: 'PATCH',
@@ -637,7 +647,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Invite people to an appointment, or take them off it. Users who are invited are notified.',
+			'Invite people to an appointment, or take them off it. Users who are invited are notified. Guests from outside may not hear of it: Daylite only says that users are notified. Check in Daylite, or tell them.',
 		tells: ['location'],
 		mayBeEmpty: true,
 	},
@@ -788,6 +798,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Link a contact or company to a company, opportunity or project, with a title. The user should choose the type, so leave it out unless they did.',
+		tells: ['location'],
 	},
 	'roles.update': {
 		method: 'PATCH',
@@ -838,6 +849,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a type of role. Ask the user first, since everyone sees it.',
+		tells: ['location'],
 	},
 	'roleTypes.update': {
 		method: 'PATCH',
@@ -845,7 +857,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a type of role for everyone. A list of entities replaces the one that is there.',
+			'Change a type of role for everyone. A list of entities replaces the one that is there, and the types of record you leave out are switched off.',
 		tells: ['location'],
 		mayBeEmpty: true,
 	},
@@ -889,6 +901,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Link two contacts or two companies with each other.',
+		tells: ['location'],
 	},
 	'relationships.update': {
 		method: 'PATCH',
@@ -938,6 +951,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a type of relationship, named in both directions. Ask the user first, since everyone sees it.',
+		tells: ['location'],
 	},
 	'relationshipTypes.update': {
 		method: 'PATCH',
@@ -980,6 +994,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a resource that appointments can book.',
+		tells: ['location'],
 	},
 	'resources.update': {
 		method: 'PATCH',
@@ -1020,6 +1035,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a form definition with its fields, 64 at most.',
+		tells: ['location'],
 	},
 	'formDefinitions.update': {
 		method: 'PATCH',
@@ -1027,7 +1043,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a form definition. Lists of fields take add and remove. A list of entities replaces the one that is there.',
+			'Change a form definition for everyone, or add fields to it. A field whose name is there already is skipped. A list of entities replaces the one that is there. formDefinitions.removeFields takes fields out.',
 		tells: ['location'],
 		mayBeEmpty: true,
 	},
@@ -1039,6 +1055,16 @@ export const routes = {
 		description:
 			'Move a form definition to the trash. Called again on one that is in the trash, it deletes it for good.',
 		empty: true,
+	},
+	'formDefinitions.removeFields': {
+		method: 'PATCH',
+		path: '/form_definitions/{id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Take fields out of a form definition that everyone uses. Daylite does not say what happens to the answers that forms already hold in them, so read those forms with forms.search first.',
+		tells: ['location'],
+		mayBeEmpty: true,
 	},
 	'users.list': {
 		method: 'GET',
@@ -1212,6 +1238,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let Daylite call an address of yours when a record is created, changed, moved to the trash or deleted. It sends only the address of the record, without a signature and without the kind of event: use an address for each event.',
+		tells: ['self'],
 	},
 	'webhookSubscriptions.delete': {
 		method: 'DELETE',

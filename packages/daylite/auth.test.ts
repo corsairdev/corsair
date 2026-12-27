@@ -7,7 +7,7 @@ const info = {
 	customer: 12345,
 };
 const build = async (
-	keys: Record<string, () => Promise<string | null>>,
+	keys: Record<string, (value?: string) => Promise<string | null>>,
 	extra: object = {},
 	options: object = {},
 ) =>
@@ -23,8 +23,38 @@ const build = async (
 		'endpoint',
 	);
 
-it('turns a personal token into an access token and saves the next one', async () => {
-	const saved: string[] = [];
+it('turns a personal token into an access token and saves the next one with it', async () => {
+	const saved: Record<string, string | null> = { refresh_token: 'first' };
+	const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json({
+			access_token: 'access',
+			refresh_token: 'next',
+			expires_in: 3600,
+		}),
+	);
+	const order: string[] = [];
+	const keys = Object.fromEntries(
+		['refresh_token', 'api_key', 'expires_at'].flatMap((name) => [
+			['get_' + name, async () => saved[name] ?? null],
+			[
+				'set_' + name,
+				async (value?: string) => {
+					order.push(name);
+					saved[name] = value ?? null;
+					return null;
+				},
+			],
+		]),
+	);
+	expect(await build(keys)).toBe('access');
+	expect(saved).toMatchObject({ refresh_token: 'next', api_key: 'access' });
+	// The refresh token is the one that can not be had again.
+	expect(order[0]).toBe('refresh_token');
+	// Another process has nothing but what is saved.
+	expect(await build(keys)).toBe('access');
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('keeps the account when only the access token can not be saved', async () => {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
 		Response.json({
 			access_token: 'access',
@@ -32,15 +62,19 @@ it('turns a personal token into an access token and saves the next one', async (
 			expires_in: 3600,
 		}),
 	);
+	let refresh = 'first';
 	const key = await build({
-		get_refresh_token: async () => 'first',
+		get_refresh_token: async () => refresh,
 		set_refresh_token: async (value?: string) => {
-			saved.push(String(value));
+			refresh = String(value);
 			return null;
 		},
-	} as never);
+		set_api_key: async () => {
+			throw new Error('database is down');
+		},
+	});
 	expect(key).toBe('access');
-	expect(saved).toEqual(['next']);
+	expect(refresh).toBe('next');
 });
 it('takes a current access token from the options for its own tenant only', async () => {
 	const spy = jest

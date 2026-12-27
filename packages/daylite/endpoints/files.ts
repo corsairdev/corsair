@@ -94,7 +94,7 @@ const inputs = {
 	}),
 	'files.download': z.strictObject({ id: idOf('files') }),
 };
-const done = z.looseObject({ result: z.string() });
+const done = z.looseObject({ result: z.literal('ok') });
 const outputs = {
 	'emails.getBody': z.object({ html: z.string() }),
 	'emails.setBody': done,

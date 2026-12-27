@@ -1,7 +1,7 @@
 ---
 title: "Daylite API: Form Definitions"
 sidebarTitle: "Form Definitions"
-description: "Daylite API reference for Form Definitions: 5 `daylite.api.*` operations with input and output types."
+description: "Daylite API reference for Form Definitions: 6 `daylite.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -182,11 +182,64 @@ await corsair.daylite.api.formDefinitions.list({});
 
 ---
 
+## removeFields
+
+`formDefinitions.removeFields`
+
+Take fields out of a form definition that everyone uses. Daylite does not say what happens to the answers that forms already hold in them, so read those forms with forms.search first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.formDefinitions.removeFields({
+	id: 1000,
+	body: {
+		key_definitions: {
+			remove: [{ name: 'Rating' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/form_definitions/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key_definitions: {
+    remove: {
+      name: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+
 ## update
 
 `formDefinitions.update`
 
-Change a form definition. Lists of fields take add and remove. A list of entities replaces the one that is there.
+Change a form definition for everyone, or add fields to it. A field whose name is there already is skipped. A list of entities replaces the one that is there. formDefinitions.removeFields takes fields out.
 
 **Risk:** `write`
 
@@ -218,16 +271,9 @@ await corsair.daylite.api.formDefinitions.update({
   is_active?: boolean,
   entities?: string[],
   key_definitions?: {
-    add?: {
+    add: {
       name: string,
-      type?: text | number | float | money | date | time | date_time | checkbox | option | combo | multiple_checkboxes,
-      description?: string,
-      options?: string[],
-      default?: JsonValue
-    }[],
-    remove?: {
-      name: string,
-      type?: text | number | float | money | date | time | date_time | checkbox | option | combo | multiple_checkboxes,
+      type: text | number | float | money | date | time | date_time | checkbox | option | combo | multiple_checkboxes,
       description?: string,
       options?: string[],
       default?: JsonValue

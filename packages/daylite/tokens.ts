@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -7,7 +8,7 @@ const pair = z.object({
 	refresh_token: z.string().regex(/^[!-~]+$/),
 	expires_in: z.number().positive(),
 });
-type Token = { access: string; refresh: string; until: number };
+export type Token = { access: string; refresh: string; until: number };
 
 async function renew(refresh: string): Promise<Token> {
 	const url = new URL(RENEW);
@@ -62,72 +63,114 @@ async function renew(refresh: string): Promise<Token> {
 	};
 }
 
+/** What the account holds: the refresh token, and an access token when it is still good. */
+export type Saved = { refresh?: string; access?: string };
+export type TokenStore = {
+	read: () => Promise<Saved>;
+	/** Saves the refresh token first. Losing that one would lose the account. */
+	save: (next: Token) => Promise<void>;
+};
+// About two seconds, for a renewal of another process to reach the database.
+export const WAITS = [50, 100, 200, 400, 600, 700];
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const usable = (token: Token) => token.until > Date.now() + 60_000;
+
 /**
  * Turns the refresh token of a personal token into an access token. Each refresh
- * token works once, so the next one is saved before anything else happens, and
- * calls that arrive together share one renewal.
+ * token works once. So the next one is kept in memory as soon as it is here and
+ * saved right after, calls that arrive together share one renewal, and everything
+ * is filed by the refresh token, never by the workspace, which can hold two accounts.
  */
-export function createPersonalTokens() {
-	const live = new Map<string, { from: string; token: Promise<Token> }>();
-	// Daylite has spent the old token by now, so a next one that could not be saved is
-	// kept here and saved at the next call.
-	const unsaved = new Map<string, { from: string; next: Token }>();
-	return async (
-		tenant: string,
-		read: () => Promise<string | undefined>,
-		save: (next: string) => Promise<void>,
-	): Promise<string | undefined> => {
-		const saved = await read();
-		if (!saved) return;
-		const last = live.get(tenant);
-		if (last) {
-			const token = await last.token.catch(() => undefined);
-			if (
-				token &&
-				(saved === token.refresh || saved === last.from) &&
-				token.until > Date.now() + 60_000
-			)
-				return token.access;
-		}
-		// Another call may have started a renewal while this one waited.
-		const other = live.get(tenant);
-		if (other && other !== last && other.from === saved)
-			return (await other.token).access;
-		const start = async (refresh: string): Promise<Token> => {
-			const kept = unsaved.get(tenant);
-			const next = kept?.from === refresh ? kept.next : await renew(refresh);
-			// Someone can have connected again meanwhile. Their token stays.
-			const now = await read();
-			if (now !== refresh) {
-				unsaved.delete(tenant);
-				if (!now) throw new Error('The Daylite account was disconnected.');
-				return start(now);
+export function createPersonalTokens(waits: readonly number[] = WAITS) {
+	const running = new Map<string, Promise<string>>();
+	// By the refresh token that Daylite has spent: what it gave for it.
+	const spent = new Map<string, { next: Token; saved: boolean }>();
+
+	/** A database that stumbles once must not cost the account. */
+	async function insist<T>(run: () => Promise<T>) {
+		for (const wait of waits.slice(0, 3)) {
+			try {
+				return await run();
+			} catch {
+				await sleep(wait);
 			}
-			unsaved.set(tenant, { from: refresh, next });
-			await save(next.refresh);
-			unsaved.delete(tenant);
-			return next.until > Date.now() + 60_000 ? next : start(next.refresh);
-		};
-		const token = start(saved).catch(async (error) => {
-			// Another process may have used it a moment ago and saved the next one.
-			const newer = await read();
-			if (
-				!(error instanceof ApiError && error.status === 401) ||
-				!newer ||
-				newer === saved
-			)
-				throw error;
-			return start(newer);
-		});
-		const entry = { from: saved, token };
-		live.set(tenant, entry);
-		try {
-			return (await token).access;
-		} catch (error) {
-			if (live.get(tenant) === entry) live.delete(tenant);
-			throw error;
 		}
+		return run();
+	}
+	async function follow(store: TokenStore, refresh: string): Promise<string> {
+		let entry = spent.get(refresh);
+		if (!entry) {
+			try {
+				entry = { next: await renew(refresh), saved: false };
+			} catch (error) {
+				if (error instanceof ApiError && error.status === 401)
+					return afterRefusal(store, refresh, error);
+				throw error;
+			}
+			for (const [old, { next, saved }] of spent)
+				if (saved && !usable(next)) spent.delete(old);
+			spent.set(refresh, entry);
+		}
+		const { next } = entry;
+		const now = await insist(store.read);
+		if (now.refresh === refresh) await insist(() => store.save(next));
+		else if (now.refresh !== next.refresh) {
+			// Someone can have connected again meanwhile. Their token stays.
+			spent.delete(refresh);
+			if (!now.refresh)
+				throw new Error('The Daylite account was disconnected.');
+			return now.access ?? share(store, now.refresh);
+		}
+		entry.saved = true;
+		return usable(next) ? next.access : share(store, next.refresh);
+	}
+	/** Another process may have used the token a moment ago and be saving the next one. */
+	async function afterRefusal(
+		store: TokenStore,
+		refresh: string,
+		error: ApiError,
+	) {
+		let newer: string | undefined;
+		for (const wait of waits) {
+			await sleep(wait);
+			const now = await store.read();
+			if (now.access && now.refresh !== refresh) return now.access;
+			// Its access token is saved last. Give it one more look before renewing again.
+			if (newer && now.refresh === newer) return share(store, newer);
+			newer = now.refresh === refresh ? undefined : now.refresh;
+		}
+		if (newer) return share(store, newer);
+		throw error;
+	}
+	function share(store: TokenStore, refresh: string): Promise<string> {
+		const other = running.get(refresh);
+		if (other) return other;
+		const run = follow(store, refresh).finally(() => running.delete(refresh));
+		running.set(refresh, run);
+		return run;
+	}
+	return async (store: TokenStore): Promise<string | undefined> => {
+		const { refresh, access } = await store.read();
+		if (!refresh) return;
+		return access ?? share(store, refresh);
 	};
+}
+
+// The end of the access token is saved with a mark of the two tokens it belongs to.
+// Someone who connects again replaces the refresh token alone, and the access token
+// of the old login must not go on from there.
+const mark = (refresh: string, access: string) =>
+	createHash('sha256')
+		.update(refresh + ' ' + access)
+		.digest('hex')
+		.slice(0, 16);
+export const endOf = ({ refresh, access, until }: Token) =>
+	until + '.' + mark(refresh, access);
+/** The saved access token, unless it is over or belongs to another login. */
+export function stillGood(refresh?: string, access?: string, end?: string) {
+	const [until, belongs] = end?.split('.') ?? [];
+	if (!refresh || !access || belongs !== mark(refresh, access)) return;
+	return usable({ refresh, access, until: Number(until) }) ? access : undefined;
 }
 
 /** A saved value, or nothing when the account has none yet. */
