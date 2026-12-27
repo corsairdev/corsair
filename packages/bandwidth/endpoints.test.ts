@@ -1367,11 +1367,13 @@ it('takes an order that failed for a failure', async () => {
 		);
 		const error = await refusal(c);
 		expect(error.message).toContain(
-			id + ' failed. Bandwidth took the order and failed it',
+			id + ' did not work. Bandwidth took the order and failed it',
 		);
-		expect((error.body as { message: string }).message).toContain(
-			'Do not order again',
+		expect(error.message).toMatch(
+			/Do not order again .* Its ID is [\w-]{8,}\.$/,
 		);
+		// With a 4xx the SDK would give the approval back for a second order.
+		expect(error.status).toBeUndefined();
 	}
 	const c = cases.find((x) => x.id === 'activation.createOrder')!;
 	mock().mockResolvedValueOnce(
