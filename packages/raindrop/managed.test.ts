@@ -96,8 +96,8 @@ describe('managed sign-in', () => {
 				'auth-missing',
 			);
 			expect(
-				fetchSpy.mock.calls.filter(([url]) =>
-					String(url).startsWith('https://api.raindrop.io'),
+				fetchSpy.mock.calls.filter(
+					([url]) => new URL(String(url)).hostname === 'api.raindrop.io',
 				),
 			).toEqual([]);
 		} finally {
