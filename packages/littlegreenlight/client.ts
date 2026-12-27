@@ -37,7 +37,11 @@ export async function send(
 		routes[id],
 		{
 			base: 'https://api.littlegreenlight.com/api',
-			headers: { Authorization: `Bearer ${key}` },
+			// Their API terms ask a program to say what it is.
+			headers: {
+				Authorization: `Bearer ${key}`,
+				'User-Agent': 'Corsair (https://corsair.dev)',
+			},
 			secrets: [key],
 		},
 		args,

@@ -1,7 +1,7 @@
 ---
 title: "Little Green Light API: Constituents"
 sidebarTitle: "Constituents"
-description: "Little Green Light API reference for Constituents: 10 `littlegreenlight.api.*` operations with input and output types."
+description: "Little Green Light API reference for Constituents: 11 `littlegreenlight.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), w
 
 `constituents.addKeyword`
 
-Give a constituent a keyword. If the account is linked to Mailchimp, a linked category changes there too, and the category Mailchimp status decides who gets its emails: change that one only when the person asked for it.
+Give a constituent a keyword. If the account is linked to Mailchimp or Constant Contact, a linked category changes there too, and the category Mailchimp status decides who gets its emails: change that one only when the person asked for it. The keyword Do not email does not unsubscribe the person in Mailchimp: do that there.
 
 **Risk:** `write`
 
@@ -106,7 +106,7 @@ await corsair.littlegreenlight.api.constituents.create({
 | `phone_numbers` | `object[]` | No | Phone numbers. |
 | `street_addresses` | `object[]` | No | Street addresses. |
 | `web_addresses` | `object[]` | No | Web addresses. |
-| `categories` | `object[]` | No | Categories with keywords. If the account is linked to Mailchimp, the category Mailchimp status decides who gets its emails: set it only when the person asked for it. |
+| `categories` | `object[]` | No | Categories with keywords. If the account is linked to Mailchimp or Constant Contact, categories decide who gets its emails: set those only when the person asked for it. |
 | `groups` | `object[]` | No | Groups. |
 | `custom_attrs` | `object[]` | No | Custom attributes. |
 
@@ -489,7 +489,7 @@ await corsair.littlegreenlight.api.constituents.create({
 
 `constituents.delete`
 
-Delete a constituent with everything that belongs to them: gifts, tasks, notes, event attendance and appeals. Little Green Light keeps bulk deletions for six months. Whether one made here can be brought back is not documented.
+Delete a constituent with everything that belongs to them: gifts, tasks, notes, event attendance and appeals. Little Green Light keeps bulk deletions for six months. Whether one made here can be brought back is not documented. The person stays in a linked Mailchimp audience and still gets its emails, so take them out there too.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -943,9 +943,9 @@ await corsair.littlegreenlight.api.constituents.listCategories({ constituent_id:
 
 `constituents.removeKeyword`
 
-Take a keyword off a constituent. The keyword itself stays. If the account is linked to Mailchimp, a linked category changes there too.
+Take a keyword off a constituent. The keyword itself stays. Marks such as Do not email are keywords too: take one off only when the person asked for it. If the account is linked to Mailchimp or Constant Contact, a linked category changes there too.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.littlegreenlight.api.constituents.removeKeyword({ id: 12359, constituent_id: 959480 });
@@ -1357,6 +1357,296 @@ await corsair.littlegreenlight.api.constituents.replaceDetails({
 
 ---
 
+## replaceKeywords
+
+`constituents.replaceKeywords`
+
+Replace the keywords a constituent has in a category. The earlier ones there are taken off. Marks such as Do not email are keywords too, so read constituents.listCategories first and send everything that stays. Take such a mark off only when the person asked for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.constituents.replaceKeywords({
+	id: 959628,
+	categories: [{
+		name: 'Communication tags',
+		remove_previous_keywords: true,
+		keywords: [{ name: 'Do not email' }, { name: 'Newsletter by post' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `categories` | `object[]` | Yes | Categories with all the keywords the person has in them afterwards. To take off the last one, use constituents.removeKeyword. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  keywords: {
+    name?: string,
+    short_code?: string
+  }[],
+  remove_previous_keywords: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `external_constituent_id` | `string \| number \| null` | No | — |
+| `is_org` | `boolean \| number \| string \| null` | No | — |
+| `constituent_contact_type_id` | `string \| number \| null` | No | — |
+| `constituent_contact_type_name` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `spouse_name` | `string \| number \| null` | No | — |
+| `org_name` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `addressee` | `string \| number \| null` | No | — |
+| `salutation` | `string \| number \| null` | No | — |
+| `sort_name` | `string \| number \| null` | No | — |
+| `constituent_interest_level_id` | `string \| number \| null` | No | — |
+| `constituent_interest_level_name` | `string \| number \| null` | No | — |
+| `constituent_rating_id` | `string \| number \| null` | No | — |
+| `constituent_rating_name` | `string \| number \| null` | No | — |
+| `is_deceased` | `boolean \| number \| string \| null` | No | — |
+| `deceased_date` | `string \| number \| null` | No | — |
+| `annual_report_name` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `maiden_name` | `string \| number \| null` | No | — |
+| `nick_name` | `string \| number \| null` | No | — |
+| `spouse_nick_name` | `string \| number \| null` | No | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `alt_salutation` | `string \| number \| null` | No | — |
+| `alt_addressee` | `string \| number \| null` | No | — |
+| `honorary_name` | `string \| number \| null` | No | — |
+| `assistant_name` | `string \| number \| null` | No | — |
+| `marital_status_id` | `string \| number \| null` | No | — |
+| `marital_status_name` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `class_affiliations` | `object[] \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `street_addresses` | `object[] \| null` | No | — |
+| `web_addresses` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  class_affiliation_type_id?: string | number | null,
+  year?: number | string | null,
+  note?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id?: string | number | null,
+  relationship_type_id?: string | number | null,
+  constituent_id?: string | number | null,
+  related_constituent_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  auto_soft_credit?: boolean | number | string | null,
+  also_acknowledge?: boolean | number | string | null,
+  share_address?: number | string | null,
+  share_phone?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  email_address_type_id?: string | number | null,
+  email_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  phone_number_type_id?: string | number | null,
+  phone_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  postal_code?: string | number | null,
+  county?: string | number | null,
+  street_address_type_id?: string | number | null,
+  street_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  seasonal_from?: string | number | null,
+  seasonal_to?: string | number | null,
+  seasonal?: boolean | number | string | null,
+  lat?: number | string | null,
+  lng?: number | string | null,
+  zip5?: string | number | null,
+  verified?: boolean | number | string | null,
+  verified_on?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  web_address_type_id?: string | number | null,
+  web_address_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  display_format?: string | number | null,
+  keywords?: {
+    id?: string | number | null,
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  group_id?: string | number | null,
+  group_name?: string | number | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  is_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  membership_level_id?: string | number | null,
+  membership_level_name?: string | number | null,
+  date_start?: string | number | null,
+  finish_date?: string | number | null,
+  note?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## search
 
 `constituents.search`
@@ -1474,7 +1764,7 @@ await corsair.littlegreenlight.api.constituents.search({ name: 'brady', state: '
 
 `constituents.update`
 
-Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update.
+Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update. Keywords are added too: constituents.replaceKeywords and constituents.removeKeyword take them off.
 
 **Risk:** `write`
 
@@ -1537,7 +1827,7 @@ await corsair.littlegreenlight.api.constituents.update({
 | `phone_numbers` | `object[]` | No | Phone numbers. They are added to those there. |
 | `street_addresses` | `object[]` | No | Street addresses. They are added to those there. |
 | `web_addresses` | `object[]` | No | Web addresses. They are added to those there. |
-| `categories` | `object[]` | No | Categories with keywords. If the account is linked to Mailchimp, the category Mailchimp status decides who gets its emails: set it only when the person asked for it. |
+| `categories` | `object[]` | No | Categories with keywords. If the account is linked to Mailchimp or Constant Contact, categories decide who gets its emails: set those only when the person asked for it. |
 | `groups` | `object[]` | No | Groups. They are added to those there. |
 | `custom_attrs` | `object[]` | No | Custom attributes. |
 
@@ -1640,8 +1930,7 @@ await corsair.littlegreenlight.api.constituents.update({
   keywords: {
     name?: string,
     short_code?: string
-  }[],
-  remove_previous_keywords?: boolean
+  }[]
 }[]
 ```
 </Accordion>

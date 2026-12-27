@@ -33,6 +33,7 @@ const moment = z.union([z.iso.date(), z.iso.datetime({ offset: true })], {
 	error:
 		'Give a day such as 2026-12-01, or a time such as 2026-12-01T00:00:00Z',
 });
+const yes = z.literal(true);
 /** Terms of a search are joined with a semicolon, so one inside a value would start another term. */
 const term = z
 	.string()
@@ -945,35 +946,47 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'appeals.create': z.strictObject({
-		name: z.string().describe('Name.'),
-		campaign_id: id.optional().describe('Id from campaigns.list.'),
-		campaign_name: z
-			.string()
-			.optional()
-			.describe('Exact name from campaigns.list. Give this or the id.'),
-		description: z.string().optional().describe('Description.'),
-		date: day.optional().describe('Date.'),
-		financial_goal: amount
-			.optional()
-			.describe('Amount to raise, such as 10000.'),
-		projected_amount: amount
-			.optional()
-			.describe('Amount you expect, such as 8000.'),
-		code: z.string().optional().describe('Short code.'),
-		cost: amount.optional().describe('What it costs, such as 250.'),
-		appeal_type_id: id.optional().describe('Id from types.list.'),
-		appeal_type_name: z
-			.string()
-			.optional()
-			.describe('Exact name from types.list. Give this or the id.'),
-		is_active: z
-			.boolean()
-			.optional()
-			.describe(
-				'false closes it: it stays in reports and is no longer offered for new gifts.',
-			),
-	}),
+	'appeals.create': z
+		.strictObject({
+			name: z.string().describe('Name.'),
+			campaign_id: id.optional().describe('Id from campaigns.list.'),
+			campaign_name: z
+				.string()
+				.optional()
+				.describe('Exact name from campaigns.list. Give this or the id.'),
+			description: z.string().optional().describe('Description.'),
+			date: day.optional().describe('Date.'),
+			financial_goal: amount
+				.optional()
+				.describe('Amount to raise, such as 10000.'),
+			projected_amount: amount
+				.optional()
+				.describe('Amount you expect, such as 8000.'),
+			code: z.string().optional().describe('Short code.'),
+			cost: amount.optional().describe('What it costs, such as 250.'),
+			appeal_type_id: id.optional().describe('Id from types.list.'),
+			appeal_type_name: z
+				.string()
+				.optional()
+				.describe('Exact name from types.list. Give this or the id.'),
+			is_active: z
+				.boolean()
+				.optional()
+				.describe(
+					'false closes it: it stays in reports and is no longer offered for new gifts.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.appeal_type_id === undefined ||
+				value.appeal_type_name === undefined,
+			'Give appeal_type_id or appeal_type_name, not both',
+		),
 	'appeals.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'appeals.update': z
 		.strictObject({
@@ -1010,6 +1023,17 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.appeal_type_id === undefined ||
+				value.appeal_type_name === undefined,
+			'Give appeal_type_id or appeal_type_name, not both',
 		),
 	'appeals.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'attributes.list': z.strictObject({
@@ -1748,7 +1772,7 @@ export const littlegreenlightEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Categories with keywords. If the account is linked to Mailchimp, the category Mailchimp status decides who gets its emails: set it only when the person asked for it.',
+					'Categories with keywords. If the account is linked to Mailchimp or Constant Contact, categories decide who gets its emails: set those only when the person asked for it.',
 				),
 			groups: z
 				.array(
@@ -1787,6 +1811,18 @@ export const littlegreenlightEndpointInputSchemas = {
 			(value) =>
 				(value.is_org ? value.org_name : value.last_name) !== undefined,
 			'Give last_name for a person, or is_org and org_name for an organization',
+		)
+		.refine(
+			(value) =>
+				value.constituent_contact_type_id === undefined ||
+				value.constituent_contact_type_name === undefined,
+			'Give constituent_contact_type_id or constituent_contact_type_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.marital_status_id === undefined ||
+				value.marital_status_name === undefined,
+			'Give marital_status_id or marital_status_name, not both',
 		),
 	'constituents.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'constituents.update': z
@@ -2038,18 +2074,12 @@ export const littlegreenlightEndpointInputSchemas = {
 							)
 							.min(1)
 							.describe('Keyword Values.'),
-						remove_previous_keywords: z
-							.boolean()
-							.optional()
-							.describe(
-								'true takes away the keywords the person has in this category now.',
-							),
 					}),
 				)
 				.min(1)
 				.optional()
 				.describe(
-					'Categories with keywords. If the account is linked to Mailchimp, the category Mailchimp status decides who gets its emails: set it only when the person asked for it.',
+					'Categories with keywords. If the account is linked to Mailchimp or Constant Contact, categories decide who gets its emails: set those only when the person asked for it.',
 				),
 			groups: z
 				.array(
@@ -2088,6 +2118,18 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.constituent_contact_type_id === undefined ||
+				value.constituent_contact_type_name === undefined,
+			'Give constituent_contact_type_id or constituent_contact_type_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.marital_status_id === undefined ||
+				value.marital_status_name === undefined,
+			'Give marital_status_id or marital_status_name, not both',
 		),
 	'constituents.replaceDetails': z
 		.strictObject({
@@ -2367,6 +2409,37 @@ export const littlegreenlightEndpointInputSchemas = {
 				value.groups === undefined || value.remove_previous_groups === true,
 			'groups goes with remove_previous_groups. To add only, use constituents.update',
 		),
+	'constituents.replaceKeywords': z.strictObject({
+		id: segment.describe('Its id.'),
+		categories: z
+			.array(
+				z.strictObject({
+					name: z.string().optional().describe('Name.'),
+					key: z
+						.string()
+						.optional()
+						.describe('Key of it, a short name without spaces.'),
+					keywords: z
+						.array(
+							z.strictObject({
+								name: z.string().optional().describe('Name.'),
+								short_code: z.string().optional().describe('Short code.'),
+							}),
+						)
+						.min(1)
+						.describe('Keyword Values.'),
+					remove_previous_keywords: z
+						.boolean()
+						.describe(
+							'true: the keywords the person has in this category now are taken off.',
+						),
+				}),
+			)
+			.min(1)
+			.describe(
+				'Categories with all the keywords the person has in them afterwards. To take off the last one, use constituents.removeKeyword.',
+			),
+	}),
 	'constituents.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'contactReports.listForConstituent': z.strictObject({
 		constituent_id: segment.describe(
@@ -2385,31 +2458,38 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'contactReports.create': z.strictObject({
-		constituent_id: segment.describe(
-			'Id of the constituent, from constituents.search.',
+	'contactReports.create': z
+		.strictObject({
+			constituent_id: segment.describe(
+				'Id of the constituent, from constituents.search.',
+			),
+			name: z.string().optional().describe('Name.'),
+			contact_report_type_id: id
+				.optional()
+				.describe('Id from types.get with contact_report_types.'),
+			contact_report_type_name: z
+				.string()
+				.optional()
+				.describe(
+					'Exact name from types.get with contact_report_types. Give this or the id.',
+				),
+			original_date: day
+				.optional()
+				.describe('Day it took place, such as 2026-12-01.'),
+			text: z.string().describe('The text.'),
+			team_member: z
+				.string()
+				.optional()
+				.describe(
+					'Team member: an id or email from teamMembers.list, or first and last name.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.contact_report_type_id === undefined ||
+				value.contact_report_type_name === undefined,
+			'Give contact_report_type_id or contact_report_type_name, not both',
 		),
-		name: z.string().optional().describe('Name.'),
-		contact_report_type_id: id
-			.optional()
-			.describe('Id from types.get with contact_report_types.'),
-		contact_report_type_name: z
-			.string()
-			.optional()
-			.describe(
-				'Exact name from types.get with contact_report_types. Give this or the id.',
-			),
-		original_date: day
-			.optional()
-			.describe('Day it took place, such as 2026-12-01.'),
-		text: z.string().describe('The text.'),
-		team_member: z
-			.string()
-			.optional()
-			.describe(
-				'Team member: an id or email from teamMembers.list, or first and last name.',
-			),
-	}),
 	'contactReports.search': z
 		.strictObject({
 			original_date_from: moment
@@ -2520,6 +2600,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.contact_report_type_id === undefined ||
+				value.contact_report_type_name === undefined,
+			'Give contact_report_type_id or contact_report_type_name, not both',
 		),
 	'contactReports.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'emailAddresses.list': z.strictObject({
@@ -2605,39 +2691,51 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'events.create': z.strictObject({
-		name: z.string().describe('Name.'),
-		campaign_id: id.optional().describe('Id from campaigns.list.'),
-		campaign_name: z
-			.string()
-			.optional()
-			.describe('Exact name from campaigns.list. Give this or the id.'),
-		description: z.string().optional().describe('Description.'),
-		date: day.optional().describe('Date.'),
-		end_date: day.optional().describe('End Date.'),
-		financial_goal: amount
-			.optional()
-			.describe('Amount to raise, such as 10000.'),
-		projected_amount: amount
-			.optional()
-			.describe('Amount you expect, such as 8000.'),
-		code: z.string().optional().describe('Short code.'),
-		event_type_id: id.optional().describe('Id from types.list.'),
-		event_type_name: z
-			.string()
-			.optional()
-			.describe('Exact name from types.list. Give this or the id.'),
-		multi_attend: z
-			.boolean()
-			.optional()
-			.describe('true for an event of several days.'),
-		is_active: z
-			.boolean()
-			.optional()
-			.describe(
-				'false closes it: it stays in reports and is no longer offered for new gifts.',
-			),
-	}),
+	'events.create': z
+		.strictObject({
+			name: z.string().describe('Name.'),
+			campaign_id: id.optional().describe('Id from campaigns.list.'),
+			campaign_name: z
+				.string()
+				.optional()
+				.describe('Exact name from campaigns.list. Give this or the id.'),
+			description: z.string().optional().describe('Description.'),
+			date: day.optional().describe('Date.'),
+			end_date: day.optional().describe('End Date.'),
+			financial_goal: amount
+				.optional()
+				.describe('Amount to raise, such as 10000.'),
+			projected_amount: amount
+				.optional()
+				.describe('Amount you expect, such as 8000.'),
+			code: z.string().optional().describe('Short code.'),
+			event_type_id: id.optional().describe('Id from types.list.'),
+			event_type_name: z
+				.string()
+				.optional()
+				.describe('Exact name from types.list. Give this or the id.'),
+			multi_attend: z
+				.boolean()
+				.optional()
+				.describe('true for an event of several days.'),
+			is_active: z
+				.boolean()
+				.optional()
+				.describe(
+					'false closes it: it stays in reports and is no longer offered for new gifts.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.event_type_id === undefined ||
+				value.event_type_name === undefined,
+			'Give event_type_id or event_type_name, not both',
+		),
 	'events.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'events.update': z
 		.strictObject({
@@ -2678,6 +2776,17 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.event_type_id === undefined ||
+				value.event_type_name === undefined,
+			'Give event_type_id or event_type_name, not both',
 		),
 	'events.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'funds.list': z.strictObject({
@@ -2694,25 +2803,31 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'funds.create': z.strictObject({
-		name: z.string().describe('Name.'),
-		campaign_id: id.optional().describe('Id from campaigns.list.'),
-		campaign_name: z
-			.string()
-			.optional()
-			.describe('Exact name from campaigns.list. Give this or the id.'),
-		description: z.string().optional().describe('Description.'),
-		code: whole.optional().describe('Short code.'),
-		financial_goal: amount
-			.optional()
-			.describe('Amount to raise, such as 10000.'),
-		is_active: z
-			.boolean()
-			.optional()
-			.describe(
-				'false closes it: it stays in reports and is no longer offered for new gifts.',
-			),
-	}),
+	'funds.create': z
+		.strictObject({
+			name: z.string().describe('Name.'),
+			campaign_id: id.optional().describe('Id from campaigns.list.'),
+			campaign_name: z
+				.string()
+				.optional()
+				.describe('Exact name from campaigns.list. Give this or the id.'),
+			description: z.string().optional().describe('Description.'),
+			code: whole.optional().describe('Short code.'),
+			financial_goal: amount
+				.optional()
+				.describe('Amount to raise, such as 10000.'),
+			is_active: z
+				.boolean()
+				.optional()
+				.describe(
+					'false closes it: it stays in reports and is no longer offered for new gifts.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		),
 	'funds.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'funds.update': z
 		.strictObject({
@@ -2739,6 +2854,11 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
 		),
 	'funds.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'giftCategories.list': z.strictObject({
@@ -2960,6 +3080,41 @@ export const littlegreenlightEndpointInputSchemas = {
 			(value) =>
 				value.gift_type_id !== undefined || value.gift_type_name !== undefined,
 			'Give gift_type_id or its name',
+		)
+		.refine(
+			(value) =>
+				value.gift_type_id === undefined || value.gift_type_name === undefined,
+			'Give gift_type_id or gift_type_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.gift_category_id === undefined ||
+				value.gift_category_name === undefined,
+			'Give gift_category_id or gift_category_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		)
+		.refine(
+			(value) => value.fund_id === undefined || value.fund_name === undefined,
+			'Give fund_id or fund_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.appeal_id === undefined || value.appeal_name === undefined,
+			'Give appeal_id or appeal_name, not both',
+		)
+		.refine(
+			(value) => value.event_id === undefined || value.event_name === undefined,
+			'Give event_id or event_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.payment_type_id === undefined ||
+				value.payment_type_name === undefined,
+			'Give payment_type_id or payment_type_name, not both',
 		),
 	'gifts.search': z
 		.strictObject({
@@ -3268,6 +3423,41 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.gift_type_id === undefined || value.gift_type_name === undefined,
+			'Give gift_type_id or gift_type_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.gift_category_id === undefined ||
+				value.gift_category_name === undefined,
+			'Give gift_category_id or gift_category_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.campaign_id === undefined || value.campaign_name === undefined,
+			'Give campaign_id or campaign_name, not both',
+		)
+		.refine(
+			(value) => value.fund_id === undefined || value.fund_name === undefined,
+			'Give fund_id or fund_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.appeal_id === undefined || value.appeal_name === undefined,
+			'Give appeal_id or appeal_name, not both',
+		)
+		.refine(
+			(value) => value.event_id === undefined || value.event_name === undefined,
+			'Give event_id or event_name, not both',
+		)
+		.refine(
+			(value) =>
+				value.payment_type_id === undefined ||
+				value.payment_type_name === undefined,
+			'Give payment_type_id or payment_type_name, not both',
 		),
 	'gifts.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'groupMemberships.get': z.strictObject({ id: segment.describe('Its id.') }),
@@ -3293,6 +3483,10 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) => value.group_id === undefined || value.group_name === undefined,
+			'Give group_id or group_name, not both',
 		),
 	'groupMemberships.delete': z.strictObject({
 		id: segment.describe('Its id.'),
@@ -3334,6 +3528,10 @@ export const littlegreenlightEndpointInputSchemas = {
 		.refine(
 			(value) => value.group_id !== undefined || value.group_name !== undefined,
 			'Give group_id or its name',
+		)
+		.refine(
+			(value) => value.group_id === undefined || value.group_name === undefined,
+			'Give group_id or group_name, not both',
 		),
 	'groups.list': z.strictObject({
 		limit: z
@@ -3880,6 +4078,12 @@ export const littlegreenlightEndpointInputSchemas = {
 				value.membership_level_id !== undefined ||
 				value.membership_level_name !== undefined,
 			'Give membership_level_id or its name',
+		)
+		.refine(
+			(value) =>
+				value.membership_level_id === undefined ||
+				value.membership_level_name === undefined,
+			'Give membership_level_id or membership_level_name, not both',
 		),
 	'memberships.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'memberships.update': z
@@ -3902,6 +4106,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.membership_level_id === undefined ||
+				value.membership_level_name === undefined,
+			'Give membership_level_id or membership_level_name, not both',
 		),
 	'memberships.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'notes.listForConstituent': z.strictObject({
@@ -3921,21 +4131,29 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'notes.create': z.strictObject({
-		constituent_id: segment.describe(
-			'Id of the constituent, from constituents.search.',
-		),
-		note_type_id: id.optional().describe('Id from types.get with note_types.'),
-		note_type_name: z
-			.string()
-			.optional()
-			.describe(
-				'Exact name from types.get with note_types. Give this or the id.',
+	'notes.create': z
+		.strictObject({
+			constituent_id: segment.describe(
+				'Id of the constituent, from constituents.search.',
 			),
-		text: z.string().describe('The text.'),
-		external_id: id.optional().describe('Your own id for it.'),
-		original_date: day.describe('Day it took place, such as 2026-12-01.'),
-	}),
+			note_type_id: id
+				.optional()
+				.describe('Id from types.get with note_types.'),
+			note_type_name: z
+				.string()
+				.optional()
+				.describe(
+					'Exact name from types.get with note_types. Give this or the id.',
+				),
+			text: z.string().describe('The text.'),
+			external_id: id.optional().describe('Your own id for it.'),
+			original_date: day.describe('Day it took place, such as 2026-12-01.'),
+		})
+		.refine(
+			(value) =>
+				value.note_type_id === undefined || value.note_type_name === undefined,
+			'Give note_type_id or note_type_name, not both',
+		),
 	'notes.list': z.strictObject({
 		limit: z
 			.number()
@@ -3976,6 +4194,11 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.note_type_id === undefined || value.note_type_name === undefined,
+			'Give note_type_id or note_type_name, not both',
 		),
 	'notes.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'paymentTypes.list': z.strictObject({
@@ -4313,6 +4536,12 @@ export const littlegreenlightEndpointInputSchemas = {
 				value.volunteering_category_id !== undefined ||
 				value.volunteering_category_name !== undefined,
 			'Give volunteering_category_id or its name',
+		)
+		.refine(
+			(value) =>
+				value.volunteering_category_id === undefined ||
+				value.volunteering_category_name === undefined,
+			'Give volunteering_category_id or volunteering_category_name, not both',
 		),
 	'volunteerTimes.search': z
 		.strictObject({
@@ -4453,6 +4682,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.volunteering_category_id === undefined ||
+				value.volunteering_category_name === undefined,
+			'Give volunteering_category_id or volunteering_category_name, not both',
 		),
 	'volunteerTimes.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'webAddresses.list': z.strictObject({
@@ -4472,25 +4707,32 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'webAddresses.create': z.strictObject({
-		constituent_id: segment.describe(
-			'Id of the constituent, from constituents.search.',
-		),
-		url: z.string().describe('Web Address.'),
-		web_address_type_id: id
-			.optional()
-			.describe('Id from types.get with web_address_types.'),
-		web_address_type_name: z
-			.string()
-			.optional()
-			.describe(
-				'Exact name from types.get with web_address_types. Give this or the id.',
+	'webAddresses.create': z
+		.strictObject({
+			constituent_id: segment.describe(
+				'Id of the constituent, from constituents.search.',
 			),
-		is_preferred: z
-			.boolean()
-			.optional()
-			.describe('true makes it the one that is used first.'),
-	}),
+			url: z.string().describe('Web Address.'),
+			web_address_type_id: id
+				.optional()
+				.describe('Id from types.get with web_address_types.'),
+			web_address_type_name: z
+				.string()
+				.optional()
+				.describe(
+					'Exact name from types.get with web_address_types. Give this or the id.',
+				),
+			is_preferred: z
+				.boolean()
+				.optional()
+				.describe('true makes it the one that is used first.'),
+		})
+		.refine(
+			(value) =>
+				value.web_address_type_id === undefined ||
+				value.web_address_type_name === undefined,
+			'Give web_address_type_id or web_address_type_name, not both',
+		),
 	'webAddresses.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'webAddresses.update': z
 		.strictObject({
@@ -4514,6 +4756,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.web_address_type_id === undefined ||
+				value.web_address_type_name === undefined,
+			'Give web_address_type_id or web_address_type_name, not both',
 		),
 	'webAddresses.delete': z.strictObject({ id: segment.describe('Its id.') }),
 };
@@ -5087,6 +5335,73 @@ export const littlegreenlightEndpointOutputSchemas = {
 		custom_attrs: z.array(constituentsCustomAttrReply).nullish(),
 	}),
 	'constituents.replaceDetails': z.looseObject({
+		api_version: count.nullish(),
+		id: text,
+		external_constituent_id: text.nullish(),
+		is_org: flag.nullish(),
+		constituent_contact_type_id: text.nullish(),
+		constituent_contact_type_name: text.nullish(),
+		prefix: text.nullish(),
+		first_name: text.nullish(),
+		middle_name: text.nullish(),
+		last_name: text.nullish(),
+		suffix: text.nullish(),
+		spouse_name: text.nullish(),
+		org_name: text.nullish(),
+		job_title: text.nullish(),
+		addressee: text.nullish(),
+		salutation: text.nullish(),
+		sort_name: text.nullish(),
+		constituent_interest_level_id: text.nullish(),
+		constituent_interest_level_name: text.nullish(),
+		constituent_rating_id: text.nullish(),
+		constituent_rating_name: text.nullish(),
+		is_deceased: flag.nullish(),
+		deceased_date: text.nullish(),
+		annual_report_name: text.nullish(),
+		birthday: text.nullish(),
+		gender: text.nullish(),
+		maiden_name: text.nullish(),
+		nick_name: text.nullish(),
+		spouse_nick_name: text.nullish(),
+		date_added: text.nullish(),
+		alt_salutation: text.nullish(),
+		alt_addressee: text.nullish(),
+		honorary_name: text.nullish(),
+		assistant_name: text.nullish(),
+		marital_status_id: text.nullish(),
+		marital_status_name: text.nullish(),
+		is_anon: flag.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+		class_affiliations: z
+			.array(constituentsClassAffiliationAggregatedResponseReply)
+			.nullish(),
+		relationships: z
+			.array(constituentsConstituentRelationshipAggregatedResponseReply)
+			.nullish(),
+		email_addresses: z
+			.array(constituentsEmailAddressAggregatedResponseReply)
+			.nullish(),
+		phone_numbers: z
+			.array(constituentsPhoneNumberAggregatedResponseReply)
+			.nullish(),
+		street_addresses: z
+			.array(constituentsStreetAddressAggregatedResponseReply)
+			.nullish(),
+		web_addresses: z
+			.array(constituentsWebAddressAggregatedResponseReply)
+			.nullish(),
+		categories: z.array(constituentsCategoryReply).nullish(),
+		groups: z
+			.array(constituentsGroupMembershipAggregatedResponseReply)
+			.nullish(),
+		memberships: z
+			.array(constituentsMembershipAggregatedResponseReply)
+			.nullish(),
+		custom_attrs: z.array(constituentsCustomAttrReply).nullish(),
+	}),
+	'constituents.replaceKeywords': z.looseObject({
 		api_version: count.nullish(),
 		id: text,
 		external_constituent_id: text.nullish(),

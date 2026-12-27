@@ -27,6 +27,8 @@ type Case = {
 	response: unknown;
 	// Set when the plugin leaves something out of the reply on purpose.
 	expected?: unknown;
+	/** The least the API says it answers to this request: what is always there, and what was sent. */
+	plain?: unknown;
 	risk: string;
 };
 // wire.json is made from the API reference, not from the plugin's routes.
@@ -124,6 +126,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 	const headers = new Headers(init?.headers);
 	for (const [name, value] of Object.entries({
 		Authorization: 'Bearer fixture-key',
+		'User-Agent': 'Corsair (https://corsair.dev)',
 	}))
 		expect(headers.get(name)).toBe(value);
 	expect(headers.get('Accept')).toBe(c.accept);
@@ -209,6 +212,55 @@ it('refuses a list reply without its list', async () => {
 	expect(mock).toHaveBeenCalledTimes(lists.length);
 });
 
+it('takes no message, refusal in words or error code for a finished change', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of [
+			{ message: 'Not saved' },
+			{ message: 'Not saved', request_id: 'r1' },
+			// Only a change that needs no answer at all is done with an empty record.
+			...((routes[c.id] as Route).empty ? [] : [{}]),
+			{ status: 'rejected' },
+			{ status: 'declined', message: 'Not saved' },
+			{ code: 400, message: 'Not saved' },
+			{ status: 422 },
+		]) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error & { body?: { message: string } } = await call(
+				c.id,
+				c.args,
+			).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			// The body carries the same words, because a caller may read nothing else.
+			for (const words of [error.message, error.body?.message]) {
+				expect([c.id, body, words]).toEqual([
+					c.id,
+					body,
+					expect.stringContaining('Check the outcome before retrying.'),
+				]);
+				expect(words).not.toContain('Not saved');
+			}
+		}
+});
+
+it('takes the plain reply to exactly what was sent', async () => {
+	const changes = wire.filter((c) => c.plain);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		mock.mockResolvedValueOnce(Response.json(c.plain));
+		const words = await call(c.id, c.args).then(
+			() => 'done',
+			(e: Error) => e.message,
+		);
+		expect([c.id, words]).toEqual([c.id, 'done']);
+	}
+});
+
 it('does not take a bare false, 0 or word for a finished change', async () => {
 	const changes = wire.filter(
 		(c) =>
@@ -241,9 +293,12 @@ it('says what went wrong without repeating the reply', async () => {
 			(e: Error) => e,
 		);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, body: undefined });
+		expect(error).toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
 		expect(error!.message).toContain(words);
-		expect(error!.message).not.toContain('private');
+		expect(JSON.stringify(error) + error!.message).not.toContain('private');
 	}
 });
 
@@ -353,6 +408,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'constituents.get': ['id'],
 	'constituents.update': ['id'],
 	'constituents.replaceDetails': ['id'],
+	'constituents.replaceKeywords': ['id'],
 	'constituents.delete': ['id'],
 	'contactReports.listForConstituent': ['constituent_id'],
 	'contactReports.create': ['constituent_id'],

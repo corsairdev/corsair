@@ -307,7 +307,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update.',
+			'Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update. Keywords are added too: constituents.replaceKeywords and constituents.removeKeyword take them off.',
 	},
 	'constituents.replaceDetails': {
 		method: 'PATCH',
@@ -318,13 +318,22 @@ export const routes = {
 		description:
 			'Remove all email addresses, phone numbers, addresses, web addresses, relationships, class affiliations or groups of a constituent, and put new ones in their place. Each remove_previous value takes away every earlier entry of its kind. Read constituents.get first.',
 	},
+	'constituents.replaceKeywords': {
+		method: 'PATCH',
+		path: '/v1/constituents/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Replace the keywords a constituent has in a category. The earlier ones there are taken off. Marks such as Do not email are keywords too, so read constituents.listCategories first and send everything that stays. Take such a mark off only when the person asked for it.',
+	},
 	'constituents.delete': {
 		method: 'DELETE',
 		path: '/v1/constituents/{id}',
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a constituent with everything that belongs to them: gifts, tasks, notes, event attendance and appeals. Little Green Light keeps bulk deletions for six months. Whether one made here can be brought back is not documented.',
+			'Delete a constituent with everything that belongs to them: gifts, tasks, notes, event attendance and appeals. Little Green Light keeps bulk deletions for six months. Whether one made here can be brought back is not documented. The person stays in a linked Mailchimp audience and still gets its emails, so take them out there too.',
 	},
 	'contactReports.listForConstituent': {
 		method: 'GET',
@@ -400,7 +409,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add an email address to a constituent. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there.',
+			'Add an email address to a constituent. If the account is linked to Mailchimp or Constant Contact, a new preferred address takes the place of the old one there.',
 	},
 	'emailAddresses.get': {
 		method: 'GET',
@@ -414,7 +423,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there.',
+			'Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp or Constant Contact, a new preferred address takes the place of the old one there.',
 	},
 	'emailAddresses.delete': {
 		method: 'DELETE',
@@ -524,7 +533,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Record a gift, pledge, in-kind gift or other income of a constituent. No payment is taken. A template in ack_template_name puts an acknowledgment among the drafts, and a person sends it from there. Relationships with automatic soft credit can credit a second person.',
+			'Record a gift, pledge, in-kind gift or other income of a constituent. No payment is taken. A template in ack_template_name puts an acknowledgment among the drafts, and a person sends it from there. Relationships with automatic soft credit can credit a second person. With a tribute, a related gift is added to the honored person when they are a constituent, and a notification template puts a message to the recipient among the drafts.',
 	},
 	'gifts.search': {
 		method: 'GET',
@@ -568,7 +577,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a gift. What you leave out stays. If the gift was acknowledged or sent to QuickBooks before, check those too: the reference does not say that they follow.',
+			'Change a gift. What you leave out stays. A gift that is in QuickBooks already is not sent there again, so correct it in QuickBooks too. If it was acknowledged before, check that as well: the reference does not say that it follows.',
 	},
 	'gifts.delete': {
 		method: 'DELETE',
@@ -715,14 +724,14 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Give a constituent a keyword. If the account is linked to Mailchimp, a linked category changes there too, and the category Mailchimp status decides who gets its emails: change that one only when the person asked for it.',
+			'Give a constituent a keyword. If the account is linked to Mailchimp or Constant Contact, a linked category changes there too, and the category Mailchimp status decides who gets its emails: change that one only when the person asked for it. The keyword Do not email does not unsubscribe the person in Mailchimp: do that there.',
 	},
 	'constituents.removeKeyword': {
 		method: 'DELETE',
 		path: '/v1/constituents/{constituent_id}/keywords/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Take a keyword off a constituent. The keyword itself stays. If the account is linked to Mailchimp, a linked category changes there too.',
+			'Take a keyword off a constituent. The keyword itself stays. Marks such as Do not email are keywords too: take one off only when the person asked for it. If the account is linked to Mailchimp or Constant Contact, a linked category changes there too.',
 	},
 	'keywords.get': {
 		method: 'GET',

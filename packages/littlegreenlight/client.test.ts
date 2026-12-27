@@ -137,6 +137,39 @@ test('an ordinary change of a constituent removes nothing', async () => {
 	expect(endpointMeta['constituents.update']).toMatchObject({
 		riskLevel: 'write',
 	});
+	// A mark such as "Do not email" is a keyword, so taking keywords off is no ordinary change either.
+	const tags = {
+		name: 'Communication tags',
+		keywords: [{ name: 'Do not email' }],
+	};
+	expect(takes('constituents.update', { id: 1, categories: [tags] })).toBe(
+		true,
+	);
+	expect(
+		takes('constituents.update', {
+			id: 1,
+			categories: [{ ...tags, remove_previous_keywords: true }],
+		}),
+	).toBe(false);
+	expect(
+		takes('constituents.replaceKeywords', {
+			id: 1,
+			categories: [{ ...tags, remove_previous_keywords: true }],
+		}),
+	).toBe(true);
+	expect(
+		takes('constituents.replaceKeywords', { id: 1, categories: [tags] }),
+	).toBe(false);
+	expect(takes('constituents.replaceKeywords', { id: 1, categories: [] })).toBe(
+		false,
+	);
+	for (const id of [
+		'constituents.replaceKeywords',
+		'constituents.removeKeyword',
+	] as const) {
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+		expect(endpointMeta[id].description).toContain('Do not email');
+	}
 });
 
 test('a gift goes to QuickBooks only when asked', async () => {
@@ -157,6 +190,11 @@ test('a gift goes to QuickBooks only when asked', async () => {
 	expect(sent().body).toEqual({ note: 'Thanks' });
 	const { gift_type_name: _, ...untyped } = gift;
 	expect(takes('gifts.create', untyped)).toBe(false);
+	expect(takes('gifts.create', { ...untyped, gift_type_id: 1 })).toBe(true);
+	expect(takes('gifts.create', { ...gift, gift_type_id: 1 })).toBe(false);
+	expect(
+		takes('gifts.update', { id: 1, fund_id: 3, fund_name: 'Library' }),
+	).toBe(false);
 	expect(takes('gifts.create', { ...gift, received_amount: 'much' })).toBe(
 		false,
 	);
