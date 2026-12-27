@@ -66,6 +66,14 @@ const couponAction = z
 	.describe(
 		'When the code is given out: map_review after a review, map_share after sharing one, map_review_share after both.',
 	);
+// Some fields take a day, a time, or a time without an offset.
+const dayOrTime = z
+	.string()
+	.regex(
+		/^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?$/,
+		'Use a date such as 2027-01-31 or 2027-01-31T09:00:00',
+	)
+	.refine(exists, 'Use a date that exists');
 // With page_info Yotpo takes nothing beside it but the limit.
 // Yotpo takes several IDs as one text with commas.
 const ownId = identifier.refine(
@@ -78,8 +86,12 @@ type Page = {
 	external_ids?: z.infer<typeof identifier>[];
 	handles?: string[];
 };
+// The IDs in the address belong to the list itself, so they stay.
 const firstPageOnly = ({ page_info: next, limit: _, ...filters }: Page) =>
-	next === undefined || Object.values(filters).every((x) => x === undefined);
+	next === undefined ||
+	Object.entries(filters).every(
+		([name, x]) => x === undefined || /^yotpo_\w+_id$/.test(name),
+	);
 const idsAlone = ({ limit, external_ids: ids, handles }: Page) =>
 	limit === undefined || (ids === undefined && handles === undefined);
 // The groups come from the reference. The names in them are the store's own.
@@ -106,7 +118,10 @@ const oneShopper = (names: string[]) => (v: object) =>
 
 const productsListInput = z
 	.strictObject({
-		page_info: z.string().optional().describe('Encoded page info.'),
+		page_info: z
+			.string()
+			.optional()
+			.describe('next_page_info of the reply before.'),
 		limit: z
 			.number()
 			.int()
@@ -384,7 +399,10 @@ const variantsListInput = z
 		yotpo_product_id: segment.describe(
 			'The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint.',
 		),
-		page_info: z.string().optional().describe('Encoded page info.'),
+		page_info: z
+			.string()
+			.optional()
+			.describe('next_page_info of the reply before.'),
 		limit: z
 			.number()
 			.int()
@@ -646,7 +664,10 @@ const variantsUpdateInput = z.strictObject({
 });
 const collectionsListInput = z
 	.strictObject({
-		page_info: z.string().optional().describe('Encoded page info.'),
+		page_info: z
+			.string()
+			.optional()
+			.describe('next_page_info of the reply before.'),
 		limit: z
 			.number()
 			.int()
@@ -683,7 +704,10 @@ const collectionsListForProductInput = z.strictObject({
 	yotpo_product_id: segment.describe(
 		'The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint.',
 	),
-	page_info: z.string().optional().describe('Encoded page info.'),
+	page_info: z
+		.string()
+		.optional()
+		.describe('next_page_info of the reply before.'),
 	limit: z
 		.number()
 		.int()
@@ -698,7 +722,10 @@ const collectionsListProductsInput = z.strictObject({
 	yotpo_collection_id: segment.describe(
 		'The Yotpo ID for the collection. This ID is created automatically upon creation of the collection. You can find it by using the Retrieve endpoint.',
 	),
-	page_info: z.string().optional().describe('Encoded page info.'),
+	page_info: z
+		.string()
+		.optional()
+		.describe('next_page_info of the reply before.'),
 	limit: z
 		.number()
 		.int()
@@ -763,7 +790,10 @@ const collectionsRemoveProductInput = z.strictObject({
 });
 const ordersListInput = z
 	.strictObject({
-		page_info: z.string().optional().describe('Encoded page info.'),
+		page_info: z
+			.string()
+			.optional()
+			.describe('next_page_info of the reply before.'),
 		limit: z
 			.number()
 			.int()
@@ -2244,7 +2274,10 @@ const fulfillmentsListInput = z
 		yotpo_order_id: segment.describe(
 			'The Yotpo ID for the order. This ID is created automatically upon creation of the order. You can find it by using the Retrieve endpoint.',
 		),
-		page_info: z.string().optional().describe('Encoded page info.'),
+		page_info: z
+			.string()
+			.optional()
+			.describe('next_page_info of the reply before.'),
 		limit: z
 			.number()
 			.int()
@@ -2426,7 +2459,10 @@ const fulfillmentsUpdateInput = z.strictObject({
 });
 const customersListInput = z
 	.strictObject({
-		page_info: z.string().optional().describe('Encoded page info.'),
+		page_info: z
+			.string()
+			.optional()
+			.describe('next_page_info of the reply before.'),
 		limit: z
 			.number()
 			.int()
@@ -2450,12 +2486,7 @@ const customersListInput = z
 			.describe(
 				'Flag for Yotpo product information to be included in the response. Choose one or several of the following: reviews, loyalty, or all. For example "loyalty". Defaults to "all".',
 			),
-		email: z
-			.string()
-			.optional()
-			.describe(
-				'The customer’s email address. Special characters should be encoded.',
-			),
+		email: z.string().optional().describe('The customer’s email address.'),
 		phone_number: z
 			.string()
 			.optional()
@@ -3107,7 +3138,7 @@ const reviewsGetFilterValuesInput = z.strictObject({
 		'The product’s unique identifier e.g. product ID',
 	),
 	order_metadata_fields: metadataFields.describe(
-		'The properties to return, as a URL-encoded JSON object. Each key is a property group and each value is an array of property names. For example: `{"order_product_properties":["color","size"],"customer_properties":["country"]}`. If you leave it out, `orders` is `null`. Invalid JSON returns `400`.',
+		'The properties to return, as an object. Each key is a property group and each value is an array of property names. For example: `{"order_product_properties":["color","size"],"customer_properties":["country"]}`. If you leave it out, `orders` is `null`. Invalid JSON returns `400`.',
 	),
 });
 const reviewsGetSummaryInput = z.strictObject({
@@ -3163,9 +3194,7 @@ const storefrontListProductReviewsInput = z.strictObject({
 		.min(1)
 		.max(150)
 		.optional()
-		.describe(
-			'Number of results per page. Default: 5. Values above 150 are capped at 150 without an error; `pagination.perPage` in the response shows the value used.',
-		),
+		.describe('Number of results per page. Default: 5. At most 150.'),
 	sort: z
 		.enum([
 			'smart',
@@ -3209,9 +3238,7 @@ const storefrontSearchProductReviewsInput = z.strictObject({
 		.min(1)
 		.max(150)
 		.optional()
-		.describe(
-			'Number of results per page. Default: 5. Values above 150 are capped at 150 without an error; `pagination.perPage` in the response shows the value used.',
-		),
+		.describe('Number of results per page. Default: 5. At most 150.'),
 	sort: z
 		.enum([
 			'smart',
@@ -3357,9 +3384,7 @@ const storefrontListStoreReviewsInput = z.strictObject({
 		.min(1)
 		.max(150)
 		.optional()
-		.describe(
-			'Number of results per page. Default: 5. Values above 150 are capped at 150 without an error; `pagination.perPage` in the response shows the value used.',
-		),
+		.describe('Number of results per page. Default: 5. At most 150.'),
 	sort: z
 		.enum([
 			'smart',
@@ -3400,9 +3425,7 @@ const storefrontSearchStoreReviewsInput = z.strictObject({
 		.min(1)
 		.max(150)
 		.optional()
-		.describe(
-			'Number of results per page. Default: 5. Values above 150 are capped at 150 without an error; `pagination.perPage` in the response shows the value used.',
-		),
+		.describe('Number of results per page. Default: 5. At most 150.'),
 	sort: z
 		.enum([
 			'smart',
@@ -3630,9 +3653,7 @@ const storefrontListReviewMediaInput = z.strictObject({
 		.min(1)
 		.max(150)
 		.optional()
-		.describe(
-			'Number of results per page. Default: 5. Values above 150 are capped at 150 without an error; `pagination.perPage` in the response shows the value used.',
-		),
+		.describe('Number of results per page. Default: 5. At most 150.'),
 });
 const storefrontMakeRichSnippetInput = z.strictObject({
 	productId: segment.describe(
@@ -3748,7 +3769,7 @@ const questionsListAnsweredInput = z.strictObject({
 		.min(1)
 		.max(150)
 		.optional()
-		.describe('Results per page. Values above 150 are capped at 150.'),
+		.describe('Results per page. At most 150.'),
 });
 const questionsCreateInput = z.strictObject({
 	body: z.strictObject({
@@ -3920,12 +3941,12 @@ const mediaListForProductInput = z.strictObject({
 		.describe(
 			'The number of results to return per page. Maximum 100 per page. The default is 10.',
 		),
-	from_date: moment
+	from_date: dayOrTime
 		.optional()
 		.describe(
 			'Filter images updated on or after this date. Format: 2022-01-01 or 2022-01-01T00:00:00. Results are sorted by updated_at ascending. Can be used alone, with to_date, or omitted. Returns 400 Bad Request if date format is invalid or if from_date is after to_date.',
 		),
-	to_date: moment
+	to_date: dayOrTime
 		.optional()
 		.describe(
 			'Filter images updated on or before this date. Format: 2022-01-01 or 2022-01-01T00:00:00. Results are sorted by updated_at ascending. Can be used alone, with from_date, or omitted. Returns 400 Bad Request if date format is invalid or if from_date is after to_date.',
@@ -4084,9 +4105,7 @@ const emailsResubscribeInput = z.strictObject({
 	}),
 });
 const reviewPagesGetUrlInput = z.strictObject({
-	product_id: segment.describe(
-		'The product id you want to get the URL for (leave blank for site reviews)',
-	),
+	product_id: segment.describe('The product id you want to get the URL for'),
 });
 const reviewPagesCheckSubdomainInput = z.strictObject({
 	subdomain: segment.describe(
@@ -4099,16 +4118,14 @@ const privacyCheckInput = z.strictObject({
 		.string()
 		.min(1)
 		.describe(
-			'Check if data exists for the user associated with this email address. URL-encode the value (for example `+` as `%2B`).',
+			'Check if data exists for the user associated with this email address.',
 		),
 });
 const privacyEmailShopperDataInput = z.strictObject({
 	email: z
 		.string()
 		.min(1)
-		.describe(
-			'The email address of the user you want to retrieve data about. URL-encode the value (for example `+` as `%2B`).',
-		),
+		.describe('The email address of the user you want to retrieve data about.'),
 });
 const privacyEraseShopperInput = z.strictObject({
 	body: z.strictObject({
@@ -4343,7 +4360,7 @@ const loyaltyCustomersSaveInput = z.strictObject({
 			.describe(
 				'Whether the customer has an account with the eCommerce platform.',
 			),
-		platform_account_created_at: day
+		platform_account_created_at: dayOrTime
 			.optional()
 			.describe(
 				'Date and time when the customer created an account with your store. The parameter can can be date only, or include the exact time as well.',
@@ -4365,7 +4382,7 @@ const loyaltyCustomersSaveInput = z.strictObject({
 			.describe(
 				'A comma separated list of tags (or collections) this customer belongs to. Note: This will overwrite existing tags.',
 			),
-		opted_in_at: day
+		opted_in_at: dayOrTime
 			.optional()
 			.describe(
 				'Date and time when the customer was opted in to the loyalty program.',
@@ -5014,7 +5031,7 @@ const loyaltyRewardsListIssuedInput = z
 			.min(1)
 			.optional()
 			.describe(
-				'Number of records per page: a whole number of 1 or more. Defaults to 20. Values above 500 are capped at 500. A value of 0, a negative number or a non-whole number returns 400.',
+				'Number of records per page: a whole number of 1 or more. Defaults to 20. At most 500. A value of 0, a negative number or a non-whole number returns 400.',
 			),
 		customer_email: z
 			.string()

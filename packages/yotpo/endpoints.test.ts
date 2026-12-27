@@ -119,14 +119,20 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Authorization')).toBeNull();
 	expect(headers.get('Accept')).toBe(c.accept ?? 'application/json');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' || byId[c.id]!.form ? null : 'application/json',
+		c.method === 'GET' || byId[c.id]!.form || byId[c.id]!.files
+			? null
+			: byId[c.id]!.urlencoded
+				? 'application/x-www-form-urlencoded'
+				: 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
 	const sent =
 		init?.body instanceof FormData
 			? Object.fromEntries(init.body)
-			: init?.body && JSON.parse(String(init.body));
+			: byId[c.id]!.urlencoded
+				? Object.fromEntries(new URLSearchParams(String(init?.body)))
+				: init?.body && JSON.parse(String(init.body));
 	expect(sent ?? undefined).toEqual(c.body);
 });
 
@@ -236,7 +242,11 @@ it('does not take an empty answer or a refused token for a working sign-in', asy
 });
 it('never reports a finished change as failed', async () => {
 	const change = cases.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
+		(c) =>
+			byId[c.id]!.riskLevel !== 'read' &&
+			!byId[c.id]!.empty &&
+			!byId[c.id]!.says &&
+			!c.before,
 	)!;
 	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
@@ -309,13 +319,17 @@ it('keeps a saved record whose own status is a failure', async () => {
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'products.create',
 	'products.update',
+	'variants.create',
 	'variants.update',
+	'collections.create',
 	'orders.create',
 	'orders.update',
 	'orders.record',
 	'fulfillments.create',
 	'fulfillments.update',
+	'customers.save',
 	'reviews.create',
 	'reviews.addImages',
 	'reviews.addMetadata',
@@ -722,6 +736,15 @@ it('shows the host of a webhook address only, and does not save a hidden one', a
 			call('webhookTargets.create', { body: { webhook_target: { url: bad } } }),
 		).rejects.toThrow('body.webhook_target.url');
 	expect(spy).toHaveBeenCalledTimes(6);
+});
+it('takes success false for a refusal, whatever the code beside it says', async () => {
+	const c = cases.find((x) => x.id === 'reviews.addImages')!;
+	mock().mockResolvedValueOnce(
+		Response.json({ code: 200, success: false, message: 'private' }),
+	);
+	const error = await refusal(c);
+	expect(error.message).toContain('reviews.addImages failed with');
+	expect(error.message).not.toContain('private');
 });
 it('leaves the end of a tier out only when it is null on purpose', async () => {
 	const c = cases.find((x) => x.id === 'loyaltyTiers.assign')!;

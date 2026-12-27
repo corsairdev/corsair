@@ -13,7 +13,7 @@ pnpm add @corsair-dev/yotpo
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `collections.addProduct` | `yotpo.api.collections.addProduct` | `write` | Add a product to a collection, by your own product ID. |
-| `collections.create` | `yotpo.api.collections.create` | `write` | Create a product collection in Yotpo. Yotpo has no way to delete it again. |
+| `collections.create` | `yotpo.api.collections.create` | `destructive` | Create a product collection in Yotpo. Yotpo has no way to delete it again. |
 | `collections.list` | `yotpo.api.collections.list` | `read` | List the product collections. |
 | `collections.listForProduct` | `yotpo.api.collections.listForProduct` | `read` | List the collections a product is in. |
 | `collections.listProducts` | `yotpo.api.collections.listProducts` | `read` | List the products in a collection. |
@@ -23,13 +23,13 @@ pnpm add @corsair-dev/yotpo
 | `coupons.list` | `yotpo.api.coupons.list` | `read` | List the coupon codes that are ready for review request emails. Whoever has a code can use it. |
 | `coupons.upload` | `yotpo.api.coupons.upload` | `destructive` | Add up to 1,000 coupon codes that Yotpo gives to customers who write or share a review. The reply counts the codes it did not take. |
 | `customers.list` | `yotpo.api.customers.list` | `read` | List the customers Yotpo has for the store, or find one by email, phone number or your own customer ID. A new customer shows up after about a minute. |
-| `customers.save` | `yotpo.api.customers.save` | `write` | Create a customer, or change the one that has this external_id or email already. Give one of the two: a phone number alone is refused. The API has no way to delete a customer. The account's automations may message the customer. |
+| `customers.save` | `yotpo.api.customers.save` | `destructive` | Create a customer, or change the one that has this external_id or email already. Give one of the two: a phone number alone is refused. The API has no way to delete a customer. The account's automations may message the customer. |
 | `emails.resubscribe` | `yotpo.api.emails.resubscribe` | `destructive` | Send some kinds of Yotpo emails to these addresses again. People who unsubscribed themselves stay out. Only do this for people who agreed to it. |
 | `emails.unsubscribe` | `yotpo.api.emails.unsubscribe` | `destructive` | Stop some kinds of Yotpo emails to these addresses. Yotpo suggests 150 addresses in one call. With validate_data the reply lists the addresses it did not take. |
-| `fulfillments.create` | `yotpo.api.fulfillments.create` | `destructive` | Record that items of an order were sent. With the status success, Yotpo can email the customer a review request. |
+| `fulfillments.create` | `yotpo.api.fulfillments.create` | `destructive` | Record that items of an order were sent. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update. |
 | `fulfillments.get` | `yotpo.api.fulfillments.get` | `read` | Read one fulfillment of an order. |
 | `fulfillments.list` | `yotpo.api.fulfillments.list` | `read` | List the fulfillments of an order. |
-| `fulfillments.update` | `yotpo.api.fulfillments.update` | `destructive` | Change the status, date or shipment details of a fulfillment. With the status success, Yotpo can email the customer a review request. |
+| `fulfillments.update` | `yotpo.api.fulfillments.update` | `destructive` | Change the status, date or shipment details of a fulfillment. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update. |
 | `loyaltyCampaigns.getLimited` | `yotpo.api.loyaltyCampaigns.getLimited` | `read` | Read one points campaign with an end, with the state of its customer list. |
 | `loyaltyCampaigns.list` | `yotpo.api.loyaltyCampaigns.list` | `read` | List the ways customers can earn points now. with_status shows how far one customer is, and needs customer_email or customer_id. |
 | `loyaltyCampaigns.listLimited` | `yotpo.api.loyaltyCampaigns.listLimited` | `read` | List the points campaigns with an end, such as double points for a weekend. The first page is 0. |
@@ -79,7 +79,7 @@ pnpm add @corsair-dev/yotpo
 | `privacy.check` | `yotpo.api.privacy.check` | `read` | Check whether Yotpo Reviews has data about an email address. Loyalty is not looked at: use loyaltyPrivacy.check. |
 | `privacy.emailShopperData` | `yotpo.api.privacy.emailShopperData` | `destructive` | Have Yotpo collect the reviews, questions, orders and photos of a person and email them as a file to the address of the store's Yotpo account. The file is not returned here. Loyalty data is not in it. |
 | `privacy.eraseShopper` | `yotpo.api.privacy.eraseShopper` | `destructive` | Erase the personal data of up to 100 people in Yotpo Reviews, for good. About a day later their Loyalty records are made anonymous too. unpublish true also takes their reviews off the site. all_stores true does it in every store of the organization. Wait 5 minutes between calls. |
-| `products.create` | `yotpo.api.products.create` | `write` | Add a product to the catalog that Yotpo keeps. Yotpo has no way to delete it again, only to mark it as discontinued. An external_id that is in use is refused. It does not add anything to the shop itself. |
+| `products.create` | `yotpo.api.products.create` | `destructive` | Add a product to the catalog that Yotpo keeps. Yotpo has no way to delete it again, only to mark it as discontinued. An external_id that is in use is refused. It does not add anything to the shop itself. |
 | `products.get` | `yotpo.api.products.get` | `read` | Read one product by its Yotpo ID. |
 | `products.list` | `yotpo.api.products.list` | `read` | List the products Yotpo has for the store. Filter by your own product IDs to find the Yotpo ID that an update needs. |
 | `products.update` | `yotpo.api.products.update` | `destructive` | Change a product in the catalog that Yotpo keeps. Fields you leave out stay. A new group_name makes the product share its reviews with that group, and an empty one takes it out. A product that is discontinued or on the blocklist gets no review requests and leaves the widgets. The shop itself is not changed. |
@@ -132,7 +132,7 @@ pnpm add @corsair-dev/yotpo
 | `storefront.searchProductReviews` | `yotpo.api.storefront.searchProductReviews` | `read` | Search the published reviews of a product by text, stars, topic, country or other filters. This is what shoppers see, up to 3 hours old. A product ID that Yotpo does not know gives an empty result, not an error. |
 | `storefront.searchStoreReviews` | `yotpo.api.storefront.searchStoreReviews` | `read` | Search all published reviews of the store by text, stars, topic, country or other filters. This is what shoppers see, up to 3 hours old. |
 | `syndication.listRetailers` | `yotpo.api.syndication.listRetailers` | `read` | List the retailers that reviews are passed on to, such as Target or Walmart, with their status. |
-| `variants.create` | `yotpo.api.variants.create` | `write` | Add a variant, such as a colour or size, to a product in the Yotpo catalog. Yotpo has no way to delete it again. |
+| `variants.create` | `yotpo.api.variants.create` | `destructive` | Add a variant, such as a colour or size, to a product in the Yotpo catalog. Yotpo has no way to delete it again. |
 | `variants.get` | `yotpo.api.variants.get` | `read` | Read one variant of a product. |
 | `variants.list` | `yotpo.api.variants.list` | `read` | List the variants of a product. |
 | `variants.update` | `yotpo.api.variants.update` | `destructive` | Change a variant in the Yotpo catalog. Fields you leave out stay. A discontinued variant gets no review requests and leaves the widgets. |

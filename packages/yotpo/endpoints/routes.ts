@@ -37,7 +37,7 @@ export type Route = {
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields. */
 	tells?: readonly string[];
-	/** What a finished change answers: a field by its path, and its value. One of them is enough. */
+	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
 	/** The list a finished delete answers with, empty or not. */
 	emptied?: string;
@@ -48,6 +48,10 @@ export type Route = {
 		id?: string;
 		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
 	};
+	/** Fields of the body that hold a file. The body goes out as a multipart form. */
+	files?: readonly string[];
+	/** The body goes out as application/x-www-form-urlencoded. Lists are joined by commas. */
+	urlencoded?: true;
 	/** Public data goes out without a key, and loyalty calls take the key of that
 	 * program. All others use the access token of the store. */
 	auth?: 'none' | 'loyalty';
@@ -56,8 +60,10 @@ export type Route = {
 	appQuery?: 'app_key';
 	/** Fields where null means that there is none. They are left out of the request. */
 	nullOut?: readonly string[];
-	/** The reply is a file. It comes back as base64 with its type and size. */
+	/** The reply is a file. */
 	binary?: true;
+	/** The name of that file when the vendor gives none. */
+	filename?: string;
 };
 
 export const routes = {
@@ -81,7 +87,7 @@ export const routes = {
 		method: 'POST',
 		path: '/core/v3/stores/:store/products',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add a product to the catalog that Yotpo keeps. Yotpo has no way to delete it again, only to mark it as discontinued. An external_id that is in use is refused. It does not add anything to the shop itself.',
 		tells: ['product'],
@@ -114,7 +120,7 @@ export const routes = {
 		method: 'POST',
 		path: '/core/v3/stores/:store/products/{yotpo_product_id}/variants',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add a variant, such as a colour or size, to a product in the Yotpo catalog. Yotpo has no way to delete it again.',
 		tells: ['variant'],
@@ -154,7 +160,7 @@ export const routes = {
 		method: 'POST',
 		path: '/core/v3/stores/:store/collections',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a product collection in Yotpo. Yotpo has no way to delete it again.',
 		tells: ['collection'],
@@ -254,7 +260,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record that items of an order were sent. With the status success, Yotpo can email the customer a review request.',
+			'Record that items of an order were sent. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update.',
 		tells: ['fulfillment'],
 	},
 	'fulfillments.update': {
@@ -263,7 +269,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the status, date or shipment details of a fulfillment. With the status success, Yotpo can email the customer a review request.',
+			'Change the status, date or shipment details of a fulfillment. With the status success, Yotpo can email the customer a review request. To record one without an email, first set custom_properties.suppress_review_request to "true" on its order with orders.update.',
 		empty: true,
 	},
 	'customers.list': {
@@ -287,7 +293,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/core/v3/stores/:store/customers',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Create a customer, or change the one that has this external_id or email already. Give one of the two: a phone number alone is refused. The API has no way to delete a customer. The account's automations may message the customer.",
 		empty: true,

@@ -102,6 +102,7 @@ function codeOf(value: object) {
 }
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if ('success' in value && value.success === false) return true;
 	const code = codeOf(value);
 	// A code below 400 is a yes, also when some rows are listed under errors.
 	if (code) return code >= 400;
@@ -124,7 +125,10 @@ function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
 				found && typeof found === 'object'
 					? Reflect.get(found, name)
 					: undefined;
-		return typeof found !== 'object' && String(found).toLowerCase() === word;
+		return (
+			typeof found !== 'object' &&
+			word.split('|').includes(String(found).toLowerCase())
+		);
 	});
 }
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
@@ -334,12 +338,6 @@ export async function send(
 	try {
 		if (route.binary && response.ok) {
 			if (!bytes.length) throw new Error('empty');
-			value = {
-				contentType:
-					response.headers.get('content-type') ?? 'application/octet-stream',
-				size: bytes.length,
-				base64: bytes.toString('base64'),
-			};
 		} else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
