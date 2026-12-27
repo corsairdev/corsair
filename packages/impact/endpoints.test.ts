@@ -326,8 +326,9 @@ it('takes only the documented answer to a change for done', async () => {
 		if (empty) words.push('false', '0', '["x"]');
 		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
 		// The same inside the frame that the documented reply comes in.
+		// What stands under errors is a refusal of its own kind.
 		for (const [frame, inside] of Object.entries(c.response ?? {}))
-			if (inside && typeof inside === 'object')
+			if (frame !== 'errors' && inside && typeof inside === 'object')
 				for (const word of [
 					...(mayBeEmpty ? [] : [{}]),
 					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
@@ -833,12 +834,31 @@ it('takes a code pattern only when it is narrow', async () => {
 				Type,
 			},
 		});
-	for (const wide of ['.*', '', '[A-Z]+', '\\d+', 'SUMMER|', 'SUMMER(', '^.'])
+	for (const wide of [
+		'.*',
+		'',
+		'[A-Z]+',
+		'\\d+',
+		'\\d{6}',
+		'[A-Z]{1,20}',
+		'SUMMER|',
+		'SUMMER|[A-Z]{6}',
+		'SUMMER(',
+		'^.',
+		'SU',
+		'SUMMER.*',
+		'SUMMER' + '0'.repeat(200),
+	])
 		await expect(code(wide)).rejects.toThrow('body.Code');
 	expect(spy).not.toHaveBeenCalled();
-	await code('SUMMER[0-9]{2}');
+	// Run as a pattern, this one takes minutes.
+	const started = Date.now();
+	await expect(code('^(?:.?){60}Y$')).rejects.toThrow('body.Code');
+	expect(Date.now() - started).toBeLessThan(1000);
+	for (const fine of ['SUMMER[0-9]{2}', '^SPRING\\d{1,3}$', 'SUMMER|WINTER-24'])
+		await code(fine);
 	await code('.*', 'LI');
-	expect(spy).toHaveBeenCalledTimes(2);
+	expect(spy).toHaveBeenCalledTimes(4);
 });
 it('names the fields in the error shape of impact.com, also inside a 200', async () => {
 	const body = {

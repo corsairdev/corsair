@@ -21,9 +21,12 @@ beforeEach(() => {
 
 afterEach(() => {
 	// A mocked fetch takes requests that the real one refuses, such as a GET with a body.
-	for (const [url, init] of globalThis.fetch.mock?.calls ?? [])
-		new Request(url, init);
-	jest.restoreAllMocks();
-	globalThis.fetch = nativeFetch;
+	try {
+		for (const [url, init] of globalThis.fetch.mock?.calls ?? [])
+			new Request(url, init);
+	} finally {
+		jest.restoreAllMocks();
+		globalThis.fetch = nativeFetch;
+	}
 	if (unexpectedFetch) throw unexpectedFetch;
 });

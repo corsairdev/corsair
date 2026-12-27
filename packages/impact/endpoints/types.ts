@@ -141,18 +141,22 @@ const filters = z
 	.describe(
 		'Filters by the names that reports.describe lists, such as {"START_DATE":"2027-01-01","END_DATE":"2027-01-31"}.',
 	);
-// A pattern that also matches these would give one partner the credit for every order.
-const ANY = ['', 'ZQXKWVJ', 'zqxkwvj', '48219370', 'ZQ7X-4KW_9'];
-const narrow = (pattern: string) => {
-	try {
-		const code = new RegExp(pattern);
-		return !ANY.some((other) => code.test(other));
-	} catch {
-		return false;
-	}
-};
+// A pattern that is too wide gives one partner the credit for every order. It is
+// looked at, never run: a pattern of somebody else's can take minutes. Each part
+// between | is made of plain characters, sets such as [0-9] and \d with a count, and
+// has at least 3 plain characters.
+const SET = /(?:\[[A-Za-z\d-]+\]|\\d)(?:\{\d{1,2}(?:,\d{1,2})?\})?/g;
+const narrow = (pattern: string) =>
+	pattern.length <= 200 &&
+	pattern
+		.split('|')
+		.every((part) =>
+			/^[\w-]{3,}$/.test(
+				part.replace(/^\^/, '').replace(/\$$/, '').replace(SET, ''),
+			),
+		);
 const BROAD =
-	'As a regular expression this matches codes of others too, or is not valid. Write the code itself with Type LI, or a pattern such as SUMMER[0-9]{2}';
+	'This pattern can match codes of others. Give the code itself with LI, or a pattern of at least 3 plain characters with sets such as [0-9]{2}, like SUMMER[0-9]{2}';
 // RESET takes earlier corrections back and has no operation here.
 const reasonCode = z
 	.string()
