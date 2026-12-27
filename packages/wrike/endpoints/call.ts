@@ -17,6 +17,7 @@ type SignIn = {
 	keys?: {
 		get_host?: () => Promise<string | null>;
 		set_host?: (host: string) => Promise<void>;
+		get_access_token?: () => Promise<string | null>;
 	};
 	_refreshAuth?: () => Promise<string>;
 };
@@ -82,7 +83,9 @@ async function sendToAccount(
 		if (!signIn || !isRefused(error)) throw error;
 		const found = await findBase(ctx.key, base);
 		if (!found) throw error;
-		await signIn.keys?.set_host?.(new URL(found).hostname);
+		// Someone may have signed in again meanwhile, on another host. Theirs stays.
+		if ((await signIn.keys?.get_access_token?.()) === ctx.key)
+			await signIn.keys?.set_host?.(new URL(found).hostname);
 		return makeWrikeRequest(ctx.key, request, found);
 	}
 }

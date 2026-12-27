@@ -214,6 +214,19 @@ describe.each(MODES)('%s', (authType) => {
 		expect(calls.map((call) => call.url.host)).toEqual(['app-eu.wrike.com']);
 	});
 
+	it('keeps the host of a newer sign-in that lands while it looks for the old one', async () => {
+		const { api, keys } = await signIn(authType);
+		wire(renewals(), async ({ url }) => {
+			if (url.pathname.endsWith('/account')) {
+				await keys.set_access_token('newer');
+				await keys.set_host('app-us2.wrike.com');
+			}
+			return url.host === 'app-eu.wrike.com' ? tasks() : refused();
+		});
+		await api.tasks.list({});
+		expect(await keys.get_host()).toBe('app-us2.wrike.com');
+	});
+
 	it.each(['GET', 'POST'])(
 		'renews once after a 401 on a %s and stays on the same host',
 		async (method) => {
