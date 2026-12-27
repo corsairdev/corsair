@@ -24,8 +24,15 @@ connect:
 overviewNote: '**One key, one project.** A key belongs to the project where you made it, under Settings, then API Keys. Give it the scope that fits: read-only, editor or admin.
 
 
-  **Work on a branch.** `stable` is what your readers see. Create a branch such as `2.0_new-guide` with `branches.create`, write there, and let somebody review and merge it
-  in ReadMe. The API has no merge. Changelogs, the glossary, images, fonts and project settings have no branches, so they change for everybody at once.
+  **Work on a branch, where your plan has them.** `stable` is what your readers see. The free plan has no branches, so there every edit is live at once. With branches, create
+  one such as `2.0_new-guide` with `branches.create`, write there, and let somebody review and merge it in ReadMe. The API has no merge. Changelogs, the glossary, images, fonts
+  and project settings have no branches, so they change for everybody at once. `branches.delete` takes a branch and `branches.deleteVersion` a whole version.
+
+
+  **Publishing a page can publish the pages below it.** `pages.update` with `privacy.view` asks whether they change too, and how many they are.
+
+
+  **With bi-directional sync,** ReadMe "pushes commits directly to your synced branches" in your Git repository. Expect that for changes from here too.
 
 
   **Find before you change.** `search.query` finds a page by its words. `categories.list` and `categories.listPages` show the whole sidebar. A page needs the `uri` of its category,
@@ -153,6 +160,10 @@ apiExamples:
   branches.delete:
     args:
       branch: 2.0_new-guide
+      require_no_changes: true
+  branches.deleteVersion:
+    args:
+      branch: '1.0'
   apiDefinitions.list:
     args:
       branch: 2.0_new-guide
@@ -331,28 +342,6 @@ apiExamples:
           base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
           filename: diagram.png
           contentType: image/png
-  fonts.upload:
-    args:
-      slot: heading
-      body:
-        file:
-          url: https://example.org/fonts/brand.woff2
-  glossary.update:
-    args:
-      body:
-        terms:
-        - term: Webhook
-          definition: A call your server gets.
-  glossary.replace:
-    args:
-      body:
-        terms:
-        - term: Webhook
-          definition: A call your server gets.
-  project.update:
-    args:
-      body:
-        description: How to use Acme
   apiKeys.list:
     args:
       subdomain: acme
@@ -378,10 +367,6 @@ apiExamples:
   search.suggestPages:
     args:
       pathname: /docs/geting-started
-  askAi.ask:
-    args:
-      body:
-        question: How do I sign in?
   askAi.startExport:
     args:
       body:
@@ -389,7 +374,7 @@ apiExamples:
         range_end: '2027-01-31'
   askAi.getExport:
     args:
-      id: exp_123
+      id: owlbot-logs-123
   metrics.getTotalPageViews:
     args:
       rangeLength: 30
@@ -462,3 +447,13 @@ apiExamples:
       rangeStart: '2027-01-01'
       rangeEnd: '2027-01-31'
       page: 0
+  glossary.replace:
+    call: '{ body: { terms: [{ term: ''<every term from glossary.get>'', definition: ''<its definition>'' }] } }'
+  glossary.update:
+    call: '{ body: { terms: [{ term: ''<the term>'', definition: ''<what it means>'' }] } }'
+  project.update:
+    call: '{ body: { description: ''<the new description>'' } }'
+  askAi.ask:
+    call: '{ body: { question: ''<your question>'' } }'
+  fonts.upload:
+    call: '{ slot: ''<heading, body or code>'', body: { file: { url: ''https://example.org/brand.woff2'' } } }'

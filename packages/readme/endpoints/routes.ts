@@ -35,11 +35,11 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
-	/** The list a finished delete answers with, empty or not. */
+	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -75,7 +75,7 @@ export const routes = {
 		description:
 			'Create a page. It is public unless privacy.view is anyone_with_link. On stable or another public version, readers see it at once. On another branch it waits for a merge in ReadMe.',
 		headers: { Prefer: 'prefer' },
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'pages.update': {
 		method: 'PATCH',
@@ -83,9 +83,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a page. Fields you leave out stay. A new slug changes its address. On stable or another public version, readers see it at once.',
+			'Change a page. Fields you leave out stay. A new slug changes its address. A new privacy.view can publish or hide all pages below it as well: should_cascade_visibility decides, and with true pages_below has to be their number. A wrong number changes nothing and tells you the right one. On stable or another public version, readers see it at once.',
 		headers: { Prefer: 'prefer' },
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'pages.delete': {
 		method: 'DELETE',
@@ -133,7 +133,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a category in the sidebar. On stable or another public version, readers see it at once.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'categories.update': {
 		method: 'PATCH',
@@ -142,7 +142,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Rename a category or move it in the sidebar. On stable or another public version, readers see it at once.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'categories.delete': {
 		method: 'DELETE',
@@ -174,8 +174,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a branch to work on, or a new version of the docs. A branch is not public: somebody merges it in ReadMe.',
-		tells: ['data'],
+			'Create a branch to work on, or a new version of the docs. Readers do not see a branch before somebody merges it in ReadMe, but everybody with its link can open it. A new version is hidden unless privacy.view says otherwise: public shows it to readers, and default makes it the one everybody lands on.',
+		tells: ['data.uri', 'data.name'],
 	},
 	'branches.update': {
 		method: 'PATCH',
@@ -184,7 +184,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Rename a branch, or change a version. privacy.view decides whether readers see a version, and default moves everybody to it.',
-		tells: ['data'],
+		tells: ['data.uri', 'data.name'],
 	},
 	'branches.delete': {
 		method: 'DELETE',
@@ -192,7 +192,16 @@ export const routes = {
 		query: ['require_no_changes'],
 		riskLevel: 'destructive',
 		description:
-			'Delete a branch or a version with all of its pages. require_no_changes true deletes a branch only when nothing in it is unmerged. It cannot be undone.',
+			'Delete a branch with what was written on it. require_no_changes true deletes it only when nothing in it is unmerged, false deletes unmerged work too. It cannot be undone.',
+		empty: true,
+	},
+	'branches.deleteVersion': {
+		method: 'DELETE',
+		path: '/v2/branches/{branch}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Delete a whole version of the docs with all its pages, for all readers. branches.list shows the versions, and the one with privacy.view default is what everybody lands on. It cannot be undone.',
 		empty: true,
 	},
 	'apiDefinitions.list': {
@@ -226,7 +235,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace an API definition. The reference pages change with it, and endpoints that are gone from the file go too. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status, which is that of the last upload to this file, whoever made it.',
+			'Replace an API definition. The reference pages change with it. A page is deleted, with its address and what was written on it, when its endpoint is gone from the file, or when an endpoint without operationId has another path or method. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status, which is that of the last upload to this file, whoever made it.',
 		says: { 'data.upload.status': 'pending|done|pending_update' },
 		files: ['schema'],
 	},
@@ -270,7 +279,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a recipe. It is public unless privacy.view is anyone_with_link. On stable or another public version, readers see it at once.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'recipes.update': {
 		method: 'PATCH',
@@ -279,7 +288,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a recipe. Send steps and code whole. On stable or another public version, readers see it at once.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'recipes.delete': {
 		method: 'DELETE',
@@ -313,7 +322,7 @@ export const routes = {
 		description:
 			'Create a custom page. It is public unless privacy.view is anyone_with_link. HTML in it runs in the browser of every reader. On stable or another public version, readers see it at once.',
 		headers: { Prefer: 'prefer' },
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'customPages.update': {
 		method: 'PATCH',
@@ -323,7 +332,7 @@ export const routes = {
 		description:
 			'Change a custom page. Fields you leave out stay. HTML in it runs in the browser of every reader. On stable or another public version, readers see it at once.',
 		headers: { Prefer: 'prefer' },
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'customPages.delete': {
 		method: 'DELETE',
@@ -356,7 +365,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a custom block. No page uses it before you put its tag into one. content is not in every plan.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'customBlocks.update': {
 		method: 'PATCH',
@@ -365,7 +374,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a custom block on every page that uses it. customBlocks.listPages shows them. On stable or another public version, readers see it at once.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'customBlocks.delete': {
 		method: 'DELETE',
@@ -420,8 +429,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Write a changelog entry. It has no branches: with privacy.view public, readers see it at once. Without it only people with the link do.',
-		tells: ['data'],
+			'Write a changelog entry. It has no branches: with privacy.view public, readers see it at once and people who follow the RSS feed get it. Without it only people with the link do.',
+		tells: ['data.uri'],
 	},
 	'changelogs.update': {
 		method: 'PATCH',
@@ -430,14 +439,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a changelog entry. It has no branches, so readers see a change to a public entry at once.',
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'changelogs.delete': {
 		method: 'DELETE',
 		path: '/v2/changelogs/{identifier}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a changelog entry. It cannot be undone.',
+		description:
+			'Delete a changelog entry. It is gone in all versions. It cannot be undone.',
 		empty: true,
 	},
 	'images.list': {
@@ -462,7 +472,7 @@ export const routes = {
 		description:
 			'Upload an image. It gets a public address, and nobody sees it in the docs before a page uses it.',
 		files: ['file'],
-		tells: ['data'],
+		tells: ['data.uri'],
 	},
 	'fonts.upload': {
 		method: 'POST',
@@ -470,9 +480,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Upload a font for headings, text or code. The docs of all versions use it from then on.',
+			'Upload a font for headings, text or code. The docs of all versions use it from then on, for all readers.',
 		files: ['file'],
-		tells: ['data'],
+		tells: ['data.url'],
 	},
 	'glossary.get': {
 		method: 'GET',
@@ -489,7 +499,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add terms to the glossary or change them. Terms you leave out stay. Readers see it at once in all versions.',
-		tells: ['data'],
+		tells: ['data.terms'],
 	},
 	'glossary.replace': {
 		method: 'PUT',
@@ -497,8 +507,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the whole glossary. Terms you leave out are deleted, and an empty list deletes all of them.',
-		tells: ['data'],
+			'Replace the whole glossary, in all versions. Terms you leave out are deleted, and an empty list deletes all of them. Read glossary.get first and send all terms you want to keep.',
+		emptied: 'data.terms',
 	},
 	'project.get': {
 		method: 'GET',
@@ -529,7 +539,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change settings of the whole project, for all versions at once. Settings you leave out stay. Send redirects as a whole list, from project.get. privacy.view admin closes the docs to everybody outside the project, public opens them.',
+			'Change settings of the whole project, for all versions and readers at once. Settings you leave out stay. default_version moves everybody to that version, and health_check with status down tells readers that the API is down. Send redirects as a whole list, from project.get. privacy.view admin closes the docs to everybody outside the project, public opens them.',
 		hide: [
 			'data.custom_login.jwt_secret',
 			'data.integrations.intercom.secure_mode.key',
@@ -545,6 +555,7 @@ export const routes = {
 			'data.notification_settings.project_topic_key',
 		],
 		maskUrls: ['data.webhooks.*.url'],
+		tells: ['data.id', 'data.name', 'data.subdomain'],
 	},
 	'apiKeys.list': {
 		method: 'GET',
@@ -571,7 +582,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Give an API key another label.',
 		hide: ['data.token'],
-		tells: ['data'],
+		tells: ['data.label'],
 	},
 	'apiKeys.delete': {
 		method: 'DELETE',
@@ -638,7 +649,7 @@ export const routes = {
 		description:
 			'Ask the AI of the docs a question and get an answer with its sources. It uses the AI credits of the project, and the question goes into the Ask AI log.',
 		timeout: 180000,
-		tells: ['data'],
+		tells: ['data.answer'],
 	},
 	'askAi.startExport': {
 		method: 'POST',
@@ -655,7 +666,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Get the address of an export as a CSV file. null means that it is not ready yet. Everybody who has the address can open it.',
+			'Get the address of an export as a CSV file. null means that it is not ready yet. Everybody who has the address can open it, for 10 minutes.',
 		mayBeEmpty: true,
 	},
 	'metrics.getTotalPageViews': {

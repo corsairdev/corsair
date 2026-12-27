@@ -124,6 +124,7 @@ const branches = {
 	create: operation('branches.create'),
 	update: operation('branches.update'),
 	delete: operation('branches.delete'),
+	deleteVersion: operation('branches.deleteVersion'),
 };
 const apiDefinitions = {
 	list: operation('apiDefinitions.list'),

@@ -2,6 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
+import { checkPagesBelow } from './publish';
 
 // What a caller or the vendor sent, before a schema has checked it.
 export type Unchecked = unknown;
@@ -27,6 +28,10 @@ function shortCode(value: Unchecked, key: string) {
 		? ' (' + value + ')'
 		: '';
 }
+const lacksScope = (text: string, headers: Headers) =>
+	/insufficient[ _]?scope/i.test(
+		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
+	);
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
 	401: 'Reconnect the account',
@@ -51,7 +56,7 @@ function errorCode(value: Unchecked): Unchecked {
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
+function refusedFields(value: Unchecked, key: string) {
 	if (!value || typeof value !== 'object') return '';
 	const inner = 'error' in value ? value.error : undefined;
 	const all: Record<string, Unchecked> = {
@@ -65,12 +70,16 @@ function refusedFields(value: Unchecked) {
 		)
 		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
+		.filter((name) => /^[\w.]{1,80}$/.test(name) && !name.includes(key));
 	// {"errors":[{"key":"category.uri","message":"…"}]}
 	if ('errors' in value && Array.isArray(value.errors))
 		for (const item of value.errors) {
 			const name = item && typeof item === 'object' ? item.key : undefined;
-			if (typeof name === 'string' && /^[\w.]{1,80}$/.test(name))
+			if (
+				typeof name === 'string' &&
+				/^[\w.]{1,80}$/.test(name) &&
+				!name.includes(key)
+			)
 				names.push(name);
 		}
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
@@ -106,6 +115,23 @@ function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
 		);
 	});
 }
+// Whether there is anything in it beside the words for how it went. 0 as an ID, an
+// empty record and {"message":"Not saved"} show nothing.
+const shows = (value: Unchecked, isId = false): boolean =>
+	value && typeof value === 'object'
+		? Object.entries(value).some(
+				([name, item]) => !REFUSAL.includes(name) && shows(item),
+			)
+		: Boolean(value === 0 ? !isId : value) && !(isId && value === '0');
+// Finds a value by a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
@@ -120,18 +146,18 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	if (route.says && !route.tells) return false;
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(
-			([, item]) =>
-				item !== null &&
-				item !== false &&
-				item !== '' &&
-				!(Array.isArray(item) && !item.length),
-		)
-		.map(([name]) => name);
+	if (route.emptied) return Array.isArray(at(value, route.emptied));
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			Object.values(value).every((item) => item === null) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return (
+		!route.tells ||
+		route.tells.some((path) =>
+			shows(at(value, path), /(^|[._])(id|uuid)$|[a-z]I[dD]$/i.test(path)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -271,7 +297,8 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -320,21 +347,30 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const status = refused
+			? innerStatus(value)
+			: // A missing scope is a permission. A new token would not help.
+				response.status === 401 && lacksScope(text, response.headers)
+				? 403
+				: response.status;
+		const message =
+			(reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value, key) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'ReadMe ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that read the body get this sentence too, never the vendor's text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'ReadMe ' + id + ' failed with ' + status + '. ' + message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -384,6 +420,10 @@ export async function withRenewal<T>(
 	}
 }
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withRenewal(ctx, routes[id].riskLevel, (key) =>
-		send(key, id, args, routes[id]),
-	);
+	withRenewal(ctx, routes[id].riskLevel, async (key) => {
+		if (id === 'pages.update')
+			await checkPagesBelow(args, (look, input) =>
+				send(key, look, input, routes[look]),
+			);
+		return send(key, id, args, routes[id]);
+	});

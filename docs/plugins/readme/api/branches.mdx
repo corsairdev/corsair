@@ -1,7 +1,7 @@
 ---
 title: "ReadMe API: Branches"
 sidebarTitle: "Branches"
-description: "ReadMe API reference for Branches: 5 `readme.api.*` operations with input and output types."
+description: "ReadMe API reference for Branches: 6 `readme.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [ReadMe API reference](/plugins/readme/api), which lists every opera
 
 `branches.create`
 
-Create a branch to work on, or a new version of the docs. A branch is not public: somebody merges it in ReadMe.
+Create a branch to work on, or a new version of the docs. Readers do not see a branch before somebody merges it in ReadMe, but everybody with its link can open it. A new version is hidden unless privacy.view says otherwise: public shows it to readers, and default makes it the one everybody lands on.
 
 **Risk:** `destructive`
 
@@ -215,20 +215,45 @@ await corsair.readme.api.branches.create({
 
 `branches.delete`
 
-Delete a branch or a version with all of its pages. require_no_changes true deletes a branch only when nothing in it is unmerged. It cannot be undone.
+Delete a branch with what was written on it. require_no_changes true deletes it only when nothing in it is unmerged, false deletes unmerged work too. It cannot be undone.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.readme.api.branches.delete({ branch: '2.0_new-guide' });
+await corsair.readme.api.branches.delete({ branch: '2.0_new-guide', require_no_changes: true });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
-| `require_no_changes` | `boolean` | No | When `true`, the branch is deleted only if it has no commits ahead of its version, and a 409 is returned otherwise (a 503 when its changes cannot be checked). Ignored for versions. |
+| `branch` | `string` | Yes | A branch, such as 2.0_new-guide. |
+| `require_no_changes` | `boolean` | Yes | true: refuse when the branch has changes that are not in its version. false: delete them too. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteVersion
+
+`branches.deleteVersion`
+
+Delete a whole version of the docs with all its pages, for all readers. branches.list shows the versions, and the one with privacy.view default is what everybody lands on. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.branches.deleteVersion({ branch: '1.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The number of the version, such as 1.0. |
 
 
 

@@ -46,6 +46,8 @@ const some = <T extends z.ZodType>(schema: T) =>
 		(v) => Object.values(v as object).some((x) => x !== undefined),
 		'Send at least one field',
 	);
+// The examples in the docs stand in for words of the person, and are never sent.
+const own = (v: string) => !/^\s*<[^<>]*>\s*$/.test(v);
 // Titles and search words can hold anything, a slash too. It is encoded on the way out.
 const words = z
 	.string()
@@ -74,6 +76,20 @@ const image = z.strictObject({
 const color = z
 	.string()
 	.regex(/^#[0-9A-Fa-f]{6}$/, 'Use a color such as #0366d6');
+const branchOnly = z
+	.string()
+	.max(200)
+	.regex(
+		/^v?(main[A-Za-z0-9.-]*|\d+(\.\d+){0,2}(-[^/_]*)?)_.+$/,
+		'Use the name of a branch, such as 2.0_new-guide. For a version there is branches.deleteVersion',
+	);
+const versionOnly = z
+	.string()
+	.max(200)
+	.regex(
+		/^v?(main[A-Za-z0-9.-]*|\d+(\.\d+){0,2}(-[^/_]*)?)$/,
+		'Use the number of a version, such as 1.0. stable is not taken: name the version you mean',
+	);
 const oneSource = (v: { schema?: unknown; url?: unknown }) =>
 	(v.schema === undefined) !== (v.url === undefined);
 const branchHasNameOnly = (v: { name?: string }) =>
@@ -248,167 +264,198 @@ const pagesCreateInput = z.strictObject({
 			'Refuse a slug that is taken. Without it ReadMe adds a number to the slug.',
 		),
 });
-const pagesUpdateInput = z.strictObject({
-	branch: branchName.describe(
-		'The branch or version. stable is what readers see by default.',
-	),
-	section: sectionName.describe(
-		'guides, reference, or a section of your own from search.listSections.',
-	),
-	slug: segment.describe('A URL-safe representation of the resource.'),
-	body: some(
-		z.strictObject({
-			title: z.string().min(1).optional(),
-			category: z
-				.strictObject({
-					uri: z.string().regex(/^\/(branches|versions)\/.+\/categories\/.+/),
-				})
-				.optional()
-				.describe(
-					'The uri of categories.list, such as /branches/2.0/categories/guides/Setup.',
-				),
-			slug: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'The last part of the address. ReadMe makes one from the title.',
-				),
-			type: z
-				.enum(['basic', 'link', 'endpoint', 'webhook', 'api_config'])
-				.optional()
-				.describe(
-					'basic is a normal page. link sends the reader to content.link.url.',
-				),
-			content: z
-				.strictObject({
-					body: text
-						.optional()
-						.describe('Markdown (MDX). A new text replaces the whole old one.'),
-					excerpt: text.optional().describe('The line under the title.'),
-					link: z
-						.strictObject({
-							url: z.url().nullable().optional(),
-							new_tab: z.boolean().nullable().optional(),
-						})
-						.optional(),
-					next: z
-						.strictObject({
-							description: text.optional(),
-							pages: z
-								.array(
-									z.union([
-										z.strictObject({
-											type: z.literal('page'),
-											uri: z.string().startsWith('/'),
-											title: text.optional(),
-										}),
-										z.strictObject({
-											type: z.literal('link'),
-											url: z.url(),
-											title: text,
-										}),
-									]),
-								)
-								.optional(),
-						})
-						.optional()
-						.describe('What to read after this page.'),
-				})
-				.optional(),
-			metadata: z
-				.strictObject({
-					title: text.optional(),
-					description: text.optional(),
-					keywords: text.optional(),
-					image: image.optional(),
-				})
-				.optional()
-				.describe('For search engines and link previews.'),
-			parent: z
-				.strictObject({
-					uri: z
-						.string()
-						.regex(/^\/(branches|versions)\/.+/)
-						.nullable(),
-				})
-				.optional()
-				.describe('The uri of the page above this one.'),
-			privacy: z.strictObject({ view }).optional(),
-			state: z.enum(['current', 'deprecated']).optional(),
-			allow_crawlers: switched.optional(),
-			appearance: z
-				.strictObject({
-					icon: z
-						.strictObject({
-							name: text,
-							type: z.enum(['icon', 'emoji']).nullable(),
-						})
-						.optional(),
-					table_of_contents: z
-						.enum(['default', 'enabled', 'disabled'])
-						.optional(),
-				})
-				.optional(),
-			position: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('Its place in the category, from 0.'),
-			api: z
-				.strictObject({
-					method: z
-						.enum([
-							'get',
-							'put',
-							'post',
-							'delete',
-							'options',
-							'head',
-							'patch',
-							'trace',
-						])
-						.optional(),
-					path: z.string().optional(),
-					uri: z
-						.string()
-						.regex(/^\/(branches|versions)\/.+/)
-						.nullable()
-						.optional(),
-				})
-				.optional()
-				.describe(
-					'Only for reference pages: the endpoint, and the uri of its API definition. null for the uri takes the page off the definition.',
-				),
-			connections: z
-				.strictObject({
-					recipes: z
-						.array(z.strictObject({ uri: z.string().startsWith('/') }))
-						.nullable(),
-				})
-				.optional(),
-			should_redirect: z
-				.boolean()
-				.optional()
-				.describe(
-					'With a new slug: send readers from the old address to the new one. ReadMe does it unless you say false.',
-				),
-			should_cascade_visibility: z
-				.boolean()
-				.optional()
-				.describe(
-					'With a new privacy.view: change the pages below this one too. ReadMe does it unless you say false.',
-				),
-		}),
-	),
-	prefer: z
-		.literal('handling=strict')
-		.optional()
-		.describe(
-			'Refuse a slug that is taken. Without it ReadMe adds a number to the slug.',
+const pagesUpdateInput = z
+	.strictObject({
+		branch: branchName.describe(
+			'The branch or version. stable is what readers see by default.',
 		),
-});
+		section: sectionName.describe(
+			'guides, reference, or a section of your own from search.listSections.',
+		),
+		slug: segment.describe('A URL-safe representation of the resource.'),
+		body: some(
+			z.strictObject({
+				title: z.string().min(1).optional(),
+				category: z
+					.strictObject({
+						uri: z.string().regex(/^\/(branches|versions)\/.+\/categories\/.+/),
+					})
+					.optional()
+					.describe(
+						'The uri of categories.list, such as /branches/2.0/categories/guides/Setup.',
+					),
+				slug: z
+					.string()
+					.min(1)
+					.optional()
+					.describe(
+						'The last part of the address. ReadMe makes one from the title.',
+					),
+				type: z
+					.enum(['basic', 'link', 'endpoint', 'webhook', 'api_config'])
+					.optional()
+					.describe(
+						'basic is a normal page. link sends the reader to content.link.url.',
+					),
+				content: z
+					.strictObject({
+						body: text
+							.optional()
+							.describe(
+								'Markdown (MDX). A new text replaces the whole old one.',
+							),
+						excerpt: text.optional().describe('The line under the title.'),
+						link: z
+							.strictObject({
+								url: z.url().nullable().optional(),
+								new_tab: z.boolean().nullable().optional(),
+							})
+							.optional(),
+						next: z
+							.strictObject({
+								description: text.optional(),
+								pages: z
+									.array(
+										z.union([
+											z.strictObject({
+												type: z.literal('page'),
+												uri: z.string().startsWith('/'),
+												title: text.optional(),
+											}),
+											z.strictObject({
+												type: z.literal('link'),
+												url: z.url(),
+												title: text,
+											}),
+										]),
+									)
+									.optional(),
+							})
+							.optional()
+							.describe('What to read after this page.'),
+					})
+					.optional(),
+				metadata: z
+					.strictObject({
+						title: text.optional(),
+						description: text.optional(),
+						keywords: text.optional(),
+						image: image.optional(),
+					})
+					.optional()
+					.describe('For search engines and link previews.'),
+				parent: z
+					.strictObject({
+						uri: z
+							.string()
+							.regex(/^\/(branches|versions)\/.+/)
+							.nullable(),
+					})
+					.optional()
+					.describe('The uri of the page above this one.'),
+				privacy: z.strictObject({ view }).optional(),
+				state: z.enum(['current', 'deprecated']).optional(),
+				allow_crawlers: switched.optional(),
+				appearance: z
+					.strictObject({
+						icon: z
+							.strictObject({
+								name: text,
+								type: z.enum(['icon', 'emoji']).nullable(),
+							})
+							.optional(),
+						table_of_contents: z
+							.enum(['default', 'enabled', 'disabled'])
+							.optional(),
+					})
+					.optional(),
+				position: z
+					.number()
+					.int()
+					.min(0)
+					.optional()
+					.describe('Its place in the category, from 0.'),
+				api: z
+					.strictObject({
+						method: z
+							.enum([
+								'get',
+								'put',
+								'post',
+								'delete',
+								'options',
+								'head',
+								'patch',
+								'trace',
+							])
+							.optional(),
+						path: z.string().optional(),
+						uri: z
+							.string()
+							.regex(/^\/(branches|versions)\/.+/)
+							.nullable()
+							.optional(),
+					})
+					.optional()
+					.describe(
+						'Only for reference pages: the endpoint, and the uri of its API definition. null for the uri takes the page off the definition.',
+					),
+				connections: z
+					.strictObject({
+						recipes: z
+							.array(z.strictObject({ uri: z.string().startsWith('/') }))
+							.nullable(),
+					})
+					.optional(),
+				should_redirect: z
+					.boolean()
+					.optional()
+					.describe(
+						'With a new slug: send readers from the old address to the new one. ReadMe does it unless you say false.',
+					),
+				should_cascade_visibility: z
+					.boolean()
+					.optional()
+					.describe(
+						'Needed with privacy.view: true changes the pages below this one too, false leaves them as they are.',
+					),
+			}),
+		).refine(
+			(v) =>
+				v.privacy?.view === undefined ||
+				v.should_cascade_visibility !== undefined,
+			{
+				path: ['should_cascade_visibility'],
+				message:
+					'With privacy.view, say whether the pages below this one change too',
+			},
+		),
+		prefer: z
+			.literal('handling=strict')
+			.optional()
+			.describe(
+				'Refuse a slug that is taken. Without it ReadMe adds a number to the slug.',
+			),
+		pages_below: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe(
+				'How many pages below this one change with it. Needed when should_cascade_visibility is true.',
+			),
+	})
+	.refine(
+		(v) =>
+			v.body.privacy?.view === undefined ||
+			!v.body.should_cascade_visibility ||
+			v.pages_below !== undefined,
+		{
+			path: ['pages_below'],
+			message:
+				'Say how many pages are below this one: with should_cascade_visibility true they change too',
+		},
+	);
 const pagesDeleteInput = z.strictObject({
 	branch: branchName.describe(
 		'The branch or version. stable is what readers see by default.',
@@ -624,15 +671,15 @@ const branchesUpdateInput = z.strictObject({
 	),
 });
 const branchesDeleteInput = z.strictObject({
-	branch: branchName.describe(
-		'The branch or version. stable is what readers see by default.',
-	),
+	branch: branchOnly.describe('A branch, such as 2.0_new-guide.'),
 	require_no_changes: z
 		.boolean()
-		.optional()
 		.describe(
-			'When `true`, the branch is deleted only if it has no commits ahead of its version, and a 409 is returned otherwise (a 503 when its changes cannot be checked). Ignored for versions.',
+			'true: refuse when the branch has changes that are not in its version. false: delete them too.',
 		),
+});
+const branchesDeleteVersionInput = z.strictObject({
+	branch: versionOnly.describe('The number of the version, such as 1.0.'),
 });
 const apiDefinitionsListInput = z.strictObject({
 	branch: branchName.describe(
@@ -1402,8 +1449,12 @@ const glossaryUpdateInput = z.strictObject({
 		terms: z
 			.array(
 				z.strictObject({
-					term: z.string().trim().min(1),
-					definition: z.string().trim().min(1),
+					term: z.string().trim().min(1).refine(own, 'Put your own words here'),
+					definition: z
+						.string()
+						.trim()
+						.min(1)
+						.refine(own, 'Put your own words here'),
 				}),
 			)
 			.min(1),
@@ -1413,8 +1464,12 @@ const glossaryReplaceInput = z.strictObject({
 	body: z.strictObject({
 		terms: z.array(
 			z.strictObject({
-				term: z.string().trim().min(1),
-				definition: z.string().trim().min(1),
+				term: z.string().trim().min(1).refine(own, 'Put your own words here'),
+				definition: z
+					.string()
+					.trim()
+					.min(1)
+					.refine(own, 'Put your own words here'),
 			}),
 		),
 	}),
@@ -1447,7 +1502,7 @@ const projectUpdateInput = z.strictObject({
 				.strictObject({ name: branchName })
 				.describe('The version readers land on.')
 				.optional(),
-			description: z.string().nullable().optional(),
+			description: z.string().refine(own, 'Put your own words here').optional(),
 			health_check: z
 				.strictObject({
 					provider: z
@@ -1491,7 +1546,12 @@ const projectUpdateInput = z.strictObject({
 					'When true, hides branches that have been merged and fallen behind their version from the Branches page and branch menus. The default is true.',
 				),
 			homepage_url: z.url().nullable().optional(),
-			name: z.string().min(1).optional().describe('The name of the project.'),
+			name: z
+				.string()
+				.min(1)
+				.refine(own, 'Put your own words here')
+				.optional()
+				.describe('The name of the project.'),
 			pages: z
 				.strictObject({
 					not_found: z.string().nullable().optional(),
@@ -1719,7 +1779,12 @@ const searchSuggestPagesInput = z.strictObject({
 });
 const askAiAskInput = z.strictObject({
 	body: z.strictObject({
-		question: z.string().min(1).describe('The question being asked to Owlbot.'),
+		question: z
+			.string()
+			.trim()
+			.min(1)
+			.refine(own, 'Put your own words here')
+			.describe('The question being asked to Owlbot.'),
 		chat_id: identifier
 			.optional()
 			.describe('An identifier for the conversation, used for tracing.'),
@@ -2581,6 +2646,7 @@ export const readmeEndpointInputSchemas: {
 	'branches.create': typeof branchesCreateInput;
 	'branches.update': typeof branchesUpdateInput;
 	'branches.delete': typeof branchesDeleteInput;
+	'branches.deleteVersion': typeof branchesDeleteVersionInput;
 	'apiDefinitions.list': typeof apiDefinitionsListInput;
 	'apiDefinitions.get': typeof apiDefinitionsGetInput;
 	'apiDefinitions.create': typeof apiDefinitionsCreateInput;
@@ -2663,6 +2729,7 @@ export const readmeEndpointInputSchemas: {
 	'branches.create': branchesCreateInput,
 	'branches.update': branchesUpdateInput,
 	'branches.delete': branchesDeleteInput,
+	'branches.deleteVersion': branchesDeleteVersionInput,
 	'apiDefinitions.list': apiDefinitionsListInput,
 	'apiDefinitions.get': apiDefinitionsGetInput,
 	'apiDefinitions.create': apiDefinitionsCreateInput,
@@ -3279,281 +3346,283 @@ const pagesCreateOutput = z.union([
 		kind: z.string().nullish(),
 	}),
 ]);
-const pagesUpdateOutput = z.union([
-	z.looseObject({
-		data: z
-			.looseObject({
-				allow_crawlers: z.string().nullish(),
-				appearance: z
-					.looseObject({
-						icon: z
-							.looseObject({
-								name: z.string().nullish(),
-								type: z.string().nullish(),
-							})
-							.nullish(),
-						table_of_contents: z.string().nullish(),
-					})
-					.nullish(),
-				category: z.looseObject({ uri: z.string().nullish() }).nullish(),
-				content: z
-					.looseObject({
-						body: z.string().nullish(),
-						excerpt: z.string().nullish(),
-						link: z
-							.looseObject({
-								url: z.string().nullish(),
-								new_tab: z.boolean().nullish(),
-							})
-							.nullish(),
-						next: z
-							.looseObject({
-								description: z.string().nullish(),
-								pages: z
-									.array(
-										z.union([
-											z.looseObject({
-												slug: z.string().nullish(),
-												title: z.string().nullish(),
-												type: z.string().nullish(),
-											}),
-											z.looseObject({
-												uri: z.json().nullish(),
-												title: z.string().nullish(),
-												type: z.string().nullish(),
-											}),
-											z.looseObject({
-												title: z.string().nullish(),
-												type: z.string().nullish(),
-												url: z.string().nullish(),
-											}),
-										]),
-									)
-									.nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-				metadata: z
-					.looseObject({
-						description: z.string().nullish(),
-						image: z
-							.looseObject({
-								uri: z.string().nullish(),
-								url: z.string().nullish(),
-							})
-							.nullish(),
-						keywords: z.string().nullish(),
-						title: z.string().nullish(),
-						x_import: z.string().nullish(),
-					})
-					.nullish(),
-				parent: z.looseObject({ uri: z.string().nullish() }).nullish(),
-				privacy: z.looseObject({ view: z.string().nullish() }).nullish(),
-				slug: z.string().nullish(),
-				state: z.string().nullish(),
-				title: z.string().nullish(),
-				type: z.string().nullish(),
-				api_config: z.string().nullish(),
-				api: z
-					.looseObject({
-						method: z.string().nullish(),
-						path: z.string().nullish(),
-						schema: z.json().nullish(),
-						stats: z
-							.looseObject({
-								additional_properties: z.boolean().nullish(),
-								callbacks: z.boolean().nullish(),
-								common_parameters: z.boolean().nullish(),
-								discriminators: z.boolean().nullish(),
-								links: z.boolean().nullish(),
-								polymorphism: z.boolean().nullish(),
-								references: z.boolean().nullish(),
-								server_variables: z.boolean().nullish(),
-								style: z.boolean().nullish(),
-								webhooks: z.boolean().nullish(),
-								xml_requests: z.boolean().nullish(),
-								xml_responses: z.boolean().nullish(),
-								xml_schemas: z.boolean().nullish(),
-							})
-							.nullish(),
-						source: z.string().nullish(),
-						uri: z.string().nullish(),
-						validation: z
-							.looseObject({
-								status: z.string().nullish(),
-								reason: z.string().nullish(),
-							})
-							.nullish(),
-						asyncapi: z.json().nullish(),
-					})
-					.nullish(),
-				connections: z
-					.looseObject({
-						recipes: z
-							.array(
-								z.looseObject({
-									uri: z.string().nullish(),
-									title: z.string().nullish(),
-									slug: z.string().nullish(),
-									appearance: z
-										.looseObject({
-											background_color: z.string().nullish(),
-											emoji: z.string().nullish(),
-										})
+const pagesUpdateOutput = z
+	.union([
+		z.looseObject({
+			data: z
+				.looseObject({
+					allow_crawlers: z.string().nullish(),
+					appearance: z
+						.looseObject({
+							icon: z
+								.looseObject({
+									name: z.string().nullish(),
+									type: z.string().nullish(),
+								})
+								.nullish(),
+							table_of_contents: z.string().nullish(),
+						})
+						.nullish(),
+					category: z.looseObject({ uri: z.string().nullish() }).nullish(),
+					content: z
+						.looseObject({
+							body: z.string().nullish(),
+							excerpt: z.string().nullish(),
+							link: z
+								.looseObject({
+									url: z.string().nullish(),
+									new_tab: z.boolean().nullish(),
+								})
+								.nullish(),
+							next: z
+								.looseObject({
+									description: z.string().nullish(),
+									pages: z
+										.array(
+											z.union([
+												z.looseObject({
+													slug: z.string().nullish(),
+													title: z.string().nullish(),
+													type: z.string().nullish(),
+												}),
+												z.looseObject({
+													uri: z.json().nullish(),
+													title: z.string().nullish(),
+													type: z.string().nullish(),
+												}),
+												z.looseObject({
+													title: z.string().nullish(),
+													type: z.string().nullish(),
+													url: z.string().nullish(),
+												}),
+											]),
+										)
 										.nullish(),
-								}),
-							)
-							.nullish(),
-					})
-					.nullish(),
-				href: z
-					.looseObject({
-						dash: z.string().nullish(),
-						hub: z.string().nullish(),
-						github_url: z.string().nullish(),
-					})
-					.nullish(),
-				links: z.looseObject({ project: z.string().nullish() }).nullish(),
-				processing_status: z
-					.looseObject({
-						operation: z.string().nullish(),
-						source: z.string().nullish(),
-						status: z.string().nullish(),
-						has_older_translation: z.boolean().nullish(),
-					})
-					.nullish(),
-				project: z
-					.looseObject({
-						name: z.string().nullish(),
-						subdomain: z.string().nullish(),
-						uri: z.string().nullish(),
-					})
-					.nullish(),
-				renderable: z
-					.looseObject({
-						status: z.boolean().nullish(),
-						error: z.string().nullish(),
-						message: z.string().nullish(),
-					})
-					.nullish(),
-				updated_at: z.string().nullish(),
-				uri: z.string().nullish(),
-			})
-			.nullish(),
-		kind: z.string().nullish(),
-	}),
-	z.looseObject({
-		data: z
-			.looseObject({
-				allow_crawlers: z.string().nullish(),
-				appearance: z
-					.looseObject({
-						icon: z
-							.looseObject({
-								name: z.string().nullish(),
-								type: z.string().nullish(),
-							})
-							.nullish(),
-						table_of_contents: z.string().nullish(),
-					})
-					.nullish(),
-				category: z.looseObject({ uri: z.string().nullish() }).nullish(),
-				content: z
-					.looseObject({
-						body: z.string().nullish(),
-						excerpt: z.string().nullish(),
-						link: z
-							.looseObject({
-								url: z.string().nullish(),
-								new_tab: z.boolean().nullish(),
-							})
-							.nullish(),
-						next: z
-							.looseObject({
-								description: z.string().nullish(),
-								pages: z
-									.array(
-										z.union([
-											z.looseObject({
-												slug: z.string().nullish(),
-												title: z.string().nullish(),
-												type: z.string().nullish(),
-											}),
-											z.looseObject({
-												uri: z.json().nullish(),
-												title: z.string().nullish(),
-												type: z.string().nullish(),
-											}),
-											z.looseObject({
-												title: z.string().nullish(),
-												type: z.string().nullish(),
-												url: z.string().nullish(),
-											}),
-										]),
-									)
-									.nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-				metadata: z
-					.looseObject({
-						description: z.string().nullish(),
-						image: z
-							.looseObject({
-								uri: z.string().nullish(),
-								url: z.string().nullish(),
-							})
-							.nullish(),
-						keywords: z.string().nullish(),
-						title: z.string().nullish(),
-						x_import: z.string().nullish(),
-					})
-					.nullish(),
-				parent: z.looseObject({ uri: z.string().nullish() }).nullish(),
-				privacy: z.looseObject({ view: z.string().nullish() }).nullish(),
-				slug: z.string().nullish(),
-				state: z.string().nullish(),
-				title: z.string().nullish(),
-				type: z.string().nullish(),
-				href: z
-					.looseObject({
-						dash: z.string().nullish(),
-						hub: z.string().nullish(),
-						github_url: z.string().nullish(),
-					})
-					.nullish(),
-				links: z.looseObject({ project: z.string().nullish() }).nullish(),
-				processing_status: z
-					.looseObject({
-						operation: z.string().nullish(),
-						source: z.string().nullish(),
-						status: z.string().nullish(),
-						has_older_translation: z.boolean().nullish(),
-					})
-					.nullish(),
-				project: z
-					.looseObject({
-						name: z.string().nullish(),
-						subdomain: z.string().nullish(),
-						uri: z.string().nullish(),
-					})
-					.nullish(),
-				renderable: z
-					.looseObject({
-						status: z.boolean().nullish(),
-						error: z.string().nullish(),
-						message: z.string().nullish(),
-					})
-					.nullish(),
-				updated_at: z.string().nullish(),
-				uri: z.string().nullish(),
-			})
-			.nullish(),
-		kind: z.string().nullish(),
-	}),
-]);
+								})
+								.nullish(),
+						})
+						.nullish(),
+					metadata: z
+						.looseObject({
+							description: z.string().nullish(),
+							image: z
+								.looseObject({
+									uri: z.string().nullish(),
+									url: z.string().nullish(),
+								})
+								.nullish(),
+							keywords: z.string().nullish(),
+							title: z.string().nullish(),
+							x_import: z.string().nullish(),
+						})
+						.nullish(),
+					parent: z.looseObject({ uri: z.string().nullish() }).nullish(),
+					privacy: z.looseObject({ view: z.string().nullish() }).nullish(),
+					slug: z.string().nullish(),
+					state: z.string().nullish(),
+					title: z.string().nullish(),
+					type: z.string().nullish(),
+					api_config: z.string().nullish(),
+					api: z
+						.looseObject({
+							method: z.string().nullish(),
+							path: z.string().nullish(),
+							schema: z.json().nullish(),
+							stats: z
+								.looseObject({
+									additional_properties: z.boolean().nullish(),
+									callbacks: z.boolean().nullish(),
+									common_parameters: z.boolean().nullish(),
+									discriminators: z.boolean().nullish(),
+									links: z.boolean().nullish(),
+									polymorphism: z.boolean().nullish(),
+									references: z.boolean().nullish(),
+									server_variables: z.boolean().nullish(),
+									style: z.boolean().nullish(),
+									webhooks: z.boolean().nullish(),
+									xml_requests: z.boolean().nullish(),
+									xml_responses: z.boolean().nullish(),
+									xml_schemas: z.boolean().nullish(),
+								})
+								.nullish(),
+							source: z.string().nullish(),
+							uri: z.string().nullish(),
+							validation: z
+								.looseObject({
+									status: z.string().nullish(),
+									reason: z.string().nullish(),
+								})
+								.nullish(),
+							asyncapi: z.json().nullish(),
+						})
+						.nullish(),
+					connections: z
+						.looseObject({
+							recipes: z
+								.array(
+									z.looseObject({
+										uri: z.string().nullish(),
+										title: z.string().nullish(),
+										slug: z.string().nullish(),
+										appearance: z
+											.looseObject({
+												background_color: z.string().nullish(),
+												emoji: z.string().nullish(),
+											})
+											.nullish(),
+									}),
+								)
+								.nullish(),
+						})
+						.nullish(),
+					href: z
+						.looseObject({
+							dash: z.string().nullish(),
+							hub: z.string().nullish(),
+							github_url: z.string().nullish(),
+						})
+						.nullish(),
+					links: z.looseObject({ project: z.string().nullish() }).nullish(),
+					processing_status: z
+						.looseObject({
+							operation: z.string().nullish(),
+							source: z.string().nullish(),
+							status: z.string().nullish(),
+							has_older_translation: z.boolean().nullish(),
+						})
+						.nullish(),
+					project: z
+						.looseObject({
+							name: z.string().nullish(),
+							subdomain: z.string().nullish(),
+							uri: z.string().nullish(),
+						})
+						.nullish(),
+					renderable: z
+						.looseObject({
+							status: z.boolean().nullish(),
+							error: z.string().nullish(),
+							message: z.string().nullish(),
+						})
+						.nullish(),
+					updated_at: z.string().nullish(),
+					uri: z.string().nullish(),
+				})
+				.nullish(),
+			kind: z.string().nullish(),
+		}),
+		z.looseObject({
+			data: z
+				.looseObject({
+					allow_crawlers: z.string().nullish(),
+					appearance: z
+						.looseObject({
+							icon: z
+								.looseObject({
+									name: z.string().nullish(),
+									type: z.string().nullish(),
+								})
+								.nullish(),
+							table_of_contents: z.string().nullish(),
+						})
+						.nullish(),
+					category: z.looseObject({ uri: z.string().nullish() }).nullish(),
+					content: z
+						.looseObject({
+							body: z.string().nullish(),
+							excerpt: z.string().nullish(),
+							link: z
+								.looseObject({
+									url: z.string().nullish(),
+									new_tab: z.boolean().nullish(),
+								})
+								.nullish(),
+							next: z
+								.looseObject({
+									description: z.string().nullish(),
+									pages: z
+										.array(
+											z.union([
+												z.looseObject({
+													slug: z.string().nullish(),
+													title: z.string().nullish(),
+													type: z.string().nullish(),
+												}),
+												z.looseObject({
+													uri: z.json().nullish(),
+													title: z.string().nullish(),
+													type: z.string().nullish(),
+												}),
+												z.looseObject({
+													title: z.string().nullish(),
+													type: z.string().nullish(),
+													url: z.string().nullish(),
+												}),
+											]),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					metadata: z
+						.looseObject({
+							description: z.string().nullish(),
+							image: z
+								.looseObject({
+									uri: z.string().nullish(),
+									url: z.string().nullish(),
+								})
+								.nullish(),
+							keywords: z.string().nullish(),
+							title: z.string().nullish(),
+							x_import: z.string().nullish(),
+						})
+						.nullish(),
+					parent: z.looseObject({ uri: z.string().nullish() }).nullish(),
+					privacy: z.looseObject({ view: z.string().nullish() }).nullish(),
+					slug: z.string().nullish(),
+					state: z.string().nullish(),
+					title: z.string().nullish(),
+					type: z.string().nullish(),
+					href: z
+						.looseObject({
+							dash: z.string().nullish(),
+							hub: z.string().nullish(),
+							github_url: z.string().nullish(),
+						})
+						.nullish(),
+					links: z.looseObject({ project: z.string().nullish() }).nullish(),
+					processing_status: z
+						.looseObject({
+							operation: z.string().nullish(),
+							source: z.string().nullish(),
+							status: z.string().nullish(),
+							has_older_translation: z.boolean().nullish(),
+						})
+						.nullish(),
+					project: z
+						.looseObject({
+							name: z.string().nullish(),
+							subdomain: z.string().nullish(),
+							uri: z.string().nullish(),
+						})
+						.nullish(),
+					renderable: z
+						.looseObject({
+							status: z.boolean().nullish(),
+							error: z.string().nullish(),
+							message: z.string().nullish(),
+						})
+						.nullish(),
+					updated_at: z.string().nullish(),
+					uri: z.string().nullish(),
+				})
+				.nullish(),
+			kind: z.string().nullish(),
+		}),
+	])
+	.nullable();
 const pagesDeleteOutput = z.null();
 const pagesListCustomBlocksOutput = z.looseObject({
 	total: numeric.nullish(),
@@ -4485,6 +4554,7 @@ const branchesUpdateOutput = z.union([
 	}),
 ]);
 const branchesDeleteOutput = z.null();
+const branchesDeleteVersionOutput = z.null();
 const apiDefinitionsListOutput = z.looseObject({
 	total: numeric.nullish(),
 	data: z.array(
@@ -6011,7 +6081,9 @@ const askAiAskOutput = z.looseObject({
 		.nullish(),
 });
 const askAiStartExportOutput = z.looseObject({
-	data: z.looseObject({ id: z.string().min(1) }),
+	data: z.looseObject({
+		id: z.union([z.string().min(1), z.number().int().positive()]),
+	}),
 });
 const askAiGetExportOutput = z
 	.looseObject({ data: z.looseObject({ url: z.string() }) })
@@ -6180,6 +6252,7 @@ export const readmeEndpointOutputSchemas: {
 	'branches.create': typeof branchesCreateOutput;
 	'branches.update': typeof branchesUpdateOutput;
 	'branches.delete': typeof branchesDeleteOutput;
+	'branches.deleteVersion': typeof branchesDeleteVersionOutput;
 	'apiDefinitions.list': typeof apiDefinitionsListOutput;
 	'apiDefinitions.get': typeof apiDefinitionsGetOutput;
 	'apiDefinitions.create': typeof apiDefinitionsCreateOutput;
@@ -6262,6 +6335,7 @@ export const readmeEndpointOutputSchemas: {
 	'branches.create': branchesCreateOutput,
 	'branches.update': branchesUpdateOutput,
 	'branches.delete': branchesDeleteOutput,
+	'branches.deleteVersion': branchesDeleteVersionOutput,
 	'apiDefinitions.list': apiDefinitionsListOutput,
 	'apiDefinitions.get': apiDefinitionsGetOutput,
 	'apiDefinitions.create': apiDefinitionsCreateOutput,

@@ -191,10 +191,28 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('Rate limit reached');
+	expect(error.message).toBe('ReadMe ' + c.id + ' failed with 429. ' + message);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, { key, _refreshAuth: refresh }).catch(
+		(e) => e,
+	);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -295,8 +313,17 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
@@ -339,6 +366,7 @@ it.each([
 	'branches.create',
 	'branches.update',
 	'branches.delete',
+	'branches.deleteVersion',
 	'apiDefinitions.create',
 	'apiDefinitions.update',
 	'apiDefinitions.delete',
@@ -364,6 +392,27 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'pages.update',
+		{
+			branch: 'stable',
+			section: 'guides',
+			slug: 'a',
+			body: { privacy: { view: 'public' } },
+		},
+		'body.should_cascade_visibility',
+	],
+	[
+		'pages.update',
+		{
+			branch: 'stable',
+			section: 'guides',
+			slug: 'a',
+			body: { privacy: { view: 'public' }, should_cascade_visibility: true },
+		},
+		'pages_below',
+	],
+	['branches.delete', { branch: '2.0_a' }, 'require_no_changes'],
 	[
 		'pages.get',
 		{
@@ -473,6 +522,41 @@ it.each<[string, Json, string]>([
 		'rangeLength',
 	],
 	['metrics.getPageReaders', { path: 'docs/a' }, 'path'],
+	[
+		'glossary.replace',
+		{
+			body: {
+				terms: [
+					{
+						term: '<every term from glossary.get>',
+						definition: '<its definition>',
+					},
+				],
+			},
+		},
+		'body.terms.0.term',
+	],
+	[
+		'glossary.update',
+		{
+			body: { terms: [{ term: '<the term>', definition: '<what it means>' }] },
+		},
+		'body.terms.0.term',
+	],
+	[
+		'project.update',
+		{ body: { description: '<the new description>' } },
+		'body.description',
+	],
+	['askAi.ask', { body: { question: '<your question>' } }, 'body.question'],
+	[
+		'fonts.upload',
+		{
+			slot: '<heading, body or code>',
+			body: { file: { url: 'https://example.org/brand.woff2' } },
+		},
+		'slot',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -541,6 +625,143 @@ it('renews a refused write once and gives up on the second refusal', async () =>
 	expect(new Headers(spy.mock.calls[1]![1]?.headers).get('Authorization')).toBe(
 		'Bearer fresh',
 	);
+});
+it('publishes the pages below one only when their number was given', async () => {
+	const uri = (slug: string) => '/branches/2.0/guides/' + slug;
+	const page = Response.json({
+		data: {
+			uri: uri('top'),
+			category: { uri: '/branches/2.0/categories/guides/Set%20up' },
+		},
+	});
+	const row = (slug: string, parent: string | null) => ({
+		uri: uri(slug),
+		slug,
+		title: slug,
+		parent: { uri: parent && uri(parent) },
+	});
+	const rows = [
+		row('top', null),
+		row('a', 'top'),
+		row('b', 'a'),
+		row('c', 'b'),
+		row('other', null),
+		row('d', 'other'),
+	];
+	const change = (more: Json, body: Json = {}) =>
+		call('pages.update', {
+			branch: '2.0',
+			section: 'guides',
+			slug: 'top',
+			...more,
+			body: {
+				privacy: { view: 'public' },
+				should_cascade_visibility: true,
+				...body,
+			},
+		});
+	const look = (
+		data: Value,
+		total: Value = Array.isArray(data) ? data.length : 0,
+	) =>
+		mock()
+			.mockReset()
+			.mockResolvedValueOnce(page.clone())
+			.mockResolvedValueOnce(Response.json({ total, data }));
+	const done = () => Response.json({ data: { uri: uri('top') } });
+
+	let spy = look(rows);
+	await expect(change({ pages_below: 0 })).rejects.toThrow(
+		'3 pages below this one would change too. Nothing was changed',
+	);
+	expect(
+		spy.mock.calls.map(([url, init]) => [init?.method, String(url)]),
+	).toEqual([
+		['GET', 'https://api.readme.com/v2/branches/2.0/pages/guides/top'],
+		[
+			'GET',
+			'https://api.readme.com/v2/branches/2.0/categories/guides/Set%20up/pages',
+		],
+	]);
+	spy = look(rows).mockResolvedValueOnce(done());
+	await change({ pages_below: 3 });
+	expect(JSON.parse(String(spy.mock.calls[2]![1]?.body))).toEqual({
+		privacy: { view: 'public' },
+		should_cascade_visibility: true,
+	});
+	expect(String(spy.mock.calls[2]![0])).toBe(
+		'https://api.readme.com/v2/branches/2.0/pages/guides/top',
+	);
+
+	// What it can't count, it doesn't publish.
+	for (const [data, total] of [
+		[rows.slice(1), 5],
+		[rows, 9],
+		[{}, 0],
+		[[null], 1],
+	] as [Value, number][]) {
+		spy = look(data, total);
+		await expect(change({ pages_below: 3 })).rejects.toThrow(
+			'could not be counted. Nothing was changed',
+		);
+		expect(spy).toHaveBeenCalledTimes(2);
+	}
+	spy = mock().mockReset().mockResolvedValueOnce(done());
+	await change({}, { should_cascade_visibility: false });
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('tells a branch from a version before it deletes one', async () => {
+	const spy = mock();
+	for (const branch of ['2.0', 'v2.0', 'stable', 'main', 'stable_x'])
+		for (const require_no_changes of [true, false])
+			await expect(
+				call('branches.delete', { branch, require_no_changes }),
+			).rejects.toThrow('input at branch');
+	for (const branch of ['stable', '2.0_new-guide', 'vstable'])
+		await expect(call('branches.deleteVersion', { branch })).rejects.toThrow(
+			'input at branch',
+		);
+	expect(spy).not.toHaveBeenCalled();
+	spy.mockImplementation(async () => new Response(null, { status: 204 }));
+	await call('branches.delete', {
+		branch: '2.0_new-guide',
+		require_no_changes: true,
+	});
+	await call('branches.deleteVersion', { branch: '1.0' });
+	expect(spy.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://api.readme.com/v2/branches/2.0_new-guide?require_no_changes=true',
+		'https://api.readme.com/v2/branches/1.0',
+	]);
+});
+it('takes a blank 204 to a page change for done', async () => {
+	mock().mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(
+		await call('pages.update', {
+			branch: '2.0',
+			section: 'guides',
+			slug: 'a',
+			body: { title: 'A' },
+		}),
+	).toBeNull();
+});
+it('takes an emptied glossary for done, and an export with a number for its ID', async () => {
+	mock()
+		.mockResolvedValueOnce(
+			Response.json({
+				data: { terms: [], changes: { added: 0, updated: 0, removed: 4 } },
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ data: { id: 12 } }, { status: 202 }),
+		);
+	expect(await call('glossary.replace', { body: { terms: [] } })).toMatchObject(
+		{ data: { terms: [] } },
+	);
+	expect(
+		await call('askAi.startExport', {
+			body: { range_start: '2027-01-01', range_end: '2027-01-31' },
+		}),
+	).toMatchObject({ data: { id: 12 } });
 });
 it('names the fields ReadMe refuses, and nothing else of its answer', async () => {
 	mock().mockResolvedValueOnce(
