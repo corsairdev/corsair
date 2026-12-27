@@ -243,9 +243,11 @@ async function kept(id: string, location: string | null) {
 	return new Response(new Uint8Array(file.bytes), {
 		headers: {
 			'Content-Type': file.contentType,
-			...(/^[\w .()-]+$/.test(file.filename) && {
-				'Content-Disposition': `attachment; filename="${file.filename}"`,
-			}),
+			// The name can be made up from the address. JSON gets none, so a refusal in it is still looked for.
+			...(!/^application\/json\b/i.test(file.contentType) &&
+				/^[\w .()-]+$/.test(file.filename) && {
+					'Content-Disposition': `attachment; filename="${file.filename}"`,
+				}),
 		},
 	});
 }

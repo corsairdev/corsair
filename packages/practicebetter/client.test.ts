@@ -436,6 +436,15 @@ test('reads a file from where it is kept, without the token', async () => {
 		{ url: place },
 		{ httpsOnly: true, maxBytes: expect.any(Number) },
 	);
+	// A refusal of the file server is no file, though the address gives it a name.
+	const refusal = Buffer.from('{"success":false,"error":"not available"}');
+	fetched.mockResolvedValueOnce({
+		bytes: refusal,
+		filename: 'a.pdf',
+		contentType: 'application/json',
+		file: new File([refusal], 'a.pdf'),
+	});
+	await expect(get()).rejects.toThrow('the answer reports an error');
 	fetched.mockRejectedValueOnce(new Error('private'));
 	const failed = get();
 	await expect(failed).rejects.toThrow(

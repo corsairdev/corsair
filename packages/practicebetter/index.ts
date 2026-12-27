@@ -102,10 +102,12 @@ export function practicebetter<const T extends PracticebetterPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const stored = {
-				clientId: await storedValue(() => ctx.keys?.get_client_id?.()),
-				clientSecret: await storedValue(() => ctx.keys?.get_client_secret?.()),
-			};
+			// Asked for together, so they come from one read of the account and belong to each other.
+			const values = await Promise.all([
+				storedValue(() => ctx.keys?.get_client_id?.()),
+				storedValue(() => ctx.keys?.get_client_secret?.()),
+			]);
+			const stored = { clientId: values[0], clientSecret: values[1] };
 			// Stored values and options are never mixed: options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { clientId, clientSecret } = inline ? options : stored;
