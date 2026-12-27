@@ -926,6 +926,9 @@ const usersFilter = z.strictObject({
 });
 // The fields differ by type, and each search has them written out.
 const filterOf = z.record(z.string(), z.record(z.string(), z.json()));
+export const fits = (type: string, id: string | number) =>
+	!String(id).startsWith('/') || String(id).startsWith('/v1/' + type + '/');
+export const numberOf = (id: string | number) => String(id).split('/').at(-1)!;
 
 const accountGetInput = z.strictObject({});
 const contactsListInput = z.strictObject({
@@ -944,10 +947,7 @@ const contactsGetInput = z.strictObject({
 		),
 });
 const contactsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([contactsFilter, z.array(contactsFilter)]),
 	limit: z
 		.number()
@@ -955,7 +955,9 @@ const contactsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -1348,10 +1350,7 @@ const companiesListInput = z.strictObject({
 });
 const companiesGetInput = z.strictObject({ id: idOf('companies') });
 const companiesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([companiesFilter, z.array(companiesFilter)]),
 	limit: z
 		.number()
@@ -1359,7 +1358,9 @@ const companiesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -1667,10 +1668,7 @@ const opportunitiesListInput = z.strictObject({
 });
 const opportunitiesGetInput = z.strictObject({ id: idOf('opportunities') });
 const opportunitiesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([opportunitiesFilter, z.array(opportunitiesFilter)]),
 	limit: z
 		.number()
@@ -1678,7 +1676,9 @@ const opportunitiesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -1955,10 +1955,7 @@ const projectsGetInput = z.strictObject({
 		.describe('includes projects that are in the trash in list results'),
 });
 const projectsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([projectsFilter, z.array(projectsFilter)]),
 	limit: z
 		.number()
@@ -1966,7 +1963,9 @@ const projectsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -2249,10 +2248,7 @@ const tasksGetInput = z.strictObject({
 		),
 });
 const tasksSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([tasksFilter, z.array(tasksFilter)]),
 	limit: z
 		.number()
@@ -2260,7 +2256,9 @@ const tasksSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -2490,10 +2488,7 @@ const appointmentsGetInput = z.strictObject({
 		),
 });
 const appointmentsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([appointmentsFilter, z.array(appointmentsFilter)]),
 	limit: z
 		.number()
@@ -2501,7 +2496,9 @@ const appointmentsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -2789,10 +2786,7 @@ const notesGetInput = z.strictObject({
 		),
 });
 const notesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([notesFilter, z.array(notesFilter)]),
 	limit: z
 		.number()
@@ -2800,7 +2794,9 @@ const notesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -2967,10 +2963,7 @@ const groupsGetInput = z.strictObject({
 		),
 });
 const groupsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([groupsFilter, z.array(groupsFilter)]),
 	limit: z
 		.number()
@@ -2978,7 +2971,9 @@ const groupsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -3281,10 +3276,7 @@ const formsGetInput = z.strictObject({
 		),
 });
 const formsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([formsFilter, z.array(formsFilter)]),
 	limit: z
 		.number()
@@ -3292,7 +3284,9 @@ const formsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -3438,10 +3432,7 @@ const filesGetInput = z.strictObject({
 		),
 });
 const filesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([filesFilter, z.array(filesFilter)]),
 	limit: z
 		.number()
@@ -3449,7 +3440,9 @@ const filesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -3527,10 +3520,7 @@ const emailsGetInput = z.strictObject({
 		),
 });
 const emailsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([emailsFilter, z.array(emailsFilter)]),
 	limit: z
 		.number()
@@ -3538,7 +3528,9 @@ const emailsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -3774,67 +3766,79 @@ const recordsCountInput = z.strictObject({
 	]),
 	body: z.union([filterOf, z.array(filterOf)]),
 });
-const recordsListEmailsInput = z.strictObject({
-	type: z.enum([
-		'appointments',
-		'companies',
-		'contacts',
-		'files',
-		'forms',
-		'groups',
-		'notes',
-		'opportunities',
-		'projects',
-		'tasks',
-	]),
-	id: z
-		.union([
-			z.number().int().min(1),
-			z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
-		])
-		.transform((v) => String(v).split('/').at(-1)!)
-		.describe('The number or the address of the record.'),
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
-	limit: z
-		.number()
-		.int()
-		.min(1)
-		.max(250)
-		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
-	start: z
-		.number()
-		.int()
-		.min(1)
-		.optional()
-		.describe('Where the page starts. Take it from next.'),
-});
-const recordsSetOwnerInput = z.strictObject({
-	type: z.enum([
-		'appointments',
-		'companies',
-		'contacts',
-		'emails',
-		'files',
-		'forms',
-		'groups',
-		'notes',
-		'opportunities',
-		'projects',
-		'tasks',
-	]),
-	id: z
-		.union([
-			z.number().int().min(1),
-			z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
-		])
-		.transform((v) => String(v).split('/').at(-1)!)
-		.describe('The number or the address of the record.'),
-	body: z.strictObject({ owner: link }),
-});
+const recordsListEmailsInput = z
+	.strictObject({
+		type: z.enum([
+			'appointments',
+			'companies',
+			'contacts',
+			'files',
+			'forms',
+			'groups',
+			'notes',
+			'opportunities',
+			'projects',
+			'tasks',
+		]),
+		id: z
+			.union([
+				z.number().int().min(1),
+				z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
+			])
+			.describe('The number or the address of the record.'),
+		full_records: z
+			.boolean()
+			.optional()
+			.describe('true returns whole records.'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(250)
+			.optional()
+			.describe(
+				'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+			),
+		start: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Where the page starts. Take it from next.'),
+	})
+	.refine(({ type, id }) => fits(type, id), {
+		path: ['id'],
+		message: 'The address belongs to another type of record',
+	})
+	.transform((v) => ({ ...v, id: numberOf(v.id) }));
+const recordsSetOwnerInput = z
+	.strictObject({
+		type: z.enum([
+			'appointments',
+			'companies',
+			'contacts',
+			'emails',
+			'files',
+			'forms',
+			'groups',
+			'notes',
+			'opportunities',
+			'projects',
+			'tasks',
+		]),
+		id: z
+			.union([
+				z.number().int().min(1),
+				z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
+			])
+			.describe('The number or the address of the record.'),
+		body: z.strictObject({ owner: link }),
+	})
+	.refine(({ type, id }) => fits(type, id), {
+		path: ['id'],
+		message: 'The address belongs to another type of record',
+	})
+	.transform((v) => ({ ...v, id: numberOf(v.id) }));
 const trashListInput = z.strictObject({
 	type: z.enum([
 		'appointments',
@@ -3851,52 +3855,62 @@ const trashListInput = z.strictObject({
 		'tasks',
 	]),
 });
-const trashGetInput = z.strictObject({
-	type: z.enum([
-		'appointments',
-		'companies',
-		'contacts',
-		'emails',
-		'files',
-		'form_definitions',
-		'forms',
-		'groups',
-		'notes',
-		'opportunities',
-		'projects',
-		'tasks',
-	]),
-	id: z
-		.union([
-			z.number().int().min(1),
-			z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
-		])
-		.transform((v) => String(v).split('/').at(-1)!)
-		.describe('The number or the address of the record.'),
-});
-const trashRestoreInput = z.strictObject({
-	type: z.enum([
-		'appointments',
-		'companies',
-		'contacts',
-		'emails',
-		'files',
-		'form_definitions',
-		'forms',
-		'groups',
-		'notes',
-		'opportunities',
-		'projects',
-		'tasks',
-	]),
-	id: z
-		.union([
-			z.number().int().min(1),
-			z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
-		])
-		.transform((v) => String(v).split('/').at(-1)!)
-		.describe('The number or the address of the record.'),
-});
+const trashGetInput = z
+	.strictObject({
+		type: z.enum([
+			'appointments',
+			'companies',
+			'contacts',
+			'emails',
+			'files',
+			'form_definitions',
+			'forms',
+			'groups',
+			'notes',
+			'opportunities',
+			'projects',
+			'tasks',
+		]),
+		id: z
+			.union([
+				z.number().int().min(1),
+				z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
+			])
+			.describe('The number or the address of the record.'),
+	})
+	.refine(({ type, id }) => fits(type, id), {
+		path: ['id'],
+		message: 'The address belongs to another type of record',
+	})
+	.transform((v) => ({ ...v, id: numberOf(v.id) }));
+const trashRestoreInput = z
+	.strictObject({
+		type: z.enum([
+			'appointments',
+			'companies',
+			'contacts',
+			'emails',
+			'files',
+			'form_definitions',
+			'forms',
+			'groups',
+			'notes',
+			'opportunities',
+			'projects',
+			'tasks',
+		]),
+		id: z
+			.union([
+				z.number().int().min(1),
+				z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
+			])
+			.describe('The number or the address of the record.'),
+	})
+	.refine(({ type, id }) => fits(type, id), {
+		path: ['id'],
+		message: 'The address belongs to another type of record',
+	})
+	.transform((v) => ({ ...v, id: numberOf(v.id) }));
 const extraFieldsListInput = z.strictObject({
 	type: z.enum([
 		'companies',
@@ -3940,16 +3954,21 @@ const extraFieldsRenameInput = z.strictObject({
 		),
 	}),
 });
-const imagesDeleteInput = z.strictObject({
-	type: z.enum(['contacts', 'companies']),
-	id: z
-		.union([
-			z.number().int().min(1),
-			z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
-		])
-		.transform((v) => String(v).split('/').at(-1)!)
-		.describe('The number or the address of the record.'),
-});
+const imagesDeleteInput = z
+	.strictObject({
+		type: z.enum(['contacts', 'companies']),
+		id: z
+			.union([
+				z.number().int().min(1),
+				z.string().regex(/^(\/v1\/[a-z_]+\/)?[1-9]\d*$/),
+			])
+			.describe('The number or the address of the record.'),
+	})
+	.refine(({ type, id }) => fits(type, id), {
+		path: ['id'],
+		message: 'The address belongs to another type of record',
+	})
+	.transform((v) => ({ ...v, id: numberOf(v.id) }));
 const emailsSearchBodiesInput = z.strictObject({
 	body: z.strictObject({
 		body: z.strictObject({ fuzzy_contains: z.string().min(1) }),
@@ -3964,10 +3983,7 @@ const emailsGetTotalsInput = z.strictObject({});
 const rolesListInput = z.strictObject({});
 const rolesGetInput = z.strictObject({ id: idOf('roles') });
 const rolesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([rolesFilter, z.array(rolesFilter)]),
 	limit: z
 		.number()
@@ -3975,7 +3991,9 @@ const rolesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -4080,10 +4098,7 @@ const roleTypesListInput = z.strictObject({
 });
 const roleTypesGetInput = z.strictObject({ id: idOf('role_types') });
 const roleTypesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([roleTypesFilter, z.array(roleTypesFilter)]),
 	limit: z
 		.number()
@@ -4091,7 +4106,9 @@ const roleTypesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -4144,10 +4161,7 @@ const roleTypesDeleteInput = z.strictObject({ id: idOf('role_types') });
 const relationshipsListInput = z.strictObject({});
 const relationshipsGetInput = z.strictObject({ id: idOf('relationships') });
 const relationshipsSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([relationshipsFilter, z.array(relationshipsFilter)]),
 	limit: z
 		.number()
@@ -4155,7 +4169,9 @@ const relationshipsSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -4253,10 +4269,7 @@ const relationshipTypesGetInput = z.strictObject({
 	id: idOf('relationship_types'),
 });
 const relationshipTypesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([relationshipTypesFilter, z.array(relationshipTypesFilter)]),
 	limit: z
 		.number()
@@ -4264,7 +4277,9 @@ const relationshipTypesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -4352,10 +4367,7 @@ const relationshipTypesUpdateInput = z.strictObject({
 const resourcesListInput = z.strictObject({});
 const resourcesGetInput = z.strictObject({ id: idOf('resources') });
 const resourcesSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([resourcesFilter, z.array(resourcesFilter)]),
 	limit: z
 		.number()
@@ -4363,7 +4375,9 @@ const resourcesSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()
@@ -4522,10 +4536,7 @@ const pipelinesGetInput = z.strictObject({ id: idOf('pipelines') });
 const pipelineStagesListInput = z.strictObject({});
 const pipelineStagesGetInput = z.strictObject({ id: idOf('pipeline_stages') });
 const usersSearchInput = z.strictObject({
-	full_records: z
-		.boolean()
-		.optional()
-		.describe('true returns whole records, 10 on a page unless you set limit.'),
+	full_records: z.boolean().optional().describe('true returns whole records.'),
 	body: z.union([usersFilter, z.array(usersFilter)]),
 	limit: z
 		.number()
@@ -4533,7 +4544,9 @@ const usersSearchInput = z.strictObject({
 		.min(1)
 		.max(250)
 		.optional()
-		.describe('Records on a page, 250 at most. The default is 50.'),
+		.describe(
+			'Records on a page, 250 at most. The default is 50, or 10 with full_records.',
+		),
 	start: z
 		.number()
 		.int()

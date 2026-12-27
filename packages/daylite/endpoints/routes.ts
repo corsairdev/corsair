@@ -195,7 +195,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an opportunity. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Create an opportunity. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'opportunities.update': {
 		method: 'PATCH',
@@ -247,7 +247,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a project. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Create a project. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'projects.update': {
 		method: 'PATCH',
@@ -300,7 +300,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a task. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Create a task. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'tasks.update': {
 		method: 'PATCH',
@@ -353,7 +353,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'appointments.update': {
 		method: 'PATCH',
@@ -406,7 +406,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a note. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Create a note. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'notes.update': {
 		method: 'PATCH',
@@ -459,7 +459,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a group. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Create a group. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'groups.update': {
 		method: 'PATCH',
@@ -512,7 +512,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Fill in a form, based on a form definition. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'Fill in a form, based on a form definition. Keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'forms.update': {
 		method: 'PATCH',
@@ -610,7 +610,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'File an email that was sent or received elsewhere. Nothing is sent. Add its text with emails.setBody. Daylite does not notice when the same email is filed twice. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.',
+			'File an email that was sent or received elsewhere. Nothing is sent. Add its text with emails.setBody. Daylite does not notice when the same email is filed twice. Categories and keywords that are not there yet are made. The reply is the address of the new record.',
 	},
 	'emails.update': {
 		method: 'PATCH',

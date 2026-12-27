@@ -8,7 +8,9 @@ export type Unchecked = unknown;
 type Id = keyof typeof routes;
 // Each operation has its own input, checked by its schema before it gets here.
 type Fields = Record<string, Unchecked>;
-const MAX_REPLY = 32 * 1024 * 1024;
+const MB = 1024 * 1024;
+// A file can be as large as one that an upload takes. Other replies are text.
+const limitOf = (route: Route) => (route.binary ? 50 : 32);
 
 export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
@@ -126,9 +128,11 @@ function innerStatus(value: Unchecked) {
 function maskUrl(value: Unchecked) {
 	if (typeof value !== 'string' || !value) return value;
 	try {
-		const url = new URL(value);
-		const bare = !url.username && !url.password && !url.search && !url.hash;
-		return bare && url.pathname === '/' ? url.origin : url.origin + '/***';
+		const { origin } = new URL(value);
+		// Judged as it was saved: parsing turns https://host/key/.. into https://host/.
+		return /^https?:\/\/[^\s/?#\\@]+\/?$/i.test(value)
+			? origin
+			: origin + '/***';
 	} catch {
 		return '***';
 	}
@@ -144,7 +148,7 @@ function mask(node: object, [head, ...rest]: string[]): void {
 	}
 }
 
-async function readBody(response: Response) {
+async function readBody(response: Response, limit: number) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
 	const chunks: Uint8Array[] = [];
@@ -153,7 +157,7 @@ async function readBody(response: Response) {
 		const { value, done } = await reader.read();
 		if (done) break;
 		size += value.length;
-		if (size > MAX_REPLY) {
+		if (size > limit * MB) {
 			await reader.cancel();
 			return;
 		}
@@ -242,7 +246,7 @@ export async function send(
 	}
 	let bytes: Buffer | undefined;
 	try {
-		bytes = await readBody(response);
+		bytes = await readBody(response, limitOf(route));
 	} catch {
 		if (response.ok)
 			throw new Error('Daylite ' + id + ' connection failed.' + warning);
@@ -254,7 +258,9 @@ export async function send(
 			throw new Error(
 				'Daylite ' +
 					id +
-					' reply is over 32 MB, which is more than this can read.' +
+					' reply is over ' +
+					limitOf(route) +
+					' MB, which is more than this can read.' +
 					warning,
 			);
 		bytes = Buffer.alloc(0);

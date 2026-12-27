@@ -94,15 +94,42 @@ it('says what to do when the token is gone, without showing it', async () => {
 	).not.toContain('used-token');
 	expect(save).not.toHaveBeenCalled();
 });
-it('does not use a token it could not save', async () => {
+it('keeps a token it could not save and saves it at the next call', async () => {
+	const spy = daylite();
+	const { read, save, box } = store('refresh-0');
+	const get = createPersonalTokens();
+	save.mockRejectedValueOnce(new Error('database is down'));
+	await expect(get('t', read, save)).rejects.toThrow('database is down');
+	expect(box.value).toBe('refresh-0');
+	// The old one is spent, so asking Daylite again would lose the account.
+	expect(await get('t', read, save)).toBe('access-1');
+	expect(box.value).toBe('refresh-1');
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('renews a kept token that is too old by the time it can be saved', async () => {
 	daylite();
-	const { read } = store('refresh-0');
-	const save = async () => {
-		throw new Error('database is down');
-	};
-	await expect(createPersonalTokens()('t', read, save)).rejects.toThrow(
-		'database is down',
-	);
+	const { read, save, box } = store('refresh-0');
+	const get = createPersonalTokens();
+	save.mockRejectedValueOnce(new Error('database is down'));
+	await get('t', read, save).catch(() => undefined);
+	jest.spyOn(Date, 'now').mockReturnValue(now + 3_600_000);
+	expect(await get('t', read, save)).toBe('access-2');
+	expect(box.value).toBe('refresh-2');
+});
+it('leaves a token alone that someone saved during the renewal', async () => {
+	const { read, save, box } = store('refresh-0');
+	const seen: string[] = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const given = new URL(String(input)).searchParams.get('refresh_token')!;
+		seen.push(given);
+		// Someone connects another login while the first answer is on its way.
+		if (given === 'refresh-0') box.value = 'other-0';
+		return answer(given === 'refresh-0' ? 1 : 9);
+	});
+	expect(await createPersonalTokens()('t', read, save)).toBe('access-9');
+	expect(seen).toEqual(['refresh-0', 'other-0']);
+	expect(box.value).toBe('refresh-9');
+	expect(save).not.toHaveBeenCalledWith('refresh-1');
 });
 it('has nothing to give without a saved token', async () => {
 	const { read, save } = store();

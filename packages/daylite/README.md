@@ -14,7 +14,7 @@ pnpm add @corsair-dev/daylite
 |-----------|--------------|------|-------------|
 | `account.get` | `daylite.api.account.get` | `read` | Read which user and account this connection belongs to, and what it may do. |
 | `appointments.changeInvitations` | `daylite.api.appointments.changeInvitations` | `destructive` | Invite people to an appointment, or take them off it. Users who are invited are notified. |
-| `appointments.create` | `daylite.api.appointments.create` | `write` | Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `appointments.create` | `daylite.api.appointments.create` | `write` | Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `appointments.delete` | `daylite.api.appointments.delete` | `destructive` | Move an appointment to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `appointments.get` | `daylite.api.appointments.get` | `read` | Read one appointment. Daylite leaves empty fields out. |
 | `appointments.list` | `daylite.api.appointments.list` | `read` | List all appointments with their address and name. In a big database appointments.search is faster. |
@@ -36,7 +36,7 @@ pnpm add @corsair-dev/daylite
 | `contacts.list` | `daylite.api.contacts.list` | `read` | List all contacts with their address and name. In a big database contacts.search is faster. |
 | `contacts.search` | `daylite.api.contacts.search` | `read` | Find contacts by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page. |
 | `contacts.update` | `daylite.api.contacts.update` | `write` | Change a contact. Fields you leave out stay. Lists take add and remove. |
-| `emails.create` | `daylite.api.emails.create` | `write` | File an email that was sent or received elsewhere. Nothing is sent. Add its text with emails.setBody. Daylite does not notice when the same email is filed twice. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `emails.create` | `daylite.api.emails.create` | `write` | File an email that was sent or received elsewhere. Nothing is sent. Add its text with emails.setBody. Daylite does not notice when the same email is filed twice. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `emails.delete` | `daylite.api.emails.delete` | `destructive` | Move an email to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `emails.get` | `daylite.api.emails.get` | `read` | Read one email. Daylite leaves empty fields out. |
 | `emails.getBody` | `daylite.api.emails.getBody` | `read` | Read the text of an email, as HTML. |
@@ -60,14 +60,14 @@ pnpm add @corsair-dev/daylite
 | `formDefinitions.get` | `daylite.api.formDefinitions.get` | `read` | Read one of the form definitions, which forms are based on. |
 | `formDefinitions.list` | `daylite.api.formDefinitions.list` | `read` | List the form definitions, which forms are based on. |
 | `formDefinitions.update` | `daylite.api.formDefinitions.update` | `write` | Change a form definition. Lists of fields take add and remove. A list of entities replaces the one that is there. |
-| `forms.create` | `daylite.api.forms.create` | `write` | Fill in a form, based on a form definition. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `forms.create` | `daylite.api.forms.create` | `write` | Fill in a form, based on a form definition. Keywords that are not there yet are made. The reply is the address of the new record. |
 | `forms.delete` | `daylite.api.forms.delete` | `destructive` | Move a form to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `forms.get` | `daylite.api.forms.get` | `read` | Read one form. Daylite leaves empty fields out. |
 | `forms.list` | `daylite.api.forms.list` | `read` | List all forms with their address and name. In a big database forms.search is faster. |
 | `forms.search` | `daylite.api.forms.search` | `read` | Find forms by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page. |
 | `forms.update` | `daylite.api.forms.update` | `write` | Change a form. Fields you leave out stay. Lists take add and remove. |
 | `groups.changeSubgroups` | `daylite.api.groups.changeSubgroups` | `write` | Put groups under a group, or take them out. 32 at most, 5 levels deep. |
-| `groups.create` | `daylite.api.groups.create` | `write` | Create a group. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `groups.create` | `daylite.api.groups.create` | `write` | Create a group. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `groups.delete` | `daylite.api.groups.delete` | `destructive` | Move a group to the trash. Called again on one that is in the trash, it deletes it for good, with its subgroups. |
 | `groups.get` | `daylite.api.groups.get` | `read` | Read one group. Daylite leaves empty fields out. |
 | `groups.list` | `daylite.api.groups.list` | `read` | List all groups with their address and name. In a big database groups.search is faster. |
@@ -81,13 +81,13 @@ pnpm add @corsair-dev/daylite
 | `keywords.get` | `daylite.api.keywords.get` | `read` | Read one of the keywords. |
 | `keywords.list` | `daylite.api.keywords.list` | `read` | List the keywords of a type of record. |
 | `labels.list` | `daylite.api.labels.list` | `read` | List the labels for emails, phone numbers, addresses and the like. |
-| `notes.create` | `daylite.api.notes.create` | `write` | Create a note. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `notes.create` | `daylite.api.notes.create` | `write` | Create a note. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `notes.delete` | `daylite.api.notes.delete` | `destructive` | Move a note to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `notes.get` | `daylite.api.notes.get` | `read` | Read one note. Daylite leaves empty fields out. |
 | `notes.list` | `daylite.api.notes.list` | `read` | List all notes with their address and name. In a big database notes.search is faster. |
 | `notes.search` | `daylite.api.notes.search` | `read` | Find notes by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page. |
 | `notes.update` | `daylite.api.notes.update` | `write` | Change a note. Fields you leave out stay. Lists take add and remove. |
-| `opportunities.create` | `daylite.api.opportunities.create` | `write` | Create an opportunity. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `opportunities.create` | `daylite.api.opportunities.create` | `write` | Create an opportunity. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `opportunities.delete` | `daylite.api.opportunities.delete` | `destructive` | Move an opportunity to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `opportunities.get` | `daylite.api.opportunities.get` | `read` | Read one opportunity. Daylite leaves empty fields out. |
 | `opportunities.list` | `daylite.api.opportunities.list` | `read` | List all opportunities with their address and name. In a big database opportunities.search is faster. |
@@ -98,7 +98,7 @@ pnpm add @corsair-dev/daylite
 | `pipelines.list` | `daylite.api.pipelines.list` | `read` | List the pipelines with their stages. |
 | `pipelineStages.get` | `daylite.api.pipelineStages.get` | `read` | Read one of the stages of the pipelines. |
 | `pipelineStages.list` | `daylite.api.pipelineStages.list` | `read` | List the stages of the pipelines. |
-| `projects.create` | `daylite.api.projects.create` | `write` | Create a project. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `projects.create` | `daylite.api.projects.create` | `write` | Create a project. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `projects.delete` | `daylite.api.projects.delete` | `destructive` | Move a project to the trash. Called again on one that is in the trash, it deletes it for good. |
 | `projects.get` | `daylite.api.projects.get` | `read` | Read one project. Daylite leaves empty fields out. |
 | `projects.list` | `daylite.api.projects.list` | `read` | List all projects with their address and name. In a big database projects.search is faster. |
@@ -138,7 +138,7 @@ pnpm add @corsair-dev/daylite
 | `roleTypes.search` | `daylite.api.roleTypes.search` | `read` | Find types a role can have by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page. |
 | `roleTypes.update` | `daylite.api.roleTypes.update` | `write` | Change a type of role for everyone. A list of entities replaces the one that is there. |
 | `tasks.changeSubtasks` | `daylite.api.tasks.changeSubtasks` | `write` | Put tasks under a task, or take them out. 32 at most, 5 levels deep. When the task is done, they are marked done too. |
-| `tasks.create` | `daylite.api.tasks.create` | `write` | Create a task. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record. |
+| `tasks.create` | `daylite.api.tasks.create` | `write` | Create a task. Categories and keywords that are not there yet are made. The reply is the address of the new record. |
 | `tasks.delete` | `daylite.api.tasks.delete` | `destructive` | Move a task to the trash. Called again on one that is in the trash, it deletes it for good. Its subtasks go along. |
 | `tasks.get` | `daylite.api.tasks.get` | `read` | Read one task. Daylite leaves empty fields out. |
 | `tasks.list` | `daylite.api.tasks.list` | `read` | List all tasks with their address and name. In a big database tasks.search is faster. |

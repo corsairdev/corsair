@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import {
+	ApiError,
 	FileInputSchema,
 	FileOutputSchema,
 	resolveFileInput,
@@ -10,7 +11,7 @@ import type { Unchecked } from '../client';
 import { send, withRenewal } from '../client';
 import type { DayliteContext } from '../index';
 import type { Route } from './routes';
-import { idOf, link } from './types';
+import { fits, idOf, link, numberOf } from './types';
 
 const MB = 1024 * 1024;
 const PICTURE = ['contacts', 'companies'] as const;
@@ -53,8 +54,12 @@ const record = z
 		z.number().int().min(1),
 		z.string().regex(/^(\/v1\/(contacts|companies)\/)?[1-9]\d*$/),
 	])
-	.transform((v) => String(v).split('/').at(-1)!)
 	.describe('The number or the address of the contact or company.');
+// An address names its type already, so the two have to agree.
+const mismatch = {
+	path: ['id'],
+	message: 'The address belongs to another type of record',
+};
 const links = z.array(link).min(1).max(100);
 const inputs = {
 	'emails.getBody': z.strictObject({ id: idOf('emails') }),
@@ -65,12 +70,14 @@ const inputs = {
 			.min(1)
 			.describe('The email as HTML. Not the whole message with its headers.'),
 	}),
-	'images.get': z.strictObject({ type: z.enum(PICTURE), id: record }),
-	'images.set': z.strictObject({
-		type: z.enum(PICTURE),
-		id: record,
-		file: FileInputSchema,
-	}),
+	'images.get': z
+		.strictObject({ type: z.enum(PICTURE), id: record })
+		.refine(({ type, id }) => fits(type, id), mismatch)
+		.transform((v) => ({ ...v, id: numberOf(v.id) })),
+	'images.set': z
+		.strictObject({ type: z.enum(PICTURE), id: record, file: FileInputSchema })
+		.refine(({ type, id }) => fits(type, id), mismatch)
+		.transform((v) => ({ ...v, id: numberOf(v.id) })),
 	'files.upload': z.strictObject({
 		file: FileInputSchema,
 		title: z.string().min(1).optional().describe('The title in Daylite.'),
@@ -314,13 +321,23 @@ export const uploadFile: Endpoint<'files.upload'> = async (ctx, args) => {
 			content,
 		);
 	} catch (error) {
-		// The record is there, but empty. Uploading again would make a second one.
-		const why = error instanceof Error ? error.message : '';
-		throw new Error(
+		// The record is there by now. Uploading again would make a second one.
+		const refused =
+			error instanceof ApiError && error.status < 500 && error.status !== 408;
+		const message =
 			'Daylite made the file record ' +
-				location +
-				', but its content did not arrive. Delete it with files.delete before you try again. ' +
-				why,
+			location +
+			(refused
+				? ', but refused its content. Delete it with files.delete before you try again. '
+				: ', but did not say if its content arrived. Look at it with files.download before you delete it or try again. ') +
+			(error instanceof Error ? error.message : '');
+		if (!(error instanceof ApiError)) throw new Error(message);
+		const { request, status, statusText, url, retryAfter } = error;
+		throw new ApiError(
+			request,
+			{ url, status, statusText, ok: false, body: {} },
+			message,
+			{ retryAfter },
 		);
 	}
 	return { location };

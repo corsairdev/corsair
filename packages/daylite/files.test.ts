@@ -69,8 +69,33 @@ it('says which record stays when the bytes do not arrive', async () => {
 			Response.json({ error: 'unknown_failure' }, { status: 400 }),
 		);
 	await expect(endpoints.files.upload(ctx(), { file })).rejects.toThrow(
-		/record \/v1\/files\/5000, but its content did not arrive\. Delete it with files\.delete.*\(unknown_failure\)/,
+		/record \/v1\/files\/5000, but refused its content\. Delete it with files\.delete.*\(unknown_failure\)/,
 	);
+	mock()
+		.mockResolvedValueOnce(
+			Response.json({ location: '/v1/files/5000' }, { status: 201 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({}, { status: 429, headers: { 'Retry-After': '7' } }),
+		);
+	await expect(endpoints.files.upload(ctx(), { file })).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 7000,
+		message: expect.stringContaining('/v1/files/5000'),
+	});
+	for (const lost of [
+		Promise.reject(new Error('private')),
+		Promise.resolve(Response.json({}, { status: 502 })),
+	]) {
+		mock()
+			.mockResolvedValueOnce(
+				Response.json({ location: '/v1/files/5000' }, { status: 201 }),
+			)
+			.mockReturnValueOnce(lost);
+		await expect(endpoints.files.upload(ctx(), { file })).rejects.toThrow(
+			'did not say if its content arrived. Look at it with files.download',
+		);
+	}
 });
 it('sends nothing when the input is wrong', async () => {
 	const spy = mock();
@@ -156,4 +181,63 @@ it('says to check first when an upload answers something else', async () => {
 	await expect(
 		endpoints.emails.setBody(ctx(), { id: 4005, html: '<p>Hi</p>' }),
 	).rejects.toThrow('Check the outcome before retrying');
+});
+it('refuses an address of another type', async () => {
+	const spy = mock();
+	for (const run of [
+		() =>
+			endpoints.images.get(ctx(), {
+				type: 'contacts',
+				id: '/v1/companies/1000',
+			}),
+		() =>
+			endpoints.images.set(ctx(), {
+				type: 'companies',
+				id: '/v1/contacts/1000',
+				file,
+			}),
+		() =>
+			endpoints.images.delete(ctx(), {
+				type: 'contacts',
+				id: '/v1/companies/1000',
+			}),
+		() =>
+			endpoints.records.setOwner(ctx(), {
+				type: 'contacts',
+				id: '/v1/companies/1000',
+				body: { owner: '/v1/users/2' },
+			}),
+		() =>
+			endpoints.records.listEmails(ctx(), {
+				type: 'contacts',
+				id: '/v1/companies/1000',
+			}),
+		() =>
+			endpoints.trash.get(ctx(), {
+				type: 'contacts',
+				id: '/v1/companies/1000',
+			}),
+		() =>
+			endpoints.trash.restore(ctx(), {
+				type: 'contacts',
+				id: '/v1/companies/1000',
+			}),
+	])
+		await expect(run()).rejects.toThrow(
+			'input at id. The address belongs to another type of record.',
+		);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('downloads a file as large as one that can be uploaded', async () => {
+	const big = new Uint8Array(33 * 1024 * 1024);
+	mock().mockResolvedValueOnce(
+		new Response(big, { headers: { 'Content-Type': 'application/pdf' } }),
+	);
+	expect((await endpoints.files.download(ctx(), { id: 5000 })).byteLength).toBe(
+		big.length,
+	);
+	mock().mockResolvedValueOnce(new Response(new Uint8Array(51 * 1024 * 1024)));
+	await expect(endpoints.files.download(ctx(), { id: 5000 })).rejects.toThrow(
+		'over 50 MB',
+	);
 });

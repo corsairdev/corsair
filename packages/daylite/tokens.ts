@@ -69,6 +69,9 @@ async function renew(refresh: string): Promise<Token> {
  */
 export function createPersonalTokens() {
 	const live = new Map<string, { from: string; token: Promise<Token> }>();
+	// Daylite has spent the old token by now, so a next one that could not be saved is
+	// kept here and saved at the next call.
+	const unsaved = new Map<string, { from: string; next: Token }>();
 	return async (
 		tenant: string,
 		read: () => Promise<string | undefined>,
@@ -90,10 +93,20 @@ export function createPersonalTokens() {
 		const other = live.get(tenant);
 		if (other && other !== last && other.from === saved)
 			return (await other.token).access;
-		const start = async (refresh: string) => {
-			const next = await renew(refresh);
+		const start = async (refresh: string): Promise<Token> => {
+			const kept = unsaved.get(tenant);
+			const next = kept?.from === refresh ? kept.next : await renew(refresh);
+			// Someone can have connected again meanwhile. Their token stays.
+			const now = await read();
+			if (now !== refresh) {
+				unsaved.delete(tenant);
+				if (!now) throw new Error('The Daylite account was disconnected.');
+				return start(now);
+			}
+			unsaved.set(tenant, { from: refresh, next });
 			await save(next.refresh);
-			return next;
+			unsaved.delete(tenant);
+			return next.until > Date.now() + 60_000 ? next : start(next.refresh);
 		};
 		const token = start(saved).catch(async (error) => {
 			// Another process may have used it a moment ago and saved the next one.
