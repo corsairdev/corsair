@@ -1,0 +1,556 @@
+---
+title: "Cvent API: Discounts"
+sidebarTitle: "Discounts"
+description: "Cvent API reference for Discounts: 6 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Add a discount to an event: a code people enter, or one by volume. active decides whether it counts at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.discounts.create({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	body: {
+		name: '10% off',
+		active: true,
+		stackable: true,
+		method: { value: 10 },
+		effectiveFrom: '2025-01-01',
+		effectiveTo: '2025-02-01',
+		note: '10% off for early birds.',
+		code: '10OFF',
+		audienceType: 'ALL',
+		includeGuestsTowardsCapacity: true,
+		autoApply: true,
+		applyToAllAgendaItems: false,
+		type: 'DISCOUNT_CODE',
+		capacity: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an event. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  active: boolean,
+  stackable?: boolean,
+  method: {
+    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    value: number
+  },
+  effectiveFrom?: string,
+  effectiveTo?: string,
+  note?: string,
+  code: string,
+  audienceType?: PRIMARY | GUEST | ALL,
+  includeGuestsTowardsCapacity?: boolean,
+  autoApply?: boolean,
+  applyToAllAgendaItems?: boolean,
+  type: DISCOUNT_CODE,
+  capacity?: {
+    total?: number
+  }
+} | {
+  name: string,
+  active: boolean,
+  stackable?: boolean,
+  method: {
+    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    value: number
+  },
+  effectiveFrom?: string,
+  effectiveTo?: string,
+  note?: string,
+  thresholdType?: ALL | AFTER_THRESHOLD_LIMIT | BEFORE_THRESHOLD_LIMIT | EVERY_NTH_REGISTRANT,
+  thresholdLimit: number,
+  interval?: number,
+  includePrimaryRegistrant?: boolean,
+  type: VOLUME_DISCOUNT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  stackable?: boolean | number | string | null,
+  method?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  effectiveFrom?: string | number | null,
+  effectiveTo?: string | number | null,
+  note?: string | number | null,
+  code?: string | number | null,
+  audienceType?: string | number | null,
+  includeGuestsTowardsCapacity?: boolean | number | string | null,
+  autoApply?: boolean | number | string | null,
+  applyToAllAgendaItems?: boolean | number | string | null,
+  id?: string | number | null,
+  level?: string | number | null,
+  capacity?: {
+    total?: number | string | null,
+    used?: number | string | null
+  } | null,
+  type?: string | number | null
+} | {
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  stackable?: boolean | number | string | null,
+  method?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  effectiveFrom?: string | number | null,
+  effectiveTo?: string | number | null,
+  note?: string | number | null,
+  thresholdType?: string | number | null,
+  thresholdLimit?: number | string | null,
+  interval?: number | string | null,
+  includePrimaryRegistrant?: boolean | number | string | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  level?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkAgendaItem
+
+`discounts.linkAgendaItem`
+
+Let a discount count for an admission item, session or other agenda item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.discounts.linkAgendaItem({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', discountId: 'abc123', agendaItemId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `discountId` | `string \| number` | Yes | — |
+| `agendaItemId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`discounts.list`
+
+List the discounts of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.discounts.list({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as name:DESC,code:ASC. |
+| `filter` | `string` | No | Filter, such as id in ('1b01ae34-6970-41f2-a4e8-b4f39185dc15', '1b01ae34-6970-41f2-a4e8-b4f39185dc16') and method.type eq 'PERCENTAGE'. Fields: method.type, type, level. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created?: string | number | null,
+    createdBy?: string | number | null,
+    lastModified?: string | number | null,
+    lastModifiedBy?: string | number | null,
+    name?: string | number | null,
+    active?: boolean | number | string | null,
+    stackable?: boolean | number | string | null,
+    method?: {
+      type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    effectiveFrom?: string | number | null,
+    effectiveTo?: string | number | null,
+    note?: string | number | null,
+    code?: string | number | null,
+    audienceType?: string | number | null,
+    includeGuestsTowardsCapacity?: boolean | number | string | null,
+    autoApply?: boolean | number | string | null,
+    applyToAllAgendaItems?: boolean | number | string | null,
+    id?: string | number | null,
+    level?: string | number | null,
+    capacity?: {
+      total?: number | string | null,
+      used?: number | string | null
+    } | null,
+    type?: string | number | null,
+    applyToAllEvents?: boolean | number | string | null
+  } | {
+    created?: string | number | null,
+    createdBy?: string | number | null,
+    lastModified?: string | number | null,
+    lastModifiedBy?: string | number | null,
+    name?: string | number | null,
+    active?: boolean | number | string | null,
+    stackable?: boolean | number | string | null,
+    method?: {
+      type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    effectiveFrom?: string | number | null,
+    effectiveTo?: string | number | null,
+    note?: string | number | null,
+    thresholdType?: string | number | null,
+    thresholdLimit?: number | string | null,
+    interval?: number | string | null,
+    includePrimaryRegistrant?: boolean | number | string | null,
+    type?: string | number | null,
+    id?: string | number | null,
+    level?: string | number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgendaItems
+
+`discounts.listAgendaItems`
+
+List what the discounts of an event count for.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.discounts.listAgendaItems({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as type eq 'AdmissionItem' and discount.id in ('1b01ae34-6970-41f2-a4e8-b4f39185dc15', '1b01ae34-6970-41f2-a4e8-b4f39185dc16'). Fields: discount.id, type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  discount?: {
+    id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlinkAgendaItem
+
+`discounts.unlinkAgendaItem`
+
+Stop a discount from counting for an agenda item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.discounts.unlinkAgendaItem({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', discountId: 'abc123', agendaItemId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `discountId` | `string \| number` | Yes | — |
+| `agendaItemId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`discounts.update`
+
+Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.discounts.update({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	discountId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3',
+	body: {
+		name: '10% off',
+		active: true,
+		stackable: true,
+		method: { value: 10 },
+		effectiveFrom: '2025-01-01',
+		effectiveTo: '2025-02-01',
+		note: '10% off for early birds.',
+		code: '10OFF',
+		audienceType: 'ALL',
+		includeGuestsTowardsCapacity: true,
+		autoApply: true,
+		applyToAllAgendaItems: false,
+		type: 'DISCOUNT_CODE',
+		capacity: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an event. |
+| `discountId` | `string \| number` | Yes | Unique ID of a discount. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  active: boolean,
+  stackable?: boolean,
+  method: {
+    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    value: number
+  },
+  effectiveFrom?: string,
+  effectiveTo?: string,
+  note?: string,
+  code: string,
+  audienceType?: PRIMARY | GUEST | ALL,
+  includeGuestsTowardsCapacity?: boolean,
+  autoApply?: boolean,
+  applyToAllAgendaItems?: boolean,
+  type: DISCOUNT_CODE,
+  capacity?: {
+    total?: number
+  }
+} | {
+  name: string,
+  active: boolean,
+  stackable?: boolean,
+  method: {
+    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    value: number
+  },
+  effectiveFrom?: string,
+  effectiveTo?: string,
+  note?: string,
+  thresholdType?: ALL | AFTER_THRESHOLD_LIMIT | BEFORE_THRESHOLD_LIMIT | EVERY_NTH_REGISTRANT,
+  thresholdLimit: number,
+  interval?: number,
+  includePrimaryRegistrant?: boolean,
+  type: VOLUME_DISCOUNT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  stackable?: boolean | number | string | null,
+  method?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  effectiveFrom?: string | number | null,
+  effectiveTo?: string | number | null,
+  note?: string | number | null,
+  code?: string | number | null,
+  audienceType?: string | number | null,
+  includeGuestsTowardsCapacity?: boolean | number | string | null,
+  autoApply?: boolean | number | string | null,
+  applyToAllAgendaItems?: boolean | number | string | null,
+  id?: string | number | null,
+  level?: string | number | null,
+  capacity?: {
+    total?: number | string | null,
+    used?: number | string | null
+  } | null,
+  type?: string | number | null
+} | {
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  stackable?: boolean | number | string | null,
+  method?: {
+    type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  effectiveFrom?: string | number | null,
+  effectiveTo?: string | number | null,
+  note?: string | number | null,
+  thresholdType?: string | number | null,
+  thresholdLimit?: number | string | null,
+  interval?: number | string | null,
+  includePrimaryRegistrant?: boolean | number | string | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  level?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

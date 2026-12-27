@@ -414,6 +414,7 @@ export const BaseProviders = [
 	'customgpt',
 	'customjs',
 	'cuttly',
+	'cvent',
 	'd2lbrightspace',
 	'dadataru',
 	'daffy',
@@ -2378,6 +2379,7 @@ export const ProviderDisplayNames = {
 	customgpt: 'CustomGPT',
 	customjs: 'CustomJS',
 	cuttly: 'Cutt.ly',
+	cvent: 'Cvent',
 	d2lbrightspace: 'D2L Brightspace',
 	dadataru: 'Dadataru',
 	daffy: 'Daffy',
@@ -4349,6 +4351,7 @@ export type AllProviders =
 	| 'customgpt'
 	| 'customjs'
 	| 'cuttly'
+	| 'cvent'
 	| 'd2lbrightspace'
 	| 'dadataru'
 	| 'daffy'

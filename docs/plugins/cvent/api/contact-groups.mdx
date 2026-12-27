@@ -1,0 +1,348 @@
+---
+title: "Cvent API: Contact Groups"
+sidebarTitle: "Contact Groups"
+description: "Cvent API reference for Contact Groups: 7 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`contactGroups.addContact`
+
+Put a contact into a group. If the group is a distribution list, the person gets its emails: do that only when they agreed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.contactGroups.addContact({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33', contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`contactGroups.create`
+
+Add an empty contact group. It is a standard group: for distribution lists, which people get emails through, use Cvent itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.contactGroups.create({ name: 'group name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the contact group. |
+| `shortDescription` | `string` | No | Short description of the contact group. |
+| `description` | `string` | No | Full description of the contact group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shortDescription` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `distributionListInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="distributionListInfo full type">
+
+```text
+{
+  securityType?: string | number | null,
+  internalNote?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contactGroups.delete`
+
+Delete a contact group. Its contacts stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.contactGroups.delete({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`contactGroups.get`
+
+Get one contact group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.contactGroups.get({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shortDescription` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `distributionListInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="distributionListInfo full type">
+
+```text
+{
+  securityType?: string | number | null,
+  internalNote?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contactGroups.list`
+
+List contact groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.contactGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as id eq 'a3f1c2d4-5e6b-7890-abcd-ef1234567890' and name eq 'Event Registrants' and type eq 'STANDARD'. Fields: id, name, type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  shortDescription?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  note?: string | number | null,
+  distributionListInfo?: {
+    securityType?: string | number | null,
+    internalNote?: string | number | null,
+    status?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`contactGroups.listContacts`
+
+List the ids of the contacts in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.contactGroups.listContacts({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContact
+
+`contactGroups.removeContact`
+
+Take a contact out of a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.contactGroups.removeContact({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33', contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

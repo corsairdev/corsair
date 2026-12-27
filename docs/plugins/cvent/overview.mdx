@@ -1,0 +1,147 @@
+---
+title: "Cvent plugin"
+sidebarTitle: "Overview"
+description: "Plan and run events in Cvent: events, attendees and check-in, contacts, sessions, speakers, discounts, orders, surveys, event emails, exhibitors, appointments, budgets, seating and travel."
+---
+
+Use **Cvent** through Corsair: one client, typed API calls.
+
+An administrator opens REST API in the Cvent Admin menu and invites a developer to a workspace. In the Cvent developer portal, open Applications, create a Machine to machine application, give it the scopes for what you want to use, and copy its client ID and client secret. Set the region to europe if your account is in the European data center.
+
+Each part of Cvent has its own scope, such as event/events:read or event/attendees:write. "The application lacks the scope" means that it has to be added to the application in the developer portal. The next token then has it.
+
+The smallest plan allows 1,000 calls a day and 2 a second, and a refused call counts too. The day starts at midnight UTC. account.getUsage shows how many are left.
+
+Lists take a filter, such as event.id eq '...' and status eq 'Accepted'. They give 100 records unless you ask for up to 200. For the next page give paging.nextToken as token.
+
+Updates of events, attendees, sessions, speakers, exhibitors and budget items replace the record. The reference does not say what happens to a value you leave out, so read the record first and send everything you want to keep. contacts.update changes only what you give.
+
+Times are in UTC. Amounts are in the currency of the event, such as 99.5.
+
+Social security, passport and national ID numbers are never shown or changed here, and the personal web links of attendees are left out, because they open a registration without a sign-in.
+
+[Cvent API reference](https://developers.cvent.com/documentation)
+
+**What you get:**
+
+- 183 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/cvent better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/cvent better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/cvent better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/cvent better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { cvent } from '@corsair-dev/cvent';
+
+export const corsair = createCorsair({
+	plugins: [
+		cvent({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Cvent credentials for the selected tenant and account. Supply `api_key` or `client_id`, `client_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+cvent({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'cvent',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List who registered for an event**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cvent.api.attendees.list({ filter: 'event.id eq \'3fa85f64-5717-4562-b3fc-2c963f66afa6\' and status eq \'Accepted\'', limit: 100 });
+```
+
+
+**Correct the company of a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cvent.api.contacts.update({ contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3', company: 'Acme GmbH' });
+```
+
+
+See the full list on the [API](/plugins/cvent/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cvent/api">
+    Every `cvent.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
