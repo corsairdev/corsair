@@ -1200,6 +1200,8 @@ describe('PostHog retries', () => {
 		expect(isNonIdempotent('insights.create')).toBe(true);
 		expect(isNonIdempotent('notebooks.create')).toBe(true);
 		expect(isNonIdempotent('sessionRecordings.summarize')).toBe(true);
+		expect(isNonIdempotent('errorTracking.issuesUpdate')).toBe(true);
+		expect(isNonIdempotent('errorTracking.issuesEvents')).toBe(false);
 		expect(isNonIdempotent('sessionRecordings.summaries')).toBe(false);
 		expect(isNonIdempotent('events.eventCreate')).toBe(true);
 		expect(isNonIdempotent('events.trackPage')).toBe(true);
