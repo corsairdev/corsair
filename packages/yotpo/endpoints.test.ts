@@ -387,6 +387,16 @@ it.each<[string, Json, string]>([
 		},
 		'body.order.order_date',
 	],
+	[
+		'media.listForProduct',
+		{ product_id: '1', from_date: '2022-01-01T00:00:00+05:60' },
+		'from_date',
+	],
+	[
+		'media.listForProduct',
+		{ product_id: '1', from_date: '2022-01-01T00:00:00+25:00' },
+		'from_date',
+	],
 	['products.list', { external_ids: ['1'], limit: 5 }, 'limit'],
 	['orders.list', { order_date_min: '2027-01-04' }, 'order_date_min'],
 	['products.update', { yotpo_product_id: 1, body: {} }, 'body.product'],

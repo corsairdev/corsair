@@ -70,7 +70,7 @@ const couponAction = z
 const dayOrTime = z
 	.string()
 	.regex(
-		/^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?$/,
+		/^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?)?$/,
 		'Use a date such as 2027-01-31 or 2027-01-31T09:00:00',
 	)
 	.refine(exists, 'Use a date that exists');
@@ -4817,7 +4817,7 @@ const loyaltyOrdersCreateInput = z.strictObject({
 					opted_in_at: z
 						.string()
 						.regex(
-							/^\d{4}-\d\d-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?$/,
+							/^\d{4}-\d\d-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|(\+|-)([01]\d|2[0-3]):?[0-5]\d)?)?$/,
 						)
 						.refine(exists, 'Use a date that exists')
 						.optional()
