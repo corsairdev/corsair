@@ -18,7 +18,7 @@ Add to or change the lead score of a contact. EngageBay does not say if the numb
 **Risk:** `write`
 
 ```ts
-await corsair.engagebay.api.contacts.addScore({ email: 'samson@example.org', score: 100 });
+await corsair.engagebay.api.contacts.addScore({ email: 'jane.doe@example.org', score: 5 });
 ```
 
 **Input**
@@ -46,7 +46,7 @@ Put tags on a contact. The tags it has stay. Automations of the account can star
 ```ts
 await corsair.engagebay.api.contacts.addTags({
 	contactId: 5134228568145920,
-	body: [{ tag: 'sample1' }, { tag: 'sample2' }],
+	body: [{ tag: 'Webinar' }],
 });
 ```
 
@@ -85,8 +85,8 @@ Put tags on the contact with an email address. The tags it has stay. Automations
 
 ```ts
 await corsair.engagebay.api.contacts.addTagsByEmail({
-	email: 'samson@example.org',
-	tags: ['testsample'],
+	email: 'jane.doe@example.org',
+	tags: ['Webinar'],
 });
 ```
 
@@ -115,33 +115,30 @@ Create a contact. EngageBay tells contacts apart by their email address, so look
 ```ts
 await corsair.engagebay.api.contacts.create({
 	body: {
-		score: 10,
 		properties: [{
 			name: 'name',
-			value: 'sample',
-			field_type: 'TEXT',
-			is_searchable: false,
+			value: 'Jane',
 			type: 'SYSTEM',
+			field_type: 'TEXT',
+		}, {
+			name: 'last_name',
+			value: 'Doe',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
 		}, {
 			name: 'email',
-			value: 'samplecontact@example.org',
-			field_type: 'TEXT',
-			is_searchable: false,
+			value: 'jane.doe@example.org',
 			type: 'SYSTEM',
+			field_type: 'TEXT',
+			subtype: 'primary',
 		}, {
 			name: 'phone',
-			value: '+91 9999999999',
-			field_type: 'TEXT',
-			is_searchable: false,
+			value: '+1 555 010 0100',
 			type: 'SYSTEM',
-		}, {
-			name: 'custom',
-			value: 'cutom',
 			field_type: 'TEXT',
-			is_searchable: true,
-			type: 'CUSTOM',
+			subtype: 'work',
 		}],
-		tags: [{ tag: 'sample' }],
+		tags: [{ tag: 'Webinar' }],
 	},
 });
 ```
@@ -279,13 +276,30 @@ Create up to 100 contacts in the background. Success means that EngageBay took t
 await corsair.engagebay.api.contacts.createBatch({
 	body: {
 		contacts: [{
-			score: 1,
-			properties: [{ name: 'name', value: 'name1' }, { name: 'email', value: 'name1@example.org' }],
-			tags: ['sample', 'sample1'],
+			properties: [{
+				name: 'name',
+				value: 'Jane',
+				type: 'SYSTEM',
+				field_type: 'TEXT',
+			}, {
+				name: 'email',
+				value: 'jane.doe@example.org',
+				type: 'SYSTEM',
+				field_type: 'TEXT',
+			}],
+			tags: ['Webinar'],
 		}, {
-			score: 2,
-			properties: [{ name: 'name', value: 'name2' }, { name: 'email', value: 'name2@example.org' }],
-			tags: ['sample', 'sample1'],
+			properties: [{
+				name: 'name',
+				value: 'Sam',
+				type: 'SYSTEM',
+				field_type: 'TEXT',
+			}, {
+				name: 'email',
+				value: 'sam@example.org',
+				type: 'SYSTEM',
+				field_type: 'TEXT',
+			}],
 		}],
 	},
 });
@@ -868,7 +882,7 @@ Take tags off a contact. Automations of the account can start on this and messag
 ```ts
 await corsair.engagebay.api.contacts.removeTags({
 	contactId: 5134228568145920,
-	body: [{ tag: 'sample1' }, { tag: 'sample2' }],
+	body: [{ tag: 'Webinar' }],
 });
 ```
 
@@ -907,8 +921,8 @@ Take tags off the contact with an email address. A tag it does not have is passe
 
 ```ts
 await corsair.engagebay.api.contacts.removeTagsByEmail({
-	email: 'sample@example.org',
-	tags: ['sampletest'],
+	email: 'jane.doe@example.org',
+	tags: ['Webinar'],
 });
 ```
 
@@ -1131,33 +1145,17 @@ Change or add fields of a contact. Fields you leave out stay. A phone, website o
 ```ts
 await corsair.engagebay.api.contacts.update({
 	body: {
-		id: 6218728647688192,
+		id: 5134228568145920,
 		properties: [{
-			name: 'name',
-			value: 'test',
-			field_type: 'TEXT',
-			is_searchable: false,
+			name: 'role',
+			value: 'Head of Sales',
 			type: 'SYSTEM',
+			field_type: 'TEXT',
 		}, {
-			name: 'last_name',
-			value: 'testlast',
-			field_type: 'TEXT',
-			is_searchable: false,
-			type: 'SYSTEM',
-		}, {
-			name: 'email',
-			value: 'sarah@example.org',
-			subtype: 'primary',
-			field_type: 'TEXT',
-			is_searchable: false,
-			type: 'SYSTEM',
-		}, {
-			name: 'email',
-			value: 'sample@example.org',
-			subtype: 'secondary',
-			field_type: 'TEXT',
-			is_searchable: false,
-			type: 'SYSTEM',
+			name: 'Shirt size',
+			value: 'M',
+			type: 'CUSTOM',
+			field_type: 'LIST',
 		}],
 	},
 });
