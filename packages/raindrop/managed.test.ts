@@ -77,6 +77,34 @@ describe('managed sign-in', () => {
 		}
 	});
 
+	it('asks the person to connect when the account has nothing stored', async () => {
+		const db = createTestDatabase();
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({}));
+		try {
+			await createIntegrationAndAccount(db.db, 'raindrop', 'default');
+			const client = createCorsair({
+				plugins: [raindrop({ authType: 'managed', key: 'owner-test-token' })],
+				database: db.db,
+				kek: randomBytes(32).toString('base64'),
+				hub,
+			});
+			await client.keys.raindrop.issue_new_dek();
+			// The account row has no encryption key yet: nobody has signed in.
+			await expect(client.raindrop.api.user.get({})).rejects.toThrow(
+				'auth-missing',
+			);
+			expect(
+				fetchSpy.mock.calls.filter(([url]) =>
+					String(url).startsWith('https://api.raindrop.io'),
+				),
+			).toEqual([]);
+		} finally {
+			db.cleanup();
+		}
+	});
+
 	it('asks the person to connect instead of using the key option', async () => {
 		const client = createCorsair({
 			plugins: [raindrop({ authType: 'managed', key: 'owner-test-token' })],

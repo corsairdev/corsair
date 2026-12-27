@@ -158,7 +158,11 @@ export function raindrop<const T extends RaindropPluginOptions>(
 			if (options.authType === 'managed' || ctx.authType === 'managed') {
 				if (ctx.authType !== 'managed' || !ctx.keys)
 					throw new AuthMissingError('raindrop', 'managed');
-				return resolveManagedAccessToken(ctx, 'raindrop');
+				const token = await tryGetStoredKey(() =>
+					resolveManagedAccessToken(ctx, 'raindrop'),
+				);
+				if (!token) throw new AuthMissingError('raindrop', 'managed');
+				return token;
 			}
 			// The key option is the default tenant's; another tenant uses its own connection.
 			if (options.key && ctx.tenantId === 'default') return options.key;
