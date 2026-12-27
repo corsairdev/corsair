@@ -4,19 +4,11 @@ import {
 } from '../core/permissions';
 import { clampProbeTimeout, runReadonlyProbe } from '../workflows/probe';
 
-// Poll until an observable flag flips instead of sleeping a fixed duration, so a
-// slow runner can't assert before a post-timeout continuation has resumed.
-async function waitFor(
-	predicate: () => boolean,
-	budgetMs = 2_000,
-): Promise<void> {
-	const deadline = Date.now() + budgetMs;
-	while (!predicate() && Date.now() < deadline) {
-		await new Promise((resolve) => setTimeout(resolve, 5));
-	}
-}
-
 describe('runReadonlyProbe', () => {
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
 	it('returns the script value, reading through the client', async () => {
 		const corsair = {
 			db: { query: async (x: unknown) => ({ rows: [x] }) },
@@ -84,12 +76,17 @@ describe('runReadonlyProbe', () => {
 		// race bounds an async read that never resolves, instead of hanging the
 		// delivery handler forever.
 		const corsair = { slow: { read: () => new Promise(() => {}) } };
-		const result = await runReadonlyProbe({
+		jest.useFakeTimers();
+		const result = runReadonlyProbe({
 			corsair,
 			code: 'return await corsair.slow.read();',
-			timeoutMs: 50,
+			timeoutMs: 1000,
 		});
-		expect(result.status).toBe('error');
+		await jest.advanceTimersByTimeAsync(1000);
+		await expect(result).resolves.toEqual({
+			status: 'error',
+			error: 'Probe exceeded 1000ms time limit',
+		});
 	});
 
 	it('surfaces a write attempted by toJSON during serialization as an error', async () => {
@@ -128,7 +125,7 @@ describe('runReadonlyProbe', () => {
 		const corsair = {
 			slow: {
 				read: () =>
-					new Promise((resolve) => setTimeout(() => resolve('late'), 400)),
+					new Promise((resolve) => setTimeout(() => resolve('late'), 2000)),
 			},
 			slack: {
 				send: async () => {
@@ -139,17 +136,21 @@ describe('runReadonlyProbe', () => {
 				},
 			},
 		};
-		const result = await runReadonlyProbe({
+		jest.useFakeTimers();
+		const result = runReadonlyProbe({
 			corsair,
 			code: 'await corsair.slow.read(); return await corsair.slack.send();',
-			// Also the script's limit up to its first await, which a busy machine can take more than a few ms to reach.
-			timeoutMs: 150,
+			timeoutMs: 1000,
 		});
-		expect(result.status).toBe('error'); // timed out first
-		// Let the detached continuation resume past the now-resolved slow read.
-		await waitFor(() => sendAttempted);
-		expect(sendAttempted).toBe(true); // proves the continuation DID resume post-timeout
-		expect(wrote).toBe(false); // and the write was still blocked by readonly
+		await jest.advanceTimersByTimeAsync(1000);
+		await expect(result).resolves.toEqual({
+			status: 'error',
+			error: 'Probe exceeded 1000ms time limit',
+		});
+		expect(sendAttempted).toBe(false);
+		await jest.advanceTimersByTimeAsync(1000);
+		expect(sendAttempted).toBe(true);
+		expect(wrote).toBe(false);
 	});
 });
 
