@@ -667,7 +667,7 @@ export const ninetyEndpointInputSchemas = {
 			.enum(['createdDate', 'completedDate', 'title', 'id'])
 			.optional()
 			.describe(
-				'Field to sort results by. id sorts by creation order and is the default when omitted. _id is a deprecated alias for id, still accepted for existing callers.',
+				'Field to sort by. Left out, it is id, the order in which Issues were made.',
 			),
 		sortOrder: z
 			.enum(['asc', 'desc'])
@@ -682,9 +682,6 @@ export const ninetyEndpointInputSchemas = {
 		.strictObject({
 			issueId: segment.describe('Id of the Issue.'),
 			title: z.string().min(1).optional().describe('Title of the Issue'),
-			teamId: id
-				.optional()
-				.describe('Move it to this team: an id from teams.listAvailable.'),
 			interval: z
 				.enum(['SHORT_TERM', 'LONG_TERM'])
 				.optional()
@@ -727,6 +724,10 @@ export const ninetyEndpointInputSchemas = {
 				(value.linkedItemType === undefined),
 			'linkedItemId and linkedItemType go together',
 		),
+	'issues.moveToTeam': z.strictObject({
+		issueId: segment.describe('Id of the Issue.'),
+		teamId: id.describe('Team it moves to: an id from teams.listAvailable.'),
+	}),
 	'issues.delete': z.strictObject({
 		issueId: segment.describe('Id of the Issue.'),
 	}),
@@ -949,9 +950,6 @@ export const ninetyEndpointInputSchemas = {
 				.optional()
 				.describe('true to archive it, false to bring it back.'),
 			dueDate: moment.optional().describe('Due date in ISO format'),
-			teamId: id
-				.optional()
-				.describe('Move it to this team: an id from teams.listAvailable.'),
 			title: z.string().min(1).optional().describe('The title of the todo'),
 			description: z
 				.string()
@@ -985,6 +983,10 @@ export const ninetyEndpointInputSchemas = {
 				(value.linkedItemType === undefined),
 			'linkedItemId and linkedItemType go together',
 		),
+	'todos.moveToTeam': z.strictObject({
+		id: segment.describe('Its id.'),
+		teamId: id.describe('Team it moves to: an id from teams.listAvailable.'),
+	}),
 	'todos.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'todos.addComment': z.strictObject({
 		id: segment.describe('Its id.'),
@@ -1023,13 +1025,11 @@ export const ninetyEndpointInputSchemas = {
 				.enum(['default', 'qtd', 'ytd', 'currentQuarter', 'currentYear'])
 				.optional()
 				.describe(
-					'The window of periods to return. Ignored when date is supplied. Defaults to default (the most recent 13 periods). Not every window is valid for every interval - quarterly supports only default, ytd and currentYear, and annual supports only default.',
+					'Which periods to give. Left out, it is the last 13. Leave it out when you give date: the two do not go together. Not every window fits every interval.',
 				),
 			date: day
 				.optional()
-				.describe(
-					"Return only the single period containing this calendar date. Any date inside the period works - Ninety moves it to the period boundary using the company's weekly start day and fiscal calendar. Mutually exclusive with window.",
-				),
+				.describe('Only the period this day is in. Leave out window then.'),
 		})
 		.refine(
 			(value) => value.date === undefined || value.window === undefined,
@@ -1314,7 +1314,6 @@ export const ninetyEndpointInputSchemas = {
 		.strictObject({
 			id: segment.describe('Its id.'),
 			userId: id.optional().describe('The id of the user who owns the Rock'),
-			teamId: id.optional().describe('The id of the team the Rock belongs to'),
 			title: z.string().min(1).optional().describe('The title of the Rock'),
 			description: z
 				.string()
@@ -1371,6 +1370,10 @@ export const ninetyEndpointInputSchemas = {
 				(value.linkedItemType === undefined),
 			'linkedItemId and linkedItemType go together',
 		),
+	'rocks.moveToTeam': z.strictObject({
+		id: segment.describe('Its id.'),
+		teamId: id.describe('Team it moves to: an id from teams.listAvailable.'),
+	}),
 	'rocks.setTeams': z.strictObject({
 		id: segment.describe('Its id.'),
 		additionalTeamIds: z
@@ -1935,6 +1938,25 @@ export const ninetyEndpointOutputSchemas = {
 		createdDate: text.nullish(),
 		comments: z.array(commentResponseReply).nullish(),
 	}),
+	'issues.moveToTeam': z.looseObject({
+		id: text,
+		userId: text.nullish(),
+		teamId: text.nullish(),
+		companyId: text.nullish(),
+		archived: flag.nullish(),
+		archivedDate: text.nullish(),
+		completed: flag.nullish(),
+		completedDate: text.nullish(),
+		createdBy: text.nullish(),
+		deleted: flag.nullish(),
+		description: text.nullish(),
+		intervalCode: text.nullish(),
+		rating: map.nullish(),
+		priority: count.nullish(),
+		title: text.nullish(),
+		createdDate: text.nullish(),
+		comments: z.array(commentResponseReply).nullish(),
+	}),
 	'issues.delete': z.null(),
 	'issues.create': z.looseObject({
 		id: text,
@@ -2005,6 +2027,22 @@ export const ninetyEndpointOutputSchemas = {
 		comments: z.array(commentResponseReply).nullish(),
 	}),
 	'todos.update': z.looseObject({
+		id: text,
+		title: text.nullish(),
+		description: text.nullish(),
+		dueDate: text.nullish(),
+		isPersonal: flag.nullish(),
+		completed: flag.nullish(),
+		archived: flag.nullish(),
+		teamId: text.nullish(),
+		teamName: text.nullish(),
+		userId: text.nullish(),
+		companyId: text.nullish(),
+		createdDate: text.nullish(),
+		updatedDate: text.nullish(),
+		comments: z.array(commentResponseReply).nullish(),
+	}),
+	'todos.moveToTeam': z.looseObject({
 		id: text,
 		title: text.nullish(),
 		description: text.nullish(),
@@ -2114,6 +2152,40 @@ export const ninetyEndpointOutputSchemas = {
 		milestones: z.array(milestoneResponseReply).nullish(),
 	}),
 	'rocks.update': z.looseObject({
+		_id: text,
+		userId: text.nullish(),
+		teamId: text.nullish(),
+		companyId: text.nullish(),
+		title: text.nullish(),
+		description: text.nullish(),
+		archived: flag.nullish(),
+		deleted: flag.nullish(),
+		completed: flag.nullish(),
+		dueDate: text.nullish(),
+		originalDueDate: text.nullish(),
+		statusCode: text.nullish(),
+		levelCode: text.nullish(),
+		quarter: text.nullish(),
+		futureScope: text.nullish(),
+		createdBy: text.nullish(),
+		createdDate: text.nullish(),
+		updatedAt: text.nullish(),
+		updatedBy: text.nullish(),
+		archivedDate: text.nullish(),
+		completedDate: text.nullish(),
+		createdByUserId: text.nullish(),
+		ordinal: count.nullish(),
+		userOrdinal: count.nullish(),
+		planningBoardOrdinal: count.nullish(),
+		comments: z.array(map).nullish(),
+		attachments: z.array(map).nullish(),
+		followers: z.array(text).nullish(),
+		additionalTeamIds: z.array(text).nullish(),
+		rockQuarterYearDueDate: text.nullish(),
+		dueDateQuarter: text.nullish(),
+		milestones: z.array(milestoneResponseReply).nullish(),
+	}),
+	'rocks.moveToTeam': z.looseObject({
 		_id: text,
 		userId: text.nullish(),
 		teamId: text.nullish(),

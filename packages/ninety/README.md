@@ -23,8 +23,9 @@ pnpm add @corsair-dev/ninety
 | `issues.list` | `ninety.api.issues.list` | `read` | List Issues, or find them by team, kind or text. pageIndex counts from 0. |
 | `issues.listCompany` | `ninety.api.issues.listCompany` | `read` | List the open Issues of the whole company. Owners and Admins only. |
 | `issues.listPriorities` | `ninety.api.issues.listPriorities` | `read` | Get the names the company uses for the priorities of Issues. null means that it uses the numbers 1 to 5. |
+| `issues.moveToTeam` | `ninety.api.issues.moveToTeam` | `destructive` | Move an Issue to another team. That team then sees it, and people who are only in the old one may not see it any more. |
 | `issues.unlink` | `ninety.api.issues.unlink` | `write` | Remove the link between an Issue and another item. Both items stay. |
-| `issues.update` | `ninety.api.issues.update` | `write` | Change or solve an Issue. What you leave out stays. completed marks it as solved. Another team in teamId moves it there. |
+| `issues.update` | `ninety.api.issues.update` | `write` | Change or solve an Issue. What you leave out stays. completed marks it as solved. issues.moveToTeam moves it. |
 | `kpis.list` | `ninety.api.kpis.list` | `read` | List KPIs with goal, owner and period, or find them by team, owner or text. Scores are not in it. |
 | `kpis.listCompany` | `ninety.api.kpis.listCompany` | `read` | List the active KPIs of the whole company with their scores of up to 366 days, confidential ones too. Owners and Admins only. |
 | `kpis.listGroups` | `ninety.api.kpis.listGroups` | `read` | List the KPI groups of all Scorecards with the ids of their KPIs. Owners and Admins only. |
@@ -47,10 +48,11 @@ pnpm add @corsair-dev/ninety
 | `rocks.list` | `ninety.api.rocks.list` | `read` | List Rocks with the total, or find them by team, owner, status, level or text. pageIndex counts from 0. You get 10 unless you ask for more. |
 | `rocks.listCompany` | `ninety.api.rocks.listCompany` | `read` | List the Rocks of the whole company. Owners and Admins only. |
 | `rocks.listMilestones` | `ninety.api.rocks.listMilestones` | `read` | List the milestones of one Rock. |
+| `rocks.moveToTeam` | `ninety.api.rocks.moveToTeam` | `destructive` | Make another team the owner of a Rock. That team then sees it, and people of the old one may not see it any more. rocks.setTeams adds other teams without moving it. |
 | `rocks.setTeams` | `ninety.api.rocks.setTeams` | `destructive` | Set which other teams can see a Rock. The list replaces the one there, so read rocks.get first. An empty list leaves only its own team. |
 | `rocks.unlink` | `ninety.api.rocks.unlink` | `write` | Remove the link between a Rock and another item. Both items stay. |
 | `rocks.update` | `ninety.api.rocks.update` | `write` | Change, complete or archive a Rock. What you leave out stays. The status DONE completes it. Another userId hands it to that person, who can get a notification. |
-| `scores.create` | `ninety.api.scores.create` | `write` | Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. To replace one use scores.update. A calculated KPI takes no score. |
+| `scores.create` | `ninety.api.scores.create` | `write` | Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score. |
 | `scores.delete` | `ninety.api.scores.delete` | `destructive` | Delete the score of a KPI for one period. |
 | `scores.deleteNote` | `ninety.api.scores.deleteNote` | `destructive` | Delete the note of a KPI for one period. The score stays. |
 | `scores.enterMany` | `ninety.api.scores.enterMany` | `destructive` | Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again. |
@@ -67,6 +69,7 @@ pnpm add @corsair-dev/ninety
 | `todos.link` | `ninety.api.todos.link` | `write` | Link a To-Do to a Rock, Issue or milestone. A link that is there already is refused. |
 | `todos.list` | `ninety.api.todos.list` | `read` | List To-Dos with the total. Without teamId and userIds you get your own, and only those on a team: isPersonal true gives your private ones. page counts from 1. Give sort when you read more than one page. |
 | `todos.listCompany` | `ninety.api.todos.listCompany` | `read` | List the To-Dos of the whole company, without private ones. Owners and Admins only. |
+| `todos.moveToTeam` | `ninety.api.todos.moveToTeam` | `destructive` | Move a To-Do to a team. Everyone in that team then sees it, also when it was private to its owner before. |
 | `todos.unlink` | `ninety.api.todos.unlink` | `write` | Remove the link between a To-Do and another item. Both items stay. |
 | `todos.update` | `ninety.api.todos.update` | `write` | Change, complete or archive a To-Do. What you leave out stays. Another userId hands it to that person, who can get a notification. |
 | `users.get` | `ninety.api.users.get` | `read` | Get one person. |

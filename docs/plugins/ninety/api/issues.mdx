@@ -1,7 +1,7 @@
 ---
 title: "Ninety API: Issues"
 sidebarTitle: "Issues"
-description: "Ninety API reference for Issues: 10 `ninety.api.*` operations with input and output types."
+description: "Ninety API reference for Issues: 11 `ninety.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -347,7 +347,7 @@ await corsair.ninety.api.issues.listCompany({});
 | `deleted` | `boolean` | No | Include deleted Issues (excluded by default) |
 | `searchText` | `string` | No | Search text to match against title, description, and comments |
 | `title` | `string` | No | Filter by title match |
-| `sortBy` | `createdDate \| completedDate \| title \| id` | No | Field to sort results by. id sorts by creation order and is the default when omitted. _id is a deprecated alias for id, still accepted for existing callers. |
+| `sortBy` | `createdDate \| completedDate \| title \| id` | No | Field to sort by. Left out, it is id, the order in which Issues were made. |
 | `sortOrder` | `asc \| desc` | No | Sort direction. Left out, Ninety uses desc. |
 
 
@@ -448,6 +448,68 @@ await corsair.ninety.api.issues.listPriorities({});
 
 ---
 
+## moveToTeam
+
+`issues.moveToTeam`
+
+Move an Issue to another team. That team then sees it, and people who are only in the old one may not see it any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninety.api.issues.moveToTeam({ issueId: '507f1f77bcf86cd799439021', teamId: '507f1f77bcf86cd799439022' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+| `teamId` | `string \| number` | Yes | Team it moves to: an id from teams.listAvailable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `archivedDate` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `intervalCode` | `string \| number \| null` | No | — |
+| `rating` | `Record<string, JsonValue> \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## unlink
 
 `issues.unlink`
@@ -478,7 +540,7 @@ await corsair.ninety.api.issues.unlink({ issueId: '507f1f77bcf86cd799439021', li
 
 `issues.update`
 
-Change or solve an Issue. What you leave out stays. completed marks it as solved. Another team in teamId moves it there.
+Change or solve an Issue. What you leave out stays. completed marks it as solved. issues.moveToTeam moves it.
 
 **Risk:** `write`
 
@@ -492,7 +554,6 @@ await corsair.ninety.api.issues.update({ issueId: '507f1f77bcf86cd799439021', co
 |------|------|----------|-------------|
 | `issueId` | `string \| number` | Yes | Id of the Issue. |
 | `title` | `string` | No | Title of the Issue |
-| `teamId` | `string \| number` | No | Move it to this team: an id from teams.listAvailable. |
 | `interval` | `SHORT_TERM \| LONG_TERM` | No | Interval classification for the Issue |
 | `description` | `string` | No | HTML description of the Issue |
 | `priority` | `number` | No | Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top. |

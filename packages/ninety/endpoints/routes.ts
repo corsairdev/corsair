@@ -47,7 +47,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change or solve an Issue. What you leave out stays. completed marks it as solved. Another team in teamId moves it there.',
+			'Change or solve an Issue. What you leave out stays. completed marks it as solved. issues.moveToTeam moves it.',
+	},
+	'issues.moveToTeam': {
+		method: 'PATCH',
+		path: '/v1/issues/{issueId}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Move an Issue to another team. That team then sees it, and people who are only in the old one may not see it any more.',
 	},
 	'issues.delete': {
 		method: 'DELETE',
@@ -138,6 +146,14 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change, complete or archive a To-Do. What you leave out stays. Another userId hands it to that person, who can get a notification.',
+	},
+	'todos.moveToTeam': {
+		method: 'PATCH',
+		path: '/v1/todos/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Move a To-Do to a team. Everyone in that team then sees it, also when it was private to its owner before.',
 	},
 	'todos.delete': {
 		method: 'DELETE',
@@ -256,7 +272,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. To replace one use scores.update. A calculated KPI takes no score.',
+			'Enter the score of a KPI for a period that has none. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.',
 	},
 	'scores.deleteNote': {
 		method: 'DELETE',
@@ -304,6 +320,14 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change, complete or archive a Rock. What you leave out stays. The status DONE completes it. Another userId hands it to that person, who can get a notification.',
+	},
+	'rocks.moveToTeam': {
+		method: 'PATCH',
+		path: '/v1/rocks/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Make another team the owner of a Rock. That team then sees it, and people of the old one may not see it any more. rocks.setTeams adds other teams without moving it.',
 	},
 	'rocks.setTeams': {
 		method: 'PATCH',

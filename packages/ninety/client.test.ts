@@ -210,3 +210,18 @@ test('says what a refusal means', async () => {
 		await expect(failed).rejects.not.toThrow('private');
 	}
 });
+
+test('an ordinary change never moves an item to another team', async () => {
+	for (const [id, key] of [
+		['issues', 'issueId'],
+		['todos', 'id'],
+		['rocks', 'id'],
+	] as const) {
+		expect(
+			takes(`${id}.update`, { [key]: 'x1', title: 'New', teamId: 't2' }),
+		).toBe(false);
+		expect(takes(`${id}.moveToTeam`, { [key]: 'x1' })).toBe(false);
+		expect(takes(`${id}.moveToTeam`, { [key]: 'x1', teamId: 't2' })).toBe(true);
+		expect(endpointMeta[`${id}.moveToTeam`].riskLevel).toBe('destructive');
+	}
+});
