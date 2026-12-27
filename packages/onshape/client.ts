@@ -114,7 +114,11 @@ function saysDone(value: Unchecked, route: Route) {
 			!Object.values(value).some(filled) &&
 			Boolean(route.empty || route.mayBeEmpty)
 		);
-	if (route.tells) return route.tells.some((path) => filled(at(value, path)));
+	if (route.tells)
+		return route.tells.some((path) => {
+			const item = at(value, path);
+			return filled(item) || Boolean(route.noneIsDone && Array.isArray(item));
+		});
 	// Without a documented shape, words about a failure are the only sign of one.
 	return (
 		Object.entries(value).some(

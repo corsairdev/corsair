@@ -37,6 +37,8 @@ export type Route = {
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
+	/** An empty list is an answer here: there was nothing to change. */
+	noneIsDone?: true;
 	/** A field of a 200 that says that it went wrong, when it is filled or has this value. */
 	fault?: Readonly<{
 		field: string;
@@ -565,7 +567,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Let tabs use the latest version of every document they link to.',
+			'Let tabs use the latest version of every document they link to. The reply lists the tabs that changed.',
+		noneIsDone: true,
 		tells: ['changedElements'],
 	},
 	'elements.getConfiguration': {
@@ -880,7 +883,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Move or turn parts along their mates. A value that a mate does not allow is ignored.',
+			'Move or turn parts along their mates. A value that a mate does not allow is ignored, so compare the reply with what you sent.',
+		noneIsDone: true,
 		tells: ['mateValues'],
 	},
 	'assemblies.exportGltf': {

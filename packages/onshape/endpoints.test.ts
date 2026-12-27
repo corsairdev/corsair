@@ -566,6 +566,16 @@ it('always says if an export stays out of the document and if events are collaps
 		options: { collapseEvents: false },
 	});
 });
+it('takes an empty list for done where nothing had to change', async () => {
+	for (const [id, field] of [
+		['elements.updateToLatest', 'changedElements'],
+		['assemblies.setMateValues', 'mateValues'],
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		answer(c, Response.json({ [field]: [] }));
+		expect(await call(id, c.args)).toEqual({ [field]: [] });
+	}
+});
 it('gives null when a part number has no revision', async () => {
 	mock().mockResolvedValueOnce(new Response(null, { status: 204 }));
 	const c = cases.find((x) => x.id === 'revisions.getLatest')!;

@@ -43,7 +43,7 @@ pnpm add @corsair-dev/onshape
 | `assemblies.modify` | `onshape.api.assemblies.modify` | `write` | Move, suppress and unsuppress instances of an assembly in one change. |
 | `assemblies.moveInstances` | `onshape.api.assemblies.moveInstances` | `write` | Move or turn instances of an assembly. Lengths are in meters. |
 | `assemblies.setDesignators` | `onshape.api.assemblies.setDesignators` | `write` | Set the reference designators of instances, such as R1 for a resistor. |
-| `assemblies.setMateValues` | `onshape.api.assemblies.setMateValues` | `write` | Move or turn parts along their mates. A value that a mate does not allow is ignored. |
+| `assemblies.setMateValues` | `onshape.api.assemblies.setMateValues` | `write` | Move or turn parts along their mates. A value that a mate does not allow is ignored, so compare the reply with what you sent. |
 | `assemblies.updateFeature` | `onshape.api.assemblies.updateFeature` | `write` | Replace a mate or another feature of an assembly. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `comments.attachImage` | `onshape.api.comments.attachImage` | `write` | Attach a JPEG, PNG or GIF to a comment. |
 | `comments.create` | `onshape.api.comments.create` | `destructive` | Comment on a document or a tab, or answer a comment. The people you name or assign can be notified. |
@@ -97,7 +97,7 @@ pnpm add @corsair-dev/onshape
 | `elements.move` | `onshape.api.elements.move` | `destructive` | Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Look into the other document before you delete anything here. |
 | `elements.replaceConfiguration` | `onshape.api.elements.replaceConfiguration` | `destructive` | Replace the configuration table of a tab. Read it with elements.getConfiguration, change it and send all of it: inputs you leave out are gone. |
 | `elements.updateReferences` | `onshape.api.elements.updateReferences` | `write` | Let a tab use other parts or another version of a linked document. |
-| `elements.updateToLatest` | `onshape.api.elements.updateToLatest` | `write` | Let tabs use the latest version of every document they link to. |
+| `elements.updateToLatest` | `onshape.api.elements.updateToLatest` | `write` | Let tabs use the latest version of every document they link to. The reply lists the tabs that changed. |
 | `exportRules.getOptions` | `onshape.api.exportRules.getOptions` | `read` | List the values that names of exported files can be made of. |
 | `featureStudios.create` | `onshape.api.featureStudios.create` | `write` | Create a Feature Studio as a new tab. |
 | `featureStudios.get` | `onshape.api.featureStudios.get` | `read` | Read the FeatureScript code of a Feature Studio. |
