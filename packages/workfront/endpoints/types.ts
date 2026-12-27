@@ -41,7 +41,7 @@ const guids = z.array(guid).min(1).max(100);
 const when = z
 	.string()
 	.regex(
-		/^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d([.:]\d{3})?)?(Z|[+-]\d\d:?\d\d)?)?$/,
+		/^\d{4}-\d\d-\d\d(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d([.:]\d{3})?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?)?$/,
 		'Use a date such as 2027-01-31 or 2027-01-31T09:00:00',
 	)
 	.refine(exists, 'Use a date that exists');

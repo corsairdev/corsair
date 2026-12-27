@@ -434,6 +434,14 @@ it.each<[string, Json, string]>([
 		},
 		'body.plannedStartDate',
 	],
+	[
+		'projects.update',
+		{
+			project_id: '4c78821c0000d6fa8d5e52f07a1d54d0',
+			body: { plannedStartDate: '2027-02-28T09:00:00+05:60' },
+		},
+		'body.plannedStartDate',
+	],
 	['projects.list', { first: 100 }, 'sort'],
 	['projects.list', { limit: 5000 }, 'limit'],
 	['projects.list', { fields: ['name,password'] }, 'fields.0'],
