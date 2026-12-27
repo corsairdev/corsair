@@ -1,0 +1,176 @@
+---
+title: "OpenStreetMap plugin"
+sidebarTitle: "Overview"
+description: "Edit OpenStreetMap with your own account: places, paths, notes and GPS traces, with the reads an edit needs."
+---
+
+Use **OpenStreetMap** through Corsair: one client, typed API calls.
+
+**Everything here needs a sign-in with OpenStreetMap, reads included.** OpenStreetMap provides this API ["in order to edit the map data, not for read-only purposes or projects"](https://operations.osmfoundation.org/policies/api/). The reads are here to prepare and check an edit. For places, addresses or whole cities, use an [Overpass server or an extract](https://wiki.openstreetmap.org/wiki/Downloading_data) instead.
+
+**Your own OAuth application.** Any OpenStreetMap account can register one, without a review:
+
+1. Sign in on openstreetmap.org and open [Register new application](https://www.openstreetmap.org/oauth2/applications/new).
+2. Give it a name and your Corsair redirect URL, and tick "Confidential application".
+3. Tick the scopes listed below and register it.
+4. Copy the client ID and the client secret. The secret is shown once.
+
+**What you change is public, at once, for everybody.** Many maps and apps copy it. Change only what you know from being there, from local knowledge or from sources OpenStreetMap allows, never from another map. Changing many places at once needs the [agreement of the community](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) first, and notes may not be written in masses by scripts or AI agents.
+
+**How an edit works:**
+
+1. `changesets.open` with a comment in the person's own words.
+2. `elements.get` for the element as it is now, with its `version`.
+3. `elements.update` with the whole element. Tags you leave out are taken off the map.
+4. `changesets.close`.
+
+`changesets.upload` does several edits in one go, such as a new path with its new points.
+
+There is no search by name: start from an ID or from a small area with `map.getArea`. Two reads run at a time at most. OpenStreetMap limits how much an account changes and reads in a short time, and new accounts get less.
+
+**Show where the data comes from.** Map data is © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Say so wherever you show it. If you alter or build upon the data, you may distribute the result only under the same license.
+
+Scopes for an OAuth application: `read_prefs`, `write_api`, `write_notes`, `read_gpx`, `write_gpx`.
+
+**What you get:**
+
+- 44 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openstreetmap better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openstreetmap better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openstreetmap better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openstreetmap better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openstreetmap } from '@corsair-dev/openstreetmap';
+
+export const corsair = createCorsair({
+	plugins: [
+		openstreetmap(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Sign in on openstreetmap.org and open https://www.openstreetmap.org/oauth2/applications/new. Give the application a name, your Corsair redirect URL, tick Confidential application and the scopes listed in the overview, and register it. Copy the client ID and the client secret: the secret is shown once.
+
+```ts
+openstreetmap()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for openstreetmap. Until both are enabled, use your own OAuth app.
+
+```ts
+openstreetmap({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openstreetmap',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read one element of the map with its tags, version and last editor**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openstreetmap.api.elements.get({ type: 'node', id: 4326396331 });
+```
+
+
+**Change an element of the public map**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openstreetmap.api.elements.update({
+	changeset_id: 999999999,
+	element: {
+		type: 'node',
+		id: 999999999,
+		version: 2,
+		lat: 31.9016302,
+		lon: -81.5990471,
+		tags: { amenity: 'cafe', name: 'Blue Door', opening_hours: 'Mo-Fr 08:00-17:00' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/openstreetmap/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openstreetmap/api">
+    Every `openstreetmap.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
