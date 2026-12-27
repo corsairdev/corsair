@@ -7,7 +7,7 @@
   "defaultAuthType": "api_key",
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 76,
+    "api": 80,
     "webhooks": 1,
     "db": 1
   },
@@ -929,6 +929,62 @@
       }
     },
     {
+      "path": "posthog.api.cohorts.persons",
+      "shortPath": "cohorts.persons",
+      "description": "List the people in a cohort",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | number, uuid?: string, name?: string | null, distinct_ids?: string[], properties?: Record<string, any>, created_at?: string | null, last_seen_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "posthog.api.cohorts.update",
       "shortPath": "cohorts.update",
       "description": "Update a cohort (name, description, rules)",
@@ -1466,6 +1522,208 @@
       }
     },
     {
+      "path": "posthog.api.errorTracking.issuesEvents",
+      "shortPath": "errorTracking.issuesEvents",
+      "description": "Read an error's occurrences, each with its stack trace, page, browser and recorded session",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_test_accounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(exception | stacktrace | code_variables | environment | release | navigation | correlation | diagnostics)[]"
+          },
+          {
+            "key": "only_app_frames",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ uuid?: string, timestamp?: string | null, distinct_id?: string | null, properties?: Record<string, any> }[]"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.errorTracking.issuesGet",
+      "shortPath": "errorTracking.issuesGet",
+      "description": "Get one error: how often it happens, to how many people, its trend, and the code it came from",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_test_accounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_in_app_frame",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "impact",
+            "optional": true,
+            "type": "{ occurrences?: number | null, users?: number | null, sessions?: number | null } | null"
+          },
+          {
+            "key": "trend",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
       "path": "posthog.api.errorTracking.issuesList",
       "shortPath": "errorTracking.issuesList",
       "description": "List error tracking issues with occurrence, user and session counts",
@@ -1547,6 +1805,82 @@
             "key": "offset",
             "optional": true,
             "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.errorTracking.issuesUpdate",
+      "shortPath": "errorTracking.issuesUpdate",
+      "description": "Resolve, suppress or reopen an error, or change its severity, name or description",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | resolved | suppressed"
+          },
+          {
+            "key": "resolved_until",
+            "optional": true,
+            "type": "next_occurrence | new_release"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "low | medium | high | critical | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
