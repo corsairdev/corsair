@@ -1,0 +1,494 @@
+---
+title: "awork API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "awork API reference for Time Entries: 7 `awork.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [awork API reference](/plugins/awork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeEntries.create`
+
+Record time that was worked. Give start with either end or duration. For a timer that runs now, use timer.start.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.timeEntries.create({
+	userId: '5f0c2f6e-3f0b-4d57-9f0e-000000000003',
+	typeOfWorkId: '5f0c2f6e-3f0b-4d57-9f0e-000000000010',
+	start: '2026-12-01T09:00:00Z',
+	timezone: 'Europe/Berlin',
+	isBillable: true,
+	end: '2026-12-01T10:30:00Z',
+	taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002',
+	note: 'First draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Who worked: an ID from users.list. Another person than yourself needs admin rights |
+| `typeOfWorkId` | `string` | Yes | Type of work ID, from typesOfWork.list |
+| `start` | `string` | Yes | When it began |
+| `end` | `string` | No | When it ended |
+| `duration` | `number` | No | How long, in seconds, in place of end |
+| `timezone` | `string` | Yes | Time zone of the person, such as Europe/Berlin |
+| `isBillable` | `boolean` | Yes | Whether the client pays for it |
+| `isBilled` | `boolean` | No | Whether it was invoiced already |
+| `projectId` | `string` | No | Project ID, from projects.list |
+| `taskId` | `string` | No | Task ID |
+| `note` | `string` | No | What was done |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `startDateUtc` | `string \| number \| null` | No | — |
+| `startTimeUtc` | `string \| number \| null` | No | — |
+| `endDateUtc` | `string \| number \| null` | No | — |
+| `endTimeUtc` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `breakDuration` | `number \| string \| null` | No | — |
+| `isBillable` | `boolean \| number \| string \| null` | No | — |
+| `isBilled` | `boolean \| number \| string \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeEntries.delete`
+
+Delete a time entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.timeEntries.delete({ timeEntryId: '5f0c2f6e-3f0b-4d57-9f0e-000000000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | Time entry ID, from timeEntries.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`timeEntries.get`
+
+Get one time entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.timeEntries.get({ timeEntryId: '5f0c2f6e-3f0b-4d57-9f0e-000000000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | Time entry ID, from timeEntries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `startDateUtc` | `string \| number \| null` | No | — |
+| `startTimeUtc` | `string \| number \| null` | No | — |
+| `endDateUtc` | `string \| number \| null` | No | — |
+| `endTimeUtc` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `breakDuration` | `number \| string \| null` | No | — |
+| `isBillable` | `boolean \| number \| string \| null` | No | — |
+| `isBilled` | `boolean \| number \| string \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List tracked time with person, project, task, start, end and duration in seconds. Without the right to see others, awork gives only your own.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.timeEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  userId?: string | number | null,
+  projectId?: string | number | null,
+  taskId?: string | number | null,
+  note?: string | number | null,
+  startDateUtc?: string | number | null,
+  startTimeUtc?: string | number | null,
+  endDateUtc?: string | number | null,
+  endTimeUtc?: string | number | null,
+  timezone?: string | number | null,
+  duration?: number | string | null,
+  breakDuration?: number | string | null,
+  isBillable?: boolean | number | string | null,
+  isBilled?: boolean | number | string | null,
+  typeOfWorkId?: string | number | null,
+  project?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  task?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  typeOfWork?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setBillable
+
+`timeEntries.setBillable`
+
+Say whether the client pays for time entries. awork changes all of them or none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.timeEntries.setBillable({
+	timeEntryIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000006', '5f0c2f6e-3f0b-4d57-9f0e-000000000023'],
+	isBillable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryIds` | `string[]` | Yes | Time entry IDs, from timeEntries.list |
+| `isBillable` | `boolean` | Yes | true if the client pays for them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ok full type">
+
+```text
+{
+  ids: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBilled
+
+`timeEntries.setBilled`
+
+Mark time entries as invoiced or not invoiced. awork changes all of them or none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.timeEntries.setBilled({
+	timeEntryIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000006', '5f0c2f6e-3f0b-4d57-9f0e-000000000023'],
+	isBilled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryIds` | `string[]` | Yes | Time entry IDs, from timeEntries.list |
+| `isBilled` | `boolean` | Yes | true for invoiced, false for not invoiced |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ok full type">
+
+```text
+{
+  ids: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Change a time entry. What you leave out stays. A new start on its own moves the entry and keeps its length. If the entry has breaks, give start and end, not duration. While a timer runs, only its start can change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.timeEntries.update({ timeEntryId: '5f0c2f6e-3f0b-4d57-9f0e-000000000006', note: 'First draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | Time entry ID, from timeEntries.list |
+| `start` | `string` | No | When it began |
+| `end` | `string` | No | When it ended |
+| `duration` | `number` | No | How long, in seconds |
+| `note` | `string \| null` | No | What was done. null clears it |
+| `projectId` | `string` | No | Project ID, from projects.list. null takes it off the project |
+| `taskId` | `string` | No | Task ID. null takes it off the task |
+| `typeOfWorkId` | `string` | No | Type of work ID, from typesOfWork.list |
+| `userId` | `string` | No | Who worked |
+| `timezone` | `string` | No | Time zone of the person, such as Europe/Berlin |
+| `isBillable` | `boolean` | No | Whether the client pays for it |
+| `isBilled` | `boolean` | No | Whether it was invoiced |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `startDateUtc` | `string \| number \| null` | No | — |
+| `startTimeUtc` | `string \| number \| null` | No | — |
+| `endDateUtc` | `string \| number \| null` | No | — |
+| `endTimeUtc` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `breakDuration` | `number \| string \| null` | No | — |
+| `isBillable` | `boolean \| number \| string \| null` | No | — |
+| `isBilled` | `boolean \| number \| string \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,509 @@
+---
+title: "awork API: Companies"
+sidebarTitle: "Companies"
+description: "awork API reference for Companies: 9 `awork.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [awork API reference](/plugins/awork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`companies.addContact`
+
+Add a contact detail to a company.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.companies.addContact({
+	companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005',
+	type: 'email',
+	subType: 'invoice',
+	value: 'billing@example.org',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+| `type` | `phone \| email \| address \| url \| custom` | Yes | What it is. custom needs label and value |
+| `subType` | `central \| invoice \| primary \| other` | No | Which one it is. central, invoice or other for email and address, central or other for phone, primary or other for url |
+| `value` | `string \| null` | No | The number, address of the email or website, or your own text. Not for a postal address |
+| `addressLine1` | `string \| null` | No | Street and number |
+| `addressLine2` | `string \| null` | No | Second line |
+| `zipCode` | `string \| null` | No | Postal code |
+| `city` | `string \| null` | No | City |
+| `state` | `string \| null` | No | State |
+| `country` | `string \| null` | No | Country code of two letters |
+| `label` | `string \| null` | No | Name of the detail, for custom |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `subType` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `addressLine1` | `string \| number \| null` | No | — |
+| `addressLine2` | `string \| number \| null` | No | — |
+| `zipCode` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `isAddress` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`companies.create`
+
+Add a company.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.companies.create({ name: 'Example Ltd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the company |
+| `description` | `string \| null` | No | About the company |
+| `industry` | `string \| null` | No | Its industry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `industry` | `string \| number \| null` | No | — |
+| `projectsCount` | `number \| string \| null` | No | — |
+| `projectsInProgressCount` | `number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `companyContactInfos` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companyContactInfos full type">
+
+```text
+{
+  id: string | number,
+  type?: string | number | null,
+  subType?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zipCode?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  isAddress?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companies.delete`
+
+Delete a company. projects says what happens to its projects and their tasks and time.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.companies.delete({ companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005', projects: 'keep' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+| `projects` | `keep \| move \| deleteButKeepTime \| deleteAll` | Yes | keep: they stay without a client. move: they go to another company. deleteButKeepTime: projects and tasks are deleted, tracked time stays. deleteAll: tracked time is deleted too |
+| `moveToCompanyId` | `string` | No | The other company, for move |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteContact
+
+`companies.deleteContact`
+
+Delete a contact detail of a company.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.companies.deleteContact({ companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005', contactInfoId: '5f0c2f6e-3f0b-4d57-9f0e-000000000019' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+| `contactInfoId` | `string` | Yes | Contact ID, from companies.listContacts |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`companies.get`
+
+Get one company with contact details and number of projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.companies.get({ companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `industry` | `string \| number \| null` | No | — |
+| `projectsCount` | `number \| string \| null` | No | — |
+| `projectsInProgressCount` | `number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `companyContactInfos` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companyContactInfos full type">
+
+```text
+{
+  id: string | number,
+  type?: string | number | null,
+  subType?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zipCode?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  isAddress?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companies.list`
+
+List the companies, which are the clients of projects, with contact details and number of projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.companies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  description?: string | number | null,
+  industry?: string | number | null,
+  projectsCount?: number | string | null,
+  projectsInProgressCount?: number | string | null,
+  isExternal?: boolean | number | string | null,
+  companyContactInfos?: {
+    id: string | number,
+    type?: string | number | null,
+    subType?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    addressLine1?: string | number | null,
+    addressLine2?: string | number | null,
+    zipCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    country?: string | number | null,
+    isAddress?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`companies.listContacts`
+
+List the contact details of a company: phone numbers, email addresses, postal addresses and websites.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.companies.listContacts({ companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  type?: string | number | null,
+  subType?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zipCode?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  isAddress?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`companies.update`
+
+Change the name, description or industry of a company. What you leave out stays. null clears a value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.companies.update({ companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005', description: 'Shop for garden tools', industry: 'Retail' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+| `name` | `string` | No | The new name |
+| `description` | `string \| null` | No | About the company |
+| `industry` | `string \| null` | No | Its industry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `industry` | `string \| number \| null` | No | — |
+| `projectsCount` | `number \| string \| null` | No | — |
+| `projectsInProgressCount` | `number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `companyContactInfos` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companyContactInfos full type">
+
+```text
+{
+  id: string | number,
+  type?: string | number | null,
+  subType?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zipCode?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  isAddress?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContact
+
+`companies.updateContact`
+
+Change a contact detail of a company. Its type stays, and so does what you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.companies.updateContact({
+	companyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000005',
+	contactInfoId: '5f0c2f6e-3f0b-4d57-9f0e-000000000019',
+	subType: 'invoice',
+	value: 'billing@example.org',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID, from companies.list |
+| `contactInfoId` | `string` | Yes | Contact ID, from companies.listContacts |
+| `subType` | `central \| invoice \| primary \| other` | No | Which one it is. central, invoice or other for email and address, central or other for phone, primary or other for url |
+| `value` | `string \| null` | No | The number, address of the email or website, or your own text. Not for a postal address |
+| `addressLine1` | `string \| null` | No | Street and number |
+| `addressLine2` | `string \| null` | No | Second line |
+| `zipCode` | `string \| null` | No | Postal code |
+| `city` | `string \| null` | No | City |
+| `state` | `string \| null` | No | State |
+| `country` | `string \| null` | No | Country code of two letters |
+| `label` | `string \| null` | No | Name of the detail, for custom |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `subType` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `addressLine1` | `string \| number \| null` | No | — |
+| `addressLine2` | `string \| number \| null` | No | — |
+| `zipCode` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `isAddress` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
