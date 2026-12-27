@@ -1,4 +1,8 @@
-import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
 import {
 	ApiError,
 	BaseWebhookHandler,
@@ -202,6 +206,20 @@ export type PostHogApiOptions = {
 	projectId?: string | number;
 	/** Resolves with the file's bytes instead of parsed JSON. */
 	binary?: boolean;
+	/**
+	 * Fails at once when PostHog's limit is reached. For recordings it can ask
+	 * for a wait of several minutes, longer than a caller can sit through.
+	 */
+	noWait?: boolean;
+};
+
+/** Reads PostHog's Retry-After for the error, and never waits for it. */
+const NO_WAIT_RATE_LIMIT: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
 };
 
 async function sendPostHogRequest<T>(
@@ -214,9 +232,10 @@ async function sendPostHogRequest<T>(
 		body?: Record<string, unknown>;
 		query?: PostHogQuery;
 		binary?: boolean;
+		noWait?: boolean;
 	},
 ): Promise<T> {
-	const { method = 'GET', body, query, binary } = options;
+	const { method = 'GET', body, query, binary, noWait } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: base,
@@ -242,7 +261,11 @@ async function sendPostHogRequest<T>(
 	};
 
 	try {
-		return await request<T>(config, requestOptions);
+		return await request<T>(
+			config,
+			requestOptions,
+			noWait ? { rateLimitConfig: NO_WAIT_RATE_LIMIT } : undefined,
+		);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw new PostHogAPIError(error.message, String(error.status), {

@@ -1,4 +1,5 @@
 import type { BinaryResponse } from 'corsair/http';
+import { PostHogAPIError } from '../client';
 import type { ReplayPart } from '../replay';
 import {
 	ReplayTimeline,
@@ -67,11 +68,13 @@ const recording = (id: string) =>
 const partsRequest = (id: string): ApiRequest => ({
 	path: `${recording(id)}/snapshots/`,
 	query: { blob_v2: true },
+	noWait: true,
 });
 const rangeRequest = (id: string, first: number, last: number): ApiRequest => ({
 	path: `${recording(id)}/snapshots/`,
 	query: { source: 'blob_v2', start_blob_key: first, end_blob_key: last },
 	binary: true,
+	noWait: true,
 });
 
 async function readRange(
@@ -172,9 +175,18 @@ export const sessionRecordingsTimeline =
 				timeline.steps.length < max_steps
 			) {
 				const end = Math.min(next + PARTS_PER_REQUEST - 1, last);
-				const part = await readRange(send, id, next, end);
+				let part: ReplayPart;
+				try {
+					part = await readRange(send, id, next, end);
+					if (first > oldest) await restorePages(part.events);
+				} catch (error) {
+					// PostHog's limit partway: give what is read, and where to go on.
+					const limited =
+						error instanceof PostHogAPIError && error.status === 429;
+					if (limited && next > first) break;
+					throw error;
+				}
 				skipped += part.skipped;
-				if (first > oldest) await restorePages(part.events);
 				for (const event of part.events) follow(event);
 				next = end + 1;
 			}

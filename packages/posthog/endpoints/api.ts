@@ -32,6 +32,8 @@ export type ApiRequest = {
 	body?: Record<string, unknown>;
 	/** Resolves with the file's bytes instead of parsed JSON. */
 	binary?: boolean;
+	/** Fails at once when PostHog's limit is reached, instead of waiting. */
+	noWait?: boolean;
 	/** Small payload for the event log: ids and filters, never results. */
 	log?: Record<string, unknown>;
 	/**
@@ -114,6 +116,7 @@ export function defineApiEndpointWith<K extends ApiEndpointKey>(
 					body: request.body ? compact(request.body) : undefined,
 					projectId: project_id,
 					binary: request.binary,
+					noWait: request.noWait,
 				},
 			);
 		const { result, log } = await run(rest as ScopedInput<K>, send);

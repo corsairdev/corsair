@@ -475,12 +475,49 @@ describe('sessionRecordings.timeline', () => {
 				: jsonl([
 						line({ type: 2, timestamp: at(0), data: { node: el('html') } }),
 						line({ type: 3, timestamp: at(1), data: { source: 0, adds: 5 } }),
+						line({ type: 4, timestamp: at(1), data: { href: 42 } }),
+						line({ type: 2, timestamp: at(1), data: {} }),
 						line({ type: 5, timestamp: at(2), data: { tag: 'window hidden' } }),
 					]),
 		);
 		const result = await sessionRecordingsTimeline(ctx, { id: 'r1' });
 		expect(result.steps.map((step) => step.type)).toEqual(['tab_hidden']);
-		expect(result.skipped_events).toBe(1);
+		expect(result.skipped_events).toBe(3);
+	});
+
+	describe("at PostHog's limit", () => {
+		const limited = () =>
+			new Response(
+				JSON.stringify({ detail: 'Expected available in 427 seconds.' }),
+				{
+					status: 429,
+					headers: { 'Content-Type': 'application/json', 'Retry-After': '427' },
+				},
+			);
+
+		it('says how long to wait instead of waiting', async () => {
+			const urls = mockPostHog(limited);
+			await expect(
+				sessionRecordingsTimeline(ctx, { id: 'r1' }),
+			).rejects.toMatchObject({
+				status: 429,
+				message: expect.stringContaining('available in 427 seconds'),
+			});
+			expect(urls).toHaveLength(1);
+		});
+
+		it('returns what it has read, and where to go on', async () => {
+			mockPostHog((url) => {
+				if (url.searchParams.has('blob_v2'))
+					return json({ sources: sources(10) });
+				return url.searchParams.get('start_blob_key') === '0'
+					? pagePerPart(url)
+					: limited();
+			});
+			const result = await sessionRecordingsTimeline(ctx, { id: 'r1' });
+			expect(result.steps).toHaveLength(8);
+			expect(result.next_blob_key).toBe(8);
+		});
 	});
 
 	it('says so when the recording is stored in a form it cannot read', async () => {

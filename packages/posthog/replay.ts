@@ -388,7 +388,10 @@ export class ReplayTimeline {
 		return this.tabs.get(windowId)?.page.isLoaded ?? false;
 	}
 
-	/** `quiet` follows the page without adding steps, for events before the first one asked for. */
+	/**
+	 * Throws on an event it can't read. `quiet` follows the page without adding
+	 * steps, for events before the first one asked for.
+	 */
 	add(windowId: string, event: ReplayEvent, quiet = false): void {
 		let tab = this.tabs.get(windowId);
 		if (!tab) {
@@ -431,6 +434,12 @@ export class ReplayTimeline {
 			tab.shown.set(outside ?? '', text);
 			push('screen', { text, ...(outside ? { element: outside } : {}) });
 		};
+
+		// Without these two fields the event says nothing: the caller counts it.
+		if (event.type === META && typeof data.href !== 'string')
+			throw new Error('page event without an address');
+		if (event.type === FULL_SNAPSHOT && typeof data.node?.id !== 'number')
+			throw new Error('snapshot without a page');
 
 		if (event.type === META) return visit(data.href);
 
