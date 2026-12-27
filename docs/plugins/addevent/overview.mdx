@@ -1,0 +1,143 @@
+---
+title: "AddEvent plugin"
+sidebarTitle: "Overview"
+description: "Create and share events and calendars with AddEvent, manage RSVP attendees and calendar subscribers, and look up RSVP forms, page templates and time zones."
+---
+
+Use **AddEvent** through Corsair: one client, typed API calls.
+
+In AddEvent, open the account settings (dashboard.addevent.com/account/settings) and copy the API key. The API needs the Small Business plan or higher.
+
+People can follow an AddEvent calendar from their own calendar app. An event you add, change or delete on it then changes in their calendars too, once their app syncs. Someone who added a single event keeps the version they added.
+
+Times are times of the clock without a zone, such as 2026-11-28 10:00. The timezone of the event says where. Without one, the zone of the calendar counts.
+
+Adding an attendee sends no confirmation unless you use rsvps.createAndNotify. Reminders and follow-ups that the event is set up to send still go out.
+
+Lists give 10 results, at most 20. Raise page up to pagination.total_pages. The API takes one record per call.
+
+[AddEvent API reference](https://docs.addevent.com/reference/getting-started)
+
+**What you get:**
+
+- 23 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/addevent better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/addevent better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/addevent better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/addevent better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { addevent } from '@corsair-dev/addevent';
+
+export const corsair = createCorsair({
+	plugins: [
+		addevent({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the AddEvent credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+addevent({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'addevent',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find coming events**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.addevent.api.events.list({ datetime_min: '2026-11-01', sort_by: 'datetime_start', sort_order: 'asc' });
+```
+
+
+**Create a calendar**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.addevent.api.calendars.create({ title: 'Webinars', timezone: 'Europe/Amsterdam' });
+```
+
+
+See the full list on the [API](/plugins/addevent/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/addevent/api">
+    Every `addevent.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
