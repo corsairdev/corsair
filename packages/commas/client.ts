@@ -1,0 +1,146 @@
+import { hidden } from './address';
+import { routes } from './endpoints/routes';
+import type { Problem, Target } from './transport';
+import { run } from './transport';
+
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+type Id = keyof typeof routes;
+
+const HOSTS: Partial<Record<string, string>> = {
+	production: 'https://www.fanbasis.com',
+	sandbox: 'https://api-sandbox.commas.net',
+};
+/** Commas explains a refusal in a sentence and has no codes. The sentence can hold an amount or a name, so the ones its reference lists are said in our words. */
+const REASONS: [RegExp, string][] = [
+	[
+		/already processed/i,
+		'a request with this idempotency_key was made in the last 10 minutes. The first one went through, so do not send it again',
+	],
+	[
+		/no authorized subscription/i,
+		'this customer has no authorized subscription with you, so the saved payment method cannot be charged. The id can still be right',
+	],
+	[
+		/exceeds remaining refundable/i,
+		'the refund is more than what is left of the payment. transactions.get shows earlier refunds',
+	],
+	[
+		/failed to refund/i,
+		'the payment could not be refunded. A bank transfer can be refunded only once it has settled',
+	],
+	[
+		/not found or not active/i,
+		'there is no active subscription with this id. It may be cancelled already',
+	],
+	[/must be active/i, 'the subscription is not active'],
+	[
+		/proration is not enabled/i,
+		'upgrades are not turned on for this account. Commas support can do that',
+	],
+	[
+		/downgrade not allowed/i,
+		'the new plan has to cost more than the present one',
+	],
+	[/not subscribed to/i, 'this webhook is not subscribed to that event'],
+	[
+		/invalid discount code id/i,
+		'the id of a discount code is the one in letters, from discountCodes.list',
+	],
+];
+const SCOPES = [
+	'checkout-sessions',
+	'refunds',
+	'payments',
+	'webhooks',
+	'customers',
+	'subscriptions',
+	'invoices',
+];
+
+const problem =
+	(sandbox: boolean) =>
+	(status: number, body: unknown, id: string): Problem => {
+		const { message, errors } = Object(body);
+		const words = typeof message === 'string' ? message : '';
+		const named = /required scope\(s\):(.*)/i.exec(words)?.[1] ?? '';
+		const scopes = SCOPES.filter((scope) => named.includes(scope));
+		return {
+			text:
+				status === 401
+					? 'the API key was not accepted. A key works only in the environment it was made in'
+					: status === 403
+						? scopes.length
+							? `the API key lacks the permission ${scopes.join(', ')}`
+							: 'the API key lacks the permission for this, or the account has no API access'
+						: status === 404 && sandbox && id.startsWith('invoices.')
+							? 'invoices do not exist in the sandbox'
+							: REASONS.find(([sentence]) => sentence.test(words))?.[1],
+			fields: Object.keys(Object(errors)),
+		};
+	};
+
+/** The address of a webhook can hold a key of the system it goes to. */
+// Replies have passed no schema yet, so anything can come in.
+function masked(reply: unknown) {
+	const { data } = Object(reply);
+	for (const row of [data].flat())
+		if (Object(row).webhook_url) row.webhook_url = hidden(row.webhook_url);
+	return reply;
+}
+
+/** Sends one operation, with addresses as Commas gives them. */
+export async function request(resolved: string, id: Id, args: Loose) {
+	const {
+		key,
+		environment = 'production',
+	}: { key: string; environment?: string } = JSON.parse(resolved);
+	const base = HOSTS[environment.trim().toLowerCase()];
+	if (!base) throw new Error('Commas: environment is production or sandbox.');
+	const target: Target = {
+		base,
+		headers: { 'x-api-key': key },
+		secrets: [key],
+	};
+	return run(id, routes[id], target, args, problem(base === HOSTS.sandbox));
+}
+
+/**
+ * Lists show a payment by a number, while the reference asks for its id in letters. Digits alone could be
+ * read as the id of another payment, so they count only when Commas answers with the same number.
+ */
+async function found(resolved: string, args: Loose) {
+	const { transactionId } = args;
+	const reply = await request(resolved, 'transactions.get', { transactionId });
+	const { id } = Object(Object(reply).data);
+	if (
+		/^\d+$/.test(String(transactionId)) &&
+		String(id) !== String(transactionId)
+	)
+		throw new Error(
+			'Commas does not find this payment by its number. Nothing was changed. Give the order ID (ORD-...) or the id in letters.',
+		);
+	return reply;
+}
+
+/** Sends one operation with an API key. */
+export async function send(resolved: string, id: Id, args: Loose) {
+	if (id === 'transactions.get') return found(resolved, args);
+	if (id === 'transactions.refund' && /^\d+$/.test(String(args.transactionId)))
+		await found(resolved, args);
+	const reply = await request(resolved, id, args);
+	if (id === 'transactions.list' && args.customer_id !== undefined) {
+		const { transactions } = Object(Object(reply).data);
+		const buyers = new Set(
+			[transactions].flat().map((row) => String(Object(Object(row).fan).id)),
+		);
+		// Commas drops a customer it does not know from the search and lists everyone.
+		if (buyers.size > 1)
+			throw new Error(
+				'Commas does not know this customer_id and listed the payments of everyone. Take the number from customers.list.',
+			);
+	}
+	return id.startsWith('webhooks.') || id === 'checkoutSessions.get'
+		? masked(reply)
+		: reply;
+}

@@ -1,0 +1,241 @@
+displayName: Commas
+domain: commas.com
+description: 'Sell through Commas (formerly Fanbasis): checkout links, products, discount codes, subscriptions and
+  upgrades, customers, transactions and refunds, invoices and webhooks.'
+category: commerce
+readmeAuthLine: In Commas, open Account, then API Keys, and create a key. A new key has every permission. Leave
+  some out if you want less. A key from the Commas sandbox needs the environment set to sandbox.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: abc123
+    environment:
+      label: Environment
+      placeholder: production
+      example: sandbox
+      needed_for: Keys from the Commas sandbox
+  check:
+    op: products.list
+    args:
+      per_page: 1
+overviewNote: 'In Commas, open Account, then API Keys, and create a key. A new key has every permission. Leave some
+  out if you want less. A key from the Commas sandbox needs the environment set to sandbox.
+
+
+  Commas writes amounts in two units. Checkout sessions, charges, refunds and invoices take cents. Products, subscription
+  links and cash discounts take dollars. Replies are in dollars, apart from invoices and names that end in _cents.
+  Each field says which one it is.
+
+
+  It also has two ids for a product and for a customer: one in letters (NLxj6) and a number (1023864). Each field
+  says which one it takes. checkoutSessions.get turns the letters of a product into its number, and customers.list
+  with an email gives the number of a customer.
+
+
+  An invoice is emailed when it is created. Charges, refunds, upgrades and cancellations happen at once. Give charges
+  and refunds an idempotency_key: a repeat within 10 minutes is then refused.
+
+
+  Lists give 10 results unless you ask for more. Raise page while pagination.has_more is true. Products and discount
+  codes give total instead, and invoices use limit and offset.
+
+
+  Commas sends each event once and never again, so compare with transactions.list after an outage. Invoices do not
+  exist in the sandbox.
+
+
+  [Commas API reference](https://commasdocs.com)'
+examples:
+  read:
+    path: transactions.list
+    title: List recent payments
+    args:
+      per_page: 20
+  write:
+    path: checkoutSessions.create
+    title: Create a payment link
+    args:
+      product:
+        title: 1-Hour Strategy Session
+      amount_cents: 19900
+      type: onetime_reusable
+apiExamples:
+  checkoutSessions.create:
+    args:
+      product:
+        title: Pro Monthly Membership
+        description: Full access including private Discord + weekly calls
+      amount_cents: 2999
+      type: subscription
+      subscription:
+        frequency_days: 30
+        free_trial_days: 7
+  checkoutSessions.get:
+    args:
+      checkoutSessionId: NLxj6
+  checkoutSessions.delete:
+    args:
+      checkoutSessionId: NLxj6
+  checkoutSessions.listTransactions:
+    args:
+      checkoutSessionId: NLxj6
+  checkoutSessions.createEmbedded:
+    args: {}
+  checkoutSessions.updateEmbedded:
+    args:
+      checkoutSessionId: 550e8400-e29b-41d4-a716-446655440000
+      metadata:
+        allowed_payment_methods:
+        - card
+        - klarna
+  customers.list:
+    args: {}
+  customers.listPaymentMethods:
+    args:
+      customerId: 102482
+  customers.charge:
+    args:
+      customerId: 102482
+      payment_method_id: 01KNHTPEASJ6WCGWZ66C5RGYB5
+      amount_cents: 1999
+      description: Monthly premium subscription charge
+  subscriptions.list:
+    args: {}
+  subscriptions.listForSession:
+    args:
+      checkoutSessionId: NLxj6
+  subscriptions.listForProduct:
+    args:
+      productId: 1023864
+  subscriptions.cancel:
+    args:
+      checkoutSessionId: NLxj6
+      subscriptionId: 111388
+  subscriptions.extend:
+    args:
+      checkoutSessionId: NLxj6
+      user_id: 102482
+      duration_days: 30
+  subscriptions.listUpgrades:
+    args:
+      subscriptionId: 111388
+  subscriptions.previewUpgrade:
+    args:
+      subscriptionId: 111388
+      target_service_id: '1003'
+  subscriptions.upgrade:
+    args:
+      subscriptionId: 111388
+      target_service_id: 1003
+      billing_mode: next_cycle
+  subscriptionLinks.create:
+    args:
+      title: Pro Monthly Membership
+      price: 29.99
+      payment_frequency: 30
+      is_free_trial: true
+      free_trial_days: 7
+  subscriptionLinks.preview:
+    args:
+      title: Example
+      price: 25
+      payment_frequency: 25
+      is_free_trial: true
+      free_trial_days: 7
+  discountCodes.list:
+    args: {}
+  discountCodes.create:
+    args:
+      code: SUMMER20
+      discount_type: percentage
+      value: 20
+      duration: once
+      service_ids:
+      - 101
+      expiry: '2027-08-31'
+  discountCodes.get:
+    args:
+      discountCodeId: z41y
+  discountCodes.update:
+    args:
+      discountCodeId: z41y
+      code: SUMMER20
+      discount_type: percentage
+      value: 20
+      duration: once
+      limited_redemptions: true
+      one_time: true
+      service_ids:
+      - 101
+      usable_number: 200
+      expiry: '2027-12-31'
+  discountCodes.delete:
+    args:
+      discountCodeId: z41y
+  products.list:
+    args: {}
+  products.create:
+    args:
+      title: 1:1 Coaching Call
+      price: 199
+  products.listTransactions:
+    args:
+      productId: 1023864
+  invoices.list:
+    args: {}
+  invoices.create:
+    args:
+      invoiceNo: INV-001
+      issueDate: '2026-09-01'
+      dueDate: '2026-09-15'
+      lineItems:
+      - name: Consulting
+        quantity: 1
+        unitPrice: 50000
+      newInvoiceRecipient:
+        name: Jane Doe
+        email: jane@example.com
+  invoices.getNextNumber:
+    args: {}
+  invoices.get:
+    args:
+      invoiceId: 11190ef8-763a-42db-8198-a6c43c02cd15
+  invoices.resend:
+    args:
+      invoiceId: 11190ef8-763a-42db-8198-a6c43c02cd15
+  invoices.void:
+    args:
+      invoiceId: 11190ef8-763a-42db-8198-a6c43c02cd15
+  invoices.markPaid:
+    args:
+      invoiceId: 11190ef8-763a-42db-8198-a6c43c02cd15
+  transactions.get:
+    args:
+      transactionId: pX9vQ
+  transactions.list:
+    args: {}
+  transactions.refund:
+    args:
+      transactionId: pX9vQ
+      amount_cents: 2500
+      reason: Customer requested partial refund for unused portion
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      webhook_url: https://example.com/hooks/commas
+      event_types:
+      - payment.succeeded
+      - payment.failed
+      - subscription.created
+      - subscription.canceled
+  webhooks.delete:
+    args:
+      webhookSubscriptionId: '184'
+  webhooks.test:
+    args:
+      webhookSubscriptionId: '184'
+      event_type: payment.succeeded
