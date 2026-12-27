@@ -1,8 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
+import { bigmarkerEndpointOutputSchemas as outputs } from './endpoints/types';
 import { refusals } from './refusals';
 
 // What a caller or the vendor sent, before a schema has checked it.
@@ -13,8 +15,8 @@ type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
 type Said = { statusText?: string; method?: string; retryAfter?: number };
-/** Callers show the body of an ApiError and hide the text of any other error, so what
- * this plugin has to say stands in both. The words of the vendor never do. */
+/** What this plugin has to say stands in the text and in the body, since some callers show
+ * only the body. The words of the vendor never do. */
 export const say = (
 	id: string,
 	status: number,
@@ -27,18 +29,18 @@ export const say = (
 		message,
 		{ retryAfter },
 	);
-/** Refused by this plugin. Nothing went out. */
+/** Refused by this plugin before anything went out. A 4xx says so, and an approval that
+ * was given for one call can be used again. */
 export const notSent = (id: string, message: string) =>
 	say(id, 400, message, { statusText: 'Not sent' });
-/** A read can be tried again. A change must not be repeated before someone looked. */
+/** A read can be tried again. A change that went out may have run, whatever came back. So
+ * its error has no status: with a 4xx the approval would count as unused, and the same
+ * change could run a second time on it. */
 export const unclear = (
 	id: string,
 	route: Pick<Route, 'riskLevel'>,
 	message: string,
-) =>
-	route.riskLevel === 'read'
-		? say(id, 502, message)
-		: say(id, 409, message, { statusText: 'Outcome unclear' });
+) => (route.riskLevel === 'read' ? say(id, 502, message) : new Error(message));
 
 export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
@@ -165,7 +167,8 @@ function saysDone(value: Unchecked, route: Route, args: Fields) {
 // Numbers, switches and short words come back as they went out. Times, addresses and HTML
 // can change their form on the way, so they prove nothing.
 const comparable = (name: string, value: Unchecked) =>
-	!/(^|_)(time|date)s?$/.test(name) &&
+	// The reference writes one webcast mode in two ways, require and required.
+	!/(^|_)(time|date)s?$|^webcast_mode$/.test(name) &&
 	(typeof value === 'number' ||
 		typeof value === 'boolean' ||
 		(typeof value === 'string' &&
@@ -485,6 +488,20 @@ export async function send(
 		malformed = true;
 	}
 	const refused = response.ok && saysNo(value, route.empty);
+	const why: string | undefined = documented(value);
+	if (refused && route.riskLevel !== 'read')
+		throw unclear(
+			id,
+			route,
+			'BigMarker answered ' +
+				id +
+				' with a refusal' +
+				(why ? ': ' + why : '') +
+				shortCode(errorCode(value), key) +
+				refusedFields(value) +
+				'.' +
+				warning,
+		);
 	if (!response.ok || refused) {
 		const status = statusOf(
 			refused ? innerStatus(value) : response.status,
@@ -498,7 +515,7 @@ export async function send(
 				' failed with ' +
 				status +
 				'. ' +
-				(documented(value) ??
+				(why ??
 					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
@@ -583,6 +600,49 @@ const KEEP: Partial<
 		['meeting_style', 'meeting_style'],
 	],
 };
+const settings: Partial<Record<Id, Readonly<Record<string, z.ZodType>>>> = {
+	'conferences.get': {
+		who_can_watch_recording: z.enum([
+			'everyone',
+			'channel_admin_only',
+			'channel_subscribers',
+			'attendees',
+			'attendees_registrants',
+		]),
+		privacy: z.enum(['public', 'private']),
+		registration_required_to_view_recording: z.boolean(),
+		duration_minutes: z.union([z.number(), z.string()]),
+		webcast_mode: z.enum(['automatic', 'required', 'optional']),
+		send_reminder_emails_to_presenters: z.boolean(),
+	},
+	'meetingSpaces.get': {
+		auto_share_camera: z.boolean(),
+		display_dial_in: z.boolean(),
+		meeting_style: z.enum(['Classic', 'New_experience']),
+	},
+};
+// The read can show a switch as text, and calls one webcast mode require where the
+// update wants required.
+function asSent(field: string, value: Unchecked): Unchecked {
+	if (value === 'true' || value === 'false') return value === 'true';
+	return field === 'webcast_mode' && value === 'require' ? 'required' : value;
+}
+// A read before a change that fails leaves the change undone. A refusal says so by its
+// status. Any other error has to say it, or the change would count as sent.
+async function readFirst(id: Id, reply: Promise<Unchecked>) {
+	try {
+		return await reply;
+	} catch (error) {
+		if (
+			error instanceof ApiError &&
+			error.status >= 400 &&
+			error.status < 500 &&
+			error.status !== 408
+		)
+			throw error;
+		throw nothing(id, 'the saved record could not be read. Try again later');
+	}
+}
 async function withSaved(
 	credential: string,
 	id: Id,
@@ -590,24 +650,38 @@ async function withSaved(
 	read: Id,
 ): Promise<Fields> {
 	const { conference_id, meeting_space_id } = args;
-	const saved = await send(
-		credential,
-		read,
-		{ conference_id, meeting_space_id },
-		routes[read],
+	const reply = await readFirst(
+		id,
+		send(credential, read, { conference_id, meeting_space_id }, routes[read]),
 	);
+	// It goes out again, so it has to be what the read promises.
+	const saved = outputs[read].safeParse(reply);
+	if (!saved.success) throw nothing(id, 'the saved settings could not be read');
+	const change = args.body as Fields;
 	const kept = (KEEP[read] ?? [])
-		.map(([field, name]) => [field, fieldOf(saved, name)] as const)
+		.map(
+			([field, name]) =>
+				[field, asSent(field, fieldOf(saved.data, name))] as const,
+		)
 		.filter(([field, value]) =>
 			// An open room lasts longer than the longest webinar that can be asked for.
 			field === 'duration_minutes'
 				? Number(value) >= 1 && Number(value) <= 720
 				: value !== undefined && value !== null && value !== '',
+		)
+		.filter(([field]) => change[field] === undefined);
+	// Each value also has to be one that the update takes.
+	const odd = kept.filter(
+		([field, value]) => !settings[read]?.[field]?.safeParse(value).success,
+	);
+	if (odd.length)
+		throw nothing(
+			id,
+			'the saved ' +
+				odd.map(([field]) => field).join(', ') +
+				' can not be sent back as BigMarker shows it. Give it with the change',
 		);
-	const body: Fields = {
-		...Object.fromEntries(kept),
-		...(args.body as Fields),
-	};
+	const body: Fields = { ...Object.fromEntries(kept), ...change };
 	if (read === 'conferences.get') {
 		const unknown = ['privacy', 'who_can_watch_recording'].filter(
 			(name) => body[name] === undefined,
@@ -639,11 +713,14 @@ async function prepared(
 	if (id === 'channels.deleteSubchannel') {
 		// The same address deletes any channel, also the main one.
 		const parent = 'channels.listSubchannels';
-		const reply = await send(
-			credential,
-			parent,
-			{ channel_url: args.parent_channel_url },
-			routes[parent],
+		const reply = await readFirst(
+			id,
+			send(
+				credential,
+				parent,
+				{ channel_url: args.parent_channel_url },
+				routes[parent],
+			),
 		);
 		const list = fieldOf(reply, 'channels');
 		const below = (Array.isArray(list) ? list : []).map((row) =>

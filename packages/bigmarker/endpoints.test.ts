@@ -71,8 +71,12 @@ const refusal = (c: Case): Promise<ApiError> =>
 			throw new Error(c.id + ' was not refused');
 		},
 		(error: ApiError) => {
-			// What a caller gets to see is the body.
-			expect(error.body).toEqual({ message: error.message });
+			// A caller gets to see the body. An error without a status says that the change went
+			// out, so an approval for one call is not given back.
+			if (error.status !== undefined)
+				expect(error.body).toEqual({ message: error.message });
+			else
+				expect(error.message).toMatch(/Check the outcome|Look at the record/);
 			return error;
 		},
 	);
@@ -423,6 +427,75 @@ it('sends the saved privacy and recording access along with every change', async
 		expect(JSON.parse(lastBody(spy)).duration_minutes).toBeUndefined();
 	}
 });
+it('sends back only settings that the update takes', async () => {
+	const c = find('conferences.update');
+	const look = c.before![0]!;
+	const saved = look.response as Json;
+	const spy = mock();
+	const change = (settings: Json, body: Json = { title: 'New' }) => {
+		// Also drops the reply that a change which never went out has left over.
+		spy.mockReset();
+		const before = [{ ...look, response: { ...saved, ...settings } }];
+		answer(
+			{ ...c, before },
+			Response.json({ id: c.args.conference_id!, webcast_mode: 'require' }),
+		);
+		return refusal({ ...c, args: { ...c.args, body } }).catch(() => undefined);
+	};
+	// The two ways the reference writes a value.
+	expect(
+		await change({
+			webcast_mode: 'require',
+			send_reminder_emails_to_presenters: 'false',
+		}),
+	).toBeUndefined();
+	expect(JSON.parse(lastBody(spy))).toMatchObject({
+		webcast_mode: 'required',
+		send_reminder_emails_to_presenters: false,
+	});
+	for (const [name, value] of [
+		['who_can_watch_recording', 'some new group'],
+		['privacy', 'unlisted'],
+		['privacy', { unexpected: 'object' }],
+		['webcast_mode', 'other'],
+		['registration_required_to_view_recording', 'sometimes'],
+	] as [string, Value][]) {
+		const error = await change({ [name]: value });
+		expect(error).toMatchObject({ status: 400, statusText: 'Not sent' });
+		expect(error!.message).toMatch(
+			typeof value === 'object'
+				? /could not be read/
+				: new RegExp('the saved ' + name),
+		);
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
+	}
+	// What the person gives takes the place of the odd value.
+	expect(
+		await change({ privacy: 'unlisted' }, { privacy: 'private' }),
+	).toBeUndefined();
+	expect(JSON.parse(lastBody(spy)).privacy).toBe('private');
+});
+it('says that nothing was sent when the read before a change fails', async () => {
+	for (const id of [
+		'conferences.update',
+		'conferences.setWebhooks',
+		'meetingSpaces.update',
+		'channels.deleteSubchannel',
+	]) {
+		const c = find(id);
+		for (const [response, status] of [
+			[Response.json({}, { status: 503 }), 400],
+			[new Response('<html>'), 400],
+			[Response.json({}, { status: 404 }), 404],
+		] as const) {
+			const spy = mock();
+			spy.mockClear();
+			spy.mockResolvedValueOnce(response);
+			expect(await refusal(c)).toMatchObject({ status });
+			expect(spy).toHaveBeenCalledTimes(1);
+		}
+	}
+});
 it.each<[string, Json, Json, string]>([
 	['conferences.update', { title: 'New' }, { title: 'Old' }, 'title'],
 	[
@@ -462,7 +535,8 @@ it.each<[string, Json, Json, string]>([
 			}),
 		);
 		const error = await refusal({ ...c, args: { ...c.args, body } });
-		expect(error).toMatchObject({ status: 409 });
+		// The change went out, so an approval for it must stay used.
+		expect(error.status).toBeUndefined();
 		expect(error.message).toContain('now shows another ' + name + '. Look at');
 	},
 );
@@ -824,8 +898,13 @@ it('does not return a refusal inside a 200 as a record', async () => {
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
-			expect(error).toMatchObject({ status });
-			expect(error.message).toContain(c.id + ' failed with ' + status);
+			if (c === read) {
+				expect(error).toMatchObject({ status });
+				expect(error.message).toContain(c.id + ' failed with ' + status);
+			} else {
+				expect(error.status).toBeUndefined();
+				expect(error.message).toContain(c.id + ' with a refusal');
+			}
 			expect(error.message).not.toContain('private');
 		}
 });
@@ -846,7 +925,9 @@ it('takes only the documented answer to a change for done', async () => {
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
-			const { message } = await refusal(c);
+			const error = await refusal(c);
+			const { message } = error;
+			expect(error.status).toBeUndefined();
 			expect(message).toContain(c.id);
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
@@ -857,7 +938,7 @@ it('does not take an error beside a record for done', async () => {
 	for (const c of cases.filter((x) => byId[x.id]!.riskLevel !== 'read')) {
 		answer(c, Response.json({ id: 1, error: 'private words' }));
 		const { message } = await refusal(c);
-		expect(message).toMatch(/failed with 400|Check the outcome/);
+		expect(message).toContain('Check the outcome');
 		expect(message).not.toContain('private');
 	}
 });
@@ -1231,7 +1312,7 @@ it('takes a blank answer where the reply says nothing', async () => {
 		Response.json({ error: { message: 'private' } }),
 	);
 	const { message } = await refusal(change);
-	expect(message).toContain(change.id + ' failed with 400');
+	expect(message).toContain(change.id + ' with a refusal');
 	expect(message).not.toContain('private');
 });
 
