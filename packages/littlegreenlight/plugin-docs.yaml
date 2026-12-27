@@ -1,0 +1,614 @@
+displayName: Little Green Light
+domain: littlegreenlight.com
+description: 'Donor management in Little Green Light: constituents with their contact details and relationships,
+  gifts and pledges, notes and contact reports, appeals, campaigns, funds, events, memberships and volunteer hours.'
+category: crm
+readmeAuthLine: In Little Green Light, an administrator opens Settings, Integration settings, LGL API and creates
+  an API key. During the free trial the API has to be requested on that page first.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: giftTypes.list
+    args:
+      limit: 1
+overviewNote: 'In Little Green Light, an administrator opens Settings, Integration settings, LGL API and creates
+  an API key. During the free trial the API has to be requested on that page first.
+
+
+  A constituent is a person or an organization in your database. Most records belong to one, so start with constituents.search
+  and use its id.
+
+
+  An update keeps what you leave out. Lists such as addresses or phone numbers in constituents.update are added
+  to those there. constituents.replaceDetails removes the earlier ones.
+
+
+  Many values can be given by id or by name, such as fund_id or fund_name. Copy a name exactly from the list it
+  belongs to, because the reference does not say what an unknown name does.
+
+
+  A gift here is a record of a donation. No payment is taken or refunded.
+
+
+  Lists give 25 records unless you ask for more. next_item is the offset of the next page, and total_items says
+  how many there are. Several terms of a search all have to match.
+
+
+  Little Green Light takes 300 calls in 5 minutes. It has no webhooks for outgoing events, so look for changes with
+  updated_from.
+
+
+  [Little Green Light API reference](https://api.littlegreenlight.com/api-docs/static.html)'
+examples:
+  read:
+    path: constituents.search
+    title: Find a donor by name
+    args:
+      name: brady
+      expand:
+      - email_addresses
+      - phone_numbers
+  write:
+    path: notes.create
+    title: Add a note to a donor
+    args:
+      constituent_id: 959480
+      text: Asked for the annual report.
+      original_date: '2026-12-01'
+apiExamples:
+  appealRequests.listForAppeal:
+    args:
+      appeal_id: 2663
+  appealRequests.create:
+    args:
+      appeal_id: 2663
+      constituent_id: '959480'
+      ask_amount: 100.0
+  appealRequests.get:
+    args:
+      id: 316236
+  appealRequests.update:
+    args:
+      id: 316236
+      ask_amount: '200'
+  appealRequests.delete:
+    args:
+      id: 316236
+  appealRequests.listForConstituent:
+    args:
+      constituent_id: 959480
+  appeals.list:
+    args: {}
+  appeals.create:
+    args:
+      name: Annual Mid-Year Appeal
+      description: The Annual Mid-Year General Fund Appeal
+      date: '2026-08-17'
+  appeals.get:
+    args:
+      id: 2674
+  appeals.update:
+    args:
+      id: 2674
+      appeal_type_name: Mid-Year
+  appeals.delete:
+    args:
+      id: 2674
+  attributes.list:
+    args: {}
+  campaigns.list:
+    args: {}
+  campaigns.create:
+    args:
+      name: 2026 Annual Campaign
+      description: The annual campaign for 2026
+      start_date: '2026-08-17'
+      end_date: '2026-09-17'
+  campaigns.get:
+    args:
+      id: 833
+  campaigns.update:
+    args:
+      id: 833
+      financial_goal: '10000'
+  campaigns.delete:
+    args:
+      id: 833
+  categories.list:
+    args: {}
+  categories.create:
+    args:
+      item_type: Constituent
+      name: My Cat
+      key: my_cat
+  categories.get:
+    args:
+      id: 1108
+  categories.update:
+    args:
+      id: 1108
+      facet_type: single
+  categories.delete:
+    args:
+      id: 1108
+  constituents.listCategories:
+    args:
+      constituent_id: 959480
+  classAffiliationTypes.list:
+    args: {}
+  classAffiliations.list:
+    args:
+      constituent_id: 959480
+  classAffiliations.create:
+    args:
+      constituent_id: 959480
+      class_affiliation_type_id: '515'
+      year: '2023'
+  classAffiliations.get:
+    args:
+      id: 322
+  classAffiliations.update:
+    args:
+      id: 322
+      year: '2024'
+  classAffiliations.delete:
+    args:
+      id: 322
+  relationships.list:
+    args:
+      constituent_id: 959480
+  relationships.create:
+    args:
+      constituent_id: 959480
+      related_constituent_id: '959463'
+      name: Friend
+  relationships.get:
+    args:
+      id: 214668
+  relationships.update:
+    args:
+      id: 214668
+      name: Family
+  relationships.delete:
+    args:
+      id: 214668
+  constituents.search:
+    args:
+      name: brady
+      state: WA
+      updated_from: '2026-01-01'
+  constituents.list:
+    args: {}
+  constituents.create:
+    args:
+      is_org: false
+      external_constituent_id: '999'
+      first_name: Joe
+      last_name: Doe
+      class_affiliations:
+      - class_affiliation_type_id: '515'
+        year: '2021'
+      relationships:
+      - related_constituent_id: '959463'
+        name: Friend
+      email_addresses:
+      - address: joed@example.com
+      categories:
+      - key: tags
+        keywords:
+        - name: New Tag
+      groups:
+      - group_name: Board Member
+      custom_attrs:
+      - key: background_info
+        value: Founding member
+  constituents.get:
+    args:
+      id: 959628
+  constituents.update:
+    args:
+      id: 959628
+      is_org: false
+      first_name: Joe
+      last_name: Doe
+      middle_name: Moe
+      class_affiliations:
+      - class_affiliation_type_id: '515'
+        year: '2022'
+      relationships:
+      - related_constituent_id: '959463'
+        name: Family
+      street_addresses:
+      - street: 123 SE Tree
+        city: Seattle
+        state: WA
+        postal_code: '98101'
+  constituents.replaceDetails:
+    args:
+      id: 959628
+      remove_previous_email_addresses: true
+      email_addresses:
+      - address: joe.new@example.org
+  constituents.delete:
+    args:
+      id: 959628
+  contactReports.listForConstituent:
+    args:
+      constituent_id: 959480
+  contactReports.create:
+    args:
+      constituent_id: 959480
+      text: Follow up contact.
+      name: New Contact Report
+      contact_report_type_name: Call
+      original_date: '2018-06-05'
+      team_member: nick@littlegreenlight.com
+  contactReports.search:
+    args:
+      original_date_from: '2026-01-01'
+      original_date_to: '2026-12-31'
+      name: Dinner
+  contactReports.list:
+    args: {}
+  contactReports.get:
+    args:
+      id: 9982
+  contactReports.update:
+    args:
+      id: 9982
+      contact_report_type_name: Email
+  contactReports.delete:
+    args:
+      id: 9982
+  emailAddresses.list:
+    args:
+      constituent_id: 959480
+  emailAddresses.create:
+    args:
+      constituent_id: 959480
+      address: test@example.com
+  emailAddresses.get:
+    args:
+      id: 276719
+  emailAddresses.update:
+    args:
+      id: 276719
+      email_address_type_id: 2
+  emailAddresses.delete:
+    args:
+      id: 276719
+  events.list:
+    args: {}
+  events.create:
+    args:
+      name: Annual Gala
+      description: The Annual Gala Event Fundraiser
+      date: '2026-08-17'
+  events.get:
+    args:
+      id: 1081
+  events.update:
+    args:
+      id: 1081
+      event_type_name: Gala
+  events.delete:
+    args:
+      id: 1081
+  funds.list:
+    args: {}
+  funds.create:
+    args:
+      name: 2026 Apprenticeship Fund
+      description: The Annual Apprenticeship Fund
+      financial_goal: '15000'
+  funds.get:
+    args:
+      id: 2409
+  funds.update:
+    args:
+      id: 2409
+      financial_goal: '20000'
+  funds.delete:
+    args:
+      id: 2409
+  giftCategories.list:
+    args: {}
+  giftTypes.list:
+    args: {}
+  gifts.list:
+    args:
+      constituent_id: 959480
+  gifts.create:
+    args:
+      constituent_id: 959480
+      received_amount: 100
+      received_date: '2021-07-01'
+      gift_type_name: Gift
+      gift_category_name: Donation
+      campaign_name: Annual Giving
+      fund_name: General
+      appeal_name: Annual Appeal 2020
+      payment_type_name: Credit Card
+      deductible_amount: 100
+      note: See other note
+      ack_template_name: Donation Acknowledgment
+      deposit_date: '2021-07-01'
+      deposited_amount: 100
+      team_member: '1047042'
+      custom_fields:
+      - name: 'Test Gift Field #2'
+        values:
+        - name: v1
+  gifts.search:
+    args:
+      date_from: '2026-01-01'
+      date_to: '2026-12-31'
+      gift_types: in|1,7
+  gifts.get:
+    args:
+      id: 894875
+  gifts.update:
+    args:
+      id: 894875
+      event_name: Winter 2020 Fundraising Gala
+      custom_fields:
+      - name: 'Test Gift Field #2'
+        values:
+        - name: v2
+  gifts.delete:
+    args:
+      id: 894875
+  groupMemberships.get:
+    args:
+      id: 595504
+  groupMemberships.update:
+    args:
+      id: 595504
+      date_start: '2016-01-01'
+  groupMemberships.delete:
+    args:
+      id: 595504
+  groupMemberships.list:
+    args:
+      constituent_id: 959480
+  groupMemberships.create:
+    args:
+      constituent_id: 959480
+      group_id: 3241
+      group_name: Board Member
+      date_start: '2026-01-01'
+  groups.list:
+    args: {}
+  groups.create:
+    args:
+      name: New Group
+  groups.get:
+    args:
+      id: 3351
+  groups.update:
+    args:
+      id: 3351
+      ordinal: '10'
+  groups.delete:
+    args:
+      id: 3351
+  invitations.listForConstituent:
+    args:
+      constituent_id: 959480
+  invitations.listForEvent:
+    args:
+      event_id: 1069
+  invitations.create:
+    args:
+      event_id: 1069
+      constituent_id: '959480'
+      notes: Event note
+  invitations.get:
+    args:
+      id: 168397
+  invitations.update:
+    args:
+      id: 168397
+      rsvp: '2'
+      attendances:
+      - date: '2023-07-01'
+        notes: attended
+      - date: '2023-08-01'
+        notes: attended
+  invitations.delete:
+    args:
+      id: 168397
+  keywords.list:
+    args:
+      category_id: 1042
+  keywords.create:
+    args:
+      category_id: 1042
+      name: New Keyword
+  constituents.addKeyword:
+    args:
+      constituent_id: 959480
+      id: 12359
+  constituents.removeKeyword:
+    args:
+      id: 12359
+      constituent_id: 959480
+  keywords.get:
+    args:
+      id: 12358
+  keywords.update:
+    args:
+      id: 12358
+      short_code: new_keyword
+  keywords.deactivate:
+    args:
+      id: 12358
+  keywords.delete:
+    args:
+      id: 12358
+  lists.search:
+    args:
+      name: Board members
+      is_favorite: 'true'
+  lists.list:
+    args: {}
+  mailingTemplates.list:
+    args: {}
+  membershipLevels.list:
+    args: {}
+  membershipLevels.create:
+    args:
+      name: Super Star
+      ordinal: '1000'
+  membershipLevels.get:
+    args:
+      id: 498
+  membershipLevels.update:
+    args:
+      id: 498
+      name: Super Luminal
+  membershipLevels.delete:
+    args:
+      id: 498
+  memberships.list:
+    args:
+      constituent_id: 959480
+  memberships.create:
+    args:
+      constituent_id: 959480
+      membership_level_name: Gold
+      date_start: '2012-01-01'
+      finish_date: '2024-01-01'
+  memberships.get:
+    args:
+      id: 534
+  memberships.update:
+    args:
+      id: 534
+      membership_level_name: Silver
+  memberships.delete:
+    args:
+      id: 534
+  notes.listForConstituent:
+    args:
+      constituent_id: 959480
+  notes.create:
+    args:
+      constituent_id: 959480
+      text: New Note
+      original_date: '2025-02-01'
+      note_type_name: General
+  notes.list:
+    args: {}
+  notes.get:
+    args:
+      id: 13767
+  notes.update:
+    args:
+      id: 13767
+      note_type_name: Update
+  notes.delete:
+    args:
+      id: 13767
+  paymentTypes.list:
+    args: {}
+  phoneNumbers.list:
+    args:
+      constituent_id: 959480
+  phoneNumbers.create:
+    args:
+      constituent_id: 959480
+      number: 222-555-1212
+  phoneNumbers.get:
+    args:
+      id: 479694
+  phoneNumbers.update:
+    args:
+      id: 479694
+      phone_number_type_id: 2
+  phoneNumbers.delete:
+    args:
+      id: 479694
+  relationshipTypes.list:
+    args: {}
+  streetAddresses.list:
+    args:
+      constituent_id: 959480
+  streetAddresses.create:
+    args:
+      constituent_id: 959480
+      street: 123 SE Tree
+      city: Seattle
+      state: WA
+      postal_code: '98101'
+  streetAddresses.get:
+    args:
+      id: 838633
+  streetAddresses.update:
+    args:
+      id: 838633
+      street_address_type_id: 2
+  streetAddresses.delete:
+    args:
+      id: 838633
+  teamMembers.list:
+    args: {}
+  types.list:
+    args: {}
+  types.get:
+    args:
+      type: email_address_types
+  volunteerTimes.listForConstituent:
+    args:
+      constituent_id: 959480
+  volunteerTimes.create:
+    args:
+      constituent_id: 959480
+      volunteering_category_name: General
+      description: Donor management
+      hours: '4'
+      date: '2018-01-02'
+      external_id: '678890'
+  volunteerTimes.search:
+    args:
+      date_from: '2026-01-01'
+      date_to: '2026-12-31'
+      description: Donor management
+  volunteerTimes.list:
+    args: {}
+  volunteerTimes.get:
+    args:
+      id: 3068
+  volunteerTimes.update:
+    args:
+      id: 3068
+      end_date: '2018-01-12'
+      completed_hours: '4'
+      custom_fields:
+      - name: Sponsor
+        values:
+        - name: LGL
+  volunteerTimes.delete:
+    args:
+      id: 3068
+  webAddresses.list:
+    args:
+      constituent_id: 959480
+  webAddresses.create:
+    args:
+      constituent_id: 959480
+      url: www.example.com
+  webAddresses.get:
+    args:
+      id: 74
+  webAddresses.update:
+    args:
+      id: 74
+      web_address_type_id: 2
+  webAddresses.delete:
+    args:
+      id: 74
