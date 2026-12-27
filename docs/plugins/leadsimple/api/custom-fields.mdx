@@ -1,0 +1,132 @@
+---
+title: "LeadSimple API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "LeadSimple API reference for Custom Fields: 2 `leadsimple.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSimple API reference](/plugins/leadsimple/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Create a custom field. The API has no way to delete it.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsimple.api.customFields.create({
+	body: { category: 'deal', data_type: 'text', label: 'Referral partner' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: contact | deal | process | property | unit,
+  data_type: text | number | currency | percentage | choices | date | date_time | url,
+  label: string,
+  options?: string,
+  pipeline_ids?: string[],
+  process_type_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `data_type` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `label_id` | `number \| string \| null` | No | — |
+| `options` | `JsonValue[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `value` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+List the custom fields of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.customFields.list({ page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. |
+| `per_page` | `number` | No | How many on a page, from 1 to 200. LeadSimple takes 25 when you leave it out. |
+| `category` | `contact \| property \| unit \| deal \| process` | No | Filter custom fields by category: `contact`, `property`, `unit`, `deal`, `process` |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    category?: string | null,
+    created_at?: string | null,
+    data_type?: string | null,
+    key?: string | null,
+    label?: string | null,
+    label_id?: number | string | null,
+    options?: JsonValue[] | null,
+    updated_at?: string | null,
+    value?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  category?: string | null,
+  created_at?: string | null,
+  data_type?: string | null,
+  key?: string | null,
+  label?: string | null,
+  label_id?: number | string | null,
+  options?: JsonValue[] | null,
+  updated_at?: string | null,
+  value?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

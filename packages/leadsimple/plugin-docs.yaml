@@ -1,0 +1,454 @@
+displayName: LeadSimple
+domain: leadsimple.com
+description: Work with leads, owners, properties, processes, conversations and tasks in LeadSimple, the CRM for property managers.
+category: crm
+docsUrl: https://docs.leadsimple.com
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: Key from the REST API page
+  check:
+    op: account.get
+overviewNote: 'An account admin makes the key in LeadSimple under Settings, Integrations, REST API: turn on REST API access, press Create API key and give it a name. New keys
+  can only read. Uncheck Read-only access if an agent should create or change records.
+
+
+  Start with `pipelines.list` for deals, which LeadSimple also calls leads, or with `processTypes.list` for processes. `contacts.list`, `deals.list`, `processes.list` and `properties.list`
+  can search.
+
+
+  **Workflows send messages by themselves.** Every stage can have a workflow with emails and texts. It starts when a deal or process enters the stage, and again when it comes
+  back. `deals.move` and `processes.move` are therefore destructive. `deals.create` and `processes.create` start the workflow of the first stage: `pipelines.listSteps` and
+  `processTypes.listSteps` show what it does.
+
+
+  Texts need consent. `deals.createWithTextConsent` records it for each number, and only when LeadSimple support has switched that on for the account.
+
+
+  LeadSimple counts requests and records for the whole account in periods of one minute. A read that hits the limit is tried again after the wait that LeadSimple asks for.
+
+
+  Lists hold 25 records unless you ask for more, up to 200. Files up to 25 MB can be added to a deal or process, and only signed-in users can open them.
+
+
+  LeadSimple can send events to an address of yours. It documents no signature for them, so this plugin manages the subscriptions but doesn''t receive the events.'
+examples:
+  read:
+    path: account.get
+    title: Read which LeadSimple account this key belongs to
+    args: {}
+  write:
+    path: deals.create
+    title: Create a deal with its contact and property
+    args:
+      body:
+        contact:
+          full_name: Sam Rivera
+          email_addresses:
+          - sam@example.org
+          phone_numbers:
+          - phone: '+13602229999'
+            kind: mobile
+        deal:
+          pipeline_id: p4Rt8M
+          name: Sam Rivera, 12 doors
+          num_units: '12'
+          tags:
+          - owner
+apiExamples:
+  accounts.list:
+    args:
+      page: 1
+      per_page: 25
+  accounts.get:
+    args:
+      account_id: 1234
+  users.list:
+    args:
+      page: 1
+      per_page: 25
+  deals.list:
+    args:
+      page: 1
+      per_page: 25
+  deals.get:
+    args:
+      deal_id: Xq3vK9
+  deals.create:
+    args:
+      body:
+        contact:
+          full_name: Sam Rivera
+          email_addresses:
+          - sam@example.org
+          phone_numbers:
+          - phone: '+13602229999'
+            kind: mobile
+        deal:
+          pipeline_id: p4Rt8M
+          name: Sam Rivera, 12 doors
+          num_units: '12'
+          tags:
+          - owner
+  deals.createWithTextConsent:
+    args:
+      body:
+        contact:
+          full_name: Sam Rivera
+          email_addresses:
+          - sam@example.org
+          phone_numbers:
+          - phone: '+13602229999'
+            kind: mobile
+            consent_to_text: true
+        deal:
+          pipeline_id: p4Rt8M
+          name: Sam Rivera, 12 doors
+          num_units: '12'
+          tags:
+          - owner
+  deals.update:
+    args:
+      deal_id: Xq3vK9
+      body:
+        comments: Wants to start in May
+        value: '1200'
+  deals.move:
+    args:
+      deal_id: Xq3vK9
+      body:
+        pipeline_id: a1b2c3
+        stage_id: a1b2c3
+  deals.listStageChanges:
+    args:
+      deal_id: Xq3vK9
+      per_page: 25
+  deals.listAllStageChanges:
+    args:
+      per_page: 25
+  contacts.list:
+    args:
+      page: 1
+      per_page: 25
+  contacts.create:
+    args:
+      body:
+        first_name: Sam
+        last_name: Rivera
+        email_addresses:
+        - sam@example.org
+        phone_numbers:
+        - phone: '+13602229999'
+          kind: mobile
+        tags:
+        - owner
+  contacts.update:
+    args:
+      contact_id: c7Yp2L
+      body:
+        last_name: Rivera-Lopez
+  pipelines.list:
+    args:
+      page: 1
+      per_page: 25
+  pipelines.get:
+    args:
+      pipeline_id: p4Rt8M
+  pipelines.listDeals:
+    args:
+      pipeline_id: p4Rt8M
+      page: 1
+      per_page: 25
+  pipelines.listStages:
+    args:
+      pipeline_id: p4Rt8M
+      page: 1
+      per_page: 25
+  pipelines.getStage:
+    args:
+      pipeline_id: p4Rt8M
+      stage_id: s1Wd6N
+  pipelines.listSteps:
+    args:
+      pipeline_id: p4Rt8M
+      stage_id: s1Wd6N
+      page: 1
+      per_page: 25
+  pipelines.listSources:
+    args:
+      pipeline_id: p4Rt8M
+      page: 1
+      per_page: 25
+  pipelines.listCustomFields:
+    args:
+      pipeline_id: p4Rt8M
+      page: 1
+      per_page: 25
+  pipelines.listUsers:
+    args:
+      pipeline_id: p4Rt8M
+      page: 1
+      per_page: 25
+  processTypes.list:
+    args:
+      page: 1
+      per_page: 25
+  processTypes.get:
+    args:
+      process_type_id: t2Hn5J
+  processTypes.listProcesses:
+    args:
+      process_type_id: t2Hn5J
+      page: 1
+      per_page: 25
+  processTypes.listStages:
+    args:
+      process_type_id: t2Hn5J
+      page: 1
+      per_page: 25
+  processTypes.getStage:
+    args:
+      process_type_id: t2Hn5J
+      stage_id: s1Wd6N
+  processTypes.listSteps:
+    args:
+      process_type_id: t2Hn5J
+      stage_id: s1Wd6N
+      page: 1
+      per_page: 25
+  processTypes.listAssigneeRoles:
+    args:
+      process_type_id: t2Hn5J
+      page: 1
+      per_page: 25
+  processTypes.listContactRoles:
+    args:
+      process_type_id: t2Hn5J
+      page: 1
+      per_page: 25
+  processTypes.listCustomFields:
+    args:
+      process_type_id: t2Hn5J
+      page: 1
+      per_page: 25
+  processTypes.listUsers:
+    args:
+      process_type_id: t2Hn5J
+      page: 1
+      per_page: 25
+  processes.list:
+    args:
+      page: 1
+      per_page: 25
+  processes.get:
+    args:
+      process_id: r9Bk3Z
+  processes.create:
+    args:
+      body:
+        process:
+          process_type_id: t2Hn5J
+          stage_id: s1Wd6N
+          name: Renewal 1 Main Street
+          due_at: '2027-03-01'
+        property_ids:
+        - h6Qm4V
+  processes.update:
+    args:
+      process_id: r9Bk3Z
+      body:
+        due_at: '2027-03-15'
+  processes.move:
+    args:
+      process_id: r9Bk3Z
+      body:
+        stage_id: a1b2c3
+  properties.list:
+    args:
+      page: 1
+      per_page: 25
+  properties.get:
+    args:
+      property_id: h6Qm4V
+  properties.update:
+    args:
+      property_id: h6Qm4V
+      body:
+        property_type: Single Family
+  properties.listUnits:
+    args:
+      property_id: h6Qm4V
+      page: 1
+      per_page: 25
+  properties.updateUnit:
+    args:
+      property_id: h6Qm4V
+      unit_id: u8Fs1C
+      body:
+        estimated_rent: '1850'
+  propertyGroups.list:
+    args:
+      page: 1
+      per_page: 25
+  conversations.list:
+    args:
+      page: 1
+      per_page: 25
+  conversations.update:
+    args:
+      conversation_id: v3Gx7T
+      body:
+        status: snoozed
+        snoozed_until: '2027-01-04T12:00:00Z'
+  conversations.tag:
+    args:
+      conversation_id: v3Gx7T
+      body:
+        tag: Tag
+  calls.list:
+    args:
+      page: 1
+      per_page: 25
+  calls.log:
+    args:
+      body:
+        from: '+13602229999'
+        to: '+13602228888'
+        duration: 180
+        outcome: answered
+        inbound: true
+  calls.update:
+    args:
+      call_id: a5Lj2P
+      body:
+        description: Made by hand in small runs
+  textMessages.list:
+    args:
+      page: 1
+      per_page: 25
+  textMessages.get:
+    args:
+      text_message_id: m9Ze4K
+  textMessages.create:
+    args:
+      body:
+        from: '+13602229999'
+        to: '+13602228888'
+        description: Asked about the lease
+        inbound: true
+  textMessages.update:
+    args:
+      text_message_id: m9Ze4K
+      body:
+        description: Made by hand in small runs
+  notes.create:
+    args:
+      body:
+        parent_type: Deal
+        parent_id: Xq3vK9
+        description: Owner prefers email
+  tasks.list:
+    args:
+      page: 1
+      per_page: 25
+  customFields.list:
+    args:
+      page: 1
+      per_page: 25
+  customFields.create:
+    args:
+      body:
+        category: deal
+        data_type: text
+        label: Referral partner
+  reports.dealAging:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+  reports.dealCost:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+        metric: cost_per_lead
+  reports.dealCostByMonth:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+        year: 2026
+  reports.dealPersistence:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+        field: num_outbound_touches
+  reports.dealStatus:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+  reports.dealTimeToClose:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+  reports.dealTimeToContact:
+    args:
+      body:
+        group_by: sources
+        filters:
+          created_at:
+          - 1790812800
+          - 1793491200
+          status: won
+        field: time_to_first_touch
+  webhookSubscriptions.get:
+    args:
+      webhook_subscription_id: w2Dc6R
+  webhookSubscriptions.create:
+    args:
+      body:
+        event_name: deal/created
+        target_url: https://hooks.example.org/leadsimple
+  webhookSubscriptions.update:
+    args:
+      webhook_subscription_id: w2Dc6R
+      body:
+        target_url: https://hooks.example.org/leadsimple
+  webhookSubscriptions.delete:
+    args:
+      webhook_subscription_id: w2Dc6R
+  files.upload:
+    args:
+      uploadable_type: deals
+      uploadable_id: Xq3vK9
+      file: https://example.org/photo.jpg
