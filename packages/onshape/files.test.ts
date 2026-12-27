@@ -63,6 +63,17 @@ it('follows an export to another server of Onshape, with the token', async () =>
 		token: 'Bearer mock-access',
 	});
 });
+it('takes the ID of a part with a slash', async () => {
+	mock().mockResolvedValueOnce(new Response('solid'));
+	expect(
+		await endpoints.parts.downloadStl(ctx(), { ...part, partid: 'R/ED' }),
+	).toMatchObject({
+		filename: 'R_ED.stl',
+	});
+	expect(asked(0).call).toBe(
+		`GET /parts/d/${did}/w/${wid}/e/${eid}/partid/R%2FED/stl`,
+	);
+});
 it('never takes the token to another company, to http or round in circles', async () => {
 	for (const to of [
 		'https://example.org/file.stl',
@@ -222,4 +233,15 @@ it('checks a file and a reply', async () => {
 	expect(
 		await endpoints.materials.replaceLibrary(ctx(), { did, wid, eid, file }),
 	).toBeNull();
+});
+it('downloads a file as large as one that can be uploaded', async () => {
+	const big = new Uint8Array(33 * 1024 * 1024);
+	mock().mockResolvedValueOnce(new Response(big));
+	expect(
+		(await endpoints.files.download(ctx(), { did, wid, eid })).byteLength,
+	).toBe(big.length);
+	mock().mockResolvedValueOnce(new Response(new Uint8Array(101 * 1024 * 1024)));
+	await expect(
+		endpoints.files.download(ctx(), { did, wid, eid }),
+	).rejects.toThrow('over 100 MB');
 });

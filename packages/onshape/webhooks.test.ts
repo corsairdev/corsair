@@ -75,22 +75,30 @@ it('refuses an old message in every form of time', () => {
 	// The signature covers the time, so one in an unknown form is still from Onshape.
 	expect(at('Thu, first of January')).toBe(true);
 });
-it('answers the calls that check a webhook, when they are signed', () => {
-	for (const event of [
-		'webhook.register',
-		'webhook.ping',
-		'webhook.unregister',
+it('answers the calls that check a webhook like any other, when they are signed', async () => {
+	const app = createCorsair({ plugins: [onshape({ webhookSecret: secret })] });
+	for (const [event, name] of [
+		['webhook.register', 'webhookSubscriptions.registered'],
+		['webhook.ping', 'webhookSubscriptions.pinged'],
+		['webhook.unregister', 'webhookSubscriptions.unregistered'],
 	]) {
 		const body = JSON.stringify({ event, webhookId: 'a' });
-		expect(webhookContract.eventName(request(body))).toBeNull();
-		expect(webhookContract.handshake(request(body), secret)).toEqual({
-			status: 200,
+		expect(webhookContract.eventName(request(body))).toBe(name);
+		const good = await processWebhook(app, headersFor(body), body);
+		expect(good).toMatchObject({
+			plugin: 'onshape',
+			response: { success: true },
 		});
-		expect(webhookContract.handshake(request(body), 'wrong')).toEqual({
-			status: 401,
+		const forged = await processWebhook(
+			app,
+			headersFor(body, now, 'wrong'),
+			body,
+		);
+		expect(forged).toMatchObject({
+			plugin: 'onshape',
+			response: { success: false, statusCode: 401 },
 		});
 	}
-	expect(webhookContract.handshake(request(changed), secret)).toBeNull();
 	expect(webhookContract.eventName(request('not json'))).toBeNull();
 	expect(
 		webhookContract.eventName(request('{"event":"onshape.other"}')),
@@ -892,6 +900,42 @@ const cases: [string, string, Record<string, unknown>][] = [
 			identityId: 'identityId-1',
 			messageId: 'messageId-1',
 			settingType: 'settingType-1',
+			timestamp: '2026-01-01T00:00:00.000Z',
+			webhookId: 'webhookId-1',
+		},
+	],
+	[
+		'webhookSubscriptions',
+		'registered',
+		{
+			appElementSessionId: 'appElementSessionId-1',
+			data: 'text of the webhook',
+			event: 'webhook.register',
+			messageId: 'messageId-1',
+			timestamp: '2026-01-01T00:00:00.000Z',
+			webhookId: 'webhookId-1',
+		},
+	],
+	[
+		'webhookSubscriptions',
+		'pinged',
+		{
+			appElementSessionId: 'appElementSessionId-1',
+			data: 'text of the webhook',
+			event: 'webhook.ping',
+			messageId: 'messageId-1',
+			timestamp: '2026-01-01T00:00:00.000Z',
+			webhookId: 'webhookId-1',
+		},
+	],
+	[
+		'webhookSubscriptions',
+		'unregistered',
+		{
+			appElementSessionId: 'appElementSessionId-1',
+			data: 'text of the webhook',
+			event: 'webhook.unregister',
+			messageId: 'messageId-1',
 			timestamp: '2026-01-01T00:00:00.000Z',
 			webhookId: 'webhookId-1',
 		},

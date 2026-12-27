@@ -46,7 +46,7 @@ pnpm add @corsair-dev/onshape
 | `assemblies.setMateValues` | `onshape.api.assemblies.setMateValues` | `write` | Move or turn parts along their mates. A value that a mate does not allow is ignored. |
 | `assemblies.updateFeature` | `onshape.api.assemblies.updateFeature` | `write` | Replace a mate or another feature of an assembly. Read it first and send all of it. |
 | `comments.attachImage` | `onshape.api.comments.attachImage` | `write` | Attach a JPEG, PNG or GIF to a comment. |
-| `comments.create` | `onshape.api.comments.create` | `write` | Comment on a document or a tab, or answer a comment. The people you name or assign are notified. |
+| `comments.create` | `onshape.api.comments.create` | `destructive` | Comment on a document or a tab, or answer a comment. The people you name or assign can be notified. |
 | `comments.delete` | `onshape.api.comments.delete` | `destructive` | Delete a comment. |
 | `comments.deleteAttachments` | `onshape.api.comments.deleteAttachments` | `destructive` | Delete all attachments of a comment. |
 | `comments.downloadAttachment` | `onshape.api.comments.downloadAttachment` | `read` | Download the attachment of a comment. |
@@ -72,7 +72,7 @@ pnpm add @corsair-dev/onshape
 | `documents.search` | `onshape.api.documents.search` | `read` | Search documents by name, 20 at a time. type is the kind of owner. |
 | `documents.setLinkAccess` | `onshape.api.documents.setLinkAccess` | `destructive` | Let everyone who has the link open a document without signing in, or stop that. |
 | `documents.setPublic` | `onshape.api.documents.setPublic` | `destructive` | Make a document public for everyone, or private. Free accounts have only public ones. |
-| `documents.share` | `onshape.api.documents.share` | `destructive` | Give people, a team or a company access to a document. They get an email. |
+| `documents.share` | `onshape.api.documents.share` | `destructive` | Give people, a team or a company access to a document. |
 | `documents.unshare` | `onshape.api.documents.unshare` | `destructive` | Take the access to a document away from a user, a team or a company. |
 | `documents.update` | `onshape.api.documents.update` | `write` | Change the name, the description or the tags of a document. |
 | `documents.updateNotes` | `onshape.api.documents.updateNotes` | `write` | Replace the notes of a document. |
@@ -109,7 +109,7 @@ pnpm add @corsair-dev/onshape
 | `files.setUnits` | `onshape.api.files.setUnits` | `write` | Change the units in which a file tab with a mesh is read. |
 | `files.upload` | `onshape.api.files.upload` | `write` | Upload any file of up to 100 MB as a tab of a document, as it is. To make parts from a CAD file use translations.import. |
 | `folders.getAccess` | `onshape.api.folders.getAccess` | `read` | List who can open a folder. |
-| `folders.share` | `onshape.api.folders.share` | `destructive` | Give people, a team or a company access to a folder and all that is in it. They get an email. |
+| `folders.share` | `onshape.api.folders.share` | `destructive` | Give people, a team or a company access to a folder and all that is in it. |
 | `folders.unshare` | `onshape.api.folders.unshare` | `destructive` | Take the access to a folder away from a user, a team or a company. |
 | `items.create` | `onshape.api.items.create` | `write` | Create an item without geometry. |
 | `items.delete` | `onshape.api.items.delete` | `destructive` | Delete an item. Only a pending one can be deleted. |
@@ -169,17 +169,17 @@ pnpm add @corsair-dev/onshape
 | `partStudios.updateFeature` | `onshape.api.partStudios.updateFeature` | `write` | Replace a feature of a Part Studio. Read it first and send all of it. |
 | `partStudios.updateFeatures` | `onshape.api.partStudios.updateFeatures` | `write` | Change parameters of several features at once. Parameters you leave out stay. |
 | `publications.addItems` | `onshape.api.publications.addItems` | `destructive` | Add tabs to a publication. Everyone it is shared with sees them at once. |
-| `publications.create` | `onshape.api.publications.create` | `write` | Create a publication, a set of tabs from fixed versions to show to others. Nobody sees it until it is shared. |
+| `publications.create` | `onshape.api.publications.create` | `write` | Create a publication, a set of tabs from fixed versions to show to others. |
 | `publications.delete` | `onshape.api.publications.delete` | `destructive` | Move a publication to the trash. |
 | `publications.listItems` | `onshape.api.publications.listItems` | `read` | List what is in a publication. |
 | `publications.removeItem` | `onshape.api.publications.removeItem` | `destructive` | Take a tab out of a publication. |
 | `publications.update` | `onshape.api.publications.update` | `write` | Change the name or the description of a publication. |
 | `releases.addItems` | `onshape.api.releases.addItems` | `write` | Add items to a release candidate. |
-| `releases.create` | `onshape.api.releases.create` | `write` | Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID: no list has it. |
+| `releases.create` | `onshape.api.releases.create` | `write` | Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID for the next steps. |
 | `releases.createObsoletion` | `onshape.api.releases.createObsoletion` | `write` | Create a candidate that makes a revision obsolete. This does not make it obsolete yet. |
 | `releases.get` | `onshape.api.releases.get` | `read` | Read a release candidate: its items, its properties and which steps are open in workflow.actions. |
 | `releases.removeItems` | `onshape.api.releases.removeItems` | `write` | Take items out of a release candidate. |
-| `releases.transition` | `onshape.api.releases.transition` | `destructive` | Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers are notified. A revision that is released stays. |
+| `releases.transition` | `onshape.api.releases.transition` | `destructive` | Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A revision that is released stays. |
 | `releases.update` | `onshape.api.releases.update` | `write` | Change properties of a release candidate or of its items, such as the approvers or a part number. |
 | `revisions.getByPartNumber` | `onshape.api.revisions.getByPartNumber` | `read` | Read a revision of a part number, the latest unless you name one. |
 | `revisions.getLatest` | `onshape.api.revisions.getLatest` | `read` | Read the latest revision of a part number. The answer is null when there is none. |
@@ -202,10 +202,10 @@ pnpm add @corsair-dev/onshape
 | `tableTemplates.get` | `onshape.api.tableTemplates.get` | `read` | Read a table template. |
 | `tableTemplates.listForCompany` | `onshape.api.tableTemplates.listForCompany` | `read` | List the table templates of a company, such as those for bills of materials. |
 | `tableTemplates.listForDocument` | `onshape.api.tableTemplates.listForDocument` | `read` | List the table templates that a document can use. |
-| `tasks.create` | `onshape.api.tasks.create` | `write` | Create a task as a draft. Nobody is told about it before tasks.transition. |
+| `tasks.create` | `onshape.api.tasks.create` | `write` | Create a task as a draft. tasks.transition takes it to the next step. |
 | `tasks.get` | `onshape.api.tasks.get` | `read` | Read a task, with the steps that are open for it. |
 | `tasks.list` | `onshape.api.tasks.list` | `read` | List tasks, 50 at a time. Only admins see tasks of others. |
-| `tasks.transition` | `onshape.api.tasks.transition` | `destructive` | Take the next step with a task, such as to submit, approve or reject it. The people on it are notified. |
+| `tasks.transition` | `onshape.api.tasks.transition` | `destructive` | Take the next step with a task, such as to submit, approve or reject it. The people on it can be notified. |
 | `tasks.update` | `onshape.api.tasks.update` | `write` | Change a task: its text, its properties and what it refers to. |
 | `teams.get` | `onshape.api.teams.get` | `read` | Read a team. |
 | `teams.list` | `onshape.api.teams.list` | `read` | List the teams of the user. |
@@ -258,7 +258,7 @@ Auth: OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin
 
 ## Webhooks
 
-Handles 45 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 48 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

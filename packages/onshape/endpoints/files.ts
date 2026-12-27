@@ -10,7 +10,15 @@ import type { Unchecked } from '../client';
 import { send, withRenewal } from '../client';
 import type { OnshapeContext } from '../index';
 import type { Route } from './routes';
-import { config, linked, onshapeId, segment, wvKind, wvmKind } from './types';
+import {
+	config,
+	linked,
+	modelId,
+	onshapeId,
+	segment,
+	wvKind,
+	wvmKind,
+} from './types';
 
 type Fields = Record<string, Unchecked>;
 const MB = 1024 * 1024;
@@ -26,7 +34,7 @@ const model = {
 };
 const partOf = {
 	...model,
-	partid: segment.describe('The ID of the part, such as JHD.'),
+	partid: modelId.describe('The ID of the part, such as JHD.'),
 };
 const view = { configuration: config, linkDocumentId: linked };
 const partIds = text
@@ -352,7 +360,8 @@ const download =
 			);
 		const bytes = Buffer.from(found.base64, 'base64');
 		const named = fallback.replace(/\{(\w+)\}/g, (_, f: string) =>
-			String(fields[f]),
+			// The ID of a part can hold a slash.
+			String(fields[f]).replace(/[^\w.-]/g, '_'),
 		);
 		return FileOutputSchema.parse(
 			toFileOutput(bytes, found.contentType, {

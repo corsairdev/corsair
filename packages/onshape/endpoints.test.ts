@@ -303,10 +303,35 @@ it('keeps path values inside their segment', async () => {
 			],
 		] as [string, Json, string][]),
 	];
+	// Parts, features and instances have IDs such as R/ED. The client encodes the slash.
+	const slashed = new Set([
+		'assemblies.updateFeature fid',
+		'assemblies.deleteFeature fid',
+		'assemblies.deleteInstance nid',
+		'partStudios.updateFeature fid',
+		'partStudios.deleteFeature fid',
+		'parts.getBodyDetails partid',
+		'parts.getBoundingBoxes partid',
+		'parts.getMassProperties partid',
+		'parts.listTessellatedEdges partid',
+		'parts.listTessellatedFaces partid',
+		'parts.getShadedViews partid',
+		'parts.getBendTable partid',
+		'sketches.getBoundingBoxes sid',
+		'sketches.listTessellatedEntities sid',
+		'metadata.getPart pid',
+		'metadata.updatePart pid',
+		'standardContent.getMetadata pid',
+		'revisions.listForPart pid',
+		'parts.downloadStl partid',
+		'parts.downloadGltf partid',
+		'parts.downloadParasolid partid',
+	]);
 	let checked = 0;
 	for (const [id, args, path] of paths)
 		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
 			for (const value of bad) {
+				if (value === 'a/b' && slashed.has(id + ' ' + field)) continue;
 				checked++;
 				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
 					'input at ' + field,
@@ -328,6 +353,18 @@ it('writes the calls the way the guides show them', async () => {
 			{ did, wid, eid, pid: 'JHD', body: { properties } },
 			`/metadata/d/${did}/w/${wid}/e/${eid}/p/JHD`,
 			{ jsonType: 'metadata-part', partId: 'JHD', properties },
+		],
+		[
+			'metadata.getPart',
+			{ did, wvm: 'w', wvmid: wid, eid, iden: 'p', pid: 'R/ED' },
+			`/metadata/d/${did}/w/${wid}/e/${eid}/p/R%2FED`,
+			undefined,
+		],
+		[
+			'assemblies.deleteInstance',
+			{ did, wid, eid, nid: 'MlkYv+BU/eAHqeuVn' },
+			`/assemblies/d/${did}/w/${wid}/e/${eid}/instance/nodeid/MlkYv%2BBU%2FeAHqeuVn`,
+			undefined,
 		],
 		[
 			'versions.create',
@@ -606,6 +643,7 @@ it.each([
 	'standardContent.updateMetadata',
 	'standardContent.setPartNumbers',
 	'tableTemplates.delete',
+	'comments.create',
 	'comments.delete',
 	'comments.deleteAttachments',
 	'releases.transition',

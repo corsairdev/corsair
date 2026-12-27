@@ -76,6 +76,9 @@ const events = {
 	'integrations.jobCreated': 'onshape.plm.job.created',
 	'integrations.settingsChanged': 'onshape.plm.settings.changed',
 	'applications.settingsChanged': 'onshape.user.lifecycle.updateappsettings',
+	'webhookSubscriptions.registered': 'webhook.register',
+	'webhookSubscriptions.pinged': 'webhook.ping',
+	'webhookSubscriptions.unregistered': 'webhook.unregister',
 } as const;
 const about: Record<Event, string> = {
 	'models.changed': 'A model was changed.',
@@ -130,6 +133,10 @@ const about: Record<Event, string> = {
 		'The settings of the PLM connection were changed.',
 	'applications.settingsChanged':
 		'The settings of an application were changed.',
+	'webhookSubscriptions.registered': 'This webhook was just created.',
+	'webhookSubscriptions.pinged':
+		'Someone tests this webhook, or Onshape does after it was created.',
+	'webhookSubscriptions.unregistered': 'This webhook was deleted.',
 };
 const describe = (event: Event) => about[event];
 const text = z.string().nullish();
@@ -255,12 +262,6 @@ export const match = ({ headers, body }: RawWebhookRequest) =>
 export const webhookContract = {
 	verify: (request, secret) => verify(request, secret),
 	eventName: ({ headers, rawBody }) => eventOf(headers, rawBody) ?? null,
-	// Onshape calls a new webhook once, and again when someone tests or removes it.
-	handshake(request, secret) {
-		const event = typeOf(request.headers, json(request.rawBody));
-		if (!event?.startsWith('webhook.')) return null;
-		return { status: verify(request, secret) ? 200 : 401 };
-	},
 } satisfies PluginWebhookContract;
 
 function hook(
@@ -363,6 +364,11 @@ export const webhooks = {
 		settingsChanged: hook('integrations.settingsChanged'),
 	},
 	applications: { settingsChanged: hook('applications.settingsChanged') },
+	webhookSubscriptions: {
+		registered: hook('webhookSubscriptions.registered'),
+		pinged: hook('webhookSubscriptions.pinged'),
+		unregistered: hook('webhookSubscriptions.unregistered'),
+	},
 };
 
 type Hooks = OnshapePluginOptions['webhookHooks'];

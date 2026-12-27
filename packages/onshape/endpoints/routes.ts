@@ -287,8 +287,7 @@ export const routes = {
 		path: '/documents/{did}/share',
 		query: [],
 		riskLevel: 'destructive',
-		description:
-			'Give people, a team or a company access to a document. They get an email.',
+		description: 'Give people, a team or a company access to a document.',
 		tells: ['id', 'objectId', 'admin', 'entries', 'href'],
 	},
 	'documents.unshare': {
@@ -657,7 +656,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give people, a team or a company access to a folder and all that is in it. They get an email.',
+			'Give people, a team or a company access to a folder and all that is in it.',
 		tells: ['id', 'objectId', 'admin', 'entries', 'href'],
 	},
 	'folders.unshare': {
@@ -2062,9 +2061,9 @@ export const routes = {
 		method: 'POST',
 		path: '/comments',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Comment on a document or a tab, or answer a comment. The people you name or assign are notified.',
+			'Comment on a document or a tab, or answer a comment. The people you name or assign can be notified.',
 		tells: [
 			'annotationId',
 			'calloutInstanceId',
@@ -2145,7 +2144,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID: no list has it.',
+			'Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID for the next steps.',
 		mayBeEmpty: true,
 	},
 	'releases.createObsoletion': {
@@ -2207,7 +2206,7 @@ export const routes = {
 		query: ['wfaction'],
 		riskLevel: 'destructive',
 		description:
-			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers are notified. A revision that is released stays.',
+			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A revision that is released stays.',
 		tells: [
 			'changeOrderId',
 			'companyId',
@@ -2346,7 +2345,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a publication, a set of tabs from fixed versions to show to others. Nobody sees it until it is shared.',
+			'Create a publication, a set of tabs from fixed versions to show to others.',
 		tells: ['id', 'parentId', 'projectId', 'defaultWorkspaceId', 'canMove'],
 	},
 	'publications.update': {
@@ -2418,7 +2417,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a task as a draft. Nobody is told about it before tasks.transition.',
+			'Create a task as a draft. tasks.transition takes it to the next step.',
 		tells: ['companyId', 'documentId', 'elementId', 'id', 'objectId'],
 	},
 	'tasks.update': {
@@ -2436,7 +2435,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take the next step with a task, such as to submit, approve or reject it. The people on it are notified.',
+			'Take the next step with a task, such as to submit, approve or reject it. The people on it can be notified.',
 		tells: ['companyId', 'documentId', 'elementId', 'id', 'objectId'],
 	},
 	'workflows.getActive': {

@@ -37,6 +37,9 @@ const moment = z
 const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 // Documents, workspaces, versions, tabs, companies and users have IDs of 24 characters.
 export const onshapeId = z.string().regex(/^[A-Za-z0-9]{24}$/);
+// Parts, features and instances have IDs such as JHD, R/ED or MlkYv+BUBeAHqeuVn. The client
+// encodes them once. Without a dot or a percent sign none can lead to another route.
+export const modelId = z.string().regex(/^[A-Za-z0-9_+=/-]{1,128}$/);
 export const linked = onshapeId
 	.optional()
 	.describe(
@@ -2134,7 +2137,7 @@ const documentsShareInput = z.strictObject({
 		message: z
 			.string()
 			.min(1)
-			.describe('Goes along with the email they get.')
+			.describe('Goes along with the invitation.')
 			.optional(),
 		permissionSet: z
 			.array(
@@ -2713,15 +2716,15 @@ const elementsListFormatsInput = z.strictObject({
 	checkContent: z.boolean().optional().describe('The default is true.'),
 	configuration: config,
 });
-const foldersGetAccessInput = z.strictObject({ fid: segment });
+const foldersGetAccessInput = z.strictObject({ fid: onshapeId });
 const foldersShareInput = z.strictObject({
-	fid: segment,
+	fid: onshapeId,
 	body: z.strictObject({
 		entries: z.array(shareEntry).min(1).max(50),
 		message: z
 			.string()
 			.min(1)
-			.describe('Goes along with the email they get.')
+			.describe('Goes along with the invitation.')
 			.optional(),
 		permissionSet: z
 			.array(
@@ -2745,7 +2748,7 @@ const foldersShareInput = z.strictObject({
 	}),
 });
 const foldersUnshareInput = z.strictObject({
-	fid: segment,
+	fid: onshapeId,
 	eid: onshapeId.describe('The user, company or team.'),
 	entryType: z
 		.number()
@@ -3110,7 +3113,7 @@ const assembliesUpdateFeatureInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
-	fid: segment.describe('The featureId, the same as in the feature itself.'),
+	fid: modelId.describe('The featureId, the same as in the feature itself.'),
 	body: z.strictObject({
 		feature: feature,
 		rejectMicroversionSkew: z
@@ -3135,7 +3138,7 @@ const assembliesDeleteFeatureInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
-	fid: segment.describe(
+	fid: modelId.describe(
 		'The ID of the feature to delete. Must be URL-encoded.',
 	),
 });
@@ -3350,7 +3353,7 @@ const assembliesDeleteInstanceInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
-	nid: segment.describe('Node ID.'),
+	nid: modelId.describe('Node ID.'),
 });
 const assembliesMoveInstancesInput = z.strictObject({
 	did: onshapeId,
@@ -4125,7 +4128,7 @@ const partStudiosUpdateFeatureInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
-	fid: segment.describe('The featureId, the same as in the feature itself.'),
+	fid: modelId.describe('The featureId, the same as in the feature itself.'),
 	body: z.strictObject({
 		feature: feature,
 		rejectMicroversionSkew: z
@@ -4178,7 +4181,7 @@ const partStudiosDeleteFeatureInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
-	fid: segment.describe('The featureId, the same as in the feature itself.'),
+	fid: modelId.describe('The featureId, the same as in the feature itself.'),
 });
 const partStudiosSetRollbackInput = z.strictObject({
 	did: onshapeId,
@@ -4465,7 +4468,7 @@ const partsGetBodyDetailsInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	linkDocumentId: linked,
 	configuration: config,
 	rollbackBarIndex: rollback,
@@ -4482,7 +4485,7 @@ const partsGetBoundingBoxesInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	includeHidden: z.boolean().optional().describe('The default is false.'),
 	configuration: config,
 	linkDocumentId: linked,
@@ -4492,7 +4495,7 @@ const partsGetMassPropertiesInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	linkDocumentId: linked,
 	configuration: config,
 	rollbackBarIndex: rollback,
@@ -4510,7 +4513,7 @@ const partsListTessellatedEdgesInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	linkDocumentId: linked,
 	configuration: config,
 	rollbackBarIndex: rollback,
@@ -4525,7 +4528,7 @@ const partsListTessellatedFacesInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	linkDocumentId: linked,
 	configuration: config,
 	rollbackBarIndex: rollback,
@@ -4557,7 +4560,7 @@ const partsGetShadedViewsInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	viewMatrix: z
 		.string()
 		.min(1)
@@ -5195,7 +5198,7 @@ const partsGetBendTableInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	partid: segment,
+	partid: modelId,
 	linkDocumentId: linked,
 });
 const sketchesListInput = z.strictObject({
@@ -5215,7 +5218,7 @@ const sketchesGetBoundingBoxesInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	sid: segment,
+	sid: modelId,
 	configuration: config,
 	linkDocumentId: linked,
 });
@@ -5224,7 +5227,7 @@ const sketchesListTessellatedEntitiesInput = z.strictObject({
 	wvm: wvmKind,
 	wvmid: onshapeId,
 	eid: onshapeId,
-	sid: segment,
+	sid: modelId,
 	configuration: config,
 	entityId: z.array(identifier).min(1).optional(),
 	angleTolerance: z.number().optional(),
@@ -6172,7 +6175,7 @@ const metadataGetPartInput = z.strictObject({
 	iden: z
 		.enum(['p', 'pi'])
 		.describe('What pid is: a part ID (p) or a part identity (pi).'),
-	pid: segment,
+	pid: modelId,
 	linkDocumentId: linked,
 	configuration: config,
 	rollbackBarIndex: rollback,
@@ -6206,7 +6209,7 @@ const metadataUpdatePartInput = z
 		did: onshapeId,
 		wid: onshapeId,
 		eid: onshapeId,
-		pid: segment,
+		pid: modelId,
 		linkDocumentId: linked,
 		configuration: config,
 		body: z.strictObject({ properties: propertyValues }),
@@ -6253,7 +6256,7 @@ const standardContentGetMetadataInput = z.strictObject({
 	did: onshapeId,
 	vid: onshapeId,
 	eid: onshapeId,
-	pid: segment,
+	pid: modelId,
 	configuration: config,
 	linkDocumentId: linked,
 	companyId: identifier.optional(),
@@ -6415,9 +6418,7 @@ const tableTemplatesListForCompanyInput = z.strictObject({
 	templateType: z
 		.enum(['BOM', 'REVISION_TABLE', 'INSPECTION_TABLE'])
 		.optional()
-		.describe(
-			'Indicates filter for table templates: 0 (BOM) or 1 (Revision Table).',
-		),
+		.describe('Only templates of this kind.'),
 	onlyActive: z.boolean().optional().describe('The default is false.'),
 	includeDefaults: z.boolean().optional().describe('The default is true.'),
 });
@@ -6426,9 +6427,7 @@ const tableTemplatesListForDocumentInput = z.strictObject({
 	templateType: z
 		.enum(['BOM', 'REVISION_TABLE', 'INSPECTION_TABLE'])
 		.optional()
-		.describe(
-			'Indicates filter for table templates: 0 (BOM) or 1 (Revision Table).',
-		),
+		.describe('Only templates of this kind.'),
 	onlyActive: z.boolean().optional().describe('The default is true.'),
 	includeDefaults: z.boolean().optional().describe('The default is true.'),
 });
@@ -6807,7 +6806,7 @@ const revisionsListForPartInput = z.strictObject({
 	wv: wvKind,
 	wvid: onshapeId,
 	eid: onshapeId,
-	pid: segment.describe('Part ID.'),
+	pid: modelId.describe('Part ID.'),
 	configuration: config,
 	linkDocumentId: linked,
 	fillApprovers: z
