@@ -15,6 +15,13 @@ const reply = {
 	url: 'https://app.leadsimple.com/files/f1',
 	public_access: false,
 };
+// A record without its ID.
+const blankRecord = {
+	id: '',
+	filename: 'photo.jpg',
+	url: 'https://app.leadsimple.com/files/f1',
+	public_access: false,
+};
 const upload = endpoints.files.upload;
 const mock = () => jest.spyOn(globalThis, 'fetch');
 
@@ -55,8 +62,9 @@ it('refuses an http link and an unknown field before any request', async () => {
 it('says to check when the upload may have worked', async () => {
 	mock()
 		.mockResolvedValueOnce(Response.json('text'))
+		.mockResolvedValueOnce(Response.json(blankRecord))
 		.mockRejectedValueOnce(new Error('private'));
-	for (let i = 0; i < 2; i++)
+	for (let i = 0; i < 3; i++)
 		await expect(upload(ctx(), { ...args, file })).rejects.toThrow(
 			'Check the outcome before retrying',
 		);

@@ -33,13 +33,25 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -116,11 +128,11 @@ export const routes = {
 		method: 'POST',
 		path: '/deals',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a deal with its contact and property. The workflow of its stage starts and can send emails and texts by itself. A known email or phone goes to the Duplicate stage unless accept_duplicates is true.',
+			'Create a deal with its contact and property. The workflow of its stage starts and can send emails and texts by itself. A lead source can be set up to mean that the person agreed to texts. LeadSimple then records that for the number. deals.createWithTextConsent sets it for each number. A known email or phone goes to the Duplicate stage unless accept_duplicates is true.',
 		form: true,
-		tells: ['id', 'marketing_utm_id', 'pipeline_id', 'assignee', 'closed_at'],
+		tells: ['id'],
 	},
 	'deals.createWithTextConsent': {
 		method: 'POST',
@@ -129,8 +141,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a deal like deals.create, and record for each phone number whether the person agreed to texts. LeadSimple can then text them by itself. Send true only when you have their consent. LeadSimple support has to switch on SMS consent controls first, or this is refused. The workflow of its stage starts and can send emails and texts by itself.',
+		repeats: { 'deal.pipeline_id': 'pipeline_id' },
 		form: true,
-		tells: ['id', 'marketing_utm_id', 'pipeline_id', 'assignee', 'closed_at'],
+		tells: ['id'],
 	},
 	'deals.update': {
 		method: 'PUT',
@@ -139,8 +152,9 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the details, assigned user, tags or linked records of a deal. The deal stays in its pipeline and stage: deals.move changes those. The plugin reads the deal first, because LeadSimple wants its pipeline with every change. LeadSimple does not say whether the lists of contacts, properties and units replace the saved ones, so send all of them.',
+		repeats: { pipeline_id: 'pipeline_id' },
 		form: true,
-		tells: ['id', 'marketing_utm_id', 'pipeline_id', 'assignee', 'closed_at'],
+		tells: ['id'],
 	},
 	'deals.move': {
 		method: 'PUT',
@@ -149,8 +163,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move a deal to another stage or pipeline. The workflow of the new stage starts and can send emails and texts by itself, also when the deal has been in that stage before.',
+		repeats: { stage_id: 'stage.id', pipeline_id: 'pipeline_id' },
+		advice:
+			'Read the record before you move it again: a workflow starts each time it enters a stage.',
 		form: true,
-		tells: ['id', 'marketing_utm_id', 'pipeline_id', 'assignee', 'closed_at'],
+		tells: ['id'],
 	},
 	'deals.listStageChanges': {
 		method: 'GET',
@@ -189,13 +206,7 @@ export const routes = {
 		description:
 			'Create a contact. LeadSimple does not say what happens when one with the same email exists, so look with contacts.list first.',
 		form: true,
-		tells: [
-			'id',
-			'company_name',
-			'contact_type',
-			'created_at',
-			'custom_fields',
-		],
+		tells: ['id'],
 	},
 	'contacts.update': {
 		method: 'PUT',
@@ -203,15 +214,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a contact. LeadSimple does not say whether emails, phone numbers and tags replace the saved ones, so send all that the contact should have and look at the reply.',
+			'Change a contact. LeadSimple does not say whether emails, phone numbers and tags replace the saved ones, so send all that the contact should have and look at the reply. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too.',
 		form: true,
-		tells: [
-			'id',
-			'company_name',
-			'contact_type',
-			'created_at',
-			'custom_fields',
-		],
+		tells: ['id'],
 	},
 	'pipelines.list': {
 		method: 'GET',
@@ -390,11 +395,14 @@ export const routes = {
 		method: 'POST',
 		path: '/processes',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Start a process in a stage. The workflow of its stage starts and can send emails and texts by itself.',
+		repeats: { 'process.stage_id': 'stage.id' },
+		advice:
+			'Read the record before you move it again: a workflow starts each time it enters a stage.',
 		form: true,
-		tells: ['id', 'process_type_id', 'assignee_roles', 'closed_at', 'comments'],
+		tells: ['id'],
 	},
 	'processes.update': {
 		method: 'PUT',
@@ -404,7 +412,7 @@ export const routes = {
 		description:
 			'Change the details, assigned user, roles or tags of a process. It stays in its stage: processes.move changes that.',
 		form: true,
-		tells: ['id', 'process_type_id', 'assignee_roles', 'closed_at', 'comments'],
+		tells: ['id'],
 	},
 	'processes.move': {
 		method: 'PUT',
@@ -413,8 +421,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move a process to another stage. The workflow of the new stage starts and can send emails and texts by itself, also when the process has been in that stage before.',
+		repeats: { stage_id: 'stage.id' },
+		advice:
+			'Read the record before you move it again: a workflow starts each time it enters a stage.',
 		form: true,
-		tells: ['id', 'process_type_id', 'assignee_roles', 'closed_at', 'comments'],
+		tells: ['id'],
 	},
 	'properties.list': {
 		method: 'GET',
@@ -444,9 +455,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the address, type or tags of a property. LeadSimple does not say whether tags replace the saved ones, so send all of them.',
+			'Change the address, type or tags of a property. LeadSimple does not say whether tags replace the saved ones, so send all of them. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too.',
 		form: true,
-		tells: ['id', 'address', 'city', 'created_at', 'custom_fields'],
+		tells: ['id'],
 	},
 	'properties.listUnits': {
 		method: 'GET',
@@ -462,15 +473,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the rent, lease dates, size or number of a unit. This changes the record in LeadSimple, not what a tenant pays.',
+			'Change the rent, lease dates, size or number of a unit. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too.',
 		form: true,
-		tells: [
-			'id',
-			'address',
-			'amount_receivable',
-			'created_at',
-			'current_lease_move_in',
-		],
+		tells: ['id'],
 	},
 	'propertyGroups.list': {
 		method: 'GET',
@@ -501,8 +506,9 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Open, close or snooze a conversation, or assign it to a user. Nobody outside gets a message.',
+		repeats: { status: 'status' },
 		form: true,
-		tells: ['id', 'assigned', 'created_at', 'first_call', 'first_email'],
+		tells: ['id'],
 	},
 	'conversations.tag': {
 		method: 'PATCH',
@@ -512,7 +518,7 @@ export const routes = {
 		description:
 			'Put one of the allowed tags on a conversation. conversations.listTags has them.',
 		form: true,
-		tells: ['id', 'assigned', 'created_at', 'first_call', 'first_email'],
+		tells: ['id'],
 	},
 	'calls.list': {
 		method: 'GET',
@@ -530,7 +536,7 @@ export const routes = {
 		description:
 			'Record a call that already took place. LeadSimple links it to the people with these numbers. It does not call anybody.',
 		form: true,
-		tells: ['id', 'created_at', 'deal', 'description', 'direction'],
+		tells: ['id'],
 	},
 	'calls.update': {
 		method: 'PATCH',
@@ -539,7 +545,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Replace the description of a call.',
 		form: true,
-		tells: ['id', 'created_at', 'deal', 'description', 'direction'],
+		tells: ['id'],
 	},
 	'textMessages.list': {
 		method: 'GET',
@@ -563,7 +569,7 @@ export const routes = {
 		description:
 			'Add a text message between two numbers. The fields are those of a text that was sent or received elsewhere, but LeadSimple does not say that it never sends the text itself. Try it with your own number first.',
 		form: true,
-		tells: ['id', 'body', 'created_at', 'description', 'direction'],
+		tells: ['id'],
 	},
 	'textMessages.update': {
 		method: 'PATCH',
@@ -573,7 +579,7 @@ export const routes = {
 		description:
 			'Replace the description of a text message. The text itself stays.',
 		form: true,
-		tells: ['id', 'body', 'created_at', 'description', 'direction'],
+		tells: ['id'],
 	},
 	'notes.create': {
 		method: 'POST',
@@ -583,7 +589,7 @@ export const routes = {
 		description:
 			'Add a note to a deal or a process. It can stand for an email, call or text that happened elsewhere, and sends nothing.',
 		form: true,
-		tells: ['id', 'created_at', 'deal', 'description', 'direction'],
+		tells: ['id'],
 	},
 	'tasks.list': {
 		method: 'GET',
@@ -615,7 +621,7 @@ export const routes = {
 		description:
 			'Create a custom field for the whole account. The API has no way to delete it.',
 		form: true,
-		tells: ['label_id', 'category', 'created_at', 'data_type', 'key'],
+		tells: ['label_id'],
 	},
 	'reports.dealAging': {
 		method: 'POST',
@@ -703,9 +709,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send one kind of event to an address from now on. Events hold data about leads and tenants. LeadSimple documents no signature, so the receiver cannot check who sent an event.',
+		repeats: { event_name: 'event_name' },
 		maskUrls: ['target_url'],
 		form: true,
-		tells: ['id', 'created_at', 'event_name', 'target_url', 'updated_at'],
+		tells: ['id'],
 	},
 	'webhookSubscriptions.update': {
 		method: 'PUT',
@@ -714,9 +721,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the event or address of a webhook subscription. Events go to the new address at once.',
+		repeats: { event_name: 'event_name' },
 		maskUrls: ['target_url'],
 		form: true,
-		tells: ['id', 'created_at', 'event_name', 'target_url', 'updated_at'],
+		tells: ['id'],
 	},
 	'webhookSubscriptions.delete': {
 		method: 'DELETE',
@@ -726,6 +734,6 @@ export const routes = {
 		description:
 			'Delete a webhook subscription. The tool behind it, such as a Zap, gets no more events.',
 		maskUrls: ['target_url'],
-		tells: ['id', 'created_at', 'event_name', 'target_url', 'updated_at'],
+		tells: ['id'],
 	},
 } as const satisfies Record<string, Route>;

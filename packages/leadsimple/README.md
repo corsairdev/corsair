@@ -21,14 +21,14 @@ pnpm add @corsair-dev/leadsimple
 | `calls.update` | `leadsimple.api.calls.update` | `write` | Replace the description of a call. |
 | `contacts.create` | `leadsimple.api.contacts.create` | `write` | Create a contact. LeadSimple does not say what happens when one with the same email exists, so look with contacts.list first. |
 | `contacts.list` | `leadsimple.api.contacts.list` | `read` | List the contacts, and search them by name, email or phone. |
-| `contacts.update` | `leadsimple.api.contacts.update` | `write` | Change a contact. LeadSimple does not say whether emails, phone numbers and tags replace the saved ones, so send all that the contact should have and look at the reply. |
+| `contacts.update` | `leadsimple.api.contacts.update` | `write` | Change a contact. LeadSimple does not say whether emails, phone numbers and tags replace the saved ones, so send all that the contact should have and look at the reply. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too. |
 | `conversations.list` | `leadsimple.api.conversations.list` | `read` | List the phone and email conversations that this user may see, with their last activity. |
 | `conversations.listTags` | `leadsimple.api.conversations.listTags` | `read` | List the tags that conversations can have. |
 | `conversations.tag` | `leadsimple.api.conversations.tag` | `write` | Put one of the allowed tags on a conversation. conversations.listTags has them. |
 | `conversations.update` | `leadsimple.api.conversations.update` | `write` | Open, close or snooze a conversation, or assign it to a user. Nobody outside gets a message. |
 | `customFields.create` | `leadsimple.api.customFields.create` | `destructive` | Create a custom field for the whole account. The API has no way to delete it. |
 | `customFields.list` | `leadsimple.api.customFields.list` | `read` | List the custom fields of the account. |
-| `deals.create` | `leadsimple.api.deals.create` | `write` | Create a deal with its contact and property. The workflow of its stage starts and can send emails and texts by itself. A known email or phone goes to the Duplicate stage unless accept_duplicates is true. |
+| `deals.create` | `leadsimple.api.deals.create` | `destructive` | Create a deal with its contact and property. The workflow of its stage starts and can send emails and texts by itself. A lead source can be set up to mean that the person agreed to texts. LeadSimple then records that for the number. deals.createWithTextConsent sets it for each number. A known email or phone goes to the Duplicate stage unless accept_duplicates is true. |
 | `deals.createWithTextConsent` | `leadsimple.api.deals.createWithTextConsent` | `destructive` | Create a deal like deals.create, and record for each phone number whether the person agreed to texts. LeadSimple can then text them by itself. Send true only when you have their consent. LeadSimple support has to switch on SMS consent controls first, or this is refused. The workflow of its stage starts and can send emails and texts by itself. |
 | `deals.get` | `leadsimple.api.deals.get` | `read` | Read one deal with its contacts, properties, stage and user. |
 | `deals.list` | `leadsimple.api.deals.list` | `read` | List the deals, which LeadSimple also calls leads, and search them by name, email or phone. |
@@ -47,7 +47,7 @@ pnpm add @corsair-dev/leadsimple
 | `pipelines.listStages` | `leadsimple.api.pipelines.listStages` | `read` | List the stages of a pipeline. |
 | `pipelines.listSteps` | `leadsimple.api.pipelines.listSteps` | `read` | List the workflow steps of a stage: the tasks, calls, emails and texts that start when a deal enters it. |
 | `pipelines.listUsers` | `leadsimple.api.pipelines.listUsers` | `read` | List who can use a pipeline. |
-| `processes.create` | `leadsimple.api.processes.create` | `write` | Start a process in a stage. The workflow of its stage starts and can send emails and texts by itself. |
+| `processes.create` | `leadsimple.api.processes.create` | `destructive` | Start a process in a stage. The workflow of its stage starts and can send emails and texts by itself. |
 | `processes.get` | `leadsimple.api.processes.get` | `read` | Read one process with its stage, roles and properties. |
 | `processes.list` | `leadsimple.api.processes.list` | `read` | List the processes, and search them by name, email or phone. |
 | `processes.move` | `leadsimple.api.processes.move` | `destructive` | Move a process to another stage. The workflow of the new stage starts and can send emails and texts by itself, also when the process has been in that stage before. |
@@ -65,8 +65,8 @@ pnpm add @corsair-dev/leadsimple
 | `properties.get` | `leadsimple.api.properties.get` | `read` | Read one property. |
 | `properties.list` | `leadsimple.api.properties.list` | `read` | List the properties, and search them by name, street or city. |
 | `properties.listUnits` | `leadsimple.api.properties.listUnits` | `read` | List the units of a property with rent, lease dates and size. |
-| `properties.update` | `leadsimple.api.properties.update` | `write` | Change the address, type or tags of a property. LeadSimple does not say whether tags replace the saved ones, so send all of them. |
-| `properties.updateUnit` | `leadsimple.api.properties.updateUnit` | `write` | Change the rent, lease dates, size or number of a unit. This changes the record in LeadSimple, not what a tenant pays. |
+| `properties.update` | `leadsimple.api.properties.update` | `write` | Change the address, type or tags of a property. LeadSimple does not say whether tags replace the saved ones, so send all of them. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too. |
+| `properties.updateUnit` | `leadsimple.api.properties.updateUnit` | `write` | Change the rent, lease dates, size or number of a unit. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too. |
 | `propertyGroups.list` | `leadsimple.api.propertyGroups.list` | `read` | List the property groups. |
 | `reports.dealAging` | `leadsimple.api.reports.dealAging` | `read` | Count deals by age, for each source or user. |
 | `reports.dealCost` | `leadsimple.api.reports.dealCost` | `read` | Add up the cost or value of deals, for each source or user. |

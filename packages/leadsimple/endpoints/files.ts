@@ -24,6 +24,7 @@ const route: Route = {
 	path: '/uploaded_files',
 	query: [],
 	riskLevel: 'write',
+	tells: ['id'],
 	description:
 		'Add a file of up to 25 MB to a deal or a process. Only people who are signed in to LeadSimple can open it.',
 };

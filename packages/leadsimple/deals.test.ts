@@ -73,8 +73,25 @@ it('keeps the stage and consent to texts out of the plain operations', async () 
 		endpoints.deals.update(ctx, { deal_id: 'd1', body: { stage_id: 's1' } }),
 	).rejects.toThrow('It does not take stage_id.');
 	expect(spy).not.toHaveBeenCalled();
-	expect(routes['deals.move'].riskLevel).toBe('destructive');
-	expect(routes['processes.move'].riskLevel).toBe('destructive');
+	for (const id of [
+		'deals.create',
+		'deals.move',
+		'processes.create',
+		'processes.move',
+	] as const)
+		expect(routes[id].riskLevel).toBe('destructive');
+});
+it('says so when a deal stayed in its stage', async () => {
+	const move = () =>
+		endpoints.deals.move(ctx, {
+			deal_id: 'd1',
+			body: { pipeline_id: 'p1', stage_id: 's2' },
+		});
+	mock()
+		.mockResolvedValueOnce(Response.json({ id: 'd1', stage: { id: 's2' } }))
+		.mockResolvedValueOnce(Response.json({ id: 'd1', stage: { id: 's1' } }));
+	await expect(move()).resolves.toMatchObject({ id: 'd1' });
+	await expect(move()).rejects.toThrow('stage.id is s1 and not s2');
 });
 it('reads a list with and without its frame', async () => {
 	const spy = mock()

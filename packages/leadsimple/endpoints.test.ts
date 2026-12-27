@@ -203,6 +203,7 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('failed with 429');
 	expect(error.message).not.toContain('private');
+	expect(error.body).toEqual({ message: error.message });
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
@@ -286,10 +287,17 @@ it('takes only the documented answer to a change for done', async () => {
 	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
-		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
+		const { empty, mayBeEmpty, open, tells } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"id":0}',
+			'{"data":{}}',
+			'{"data":{"id":0}}',
+			'{"data":{"message":"Not saved"}}',
+		];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
-		else if (!mayBeEmpty && !open) words.push('{}');
+		else if (!mayBeEmpty && (!open || tells)) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
@@ -299,9 +307,50 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+// Puts a value on a path such as data.id. Every step on it is an object here.
+function put(node: Value, path: string, value: Value) {
+	const names = path.split('.');
+	const last = names.pop()!;
+	const parent = names.reduce(
+		(item, name) => (item as Json)[name]!,
+		node,
+	) as Json;
+	parent[last] = value;
+}
+it('says so when the reply shows something else than was asked for', async () => {
+	let checked = 0;
+	for (const c of cases) {
+		const { repeats = {}, becomes = {}, fixed } = byId[c.id]!;
+		// The body of these changes is an object.
+		const asked: Json = { ...fixed, ...(c.args.body as Json | undefined) };
+		const paths = [
+			...Object.entries(repeats).flatMap(([name, path]) =>
+				name
+					.split('.')
+					.reduce<Value | undefined>(
+						(item, key) => (item as Json | undefined)?.[key],
+						asked,
+					) == null
+					? []
+					: [path],
+			),
+			...Object.keys(becomes),
+		];
+		for (const path of paths) {
+			checked++;
+			const body = structuredClone(c.response);
+			put(body, path, 'other');
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			expect(message).toContain('in its reply ' + path + ' is ');
+		}
+	}
+	expect(checked).toBeGreaterThan(0);
+});
+
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
-		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+		(c) => byId[c.id]!.tells && !byId[c.id]!.open && !Array.isArray(c.response),
 	);
 	expect(saved.length).toBeGreaterThan(0);
 	for (const c of saved) {
@@ -314,8 +363,10 @@ it('keeps a saved record whose own status is a failure', async () => {
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'deals.create',
 	'deals.createWithTextConsent',
 	'deals.move',
+	'processes.create',
 	'processes.move',
 	'textMessages.create',
 	'customFields.create',
@@ -360,7 +411,7 @@ it.each<[string, Json, string]>([
 		{
 			body: {
 				deal: { pipeline_id: 'a' },
-				contact: { phone_numbers: [{ phone: '+1360222' }] },
+				contact: { phone_numbers: [{ phone: '+1360555' }] },
 			},
 		},
 		'body.contact.phone_numbers.0.consent_to_text',
@@ -386,6 +437,24 @@ it.each<[string, Json, string]>([
 		'body.filters.created_at',
 	],
 	['deals.list', { per_page: 201 }, 'per_page'],
+	[
+		'webhookSubscriptions.create',
+		{
+			body: {
+				event_name: 'deal/created',
+				target_url: 'https://hooks.example.org/***',
+			},
+		},
+		'body.target_url',
+	],
+	[
+		'webhookSubscriptions.update',
+		{
+			webhook_subscription_id: 'a',
+			body: { target_url: 'https://hooks.example.org/***' },
+		},
+		'body.target_url',
+	],
 	[
 		'processes.update',
 		{ process_id: 'a', body: { due_at: '2027-02-30' } },

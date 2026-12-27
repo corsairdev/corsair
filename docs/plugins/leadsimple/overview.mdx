@@ -6,13 +6,15 @@ description: "Work with leads, owners, properties, processes, conversations and 
 
 Use **LeadSimple** through Corsair: one client, typed API calls.
 
-An account admin makes the key in LeadSimple under Settings, Integrations, REST API: turn on REST API access, press Create API key and give it a name. New keys can only read. Uncheck Read-only access if an agent should create or change records.
+An account admin makes the key in LeadSimple under Settings, Integrations, REST API: turn on REST API access, press Create API key and give it a name. New keys can only read. Uncheck Read-only access if an agent should create or change records: a key can't be changed later, so you would need a new one. The key stops working when the person who made it is no longer an admin.
 
 Start with `pipelines.list` for deals, which LeadSimple also calls leads, or with `processTypes.list` for processes. `contacts.list`, `deals.list`, `processes.list` and `properties.list` can search.
 
-**Workflows send messages by themselves.** Every stage can have a workflow with emails and texts. It starts when a deal or process enters the stage, and again when it comes back. `deals.move` and `processes.move` are therefore destructive. `deals.create` and `processes.create` start the workflow of the first stage: `pipelines.listSteps` and `processTypes.listSteps` show what it does.
+**Workflows send messages by themselves.** Every stage can have a workflow with emails and texts. It starts when a deal or process enters the stage, and again when it comes back. Creating and moving deals and processes is therefore destructive. `pipelines.listSteps` and `processTypes.listSteps` show what a workflow does.
 
-Texts need consent. `deals.createWithTextConsent` records it for each number, and only when LeadSimple support has switched that on for the account.
+Texts need consent. `deals.createWithTextConsent` records it for each number, and only when LeadSimple support has switched that on for the account. A lead source can also be set up to mean that the person agreed, so `deals.create` with such a source records it too.
+
+When LeadSimple is connected to accounting software such as Rentvine, changes to contacts, properties and units can be written there as well.
 
 LeadSimple counts requests and records for the whole account in periods of one minute. A read that hits the limit is tried again after the wait that LeadSimple asks for.
 
@@ -116,24 +118,13 @@ await tenant.leadsimple.api.account.get({});
 ```
 
 
-**Create a deal with its contact and property**
+**Change the details, assigned user, tags or linked records of a deal**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.leadsimple.api.deals.create({
-	body: {
-		contact: {
-			full_name: 'Sam Rivera',
-			email_addresses: ['sam@example.org'],
-			phone_numbers: [{ phone: '+13602229999', kind: 'mobile' }],
-		},
-		deal: {
-			pipeline_id: 'p4Rt8M',
-			name: 'Sam Rivera, 12 doors',
-			num_units: '12',
-			tags: ['owner'],
-		},
-	},
+await tenant.leadsimple.api.deals.update({
+	deal_id: 'Xq3vK9',
+	body: { comments: 'Wants to start in May', value: '1200' },
 });
 ```
 

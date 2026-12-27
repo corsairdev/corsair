@@ -57,7 +57,7 @@ const period = z
 	.refine(([from, to]) => from <= to, 'Give the earlier time first')
 	.describe('From and to, as Unix times in seconds.');
 const phoneNumber = z.strictObject({
-	phone: z.string().min(5).describe('The number, such as +13602229999.'),
+	phone: z.string().min(5).describe('The number, such as +13605550123.'),
 	kind: z.string().min(1).optional().describe('Such as mobile or office.'),
 });
 const phonesWithConsent = z
@@ -512,7 +512,7 @@ const dealsCreateInput = z.strictObject({
 				.string()
 				.min(1)
 				.describe(
-					'Exact name or ID of the lead source, from pipelines.listSources.',
+					'Exact name or ID of the lead source, from pipelines.listSources. A source can mean that the person agreed to texts: then their number is marked that way.',
 				)
 				.optional(),
 			stage_id: identifier
@@ -652,7 +652,7 @@ const dealsCreateWithTextConsentInput = z.strictObject({
 				.string()
 				.min(1)
 				.describe(
-					'Exact name or ID of the lead source, from pipelines.listSources.',
+					'Exact name or ID of the lead source, from pipelines.listSources. A source can mean that the person agreed to texts: then their number is marked that way.',
 				)
 				.optional(),
 			stage_id: identifier
@@ -1885,7 +1885,13 @@ const webhookSubscriptionsCreateInput = z.strictObject({
 			.describe('What event to subscribe to'),
 		target_url: z
 			.url({ protocol: /^https$/ })
-			.describe('An https address of yours.'),
+			.refine(
+				(v) => !v.includes('***'),
+				'Give the whole address. Reads show *** in its place',
+			)
+			.describe(
+				'An https address of yours, whole. The *** that reads show in its place is refused.',
+			),
 	}),
 });
 const webhookSubscriptionsUpdateInput = z.strictObject({
@@ -1918,7 +1924,13 @@ const webhookSubscriptionsUpdateInput = z.strictObject({
 				.describe('What event to subscribe to'),
 			target_url: z
 				.url({ protocol: /^https$/ })
-				.describe('An https address of yours.')
+				.refine(
+					(v) => !v.includes('***'),
+					'Give the whole address. Reads show *** in its place',
+				)
+				.describe(
+					'An https address of yours, whole. The *** that reads show in its place is refused.',
+				)
 				.optional(),
 		}),
 	),
