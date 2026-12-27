@@ -117,20 +117,24 @@ export async function request(resolved: string, id: Id, args: Loose) {
 async function found(resolved: string, args: Loose) {
 	const { transactionId } = args;
 	const number = /^\d+$/.test(String(transactionId));
-	const missed = () =>
-		new Error(
-			'Commas does not find this payment by its number, which does not mean that there is none. Nothing was changed. Give the order ID (ORD-...) or the id in letters: paymentId of the event payment.succeeded.',
-		);
-	// Anything can be thrown; only a "not found" for a number is explained here.
+	const missed =
+		'Commas does not find this payment by its number, which does not mean that there is none. Nothing was changed. Give the order ID (ORD-...) or the id in letters: paymentId of the event payment.succeeded.';
+	// Anything can be thrown; only a "not found" for a number is explained here. It stays the error of the API.
 	const reply = await request(resolved, 'transactions.get', {
 		transactionId,
 	}).catch((error: unknown) => {
-		throw number && error instanceof ApiError && error.status === 404
-			? missed()
-			: error;
+		if (!number || !(error instanceof ApiError) || error.status !== 404)
+			throw error;
+		const { request: sent, url, status, statusText, retryAfter } = error;
+		throw new ApiError(
+			sent,
+			{ url, ok: false, status, statusText, body: undefined },
+			missed,
+			{ retryAfter },
+		);
 	});
 	if (number && String(Object(Object(reply).data).id) !== String(transactionId))
-		throw missed();
+		throw new Error(missed);
 	return reply;
 }
 
@@ -160,19 +164,33 @@ async function narrowed(
 	const email = same(Object(Object(Object(known).data).customer).email);
 	const reply = await request(resolved, id, args);
 	const { transactions, subscribers } = Object(Object(reply).data);
+	const unused = (why: string) =>
+		new Error(`Commas ${id}: ${why}, so this search was not used.`);
 	for (const row of [transactions ?? subscribers ?? []].flat()) {
 		const { fan, customer, product, service } = Object(row);
-		if (known && (!email || same(Object(fan ?? customer).email) !== email))
-			throw new Error(
-				`Commas ${id}: the answer has other customers in it too, so this search was not used. Take customer_id from customers.list, or read the list without it.`,
-			);
-		if (
-			product_id !== undefined &&
-			String(Object(product ?? service).id) !== String(product_id)
-		)
-			throw new Error(
-				`Commas ${id}: the answer has other products in it too, so this search was not used. Take product_id, the id in letters, from products.list, or read the list without it.`,
-			);
+		if (known) {
+			const theirs = same(Object(fan ?? customer).email);
+			if (!email || !theirs)
+				throw unused(
+					'a customer comes without an email, which leaves nothing to check the answer by. Read the list without customer_id and look at each row',
+				);
+			if (theirs !== email)
+				throw unused(
+					'the answer has other customers in it too. Take customer_id from customers.list, or read the list without it',
+				);
+		}
+		if (product_id !== undefined) {
+			const shown = String(Object(product).id ?? Object(service).id ?? '');
+			// A number where letters were asked for can be the same product.
+			if (!shown || (/^\d+$/.test(shown) && !/^\d+$/.test(String(product_id))))
+				throw unused(
+					'a row does not show its product by the id in letters, so the answer cannot be checked. Read the list without product_id and look at each row',
+				);
+			if (shown !== String(product_id))
+				throw unused(
+					'the answer has other products in it too. Take product_id, the id in letters, from products.list, or read the list without it',
+				);
+		}
 	}
 	return reply;
 }

@@ -105,12 +105,25 @@ test('a payment given by number is refunded only when Commas finds the same one'
 		() => api.transactions.refund({ ...refund, transactionId: '7' }),
 		() => api.transactions.get({ transactionId: 7 }),
 	]) {
-		mock.mockResolvedValueOnce(no('not found', 404));
+		const gone = () =>
+			Response.json(
+				{ status: 'error', message: 'not found', data: [] },
+				{ status: 404, headers: { 'Retry-After': '3' } },
+			);
+		mock.mockResolvedValueOnce(gone());
 		const text = await words(call());
+		mock.mockResolvedValueOnce(gone());
+		// It is still the error of the API, for the handlers that look at its status.
+		await expect(call()).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 404,
+			retryAfter: 3000,
+			request: { url: 'transactions.get' },
+		});
 		expect(text).toContain('does not mean that there is none');
 		expect(text).toContain('paymentId of the event');
 	}
-	expect(mock).toHaveBeenCalledTimes(5);
+	expect(mock).toHaveBeenCalledTimes(7);
 	mock.mockResolvedValueOnce(no('not found', 404));
 	await expect(
 		api.transactions.get({ transactionId: 'ORD-8F3K' }),
@@ -158,11 +171,14 @@ test('payments of one customer are checked against that customer', async () => {
 		api.transactions.list({ customer_id: 102482 }),
 	).resolves.toBeDefined();
 	// One row of somebody else is enough, also when it is the only one on the page.
-	for (const other of ['bob@example.com', null]) {
+	for (const [other, why] of [
+		['bob@example.com', 'other customers in it'],
+		[null, 'nothing to check the answer by'],
+	] as const) {
 		mock.mockResolvedValueOnce(jane()).mockResolvedValueOnce(list(other));
 		expect(
 			await words(api.transactions.list({ customer_id: 102482, per_page: 1 })),
-		).toContain('other customers in it');
+		).toContain(why);
 	}
 	mock.mockClear();
 	mock.mockResolvedValueOnce(no('Customer not found', 404));
@@ -224,6 +240,18 @@ test('subscriptions of one customer and lists of one product are checked too', a
 	expect(await words(api.transactions.list({ product_id: 'NLxj6' }))).toContain(
 		'other products in it',
 	);
+	// No product, or its number, says nothing about which product it is.
+	for (const row of [
+		{},
+		{ product: null },
+		{ product: { title: 'Pro' } },
+		{ product: { id: 1023864 } },
+	]) {
+		mock.mockResolvedValueOnce(paid(row));
+		const text = await words(api.transactions.list({ product_id: 'NLxj6' }));
+		expect(text).toContain('cannot be checked');
+		expect(text).not.toContain('other products');
+	}
 });
 
 test('only "succeeded" is a paid charge', async () => {
@@ -244,6 +272,24 @@ test('only "succeeded" is a paid charge', async () => {
 			'nothing was paid',
 		);
 	}
+});
+
+test('each list names the paging its reply has', () => {
+	const more = (
+		id:
+			| 'products.list'
+			| 'transactions.list'
+			| 'subscriptions.list'
+			| 'customers.list',
+	) => inputs[id].shape.per_page.description;
+	expect(more('products.list')).toContain('data.next_page_url');
+	expect(more('products.list')).not.toContain('has_more');
+	for (const id of [
+		'transactions.list',
+		'subscriptions.list',
+		'customers.list',
+	] as const)
+		expect(more(id)).toContain('pagination.has_more');
 });
 
 test('says how long an idempotency key protects', () => {

@@ -957,7 +957,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. Raise page while data.next_page_url is not null.',
 			),
 	}),
 	'products.create': z
