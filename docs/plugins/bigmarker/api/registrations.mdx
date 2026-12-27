@@ -1,0 +1,660 @@
+---
+title: "BigMarker API: Registrations"
+sidebarTitle: "Registrations"
+description: "BigMarker API reference for Registrations: 13 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`registrations.cancel`
+
+Cancel the registration of someone. Their data stays, and their link no longer lets them in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.registrations.cancel({ id: 'a1b2c3d4e5f6', email: 'someone@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registration_id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `registration_status` | `string` | Yes | — |
+
+
+
+---
+
+## checkIn
+
+`registrations.checkIn`
+
+Check someone in to a webinar in person. registrations.undoCheckIn takes it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigmarker.api.registrations.checkIn({
+	conference_id: 'a1b2c3d4e5f6',
+	body: { bmid: 'xx48aaa27bbb' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bmid?: number | string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `member_email` | `string \| null` | No | — |
+| `bmid` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`registrations.create`
+
+Register someone for a webinar. The reply has their personal link into the room. BigMarker emails them a confirmation and reminders, unless those are turned off for the webinar. For someone who is registered already use registrations.createOrUpdate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.registrations.create({
+	id: 'a1b2c3d4e5f6',
+	email: 'emailaddress@example.org',
+	first_name: 'John',
+	last_name: 'Doe',
+	utm_bmcr_source: 'XXXXXXX',
+	custom_fields: { a924c219b209: 'ttt', '5ebe01d737ca': 'aaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `custom_fields` | `Record<string, string \| number \| boolean>` | No | Answers by the id of the field, from conferences.listCustomFields. |
+| `utm_bmcr_source` | `string` | No | Where they came from, for the statistics. |
+| `custom_user_id` | `string` | No | Your own ID for them. |
+| `show_full_data` | `boolean` | No | Return the whole registration. |
+| `include_assessment_url` | `boolean` | No | Also return their personal link to the assessment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_url` | `string \| null` | No | — |
+| `assessment_url` | `string \| null` | No | — |
+| `conference_registration` | `JsonValue` | No | — |
+
+
+
+---
+
+## createOrUpdate
+
+`registrations.createOrUpdate`
+
+Register someone for a webinar, or change the registration they have. Only the answers you send change. The reply has their personal link into the room. BigMarker emails them a confirmation and reminders, unless those are turned off for the webinar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.registrations.createOrUpdate({
+	id: 'a1b2c3d4e5f6',
+	email: 'emailaddress@example.org',
+	first_name: 'John',
+	last_name: 'Doe',
+	utm_bmcr_source: 'XXXXXXX',
+	custom_fields: { a924c219b209: 'ttt', '5ebe01d737ca': 'aaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `custom_fields` | `Record<string, string \| number \| boolean>` | No | Answers by the id of the field, from conferences.listCustomFields. |
+| `utm_bmcr_source` | `string` | No | Where they came from, for the statistics. |
+| `custom_user_id` | `string` | No | Your own ID for them. |
+| `show_full_data` | `boolean` | No | Return the whole registration. |
+| `include_assessment_url` | `boolean` | No | Also return their personal link to the assessment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_url` | `string \| null` | No | — |
+| `assessment_url` | `string \| null` | No | — |
+| `conference_registration` | `JsonValue` | No | — |
+
+
+
+---
+
+## delete
+
+`registrations.delete`
+
+Unregister someone from a webinar. BigMarker does not say if their data goes too: registrations.cancel keeps it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.registrations.delete({ id: 'a1b2c3d4e5f6', email: 'email@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getStatus
+
+`registrations.getStatus`
+
+See if someone is registered for a webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.registrations.getStatus({ conference_id: 'a1b2c3d4e5f6', email: 'john.doe@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `bmid` | `number \| string` | No | The BMID of the person, from registrations.list. |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registration_status` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`registrations.list`
+
+List who registered for a webinar. enter_url lets anyone into the webinar as that person. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.registrations.list({ conference_id: 'a1b2c3d4e5f6', page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 25 come back. |
+| `start_time` | `number \| string` | No | Only people who registered after this time, in seconds. |
+| `end_time` | `number \| string` | No | Only people who registered before this time, in seconds. |
+| `email` | `string` | No | — |
+| `updated_since` | `number \| string` | No | Only registrations changed since then. It sees changes by registrations.createOrUpdate only. |
+| `include_all_status` | `boolean` | No | Also list pending, waitlisted, denied and cancelled people. Without it only confirmed ones come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  id?: number | string | null,
+  custom_user_id?: number | string | null,
+  conference_id?: number | string | null,
+  conference_title?: string | number | null,
+  start_time?: string | number | null,
+  time_zone?: string | number | null,
+  country?: string | number | null,
+  coupon_used?: string | number | null,
+  registered_at?: string | number | null,
+  updated_at?: string | number | null,
+  status_cd?: string | number | null,
+  qr_code_url?: string | number | null,
+  attendance_report?: JsonValue | null,
+  enter_url?: string | number | null,
+  bmid?: string | number | null,
+  referral_domain?: string | number | null,
+  source?: string | number | null,
+  tracking_code?: string | number | null,
+  qr_code_value?: string | number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  earned_certificate?: boolean | null,
+  qualified_for_certificate?: boolean | null,
+  custom_fields?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCheckedIn
+
+`registrations.listCheckedIn`
+
+List who checked in to a webinar in person. enter_url lets anyone into the webinar as that person. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.registrations.listCheckedIn({ conference_id: 'a1b2c3d4e5f6', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 25 come back. |
+| `start_time` | `number \| string` | No | Only people who checked in after this time, in seconds. |
+| `end_time` | `number \| string` | No | Only people who checked in before this time, in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  id?: number | string | null,
+  custom_user_id?: number | string | null,
+  conference_id?: number | string | null,
+  conference_title?: string | number | null,
+  start_time?: string | number | null,
+  time_zone?: string | number | null,
+  country?: string | number | null,
+  coupon_used?: string | number | null,
+  registered_at?: string | number | null,
+  updated_at?: string | number | null,
+  status_cd?: string | number | null,
+  qr_code_url?: string | number | null,
+  attendance_report?: JsonValue | null,
+  enter_url?: string | number | null,
+  bmid?: string | number | null,
+  referral_domain?: string | number | null,
+  source?: string | number | null,
+  tracking_code?: string | number | null,
+  qr_code_value?: string | number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  earned_certificate?: boolean | null,
+  qualified_for_certificate?: boolean | null,
+  custom_fields?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConferences
+
+`registrations.listConferences`
+
+List the IDs of the webinars of a channel that an email address is registered for.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.registrations.listConferences({ channel_id: 'c1d2e3f4a5b6', email: 'john.doe@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+| `email` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferences` | `string[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listForChannel
+
+`registrations.listForChannel`
+
+List who registered for any webinar of a channel. The same person comes once for each webinar. enter_url lets anyone into the webinar as that person. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.registrations.listForChannel({ channel_url: 'my-channel', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 25 come back. |
+| `start_time` | `number \| string` | No | Only people who registered after this time, in seconds. |
+| `end_time` | `number \| string` | No | Only people who registered before this time, in seconds. |
+| `email` | `string` | No | — |
+| `bmid` | `number \| string` | No | The BMID of the person, from registrations.list. |
+| `use_api_name` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  id?: number | string | null,
+  custom_user_id?: number | string | null,
+  conference_id?: number | string | null,
+  conference_title?: string | number | null,
+  start_time?: string | number | null,
+  time_zone?: string | number | null,
+  country?: string | number | null,
+  coupon_used?: string | number | null,
+  registered_at?: string | number | null,
+  updated_at?: string | number | null,
+  status_cd?: string | number | null,
+  qr_code_url?: string | number | null,
+  attendance_report?: JsonValue | null,
+  enter_url?: string | number | null,
+  bmid?: string | number | null,
+  referral_domain?: string | number | null,
+  source?: string | number | null,
+  tracking_code?: string | number | null,
+  qr_code_value?: string | number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  earned_certificate?: boolean | null,
+  qualified_for_certificate?: boolean | null,
+  custom_fields?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithFields
+
+`registrations.listWithFields`
+
+List who registered for a webinar, newest first, with their answers on the form, status, country and attendance. enter_url lets anyone into the webinar as that person. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.registrations.listWithFields({ conference_id: 'a1b2c3d4e5f6', page: 1, include_all_status: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 25 come back. |
+| `start_time` | `number \| string` | No | Only people who registered after this time, in seconds. |
+| `end_time` | `number \| string` | No | Only people who registered before this time, in seconds. |
+| `email` | `string` | No | — |
+| `updated_since` | `number \| string` | No | Only registrations changed since then, edits included. |
+| `use_api_name` | `boolean` | No | Name the answers by the API name of the field and not by its title. |
+| `include_all_status` | `boolean` | No | Also list pending, waitlisted, denied and cancelled people. Without it only confirmed ones come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  id?: number | string | null,
+  custom_user_id?: number | string | null,
+  conference_id?: number | string | null,
+  conference_title?: string | number | null,
+  start_time?: string | number | null,
+  time_zone?: string | number | null,
+  country?: string | number | null,
+  coupon_used?: string | number | null,
+  registered_at?: string | number | null,
+  updated_at?: string | number | null,
+  status_cd?: string | number | null,
+  qr_code_url?: string | number | null,
+  attendance_report?: JsonValue | null,
+  enter_url?: string | number | null,
+  bmid?: string | number | null,
+  referral_domain?: string | number | null,
+  source?: string | number | null,
+  tracking_code?: string | number | null,
+  qr_code_value?: string | number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  earned_certificate?: boolean | null,
+  qualified_for_certificate?: boolean | null,
+  custom_fields?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWaitlistStatus
+
+`registrations.setWaitlistStatus`
+
+Accept or deny someone on the waitlist. BigMarker emails them about it when that email is on for the webinar. For a recurring webinar give the ID of the session. registrations.listWithFields with include_all_status shows who waits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.registrations.setWaitlistStatus({ conference_id: 'a1b2c3d4e5f6', status: 'accepted', email: 'someone@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `status` | `accepted \| denied` | Yes | — |
+| `bmid` | `number \| string` | No | The BMID of the person, from registrations.list. |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registration_id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `bmid` | `string \| null` | No | — |
+| `waitlist_status` | `string` | Yes | — |
+| `registration_status` | `string \| null` | No | — |
+
+
+
+---
+
+## undoCheckIn
+
+`registrations.undoCheckIn`
+
+Take back the check-in of someone.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigmarker.api.registrations.undoCheckIn({
+	conference_id: 'a1b2c3d4e5f6',
+	body: { bmid: 'xx48aaa27bbb' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bmid?: number | string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `member_email` | `string \| null` | No | — |
+| `bmid` | `string \| null` | No | — |
+
+
+
+---
+

@@ -173,6 +173,7 @@ export const BaseProviders = [
 	'bigcommerce',
 	'bigdatacloud',
 	'bigmailer',
+	'bigmarker',
 	'bigml',
 	'bigpictureio',
 	'bikaai',
@@ -2140,6 +2141,7 @@ export const ProviderDisplayNames = {
 	bigcommerce: 'BigCommerce',
 	bigdatacloud: 'BigDataCloud',
 	bigmailer: 'BigMailer',
+	bigmarker: 'BigMarker',
 	bigml: 'BigML',
 	bigpictureio: 'BigPicture.io',
 	bikaai: 'Bika.ai',
@@ -4114,6 +4116,7 @@ export type AllProviders =
 	| 'bigcommerce'
 	| 'bigdatacloud'
 	| 'bigmailer'
+	| 'bigmarker'
 	| 'bigml'
 	| 'bigpictureio'
 	| 'bikaai'

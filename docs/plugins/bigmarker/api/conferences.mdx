@@ -1,0 +1,1314 @@
+---
+title: "BigMarker API: Conferences"
+sidebarTitle: "Conferences"
+description: "BigMarker API reference for Conferences: 14 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`conferences.cancel`
+
+Cancel a webinar, or one session of a recurring one. It stays on record, its reminders stop, and people can reopen it in BigMarker. No cancellation email goes out: people who registered do not hear of it unless you tell them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.conferences.cancel({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`conferences.create`
+
+Create a webinar. A public one is listed for everybody at once. Unless you turn them off, BigMarker emails its presenters, and later everybody who registers: a confirmation, reminders and a request for a review. Everybody can watch the recording unless who_can_watch_recording says otherwise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.conferences.create({
+	body: {
+		channel_id: 'c1d2e3f4a5b6',
+		title: 'This is your conference title',
+		privacy: 'private',
+		schedule_type: 'one_time',
+		start_time: '2027-01-20 15:00',
+		time_zone: 'Central Time (US & Canada)',
+		duration_minutes: 60,
+		registration_conf_emails: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: number | string,
+  title: string,
+  conference_copy_id?: number | string,
+  presenter_exit_url?: string,
+  sub_url?: string,
+  enable_dial_in?: boolean,
+  purpose?: string,
+  time_zone?: International Date Line West | Midway Island | American Samoa | Hawaii | Alaska | Pacific Time (US & Canada) | Tijuana | Mountain Time (US & Canada) | Arizona | Chihuahua | Mazatlan | Central Time (US & Canada) | Saskatchewan | Guadalajara | Mexico City | Monterrey | Central America | Eastern Time (US & Canada) | Indiana (East) | Bogota | Lima | Quito | Atlantic Time (Canada) | Caracas | La Paz | Santiago | Newfoundland | Brasilia | Buenos Aires | Georgetown | Greenland | Mid-Atlantic | Azores | Cape Verde Is. | Dublin | Edinburgh | Lisbon | London | Casablanca | Monrovia | UTC | Belgrade | Bratislava | Budapest | Ljubljana | Prague | Sarajevo | Skopje | Warsaw | Zagreb | Brussels | Copenhagen | Madrid | Paris | Amsterdam | Berlin | Bern | Rome | Stockholm | Vienna | West Central Africa | Bucharest | Cairo | Helsinki | Kyiv | Riga | Sofia | Tallinn | Vilnius | Athens | Istanbul | Minsk | Jerusalem | Harare | Pretoria | Moscow | St. Petersburg | Volgograd | Kuwait | Riyadh | Nairobi | Baghdad | Tehran | Abu Dhabi | Muscat | Baku | Tbilisi | Yerevan | Kabul | Ekaterinburg | Islamabad | Karachi | Tashkent | Chennai | Kolkata | Mumbai | New Delhi | Kathmandu | Astana | Dhaka | Sri Jayawardenepura | Almaty | Novosibirsk | Rangoon | Bangkok | Hanoi | Jakarta | Krasnoyarsk | Beijing | Chongqing | Hong Kong | Urumqi | Kuala Lumpur | Singapore | Taipei | Perth | Irkutsk | Ulaan Bataar | Seoul | Osaka | Sapporo | Tokyo | Yakutsk | Darwin | Adelaide | Canberra | Melbourne | Sydney | Brisbane | Hobart | Vladivostok | Guam | Port Moresby | Magadan | Solomon Is. | New Caledonia | Fiji | Kamchatka | Marshall Is. | Auckland | Wellington | Nuku'alofa | Tokelau Is. | Samoa,
+  room_logo?: string,
+  conference_logo?: string,
+  room_sub_title?: string,
+  schedule_type?: 24_hour_room | one_time | multiple_times,
+  start_time?: string,
+  recurring_start_times?: string[],
+  webcast_mode?: automatic | required | optional,
+  duration_minutes?: number | string,
+  who_can_watch_recording?: everyone | channel_admin_only | channel_subscribers | attendees | attendees_registrants,
+  presenter_advanced_enter_time?: 60 | 120 | 180,
+  attendee_advanced_enter_time?: 15 | 30,
+  privacy: public | private,
+  webinar_format?: webinar | on_demand | automated,
+  ondemand_video_url?: string,
+  publish_on_demand_recording?: boolean,
+  import_past_webinar?: boolean,
+  enable_knock_to_enter?: boolean,
+  registration_conf_emails?: boolean,
+  send_notification_emails_to_presenters?: boolean,
+  send_reminder_emails_to_presenters?: boolean,
+  show_reviews?: boolean,
+  review_emails?: boolean,
+  poll_results?: boolean,
+  enable_ie_safari?: boolean,
+  enable_twitter?: boolean,
+  send_cancellation_email?: boolean,
+  exit_url?: string,
+  registration_required_to_view_recording?: boolean,
+  channel_admin_id?: string,
+  background_image_url?: string,
+  room_type?: 1 | attendee_as_presenter | attendee_mic_and_cam,
+  display_language?: string,
+  show_handout_on_page?: boolean,
+  banner_filter_percentage?: string,
+  icon?: string,
+  webinar_tags?: Record<string, string>[],
+  enable_new_interactive_experience?: boolean,
+  enable_auto_unpublish_recording?: boolean,
+  auto_unpublish_after?: string,
+  unpublish_at?: string,
+  max_attendee?: number | string,
+  attendance_cap?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copy_webinar_id` | `number \| string \| null` | No | — |
+| `master_webinar_id` | `number \| string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `webcast_mode` | `string \| number \| null` | No | — |
+| `presenter_exit_url` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `scheduled_end_time` | `string \| number \| null` | No | — |
+| `moderator_open_time` | `string \| number \| null` | No | — |
+| `audience_open_time` | `string \| number \| null` | No | — |
+| `first_admin_enter_time` | `string \| number \| null` | No | — |
+| `manual_end_time` | `string \| number \| null` | No | — |
+| `sub_url` | `string \| number \| null` | No | — |
+| `dial_in_information` | `JsonValue \| null` | No | — |
+| `presenters` | `JsonValue[] \| null` | No | — |
+| `privacy` | `string \| number \| null` | No | — |
+| `exit_url` | `string \| number \| null` | No | — |
+| `enable_registration_email` | `boolean \| string \| number \| null` | No | — |
+| `enable_knock_to_enter` | `boolean \| string \| number \| null` | No | — |
+| `send_reminder_emails_to_presenters` | `boolean \| string \| number \| null` | No | — |
+| `show_reviews` | `boolean \| string \| number \| null` | No | — |
+| `enable_review_emails` | `boolean \| string \| number \| null` | No | — |
+| `can_view_poll_results` | `boolean \| string \| number \| null` | No | — |
+| `enable_ie_safari` | `boolean \| string \| number \| null` | No | — |
+| `enable_twitter` | `boolean \| string \| number \| null` | No | — |
+| `auto_invite_all_channel_members` | `boolean \| string \| number \| null` | No | — |
+| `recorded` | `boolean \| string \| number \| null` | No | — |
+| `registration_required_to_view_recording` | `boolean \| string \| number \| null` | No | — |
+| `who_can_watch_recording` | `string \| number \| null` | No | — |
+| `show_handout_on_page` | `boolean \| string \| number \| null` | No | — |
+| `enable_new_interactive_experience` | `boolean \| string \| number \| null` | No | — |
+| `background_image_url` | `string \| number \| null` | No | — |
+| `room_logo` | `string \| number \| null` | No | — |
+| `webhook_url` | `string \| number \| null` | No | — |
+| `enable_closed_caption` | `boolean \| string \| number \| null` | No | — |
+| `cc_original_language` | `string \| number \| null` | No | — |
+| `cc_display_language` | `string \| number \| null` | No | — |
+| `enable_breakout_rooms` | `boolean \| string \| number \| null` | No | — |
+| `enable_breakout_time` | `boolean \| string \| number \| null` | No | — |
+| `breakout_time_limit` | `number \| string \| null` | No | — |
+| `breakout_mode` | `string \| number \| null` | No | — |
+| `allow_breakout_mic` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_cam` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_screen` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_whiteboard` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_slide` | `boolean \| string \| number \| null` | No | — |
+| `main_room_return` | `boolean \| string \| number \| null` | No | — |
+| `unnassigned_attendee` | `string \| number \| null` | No | — |
+| `unnassigned_presenter` | `string \| number \| null` | No | — |
+| `breakout_room_total` | `string \| number \| null` | No | — |
+| `time_zone` | `string \| number \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `auto_publish_time` | `string \| number \| null` | No | — |
+| `auto_unpublish_time` | `string \| number \| null` | No | — |
+| `last_publish_time` | `string \| number \| null` | No | — |
+| `last_unpublish_time` | `string \| number \| null` | No | — |
+| `is_recording_published` | `boolean \| string \| number \| null` | No | — |
+| `recording_url` | `string \| number \| null` | No | — |
+| `recording_iframe` | `string \| number \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `conference_address` | `string \| null` | No | — |
+| `max_attendance` | `number \| string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+| `webinar_tags` | `object[] \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webinar_tags full type">
+
+```text
+{
+  tag_api_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEntryLink
+
+`conferences.createEntryLink`
+
+Make a personal link that takes someone straight into the room, past the registration. Whoever has the link is that person, and with the role moderator or presenter they can run the webinar. They can get an email when the recording is posted. It works from 15 minutes before the start, or 30 for presenters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.conferences.createEntryLink({
+	body: {
+		id: 'a1b2c3d4e5f6',
+		attendee_name: 'John Doe',
+		attendee_email: 'email@example.org',
+		role: 'attendee',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  attendee_name: string,
+  attendee_email: string,
+  role: attendee | moderator | presenter,
+  register_attendee_to_webinar?: boolean,
+  attendee_first_name?: string,
+  attendee_last_name?: string,
+  custom_user_id?: string,
+  exit_uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enter_token` | `string \| null` | No | — |
+| `enter_uri` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`conferences.delete`
+
+Delete a webinar for good, with its registrations, content and settings. conferences.cancel keeps them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.conferences.delete({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`conferences.get`
+
+Read one webinar: its times, page, settings, dial-in data and recording. Webhook addresses show their host only.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.get({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copy_webinar_id` | `number \| string \| null` | No | — |
+| `master_webinar_id` | `number \| string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `webcast_mode` | `string \| number \| null` | No | — |
+| `presenter_exit_url` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `scheduled_end_time` | `string \| number \| null` | No | — |
+| `moderator_open_time` | `string \| number \| null` | No | — |
+| `audience_open_time` | `string \| number \| null` | No | — |
+| `first_admin_enter_time` | `string \| number \| null` | No | — |
+| `manual_end_time` | `string \| number \| null` | No | — |
+| `sub_url` | `string \| number \| null` | No | — |
+| `dial_in_information` | `JsonValue \| null` | No | — |
+| `presenters` | `JsonValue[] \| null` | No | — |
+| `privacy` | `string \| number \| null` | No | — |
+| `exit_url` | `string \| number \| null` | No | — |
+| `enable_registration_email` | `boolean \| string \| number \| null` | No | — |
+| `enable_knock_to_enter` | `boolean \| string \| number \| null` | No | — |
+| `send_reminder_emails_to_presenters` | `boolean \| string \| number \| null` | No | — |
+| `show_reviews` | `boolean \| string \| number \| null` | No | — |
+| `enable_review_emails` | `boolean \| string \| number \| null` | No | — |
+| `can_view_poll_results` | `boolean \| string \| number \| null` | No | — |
+| `enable_ie_safari` | `boolean \| string \| number \| null` | No | — |
+| `enable_twitter` | `boolean \| string \| number \| null` | No | — |
+| `auto_invite_all_channel_members` | `boolean \| string \| number \| null` | No | — |
+| `recorded` | `boolean \| string \| number \| null` | No | — |
+| `registration_required_to_view_recording` | `boolean \| string \| number \| null` | No | — |
+| `who_can_watch_recording` | `string \| number \| null` | No | — |
+| `show_handout_on_page` | `boolean \| string \| number \| null` | No | — |
+| `enable_new_interactive_experience` | `boolean \| string \| number \| null` | No | — |
+| `background_image_url` | `string \| number \| null` | No | — |
+| `room_logo` | `string \| number \| null` | No | — |
+| `webhook_url` | `string \| number \| null` | No | — |
+| `enable_closed_caption` | `boolean \| string \| number \| null` | No | — |
+| `cc_original_language` | `string \| number \| null` | No | — |
+| `cc_display_language` | `string \| number \| null` | No | — |
+| `enable_breakout_rooms` | `boolean \| string \| number \| null` | No | — |
+| `enable_breakout_time` | `boolean \| string \| number \| null` | No | — |
+| `breakout_time_limit` | `number \| string \| null` | No | — |
+| `breakout_mode` | `string \| number \| null` | No | — |
+| `allow_breakout_mic` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_cam` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_screen` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_whiteboard` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_slide` | `boolean \| string \| number \| null` | No | — |
+| `main_room_return` | `boolean \| string \| number \| null` | No | — |
+| `unnassigned_attendee` | `string \| number \| null` | No | — |
+| `unnassigned_presenter` | `string \| number \| null` | No | — |
+| `breakout_room_total` | `string \| number \| null` | No | — |
+| `time_zone` | `string \| number \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `auto_publish_time` | `string \| number \| null` | No | — |
+| `auto_unpublish_time` | `string \| number \| null` | No | — |
+| `last_publish_time` | `string \| number \| null` | No | — |
+| `last_unpublish_time` | `string \| number \| null` | No | — |
+| `is_recording_published` | `boolean \| string \| number \| null` | No | — |
+| `recording_url` | `string \| number \| null` | No | — |
+| `recording_iframe` | `string \| number \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `conference_address` | `string \| null` | No | — |
+| `max_attendance` | `number \| string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+| `webinar_tags` | `object[] \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webinar_tags full type">
+
+```text
+{
+  tag_api_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIntegrationSettings
+
+`conferences.getIntegrationSettings`
+
+Read to which Salesforce campaigns a webinar sends its leads and contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.getIntegrationSettings({ conference_id: 'a1b2c3d4e5f6', integration_type: 'salesforce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `integration_type` | `salesforce` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_type` | `string \| null` | No | — |
+| `export_lead_settings` | `object \| null` | No | — |
+| `export_contact_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="export_lead_settings full type">
+
+```text
+{
+  selected_salesforce_campaign_name?: string | null,
+  selected_salesforce_campaign_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_contact_settings full type">
+
+```text
+{
+  selected_salesforce_campaign_name?: string | null,
+  selected_salesforce_campaign_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conferences.list`
+
+List the webinars of all your channels. Only future ones come back unless type says otherwise. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.list({ type: 'all', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `all \| hosting \| attending` | No | Filter by member roles all (default), hosting, attending. |
+| `type` | `future \| past \| all \| multiple_times \| future_do_not_include_happening \| future_with_24_hour_room \| past_with_recording \| always_open \| happening_now` | No | Which webinars to list. The default is future, so past ones are missing without this. |
+| `query` | `string` | No | Search conference title. |
+| `start_time` | `number \| string` | No | The beginning time of your time filter. Result conferences start time are happening after this parameter. Time format is Unix Timestamp, for example: "1548893746", represent "01/31/2019 @ 12:15am (UTC)". |
+| `end_time` | `number \| string` | No | The ending time of your time filter. Result conferences end time are before this parameter. Time format is Unix Timestamp, for example: "1548893746", represent "01/31/2019 @ 12:15am (UTC)". |
+| `include_series` | `boolean` | No | If set true, it will only return series. |
+| `include_recurring_sessions` | `boolean` | No | If set true, returns recurring webinar sessions in the list results. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 20 come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `conferences` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conferences full type">
+
+```text
+{
+  copy_webinar_id?: number | string | null,
+  master_webinar_id?: number | string | null,
+  duration?: number | string | null,
+  channel_id?: number | string | null,
+  webcast_mode?: string | number | null,
+  presenter_exit_url?: string | number | null,
+  end_time?: string | number | null,
+  scheduled_end_time?: string | number | null,
+  moderator_open_time?: string | number | null,
+  audience_open_time?: string | number | null,
+  first_admin_enter_time?: string | number | null,
+  manual_end_time?: string | number | null,
+  sub_url?: string | number | null,
+  dial_in_information?: JsonValue | null,
+  presenters?: JsonValue[] | null,
+  privacy?: string | number | null,
+  exit_url?: string | number | null,
+  enable_registration_email?: boolean | string | number | null,
+  enable_knock_to_enter?: boolean | string | number | null,
+  send_reminder_emails_to_presenters?: boolean | string | number | null,
+  show_reviews?: boolean | string | number | null,
+  enable_review_emails?: boolean | string | number | null,
+  can_view_poll_results?: boolean | string | number | null,
+  enable_ie_safari?: boolean | string | number | null,
+  enable_twitter?: boolean | string | number | null,
+  auto_invite_all_channel_members?: boolean | string | number | null,
+  recorded?: boolean | string | number | null,
+  registration_required_to_view_recording?: boolean | string | number | null,
+  who_can_watch_recording?: string | number | null,
+  show_handout_on_page?: boolean | string | number | null,
+  enable_new_interactive_experience?: boolean | string | number | null,
+  background_image_url?: string | number | null,
+  room_logo?: string | number | null,
+  webhook_url?: string | number | null,
+  enable_closed_caption?: boolean | string | number | null,
+  cc_original_language?: string | number | null,
+  cc_display_language?: string | number | null,
+  enable_breakout_rooms?: boolean | string | number | null,
+  enable_breakout_time?: boolean | string | number | null,
+  breakout_time_limit?: number | string | null,
+  breakout_mode?: string | number | null,
+  allow_breakout_mic?: boolean | string | number | null,
+  allow_breakout_cam?: boolean | string | number | null,
+  allow_breakout_screen?: boolean | string | number | null,
+  allow_breakout_whiteboard?: boolean | string | number | null,
+  allow_breakout_slide?: boolean | string | number | null,
+  main_room_return?: boolean | string | number | null,
+  unnassigned_attendee?: string | number | null,
+  unnassigned_presenter?: string | number | null,
+  breakout_room_total?: string | number | null,
+  time_zone?: string | number | null,
+  tags?: JsonValue[] | null,
+  auto_publish_time?: string | number | null,
+  auto_unpublish_time?: string | number | null,
+  last_publish_time?: string | number | null,
+  last_unpublish_time?: string | number | null,
+  is_recording_published?: boolean | string | number | null,
+  recording_url?: string | number | null,
+  recording_iframe?: string | number | null,
+  id: number | string,
+  title?: string | null,
+  conference_address?: string | null,
+  max_attendance?: number | string | null,
+  purpose?: string | null,
+  webinar_tags?: {
+    tag_api_name?: string | null
+  }[] | null,
+  start_time?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`conferences.listCustomFields`
+
+List the fields that people added to the registration form of a webinar. registrations.create takes them by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.listCustomFields({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  api_name?: string | number | null,
+  id: number | string,
+  field_name?: string | null,
+  field_type?: string | null,
+  required?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPresenterActivity
+
+`conferences.listPresenterActivity`
+
+List who started and ended a webinar and its recording, and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.listPresenterActivity({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_logs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity_logs full type">
+
+```text
+{
+  activity_type?: string | null,
+  timestamp?: string | null,
+  performed_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecurring
+
+`conferences.listRecurring`
+
+List the sessions of a recurring webinar in a time span. Each session has an ID of its own. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.listRecurring({ conference_id: 'a1b2c3d4e5f6', start_time: 1548284400, end_time: 1550962800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `start_time` | `number \| string` | No | A Unix time in seconds, such as 1798761600. |
+| `end_time` | `number \| string` | No | A Unix time in seconds, such as 1798761600. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  copy_webinar_id?: number | string | null,
+  master_webinar_id?: number | string | null,
+  duration?: number | string | null,
+  channel_id?: number | string | null,
+  webcast_mode?: string | number | null,
+  presenter_exit_url?: string | number | null,
+  end_time?: string | number | null,
+  scheduled_end_time?: string | number | null,
+  moderator_open_time?: string | number | null,
+  audience_open_time?: string | number | null,
+  first_admin_enter_time?: string | number | null,
+  manual_end_time?: string | number | null,
+  sub_url?: string | number | null,
+  dial_in_information?: JsonValue | null,
+  presenters?: JsonValue[] | null,
+  privacy?: string | number | null,
+  exit_url?: string | number | null,
+  enable_registration_email?: boolean | string | number | null,
+  enable_knock_to_enter?: boolean | string | number | null,
+  send_reminder_emails_to_presenters?: boolean | string | number | null,
+  show_reviews?: boolean | string | number | null,
+  enable_review_emails?: boolean | string | number | null,
+  can_view_poll_results?: boolean | string | number | null,
+  enable_ie_safari?: boolean | string | number | null,
+  enable_twitter?: boolean | string | number | null,
+  auto_invite_all_channel_members?: boolean | string | number | null,
+  recorded?: boolean | string | number | null,
+  registration_required_to_view_recording?: boolean | string | number | null,
+  who_can_watch_recording?: string | number | null,
+  show_handout_on_page?: boolean | string | number | null,
+  enable_new_interactive_experience?: boolean | string | number | null,
+  background_image_url?: string | number | null,
+  room_logo?: string | number | null,
+  webhook_url?: string | number | null,
+  enable_closed_caption?: boolean | string | number | null,
+  cc_original_language?: string | number | null,
+  cc_display_language?: string | number | null,
+  enable_breakout_rooms?: boolean | string | number | null,
+  enable_breakout_time?: boolean | string | number | null,
+  breakout_time_limit?: number | string | null,
+  breakout_mode?: string | number | null,
+  allow_breakout_mic?: boolean | string | number | null,
+  allow_breakout_cam?: boolean | string | number | null,
+  allow_breakout_screen?: boolean | string | number | null,
+  allow_breakout_whiteboard?: boolean | string | number | null,
+  allow_breakout_slide?: boolean | string | number | null,
+  main_room_return?: boolean | string | number | null,
+  unnassigned_attendee?: string | number | null,
+  unnassigned_presenter?: string | number | null,
+  breakout_room_total?: string | number | null,
+  time_zone?: string | number | null,
+  tags?: JsonValue[] | null,
+  auto_publish_time?: string | number | null,
+  auto_unpublish_time?: string | number | null,
+  last_publish_time?: string | number | null,
+  last_unpublish_time?: string | number | null,
+  is_recording_published?: boolean | string | number | null,
+  recording_url?: string | number | null,
+  recording_iframe?: string | number | null,
+  id: number | string,
+  title?: string | null,
+  conference_address?: string | null,
+  max_attendance?: number | string | null,
+  purpose?: string | null,
+  webinar_tags?: {
+    tag_api_name?: string | null
+  }[] | null,
+  start_time?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSessions
+
+`conferences.listSessions`
+
+List the sessions that belong to a webinar. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.listSessions({ conference_id: 'a1b2c3d4e5f6', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `conferences` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conferences full type">
+
+```text
+{
+  copy_webinar_id?: number | string | null,
+  master_webinar_id?: number | string | null,
+  duration?: number | string | null,
+  channel_id?: number | string | null,
+  webcast_mode?: string | number | null,
+  presenter_exit_url?: string | number | null,
+  end_time?: string | number | null,
+  scheduled_end_time?: string | number | null,
+  moderator_open_time?: string | number | null,
+  audience_open_time?: string | number | null,
+  first_admin_enter_time?: string | number | null,
+  manual_end_time?: string | number | null,
+  sub_url?: string | number | null,
+  dial_in_information?: JsonValue | null,
+  presenters?: JsonValue[] | null,
+  privacy?: string | number | null,
+  exit_url?: string | number | null,
+  enable_registration_email?: boolean | string | number | null,
+  enable_knock_to_enter?: boolean | string | number | null,
+  send_reminder_emails_to_presenters?: boolean | string | number | null,
+  show_reviews?: boolean | string | number | null,
+  enable_review_emails?: boolean | string | number | null,
+  can_view_poll_results?: boolean | string | number | null,
+  enable_ie_safari?: boolean | string | number | null,
+  enable_twitter?: boolean | string | number | null,
+  auto_invite_all_channel_members?: boolean | string | number | null,
+  recorded?: boolean | string | number | null,
+  registration_required_to_view_recording?: boolean | string | number | null,
+  who_can_watch_recording?: string | number | null,
+  show_handout_on_page?: boolean | string | number | null,
+  enable_new_interactive_experience?: boolean | string | number | null,
+  background_image_url?: string | number | null,
+  room_logo?: string | number | null,
+  webhook_url?: string | number | null,
+  enable_closed_caption?: boolean | string | number | null,
+  cc_original_language?: string | number | null,
+  cc_display_language?: string | number | null,
+  enable_breakout_rooms?: boolean | string | number | null,
+  enable_breakout_time?: boolean | string | number | null,
+  breakout_time_limit?: number | string | null,
+  breakout_mode?: string | number | null,
+  allow_breakout_mic?: boolean | string | number | null,
+  allow_breakout_cam?: boolean | string | number | null,
+  allow_breakout_screen?: boolean | string | number | null,
+  allow_breakout_whiteboard?: boolean | string | number | null,
+  allow_breakout_slide?: boolean | string | number | null,
+  main_room_return?: boolean | string | number | null,
+  unnassigned_attendee?: string | number | null,
+  unnassigned_presenter?: string | number | null,
+  breakout_room_total?: string | number | null,
+  time_zone?: string | number | null,
+  tags?: JsonValue[] | null,
+  auto_publish_time?: string | number | null,
+  auto_unpublish_time?: string | number | null,
+  last_publish_time?: string | number | null,
+  last_unpublish_time?: string | number | null,
+  is_recording_published?: boolean | string | number | null,
+  recording_url?: string | number | null,
+  recording_iframe?: string | number | null,
+  id: number | string,
+  title?: string | null,
+  conference_address?: string | null,
+  max_attendance?: number | string | null,
+  purpose?: string | null,
+  webinar_tags?: {
+    tag_api_name?: string | null
+  }[] | null,
+  start_time?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`conferences.search`
+
+Find webinars in all your channels by title, time, ID, presenter, kind or tag. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.conferences.search({
+	body: { title: 'Lead Generation', start_time: '1548284400', end_time: '1548291480' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  start_time?: number | string,
+  end_time?: number | string,
+  conference_ids?: string,
+  presenter_member_ids?: string,
+  role?: hosting | attending | all,
+  type?: evergreen_parent | evergreen_child | recurring_parent | recurring_child | meetingspace | ondemand | live_webinar | webcast,
+  channel_ids?: string,
+  webinar_tags?: Record<string, string>[],
+  page?: number,
+  per_page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  copy_webinar_id?: number | string | null,
+  master_webinar_id?: number | string | null,
+  duration?: number | string | null,
+  channel_id?: number | string | null,
+  webcast_mode?: string | number | null,
+  presenter_exit_url?: string | number | null,
+  end_time?: string | number | null,
+  scheduled_end_time?: string | number | null,
+  moderator_open_time?: string | number | null,
+  audience_open_time?: string | number | null,
+  first_admin_enter_time?: string | number | null,
+  manual_end_time?: string | number | null,
+  sub_url?: string | number | null,
+  dial_in_information?: JsonValue | null,
+  presenters?: JsonValue[] | null,
+  privacy?: string | number | null,
+  exit_url?: string | number | null,
+  enable_registration_email?: boolean | string | number | null,
+  enable_knock_to_enter?: boolean | string | number | null,
+  send_reminder_emails_to_presenters?: boolean | string | number | null,
+  show_reviews?: boolean | string | number | null,
+  enable_review_emails?: boolean | string | number | null,
+  can_view_poll_results?: boolean | string | number | null,
+  enable_ie_safari?: boolean | string | number | null,
+  enable_twitter?: boolean | string | number | null,
+  auto_invite_all_channel_members?: boolean | string | number | null,
+  recorded?: boolean | string | number | null,
+  registration_required_to_view_recording?: boolean | string | number | null,
+  who_can_watch_recording?: string | number | null,
+  show_handout_on_page?: boolean | string | number | null,
+  enable_new_interactive_experience?: boolean | string | number | null,
+  background_image_url?: string | number | null,
+  room_logo?: string | number | null,
+  webhook_url?: string | number | null,
+  enable_closed_caption?: boolean | string | number | null,
+  cc_original_language?: string | number | null,
+  cc_display_language?: string | number | null,
+  enable_breakout_rooms?: boolean | string | number | null,
+  enable_breakout_time?: boolean | string | number | null,
+  breakout_time_limit?: number | string | null,
+  breakout_mode?: string | number | null,
+  allow_breakout_mic?: boolean | string | number | null,
+  allow_breakout_cam?: boolean | string | number | null,
+  allow_breakout_screen?: boolean | string | number | null,
+  allow_breakout_whiteboard?: boolean | string | number | null,
+  allow_breakout_slide?: boolean | string | number | null,
+  main_room_return?: boolean | string | number | null,
+  unnassigned_attendee?: string | number | null,
+  unnassigned_presenter?: string | number | null,
+  breakout_room_total?: string | number | null,
+  time_zone?: string | number | null,
+  tags?: JsonValue[] | null,
+  auto_publish_time?: string | number | null,
+  auto_unpublish_time?: string | number | null,
+  last_publish_time?: string | number | null,
+  last_unpublish_time?: string | number | null,
+  is_recording_published?: boolean | string | number | null,
+  recording_url?: string | number | null,
+  recording_iframe?: string | number | null,
+  id: number | string,
+  title?: string | null,
+  conference_address?: string | null,
+  max_attendance?: number | string | null,
+  purpose?: string | null,
+  webinar_tags?: {
+    tag_api_name?: string | null
+  }[] | null,
+  start_time?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setWebhooks
+
+`conferences.setWebhooks`
+
+Set where BigMarker sends the registrations, attendance and other events of a webinar. That address then gets names, emails and personal join links. Most kinds need an Enterprise plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.conferences.setWebhooks({
+	conference_id: 'a1b2c3d4e5f6',
+	body: { enable_new_reg_webhook: true, new_reg_webhook_url: 'https://hooks.acme.test/bigmarker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_url?: string,
+  enable_create_webinar_reg_webhook?: boolean,
+  enable_new_reg_webhook?: boolean,
+  new_reg_webhook_url?: string,
+  enable_webinar_start_webhook?: boolean,
+  webinar_start_webhook_url?: string,
+  enable_waiting_room_open_webhook?: boolean,
+  waiting_room_open_webhook_url?: string,
+  enable_webinar_end_webhook?: boolean,
+  webinar_end_webhook_url?: string,
+  enable_live_attendee_data_webhook?: boolean,
+  live_attendee_data_webhook_url?: string,
+  enable_on_demand_viewer_webhook?: boolean,
+  on_demand_viewer_webhook_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copy_webinar_id` | `number \| string \| null` | No | — |
+| `master_webinar_id` | `number \| string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `webcast_mode` | `string \| number \| null` | No | — |
+| `presenter_exit_url` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `scheduled_end_time` | `string \| number \| null` | No | — |
+| `moderator_open_time` | `string \| number \| null` | No | — |
+| `audience_open_time` | `string \| number \| null` | No | — |
+| `first_admin_enter_time` | `string \| number \| null` | No | — |
+| `manual_end_time` | `string \| number \| null` | No | — |
+| `sub_url` | `string \| number \| null` | No | — |
+| `dial_in_information` | `JsonValue \| null` | No | — |
+| `presenters` | `JsonValue[] \| null` | No | — |
+| `privacy` | `string \| number \| null` | No | — |
+| `exit_url` | `string \| number \| null` | No | — |
+| `enable_registration_email` | `boolean \| string \| number \| null` | No | — |
+| `enable_knock_to_enter` | `boolean \| string \| number \| null` | No | — |
+| `send_reminder_emails_to_presenters` | `boolean \| string \| number \| null` | No | — |
+| `show_reviews` | `boolean \| string \| number \| null` | No | — |
+| `enable_review_emails` | `boolean \| string \| number \| null` | No | — |
+| `can_view_poll_results` | `boolean \| string \| number \| null` | No | — |
+| `enable_ie_safari` | `boolean \| string \| number \| null` | No | — |
+| `enable_twitter` | `boolean \| string \| number \| null` | No | — |
+| `auto_invite_all_channel_members` | `boolean \| string \| number \| null` | No | — |
+| `recorded` | `boolean \| string \| number \| null` | No | — |
+| `registration_required_to_view_recording` | `boolean \| string \| number \| null` | No | — |
+| `who_can_watch_recording` | `string \| number \| null` | No | — |
+| `show_handout_on_page` | `boolean \| string \| number \| null` | No | — |
+| `enable_new_interactive_experience` | `boolean \| string \| number \| null` | No | — |
+| `background_image_url` | `string \| number \| null` | No | — |
+| `room_logo` | `string \| number \| null` | No | — |
+| `webhook_url` | `string \| number \| null` | No | — |
+| `enable_closed_caption` | `boolean \| string \| number \| null` | No | — |
+| `cc_original_language` | `string \| number \| null` | No | — |
+| `cc_display_language` | `string \| number \| null` | No | — |
+| `enable_breakout_rooms` | `boolean \| string \| number \| null` | No | — |
+| `enable_breakout_time` | `boolean \| string \| number \| null` | No | — |
+| `breakout_time_limit` | `number \| string \| null` | No | — |
+| `breakout_mode` | `string \| number \| null` | No | — |
+| `allow_breakout_mic` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_cam` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_screen` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_whiteboard` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_slide` | `boolean \| string \| number \| null` | No | — |
+| `main_room_return` | `boolean \| string \| number \| null` | No | — |
+| `unnassigned_attendee` | `string \| number \| null` | No | — |
+| `unnassigned_presenter` | `string \| number \| null` | No | — |
+| `breakout_room_total` | `string \| number \| null` | No | — |
+| `time_zone` | `string \| number \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `auto_publish_time` | `string \| number \| null` | No | — |
+| `auto_unpublish_time` | `string \| number \| null` | No | — |
+| `last_publish_time` | `string \| number \| null` | No | — |
+| `last_unpublish_time` | `string \| number \| null` | No | — |
+| `is_recording_published` | `boolean \| string \| number \| null` | No | — |
+| `recording_url` | `string \| number \| null` | No | — |
+| `recording_iframe` | `string \| number \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `conference_address` | `string \| null` | No | — |
+| `max_attendance` | `number \| string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+| `webinar_tags` | `object[] \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webinar_tags full type">
+
+```text
+{
+  tag_api_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conferences.update`
+
+Change a webinar. People see it at once on its page. BigMarker does not say if registered people get an email about a new time, and only says of one field that it stays when it is left out, so read the webinar before and after.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.conferences.update({
+	conference_id: 'a1b2c3d4e5f6',
+	body: { title: 'Lead Generation 101', purpose: 'How to generate leads with great content' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  presenter_exit_url?: string,
+  start_time?: string,
+  recurring_start_times?: string[],
+  purpose?: string,
+  time_zone?: International Date Line West | Midway Island | American Samoa | Hawaii | Alaska | Pacific Time (US & Canada) | Tijuana | Mountain Time (US & Canada) | Arizona | Chihuahua | Mazatlan | Central Time (US & Canada) | Saskatchewan | Guadalajara | Mexico City | Monterrey | Central America | Eastern Time (US & Canada) | Indiana (East) | Bogota | Lima | Quito | Atlantic Time (Canada) | Caracas | La Paz | Santiago | Newfoundland | Brasilia | Buenos Aires | Georgetown | Greenland | Mid-Atlantic | Azores | Cape Verde Is. | Dublin | Edinburgh | Lisbon | London | Casablanca | Monrovia | UTC | Belgrade | Bratislava | Budapest | Ljubljana | Prague | Sarajevo | Skopje | Warsaw | Zagreb | Brussels | Copenhagen | Madrid | Paris | Amsterdam | Berlin | Bern | Rome | Stockholm | Vienna | West Central Africa | Bucharest | Cairo | Helsinki | Kyiv | Riga | Sofia | Tallinn | Vilnius | Athens | Istanbul | Minsk | Jerusalem | Harare | Pretoria | Moscow | St. Petersburg | Volgograd | Kuwait | Riyadh | Nairobi | Baghdad | Tehran | Abu Dhabi | Muscat | Baku | Tbilisi | Yerevan | Kabul | Ekaterinburg | Islamabad | Karachi | Tashkent | Chennai | Kolkata | Mumbai | New Delhi | Kathmandu | Astana | Dhaka | Sri Jayawardenepura | Almaty | Novosibirsk | Rangoon | Bangkok | Hanoi | Jakarta | Krasnoyarsk | Beijing | Chongqing | Hong Kong | Urumqi | Kuala Lumpur | Singapore | Taipei | Perth | Irkutsk | Ulaan Bataar | Seoul | Osaka | Sapporo | Tokyo | Yakutsk | Darwin | Adelaide | Canberra | Melbourne | Sydney | Brisbane | Hobart | Vladivostok | Guam | Port Moresby | Magadan | Solomon Is. | New Caledonia | Fiji | Kamchatka | Marshall Is. | Auckland | Wellington | Nuku'alofa | Tokelau Is. | Samoa,
+  room_logo?: string,
+  conference_logo?: string,
+  room_sub_title?: string,
+  webcast_mode?: automatic | required | optional,
+  schedule_type?: 24_hour_room | one_time,
+  duration_minutes?: number | string,
+  room_type?: 1 | attendee_as_presenter | attendee_mic_and_cam,
+  who_can_watch_recording?: everyone | channel_admin_only | channel_subscribers | attendees | attendees_registrants,
+  presenter_advanced_enter_time?: 60 | 120 | 180,
+  attendee_advanced_enter_time?: 15 | 30,
+  enable_dial_in?: boolean,
+  privacy?: public | private,
+  send_reminder_emails_to_presenters?: boolean,
+  registration_conf_emails?: boolean,
+  show_reviews?: boolean,
+  review_emails?: boolean,
+  poll_results?: boolean,
+  enable_ie_safari?: boolean,
+  enable_twitter?: boolean,
+  send_cancellation_email?: boolean,
+  background_image_url?: string,
+  exit_url?: string,
+  registration_required_to_view_recording?: boolean,
+  sub_url?: string,
+  display_language?: string,
+  enable_knock_to_enter?: boolean,
+  banner_filter_percentage?: string,
+  icon?: string,
+  webinar_tags?: Record<string, string>[],
+  enable_new_interactive_experience?: boolean,
+  enable_auto_unpublish_recording?: boolean,
+  auto_unpublish_after?: string,
+  unpublish_at?: string,
+  max_attendee?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copy_webinar_id` | `number \| string \| null` | No | — |
+| `master_webinar_id` | `number \| string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `webcast_mode` | `string \| number \| null` | No | — |
+| `presenter_exit_url` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `scheduled_end_time` | `string \| number \| null` | No | — |
+| `moderator_open_time` | `string \| number \| null` | No | — |
+| `audience_open_time` | `string \| number \| null` | No | — |
+| `first_admin_enter_time` | `string \| number \| null` | No | — |
+| `manual_end_time` | `string \| number \| null` | No | — |
+| `sub_url` | `string \| number \| null` | No | — |
+| `dial_in_information` | `JsonValue \| null` | No | — |
+| `presenters` | `JsonValue[] \| null` | No | — |
+| `privacy` | `string \| number \| null` | No | — |
+| `exit_url` | `string \| number \| null` | No | — |
+| `enable_registration_email` | `boolean \| string \| number \| null` | No | — |
+| `enable_knock_to_enter` | `boolean \| string \| number \| null` | No | — |
+| `send_reminder_emails_to_presenters` | `boolean \| string \| number \| null` | No | — |
+| `show_reviews` | `boolean \| string \| number \| null` | No | — |
+| `enable_review_emails` | `boolean \| string \| number \| null` | No | — |
+| `can_view_poll_results` | `boolean \| string \| number \| null` | No | — |
+| `enable_ie_safari` | `boolean \| string \| number \| null` | No | — |
+| `enable_twitter` | `boolean \| string \| number \| null` | No | — |
+| `auto_invite_all_channel_members` | `boolean \| string \| number \| null` | No | — |
+| `recorded` | `boolean \| string \| number \| null` | No | — |
+| `registration_required_to_view_recording` | `boolean \| string \| number \| null` | No | — |
+| `who_can_watch_recording` | `string \| number \| null` | No | — |
+| `show_handout_on_page` | `boolean \| string \| number \| null` | No | — |
+| `enable_new_interactive_experience` | `boolean \| string \| number \| null` | No | — |
+| `background_image_url` | `string \| number \| null` | No | — |
+| `room_logo` | `string \| number \| null` | No | — |
+| `webhook_url` | `string \| number \| null` | No | — |
+| `enable_closed_caption` | `boolean \| string \| number \| null` | No | — |
+| `cc_original_language` | `string \| number \| null` | No | — |
+| `cc_display_language` | `string \| number \| null` | No | — |
+| `enable_breakout_rooms` | `boolean \| string \| number \| null` | No | — |
+| `enable_breakout_time` | `boolean \| string \| number \| null` | No | — |
+| `breakout_time_limit` | `number \| string \| null` | No | — |
+| `breakout_mode` | `string \| number \| null` | No | — |
+| `allow_breakout_mic` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_cam` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_screen` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_whiteboard` | `boolean \| string \| number \| null` | No | — |
+| `allow_breakout_slide` | `boolean \| string \| number \| null` | No | — |
+| `main_room_return` | `boolean \| string \| number \| null` | No | — |
+| `unnassigned_attendee` | `string \| number \| null` | No | — |
+| `unnassigned_presenter` | `string \| number \| null` | No | — |
+| `breakout_room_total` | `string \| number \| null` | No | — |
+| `time_zone` | `string \| number \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `auto_publish_time` | `string \| number \| null` | No | — |
+| `auto_unpublish_time` | `string \| number \| null` | No | — |
+| `last_publish_time` | `string \| number \| null` | No | — |
+| `last_unpublish_time` | `string \| number \| null` | No | — |
+| `is_recording_published` | `boolean \| string \| number \| null` | No | — |
+| `recording_url` | `string \| number \| null` | No | — |
+| `recording_iframe` | `string \| number \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `conference_address` | `string \| null` | No | — |
+| `max_attendance` | `number \| string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+| `webinar_tags` | `object[] \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webinar_tags full type">
+
+```text
+{
+  tag_api_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,895 @@
+---
+title: "BigMarker API: Channels"
+sidebarTitle: "Channels"
+description: "BigMarker API reference for Channels: 16 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSubscriber
+
+`channels.addSubscriber`
+
+Make someone a subscriber of a channel. Subscribers can get the emails of the channel and see what is only for them, so ask the person first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.addSubscriber({
+	channel_id: 'c1d2e3f4a5b6',
+	body: { first_name: 'John', last_name: 'Doe', email: 'john.doe@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `bmid` | `string \| null` | No | — |
+
+
+
+---
+
+## addToList
+
+`channels.addToList`
+
+Put emails on the block list or the allow list of a channel. Blocked people cannot register for its webinars. With an allow list, everybody who is not on it cannot either.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.addToList({
+	channel_id: 'c1d2e3f4a5b6',
+	body: { list_type: 'block_list', emails: 'test1@example.org, test2@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  list_type: block_list | allow_list,
+  emails: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createSubchannel
+
+`channels.createSubchannel`
+
+Create a channel under one of yours. The organizer gets control of it. BigMarker does not say if they get an email about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.createSubchannel({
+	body: {
+		master_channel_id: 'c1d2e3f4a5b6',
+		channel_name: 'Product news',
+		channel_url: 'product-news',
+		organizer_email: 'john.doe@example.org',
+		organizer_first_name: 'John',
+		organizer_last_name: 'Doe',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  master_channel_id: number | string,
+  channel_name: string,
+  channel_url: string,
+  organizer_email: string,
+  organizer_first_name?: string,
+  organizer_last_name?: string,
+  background_image_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| number \| null` | No | — |
+| `channel_hosts` | `JsonValue[] \| null` | No | — |
+| `channel_id` | `number \| string` | Yes | — |
+| `channel_url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `overview` | `string \| null` | No | — |
+
+
+
+---
+
+## deletePersonData
+
+`channels.deletePersonData`
+
+Delete all registration data of an email address from your channels. Count on it being final.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.deletePersonData({ channel_url: 'my-channel', email: 'john.doe@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSubchannel
+
+`channels.deleteSubchannel`
+
+Delete a subchannel. BigMarker does not say what happens to its webinars, so count on losing them. The same address deletes any channel, so the plugin looks first if this one is really under parent_channel_url.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.deleteSubchannel({ channel_url: 'subchannel1_url', parent_channel_url: 'my-channel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `parent_channel_url` | `number \| string` | Yes | The last part of the address of the channel above it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`channels.get`
+
+Read one channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.get({ channel_id: 'c1d2e3f4a5b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| number \| null` | No | — |
+| `channel_hosts` | `JsonValue[] \| null` | No | — |
+| `channel_id` | `number \| string` | Yes | — |
+| `channel_url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `overview` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List your channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  description?: string | number | null,
+  channel_hosts?: JsonValue[] | null,
+  channel_id: number | string,
+  channel_url?: string | null,
+  name?: string | null,
+  overview?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuditLogs
+
+`channels.listAuditLogs`
+
+List who edited the webinars of a channel, and when. The flags add sign-in attempts, invitations and removals of admins. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listAuditLogs({ channel_id: 'my-channel', page: 1, show_admin_logins: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `conference_ids` | `string` | No | When set, only audit logs for these conferences are returned. Comma-separated obfuscated conference IDs (same as conference_id in the response). Whitespace after commas is ignored. |
+| `sort_start_date` | `asc \| desc` | No | By start time. Without it the newest come first. |
+| `show_admin_logins` | `boolean` | No | When true, includes an admin_logins array of login attempts by the channel's admins. true / false. Defaults to false. |
+| `show_admin_invitations` | `boolean` | No | When true, includes an admin_invitations array of invitations sent by the channel's admins. true / false. Defaults to false. |
+| `show_channel_logs` | `boolean` | No | When true, includes a channel_logs array of admin role-removal events for the channel. true / false. Defaults to false. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 100 come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_logins` | `object[] \| null` | No | — |
+| `admin_invitations` | `object[] \| null` | No | — |
+| `channel_logs` | `object[] \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `conferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="admin_logins full type">
+
+```text
+{
+  result?: string | null,
+  ip_address?: string | null,
+  attempted_username?: string | null,
+  error_message?: JsonValue | null,
+  logged_at?: string | null,
+  member?: {
+    bmid?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="admin_invitations full type">
+
+```text
+{
+  invitation_id?: number | string | null,
+  email?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  role_type?: string | null,
+  status?: string | null,
+  clicked?: boolean | null,
+  open_flag?: boolean | null,
+  open_date?: string | null,
+  invited_at?: string | null,
+  invited_by?: {
+    bmid?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="channel_logs full type">
+
+```text
+{
+  logged_at?: string | null,
+  details?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    admin_id?: number | string | null,
+    role?: string | null,
+    removal_type?: string | null
+  } | null,
+  removed_by?: {
+    bmid?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="conferences full type">
+
+```text
+{
+  conference_id?: number | string | null,
+  title?: string | null,
+  start_time?: string | null,
+  edit_logs?: {
+    title?: string | null,
+    changed_at?: string | null,
+    description?: string | null,
+    changed_by?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlocked
+
+`channels.listBlocked`
+
+List the emails on the block list or the allow list of a channel, 100 to a page. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listBlocked({ channel_id: 'c1d2e3f4a5b6', list_type: 'block_list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+| `list_type` | `block_list \| allow_list` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `list_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list_data full type">
+
+```text
+{
+  email: string,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConferences
+
+`channels.listConferences`
+
+List the webinars of a channel. Only future ones come back unless timing says otherwise. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listConferences({ channel_url: 'my-channel', timing: 'all', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `timing` | `future \| all \| past` | No | Which webinars to list. The default is future, so past ones are missing without this. |
+| `show_template` | `boolean` | No | Show webinar templates. Defaults to false. |
+| `bmid` | `number \| string` | No | Only return conferences containing a registrant with the BMID. |
+| `sort_start_date` | `ascending \| descending` | No | Sort results DateTime. format: yyyy-mm-ddTHH:MM:SSZ ascending, descending. |
+| `included_sub_channel_ids` | `string` | No | This parameter allows users to specify sub-channel IDs from which to retrieve the webinars. When provided, the API will return webinars only from the listed sub-channels, along with the main channel's webinars. If not specified, the API will return webinars only from the main channel. sub1,sub2,sub3. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 25 come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferences` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conferences full type">
+
+```text
+{
+  copy_webinar_id?: number | string | null,
+  master_webinar_id?: number | string | null,
+  duration?: number | string | null,
+  channel_id?: number | string | null,
+  webcast_mode?: string | number | null,
+  presenter_exit_url?: string | number | null,
+  end_time?: string | number | null,
+  scheduled_end_time?: string | number | null,
+  moderator_open_time?: string | number | null,
+  audience_open_time?: string | number | null,
+  first_admin_enter_time?: string | number | null,
+  manual_end_time?: string | number | null,
+  sub_url?: string | number | null,
+  dial_in_information?: JsonValue | null,
+  presenters?: JsonValue[] | null,
+  privacy?: string | number | null,
+  exit_url?: string | number | null,
+  enable_registration_email?: boolean | string | number | null,
+  enable_knock_to_enter?: boolean | string | number | null,
+  send_reminder_emails_to_presenters?: boolean | string | number | null,
+  show_reviews?: boolean | string | number | null,
+  enable_review_emails?: boolean | string | number | null,
+  can_view_poll_results?: boolean | string | number | null,
+  enable_ie_safari?: boolean | string | number | null,
+  enable_twitter?: boolean | string | number | null,
+  auto_invite_all_channel_members?: boolean | string | number | null,
+  recorded?: boolean | string | number | null,
+  registration_required_to_view_recording?: boolean | string | number | null,
+  who_can_watch_recording?: string | number | null,
+  show_handout_on_page?: boolean | string | number | null,
+  enable_new_interactive_experience?: boolean | string | number | null,
+  background_image_url?: string | number | null,
+  room_logo?: string | number | null,
+  webhook_url?: string | number | null,
+  enable_closed_caption?: boolean | string | number | null,
+  cc_original_language?: string | number | null,
+  cc_display_language?: string | number | null,
+  enable_breakout_rooms?: boolean | string | number | null,
+  enable_breakout_time?: boolean | string | number | null,
+  breakout_time_limit?: number | string | null,
+  breakout_mode?: string | number | null,
+  allow_breakout_mic?: boolean | string | number | null,
+  allow_breakout_cam?: boolean | string | number | null,
+  allow_breakout_screen?: boolean | string | number | null,
+  allow_breakout_whiteboard?: boolean | string | number | null,
+  allow_breakout_slide?: boolean | string | number | null,
+  main_room_return?: boolean | string | number | null,
+  unnassigned_attendee?: string | number | null,
+  unnassigned_presenter?: string | number | null,
+  breakout_room_total?: string | number | null,
+  time_zone?: string | number | null,
+  tags?: JsonValue[] | null,
+  auto_publish_time?: string | number | null,
+  auto_unpublish_time?: string | number | null,
+  last_publish_time?: string | number | null,
+  last_unpublish_time?: string | number | null,
+  is_recording_published?: boolean | string | number | null,
+  recording_url?: string | number | null,
+  recording_iframe?: string | number | null,
+  id: number | string,
+  title?: string | null,
+  conference_address?: string | null,
+  max_attendance?: number | string | null,
+  purpose?: string | null,
+  webinar_tags?: {
+    tag_api_name?: string | null
+  }[] | null,
+  start_time?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogins
+
+`channels.listLogins`
+
+List who signed in to a channel, newest first, and how many different people that were. Sign-ins with a remembered cookie or with single sign-on for one event are not in it. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listLogins({
+	channel_id: 'my-channel',
+	from: '2026-11-01',
+	to: '2026-11-12',
+	time_zone: 'America/New_York',
+	per_page: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `from` | `string` | No | The first day, read in time_zone. |
+| `to` | `string` | No | The last day, which counts whole, read in time_zone. |
+| `time_zone` | `string` | No | A name such as America/New_York or UTC. Without it the zone of your user counts. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 100 come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `unique_users` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `generated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  bmid?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  webinar_id?: number | string | null,
+  webinar_title?: string | null,
+  logged_in_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStats
+
+`channels.listStats`
+
+List the webinars of a channel with how many people registered, came live and watched the recording. Only future ones come back unless timing says otherwise. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listStats({ channel_url: 'my-channel', timing: 'past', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+| `timing` | `future \| all \| past` | No | Which webinars to list. The default is future, so past ones are missing without this. |
+| `sort_start_date` | `ascending \| descending` | No | Sort results DateTime. format: yyyy-mm-ddTHH:MM:SSZ ascending, descending. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Without it 50 come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `conferences` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conferences full type">
+
+```text
+{
+  conference_id?: number | string | null,
+  conference_name?: string | null,
+  created_at?: string | null,
+  stats?: {
+    total_registrations?: number | string | null,
+    total_live_attendees?: number | string | null,
+    total_on_demand_attendees?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubchannels
+
+`channels.listSubchannels`
+
+List the channels under a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listSubchannels({ channel_url: 'my-channel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  description?: string | number | null,
+  channel_hosts?: JsonValue[] | null,
+  channel_id: number | string,
+  channel_url?: string | null,
+  name?: string | null,
+  overview?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscribers
+
+`channels.listSubscribers`
+
+List the people who follow a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.channels.listSubscribers({ channel_id: 'c1d2e3f4a5b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  bmid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromList
+
+`channels.removeFromList`
+
+Take emails off the block list or the allow list of a channel. On an allow list, those people can then no longer register.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.removeFromList({
+	channel_id: 'c1d2e3f4a5b6',
+	body: { list_type: 'block_list', emails: 'test1@example.org, test2@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  list_type: block_list | allow_list,
+  emails: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeSubscriber
+
+`channels.removeSubscriber`
+
+Take a subscriber off a channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.channels.removeSubscriber({
+	channel_id: 'c1d2e3f4a5b6',
+	body: { email: 'john.doe@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | The channel_id, from channels.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

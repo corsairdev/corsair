@@ -1,0 +1,146 @@
+---
+title: "BigMarker plugin"
+sidebarTitle: "Overview"
+description: "Webinars and virtual events on BigMarker: sessions, registrations, attendance, recordings, presenters, polls and reports."
+---
+
+Use **BigMarker** through Corsair: one client, typed API calls.
+
+To get the key, sign in to BigMarker as an admin of the channel and open your settings, then API Keys. The page shows the key with its base URL. If that is not `https://www.bigmarker.com`, such as `https://web.bigmarker.com`, enter it as the base URL. Asking for a new key there stops the old one.
+
+BigMarker calls a webinar a conference, and the ID of a webinar is its `conference_id`.
+
+**Emails.** Registering someone emails them a confirmation and later reminders, unless they are turned off for the webinar with `registration_conf_emails`. `presenters.create` emails nobody unless you ask for it. `conferences.cancel` does not tell anyone: people who registered have to be told another way.
+
+**Personal links.** The `enter_url` of a registration and the links from `registrations.create` and `conferences.createEntryLink` let whoever has them into the room as that person.
+
+**Lists show future webinars** unless you ask for others: set `type` in `conferences.list` and `timing` in the lists of a channel.
+
+**Times.** Give a start time together with its `time_zone`, by the names BigMarker uses, such as `Eastern Time (US & Canada)`. Filters take Unix times in seconds, the email analytics in milliseconds.
+
+**Block and allow lists.** An allow list that is turned on keeps out everybody who is not on it.
+
+BigMarker allows 100 calls a minute. Its webhooks are not signed, so this plugin has no events. Links that sign someone in as an admin, and passwords, are left out.
+
+**What you get:**
+
+- 108 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bigmarker better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bigmarker better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bigmarker better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bigmarker better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bigmarker } from '@corsair-dev/bigmarker';
+
+export const corsair = createCorsair({
+	plugins: [
+		bigmarker(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the BigMarker credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bigmarker()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bigmarker',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List your channels**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bigmarker.api.channels.list({});
+```
+
+
+**Change the name, photo, title or bio of an admin**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bigmarker.api.admins.update({
+	admin_id: 'd1a2b3c4',
+	body: { first_name: 'John', last_name: 'Doe', bio: 'Hi! This is my bio.' },
+});
+```
+
+
+See the full list on the [API](/plugins/bigmarker/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bigmarker/api">
+    Every `bigmarker.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,343 @@
+---
+title: "BigMarker API: Polls"
+sidebarTitle: "Polls"
+description: "BigMarker API reference for Polls: 6 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`polls.create`
+
+Create a poll for a webinar. It waits until someone opens it with polls.setState or in the room. polls.update can put it on the landing page.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigmarker.api.polls.create({
+	body: {
+		conference_id: 'a1b2c3d4e5f6',
+		selection_method: 'single',
+		choices: ['option1', 'option2'],
+		question: 'question title',
+		set_display_question: true,
+		display_question: 'seperate question',
+		attendee_can_select_answer_number: '2',
+		allow_user_to_skip_poll: true,
+		display_as_slide_out: true,
+		attendee_can_view_poll_results: true,
+		show_in_recording_player: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question: string,
+  selection_method?: single | multi | score | short_answer,
+  choices?: string[],
+  set_display_question?: boolean,
+  display_question?: string,
+  attendee_can_select_answer_number?: number | string,
+  allow_user_to_skip_poll?: boolean,
+  display_as_slide_out?: boolean,
+  attendee_can_view_poll_results?: boolean,
+  show_in_recording_player?: boolean,
+  poll_close_time?: string,
+  conference_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `club_profile_id` | `number \| string \| null` | No | — |
+| `selection_method` | `string \| null` | No | — |
+| `question` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  id?: number | string | null,
+  choice?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`polls.delete`
+
+Delete a poll, with the answers it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.polls.delete({
+	body: { poll_id: 'q1a2b3c4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  poll_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteChoice
+
+`polls.deleteChoice`
+
+Delete an answer of a poll. BigMarker does not say what happens to the votes for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.polls.deleteChoice({
+	choice_id: 'o1a2b3c4',
+	body: { poll_id: 'q1a2b3c4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `choice_id` | `number \| string` | Yes | The id of the answer, from polls.create. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  poll_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setState
+
+`polls.setState`
+
+Open, close or reopen polls. Attendees see an open poll at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.polls.setState({
+	body: { poll_ids: 'q1a2b3c4', action: 'open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  poll_ids: string,
+  action: open | close | reopen,
+  conference_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`polls.update`
+
+Change a poll, or put it on the landing page of the webinar, where everybody can answer it. BigMarker does not say what new choices do to answers that were given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.polls.update({
+	body: {
+		poll_id: 'q1a2b3c4',
+		selection_method: 'single',
+		question: 'question title',
+		set_display_question: true,
+		display_question: 'seperate question',
+		attendee_can_select_answer_number: '2',
+		allow_answer_poll_on_landing_page: true,
+		allow_user_to_skip_poll: true,
+		display_as_slide_out: true,
+		attendee_can_view_poll_results: true,
+		show_in_recording_player: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question?: string,
+  selection_method?: single | multi | score | short_answer,
+  choices?: string[],
+  set_display_question?: boolean,
+  display_question?: string,
+  attendee_can_select_answer_number?: number | string,
+  allow_user_to_skip_poll?: boolean,
+  display_as_slide_out?: boolean,
+  attendee_can_view_poll_results?: boolean,
+  show_in_recording_player?: boolean,
+  poll_close_time?: string,
+  poll_id: number | string,
+  allow_answer_poll_on_landing_page?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `club_profile_id` | `number \| string \| null` | No | — |
+| `selection_method` | `string \| null` | No | — |
+| `question` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  id?: number | string | null,
+  choice?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChoice
+
+`polls.updateChoice`
+
+Change the text of an answer of a poll. BigMarker does not say what happens to the votes for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.polls.updateChoice({
+	choice_id: 'o1a2b3c4',
+	body: { poll_id: 'q1a2b3c4', choice_title: 'new choice content' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `choice_id` | `number \| string` | Yes | The id of the answer, from polls.create. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  poll_id: number | string,
+  choice_title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

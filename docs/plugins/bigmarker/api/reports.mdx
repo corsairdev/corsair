@@ -1,0 +1,1088 @@
+---
+title: "BigMarker API: Reports"
+sidebarTitle: "Reports"
+description: "BigMarker API reference for Reports: 19 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assessments
+
+`reports.assessments`
+
+List the results of the assessment of a webinar, with every answer. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.assessments({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  bmid?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  assessment_score?: number | string | null,
+  passed_assessment?: boolean | null,
+  assessment_attempts?: number | string | null,
+  assessment_response_time?: string | null,
+  qualified_for_assessment?: boolean | null,
+  assessment_responses?: {
+    question_id?: number | string | null,
+    question?: string | null,
+    answer?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attendanceMonitor
+
+`reports.attendanceMonitor`
+
+List when the attendance monitor asked someone, and when they clicked. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.attendanceMonitor({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  bmid?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  activity_type?: string | null,
+  time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attendees
+
+`reports.attendees`
+
+List who came to a webinar that is over, how long they stayed, and what they asked, answered and downloaded. Durations are in seconds. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.attendees({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `show_chat` | `boolean` | No | Also return their chat messages. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `attendees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  entered_at?: string | number | null,
+  leaved_at?: string | number | null,
+  total_duration?: string | number | null,
+  engaged_duration?: string | number | null,
+  chats_count?: number | string | null,
+  qas_count?: number | string | null,
+  polls_count?: number | string | null,
+  polls?: JsonValue[] | null,
+  questions?: JsonValue[] | null,
+  handouts?: JsonValue[] | null,
+  view_handout?: JsonValue[] | null,
+  download_handout?: JsonValue[] | null,
+  browser_name?: string | number | null,
+  browser_version?: number | string | null,
+  device_name?: string | number | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chats
+
+`reports.chats`
+
+List the chat messages of a webinar. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.chats({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `chats` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  bmid?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  chat?: string | null,
+  sendtime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dialIns
+
+`reports.dialIns`
+
+List who called in by phone, and for how long.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.dialIns({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  number_called?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  bmid?: string | null,
+  called_start_time?: string | null,
+  called_duration?: string | null,
+  role?: string | null
+}[] | {
+  number_called?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  bmid?: string | null,
+  called_start_time?: string | null,
+  called_duration?: string | null,
+  role?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enterExitLog
+
+`reports.enterExitLog`
+
+List when each live attendee came in and left. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.enterExitLog({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  bmid?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  activity_type?: string | null,
+  time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## handoutDownloads
+
+`reports.handoutDownloads`
+
+List who downloaded which handout, and how often.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.handoutDownloads({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  download?: string | null,
+  member_name?: string | null,
+  handout_name?: string | null
+}[] | {
+  email?: string | null,
+  download?: string | null,
+  member_name?: string | null,
+  handout_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## liveAttendees
+
+`reports.liveAttendees`
+
+List who came live, with their engagement. For live, recurring and evergreen webinars. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.liveAttendees({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  BMID?: string | null,
+  coupon?: string | null,
+  registration_date?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  active_consent?: string | null,
+  traffic_source?: string | null,
+  referral_domain?: string | null,
+  tracking_code?: string | null,
+  watched_on_demand?: string | null,
+  on_demand_duration?: string | null,
+  duration?: string | null,
+  engaged?: string | null,
+  chats?: number | string | null,
+  qa?: number | string | null,
+  polls?: number | string | null,
+  polls_info?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null,
+  rating?: number | string | null,
+  comment?: string | null,
+  banned?: string | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  recording_duration?: string | null,
+  enter_time?: string | null,
+  exit_time?: string | null,
+  OS?: string | null,
+  browser?: string | null,
+  downloaded?: number | string | null,
+  handout_name?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## noShows
+
+`reports.noShows`
+
+List who registered and did not come. For live, recurring and evergreen webinars. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.noShows({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  BMID?: string | null,
+  coupon?: string | null,
+  registration_date?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  active_consent?: string | null,
+  traffic_source?: string | null,
+  referral_domain?: string | null,
+  tracking_code?: string | null,
+  watched_on_demand?: string | null,
+  on_demand_duration?: string | null,
+  duration?: string | null,
+  engaged?: string | null,
+  chats?: number | string | null,
+  qa?: number | string | null,
+  polls?: number | string | null,
+  polls_info?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null,
+  rating?: number | string | null,
+  comment?: string | null,
+  banned?: string | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  recording_duration?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## offers
+
+`reports.offers`
+
+List the offers of a webinar with who clicked them.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.offers({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cta_pop_up_count` | `number \| string \| null` | No | — |
+| `cta_pop_up_clicked_count` | `number \| string \| null` | No | — |
+| `cta_pop_up_clicked_rate` | `number \| string \| null` | No | — |
+| `offers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  id?: number | string | null,
+  offer_name?: string | null,
+  offer_data?: {
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    bmid?: string | null,
+    email?: string | null,
+    source?: string | null,
+    time?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## onDemandAttendees
+
+`reports.onDemandAttendees`
+
+List who watched the recording, with their engagement. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.onDemandAttendees({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `registration_range_start` | `string` | No | Filter attendees who registered on or after this date/time. Example: 2025-01-01T00:00:00Z. |
+| `registration_range_end` | `string` | No | Filter attendees who registered on or before this date/time. Example: 2025-01-31T23:59:59Z. |
+| `certificate_qualification_range_start` | `string` | No | Filter attendees who earned their certificate on or after this date/time. Example: 2025-01-01T00:00:00Z. |
+| `certificate_qualification_range_end` | `string` | No | Filter attendees who earned their certificate on or before this date/time. Example: 2025-01-31T23:59:59Z. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  BMID?: string | null,
+  coupon?: string | null,
+  registration_date?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  active_consent?: string | null,
+  traffic_source?: string | null,
+  referral_domain?: string | null,
+  tracking_code?: string | null,
+  duration?: string | null,
+  engaged?: string | null,
+  chats?: number | string | null,
+  qa?: number | string | null,
+  polls?: number | string | null,
+  polls_info?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null,
+  rating?: number | string | null,
+  comment?: string | null,
+  banned?: string | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  recording_duration?: string | null,
+  enter_time?: string | null,
+  exit_time?: string | null,
+  OS?: string | null,
+  browser?: string | null,
+  downloaded?: number | string | null,
+  handout_name?: string[] | null,
+  watched?: string | null,
+  view_start_time?: string | null,
+  on_demand_duration?: string | null,
+  live_duration?: JsonValue | null,
+  qualified_for_certificates?: {
+    certificate_id?: number | string | null,
+    certificate_title?: string | null,
+    qualified_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## polls
+
+`reports.polls`
+
+List the polls of a webinar with who answered what.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.polls({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poll_count` | `number \| string \| null` | No | — |
+| `poll_response_rate` | `number \| string \| null` | No | — |
+| `polls` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="polls full type">
+
+```text
+{
+  id?: number | string | null,
+  question?: string | null,
+  poll_responses?: {
+    fist_name?: string | null,
+    last_name?: string | null,
+    bmid?: string | null,
+    email?: string | null,
+    choice?: string | null,
+    time?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## presenterEngagement
+
+`reports.presenterEngagement`
+
+List what the presenters did in a webinar: chats, handouts, questions and when they came and left.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.presenterEngagement({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  bmid?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  engaged?: number | string | null,
+  chat_count?: number | string | null,
+  handout_count?: number | string | null,
+  qa_posted_count?: number | string | null,
+  qa_responded_count?: number | string | null,
+  enter_exit_log?: {
+    bmid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    activity_type?: string | null,
+    time?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## questions
+
+`reports.questions`
+
+List the questions people asked in a webinar, with the answers. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.questions({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `q_and_a` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="q_and_a full type">
+
+```text
+{
+  bmid?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  q_and_a?: string | null,
+  sendtime?: string | null,
+  responses?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions
+
+`reports.reactions`
+
+List the emoji people sent during a webinar. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.reactions({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `reactions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  bmid?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  emoji?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`reports.refresh`
+
+Have BigMarker work out the analytics of a webinar again. It goes on in the background, so read the reports some minutes later.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigmarker.api.reports.refresh({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## registrations
+
+`reports.registrations`
+
+List the registrations of a webinar with source, country and attendance. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.registrations({ conference_id: 'a1b2c3d4e5f6', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `watched_on_demand` | `boolean` | No | Only people who watched the recording. |
+| `attended_live` | `boolean` | No | Only people who came live. |
+| `current_page` | `number` | No | Which page to return. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  BMID?: string | null,
+  coupon?: string | null,
+  registration_date?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  active_consent?: string | null,
+  traffic_source?: string | null,
+  referral_domain?: string | null,
+  tracking_code?: string | null,
+  watched_on_demand?: string | null,
+  on_demand_duration?: string | null,
+  duration?: string | null,
+  engaged?: string | null,
+  chats?: number | string | null,
+  qa?: number | string | null,
+  polls?: number | string | null,
+  polls_info?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null,
+  rating?: number | string | null,
+  comment?: string | null,
+  banned?: string | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  recording_duration?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`reports.summary`
+
+Read how many minutes were watched live, and who made the webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.summary({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_live_minutes_watched` | `number \| string \| null` | No | — |
+| `creator_name` | `string \| null` | No | — |
+| `creator_email` | `string \| null` | No | — |
+| `webinar_created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## survey
+
+`reports.survey`
+
+List the answers to the survey of a webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.reports.survey({ conference_id: 'a1b2c3d4e5f6', created_since: 1687759589 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `created_since` | `number \| string` | No | Only answers since then, in seconds. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  question_id?: number | string | null,
+  question_title?: string | null,
+  answer_type?: string | null,
+  choice_type?: string | null,
+  responses?: {
+    review_response?: string | null,
+    review?: {
+      created_at?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+}[] | {
+  question_id?: number | string | null,
+  question_title?: string | null,
+  answer_type?: string | null,
+  choice_type?: string | null,
+  responses?: {
+    review_response?: string | null,
+    review?: {
+      created_at?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,207 @@
+---
+title: "BigMarker API: Admins"
+sidebarTitle: "Admins"
+description: "BigMarker API reference for Admins: 4 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`admins.create`
+
+Give someone full admin rights on a channel: they can change and delete its webinars and see all registrations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.admins.create({
+	body: {
+		channel_id: 'c1d2e3f4a5b6',
+		email: 'email@example.org',
+		first_name: 'John',
+		last_name: 'Doe',
+		bio: 'Hi! This is my bio.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: number | string,
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  photo_url?: string,
+  title?: string,
+  bio?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_id` | `number \| string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `bmid` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`admins.delete`
+
+Take the admin rights on a channel from someone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.admins.delete({
+	body: { admin_id: 'd1a2b3c4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  admin_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`admins.list`
+
+List the admins of a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.admins.list({ channel_url: 'my-channel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_url` | `number \| string` | Yes | The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  admin_id: number | string,
+  first_name?: string | null,
+  last_name?: string | null,
+  bio?: string | null,
+  title?: string | null,
+  status?: string | null,
+  bmid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`admins.update`
+
+Change the name, photo, title or bio of an admin. People see them at once on the pages of the channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigmarker.api.admins.update({
+	admin_id: 'd1a2b3c4',
+	body: { first_name: 'John', last_name: 'Doe', bio: 'Hi! This is my bio.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_id` | `number \| string` | Yes | From admins.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  photo_url?: string | delete,
+  title?: string,
+  bio?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_id` | `number \| string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `bmid` | `string \| null` | No | — |
+
+
+
+---
+

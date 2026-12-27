@@ -1,0 +1,620 @@
+displayName: BigMarker
+domain: bigmarker.com
+description: 'Webinars and virtual events on BigMarker: sessions, registrations, attendance, recordings, presenters, polls and reports.'
+category: marketing
+docsUrl: https://docs.bigmarker.com/
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+    base_url:
+      label: Base URL, if BigMarker shows another one beside the key
+      placeholder: https://www.bigmarker.com
+  check:
+    op: channels.list
+overviewNote: 'To get the key, sign in to BigMarker as an admin of the channel and open your settings, then API Keys. The page shows the key with its base URL. If that is not
+  `https://www.bigmarker.com`, such as `https://web.bigmarker.com`, enter it as the base URL. Asking for a new key there stops the old one.
+
+
+  BigMarker calls a webinar a conference, and the ID of a webinar is its `conference_id`.
+
+
+  **Emails.** Registering someone emails them a confirmation and later reminders, unless they are turned off for the webinar with `registration_conf_emails`. `presenters.create`
+  emails nobody unless you ask for it. `conferences.cancel` does not tell anyone: people who registered have to be told another way.
+
+
+  **Personal links.** The `enter_url` of a registration and the links from `registrations.create` and `conferences.createEntryLink` let whoever has them into the room as that
+  person.
+
+
+  **Lists show future webinars** unless you ask for others: set `type` in `conferences.list` and `timing` in the lists of a channel.
+
+
+  **Times.** Give a start time together with its `time_zone`, by the names BigMarker uses, such as `Eastern Time (US & Canada)`. Filters take Unix times in seconds, the email
+  analytics in milliseconds.
+
+
+  **Block and allow lists.** An allow list that is turned on keeps out everybody who is not on it.
+
+
+  BigMarker allows 100 calls a minute. Its webhooks are not signed, so this plugin has no events. Links that sign someone in as an admin, and passwords, are left out.'
+examples:
+  read:
+    path: channels.list
+    title: List your channels
+    args: {}
+  write:
+    path: admins.update
+    title: Change the name, photo, title or bio of an admin
+    args:
+      admin_id: d1a2b3c4
+      body:
+        first_name: John
+        last_name: Doe
+        bio: Hi! This is my bio.
+apiExamples:
+  channels.get:
+    args:
+      channel_id: c1d2e3f4a5b6
+  channels.listSubchannels:
+    args:
+      channel_url: my-channel
+  channels.listConferences:
+    args:
+      channel_url: my-channel
+      timing: all
+      page: 1
+  channels.listStats:
+    args:
+      channel_url: my-channel
+      timing: past
+      page: 1
+  channels.listAuditLogs:
+    args:
+      channel_id: my-channel
+      page: 1
+      show_admin_logins: true
+  channels.listLogins:
+    args:
+      channel_id: my-channel
+      from: '2026-11-01'
+      to: '2026-11-12'
+      time_zone: America/New_York
+      per_page: 100
+  channels.listSubscribers:
+    args:
+      channel_id: c1d2e3f4a5b6
+  channels.listBlocked:
+    args:
+      channel_id: c1d2e3f4a5b6
+      list_type: block_list
+  channels.createSubchannel:
+    args:
+      body:
+        master_channel_id: c1d2e3f4a5b6
+        channel_name: Product news
+        channel_url: product-news
+        organizer_email: john.doe@example.org
+        organizer_first_name: John
+        organizer_last_name: Doe
+  channels.deleteSubchannel:
+    args:
+      channel_url: subchannel1_url
+      parent_channel_url: my-channel
+  channels.addSubscriber:
+    args:
+      channel_id: c1d2e3f4a5b6
+      body:
+        first_name: John
+        last_name: Doe
+        email: john.doe@example.org
+  channels.removeSubscriber:
+    args:
+      channel_id: c1d2e3f4a5b6
+      body:
+        email: john.doe@example.org
+  channels.deletePersonData:
+    args:
+      channel_url: my-channel
+      email: john.doe@example.org
+  channels.addToList:
+    args:
+      channel_id: c1d2e3f4a5b6
+      body:
+        list_type: block_list
+        emails: test1@example.org, test2@example.org
+  channels.removeFromList:
+    args:
+      channel_id: c1d2e3f4a5b6
+      body:
+        list_type: block_list
+        emails: test1@example.org, test2@example.org
+  admins.list:
+    args:
+      channel_url: my-channel
+  admins.create:
+    args:
+      body:
+        channel_id: c1d2e3f4a5b6
+        email: email@example.org
+        first_name: John
+        last_name: Doe
+        bio: Hi! This is my bio.
+  admins.update:
+    args:
+      admin_id: d1a2b3c4
+      body:
+        first_name: John
+        last_name: Doe
+        bio: Hi! This is my bio.
+  admins.delete:
+    args:
+      body:
+        admin_id: d1a2b3c4
+  conferences.list:
+    args:
+      type: all
+      page: 1
+  conferences.get:
+    args:
+      conference_id: a1b2c3d4e5f6
+  conferences.search:
+    args:
+      body:
+        title: Lead Generation
+        start_time: '1548284400'
+        end_time: '1548291480'
+  conferences.listSessions:
+    args:
+      conference_id: a1b2c3d4e5f6
+      page: 1
+  conferences.listRecurring:
+    args:
+      conference_id: a1b2c3d4e5f6
+      start_time: 1548284400
+      end_time: 1550962800
+  conferences.listCustomFields:
+    args:
+      conference_id: a1b2c3d4e5f6
+  conferences.getIntegrationSettings:
+    args:
+      conference_id: a1b2c3d4e5f6
+      integration_type: salesforce
+  conferences.listPresenterActivity:
+    args:
+      conference_id: a1b2c3d4e5f6
+  conferences.create:
+    args:
+      body:
+        channel_id: c1d2e3f4a5b6
+        title: This is your conference title
+        privacy: private
+        schedule_type: one_time
+        start_time: 2027-01-20 15:00
+        time_zone: Central Time (US & Canada)
+        duration_minutes: 60
+        registration_conf_emails: true
+  conferences.update:
+    args:
+      conference_id: a1b2c3d4e5f6
+      body:
+        title: Lead Generation 101
+        purpose: How to generate leads with great content
+  conferences.setWebhooks:
+    args:
+      conference_id: a1b2c3d4e5f6
+      body:
+        enable_new_reg_webhook: true
+        new_reg_webhook_url: https://hooks.acme.test/bigmarker
+  conferences.cancel:
+    args:
+      conference_id: a1b2c3d4e5f6
+  conferences.delete:
+    args:
+      conference_id: a1b2c3d4e5f6
+  conferences.createEntryLink:
+    args:
+      body:
+        id: a1b2c3d4e5f6
+        attendee_name: John Doe
+        attendee_email: email@example.org
+        role: attendee
+  files.add:
+    args:
+      conference_id: a1b2c3d4e5f6
+      body:
+        file_url: https://files.acme.test/slides.pdf
+        autoplay: false
+  files.delete:
+    args:
+      conference_id: a1b2c3d4e5f6
+      file_id: f1a2b3c4
+  handouts.create:
+    args:
+      conference_id: a1b2c3d4e5f6
+      body:
+        handout_url: https://somesite/sample.pdf
+        title: Your title
+  handouts.list:
+    args:
+      conference_id: a1b2c3d4e5f6
+  handouts.update:
+    args:
+      handout_id: h1a2b3c4
+      body:
+        title: New title
+  handouts.delete:
+    args:
+      handout_id: h1a2b3c4
+  recordings.getStatus:
+    args:
+      conference_id: a1b2c3d4e5f6
+      include_speech_transcript: true
+  recordings.publish:
+    args:
+      conference_id: a1b2c3d4e5f6
+  recordings.unpublish:
+    args:
+      conference_id: a1b2c3d4e5f6
+  recordings.listViews:
+    args:
+      conference_id: a1b2c3d4e5f6
+  series.create:
+    args:
+      body:
+        channel_id: xxxxxxxxx
+        title: series title
+        series_format: course
+        event_start_time: 2021-04-06 18:00
+        event_end_time: 2021-04-07 18:00
+        time_zone: Beijing
+  series.update:
+    args:
+      body:
+        id: series_id
+        title: series title
+        series_format: summit
+  series.addSessions:
+    args:
+      body:
+        session_ids: xxxxxxxx,xxxxxxx
+        series_id: xxxxxxx
+  series.removeSessions:
+    args:
+      body:
+        session_ids: xxxxxxxx
+  registrations.list:
+    args:
+      conference_id: a1b2c3d4e5f6
+      page: 1
+      per_page: 25
+  registrations.listWithFields:
+    args:
+      conference_id: a1b2c3d4e5f6
+      page: 1
+      include_all_status: true
+  registrations.listCheckedIn:
+    args:
+      conference_id: a1b2c3d4e5f6
+      page: 1
+  registrations.listForChannel:
+    args:
+      channel_url: my-channel
+      page: 1
+  registrations.listConferences:
+    args:
+      channel_id: c1d2e3f4a5b6
+      email: john.doe@example.org
+  registrations.getStatus:
+    args:
+      conference_id: a1b2c3d4e5f6
+      email: john.doe@example.org
+  registrations.create:
+    args:
+      id: a1b2c3d4e5f6
+      email: emailaddress@example.org
+      first_name: John
+      last_name: Doe
+      utm_bmcr_source: XXXXXXX
+      custom_fields:
+        a924c219b209: ttt
+        5ebe01d737ca: aaaa
+  registrations.createOrUpdate:
+    args:
+      id: a1b2c3d4e5f6
+      email: emailaddress@example.org
+      first_name: John
+      last_name: Doe
+      utm_bmcr_source: XXXXXXX
+      custom_fields:
+        a924c219b209: ttt
+        5ebe01d737ca: aaaa
+  registrations.delete:
+    args:
+      id: a1b2c3d4e5f6
+      email: email@example.org
+  registrations.cancel:
+    args:
+      id: a1b2c3d4e5f6
+      email: someone@example.com
+  registrations.setWaitlistStatus:
+    args:
+      conference_id: a1b2c3d4e5f6
+      status: accepted
+      email: someone@example.com
+  registrations.checkIn:
+    args:
+      conference_id: a1b2c3d4e5f6
+      body:
+        bmid: xx48aaa27bbb
+  registrations.undoCheckIn:
+    args:
+      conference_id: a1b2c3d4e5f6
+      body:
+        bmid: xx48aaa27bbb
+  registrationLists.list:
+    args:
+      conference_id: a1b2c3d4e5f6
+      list_type: allow_list
+  registrationLists.add:
+    args:
+      conference_id: a1b2c3d4e5f6
+      emails:
+      - test@example.org
+      - test1@example.org
+      - test2@example.org
+      - test3@example.org
+      list_type: allow_list
+  registrationLists.remove:
+    args:
+      conference_id: a1b2c3d4e5f6
+      emails:
+      - test@example.org
+      - test1@example.org
+      - test2@example.org
+      - test3@example.org
+      list_type: allow_list
+  registrationLists.enable:
+    args:
+      conference_id: a1b2c3d4e5f6
+      list_type: allow_list
+  presenters.create:
+    args:
+      body:
+        conference_id: a1b2c3d4e5f6
+        presenter_email: jane.doe@example.org
+        name: Jane Doe
+        enable_individual: true
+        allow_to_share_screen: true
+        allow_to_manage_files_slides: false
+        allow_to_manage_video_playback: false
+        allow_to_manage_audio_playback: false
+        allow_to_manage_content_navigation_tab: false
+        allow_to_share_camera: false
+        allow_to_share_microphone: false
+        allow_to_manage_secondary_camera: false
+        allow_to_enable_realtime_preview: false
+        allow_to_mute_attendees: false
+        allow_to_start_webinar: false
+        allow_to_end_webinar: false
+        allow_to_report_download: false
+        allow_to_custom_landing_page: false
+  presenters.list:
+    args:
+      conference_id: a1b2c3d4e5f6
+  presenters.listConferences:
+    args:
+      member_id: p1a2b3c4
+      channel_id: c1d2e3f4a5b6
+  presenters.update:
+    args:
+      presenter_id: p1a2b3c4
+      body:
+        title: Head of Growth
+        bio: Runs the monthly demo.
+        instagram: ''
+  presenters.setRights:
+    args:
+      presenter_id: p1a2b3c4
+      body:
+        enable_individual: true
+        allow_to_share_screen: true
+        allow_to_manage_files_slides: false
+        allow_to_manage_video_playback: false
+        allow_to_manage_audio_playback: false
+        allow_to_manage_content_navigation_tab: false
+        allow_to_share_camera: false
+        allow_to_share_microphone: false
+        allow_to_manage_secondary_camera: false
+        allow_to_enable_realtime_preview: false
+        allow_to_mute_attendees: false
+        allow_to_start_webinar: false
+        allow_to_end_webinar: false
+        allow_to_report_download: false
+        allow_to_custom_landing_page: false
+  presenters.delete:
+    args:
+      presenter_id: p1a2b3c4
+  polls.create:
+    args:
+      body:
+        conference_id: a1b2c3d4e5f6
+        selection_method: single
+        choices:
+        - option1
+        - option2
+        question: question title
+        set_display_question: true
+        display_question: seperate question
+        attendee_can_select_answer_number: '2'
+        allow_user_to_skip_poll: true
+        display_as_slide_out: true
+        attendee_can_view_poll_results: true
+        show_in_recording_player: true
+  polls.update:
+    args:
+      body:
+        poll_id: q1a2b3c4
+        selection_method: single
+        question: question title
+        set_display_question: true
+        display_question: seperate question
+        attendee_can_select_answer_number: '2'
+        allow_answer_poll_on_landing_page: true
+        allow_user_to_skip_poll: true
+        display_as_slide_out: true
+        attendee_can_view_poll_results: true
+        show_in_recording_player: true
+  polls.setState:
+    args:
+      body:
+        poll_ids: q1a2b3c4
+        action: open
+  polls.delete:
+    args:
+      body:
+        poll_id: q1a2b3c4
+  polls.updateChoice:
+    args:
+      choice_id: o1a2b3c4
+      body:
+        poll_id: q1a2b3c4
+        choice_title: new choice content
+  polls.deleteChoice:
+    args:
+      choice_id: o1a2b3c4
+      body:
+        poll_id: q1a2b3c4
+  categories.create:
+    args:
+      body:
+        channel_id: your_channel_id
+        category_name: category_name
+  categories.delete:
+    args:
+      body:
+        channel_id: your_channel_id
+        category_name: category_name
+  categories.addConference:
+    args:
+      body:
+        channel_id: your_channel_id
+        category_name: category_name
+        conference_id: xxx
+  categories.removeConference:
+    args:
+      body:
+        channel_id: your_channel_id
+        category_name: category_name
+        conference_id: xxx
+  meetingSpaces.create:
+    args:
+      body:
+        channel_id: c1d2e3f4a5b6
+        title: This is your meeting space title
+        url: acme-team
+        knock_to_enter: Closed
+  meetingSpaces.get:
+    args:
+      meeting_space_id: m1a2b3c4
+  meetingSpaces.update:
+    args:
+      meeting_space_id: m1a2b3c4
+      body:
+        title: This is your meeting space title
+        url: acme-team
+        knock_to_enter: Closed
+  automations.list:
+    args:
+      conference_id: a1b2c3d4e5f6
+  automations.createAttendanceMonitor:
+    args:
+      body:
+        id: a1b2c3d4e5f6
+        monitor_state: enable
+        hour: 1
+        min: 20
+        sec: 10
+        after_before: after
+  reports.attendees:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.registrations:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.liveAttendees:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.noShows:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.onDemandAttendees:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.chats:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.questions:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.summary:
+    args:
+      conference_id: a1b2c3d4e5f6
+  reports.enterExitLog:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.presenterEngagement:
+    args:
+      conference_id: a1b2c3d4e5f6
+  reports.attendanceMonitor:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.polls:
+    args:
+      conference_id: a1b2c3d4e5f6
+  reports.offers:
+    args:
+      conference_id: a1b2c3d4e5f6
+  reports.reactions:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.assessments:
+    args:
+      conference_id: a1b2c3d4e5f6
+      current_page: 1
+  reports.handoutDownloads:
+    args:
+      conference_id: a1b2c3d4e5f6
+  reports.dialIns:
+    args:
+      conference_id: a1b2c3d4e5f6
+  reports.survey:
+    args:
+      conference_id: a1b2c3d4e5f6
+      created_since: 1687759589
+  reports.refresh:
+    args:
+      conference_id: a1b2c3d4e5f6
+  emails.getAnalytics:
+    args:
+      custom_email_id: e1a2b3c4
+      action_type: all
+      current_page: 1
+  emails.listSuppressed:
+    args:
+      custom_email_id: e1a2b3c4
+  emails.getStatistics:
+    args:
+      conference_id: a1b2c3d4e5f6
