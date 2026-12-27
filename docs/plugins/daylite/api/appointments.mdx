@@ -1,0 +1,959 @@
+---
+title: "Daylite API: Appointments"
+sidebarTitle: "Appointments"
+description: "Daylite API reference for Appointments: 7 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeInvitations
+
+`appointments.changeInvitations`
+
+Invite people to an appointment, or take them off it. Users who are invited are notified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.appointments.changeInvitations({
+	id: 1000,
+	body: {
+		invitations: {
+			add: [{ invitee: '/v1/users/1000' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/appointments/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invitations: {
+    add?: {
+      invitee: string,
+      status?: unsent | pending | accepted | declined,
+      note?: string
+    }[],
+    remove?: {
+      invitee: string,
+      status?: unsent | pending | accepted | declined,
+      note?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`appointments.create`
+
+Put an appointment in the calendar. Nobody is invited: use appointments.changeInvitations for that. Give utc_start and utc_end, or local_start and local_end with a timezone. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.appointments.create({
+	body: {
+		subject: 'Project kickoff',
+		timezone: 'America/Toronto',
+		local_start: '2025-04-10T09:15:00',
+		local_end: '2025-04-10T10:15:00',
+		type: 'meeting',
+		resources: ['/v1/resources/1000'],
+		contacts: [{ contact: '/v1/contacts/2000' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  location?: string,
+  details?: string,
+  category?: string | null,
+  keywords?: string[],
+  type?: appointment | event | outbound_call | inbound_call | chat | vacation | meeting | video,
+  status?: other | tentative | confirmed | postponed | completed | cancelled,
+  all_day?: boolean,
+  show_as?: busy | free,
+  timezone?: string,
+  utc_start?: string,
+  utc_end?: string,
+  local_start?: string,
+  local_end?: string,
+  resources?: string[],
+  contacts?: {
+    contact: string
+  }[],
+  companies?: {
+    company: string
+  }[],
+  opportunities?: {
+    opportunity: string
+  }[],
+  projects?: {
+    project: string
+  }[],
+  tasks?: {
+    task: string
+  }[],
+  groups?: {
+    group: string
+  }[],
+  notes?: {
+    note: string
+  }[],
+  forms?: {
+    form: string
+  }[],
+  email_messages?: {
+    email_message: string
+  }[],
+  owner?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`appointments.delete`
+
+Move an appointment to the trash. Called again on one that is in the trash, it deletes it for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.appointments.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/appointments/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`appointments.get`
+
+Read one appointment. Daylite leaves empty fields out.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.appointments.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/appointments/1000. |
+| `short_mode` | `boolean` | No | Return a smaller version of the record that leaves out lists and linked records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+| `local_start` | `string \| null` | No | — |
+| `local_end` | `string \| null` | No | — |
+| `utc_start` | `string \| null` | No | — |
+| `utc_end` | `string \| null` | No | — |
+| `show_as` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `resources` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `invitations` | `object[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+| `modify_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+{
+  invitee?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contact?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  project?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List all appointments with their address and name. In a big database appointments.search is faster.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_trash` | `boolean` | No | Set to `true` to include appointments that are in the trash. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  subject?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`appointments.search`
+
+Find appointments by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.appointments.search({
+	body: {
+		utc_start: {
+			in_range: ['2026-04-06T00:00:00Z', '2026-04-13T00:00:00Z'],
+		},
+	},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records, 10 on a page unless you set limit. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  location?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  type?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[]
+  },
+  status?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[]
+  },
+  utc_start?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  utc_end?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  category?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  keywords?: {
+    equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    ends_with?: string,
+    contains?: string,
+    any?: string[]
+  },
+  invitations?: {
+    any?: Record<string, JsonValue>,
+    not_any?: Record<string, JsonValue>,
+    blank?: true,
+    not_blank?: true
+  },
+  resources?: {
+    any?: Record<string, JsonValue>
+  },
+  contacts?: {
+    any?: Record<string, JsonValue>
+  },
+  companies?: {
+    any?: Record<string, JsonValue>
+  },
+  opportunities?: {
+    any?: Record<string, JsonValue>
+  },
+  projects?: {
+    any?: Record<string, JsonValue>
+  },
+  tasks?: {
+    any?: Record<string, JsonValue>
+  },
+  groups?: {
+    any?: Record<string, JsonValue>
+  },
+  notes?: {
+    any?: Record<string, JsonValue>
+  },
+  forms?: {
+    any?: Record<string, JsonValue>
+  },
+  email_messages?: {
+    any?: Record<string, JsonValue>
+  },
+  appointment?: {
+    equal?: string,
+    not_equal?: string
+  },
+  appointment_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  creator?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  subject?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  location?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  type?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[]
+  },
+  status?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[]
+  },
+  utc_start?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  utc_end?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  category?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  keywords?: {
+    equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    ends_with?: string,
+    contains?: string,
+    any?: string[]
+  },
+  invitations?: {
+    any?: Record<string, JsonValue>,
+    not_any?: Record<string, JsonValue>,
+    blank?: true,
+    not_blank?: true
+  },
+  resources?: {
+    any?: Record<string, JsonValue>
+  },
+  contacts?: {
+    any?: Record<string, JsonValue>
+  },
+  companies?: {
+    any?: Record<string, JsonValue>
+  },
+  opportunities?: {
+    any?: Record<string, JsonValue>
+  },
+  projects?: {
+    any?: Record<string, JsonValue>
+  },
+  tasks?: {
+    any?: Record<string, JsonValue>
+  },
+  groups?: {
+    any?: Record<string, JsonValue>
+  },
+  notes?: {
+    any?: Record<string, JsonValue>
+  },
+  forms?: {
+    any?: Record<string, JsonValue>
+  },
+  email_messages?: {
+    any?: Record<string, JsonValue>
+  },
+  appointment?: {
+    equal?: string,
+    not_equal?: string
+  },
+  appointment_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  creator?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  subject?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+Change an appointment. Fields you leave out stay. Lists take add and remove. The people who are invited are not changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.appointments.update({
+	id: 1000,
+	body: { location: 'Boardroom' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/appointments/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  location?: string,
+  details?: string,
+  category?: string | null,
+  keywords?: {
+    add?: string[],
+    remove?: string[]
+  },
+  type?: appointment | event | outbound_call | inbound_call | chat | vacation | meeting | video,
+  status?: other | tentative | confirmed | postponed | completed | cancelled,
+  all_day?: boolean,
+  show_as?: busy | free,
+  timezone?: string,
+  utc_start?: string,
+  utc_end?: string,
+  local_start?: string,
+  local_end?: string,
+  resources?: {
+    add?: string[],
+    remove?: string[]
+  },
+  contacts?: {
+    add?: {
+      contact: string
+    }[],
+    remove?: {
+      contact: string
+    }[]
+  },
+  companies?: {
+    add?: {
+      company: string
+    }[],
+    remove?: {
+      company: string
+    }[]
+  },
+  opportunities?: {
+    add?: {
+      opportunity: string
+    }[],
+    remove?: {
+      opportunity: string
+    }[]
+  },
+  projects?: {
+    add?: {
+      project: string
+    }[],
+    remove?: {
+      project: string
+    }[]
+  },
+  tasks?: {
+    add?: {
+      task: string
+    }[],
+    remove?: {
+      task: string
+    }[]
+  },
+  groups?: {
+    add?: {
+      group: string
+    }[],
+    remove?: {
+      group: string
+    }[]
+  },
+  notes?: {
+    add?: {
+      note: string
+    }[],
+    remove?: {
+      note: string
+    }[]
+  },
+  forms?: {
+    add?: {
+      form: string
+    }[],
+    remove?: {
+      form: string
+    }[]
+  },
+  email_messages?: {
+    add?: {
+      email_message: string
+    }[],
+    remove?: {
+      email_message: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

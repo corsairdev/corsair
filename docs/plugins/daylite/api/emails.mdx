@@ -1,0 +1,914 @@
+---
+title: "Daylite API: Emails"
+sidebarTitle: "Emails"
+description: "Daylite API reference for Emails: 10 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emails.create`
+
+File an email that was sent or received elsewhere. Nothing is sent. Add its text with emails.setBody. Daylite does not notice when the same email is filed twice. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.emails.create({
+	body: {
+		message_id: '<CAF5678@mail.example.com>',
+		from: 'Jane Smith <jane@example.com>',
+		to: 'bob@example.com, Sam Lee <sam@example.com>',
+		subject: 'Re: Proposal',
+		date: '2025-03-04T17:40:00Z',
+		contacts: [{ contact: '/v1/contacts/1000' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message_id: number | string,
+  subject?: string,
+  from: string,
+  to?: string,
+  cc?: string,
+  bcc?: string,
+  date?: string,
+  parent_message_id?: number | string,
+  category?: string | null,
+  keywords?: string[],
+  appointments?: {
+    appointment: string
+  }[],
+  contacts?: {
+    contact: string
+  }[],
+  companies?: {
+    company: string
+  }[],
+  opportunities?: {
+    opportunity: string
+  }[],
+  projects?: {
+    project: string
+  }[],
+  tasks?: {
+    task: string
+  }[],
+  groups?: {
+    group: string
+  }[],
+  notes?: {
+    note: string
+  }[],
+  forms?: {
+    form: string
+  }[],
+  owner?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`emails.delete`
+
+Move an email to the trash. Called again on one that is in the trash, it deletes it for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.emails.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/emails/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`emails.get`
+
+Read one email. Daylite leaves empty fields out.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.emails.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/emails/1000. |
+| `short_mode` | `boolean` | No | Return a smaller version of the record that leaves out lists and linked records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `parent_message_id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message_id` | `number \| string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string[] \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `opportunities` | `object[] \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+| `modify_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="opportunities full type">
+
+```text
+{
+  opportunity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBody
+
+`emails.getBody`
+
+Read the text of an email, as HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.emails.getBody({ id: 4005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/emails/1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | Yes | — |
+
+
+
+---
+
+## getTotals
+
+`emails.getTotals`
+
+Read how many emails there are and how big their texts are together, in bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.emails.getTotals({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `body_size_estimate` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List all emails with their address and name. In a big database emails.search is faster.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_trash` | `boolean` | No | Set to `true` to include emails that are in the trash. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  subject?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`emails.search`
+
+Find emails by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.emails.search({
+	body: {
+		subject: { contains: 'Proposal' },
+	},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records, 10 on a page unless you set limit. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  message_id?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  category?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  keywords?: {
+    equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    ends_with?: string,
+    contains?: string,
+    any?: string[]
+  },
+  appointments?: {
+    any?: Record<string, JsonValue>
+  },
+  contacts?: {
+    any?: Record<string, JsonValue>
+  },
+  companies?: {
+    any?: Record<string, JsonValue>
+  },
+  opportunities?: {
+    any?: Record<string, JsonValue>
+  },
+  projects?: {
+    any?: Record<string, JsonValue>
+  },
+  tasks?: {
+    any?: Record<string, JsonValue>
+  },
+  groups?: {
+    any?: Record<string, JsonValue>
+  },
+  notes?: {
+    any?: Record<string, JsonValue>
+  },
+  forms?: {
+    any?: Record<string, JsonValue>
+  },
+  email_message?: {
+    equal?: string,
+    not_equal?: string
+  },
+  email_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  creator?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  subject?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  message_id?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  category?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  keywords?: {
+    equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    ends_with?: string,
+    contains?: string,
+    any?: string[]
+  },
+  appointments?: {
+    any?: Record<string, JsonValue>
+  },
+  contacts?: {
+    any?: Record<string, JsonValue>
+  },
+  companies?: {
+    any?: Record<string, JsonValue>
+  },
+  opportunities?: {
+    any?: Record<string, JsonValue>
+  },
+  projects?: {
+    any?: Record<string, JsonValue>
+  },
+  tasks?: {
+    any?: Record<string, JsonValue>
+  },
+  groups?: {
+    any?: Record<string, JsonValue>
+  },
+  notes?: {
+    any?: Record<string, JsonValue>
+  },
+  forms?: {
+    any?: Record<string, JsonValue>
+  },
+  email_message?: {
+    equal?: string,
+    not_equal?: string
+  },
+  email_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  creator?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  subject?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBodies
+
+`emails.searchBodies`
+
+Find emails by words in their text. Similar spellings match too. The best 25 come back, without those in the trash. Texts count as English unless you name the languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.emails.searchBodies({
+	body: {
+		body: { fuzzy_contains: 'proposal' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `languages` | `string` | No | Languages of the texts: en, fr, de, es, nl, with commas. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: {
+    fuzzy_contains: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## setBody
+
+`emails.setBody`
+
+Add the text to an email that was filed with emails.create. This works once: a different text is refused later.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.emails.setBody({ id: 4005, html: '<p>Hi Bob, here is the proposal.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/emails/1000. |
+| `html` | `string` | Yes | The email as HTML. Not the whole message with its headers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`emails.update`
+
+Change an email. Fields you leave out stay. Lists take add and remove. Subject and people of an email can only be changed when Daylite is set to allow it.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.emails.update({
+	id: 1000,
+	body: { category: 'Clients' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/emails/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  from?: string,
+  to?: string,
+  cc?: string,
+  bcc?: string,
+  message_id?: number | string,
+  parent_message_id?: number | string,
+  category?: string | null,
+  keywords?: {
+    add?: string[],
+    remove?: string[]
+  },
+  appointments?: {
+    add?: {
+      appointment: string
+    }[],
+    remove?: {
+      appointment: string
+    }[]
+  },
+  contacts?: {
+    add?: {
+      contact: string
+    }[],
+    remove?: {
+      contact: string
+    }[]
+  },
+  companies?: {
+    add?: {
+      company: string
+    }[],
+    remove?: {
+      company: string
+    }[]
+  },
+  opportunities?: {
+    add?: {
+      opportunity: string
+    }[],
+    remove?: {
+      opportunity: string
+    }[]
+  },
+  projects?: {
+    add?: {
+      project: string
+    }[],
+    remove?: {
+      project: string
+    }[]
+  },
+  tasks?: {
+    add?: {
+      task: string
+    }[],
+    remove?: {
+      task: string
+    }[]
+  },
+  groups?: {
+    add?: {
+      group: string
+    }[],
+    remove?: {
+      group: string
+    }[]
+  },
+  notes?: {
+    add?: {
+      note: string
+    }[],
+    remove?: {
+      note: string
+    }[]
+  },
+  forms?: {
+    add?: {
+      form: string
+    }[],
+    remove?: {
+      form: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

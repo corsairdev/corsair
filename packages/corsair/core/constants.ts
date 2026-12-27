@@ -434,6 +434,7 @@ export const BaseProviders = [
 	'datascope',
 	'dattormm',
 	'dayforce',
+	'daylite',
 	'daytona',
 	'dbtcloud',
 	'debounce',
@@ -2398,6 +2399,7 @@ export const ProviderDisplayNames = {
 	datascope: 'DataScope',
 	dattormm: 'Datto RMM',
 	dayforce: 'Dayforce',
+	daylite: 'Daylite',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
 	debounce: 'DeBounce',
@@ -4369,6 +4371,7 @@ export type AllProviders =
 	| 'datascope'
 	| 'dattormm'
 	| 'dayforce'
+	| 'daylite'
 	| 'daytona'
 	| 'dbtcloud'
 	| 'debounce'

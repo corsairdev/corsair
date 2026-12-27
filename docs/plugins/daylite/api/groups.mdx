@@ -1,0 +1,925 @@
+---
+title: "Daylite API: Groups"
+sidebarTitle: "Groups"
+description: "Daylite API reference for Groups: 7 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeSubgroups
+
+`groups.changeSubgroups`
+
+Put groups under a group, or take them out. 32 at most, 5 levels deep.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.groups.changeSubgroups({
+	id: 1000,
+	body: {
+		subgroups: {
+			add: ['/v1/groups/2001'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/groups/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subgroups: {
+    add?: string[],
+    remove?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a group. Categories, keywords and labels that are not there yet are made. The reply is the address of the new record.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.groups.create({
+	body: { name: 'Clients in Toronto' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  details?: string,
+  priority?: number,
+  category?: string | null,
+  keywords?: string[],
+  extra_fields?: {
+    com.marketcircle.daylite/extra1?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra2?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra3?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra4?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra5?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra6?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra7?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra8?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra9?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra10?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra11?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra12?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_1?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_2?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_3?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_4?: {
+      value?: string
+    }
+  } | null,
+  start?: string,
+  end?: string,
+  parent_group?: string | null,
+  appointments?: {
+    appointment: string
+  }[],
+  contacts?: {
+    contact: string
+  }[],
+  companies?: {
+    company: string
+  }[],
+  opportunities?: {
+    opportunity: string
+  }[],
+  projects?: {
+    project: string
+  }[],
+  tasks?: {
+    task: string
+  }[],
+  notes?: {
+    note: string
+  }[],
+  forms?: {
+    form: string
+  }[],
+  email_messages?: {
+    email_message: string
+  }[],
+  owner?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Move a group to the trash. Called again on one that is in the trash, it deletes it for good, with its subgroups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.groups.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/groups/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Read one group. Daylite leaves empty fields out.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.groups.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/groups/1000. |
+| `short_mode` | `boolean` | No | Return a smaller version of the record that leaves out lists and linked records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `extra_fields` | `object \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+| `subgroups` | `string[] \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+| `modify_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extra_fields full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  display_name?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contact?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  company?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List all groups with their address and name. In a big database groups.search is faster.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_trash` | `boolean` | No | Set to `true` to include groups that are in the trash. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`groups.search`
+
+Find groups by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.groups.search({
+	body: {
+		name: { contains: 'Toronto' },
+	},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records, 10 on a page unless you set limit. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  details?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  category?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  keywords?: {
+    equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    ends_with?: string,
+    contains?: string,
+    any?: string[]
+  },
+  extra_fields?: {
+    equal?: Record<string, JsonValue>,
+    not_equal?: Record<string, JsonValue>,
+    equal_ignore_case?: Record<string, JsonValue>,
+    starts_with?: Record<string, JsonValue>,
+    does_not_start_with?: Record<string, JsonValue>,
+    ends_with?: Record<string, JsonValue>,
+    does_not_end_with?: Record<string, JsonValue>,
+    contains?: Record<string, JsonValue>,
+    does_not_contain?: Record<string, JsonValue>,
+    less_than?: Record<string, JsonValue>,
+    less_than_equal?: Record<string, JsonValue>,
+    greater_than?: Record<string, JsonValue>,
+    greater_than_equal?: Record<string, JsonValue>
+  },
+  appointments?: {
+    any?: Record<string, JsonValue>
+  },
+  contacts?: {
+    any?: Record<string, JsonValue>
+  },
+  companies?: {
+    any?: Record<string, JsonValue>
+  },
+  opportunities?: {
+    any?: Record<string, JsonValue>
+  },
+  projects?: {
+    any?: Record<string, JsonValue>
+  },
+  tasks?: {
+    any?: Record<string, JsonValue>
+  },
+  notes?: {
+    any?: Record<string, JsonValue>
+  },
+  forms?: {
+    any?: Record<string, JsonValue>
+  },
+  email_messages?: {
+    any?: Record<string, JsonValue>
+  },
+  group?: {
+    equal?: string,
+    not_equal?: string
+  },
+  group_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  creator?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  details?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  category?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  keywords?: {
+    equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    ends_with?: string,
+    contains?: string,
+    any?: string[]
+  },
+  extra_fields?: {
+    equal?: Record<string, JsonValue>,
+    not_equal?: Record<string, JsonValue>,
+    equal_ignore_case?: Record<string, JsonValue>,
+    starts_with?: Record<string, JsonValue>,
+    does_not_start_with?: Record<string, JsonValue>,
+    ends_with?: Record<string, JsonValue>,
+    does_not_end_with?: Record<string, JsonValue>,
+    contains?: Record<string, JsonValue>,
+    does_not_contain?: Record<string, JsonValue>,
+    less_than?: Record<string, JsonValue>,
+    less_than_equal?: Record<string, JsonValue>,
+    greater_than?: Record<string, JsonValue>,
+    greater_than_equal?: Record<string, JsonValue>
+  },
+  appointments?: {
+    any?: Record<string, JsonValue>
+  },
+  contacts?: {
+    any?: Record<string, JsonValue>
+  },
+  companies?: {
+    any?: Record<string, JsonValue>
+  },
+  opportunities?: {
+    any?: Record<string, JsonValue>
+  },
+  projects?: {
+    any?: Record<string, JsonValue>
+  },
+  tasks?: {
+    any?: Record<string, JsonValue>
+  },
+  notes?: {
+    any?: Record<string, JsonValue>
+  },
+  forms?: {
+    any?: Record<string, JsonValue>
+  },
+  email_messages?: {
+    any?: Record<string, JsonValue>
+  },
+  group?: {
+    equal?: string,
+    not_equal?: string
+  },
+  group_id?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  creator?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Change a group. Fields you leave out stay. Lists take add and remove.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.groups.update({
+	id: 1000,
+	body: { details: 'Moved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/groups/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  details?: string,
+  priority?: number,
+  category?: string | null,
+  keywords?: {
+    add?: string[],
+    remove?: string[]
+  },
+  extra_fields?: {
+    com.marketcircle.daylite/extra1?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra2?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra3?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra4?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra5?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra6?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra7?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra8?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra9?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra10?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra11?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra12?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_1?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_2?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_3?: {
+      value?: string
+    },
+    com.marketcircle.daylite/extra_date_4?: {
+      value?: string
+    }
+  } | null,
+  start?: string,
+  end?: string,
+  parent_group?: string | null,
+  appointments?: {
+    add?: {
+      appointment: string
+    }[],
+    remove?: {
+      appointment: string
+    }[]
+  },
+  contacts?: {
+    add?: {
+      contact: string
+    }[],
+    remove?: {
+      contact: string
+    }[]
+  },
+  companies?: {
+    add?: {
+      company: string
+    }[],
+    remove?: {
+      company: string
+    }[]
+  },
+  opportunities?: {
+    add?: {
+      opportunity: string
+    }[],
+    remove?: {
+      opportunity: string
+    }[]
+  },
+  projects?: {
+    add?: {
+      project: string
+    }[],
+    remove?: {
+      project: string
+    }[]
+  },
+  tasks?: {
+    add?: {
+      task: string
+    }[],
+    remove?: {
+      task: string
+    }[]
+  },
+  notes?: {
+    add?: {
+      note: string
+    }[],
+    remove?: {
+      note: string
+    }[]
+  },
+  forms?: {
+    add?: {
+      form: string
+    }[],
+    remove?: {
+      form: string
+    }[]
+  },
+  email_messages?: {
+    add?: {
+      email_message: string
+    }[],
+    remove?: {
+      email_message: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+

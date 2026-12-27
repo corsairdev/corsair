@@ -1,0 +1,125 @@
+---
+title: "Daylite API: Images"
+sidebarTitle: "Images"
+description: "Daylite API reference for Images: 3 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`images.delete`
+
+Delete the picture of a contact or company for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.images.delete({ type: 'contacts', id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contacts \| companies` | Yes | — |
+| `id` | `number \| string` | Yes | The number or the address of the record. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`images.get`
+
+Download the picture of a contact or company as a JPEG.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.images.get({ type: 'contacts', id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contacts \| companies` | Yes | — |
+| `id` | `number \| string` | Yes | The number or the address of the contact or company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## set
+
+`images.set`
+
+Set the picture of a contact or company, from a JPEG or PNG. It replaces the one that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.images.set({ type: 'contacts', id: 1000, file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contacts \| companies` | Yes | — |
+| `id` | `number \| string` | Yes | The number or the address of the contact or company. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+

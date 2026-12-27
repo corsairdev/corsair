@@ -1,0 +1,690 @@
+---
+title: "Daylite API: Files"
+sidebarTitle: "Files"
+description: "Daylite API reference for Files: 7 `daylite.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Daylite API reference](/plugins/daylite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Move a file to the trash. Called again on one that is in the trash, it deletes it for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daylite.api.files.delete({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/files/1000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`files.download`
+
+Download the content of a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.files.download({ id: 5000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/files/1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Read one file. Daylite leaves empty fields out.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.files.get({ id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/files/1000. |
+| `short_mode` | `boolean` | No | Return a smaller version of the record that leaves out lists and linked records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `extension` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `is_uploaded` | `boolean \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `opportunities` | `object[] \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+| `create_date` | `string \| null` | No | — |
+| `modify_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="opportunities full type">
+
+```text
+{
+  opportunity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List all files with their address and name. In a big database files.search is faster.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_trash` | `boolean` | No | Set to `true` to include files that are in the trash. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`files.search`
+
+Find files by their fields. Each field takes one operator. Fields in one object all have to match, and with several objects one of them has to. next has the start of the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.daylite.api.files.search({
+	body: {
+		name: { ends_with: '.pdf' },
+	},
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_records` | `boolean` | No | true returns whole records, 10 on a page unless you set limit. |
+| `body` | `object \| object[]` | Yes | — |
+| `limit` | `number` | No | Records on a page, 250 at most. The default is 50. |
+| `start` | `number` | No | Where the page starts. Take it from next. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  title?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  extension?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  note?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  size?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  email_messages?: {
+    any?: Record<string, JsonValue>
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+} | {
+  name?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  title?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  extension?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  note?: {
+    equal?: string,
+    not_equal?: string,
+    equal_ignore_case?: string,
+    starts_with?: string,
+    does_not_start_with?: string,
+    ends_with?: string,
+    does_not_end_with?: string,
+    contains?: string,
+    does_not_contain?: string,
+    any?: string[],
+    not_any?: string[],
+    any_ignore_case?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  size?: {
+    equal?: number,
+    not_equal?: number,
+    less_than?: number,
+    less_than_equal?: number,
+    greater_than?: number,
+    greater_than_equal?: number,
+    in_range?: [
+      number,
+      number
+    ],
+    not_in_range?: [
+      number,
+      number
+    ],
+    any?: number[],
+    not_any?: number[],
+    blank?: true,
+    not_blank?: true
+  },
+  email_messages?: {
+    any?: Record<string, JsonValue>
+  },
+  owner?: {
+    equal?: string,
+    not_equal?: string,
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  create_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  },
+  modify_date?: {
+    equal?: string,
+    not_equal?: string,
+    less_than?: string,
+    less_than_equal?: string,
+    greater_than?: string,
+    greater_than_equal?: string,
+    in_range?: [
+      string,
+      string
+    ],
+    not_in_range?: [
+      string,
+      string
+    ],
+    any?: string[],
+    not_any?: string[],
+    blank?: true,
+    not_blank?: true
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  self?: string | null,
+  name?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`files.update`
+
+Change the name, the note or the links of a file. Its content cannot be changed: upload a new file for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.files.update({
+	id: 1000,
+	body: { title: 'Proposal' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Its number, or its whole address such as /v1/files/1000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  title?: string,
+  extension?: string,
+  note?: string,
+  appointments?: {
+    add?: {
+      appointment: string
+    }[],
+    remove?: {
+      appointment: string
+    }[]
+  },
+  contacts?: {
+    add?: {
+      contact: string
+    }[],
+    remove?: {
+      contact: string
+    }[]
+  },
+  companies?: {
+    add?: {
+      company: string
+    }[],
+    remove?: {
+      company: string
+    }[]
+  },
+  opportunities?: {
+    add?: {
+      opportunity: string
+    }[],
+    remove?: {
+      opportunity: string
+    }[]
+  },
+  projects?: {
+    add?: {
+      project: string
+    }[],
+    remove?: {
+      project: string
+    }[]
+  },
+  tasks?: {
+    add?: {
+      task: string
+    }[],
+    remove?: {
+      task: string
+    }[]
+  },
+  groups?: {
+    add?: {
+      group: string
+    }[],
+    remove?: {
+      group: string
+    }[]
+  },
+  notes?: {
+    add?: {
+      note: string
+    }[],
+    remove?: {
+      note: string
+    }[]
+  },
+  forms?: {
+    add?: {
+      form: string
+    }[],
+    remove?: {
+      form: string
+    }[]
+  },
+  email_messages?: {
+    add?: {
+      email_message: string
+    }[],
+    remove?: {
+      email_message: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file of up to 50 MB and link it to records. The reply is the address of the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.daylite.api.files.upload({
+	file: 'https://example.org/proposal.pdf',
+	title: 'Proposal',
+	link_to: ['/v1/contacts/1000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `title` | `string` | No | The title in Daylite. |
+| `note` | `string` | No | What the file is. |
+| `link_to` | `string[]` | No | Addresses of contacts, companies, opportunities, projects, tasks, appointments, notes, groups or forms that the file belongs to. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+
+
+
+---
+
