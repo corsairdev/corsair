@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { hidden, refuseExample, refuseHidden } from './address';
+import { hidden, refuseExample, refuseHidden, refusePrinted } from './address';
 import { routes } from './endpoints/routes';
 import type { Credentials } from './signin';
 import { failure, forget, tokenFor } from './signin';
@@ -179,7 +179,8 @@ async function checkBoleto(resolved: string, { id }: Loose) {
 export async function send(resolved: string, id: Id, args: Loose) {
 	if (id === 'webhooks.create' || id === 'webhooks.update') {
 		refuseHidden(args.url, args.token);
-		refuseExample(args.url, args.token);
+		refuseExample(args.url);
+		refusePrinted(args.token);
 	}
 	if (id === 'payouts.create') return paidOut(resolved, args);
 	if (id === 'sales.refund' && args.pixKey === undefined)
