@@ -7,7 +7,7 @@
   "defaultAuthType": "api_key",
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 71,
+    "api": 76,
     "webhooks": 1,
     "db": 1
   },
@@ -4662,6 +4662,77 @@
       }
     },
     {
+      "path": "posthog.api.sessionRecordings.consoleLogs",
+      "shortPath": "sessionRecordings.consoleLogs",
+      "description": "List the browser console messages in a session recording",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "info | warn | error"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ timestamp?: string | null, level?: string, message?: string, truncated?: boolean }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "console_log_capture_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "logs_expired",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
       "path": "posthog.api.sessionRecordings.get",
       "shortPath": "sessionRecordings.get",
       "description": "Get session recording metadata",
@@ -4794,6 +4865,71 @@
             "key": "person_uuid",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "session_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "distinct_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "console_log_filters",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "having_predicates",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "operand",
+            "optional": true,
+            "type": "AND | OR"
+          },
+          {
+            "key": "filter_test_accounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hide_viewed_recordings",
+            "optional": true,
+            "type": "current-user | any-user"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
           }
         ]
       },
@@ -4814,6 +4950,209 @@
             "key": "next",
             "optional": true,
             "type": "string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.snapshots",
+      "shortPath": "sessionRecordings.snapshots",
+      "description": "Read a session recording's raw rrweb events, or list the parts it is stored in",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_blob_key",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end_blob_key",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sources: { source: string, blob_key: string, start_timestamp?: string | null, end_timestamp?: string | null }[] } | { events: { window_id: string, event: any }[], skipped_events: number }"
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.summaries",
+      "shortPath": "sessionRecordings.summaries",
+      "description": "Read PostHog's AI summaries and scan results for a session recording",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scan_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string, session_id?: string, status?: string, summary_line?: string | null, scanner_result?: any, error_reason?: string | null, completed_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.summarize",
+      "shortPath": "sessionRecordings.summarize",
+      "description": "Start PostHog's AI summary of a session recording (uses PostHog credits)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "started",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "scan_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ session_id?: string, scan_outcome?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.timeline",
+      "shortPath": "sessionRecordings.timeline",
+      "description": "Watch a session recording: the pages, clicks, typing, on-screen text and failed or slow requests in it, in order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_blob_key",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_steps",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ at: string, seconds: number, tab: number, type: page | screen | click | input | tab_hidden | tab_visible | console | request_failed | request_slow, text?: string, element?: string, x?: number, y?: number, status?: number, ms?: number }[]"
+          },
+          {
+            "key": "next_blob_key",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "skipped_events",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "foreign_elements",
+            "optional": false,
+            "type": "string[]"
           }
         ]
       }
