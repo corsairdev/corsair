@@ -1397,6 +1397,7 @@ export const BaseProviders = [
 	'postmark',
 	'postonce',
 	'powerbi',
+	'powerpoint',
 	'predicthq',
 	'predictleads',
 	'prerender',
@@ -3360,6 +3361,7 @@ export const ProviderDisplayNames = {
 	postmark: 'Postmark',
 	postonce: 'PostOnce',
 	powerbi: 'Power BI',
+	powerpoint: 'PowerPoint',
 	predicthq: 'PredictHQ',
 	predictleads: 'PredictLeads',
 	prerender: 'Prerender',
@@ -5330,6 +5332,7 @@ export type AllProviders =
 	| 'postmark'
 	| 'postonce'
 	| 'powerbi'
+	| 'powerpoint'
 	| 'predicthq'
 	| 'predictleads'
 	| 'prerender'
