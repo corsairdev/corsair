@@ -131,6 +131,7 @@ function saysDone(value: Unchecked, route: Route) {
 		);
 	return !route.tells || route.tells.some((path) => filled(at(value, path)));
 }
+
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -304,20 +305,29 @@ export async function send(
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
+		const message =
+			'Daylite ' +
+			id +
+			' failed with ' +
+			status +
+			'. ' +
+			(reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Daylite ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// The body is what reaches the caller, so it holds our own sentence.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

@@ -986,6 +986,46 @@ const usersFilter = z.strictObject({
 });
 // The fields differ by type, and each search has them written out.
 const filterOf = z.record(z.string(), z.record(z.string(), z.json()));
+const FILTERS: Record<string, z.ZodType> = {
+	appointments: appointmentsFilter,
+	companies: companiesFilter,
+	contacts: contactsFilter,
+	emails: emailsFilter,
+	files: filesFilter,
+	forms: formsFilter,
+	groups: groupsFilter,
+	notes: notesFilter,
+	opportunities: opportunitiesFilter,
+	projects: projectsFilter,
+	relationships: relationshipsFilter,
+	relationship_types: relationshipTypesFilter,
+	resources: resourcesFilter,
+	roles: rolesFilter,
+	role_types: roleTypesFilter,
+	tasks: tasksFilter,
+	users: usersFilter,
+};
+/** A count takes what the search of the same type takes, and refuses the same mistakes. */
+const checkCount = (
+	{ type, body }: { type: string; body: object },
+	ctx: z.core.$RefinementCtx,
+) => {
+	const several = Array.isArray(body);
+	for (const [index, one] of (several ? body : [body]).entries()) {
+		const issue = FILTERS[type]?.safeParse(one).error?.issues[0];
+		if (issue)
+			ctx.addIssue({
+				code: 'custom',
+				path: ['body', ...(several ? [index] : []), ...issue.path],
+				// The first part of the path is a field that the search knows.
+				message:
+					(issue.path.length ? String(issue.path[0]) + ': ' : '') +
+					(issue.code === 'custom'
+						? issue.message
+						: 'Use the fields and the operators that the search of this type takes'),
+			});
+	}
+};
 export const fits = (type: string, id: string | number) =>
 	!String(id).startsWith('/') || String(id).startsWith('/v1/' + type + '/');
 export const numberOf = (id: string | number) => String(id).split('/').at(-1)!;
@@ -1078,11 +1118,7 @@ const contactsCreateInput = z.strictObject({
 				.describe(
 					'List of keyword names (max 64). Keywords that do not exist are created.',
 				),
-			extra_fields: extraFields
-				.optional()
-				.describe(
-					"Extra (custom) field values, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
-				),
+			extra_fields: extraFields.optional(),
 			emails: z
 				.array(emailsEntry)
 				.min(1)
@@ -1231,11 +1267,7 @@ const contactsUpdateInput = z.strictObject({
 				.describe(
 					'List of keyword names (max 64). Keywords that do not exist are created.',
 				),
-			extra_fields: extraFields
-				.optional()
-				.describe(
-					"Extra (custom) field values, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
-				),
+			extra_fields: extraFields.optional(),
 			emails: change(emailsEntry)
 				.optional()
 				.describe('Email addresses of the contact.'),
@@ -1326,7 +1358,7 @@ const companiesCreateInput = z.strictObject({
 			.int()
 			.min(0)
 			.optional()
-			.describe('number of employees'),
+			.describe('Number of employees.'),
 		flagged: z.boolean().optional().describe('company is flagged'),
 		tagline: z.string().optional().describe('Tagline for the company'),
 		ticker_symbol: z
@@ -1340,11 +1372,7 @@ const companiesCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Keywords. Ones that are not there yet are made.'),
-		extra_fields: extraFields
-			.optional()
-			.describe(
-				'Each extra field will use its default name even if you have customized it',
-			),
+		extra_fields: extraFields.optional(),
 		type: z.string().optional().describe('A Company Type name'),
 		industry: z.string().optional().describe('Industry name'),
 		region: z.string().optional().describe('Region name'),
@@ -1436,7 +1464,7 @@ const companiesUpdateInput = z.strictObject({
 				.int()
 				.min(0)
 				.optional()
-				.describe('number of employees'),
+				.describe('Number of employees.'),
 			flagged: z.boolean().optional().describe('company is flagged'),
 			tagline: z.string().optional().describe('Tagline for the company'),
 			ticker_symbol: z
@@ -1448,11 +1476,7 @@ const companiesUpdateInput = z.strictObject({
 			keywords: change(keywordsEntry)
 				.optional()
 				.describe('Keywords. Ones that are not there yet are made.'),
-			extra_fields: extraFields
-				.optional()
-				.describe(
-					'Each extra field will use its default name even if you have customized it',
-				),
+			extra_fields: extraFields.optional(),
 			type: z.string().optional().describe('A Company Type name'),
 			industry: z.string().optional().describe('Industry name'),
 			region: z.string().optional().describe('Region name'),
@@ -1567,11 +1591,7 @@ const opportunitiesCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Keywords. Ones that are not there yet are made.'),
-		extra_fields: extraFields
-			.optional()
-			.describe(
-				'Each extra field will use its default name even if you have customized it',
-			),
+		extra_fields: extraFields.optional(),
 		contacts: z
 			.array(contactsEntry3)
 			.min(1)
@@ -1652,11 +1672,7 @@ const opportunitiesUpdateInput = z.strictObject({
 			keywords: change(keywordsEntry)
 				.optional()
 				.describe('Keywords. Ones that are not there yet are made.'),
-			extra_fields: extraFields
-				.optional()
-				.describe(
-					'Each extra field will use its default name even if you have customized it',
-				),
+			extra_fields: extraFields.optional(),
 			contacts: change(contactsEntry3)
 				.optional()
 				.describe('List of Contact Roles Example: `/v1/contacts/1001`'),
@@ -1723,11 +1739,7 @@ const projectsCreateInput = z.strictObject({
 			.min(1)
 			.optional()
 			.describe('Keywords. Ones that are not there yet are made.'),
-		extra_fields: extraFields
-			.optional()
-			.describe(
-				'Each extra field will use its default name even if you have customized it',
-			),
+		extra_fields: extraFields.optional(),
 		status: z
 			.enum([
 				'new_status',
@@ -1808,11 +1820,7 @@ const projectsUpdateInput = z.strictObject({
 			keywords: change(keywordsEntry)
 				.optional()
 				.describe('Keywords. Ones that are not there yet are made.'),
-			extra_fields: extraFields
-				.optional()
-				.describe(
-					'Each extra field will use its default name even if you have customized it',
-				),
+			extra_fields: extraFields.optional(),
 			status: z
 				.enum([
 					'new_status',
@@ -2639,11 +2647,7 @@ const groupsCreateInput = z.strictObject({
 			.describe(
 				'List of keyword names (max 64). Keywords that do not exist are created.',
 			),
-		extra_fields: extraFields
-			.optional()
-			.describe(
-				"Extra (custom) field values of the group, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
-			),
+		extra_fields: extraFields.optional(),
 		start: moment
 			.optional()
 			.describe(
@@ -2735,11 +2739,7 @@ const groupsUpdateInput = z.strictObject({
 				.describe(
 					'List of keyword names (max 64). Keywords that do not exist are created.',
 				),
-			extra_fields: extraFields
-				.optional()
-				.describe(
-					"Extra (custom) field values of the group, keyed by the field's default identifier even if it has been renamed. Each value is an object with a `value` key. Fields you leave out are not changed; send `null` or `{}` to clear all of them.",
-				),
+			extra_fields: extraFields.optional(),
 			start: moment
 				.optional()
 				.describe(
@@ -3269,28 +3269,30 @@ const tasksChangeSubtasksInput = z.strictObject({
 		),
 	}),
 });
-const recordsCountInput = z.strictObject({
-	type: z.enum([
-		'appointments',
-		'companies',
-		'contacts',
-		'emails',
-		'files',
-		'forms',
-		'groups',
-		'notes',
-		'opportunities',
-		'projects',
-		'relationships',
-		'relationship_types',
-		'resources',
-		'roles',
-		'role_types',
-		'tasks',
-		'users',
-	]),
-	body: z.union([filterOf, z.array(filterOf)]),
-});
+const recordsCountInput = z
+	.strictObject({
+		type: z.enum([
+			'appointments',
+			'companies',
+			'contacts',
+			'emails',
+			'files',
+			'forms',
+			'groups',
+			'notes',
+			'opportunities',
+			'projects',
+			'relationships',
+			'relationship_types',
+			'resources',
+			'roles',
+			'role_types',
+			'tasks',
+			'users',
+		]),
+		body: z.union([filterOf, z.array(filterOf)]),
+	})
+	.superRefine(checkCount);
 const recordsListEmailsInput = z
 	.strictObject({
 		type: z.enum([

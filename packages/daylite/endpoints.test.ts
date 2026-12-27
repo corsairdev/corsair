@@ -28,6 +28,8 @@ type Case = {
 	body?: Value;
 	/** What the operation looks up before its change. */
 	before?: { method: string; url: string; response: Value }[];
+	/** What it reads again after its change. */
+	after?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -55,10 +57,14 @@ const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
 // Lets every look-up before a change succeed, then answers the change itself.
 function answer(c: Case, response: Response) {
-	const spy = mock();
+	// A refused change reads nothing afterwards. Its answers would stay in the queue.
+	const spy = mock().mockReset();
 	for (const look of c.before ?? [])
 		spy.mockResolvedValueOnce(reply(look.response));
-	return spy.mockResolvedValueOnce(response);
+	spy.mockResolvedValueOnce(response);
+	for (const look of c.after ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy;
 }
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
@@ -84,12 +90,18 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(
-		spy.mock.calls
-			.slice(0, -1)
-			.map(([url, init]) => [init?.method, String(url)]),
-	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
-	const [url, init] = spy.mock.calls.at(-1)!;
+	const calls = spy.mock.calls.map(([url, init]) => [
+		init?.method,
+		String(url),
+	]);
+	const own = c.before?.length ?? 0;
+	expect(calls.slice(0, own)).toEqual(
+		(c.before ?? []).map((look) => [look.method, look.url]),
+	);
+	expect(calls.slice(own + 1)).toEqual(
+		(c.after ?? []).map((look) => [look.method, look.url]),
+	);
+	const [url, init] = spy.mock.calls[own]!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -200,6 +212,46 @@ it('reads an answer without results as nothing found', async () => {
 		'Invalid or empty',
 	);
 });
+it('counts only with a filter that the search of the type takes', async () => {
+	const spy = mock();
+	for (const [type, body, place] of [
+		[
+			'tasks',
+			{
+				due: {
+					less_than: '2026-04-01T00:00:00Z',
+					greater_than: '2026-03-01T00:00:00Z',
+				},
+			},
+			'body.*. due: Use one operator for each field',
+		],
+		[
+			'tasks',
+			[{ status: { equal: 'open' } }, { due: { after: 'x' } }],
+			'body.1.*. due: Use the fields and the operators',
+		],
+		[
+			'contacts',
+			{ due: { less_than: '2026-04-01T00:00:00Z' } },
+			'body. Use the fields and the operators',
+		],
+	] as [string, Value, string][])
+		await expect(call('records.count', { type, body })).rejects.toThrow(
+			'input at ' + place,
+		);
+	expect(spy).not.toHaveBeenCalled();
+	// Every filter that a search takes counts too.
+	for (const c of cases.filter(
+		(x) => x.id.endsWith('.search') && x.args.body,
+	)) {
+		const type = c.url.split('/v1/')[1]!.split('/')[0]!;
+		mock().mockResolvedValueOnce(Response.json({ count: 2 }));
+		expect([
+			type,
+			await call('records.count', { type, body: c.args.body! }),
+		]).toEqual([type, { count: 2 }]);
+	}
+});
 it('goes on where next says', async () => {
 	const spy = mock().mockResolvedValueOnce(
 		Response.json({ results: [{ self: '/v1/contacts/2001' }] }),
@@ -290,6 +342,18 @@ it('never clears every extra field by accident', async () => {
 		call('groups.update', { id: 5, body: { extra_fields: {} } }),
 	).rejects.toThrow('Daylite clears every extra field when it gets none');
 	expect(spy).not.toHaveBeenCalled();
+	// No text may ask for what is refused here.
+	const told = JSON.stringify(
+		cases
+			.filter((c) => /\.(create|update)$/.test(c.id))
+			.map((c) =>
+				endpointSchemas[
+					c.id as keyof typeof endpointSchemas
+				].input.toJSONSchema({ io: 'input', unrepresentable: 'any' }),
+			),
+	);
+	expect(told).toContain('Never send {} or null');
+	expect(told).not.toMatch(/to clear all of them/);
 });
 it('wants the address of a new record before it calls it made', async () => {
 	const creates = cases.filter((c) => c.id.endsWith('.create'));
@@ -363,6 +427,8 @@ it('reports the status, code and wait of a throttled read', async () => {
 	);
 	const error = await refusal(c);
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	// Our own sentence, never the words of the vendor.
+	expect(error.body).toEqual({ message: error.message });
 	expect(error.message).toContain('too_many_requests');
 	expect(error.message).not.toContain('private');
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
@@ -479,7 +545,9 @@ it('takes a reply with only the ID or another proof for done, and no empty recor
 		]) {
 			answer(c, Response.json(body));
 			const { message } = await refusal(c);
-			expect(message).toContain('Check the outcome before retrying');
+			// A documented field for errors has a sentence of its own.
+			if (!byId[c.id]!.fault)
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}

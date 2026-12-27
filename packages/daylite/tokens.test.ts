@@ -103,6 +103,14 @@ it('renews once for calls that arrive together', async () => {
 	expect(new Set(all)).toEqual(new Set(['access-1']));
 	expect(spy).toHaveBeenCalledTimes(1);
 });
+it('saves a shared renewal in every place that holds the token', async () => {
+	const spy = daylite();
+	const get = fresh();
+	const both = [store('refresh-0', 2), store('refresh-0', 5)];
+	expect(await Promise.all(both.map(get))).toEqual(['access-1', 'access-1']);
+	expect(both.map((db) => db.box.refresh)).toEqual(['refresh-1', 'refresh-1']);
+	expect(spy).toHaveBeenCalledTimes(1);
+});
 it('keeps two accounts of one workspace apart', async () => {
 	// Each account has a login of its own at Daylite.
 	const good: Record<string, string> = { a: 'a-0', b: 'b-0' };
@@ -220,7 +228,10 @@ it('says what to do when the token is gone, without showing it', async () => {
 	daylite();
 	const db = store('used-token');
 	const error = await fresh()(db).catch((e) => e);
-	expect(error).toMatchObject({ status: 401 });
+	expect(error).toMatchObject({
+		status: 401,
+		body: { message: error.message },
+	});
 	expect(error.message).toContain('Make a new one');
 	jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('used-token'));
 	expect(String(await fresh()(db).catch((e) => e))).not.toContain('used-token');

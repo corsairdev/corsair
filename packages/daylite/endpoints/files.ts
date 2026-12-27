@@ -241,7 +241,7 @@ async function upload(
 export const getBody: Endpoint<'emails.getBody'> = async (ctx, args) => {
 	const name = 'emails.getBody';
 	const { bytes } = await download(ctx, name, routes.body, check(name, args));
-	return { html: bytes.toString('utf8') };
+	return outputs[name].parse({ html: bytes.toString('utf8') });
 };
 export const setBody: Endpoint<'emails.setBody'> = async (ctx, args) => {
 	const name = 'emails.setBody';
@@ -335,10 +335,10 @@ export const uploadFile: Endpoint<'files.upload'> = async (ctx, args) => {
 		const { request, status, statusText, url, retryAfter } = error;
 		throw new ApiError(
 			request,
-			{ url, status, statusText, ok: false, body: {} },
+			{ url, status, statusText, ok: false, body: { message } },
 			message,
 			{ retryAfter },
 		);
 	}
-	return { location };
+	return outputs[name].parse({ location });
 };
