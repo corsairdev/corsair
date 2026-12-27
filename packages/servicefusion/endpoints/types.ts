@@ -2172,7 +2172,6 @@ const invoicesListInput = z.strictObject({
 				'terms',
 				'customer_message',
 				'notes',
-				'pay_online_url',
 				'qbo_invoice_no',
 				'qbo_sync_token',
 				'qbo_synced_date',
@@ -2195,8 +2194,10 @@ const invoicesListInput = z.strictObject({
 			]),
 		)
 		.min(1)
-		.optional()
-		.describe('Only these fields. All of them when left out.'),
+		.describe(
+			'Only these fields. All of them when left out. The page where the customer pays is in invoices.revealPayUrl.',
+		)
+		.optional(),
 	sort: z
 		.array(
 			z.enum([
@@ -2272,7 +2273,6 @@ const invoicesGetInput = z.strictObject({
 				'terms',
 				'customer_message',
 				'notes',
-				'pay_online_url',
 				'qbo_invoice_no',
 				'qbo_sync_token',
 				'qbo_synced_date',
@@ -2295,8 +2295,10 @@ const invoicesGetInput = z.strictObject({
 			]),
 		)
 		.min(1)
-		.optional()
-		.describe('Only these fields. All of them when left out.'),
+		.describe(
+			'Only these fields. All of them when left out. The page where the customer pays is in invoices.revealPayUrl.',
+		)
+		.optional(),
 });
 const invoicesRevealPayUrlInput = z.strictObject({
 	invoice_id: segment,
@@ -6014,6 +6016,33 @@ const crewsListOutput = z.looseObject({
 			id: reference.nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
+			techs: z
+				.array(
+					z.looseObject({
+						id: reference.nullish(),
+						first_name: z.string().nullish(),
+						last_name: z.string().nullish(),
+						nickname_on_workorder: z.string().nullish(),
+						nickname_on_dispatch: z.string().nullish(),
+						color_code: z.string().nullish(),
+						email: z.string().nullish(),
+						phone_1: z.string().nullish(),
+						phone_2: z.string().nullish(),
+						gender: z.string().nullish(),
+						department: z.string().nullish(),
+						title: z.string().nullish(),
+						bio: z.string().nullish(),
+						is_phone_1_mobile: z.boolean().nullish(),
+						is_phone_1_visible_to_client: z.boolean().nullish(),
+						is_phone_2_mobile: z.boolean().nullish(),
+						is_phone_2_visible_to_client: z.boolean().nullish(),
+						is_sales_rep: z.boolean().nullish(),
+						is_field_worker: z.boolean().nullish(),
+						created_at: z.string().nullish(),
+						updated_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
 		}),
 	),
 	_meta: z
@@ -6029,6 +6058,33 @@ const crewsGetOutput = z.looseObject({
 	id: reference.nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
+	techs: z
+		.array(
+			z.looseObject({
+				id: reference.nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				nickname_on_workorder: z.string().nullish(),
+				nickname_on_dispatch: z.string().nullish(),
+				color_code: z.string().nullish(),
+				email: z.string().nullish(),
+				phone_1: z.string().nullish(),
+				phone_2: z.string().nullish(),
+				gender: z.string().nullish(),
+				department: z.string().nullish(),
+				title: z.string().nullish(),
+				bio: z.string().nullish(),
+				is_phone_1_mobile: z.boolean().nullish(),
+				is_phone_1_visible_to_client: z.boolean().nullish(),
+				is_phone_2_mobile: z.boolean().nullish(),
+				is_phone_2_visible_to_client: z.boolean().nullish(),
+				is_sales_rep: z.boolean().nullish(),
+				is_field_worker: z.boolean().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+			}),
+		)
+		.nullish(),
 });
 const calendarTasksListOutput = z.looseObject({
 	items: z.array(

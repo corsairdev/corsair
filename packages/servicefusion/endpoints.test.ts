@@ -28,6 +28,8 @@ type Case = {
 	body?: Value;
 	/** What the operation looks up before its change. */
 	before?: { method: string; url: string; response: Value }[];
+	/** What it reads again after its change. */
+	after?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -55,10 +57,14 @@ const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
 // Lets every look-up before a change succeed, then answers the change itself.
 function answer(c: Case, response: Response) {
-	const spy = mock();
+	// A refused change reads nothing afterwards. Its answers would stay in the queue.
+	const spy = mock().mockReset();
 	for (const look of c.before ?? [])
 		spy.mockResolvedValueOnce(reply(look.response));
-	return spy.mockResolvedValueOnce(response);
+	spy.mockResolvedValueOnce(response);
+	for (const look of c.after ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy;
 }
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
@@ -84,12 +90,18 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(
-		spy.mock.calls
-			.slice(0, -1)
-			.map(([url, init]) => [init?.method, String(url)]),
-	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
-	const [url, init] = spy.mock.calls.at(-1)!;
+	const calls = spy.mock.calls.map(([url, init]) => [
+		init?.method,
+		String(url),
+	]);
+	const own = c.before?.length ?? 0;
+	expect(calls.slice(0, own)).toEqual(
+		(c.before ?? []).map((look) => [look.method, look.url]),
+	);
+	expect(calls.slice(own + 1)).toEqual(
+		(c.after ?? []).map((look) => [look.method, look.url]),
+	);
+	const [url, init] = spy.mock.calls[own]!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -216,6 +228,23 @@ it('writes filters and lists the way the reference shows', async () => {
 		'?filters[period][start_date]=2026-03-18&filters[period][end_date]=2026-03-22&filters[departments][]=HVAC&filters[departments][]=Plumbing',
 	);
 });
+it('types the technicians that come with a crew', async () => {
+	const crew = {
+		id: 1,
+		name: 'First Crew',
+		techs: [{ id: 1472289, first_name: 'Justin', is_field_worker: true }],
+	};
+	for (const [id, args, body] of [
+		['crews.get', { crew_id: 1, expand: ['techs'] }, crew],
+		['crews.list', { expand: ['techs'] }, { items: [crew], _meta: {} }],
+	] as [string, Json, Json][]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect(await call(id, args)).toEqual(body);
+		const { output } = endpointSchemas[id as 'crews.get' | 'crews.list'];
+		const wrong = JSON.parse(JSON.stringify(body).replace('true', '"yes"'));
+		expect(output.safeParse(wrong).success).toBe(false);
+	}
+});
 it('takes an account without records', async () => {
 	mock().mockResolvedValueOnce(
 		Response.json({
@@ -313,6 +342,8 @@ it('reports the status, code and wait of a throttled read', async () => {
 	);
 	const error = await refusal(c);
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	// Our own sentence, never the words of the vendor.
+	expect(error.body).toEqual({ message: error.message });
 	expect(error.message).toContain('429');
 	expect(error.message).not.toContain('private');
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
@@ -438,7 +469,9 @@ it('takes a reply with only the ID or another proof for done, and no empty recor
 		]) {
 			answer(c, Response.json(body));
 			const { message } = await refusal(c);
-			expect(message).toContain('Check the outcome before retrying');
+			// A documented field for errors has a sentence of its own.
+			if (!byId[c.id]!.fault)
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -492,12 +525,18 @@ it.each<[string, Json, string]>([
 			body: {
 				customer_name: 'a',
 				contacts: [
-					{ emails: [{ email: 'jane@example.com', types_accepted: 'ALL' }] },
+					{
+						fname: 'Jane',
+						lname: 'Doe',
+						emails: [{ email: 'jane@example.com', types_accepted: 'ALL' }],
+					},
 				],
 			},
 		},
-		'body.contacts.0',
+		'body.contacts.0.emails.0.types_accepted',
 	],
+	['invoices.get', { invoice_id: 13, fields: ['pay_online_url'] }, 'fields.0'],
+	['invoices.list', { fields: ['id', 'pay_online_url'] }, 'fields.1'],
 	['customers.list', { per_page: 51 }, 'per_page'],
 	['jobs.list', { expand: [] }, 'expand'],
 	['jobs.list', { start_date_gte: '2026-13-01' }, 'start_date_gte'],
