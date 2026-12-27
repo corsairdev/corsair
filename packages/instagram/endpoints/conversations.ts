@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedInstagramRequest } from '../client';
 import type { InstagramEndpoints } from '../index';
-import { messagingAccess, pageToken } from './messaging-access';
+import { messagingAccess, objectPath, pageToken } from './messaging-access';
 import type { InstagramEndpointOutputs } from './types';
 
 export const list: InstagramEndpoints['GetInstagramConversations'] = async (
@@ -56,7 +56,7 @@ export const get: InstagramEndpoints['GetConversationMessages'] = async (
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetConversationMessages']
 	>(
-		`/${input.conversation_id}/messages`,
+		`${objectPath(input.conversation_id)}/messages`,
 		ctx,
 		{
 			method: 'GET',
@@ -102,7 +102,7 @@ export const getConversation: InstagramEndpoints['GetConversation'] = async (
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetConversation']
 	>(
-		`/${input.conversation_id}`,
+		objectPath(input.conversation_id),
 		ctx,
 		{
 			method: 'GET',

@@ -123,6 +123,20 @@ describe('messaging an account with no Facebook Page', () => {
 		},
 	);
 
+	it.each(['c1/messages', '..', '17841400000000001/media', ''])(
+		'refuses %j as a message or conversation ID',
+		async (id) => {
+			for (const run of [
+				() => Conversations.get(ctx, { conversation_id: id }),
+				() => Conversations.getConversation(ctx, { conversation_id: id }),
+				() => Messages.get(ctx, { message_id: id, q: 'id' }),
+			]) {
+				await expect(run()).rejects.toThrow(/as Meta returned it/);
+			}
+			expect(api).not.toHaveBeenCalled();
+		},
+	);
+
 	it('still takes a Page ID on every messaging input', () => {
 		for (const name of [
 			'GetInstagramConversations',

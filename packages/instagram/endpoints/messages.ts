@@ -1,14 +1,14 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedInstagramRequest } from '../client';
 import type { InstagramEndpoints } from '../index';
-import { messagingAccess, pageToken } from './messaging-access';
+import { messagingAccess, objectPath, pageToken } from './messaging-access';
 import type { InstagramEndpointOutputs } from './types';
 
 export const get: InstagramEndpoints['GetMessage'] = async (ctx, input) => {
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetMessage']
 	>(
-		`/${input.message_id}`,
+		objectPath(input.message_id),
 		ctx,
 		{
 			method: 'GET',

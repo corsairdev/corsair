@@ -47,3 +47,11 @@ export function messagingAccess(
 		getToken: pageToken(ctx, input.page_id),
 	};
 }
+
+/** A message or conversation ID as one part of the request path: "1/media" would reach another edge. */
+export function objectPath(id: string): string {
+	if (!id || id.includes('/') || id === '.' || id === '..') {
+		throw new Error('Pass the message or conversation ID as Meta returned it.');
+	}
+	return `/${id}`;
+}
