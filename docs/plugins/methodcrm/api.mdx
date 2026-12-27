@@ -1,0 +1,754 @@
+---
+title: "Method CRM API reference"
+sidebarTitle: "API"
+description: "API reference for the Method CRM plugin in Corsair: every `methodcrm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read which user and account this connection belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Activities
+
+### create
+
+`activities.create`
+
+Log a call, note or to-do. Send both Contacts_RecordID and Entity_RecordID, or it does not show in the history of the company. The text goes in Comments and the time in DueDateStart. Copy ActivityType_RecordID from an activity of the same kind. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.methodcrm.api.activities.create({
+	body: {
+		ActivityType_RecordID: 3,
+		Comments: 'Interested in a quote for spring landscaping.',
+		Contacts_RecordID: 31,
+		Entity_RecordID: 22,
+		AssignedTo_RecordID: 4,
+		ActivityStatus_RecordID: 1,
+		DueDateStart: '2026-06-17T14:30:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `number`
+
+
+---
+
+### update
+
+`activities.update`
+
+Change an activity. Only the fields you send change. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.methodcrm.api.activities.update({
+	recordId: 5,
+	body: { Comments: 'Called back, wants a visit', ActivityStatus_RecordID: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `number` | Yes | RecordId of the record |
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Add another person to a customer, lead or vendor that is there already. Link them with Entity_RecordID. For a new lead use leads.create. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.methodcrm.api.contacts.create({
+	body: {
+		Email: 'david@landscaping.com',
+		FirstName: 'David',
+		LastName: 'Henderson',
+		Phone: '1112223333',
+		Entity_RecordID: 22,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `number`
+
+
+---
+
+### update
+
+`contacts.update`
+
+Change a contact. Only the fields you send change. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.methodcrm.api.contacts.update({
+	recordId: 5,
+	body: { LastName: 'Anderson', Note: 'LastName modified and set active', IsActive: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `number` | Yes | RecordId of the record |
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete a file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.methodcrm.api.files.delete({ fileId: '9a14f324-59df-44b5-af1e-c7689b891b54' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`files.download`
+
+Download a file. The link in the reply works for 20 minutes, for anyone who has it.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.files.download({ fileId: '9a14f324-59df-44b5-af1e-c7689b891b54' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string` | Yes | The id of the file, from files.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### getUrl
+
+`files.getUrl`
+
+Get a download link for a file. It works for 20 minutes, for anyone who has it.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.files.getUrl({ fileId: '9a14f324-59df-44b5-af1e-c7689b891b54' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string` | Yes | Id |
+
+
+
+**Output:** `string`
+
+
+---
+
+### list
+
+`files.list`
+
+List the files attached to a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.files.list({ table: 'Contacts', recordId: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `recordId` | `number` | Yes | RecordId of the record |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  filename?: string | null,
+  fileExtension?: string | null,
+  size?: number | string | null,
+  createdBy?: string | null,
+  modifiedBy?: string | null,
+  createdDate?: string | null,
+  lastModifiedDate?: string | null,
+  tenantId?: number | string | null,
+  links?: {
+    tableName?: string | null,
+    recordId?: number | string | null,
+    attachToEmail?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setAttachToEmail
+
+`files.setAttachToEmail`
+
+Say whether a file goes along when its record is emailed to someone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.methodcrm.api.files.setAttachToEmail({
+	fileId: '9a14f324-59df-44b5-af1e-c7689b891b54',
+	body: { tableName: 'Contacts', recordId: 4, attachToEmail: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string` | Yes | Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tableName: string,
+  recordId: number,
+  attachToEmail: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### upload
+
+`files.upload`
+
+Attach a file of up to 50 MB to a record. It does not go along when the record is emailed, unless files.setAttachToEmail says so.
+
+**Risk:** `write`
+
+```ts
+await corsair.methodcrm.api.files.upload({ table: 'Contacts', recordId: 4, file: 'https://example.org/report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Name of the table, from tables.list. |
+| `recordId` | `number` | Yes | The RecordID of the record. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `filename` | `string \| null` | No | — |
+| `fileExtension` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+
+
+---
+
+## Leads
+
+### create
+
+`leads.create`
+
+Create a lead. Method makes its contact as well: find it with a filter on Entity_RecordID. Leads are not sent to QuickBooks or Xero. The account decides which fields are required. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.methodcrm.api.leads.create({
+	body: {
+		Name: 'Jane Smith',
+		FirstName: 'Jane',
+		LastName: 'Smith',
+		Email: 'jane.smith@example.com',
+		Phone: '555-123-4567',
+		LeadStatus: 'Open',
+		AssignedTo_RecordID: 4,
+		IsActive: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `number`
+
+
+---
+
+## Records
+
+### count
+
+`records.count`
+
+Count the records in a table that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.records.count({ table: 'Contacts', filter: 'BillAddressCountry eq \'Canada\'' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `filter` | `string` | No | Such as FirstName eq 'Amy' and TotalBalance gt 100. There are eq, ne, gt, ge, lt, le, and, or, not, contains(Name,'RT'), startswith and endswith. Text and times go in single quotes. A time without an offset counts as UTC. For a dropdown, compare the field that ends in _RecordID. |
+
+
+
+**Output:** `number`
+
+
+---
+
+### create
+
+`records.create`
+
+Create a record in any table, such as a customer, estimate, invoice or payment. Lines go along in a list named after their table with two underscores, such as __InvoiceLine, 50 at most. Records of QuickBooks and Xero tables are sent there by themselves. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.methodcrm.api.records.create({
+	table: 'Invoice',
+	body: {
+		Customer_RecordID: 1234,
+		TxnDate: '2026-05-26T00:00Z',
+		__InvoiceLine: [{ Item_RecordID: 88, Quantity: 1, Rate: 400 }, { Item_RecordID: 88, Quantity: 3, Rate: 500 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `number`
+
+
+---
+
+### delete
+
+`records.delete`
+
+Delete a record from a table. Method does not say if it is removed in QuickBooks or Xero too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.methodcrm.api.records.delete({ table: 'Contacts', recordId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `recordId` | `number` | Yes | RecordId of the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`records.get`
+
+Read one record. expand adds the lines of a table that belongs to it, such as InvoiceLine for an invoice, 50 at most.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.records.get({ table: 'Contacts', recordId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `recordId` | `number` | Yes | RecordId of the record |
+| `select` | `string[]` | No | Only these fields. Without it every field comes back, which can be hundreds. |
+| `expand` | `string` | No | One table whose records point at this one. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### query
+
+`records.query`
+
+Find records in a table, or count and sum them. nextLink is null on the last page. Otherwise it holds the skip or skiptoken for the next one.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.records.query({
+	table: 'Contacts',
+	select: ['RecordID', 'FirstName', 'LastName', 'Phone', 'Email'],
+	filter: 'FirstName eq \'Amy\'',
+	orderby: 'RecordID desc',
+	top: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `apply` | `string` | No | Counts and sums, such as aggregate(Amount with sum as Total) or groupby((Customer), aggregate($count as Invoices)). filter then works on the result. |
+| `select` | `string[]` | No | Only these fields. Without it every field comes back, which can be hundreds. |
+| `filter` | `string` | No | Such as FirstName eq 'Amy' and TotalBalance gt 100. There are eq, ne, gt, ge, lt, le, and, or, not, contains(Name,'RT'), startswith and endswith. Text and times go in single quotes. A time without an offset counts as UTC. For a dropdown, compare the field that ends in _RecordID. |
+| `orderby` | `string` | No | Such as RecordID asc. Give one to keep the pages stable. |
+| `top` | `number` | No | Records to return, 100 at most. The default is 10. |
+| `skip` | `number` | No | Records to leave out first. Take it from nextLink. |
+| `skiptoken` | `string` | No | Where the next page starts. Take it from nextLink, unchanged, and keep the other fields as they were. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `nextLink` | `string \| null` | No | — |
+| `value` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+### sync
+
+`records.sync`
+
+Send a record to QuickBooks or Xero now. For invoices and estimates it also works out the total. Records are sent by themselves, so this is only for when it cannot wait.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.methodcrm.api.records.sync({ table: 'Invoice', recordId: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | TableName |
+| `recordId` | `number` | Yes | RecordId of the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`records.update`
+
+Change a record in any table. Only the fields you send change. Lines in a list such as __InvoiceLine are changed when they have a RecordID and added when they have none. Lines you leave out stay. Records of QuickBooks and Xero tables are sent there by themselves. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.methodcrm.api.records.update({
+	table: 'Invoice',
+	recordId: 5,
+	body: {
+		TxnDate: '2026-05-26T00:00Z',
+		__InvoiceLine: [{ RecordID: 91, Quantity: 2 }, { Item_RecordID: 92, Quantity: 2, Rate: 100 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+| `recordId` | `number` | Yes | RecordId of the record |
+| `body` | `Record<string, JsonValue>` | Yes | Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Tables
+
+### getFields
+
+`tables.getFields`
+
+List the fields of a table: their type, if they are required, and if they can be set or changed. Look here before you write.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.tables.getFields({ table: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | Table name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `canCreate` | `boolean \| null` | No | — |
+| `canUpdate` | `boolean \| null` | No | — |
+| `canDelete` | `boolean \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  description?: string | null,
+  required?: boolean | null,
+  unique?: boolean | null,
+  creatable?: boolean | null,
+  mutable?: boolean | null,
+  maxSize?: number | string | null,
+  defaultValue?: string | null,
+  references?: string | null,
+  referencesField?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tables.list`
+
+List the tables of the account, with where they come from: QuickBooks, Xero, Method or Custom. Tables where canCreate, canUpdate and canDelete are false can only be read.
+
+**Risk:** `read`
+
+```ts
+await corsair.methodcrm.api.tables.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  name?: string | null,
+  source?: string | null,
+  canCreate?: boolean | null,
+  canUpdate?: boolean | null,
+  canDelete?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

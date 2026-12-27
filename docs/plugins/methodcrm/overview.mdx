@@ -1,0 +1,174 @@
+---
+title: "Method CRM plugin"
+sidebarTitle: "Overview"
+description: "Read and change the records of a Method CRM account: customers, leads, contacts, estimates, invoices, activities, custom tables and files."
+---
+
+Use **Method CRM** through Corsair: one client, typed API calls.
+
+To make an API key, sign in to Method as an admin, open the blue circle at the top right, choose Integrations, then API, and press New next to API keys. Method shows the key once. It has the rights of the user it belongs to, and works for one entity of a multi-entity account.
+
+Everything in Method is a record in a table. Start with tables.list and tables.getFields: many accounts have tables and fields of their own. Method ignores a field name it does not know, so the plugin compares the names first and refuses a wrong one. That takes one more call for each write, and one for each kind of line.
+
+A customer, lead or vendor and its contacts are separate records. leads.create makes a lead, which stays in Method. records.create with the table Customer makes a customer, which goes to QuickBooks or Xero.
+
+records.query returns 10 records unless you set `top`, 100 at most. Name the fields you need in `select`, or each record can have hundreds. Method allows 100 calls a minute and a number a day that depends on the licenses.
+
+Scopes for an OAuth application: `openid`, `profile`, `email`, `api`, `offline_access`.
+
+**What you get:**
+
+- 21 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/methodcrm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/methodcrm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/methodcrm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/methodcrm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { methodcrm } from '@corsair-dev/methodcrm';
+
+export const corsair = createCorsair({
+	plugins: [
+		methodcrm(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Method CRM credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+methodcrm()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for methodcrm. Until both are enabled, use your own OAuth app.
+
+```ts
+methodcrm({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Method registers OAuth apps by email. Write to api@method.me with the subject "REST API | OAuth2 Client Request", your Corsair redirect URL, the application type and your Method account name. You get a client ID and a client secret back.
+
+```ts
+methodcrm({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'methodcrm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read which user and account this connection belongs to**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.methodcrm.api.account.get({});
+```
+
+
+**Create a lead**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.methodcrm.api.leads.create({
+	body: {
+		Name: 'Jane Smith',
+		FirstName: 'Jane',
+		LastName: 'Smith',
+		Email: 'jane.smith@example.com',
+		Phone: '555-123-4567',
+		LeadStatus: 'Open',
+		AssignedTo_RecordID: 4,
+		IsActive: true,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/methodcrm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/methodcrm/api">
+    Every `methodcrm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
