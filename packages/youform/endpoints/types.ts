@@ -179,7 +179,7 @@ export const youformEndpointInputSchemas = {
 			.min(16)
 			.optional()
 			.describe(
-				'A secret of your own. Youform signs each delivery with it, in the Signature header. Without it nothing is signed, and Corsair takes no events from this webhook.',
+				'A secret of your own. Youform signs each delivery with it, in the Signature header. Without it nothing is signed, and Corsair takes no events from this webhook. Corsair keeps one secret per account, so give the same one for every form.',
 			),
 	}),
 	'webhooks.delete': z.strictObject({

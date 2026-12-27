@@ -12,7 +12,7 @@ afterAll(() => {
 const { api } = createCorsair({
 	plugins: [youform({ key: 'fixture-key', permissions: { mode: 'open' } })],
 }).youform;
-const words = (promise: Promise<unknown>) =>
+const words = <T>(promise: Promise<T>) =>
 	promise.then(
 		() => 'no failure',
 		(error: Error) => error.message,
