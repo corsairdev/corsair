@@ -1,0 +1,1659 @@
+---
+title: "PushPress webhooks"
+sidebarTitle: "Webhooks"
+description: "PushPress incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The PushPress plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/pushpress/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `appointment`
+  - `canceled` (`appointment.canceled`)
+  - `noShowed` (`appointment.noShowed`)
+  - `rescheduled` (`appointment.rescheduled`)
+  - `scheduled` (`appointment.scheduled`)
+- `checkin`
+  - `created` (`checkin.created`)
+  - `deleted` (`checkin.deleted`)
+  - `failed` (`checkin.failed`)
+  - `updated` (`checkin.updated`)
+- `class`
+  - `canceled` (`class.canceled`)
+- `customer`
+  - `created` (`customer.created`)
+  - `deleted` (`customer.deleted`)
+  - `detailsChanged` (`customer.detailsChanged`)
+  - `statusChanged` (`customer.statusChanged`)
+- `enrollment`
+  - `created` (`enrollment.created`)
+  - `deleted` (`enrollment.deleted`)
+  - `statusChanged` (`enrollment.statusChanged`)
+- `reservation`
+  - `canceled` (`reservation.canceled`)
+  - `created` (`reservation.created`)
+  - `waitlisted` (`reservation.waitlisted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Appointment
+
+### Canceled
+
+`appointment.canceled`
+
+An appointment was canceled. lateCancel says whether it was late.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `appointment.canceled` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        appointment: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### No Showed
+
+`appointment.noShowed`
+
+A person did not come to an appointment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `appointment.noshowed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        appointment: {
+            noShowed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rescheduled
+
+`appointment.rescheduled`
+
+An appointment got another time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `appointment.rescheduled` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        appointment: {
+            rescheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled
+
+`appointment.scheduled`
+
+An appointment was made.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `appointment.scheduled` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        appointment: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Checkin
+
+### Created
+
+`checkin.created`
+
+A person checked in to a class, an event, an appointment or open hours.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `checkin.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        checkin: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`checkin.deleted`
+
+A check-in was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `checkin.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        checkin: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`checkin.failed`
+
+A person was refused at check-in. checkins.getClass gives the reason.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `checkin.failed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        checkin: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`checkin.updated`
+
+A check-in was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `checkin.updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        checkin: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Class
+
+### Canceled
+
+`class.canceled`
+
+A class was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `class.canceled` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        class: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customer
+
+### Created
+
+`customer.created`
+
+A person was added, such as a lead or a member.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        customer: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`customer.deleted`
+
+A person was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        customer: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Details Changed
+
+`customer.detailsChanged`
+
+The details of a person changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.details.changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        customer: {
+            detailsChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`customer.statusChanged`
+
+The status of a person changed, such as from lead to member.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.status.changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        customer: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Enrollment
+
+### Created
+
+`enrollment.created`
+
+A person was put on a plan.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `enrollment.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        enrollment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`enrollment.deleted`
+
+An enrollment was deleted, most often because the first payment failed. Only its ID comes.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `enrollment.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        enrollment: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`enrollment.statusChanged`
+
+An enrollment got another state, such as paused or canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `enrollment.status.changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        enrollment: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reservation
+
+### Canceled
+
+`reservation.canceled`
+
+A reservation was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `reservation.canceled` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        reservation: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`reservation.created`
+
+A person booked a class or an event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `reservation.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        reservation: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Waitlisted
+
+`reservation.waitlisted`
+
+A person came on the waitlist of a class or an event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `reservation.waitlisted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created` | `number \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `customerId` | `string \| null` | Yes | — |
+| `staffId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `role` | `string \| null` | Yes | — |
+| `kind` | `string \| null` | Yes | — |
+| `result` | `string \| null` | Yes | — |
+| `classId` | `string \| null` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `appointmentId` | `string \| null` | Yes | — |
+| `reservedId` | `string \| null` | Yes | — |
+| `enrollmentId` | `string \| null` | Yes | — |
+| `planId` | `string \| null` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `start` | `number \| null` | Yes | — |
+| `end` | `number \| null` | Yes | — |
+| `lateCancel` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled,
+  id: string,
+  created: number | null,
+  companyId: string | null,
+  customerId: string | null,
+  staffId: string | null,
+  status: string | null,
+  role: string | null,
+  kind: string | null,
+  result: string | null,
+  classId: string | null,
+  eventId: string | null,
+  appointmentId: string | null,
+  reservedId: string | null,
+  enrollmentId: string | null,
+  planId: string | null,
+  time: number | null,
+  start: number | null,
+  end: number | null,
+  lateCancel?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+pushpress({
+    webhookHooks: {
+        reservation: {
+            waitlisted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
