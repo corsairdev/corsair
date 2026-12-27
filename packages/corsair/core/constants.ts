@@ -811,6 +811,7 @@ export const BaseProviders = [
 	'kestra',
 	'kisi',
 	'karbon',
+	'kiwify',
 	'krisp',
 	'langflow',
 	'learndash',
@@ -2775,6 +2776,7 @@ export const ProviderDisplayNames = {
 	kestra: 'Kestra',
 	kisi: 'Kisi',
 	karbon: 'Karbon',
+	kiwify: 'Kiwify',
 	krisp: 'Krisp',
 	langflow: 'Langflow',
 	learndash: 'LearnDash',
@@ -4746,6 +4748,7 @@ export type AllProviders =
 	| 'kestra'
 	| 'kisi'
 	| 'karbon'
+	| 'kiwify'
 	| 'krisp'
 	| 'langflow'
 	| 'learndash'

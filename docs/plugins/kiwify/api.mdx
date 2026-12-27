@@ -1,0 +1,1378 @@
+---
+title: "Kiwify API reference"
+sidebarTitle: "API"
+description: "API reference for the Kiwify plugin in Corsair: every `kiwify.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the account with its companies. The id of a company is the legal_entity_id that balances and payouts use.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `director_cpf` | `string \| number \| null` | No | — |
+| `company_cnpj` | `string \| number \| null` | No | — |
+| `legal_entities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="legal_entities full type">
+
+```text
+{
+  id: string | number,
+  active?: boolean | number | string | null,
+  company_name?: string | number | null,
+  director_cpf?: string | number | null,
+  company_cnpj?: string | number | null,
+  pix_key?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Affiliates
+
+### get
+
+`affiliates.get`
+
+Get one affiliate with commission and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.affiliates.get({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `director_cpf` | `string \| number \| null` | No | — |
+| `company_cnpj` | `string \| number \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `commission` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`affiliates.list`
+
+List affiliates, or find them by status, product or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.affiliates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+| `status` | `string` | No | Only affiliates with this status, such as active, pending, blocked or refused. |
+| `product_id` | `string \| number` | No | Only this product: its id from products.list. |
+| `search` | `string` | No | Part of the name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  affiliate_id: string | number,
+  name?: string | number | null,
+  email?: string | number | null,
+  company_name?: string | number | null,
+  director_cpf?: string | number | null,
+  company_cnpj?: string | number | null,
+  product?: {
+    id: string | number,
+    name?: string | number | null
+  } | null,
+  commission?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`affiliates.update`
+
+Set the commission and status of an affiliate. blocked and refused stop them from selling the product. Kiwify can email the affiliate about it. Sales already made keep their commission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kiwify.api.affiliates.update({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896', commission: 4600, status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+| `commission` | `number` | Yes | Commission, written as affiliates.get shows it. The reference shows 4600 and does not name the unit, so read the present value first. |
+| `status` | `active \| blocked \| refused` | Yes | active lets them sell, blocked and refused stop them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `company_name` | `string \| number \| null` | No | — |
+| `director_cpf` | `string \| number \| null` | No | — |
+| `company_cnpj` | `string \| number \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `commission` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Balances
+
+### get
+
+`balances.get`
+
+Get the balance of one company of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.balances.get({ legal_entity_id: '8dcb67d3-9217-4a0e-8f7c-916cf58f415c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string \| number` | Yes | Id of a company of the account, from account.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `number \| string` | Yes | — |
+| `pending` | `number \| string \| null` | No | — |
+| `legal_entity_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`balances.list`
+
+Get the balance of the account: what can be paid out and what is still pending.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.balances.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  available: number | string,
+  pending?: number | string | null,
+  legal_entity_id?: string | number | null
+} | {
+  available: number | string,
+  pending?: number | string | null,
+  legal_entity_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Installment Plans
+
+### get
+
+`installmentPlans.get`
+
+Get one installment plan with the payments made and still to come.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.installmentPlans.get({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `installment_number` | `number \| string \| null` | No | — |
+| `installment_quantity` | `number \| string \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `next_charge_date` | `string \| number \| null` | No | — |
+| `installment_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `customer_access` | `JsonValue \| null` | No | — |
+| `charges` | `JsonValue \| null` | No | — |
+| `payment_method` | `string \| number \| null` | No | — |
+| `interest_total` | `number \| string \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `purchase_order` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  cpf?: string | number | null,
+  cnpj?: string | number | null,
+  mobile?: string | number | null,
+  instagram?: string | number | null,
+  country?: string | number | null,
+  address?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`installmentPlans.list`
+
+List installment plans (Parcelado Kiwify), by status, product, buyer or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.installmentPlans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+| `created_start` | `string` | No | First day, in the time of São Paulo. Give created_end too. |
+| `created_end` | `string` | No | Last day, in the time of São Paulo, at most 90 days after the first. |
+| `product_id` | `string \| number` | No | Only this product: its id from products.list. |
+| `offer_id` | `string \| number` | No | Only this offer: its id from products.get. |
+| `payment_method` | `pix \| boleto \| credit_card` | No | Only this way to pay. |
+| `status` | `active \| overdue \| settled \| paused \| cancelled` | No | Only plans with this status. |
+| `customer` | `string` | No | Part of the name or email of the buyer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: string | number | null,
+  installment_number?: number | string | null,
+  installment_quantity?: number | string | null,
+  due_date?: string | number | null,
+  next_charge_date?: string | number | null,
+  installment_amount?: number | string | null,
+  total_amount?: number | string | null,
+  customer_access?: JsonValue | null,
+  charges?: JsonValue | null,
+  payment_method?: string | number | null,
+  installments?: JsonValue | null,
+  product?: {
+    id: string | number,
+    name?: string | number | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    cpf?: string | number | null,
+    cnpj?: string | number | null,
+    mobile?: string | number | null,
+    instagram?: string | number | null,
+    country?: string | number | null,
+    address?: JsonValue | null
+  } | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Participants
+
+### list
+
+`participants.list`
+
+List the people with a ticket for an event, with check-ins and tickets left.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.participants.list({ product_id: 'aaa86f40-d7ae-11ed-acc6-e1c45591a30e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Id of the event product, from products.list. |
+| `checked_in` | `boolean` | No | true for people who checked in, false for the others. |
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+| `created_at_start_date` | `string \| string` | No | Only what was made from this day or moment on. |
+| `created_at_end_date` | `string \| string` | No | Only what was made up to this day or moment. |
+| `updated_at_start_date` | `string \| string` | No | Only what changed from this day or moment on. |
+| `updated_at_end_date` | `string \| string` | No | Only what changed up to this day or moment. |
+| `external_id` | `string \| number` | No | Only the ticket with this code. |
+| `batch_id` | `string \| number` | No | Only this batch of tickets: its id from products.get. |
+| `phone` | `string` | No | Only this phone number. |
+| `cpf` | `string` | No | Only this CPF, in digits. |
+| `order_id` | `string \| number` | No | Only this sale. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  max_tickets?: number | string | null,
+  available?: number | string | null,
+  issued_tickets?: number | string | null,
+  sold_tickets?: number | string | null,
+  total_checkin?: number | string | null,
+  participants: {
+    id: string | number,
+    external_id?: string | number | null,
+    batch_id?: string | number | null,
+    batch_name?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    cpf?: string | number | null,
+    phone?: string | number | null,
+    order_id?: string | number | null,
+    checkin_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payouts
+
+### create
+
+`payouts.create`
+
+Pay out money from the balance to your bank account. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kiwify.api.payouts.create({ amount: 5000, idempotency_key: '8606aae0-e036-4e55-998a-e0a8de7bf54f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | Amount to pay out, written as in balances.list. The reference shows 5000 and does not name the unit. |
+| `idempotency_key` | `string` | Yes | A UUID that is new for each payout, and the same when you repeat a call. It becomes the id of the payout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`payouts.get`
+
+Get one payout with its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.payouts.get({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `amount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `legal_entity_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`payouts.list`
+
+List payouts to your bank account.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.payouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string \| number` | No | A company of the account: its id from account.get. |
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  amount?: number | string | null,
+  status?: string | number | null,
+  legal_entity_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### get
+
+`products.get`
+
+Get one product with its checkout links, offers, order bumps, plans, event dates and co-producers.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.products.get({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `payment_type` | `string \| number \| null` | No | — |
+| `affiliate_enabled` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `links` | `JsonValue[] \| null` | No | — |
+| `offers` | `object[] \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+| `bumps` | `JsonValue[] \| null` | No | — |
+| `event_settings` | `JsonValue \| null` | No | — |
+| `event_batches` | `object[] \| null` | No | — |
+| `revenue_partners` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  currency?: string | number | null,
+  price?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  currency?: string | number | null,
+  price?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event_batches full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  currency?: string | number | null,
+  price?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`products.list`
+
+List your products.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  currency?: string | number | null,
+  price?: number | string | null,
+  payment_type?: string | number | null,
+  affiliate_enabled?: boolean | number | string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sales
+
+### get
+
+`sales.get`
+
+Get one sale with buyer, payment, tracking and commissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.sales.get({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `reference` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `shipping` | `JsonValue \| null` | No | — |
+| `payment_method` | `string \| number \| null` | No | — |
+| `net_amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `approved_date` | `string \| number \| null` | No | — |
+| `refunded_at` | `string \| number \| null` | No | — |
+| `boleto_url` | `string \| number \| null` | No | — |
+| `card_last_digits` | `string \| number \| null` | No | — |
+| `card_rejection_reason` | `string \| number \| null` | No | — |
+| `card_type` | `string \| number \| null` | No | — |
+| `installments` | `number \| string \| null` | No | — |
+| `is_one_click` | `boolean \| number \| string \| null` | No | — |
+| `parent_order_id` | `string \| number \| null` | No | — |
+| `sale_type` | `string \| number \| null` | No | — |
+| `two_cards` | `boolean \| number \| string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `tracking` | `JsonValue \| null` | No | — |
+| `revenue_partners` | `JsonValue[] \| null` | No | — |
+| `affiliate_commission` | `object \| null` | No | — |
+| `scheduled_installment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  cpf?: string | number | null,
+  cnpj?: string | number | null,
+  mobile?: string | number | null,
+  instagram?: string | number | null,
+  country?: string | number | null,
+  address?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  charge_amount?: number | string | null,
+  charge_currency?: string | number | null,
+  net_amount?: number | string | null,
+  product_base_price?: number | string | null,
+  fee?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affiliate_commission full type">
+
+```text
+{
+  name?: string | number | null,
+  document?: string | number | null,
+  email?: string | number | null,
+  amount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduled_installment full type">
+
+```text
+{
+  id: string | number,
+  status?: string | number | null,
+  installment_number?: number | string | null,
+  installment_quantity?: number | string | null,
+  due_date?: string | number | null,
+  next_charge_date?: string | number | null,
+  installment_amount?: number | string | null,
+  total_amount?: number | string | null,
+  customer_access?: JsonValue | null,
+  charges?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStats
+
+`sales.getStats`
+
+Get totals for a period: sales, net amount, approval, refund and chargeback rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.sales.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | No | Only this product: its id from products.list. |
+| `start_date` | `string \| string` | No | First day or moment. |
+| `end_date` | `string \| string` | No | Last day or moment, at most 90 days after the first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_sales` | `number \| string` | Yes | — |
+| `total_net_amount` | `number \| string \| null` | No | — |
+| `credit_card_approval_rate` | `number \| string \| null` | No | — |
+| `refund_rate` | `number \| string \| null` | No | — |
+| `chargeback_rate` | `number \| string \| null` | No | — |
+| `total_boleto_generated` | `number \| string \| null` | No | — |
+| `total_boleto_paid` | `number \| string \| null` | No | — |
+| `boleto_rate` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sales.list`
+
+List sales between two dates, at most 90 days apart, by status, payment method, product or affiliate. view_full_sale_details adds payment, tracking and commissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.sales.list({ start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `approved \| authorized \| chargedback \| paid \| pending \| pending_refund \| processing \| refunded \| refund_requested \| refused \| waiting_payment` | No | Only sales with this status. |
+| `view_full_sale_details` | `boolean` | No | Add payment, tracking and commissions to each sale. |
+| `payment_method` | `boleto \| credit_card \| pix` | No | Only this way to pay. |
+| `product_id` | `string \| number` | No | Only this product: its id from products.list. |
+| `affiliate_id` | `string \| number` | No | Only sales of this affiliate: affiliate_id from affiliates.list. |
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+| `start_date` | `string \| string` | Yes | First day or moment. |
+| `end_date` | `string \| string` | Yes | Last day or moment, at most 90 days after the first. |
+| `updated_at_start_date` | `string \| string` | No | Only what changed from this day or moment on. |
+| `updated_at_end_date` | `string \| string` | No | Only what changed up to this day or moment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  reference?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  product?: {
+    id: string | number,
+    name?: string | number | null
+  } | null,
+  shipping?: JsonValue | null,
+  payment_method?: string | number | null,
+  net_amount?: number | string | null,
+  currency?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    cpf?: string | number | null,
+    cnpj?: string | number | null,
+    mobile?: string | number | null,
+    instagram?: string | number | null,
+    country?: string | number | null,
+    address?: JsonValue | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  approved_date?: string | number | null,
+  refunded_at?: string | number | null,
+  boleto_url?: string | number | null,
+  card_last_digits?: string | number | null,
+  card_rejection_reason?: string | number | null,
+  card_type?: string | number | null,
+  installments?: number | string | null,
+  is_one_click?: boolean | number | string | null,
+  parent_order_id?: string | number | null,
+  sale_type?: string | number | null,
+  two_cards?: boolean | number | string | null,
+  payment?: {
+    charge_amount?: number | string | null,
+    charge_currency?: string | number | null,
+    net_amount?: number | string | null,
+    product_base_price?: number | string | null,
+    fee?: number | string | null
+  } | null,
+  tracking?: JsonValue | null,
+  revenue_partners?: JsonValue[] | null,
+  affiliate_commission?: {
+    name?: string | number | null,
+    document?: string | number | null,
+    email?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  scheduled_installment?: {
+    id: string | number,
+    status?: string | number | null,
+    installment_number?: number | string | null,
+    installment_quantity?: number | string | null,
+    due_date?: string | number | null,
+    next_charge_date?: string | number | null,
+    installment_amount?: number | string | null,
+    total_amount?: number | string | null,
+    customer_access?: JsonValue | null,
+    charges?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refund
+
+`sales.refund`
+
+Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription ends at once. It can take up to a day: sales.get shows the status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kiwify.api.sales.refund({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+| `pixKey` | `string` | No | Pix key of the buyer, for money that cannot go back the way it was paid, such as a boleto. The reference does not say more about it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refunded` | `true` | Yes | — |
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send events, with details of buyers and orders, to an address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kiwify.api.webhooks.create({
+	name: 'Orders',
+	url: 'https://example.com/hooks/kiwify',
+	products: 'all',
+	triggers: ['compra_aprovada', 'compra_reembolsada'],
+	token: 'use-a-long-random-text',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the webhook. |
+| `url` | `string` | Yes | Public https address that takes the events. Kiwify adds ?signature= to it. |
+| `products` | `string` | Yes | all for every product, the id of one product, all_affiliations for products you promote, or all_coproductions for products you co-produce. |
+| `triggers` | `(boleto_gerado \| pix_gerado \| carrinho_abandonado \| compra_recusada \| compra_aprovada \| compra_reembolsada \| chargeback \| subscription_canceled \| subscription_late \| subscription_renewed \| subscription_trial_started \| subscription_trial_canceled \| subscription_plan_changed)[]` | Yes | What to send. compra_aprovada is an approved order, compra_reembolsada a refund, carrinho_abandonado an abandoned cart. |
+| `token` | `string` | Yes | Secret that signs the events. Take a long random text and keep it: no other call shows it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `products` | `string \| number \| null` | No | — |
+| `triggers` | `(string \| number)[] \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kiwify.api.webhooks.delete({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the server is shown, and the signing token is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.webhooks.get({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `products` | `string \| number \| null` | No | — |
+| `triggers` | `(string \| number)[] \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List webhooks. Of each address only the server is shown, and the signing token is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.kiwify.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Results per page. |
+| `page_number` | `number` | No | Page number, from 1. |
+| `product_id` | `string \| number` | No | Only this product: its id from products.list. |
+| `search` | `string` | No | Part of the name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  page_number?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  url?: string | number | null,
+  products?: string | number | null,
+  triggers?: (string | number)[] | null,
+  token?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change a webhook. Give every value: Kiwify does not say what happens to those you leave out. A new token counts at once, and there is no time in which both work.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kiwify.api.webhooks.update({
+	id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896',
+	name: 'Orders',
+	url: 'https://example.com/hooks/kiwify',
+	products: 'all',
+	triggers: ['compra_aprovada', 'compra_reembolsada'],
+	token: 'use-a-long-random-text',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id, from the list. |
+| `name` | `string` | Yes | Name of the webhook. |
+| `url` | `string` | Yes | Public https address that takes the events. Kiwify adds ?signature= to it. |
+| `products` | `string` | Yes | all for every product, the id of one product, all_affiliations for products you promote, or all_coproductions for products you co-produce. |
+| `triggers` | `(boleto_gerado \| pix_gerado \| carrinho_abandonado \| compra_recusada \| compra_aprovada \| compra_reembolsada \| chargeback \| subscription_canceled \| subscription_late \| subscription_renewed \| subscription_trial_started \| subscription_trial_canceled \| subscription_plan_changed)[]` | Yes | What to send. compra_aprovada is an approved order, compra_reembolsada a refund, carrinho_abandonado an abandoned cart. |
+| `token` | `string` | Yes | Secret that signs the events. Take a long random text and keep it: no other call shows it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `products` | `string \| number \| null` | No | — |
+| `triggers` | `(string \| number)[] \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

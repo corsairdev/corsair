@@ -1,0 +1,104 @@
+import type {
+	WebhookSubscribeRequest,
+	WebhookSubscription,
+} from 'corsair/core';
+import { WebhookSubscribeError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { request } from '../client';
+
+type Context = { key: string };
+/** What Kiwify calls the events the plugin handles. An abandoned cart cannot be told from other calls, so it is left out. */
+export const triggers = [
+	'boleto_gerado',
+	'pix_gerado',
+	'compra_recusada',
+	'compra_aprovada',
+	'compra_reembolsada',
+	'chargeback',
+	'subscription_canceled',
+	'subscription_late',
+	'subscription_renewed',
+	'subscription_trial_started',
+	'subscription_trial_canceled',
+	'subscription_plan_changed',
+];
+const row = z.looseObject({ id: z.string().min(1), url: z.string().nullish() });
+const page = z.looseObject({
+	pagination: z.looseObject({ count: z.coerce.number() }).nullish(),
+	data: z.array(row),
+});
+const SIZE = 50;
+
+/** Without the permission for webhooks, a person has to make a key that has it. */
+async function asked<T>(call: Promise<T>) {
+	try {
+		return await call;
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 403)
+			throw new WebhookSubscribeError(
+				'missing_scope',
+				'The Kiwify API key lacks the webhooks permission.',
+			);
+		throw error;
+	}
+}
+
+/** The webhooks at an address. Each connection has an address of its own, so these are ours. */
+async function at(ctx: Context, target: string) {
+	const ours: string[] = [];
+	for (let number = 1; number <= 40; number++) {
+		const { data } = page.parse(
+			await asked(
+				request(ctx.key, 'webhooks.list', {
+					page_number: number,
+					page_size: SIZE,
+				}),
+			),
+		);
+		ours.push(...data.filter(({ url }) => url === target).map(({ id }) => id));
+		if (data.length < SIZE) break;
+	}
+	return ours;
+}
+
+async function remove(ctx: Context, id: string) {
+	try {
+		await request(ctx.key, 'webhooks.delete', { id });
+	} catch (error) {
+		if (!(error instanceof ApiError && error.status === 404)) throw error;
+	}
+}
+
+export const subscriber = {
+	async subscribe(
+		ctx: Context,
+		{ target, secret }: WebhookSubscribeRequest,
+	): Promise<WebhookSubscription> {
+		const [old, ...more] = await at(ctx, target);
+		const wanted = {
+			name: 'Corsair',
+			url: target,
+			products: 'all',
+			triggers,
+			token: secret,
+		};
+		// One that is there already gets the new secret, so no event is missed or sent twice.
+		const { id } = row.parse(
+			await asked(
+				old
+					? request(ctx.key, 'webhooks.update', { id: old, ...wanted })
+					: request(ctx.key, 'webhooks.create', wanted),
+			),
+		);
+		// Copies left by an earlier try. One that stays is removed next time.
+		await Promise.allSettled(more.map((copy) => remove(ctx, copy)));
+		// The address is saved too: a new key can belong to another account.
+		return { vendorId: `${id} ${target}` };
+	},
+	async unsubscribe(ctx: Context, { vendorId }: { vendorId: string }) {
+		const [saved, target] = vendorId.split(' ');
+		if (!saved || !target) return;
+		if ((await at(ctx, target)).includes(saved)) await remove(ctx, saved);
+	},
+};

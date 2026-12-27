@@ -1,0 +1,145 @@
+displayName: Kiwify
+domain: kiwify.com.br
+description: Read products, sales, affiliates, balances, payouts, installment plans and event participants in Kiwify,
+  refund sales, request payouts, and manage affiliates and webhooks.
+category: commerce
+readmeAuthLine: In Kiwify, open Apps, then API, and choose Criar API Key. Copy the client ID, the client secret
+  and the account ID shown there.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: be161f42-1d05-4949-8736-1a526c28672d
+    client_secret:
+      required: true
+      label: Client secret
+    account_id:
+      required: true
+      label: Account ID
+      placeholder: XvS0qfkdzCZTg8z
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: account.get
+overviewNote: 'In Kiwify, open Apps, then API, and choose Criar API Key. Copy the client ID, the client secret and
+  the account ID shown there.
+
+
+  Kiwify works with real money only: there is no test mode.
+
+
+  Amounts have no decimal point, as in 8853. Kiwify says for plan prices and installments that this is centavos,
+  so 8853 is R$ 88.53, and does not say it for the others.
+
+
+  sales.list needs a start and an end, at most 90 days apart. An API key allows 100 calls a minute.
+
+
+  A subscription has no call of its own. Its id and the end of the paid period come only with the webhook events.
+  Kiwify can send an event more than once, so look at the order or subscription ID and the event together.
+
+
+  Kiwify emails buyers and affiliates about refunds and changes, as set up for the product.
+
+
+  [Kiwify API reference](https://docs.kiwify.com.br/api-reference/general)'
+examples:
+  read:
+    path: sales.list
+    title: List the paid sales of a month
+    args:
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+      status: paid
+  write:
+    path: webhooks.create
+    title: Send approved orders to an address
+    args:
+      name: Orders
+      url: https://example.com/hooks/kiwify
+      products: all
+      triggers:
+      - compra_aprovada
+      token: use-a-long-random-text
+apiExamples:
+  account.get:
+    args: {}
+  affiliates.get:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  affiliates.update:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+      commission: 4600
+      status: active
+  affiliates.list:
+    args: {}
+  participants.list:
+    args:
+      product_id: aaa86f40-d7ae-11ed-acc6-e1c45591a30e
+  balances.list:
+    args: {}
+  balances.get:
+    args:
+      legal_entity_id: 8dcb67d3-9217-4a0e-8f7c-916cf58f415c
+  payouts.create:
+    args:
+      amount: 5000
+      idempotency_key: 8606aae0-e036-4e55-998a-e0a8de7bf54f
+  payouts.list:
+    args: {}
+  payouts.get:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  products.list:
+    args: {}
+  products.get:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  sales.list:
+    args:
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  sales.refund:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  sales.get:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  sales.getStats:
+    args: {}
+  installmentPlans.list:
+    args: {}
+  installmentPlans.get:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      name: Orders
+      url: https://example.com/hooks/kiwify
+      products: all
+      triggers:
+      - compra_aprovada
+      - compra_reembolsada
+      token: use-a-long-random-text
+  webhooks.get:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+  webhooks.update:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
+      name: Orders
+      url: https://example.com/hooks/kiwify
+      products: all
+      triggers:
+      - compra_aprovada
+      - compra_reembolsada
+      token: use-a-long-random-text
+  webhooks.delete:
+    args:
+      id: 5cbb3832-7b5f-4cf2-b04e-ca6a4289d896
