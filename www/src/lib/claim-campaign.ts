@@ -101,13 +101,15 @@ export function campaignParams(campaign: Campaign | undefined): string {
 
 /**
  * A hub sign-in link with the visit's tags added, so the sign-up credits the
- * campaign. A link that already carries tags keeps its own; every other link,
+ * campaign. So is a link to our own /start, which redirects to that sign-in and
+ * sees only the link's query. A link that already carries tags keeps its own; every other link,
  * and the link's own query, is left as it is.
  */
 export function withCampaign(
 	href: string,
 	hubs: readonly string[],
 	campaign: Campaign,
+	sites: readonly string[] = [],
 ): string {
 	let url: URL;
 	try {
@@ -115,11 +117,12 @@ export function withCampaign(
 	} catch {
 		return href;
 	}
-	if (
-		url.pathname !== '/login' ||
-		!hubs.some((hub) => new URL(hub).origin === url.origin) ||
-		CAMPAIGN_KEYS.some((key) => url.searchParams.has(key))
-	) {
+	const on = (origins: readonly string[]) =>
+		origins.some((origin) => new URL(origin).origin === url.origin);
+	const signsUp =
+		(url.pathname === '/login' && on(hubs)) ||
+		(url.pathname === '/start' && on(sites));
+	if (!signsUp || CAMPAIGN_KEYS.some((key) => url.searchParams.has(key))) {
 		return href;
 	}
 	const tags = campaignParams(campaign);
@@ -161,7 +164,11 @@ export function installCampaignLinks(hubs: readonly string[]): void {
 		const link =
 			event.target instanceof Element ? event.target.closest('a[href]') : null;
 		if (!(link instanceof HTMLAnchorElement)) return;
-		const next = withCampaign(link.href, hubs, currentCampaign());
+		// Posts link to corsair.dev/start in full; a preview has its own origin.
+		const next = withCampaign(link.href, hubs, currentCampaign(), [
+			'https://corsair.dev',
+			window.location.origin,
+		]);
 		if (next !== link.href) link.href = next;
 	};
 	for (const type of ['click', 'auxclick', 'contextmenu']) {
