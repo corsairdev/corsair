@@ -171,10 +171,11 @@ function assertSafeHostForPersonalKey(host: string): void {
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
-// The two query endpoints take a POST but only read: `/query/` (HogQL and
-// the other query kinds) and `/logs/query/`. Matched on the path template.
+// These endpoints take a POST but only read: `/query/` (HogQL and the other
+// query kinds), `/logs/query/`, and the two error tracking queries. Matched on
+// the path template.
 const READ_ONLY_POST_PATH =
-	/^\/api\/(?:projects|environments)\/\{project_id\}\/(?:logs\/)?query\/$/;
+	/^\/api\/(?:projects|environments)\/\{project_id\}\/(?:(?:logs\/)?query|error_tracking\/query\/issue(?:_events)?)\/$/;
 
 /** True for a request that changes nothing in PostHog. */
 export function isReadRequest(method: HttpMethod, path: string): boolean {

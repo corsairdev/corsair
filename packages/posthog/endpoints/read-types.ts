@@ -495,6 +495,122 @@ export const ErrorTrackingIssuesListResponseSchema = z
 	})
 	.loose();
 
+/** An issue id, as `errorTracking.issuesList` gives it. */
+const IssueId = z.uuid();
+const IssueStatus = z.enum(['active', 'resolved', 'suppressed']);
+const IssueSeverity = z.enum(['low', 'medium', 'high', 'critical']);
+const IssueRange = {
+	/** Defaults to the last 7 days, so an older issue needs a longer range. */
+	date_from: z.string().optional(),
+	date_to: z.string().optional(),
+	filter_test_accounts: z.boolean().optional(),
+};
+
+export const ErrorTrackingIssuesGetInputSchema = ProjectScopeSchema.extend({
+	id: IssueId,
+	...IssueRange,
+	/** Adds the most common pages, browsers and versions, and sessions to watch. */
+	breakdown: z.boolean().optional(),
+});
+export const ErrorTrackingIssueDetailSchema = z
+	.object({
+		id: z.string(),
+		name: z.string().nullable().optional(),
+		description: z.string().nullable().optional(),
+		status: z.string().nullable().optional(),
+		severity: z.string().nullable().optional(),
+		first_seen: Timestamp,
+		last_seen: Timestamp,
+		/** The file the error came from. */
+		source: z.string().nullable().optional(),
+		top_in_app_frame: PostHogJson.optional(),
+		impact: z
+			.object({
+				occurrences: z.number().nullable().optional(),
+				users: z.number().nullable().optional(),
+				sessions: z.number().nullable().optional(),
+			})
+			.loose()
+			.nullable()
+			.optional(),
+		trend: PostHogJson.optional(),
+		breakdown: PostHogJson.optional(),
+	})
+	.loose();
+
+export const ErrorTrackingIssuesEventsInputSchema = ProjectScopeSchema.extend({
+	id: IssueId,
+	...IssueRange,
+	/** Matches the exception's type, its message and the page address. */
+	search: z.string().max(500).optional(),
+	order_direction: z.enum(['ASC', 'DESC']).optional(),
+	/** PostHog returns one unless told otherwise. */
+	limit: z.number().int().min(1).max(20).optional(),
+	offset: z.number().int().min(0).optional(),
+	include: z
+		.array(
+			z.enum([
+				'exception',
+				'stacktrace',
+				'code_variables',
+				'environment',
+				'release',
+				'navigation',
+				'correlation',
+				'diagnostics',
+			]),
+		)
+		.min(1)
+		.optional(),
+	/** On by default: only frames from the site's own code. */
+	only_app_frames: z.boolean().optional(),
+});
+export const ErrorTrackingIssuesEventsResponseSchema = z
+	.object({
+		results: z.array(
+			z
+				.object({
+					uuid: z.string().optional(),
+					timestamp: Timestamp,
+					distinct_id: z.string().nullable().optional(),
+					/** `$session_id` in here opens the recording: sessionRecordings.timeline. */
+					properties: z.record(z.string(), PostHogJson).optional(),
+				})
+				.loose(),
+		),
+		hasMore: z.boolean().nullable().optional(),
+		limit: z.number().nullable().optional(),
+		offset: z.number().nullable().optional(),
+		/** Pass it as `offset` for the next page; null on the last one. */
+		nextOffset: z.number().nullable().optional(),
+	})
+	.loose();
+
+export const ErrorTrackingIssuesUpdateInputSchema = ProjectScopeSchema.extend({
+	id: IssueId,
+	status: IssueStatus.optional(),
+	/** With `status: 'resolved'`: what opens the issue again. */
+	resolved_until: z.enum(['next_occurrence', 'new_release']).optional(),
+	severity: IssueSeverity.nullable().optional(),
+	name: z.string().nullable().optional(),
+	description: z.string().nullable().optional(),
+}).refine(
+	({ status, resolved_until, severity, name, description }) =>
+		[status, resolved_until, severity, name, description].some(
+			(value) => value !== undefined,
+		),
+	{ message: 'Provide at least one field to update' },
+);
+export const ErrorTrackingIssuesUpdateResponseSchema = z
+	.object({
+		id: z.string().optional(),
+		status: z.string().nullable().optional(),
+		severity: z.string().nullable().optional(),
+		name: z.string().nullable().optional(),
+		description: z.string().nullable().optional(),
+	})
+	.loose();
+
 // ── Experiments, surveys, cohorts, actions ───────────────────────────────────
 
 export const ExperimentSchema = z

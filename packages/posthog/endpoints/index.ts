@@ -27,6 +27,11 @@ import {
 	propertyDefinitionsList,
 } from './data';
 import {
+	errorTrackingIssuesEvents,
+	errorTrackingIssuesGet,
+	errorTrackingIssuesUpdate,
+} from './errors';
+import {
 	aliasCreate,
 	eventCreate,
 	identityCreate,
@@ -60,6 +65,7 @@ import {
 	cohortsCreate,
 	cohortsGet,
 	cohortsList,
+	cohortsPersons,
 	cohortsUpdate,
 	personsDeleteProperty,
 	personsGet,
@@ -118,6 +124,9 @@ export const Query = {
 
 export const ErrorTracking = {
 	issuesList: errorTrackingIssuesList,
+	issuesGet: errorTrackingIssuesGet,
+	issuesEvents: errorTrackingIssuesEvents,
+	issuesUpdate: errorTrackingIssuesUpdate,
 };
 
 export const WebAnalytics = {
@@ -160,6 +169,7 @@ export const Persons = {
 export const Cohorts = {
 	list: cohortsList,
 	get: cohortsGet,
+	persons: cohortsPersons,
 	create: cohortsCreate,
 	update: cohortsUpdate,
 };

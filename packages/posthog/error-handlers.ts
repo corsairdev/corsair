@@ -20,7 +20,8 @@ const CAPTURE_OPERATIONS = new Set([
 /**
  * True for actions that create something (`insights.create`,
  * `notebooks.create`, ...), start paid work (`sessionRecordings.summarize`),
- * and for the five capture actions (`events.*`).
+ * change an error (`errorTracking.issuesUpdate`), and for the five capture
+ * actions (`events.*`).
  */
 export function isNonIdempotent(operation: string): boolean {
 	const action = operation.split('.').pop() ?? '';
@@ -28,6 +29,8 @@ export function isNonIdempotent(operation: string): boolean {
 		action === 'create' ||
 		// Starts a scan that uses credits.
 		action === 'summarize' ||
+		// People resolve errors by hand: a second try could undo what they just set.
+		action === 'issuesUpdate' ||
 		CAPTURE_OPERATIONS.has(action)
 	);
 }

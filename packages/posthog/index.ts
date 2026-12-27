@@ -127,6 +127,9 @@ export type PostHogEndpoints = {
 	queryRun: PostHogEndpoint<'queryRun'>;
 	eventsList: PostHogEndpoint<'eventsList'>;
 	errorTrackingIssuesList: PostHogEndpoint<'errorTrackingIssuesList'>;
+	errorTrackingIssuesGet: PostHogEndpoint<'errorTrackingIssuesGet'>;
+	errorTrackingIssuesEvents: PostHogEndpoint<'errorTrackingIssuesEvents'>;
+	errorTrackingIssuesUpdate: PostHogEndpoint<'errorTrackingIssuesUpdate'>;
 	webAnalyticsOverview: PostHogEndpoint<'webAnalyticsOverview'>;
 	webAnalyticsStats: PostHogEndpoint<'webAnalyticsStats'>;
 	llmAnalyticsTraces: PostHogEndpoint<'llmAnalyticsTraces'>;
@@ -148,6 +151,7 @@ export type PostHogEndpoints = {
 	personsDeleteProperty: PostHogEndpoint<'personsDeleteProperty'>;
 	cohortsList: PostHogEndpoint<'cohortsList'>;
 	cohortsGet: PostHogEndpoint<'cohortsGet'>;
+	cohortsPersons: PostHogEndpoint<'cohortsPersons'>;
 	cohortsCreate: PostHogEndpoint<'cohortsCreate'>;
 	cohortsUpdate: PostHogEndpoint<'cohortsUpdate'>;
 	actionsList: PostHogEndpoint<'actionsList'>;
@@ -226,6 +230,9 @@ const posthogEndpointsNested = {
 	},
 	errorTracking: {
 		issuesList: ErrorTracking.issuesList,
+		issuesGet: ErrorTracking.issuesGet,
+		issuesEvents: ErrorTracking.issuesEvents,
+		issuesUpdate: ErrorTracking.issuesUpdate,
 	},
 	webAnalytics: {
 		overview: WebAnalytics.overview,
@@ -261,6 +268,7 @@ const posthogEndpointsNested = {
 	cohorts: {
 		list: Cohorts.list,
 		get: Cohorts.get,
+		persons: Cohorts.persons,
 		create: Cohorts.create,
 		update: Cohorts.update,
 	},
@@ -386,6 +394,18 @@ export const posthogEndpointSchemas = {
 		input: PostHogEndpointInputSchemas.errorTrackingIssuesList,
 		output: PostHogEndpointOutputSchemas.errorTrackingIssuesList,
 	},
+	'errorTracking.issuesGet': {
+		input: PostHogEndpointInputSchemas.errorTrackingIssuesGet,
+		output: PostHogEndpointOutputSchemas.errorTrackingIssuesGet,
+	},
+	'errorTracking.issuesEvents': {
+		input: PostHogEndpointInputSchemas.errorTrackingIssuesEvents,
+		output: PostHogEndpointOutputSchemas.errorTrackingIssuesEvents,
+	},
+	'errorTracking.issuesUpdate': {
+		input: PostHogEndpointInputSchemas.errorTrackingIssuesUpdate,
+		output: PostHogEndpointOutputSchemas.errorTrackingIssuesUpdate,
+	},
 	'webAnalytics.overview': {
 		input: PostHogEndpointInputSchemas.webAnalyticsOverview,
 		output: PostHogEndpointOutputSchemas.webAnalyticsOverview,
@@ -469,6 +489,10 @@ export const posthogEndpointSchemas = {
 	'cohorts.get': {
 		input: PostHogEndpointInputSchemas.cohortsGet,
 		output: PostHogEndpointOutputSchemas.cohortsGet,
+	},
+	'cohorts.persons': {
+		input: PostHogEndpointInputSchemas.cohortsPersons,
+		output: PostHogEndpointOutputSchemas.cohortsPersons,
 	},
 	'cohorts.create': {
 		input: PostHogEndpointInputSchemas.cohortsCreate,
@@ -703,9 +727,14 @@ export const POSTHOG_OAUTH_SCOPES = [
 	'early_access_feature:read',
 	'session_recording:read',
 	'session_recording_playlist:read',
+	// PostHog's AI summary of a recording: start one, and read it.
+	'replay_scanner:read',
+	'replay_scanner:write',
 	'batch_export:read',
 	'hog_function:read',
 	'warehouse_table:read',
+	'error_tracking:read',
+	'error_tracking:write',
 ];
 
 /**
@@ -762,6 +791,21 @@ const posthogEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'List error tracking issues with occurrence, user and session counts',
+	},
+	'errorTracking.issuesGet': {
+		riskLevel: 'read',
+		description:
+			'Get one error: how often it happens, to how many people, its trend, and the code it came from',
+	},
+	'errorTracking.issuesEvents': {
+		riskLevel: 'read',
+		description:
+			"Read an error's occurrences, each with its stack trace, page, browser and recorded session",
+	},
+	'errorTracking.issuesUpdate': {
+		riskLevel: 'write',
+		description:
+			'Resolve, suppress or reopen an error, or change its severity, name or description',
 	},
 	'webAnalytics.overview': {
 		riskLevel: 'read',
@@ -849,6 +893,10 @@ const posthogEndpointMeta = {
 	'cohorts.get': {
 		riskLevel: 'read',
 		description: 'Get a cohort with its matching rules',
+	},
+	'cohorts.persons': {
+		riskLevel: 'read',
+		description: 'List the people in a cohort',
 	},
 	'cohorts.create': {
 		riskLevel: 'write',

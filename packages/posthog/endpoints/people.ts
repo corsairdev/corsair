@@ -52,6 +52,16 @@ export const cohortsList = defineApiEndpoint<'cohortsList'>(
 	(input) => ({ path: `${PROJECT}/cohorts/`, query: input, log: input }),
 );
 
+export const cohortsPersons = defineApiEndpoint<'cohortsPersons'>(
+	'cohortsPersons',
+	'posthog.cohorts.persons',
+	({ id, ...query }) => ({
+		path: `${PROJECT}/cohorts/${pathId(id)}/persons/`,
+		query,
+		log: { id, limit: query.limit, offset: query.offset },
+	}),
+);
+
 export const cohortsGet = defineApiEndpoint<'cohortsGet'>(
 	'cohortsGet',
 	'posthog.cohorts.get',
