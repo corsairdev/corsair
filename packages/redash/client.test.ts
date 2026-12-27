@@ -1,0 +1,872 @@
+import { send, server } from './client';
+import type { routes } from './endpoints/routes';
+import { redashEndpointInputSchemas as inputs } from './index';
+
+const ORIGIN = 'https://redash.example.org';
+const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
+type Id = keyof typeof routes;
+// Each test checks its own body.
+let calls: { method?: string; url: string; body: unknown }[];
+// Some replies are broken on purpose.
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+const done = () => new Response(null, { status: 204 });
+const failure = async (call: Promise<unknown>): Promise<Error> =>
+	call.then(
+		() => {
+			throw new Error('The call was expected to fail');
+		},
+		(error) => error,
+	);
+const run = (id: Id, args: object) => send(options, id, { ...args });
+
+beforeEach(() => {
+	calls = [];
+	jest.spyOn(globalThis, 'fetch');
+});
+afterEach(() => jest.restoreAllMocks());
+
+const NO = '00000000-0000-4000-8000-000000000000';
+const JOB = '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a';
+const person = {
+	id: 1,
+	name: 'Kim Example',
+	email: 'kim@example.org',
+	api_key: 'key-of-user',
+	groups: [1, 2],
+	permissions: ['admin'],
+};
+const chart = {
+	id: 21,
+	type: 'CHART',
+	name: 'Chart',
+	options: { globalSeriesType: 'column', columnMapping: { a: 'x' } },
+};
+const query = {
+	id: 12,
+	name: 'Orders',
+	query: 'select 1',
+	data_source_id: 1,
+	version: 3,
+	api_key: 'key-of-query',
+	user: person,
+	latest_query_data_id: null,
+	is_archived: false,
+	options: {
+		parameters: [{ name: 'state', type: 'text', value: 'paid' }],
+		apply_auto_limit: true,
+		other: 1,
+	},
+	visualizations: [
+		chart,
+		{ id: 22, type: 'TABLE', name: 'Table', options: {} },
+	],
+};
+const at = (col: number, row: number, sizeX: number, sizeY: number) => ({
+	isHidden: false,
+	position: { col, row, sizeX, sizeY },
+});
+const dashboard = {
+	id: 3,
+	name: 'Sales',
+	version: 2,
+	api_key: 'key-of-dashboard',
+	user: person,
+	widgets: [
+		{
+			id: 30,
+			text: '',
+			options: at(0, 0, 6, 8),
+			visualization: { ...chart, query },
+		},
+		{ id: 31, text: '# Hello', options: at(6, 0, 6, 3) },
+		{ id: 32, restricted: true, options: at(0, 20, 6, 3) },
+	],
+};
+const alert = {
+	id: 7,
+	name: 'Low',
+	query,
+	rearm: null,
+	user: person,
+	options: {
+		column: 'n',
+		op: 'greater than',
+		value: 1,
+		selector: 'max',
+		muted: true,
+	},
+};
+const source = {
+	id: 1,
+	name: 'Shop',
+	type: 'pg',
+	options: { host: 'db', user: 'reader', password: 'key-of-database' },
+	groups: { 2: true },
+};
+const mail = { id: 5, user: person };
+const slack = {
+	id: 2,
+	name: 'Team',
+	type: 'slack',
+	options: { url: 'key-of-slack' },
+};
+const result = {
+	query_result: {
+		id: 345,
+		runtime: 0.1,
+		retrieved_at: '2026-01-01',
+		data: {
+			columns: [{ name: 'n', type: 'integer', friendly_name: 'n' }],
+			rows: [{ n: 1 }, { n: 2 }, { n: 3 }],
+		},
+	},
+};
+const job = (status: number, more: object = {}) => ({
+	job: { id: JOB, status, error: '', ...more },
+});
+const session = (config: object = {}) => ({
+	user: person,
+	org_slug: 'default',
+	client_config: { version: '26.9.0', ...config },
+});
+
+/** A small Redash. A list of replies is used up one by one, and the last one stays. */
+let redash: Record<string, unknown>;
+class Status {
+	constructor(
+		readonly status: number,
+		readonly body: unknown = { message: 'vendor words' },
+	) {}
+}
+class Turns {
+	constructor(readonly replies: unknown[]) {}
+}
+beforeEach(() => {
+	redash = {
+		'GET /api/session': session(),
+		'GET /api/queries/12': query,
+		'GET /api/dashboards/3': dashboard,
+		'GET /api/alerts': [
+			alert,
+			{ ...alert, id: 8, state: 'ok', query: { id: 13 } },
+		],
+		'GET /api/alerts/7': alert,
+		'GET /api/alerts/7/subscriptions': [mail],
+		'GET /api/destinations': [slack],
+		'GET /api/data_sources/1': source,
+		'GET /api/groups': [
+			{ id: 1, name: 'admin', type: 'builtin' },
+			{ id: 4, name: 'Analysts', type: 'regular' },
+		],
+		'GET /api/groups/4/data_sources': [],
+		'GET /api/users/1': person,
+		'GET /api/users/9': { ...person, id: 9, groups: [2] },
+		'GET /api/query_snippets': [{ id: 2, trigger: 'paid', snippet: 'x' }],
+		'GET /api/query_results/345.json': result,
+	};
+	jest.mocked(globalThis.fetch).mockImplementation(async (url, init) => {
+		const path = String(url).replace(ORIGIN, '');
+		calls.push({
+			method: init?.method,
+			url: path,
+			body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+		});
+		const name = `${init?.method} ${path.split('?')[0]}`;
+		let reply = redash[name];
+		if (reply instanceof Turns)
+			reply =
+				reply.replies.length > 1 ? reply.replies.shift() : reply.replies[0];
+		if (reply instanceof Status) return json(reply.body, reply.status);
+		return name in redash ? json(reply) : json({ message: 'not found' }, 404);
+	});
+});
+/** What changed something on the server. */
+const changes = () =>
+	calls
+		.filter(({ method }) => method !== 'GET')
+		.map(({ method, url, body }) =>
+			body === undefined ? [`${method} ${url}`] : [`${method} ${url}`, body],
+		);
+
+describe('address and key', () => {
+	it.each([
+		['redash.example.org', 'https://redash.example.org'],
+		[
+			'https://redash.example.org/queries/12/source?p_a=1#22',
+			'https://redash.example.org',
+		],
+		[
+			'https://example.org/redash/dashboards/3-sales',
+			'https://example.org/redash',
+		],
+		['https://redash.example.org/acme/', 'https://redash.example.org/acme'],
+		['http://127.0.0.1:5000/users/me', 'http://127.0.0.1:5000'],
+	])('reads %s', (given, wanted) => expect(server(given)).toBe(wanted));
+	it.each([
+		'http://redash.example.org',
+		'https://a:b@redash.example.org',
+		'https://redash.example.org\\@evil.example',
+		'ftp://127.0.0.1',
+		'https://',
+	])('refuses %s', (given) =>
+		expect(() => server(given)).toThrow('Invalid server URL'),
+	);
+
+	it('takes the 404 for a wrong key as a refused key', async () => {
+		redash['GET /api/session'] = new Status(404, {
+			message: "Couldn't find resource. Please login and try again.",
+		});
+		expect(await failure(run('account.get', {}))).toMatchObject({
+			status: 401,
+			message: expect.stringMatching(/\(401\).*API key was not accepted/),
+		});
+	});
+	it('refuses the key of a shared dashboard', async () => {
+		redash['GET /api/session'] = {
+			user: { permissions: [] },
+			client_config: {},
+		};
+		expect(await failure(run('account.get', {}))).toMatchObject({
+			status: 401,
+		});
+	});
+});
+
+describe('what never comes back', () => {
+	it.each<[Id, object, string, unknown]>([
+		['account.get', {}, 'GET /api/session', session()],
+		['queries.get', { queryId: 12 }, 'GET /api/queries/12', query],
+		['queries.list', {}, 'GET /api/queries', { count: 1, results: [query] }],
+		[
+			'dashboards.get',
+			{ dashboardId: 3 },
+			'GET /api/dashboards/3',
+			{
+				...dashboard,
+				public_url: 'https://redash.example.org/public/dashboards/key-in-link',
+			},
+		],
+		['alerts.get', { alertId: 7 }, 'GET /api/alerts/7', alert],
+		[
+			'alerts.listSubscribers',
+			{ alertId: 7 },
+			'GET /api/alerts/7/subscriptions',
+			[mail, { id: 6, user: person, destination: slack }],
+		],
+		['destinations.list', {}, 'GET /api/destinations', [slack]],
+		['dataSources.get', { dataSourceId: 1 }, 'GET /api/data_sources/1', source],
+		[
+			'users.get',
+			{ userId: 1 },
+			'GET /api/users/1',
+			{ ...person, invite_link: 'key-in-link' },
+		],
+		[
+			'users.invite',
+			{ name: 'Kim', email: 'kim@example.org' },
+			'POST /api/users',
+			{ ...person, invite_link: 'key-in-link' },
+		],
+		[
+			'users.sendPasswordReset',
+			{ userId: 1 },
+			'POST /api/users/1/reset_password',
+			{ reset_link: 'key-in-link' },
+		],
+	])('%s leaves out keys and links', async (id, args, path, reply) => {
+		redash[path] = reply;
+		expect(JSON.stringify(await run(id, args))).not.toMatch(/key-(of|in)/);
+	});
+	it('names settings of a data source it leaves out', async () =>
+		expect(await run('dataSources.get', { dataSourceId: 1 })).toMatchObject({
+			dataSource: {
+				settings: { host: 'db' },
+				otherSettings: ['user', 'password'],
+				groups: [{ id: 2, view_only: true }],
+			},
+		}));
+	it('says when an invitation could not be sent', async () => {
+		redash['POST /api/users'] = { ...person, invite_link: 'x' };
+		expect(
+			await run('users.invite', { name: 'Kim', email: 'kim@example.org' }),
+		).toMatchObject({ emailed: false });
+	});
+});
+
+describe('runs', () => {
+	const start = 'POST /api/queries/12/results';
+	const look = `GET /api/jobs/${JOB}`;
+	it('waits for the rows, and fills in saved values', async () => {
+		redash[start] = job(1);
+		redash[look] = new Turns([job(2), job(3, { query_result_id: 345 })]);
+		expect(await run('queries.run', { queryId: 12, limit: 2 })).toEqual({
+			status: 'done',
+			jobId: JOB,
+			resultId: 345,
+			columns: [{ name: 'n', type: 'integer' }],
+			rows: [{ n: 1 }, { n: 2 }],
+			total: 3,
+			more: true,
+			retrieved_at: '2026-01-01',
+			runtime: 0.1,
+		});
+		expect(changes()).toEqual([
+			[
+				start,
+				{ parameters: { state: 'paid' }, max_age: 0, apply_auto_limit: true },
+			],
+		]);
+	});
+	it('takes given values before saved ones', async () => {
+		redash[start] = result;
+		expect(
+			await run('queries.run', {
+				queryId: 12,
+				parameters: { state: 'open' },
+				maxAgeSeconds: 60,
+				offset: 2,
+			}),
+		).toMatchObject({ rows: [{ n: 3 }], more: false });
+		expect(changes()).toEqual([
+			[
+				start,
+				{ parameters: { state: 'open' }, max_age: 60, apply_auto_limit: true },
+			],
+		]);
+	});
+	it('gives the id of a run that takes longer', async () => {
+		redash[start] = job(1);
+		expect(await run('queries.run', { queryId: 12, waitSeconds: 0 })).toEqual({
+			status: 'running',
+			jobId: JOB,
+		});
+	});
+	it('does not lose a run it cannot look at', async () => {
+		redash[start] = job(1);
+		redash[look] = new Status(502);
+		expect(await run('queries.run', { queryId: 12 })).toMatchObject({
+			status: 'running',
+			jobId: JOB,
+			note: expect.stringContaining('before you run it again'),
+		});
+	});
+	it('reports a statement without rows as done', async () => {
+		redash['POST /api/query_results'] = job(4, {
+			error: 'Query completed but it returned no data.',
+		});
+		expect(
+			await run('sql.run', {
+				dataSourceId: 1,
+				sql: 'insert into a values (1)',
+			}),
+		).toMatchObject({ status: 'done', rows: [], total: 0 });
+	});
+	it('gives the error of the database without addresses', async () => {
+		redash['POST /api/query_results'] = job(4, {
+			error: 'no column nope, see https://db.example.org/?token=abc',
+		});
+		expect(
+			await run('sql.run', { dataSourceId: 1, sql: 'select nope' }),
+		).toEqual({
+			status: 'failed',
+			jobId: JOB,
+			error: 'no column nope, see [address]',
+		});
+	});
+	it('refuses a value only the page of Redash can work out', async () => {
+		redash['GET /api/queries/12'] = {
+			...query,
+			options: {
+				parameters: [{ name: 'day', type: 'date', value: 'd_yesterday' }],
+			},
+		};
+		expect(
+			(await failure(run('queries.run', { queryId: 12 }))).message,
+		).toContain('give a value for day');
+		expect(
+			(
+				await failure(
+					run('queries.setSchedule', { queryId: 12, everySeconds: 60 }),
+				)
+			).message,
+		).toContain('day has no fixed value');
+		expect(changes()).toEqual([]);
+	});
+	it('names the parameters without a value', async () => {
+		redash[start] = new Status(400, {
+			job: { status: 4, error: 'Missing parameter value for: a, b' },
+		});
+		expect(
+			(await failure(run('queries.run', { queryId: 12 }))).message,
+		).toMatch(/a parameter has no value.*Check a, b/);
+	});
+	it('does not run on a data source that is not there', async () => {
+		expect(
+			await failure(run('sql.run', { dataSourceId: 5, sql: 'x' })),
+		).toMatchObject({
+			status: 404,
+			message: expect.stringContaining('no such data source'),
+		});
+		expect(changes()).toEqual([]);
+	});
+});
+
+describe('queries', () => {
+	it('sends every kind of parameter as Redash keeps it', async () => {
+		redash['POST /api/queries'] = query;
+		await run('queries.create', {
+			name: 'a',
+			dataSourceId: 1,
+			query: 'x',
+			parameters: [
+				{
+					name: 'm',
+					type: 'enum',
+					options: ['a', 'b'],
+					multiple: 'single',
+					value: ['a'],
+				},
+			],
+		});
+		expect(changes()[0]?.[1]).toEqual({
+			name: 'a',
+			query: 'x',
+			data_source_id: 1,
+			schedule: null,
+			options: {
+				apply_auto_limit: true,
+				parameters: [
+					{
+						name: 'm',
+						title: 'm',
+						type: 'enum',
+						value: ['a'],
+						global: false,
+						locals: [],
+						enumOptions: 'a\nb',
+						multiValuesOptions: { prefix: "'", suffix: "'", separator: ',' },
+					},
+				],
+			},
+		});
+	});
+	it('shows parameters in the form it takes', async () => {
+		const parameters = [
+			{
+				name: 'm',
+				title: 'M',
+				type: 'enum',
+				value: ['a'],
+				options: ['a', 'b'],
+				multiple: 'double',
+			},
+		];
+		redash['GET /api/queries/12'] = {
+			...query,
+			options: {
+				parameters: [
+					{
+						name: 'm',
+						title: 'M',
+						type: 'enum',
+						value: ['a'],
+						enumOptions: 'a\nb',
+						multiValuesOptions: { prefix: '"', suffix: '"', separator: ',' },
+					},
+				],
+			},
+		};
+		expect(await run('queries.get', { queryId: 12 })).toMatchObject({
+			query: { parameters },
+		});
+		expect(
+			inputs['queries.update'].safeParse({ queryId: 12, parameters }).success,
+		).toBe(true);
+	});
+	it.each<[object, object]>([
+		[{ published: true }, { is_draft: false, version: 3 }],
+		[{ description: null }, { description: null, version: 3 }],
+		[
+			{ autoLimit: false },
+			{ options: { ...query.options, apply_auto_limit: false }, version: 3 },
+		],
+	])('changes only %j', async (change, body) => {
+		redash['POST /api/queries/12'] = query;
+		await run('queries.update', { queryId: 12, ...change });
+		expect(changes()).toEqual([['POST /api/queries/12', body]]);
+	});
+	it('always sends all parts of a schedule', async () => {
+		redash['POST /api/queries/12'] = query;
+		await run('queries.setSchedule', { queryId: 12, everySeconds: 3600 });
+		expect(changes()[0]?.[1]).toEqual({
+			schedule: { interval: 3600, time: null, day_of_week: null, until: null },
+			version: 3,
+		});
+	});
+	it('does not archive a query with two alerts', async () => {
+		redash['GET /api/alerts'] = [alert, { ...alert, id: 8 }];
+		expect(
+			(await failure(run('queries.archive', { queryId: 12 }))).message,
+		).toContain('alerts.delete: 7, 8');
+		expect(changes()).toEqual([]);
+	});
+	it('merges the settings of a visualization', async () => {
+		redash['POST /api/visualizations/21'] = chart;
+		await run('visualizations.update', {
+			queryId: 12,
+			visualizationId: 21,
+			options: { globalSeriesType: 'line' },
+		});
+		expect(changes()[0]?.[1]).toEqual({
+			options: { globalSeriesType: 'line', columnMapping: { a: 'x' } },
+		});
+	});
+});
+
+describe('dashboards', () => {
+	const add = { dashboardId: 3, queryId: 12, visualizationId: 22 };
+	const place = () => Object(changes()[0]?.[1]).options.position;
+	it('finds the first free place', async () => {
+		redash['POST /api/widgets'] = { id: 33, options: at(6, 3, 6, 14) };
+		await run('widgets.add', add);
+		expect(place()).toEqual({
+			autoHeight: true,
+			col: 6,
+			row: 3,
+			sizeX: 6,
+			sizeY: 14,
+		});
+	});
+	it('counts 6 columns before version 25.2', async () => {
+		redash['GET /api/session'] = session({ version: '10.1.0' });
+		redash['POST /api/widgets'] = { id: 33, options: at(3, 1, 3, 4) };
+		expect(
+			await run('widgets.add', {
+				...add,
+				column: 6,
+				row: 1,
+				width: 6,
+				height: 4,
+			}),
+		).toMatchObject({ widget: { column: 6, row: 1, width: 6, height: 4 } });
+		expect(place()).toEqual({
+			autoHeight: false,
+			col: 3,
+			row: 1,
+			sizeX: 3,
+			sizeY: 4,
+		});
+	});
+	it('keeps the text and the rest of the place when a widget grows', async () => {
+		redash['POST /api/widgets/31'] = dashboard.widgets[1];
+		await run('widgets.update', { dashboardId: 3, widgetId: 31, height: 5 });
+		expect(changes()).toEqual([
+			[
+				'POST /api/widgets/31',
+				{
+					text: '# Hello',
+					options: {
+						isHidden: false,
+						position: { autoHeight: false, col: 6, row: 0, sizeX: 6, sizeY: 5 },
+					},
+				},
+			],
+		]);
+	});
+	it.each<[Id, object, string]>([
+		['widgets.update', { widgetId: 30, text: 'x' }, 'not a text'],
+		['widgets.update', { widgetId: 32, text: 'x' }, 'not a text'],
+		['widgets.update', { widgetId: 31, width: 7 }, 'stand out'],
+		['widgets.update', { widgetId: 99, width: 7 }, 'no such widget'],
+		['widgets.remove', { widgetId: 99 }, 'no such widget'],
+		[
+			'widgets.add',
+			{ queryId: 12, visualizationId: 99 },
+			'no such visualization',
+		],
+	])('%s refuses %j', async (id, args, words) => {
+		expect(
+			(await failure(run(id, { dashboardId: 3, ...args }))).message,
+		).toContain(words);
+		expect(changes()).toEqual([]);
+	});
+	it('gives the link that is there', async () => {
+		redash['GET /api/dashboards/3'] = {
+			...dashboard,
+			public_url: 'https://link',
+		};
+		expect(await run('dashboards.share', { dashboardId: 3 })).toEqual({
+			url: 'https://link',
+			created: false,
+		});
+		expect(changes()).toEqual([]);
+	});
+	it('does not share where public links are off', async () => {
+		redash['GET /api/session'] = session({ disablePublicUrls: true });
+		expect(
+			(await failure(run('dashboards.share', { dashboardId: 3 }))).message,
+		).toContain('turned off');
+	});
+	it('ends every link', async () => {
+		const shared = { ...dashboard, public_url: 'https://link' };
+		redash['GET /api/dashboards/3'] = new Turns([shared, shared, dashboard]);
+		redash['DELETE /api/dashboards/3/share'] = null;
+		expect(await run('dashboards.unshare', { dashboardId: 3 })).toEqual({
+			done: true,
+		});
+		expect(changes()).toHaveLength(2);
+	});
+	it('does not copy where Redash cannot', async () => {
+		redash['GET /api/session'] = session({ version: '10.1.0' });
+		expect(
+			(await failure(run('dashboards.fork', { dashboardId: 3 }))).message,
+		).toContain('10.1.0 cannot copy');
+	});
+});
+
+describe('alerts', () => {
+	it('keeps what is left out', async () => {
+		redash['POST /api/alerts/7'] = alert;
+		expect(
+			await run('alerts.update', {
+				alertId: 7,
+				value: 5,
+				remindEverySeconds: 0,
+			}),
+		).toMatchObject({
+			alert: { operator: '>', queryId: 12, remindEverySeconds: 0 },
+		});
+		expect(changes()[0]?.[1]).toEqual({
+			rearm: null,
+			options: { ...alert.options, value: 5 },
+		});
+	});
+	it('refuses a text with a comparison that needs a number', async () => {
+		expect(
+			(await failure(run('alerts.update', { alertId: 7, value: 'abc' })))
+				.message,
+		).toContain('only goes with');
+		expect(
+			inputs['alerts.create'].safeParse({
+				queryId: 1,
+				name: 'a',
+				column: 'b',
+				operator: '>',
+				value: 'abc',
+			}).success,
+		).toBe(false);
+	});
+	it('does not subscribe twice', async () => {
+		expect(await run('alerts.subscribe', { alertId: 7 })).toMatchObject({
+			created: false,
+			subscription: { id: 5 },
+		});
+		redash['POST /api/alerts/7/subscriptions'] = {
+			id: 6,
+			user: person,
+			destination: slack,
+		};
+		expect(
+			await run('alerts.subscribe', { alertId: 7, destinationId: 2 }),
+		).toMatchObject({ created: true });
+		expect(changes()).toEqual([
+			['POST /api/alerts/7/subscriptions', { destination_id: 2 }],
+		]);
+	});
+	it('only ends a subscription of this alert', async () => {
+		expect(
+			(
+				await failure(
+					run('alerts.unsubscribe', { alertId: 7, subscriptionId: 6 }),
+				)
+			).message,
+		).toContain('no such subscription');
+		expect(changes()).toEqual([]);
+	});
+	it('filters the list', async () =>
+		expect(
+			await run('alerts.list', { queryId: 13, state: 'ok' }),
+		).toMatchObject({ alerts: [{ id: 8 }] }));
+});
+
+describe('data sources', () => {
+	const schema = 'GET /api/data_sources/1/schema';
+	it('waits for the tables and searches in them', async () => {
+		redash[schema] = job(1);
+		redash[`GET /api/jobs/${JOB}`] = job(3, {
+			result: [
+				{ name: 'a', columns: ['id'] },
+				{ name: 'orders', columns: [{ name: 'id', type: 'bigint' }] },
+				{ name: 'ORDER_LINES' },
+			],
+		});
+		expect(
+			await run('dataSources.getSchema', {
+				dataSourceId: 1,
+				search: 'order',
+				limit: 1,
+			}),
+		).toEqual({
+			tables: [{ name: 'orders', columns: [{ name: 'id', type: 'bigint' }] }],
+			total: 2,
+		});
+	});
+	it.each<[object, string]>([
+		[{ error: { code: 1, message: 'vendor words' } }, 'cannot list tables'],
+		[
+			{ error: { code: 2, message: 'Error retrieving schema.' } },
+			'could not be read',
+		],
+	])('says why there are no tables: %j', async (more, words) => {
+		redash[schema] = job(4, more);
+		expect(
+			(await failure(run('dataSources.getSchema', { dataSourceId: 1 })))
+				.message,
+		).toContain(words);
+	});
+	it('gives the reason when a data source is out of reach', async () => {
+		redash['POST /api/data_sources/1/test'] = { ok: false, message: 'no host' };
+		expect(await run('dataSources.test', { dataSourceId: 1 })).toEqual({
+			ok: false,
+			error: 'no host',
+		});
+	});
+});
+
+describe('groups and users', () => {
+	it.each<[Id, object, string]>([
+		['groups.create', { name: 'Analysts' }, 'with this name already'],
+		['groups.listMembers', { groupId: 5 }, 'no such group'],
+		['groups.removeMember', { groupId: 4, userId: 9 }, 'not in the group'],
+		['groups.removeMember', { groupId: 1, userId: 1 }, 'would lose all rights'],
+		[
+			'groups.removeAccess',
+			{ groupId: 4, dataSourceId: 1 },
+			'does not have this data source',
+		],
+		['users.resendInvite', { userId: 9 }, 'has accepted'],
+		[
+			'snippets.create',
+			{ trigger: 'paid', snippet: 'x' },
+			'with this trigger already',
+		],
+	])('%s refuses %j', async (id, args, words) => {
+		expect((await failure(run(id, args))).message).toContain(words);
+		expect(changes()).toEqual([]);
+	});
+	it('does not send a password link without a mail server', async () => {
+		redash['GET /api/session'] = session({ mailSettingsMissing: true });
+		expect(
+			(await failure(run('users.sendPasswordReset', { userId: 9 }))).message,
+		).toContain('no mail server');
+	});
+	it('gives a group access once, then limits it', async () => {
+		redash['POST /api/groups/4/data_sources'] = source;
+		redash['POST /api/groups/4/data_sources/1'] = {
+			...source,
+			view_only: true,
+		};
+		expect(
+			await run('groups.setAccess', {
+				groupId: 4,
+				dataSourceId: 1,
+				access: 'view',
+			}),
+		).toMatchObject({ dataSource: { view_only: true } });
+		expect(changes()).toEqual([
+			['POST /api/groups/4/data_sources', { data_source_id: 1 }],
+			['POST /api/groups/4/data_sources/1', { view_only: true }],
+		]);
+	});
+	it('says so when the limit could not be set', async () => {
+		redash['POST /api/groups/4/data_sources'] = source;
+		redash['POST /api/groups/4/data_sources/1'] = new Status(500);
+		expect(
+			(
+				await failure(
+					run('groups.setAccess', {
+						groupId: 4,
+						dataSourceId: 1,
+						access: 'view',
+					}),
+				)
+			).message,
+		).toContain('has full access now');
+	});
+	it('adds nobody twice', async () => {
+		redash['GET /api/users/9'] = { ...person, id: 9, groups: [4] };
+		expect(
+			await run('groups.addMember', { groupId: 4, userId: 9 }),
+		).toMatchObject({ user: { id: 9 } });
+		expect(changes()).toEqual([]);
+	});
+});
+
+describe('odd answers', () => {
+	it.each<[Id, object, string]>([
+		['queries.fork', { queryId: 12 }, 'POST /api/queries/12/fork'],
+		['queries.favorite', { queryId: 12 }, 'POST /api/queries/12/favorite'],
+		['alerts.delete', { alertId: 7 }, 'DELETE /api/alerts/7'],
+	])('%s does not call an unknown answer a success', async (id, args, path) => {
+		redash[path] = 'maintenance';
+		expect((await failure(run(id, args))).message).toContain(
+			'Check the outcome before retrying',
+		);
+	});
+	it('does not take an odd list for an empty one', async () => {
+		redash['GET /api/groups'] = {};
+		expect(
+			(await failure(run('groups.create', { name: 'New' }))).message,
+		).toContain('could not be read');
+		expect(changes()).toEqual([]);
+	});
+	it('says a run is gone', async () => {
+		redash[`GET /api/jobs/${NO}`] = new Status(500);
+		expect((await failure(run('jobs.get', { jobId: NO }))).message).toContain(
+			'no such run any more',
+		);
+	});
+});
+
+describe('input', () => {
+	it.each<[Id, object]>([
+		['queries.setSchedule', { queryId: 1, everySeconds: 3600, time: '08:00' }],
+		[
+			'queries.setSchedule',
+			{ queryId: 1, everySeconds: 86400, time: '08:00', weekday: 'Monday' },
+		],
+		[
+			'queries.create',
+			{
+				name: 'a',
+				dataSourceId: 1,
+				query: 'x',
+				parameters: [{ name: 'a', type: 'enum' }],
+			},
+		],
+		[
+			'visualizations.create',
+			{
+				queryId: 1,
+				type: 'CHART',
+				name: 'a',
+				options: { customCode: 'alert(1)' },
+			},
+		],
+		[
+			'visualizations.update',
+			{
+				queryId: 1,
+				visualizationId: 2,
+				options: { globalSeriesType: 'custom' },
+			},
+		],
+		['widgets.add', { dashboardId: 1 }],
+		['widgets.add', { dashboardId: 1, text: 'a', column: 1 }],
+		['widgets.add', { dashboardId: 1, text: 'a', column: 6, row: 0, width: 7 }],
+		['queries.update', { queryId: 1 }],
+	])('%s does not take %j', (id, args) =>
+		expect(inputs[id].safeParse(args).success).toBe(false),
+	);
+});

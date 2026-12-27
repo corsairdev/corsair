@@ -1,0 +1,77 @@
+---
+title: "Redash API: Sql"
+sidebarTitle: "Sql"
+description: "Redash API reference for Sql: 1 `redash.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`sql.run`
+
+Runs a text on a data source without saving it as a query, and gives the rows. It runs with the rights Redash has in that database: Redash does not stop a text that changes or deletes data, and there is no undo.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.sql.run({ dataSourceId: 900001, sql: 'select status, count(*) as orders from orders group by status', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `number` | Yes | Id of the data source, from dataSources.list |
+| `sql` | `string` | Yes | What to run, in the language of the data source: SQL for most, JSON or something else for others. syntax in dataSources.get tells |
+| `autoLimit` | `boolean` | No | Redash adds LIMIT 1000 to a SELECT that has no limit, where the data source allows it. Left out, true |
+| `maxAgeSeconds` | `number` | No | Take a saved result when it is not older than this. Left out, it is run anew |
+| `waitSeconds` | `number` | No | How long to wait for the rows. Left out, 15. When it takes longer, the answer has status running and a jobId for jobs.get |
+| `limit` | `number` | No | The most rows to give back. Left out, 100 |
+| `offset` | `number` | No | How many rows to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `done \| running \| failed` | Yes | — |
+| `jobId` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `resultId` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `more` | `boolean \| number \| string \| null` | No | — |
+| `retrieved_at` | `string \| number \| null` | No | — |
+| `runtime` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

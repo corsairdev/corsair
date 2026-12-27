@@ -1,0 +1,342 @@
+displayName: Redash
+domain: redash.io
+description: 'Work with your Redash: find and run queries, read their results, run SQL on your data sources, build
+  charts and dashboards, set schedules and alerts, and manage users, groups and access.'
+category: analytics
+readmeAuthLine: 'You need the address you open Redash at, such as https://redash.example.org, and your API key.
+  In Redash, open your profile from the menu at the bottom left and copy the API Key. The key can do what you can:
+  with the key of an administrator Corsair can also manage users, groups and data sources. A user of its own for
+  Corsair, in a group with view only access or with a database user that can only read, keeps it from changing data.
+  The API key of a single query or of a shared dashboard does not work. Corsair has to reach the server over HTTPS,
+  and Corsair Cloud reaches it from the internet.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://redash.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From your profile in Redash
+  check:
+    op: account.get
+overviewNote: 'You need the address you open Redash at, such as https://redash.example.org, and your API key. In
+  Redash, open your profile from the menu at the bottom left and copy the API Key. The key can do what you can:
+  with the key of an administrator Corsair can also manage users, groups and data sources. A user of its own for
+  Corsair, in a group with view only access or with a database user that can only read, keeps it from changing data.
+  The API key of a single query or of a shared dashboard does not work. Corsair has to reach the server over HTTPS,
+  and Corsair Cloud reaches it from the internet.
+
+
+  Made for Redash 10 and later on your own server. Redash does not check what a text does: queries.run and sql.run
+  do everything the database user behind the data source may do, so both ask first. queries.getResult reads the
+  last result without a run. A run that takes long comes back with status running and a jobId; look with jobs.get
+  and do not start it again. A statement that gives no rows, such as an INSERT, is reported as done here, while
+  Redash itself calls it an error. New queries and dashboards are drafts until published is set. The keys of queries,
+  users and shared dashboards, invitation links and the secrets of data sources and destinations never come back.
+  Redash does not sign the calls of its alerts, so there are no triggers.
+
+
+  [Redash API reference](https://redash.io/help/user-guide/integrations-and-api/api)'
+examples:
+  read:
+    path: queries.getResult
+    title: Read the last result of a query
+    args:
+      queryId: 12
+      limit: 50
+  write:
+    path: queries.create
+    title: Save a query
+    args:
+      name: Revenue by month
+      dataSourceId: 1
+      query: select date_trunc('month', placed_at) as month, sum(total) as revenue from orders group by 1 order
+        by 1
+apiExamples:
+  account.get:
+    args: {}
+  server.getStatus:
+    args: {}
+  activity.list:
+    args:
+      limit: 10
+  queries.list:
+    args:
+      search: revenue
+      limit: 10
+  queries.create:
+    args:
+      name: Revenue by month
+      dataSourceId: 900001
+      query: select date_trunc('month', placed_at) as month, sum(total) as revenue from orders group by 1 order
+        by 1
+      tags:
+      - sales
+  queries.get:
+    args:
+      queryId: 12
+  queries.update:
+    args:
+      queryId: 900012
+      query: select date_trunc('week', placed_at) as week, sum(total) as revenue from orders group by 1 order by
+        1
+  queries.setSchedule:
+    args:
+      queryId: 900012
+      everySeconds: 86400
+      time: 08:00
+  queries.stopSchedule:
+    args:
+      queryId: 900012
+  queries.restore:
+    args:
+      queryId: 900012
+  queries.archive:
+    args:
+      queryId: 900012
+  queries.fork:
+    args:
+      queryId: 900012
+  queries.run:
+    args:
+      queryId: 900012
+      limit: 50
+  queries.getResult:
+    args:
+      queryId: 12
+      limit: 50
+  queries.listTags:
+    args: {}
+  queries.favorite:
+    args:
+      queryId: 900012
+  queries.unfavorite:
+    args:
+      queryId: 900012
+  sql.run:
+    args:
+      dataSourceId: 900001
+      sql: select status, count(*) as orders from orders group by status
+      limit: 50
+  jobs.get:
+    args:
+      jobId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      limit: 50
+  jobs.cancel:
+    args:
+      jobId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  results.get:
+    args:
+      resultId: 345
+      limit: 100
+      offset: 100
+  visualizations.create:
+    args:
+      queryId: 900012
+      type: CHART
+      name: Revenue
+      options:
+        globalSeriesType: line
+        columnMapping:
+          month: x
+          revenue: y
+  visualizations.update:
+    args:
+      visualizationId: 900021
+      queryId: 900012
+      options:
+        globalSeriesType: column
+  visualizations.delete:
+    args:
+      visualizationId: 900021
+      queryId: 900012
+  dashboards.list:
+    args:
+      search: sales
+      limit: 10
+  dashboards.create:
+    args:
+      name: Sales
+  dashboards.get:
+    args:
+      dashboardId: 3
+  dashboards.update:
+    args:
+      dashboardId: 900003
+      tags:
+      - sales
+  dashboards.restore:
+    args:
+      dashboardId: 900003
+  dashboards.archive:
+    args:
+      dashboardId: 900003
+  dashboards.fork:
+    args:
+      dashboardId: 900003
+  dashboards.share:
+    args:
+      dashboardId: 900003
+  dashboards.unshare:
+    args:
+      dashboardId: 900003
+  dashboards.listTags:
+    args: {}
+  dashboards.favorite:
+    args:
+      dashboardId: 900003
+  dashboards.unfavorite:
+    args:
+      dashboardId: 900003
+  widgets.add:
+    args:
+      dashboardId: 900003
+      queryId: 900012
+      visualizationId: 900021
+      width: 6
+      height: 8
+  widgets.update:
+    args:
+      widgetId: 900030
+      dashboardId: 900003
+      width: 12
+  widgets.remove:
+    args:
+      widgetId: 900030
+      dashboardId: 900003
+  alerts.list:
+    args:
+      state: triggered
+  alerts.create:
+    args:
+      queryId: 900012
+      name: Revenue is low
+      column: revenue
+      operator: <
+      value: 1000
+  alerts.get:
+    args:
+      alertId: 7
+  alerts.update:
+    args:
+      alertId: 900007
+      value: 500
+  alerts.delete:
+    args:
+      alertId: 900007
+  alerts.mute:
+    args:
+      alertId: 900007
+  alerts.unmute:
+    args:
+      alertId: 900007
+  alerts.listSubscribers:
+    args:
+      alertId: 7
+  alerts.subscribe:
+    args:
+      alertId: 900007
+      destinationId: 900002
+  alerts.unsubscribe:
+    args:
+      alertId: 900007
+      subscriptionId: 900005
+  destinations.list:
+    args: {}
+  dataSources.list:
+    args: {}
+  dataSources.get:
+    args:
+      dataSourceId: 1
+  dataSources.getSchema:
+    args:
+      dataSourceId: 1
+      search: orders
+  dataSources.test:
+    args:
+      dataSourceId: 1
+  dataSources.pause:
+    args:
+      dataSourceId: 900001
+      reason: Maintenance until 14:00
+  dataSources.resume:
+    args:
+      dataSourceId: 900001
+  groups.list:
+    args: {}
+  groups.create:
+    args:
+      name: Analysts
+  groups.rename:
+    args:
+      groupId: 900004
+      name: Analysts EU
+  groups.delete:
+    args:
+      groupId: 900004
+  groups.listMembers:
+    args:
+      groupId: 4
+  groups.addMember:
+    args:
+      groupId: 900004
+      userId: 900009
+  groups.removeMember:
+    args:
+      groupId: 900004
+      userId: 900009
+  groups.listDataSources:
+    args:
+      groupId: 4
+  groups.setAccess:
+    args:
+      groupId: 900004
+      dataSourceId: 900001
+      access: view
+  groups.removeAccess:
+    args:
+      groupId: 900004
+      dataSourceId: 900001
+  users.list:
+    args:
+      search: kim
+      limit: 10
+  users.invite:
+    args:
+      name: Kim Example
+      email: kim@example.org
+  users.get:
+    args:
+      userId: 9
+  users.deletePending:
+    args:
+      userId: 900009
+  users.resendInvite:
+    args:
+      userId: 900009
+  users.sendPasswordReset:
+    args:
+      userId: 900009
+  users.disable:
+    args:
+      userId: 900009
+  users.enable:
+    args:
+      userId: 900009
+  snippets.list:
+    args: {}
+  snippets.create:
+    args:
+      trigger: paid
+      snippet: where status = 'paid'
+      description: Only paid orders
+  snippets.update:
+    args:
+      snippetId: 900002
+      snippet: where status in ('paid', 'refunded')
+  snippets.delete:
+    args:
+      snippetId: 900002

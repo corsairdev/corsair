@@ -1,0 +1,424 @@
+---
+title: "Redash API: Groups"
+sidebarTitle: "Groups"
+description: "Redash API reference for Groups: 10 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`groups.addMember`
+
+Puts a user in a group, which opens its data sources to them at once. In the group admin they can do everything in Redash. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.groups.addMember({ groupId: 900004, userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Makes an empty group without data sources. Only for administrators.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.groups.create({ name: 'Analysts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  type?: string | number | null,
+  permissions?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes a group for good. Its members lose the data sources they only had through it. Only for administrators.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.groups.delete({ groupId: 900004 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the groups with their rights. Administrators see all, others their own.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  type?: string | number | null,
+  permissions?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDataSources
+
+`groups.listDataSources`
+
+Lists the data sources a group can use. view_only means its members see results but cannot write queries. Only for administrators.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.groups.listDataSources({ groupId: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataSources full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  type?: string | number | null,
+  syntax?: string | number | null,
+  paused?: boolean | number | string | null,
+  pause_reason?: string | number | null,
+  view_only?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+Lists the users in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.groups.listMembers({ groupId: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAccess
+
+`groups.removeAccess`
+
+Takes a data source away from a group. Its members no longer see queries and results of it, unless another group has it. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.groups.removeAccess({ groupId: 900004, dataSourceId: 900001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+| `dataSourceId` | `number` | Yes | Id of the data source, from dataSources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Takes a user out of a group. They lose the data sources they only had through it. The user the key belongs to stays in the group admin. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.groups.removeMember({ groupId: 900004, userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## rename
+
+`groups.rename`
+
+Renames a group. The groups admin and default cannot be renamed. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.groups.rename({ groupId: 900004, name: 'Analysts EU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  type?: string | number | null,
+  permissions?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAccess
+
+`groups.setAccess`
+
+Decides what a group can do with a data source, at once for all its members. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.groups.setAccess({ groupId: 900004, dataSourceId: 900001, access: 'view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from groups.list |
+| `dataSourceId` | `number` | Yes | Id of the data source, from dataSources.list |
+| `access` | `full \| view` | Yes | full lets members run any text on it, view only shows results of saved queries |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataSource full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  type?: string | number | null,
+  syntax?: string | number | null,
+  paused?: boolean | number | string | null,
+  pause_reason?: string | number | null,
+  view_only?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
