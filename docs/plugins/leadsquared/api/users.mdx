@@ -1,0 +1,571 @@
+---
+title: "LeadSquared API: Users"
+sidebarTitle: "Users"
+description: "LeadSquared API reference for Users: 9 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`users.activate`
+
+Let a user sign in again. It can take a paid seat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.users.activate({ user_id: '718ae557-9d0b-11e7-b0ab-02e89b2fb8f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user who can sign in to LeadSquared. It can take a paid seat. LeadSquared does not say whether it emails them. A password is left out here: the user sets it in LeadSquared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.users.create({
+	body: {
+		FirstName: 'Chris',
+		LastName: 'Harris',
+		EmailAddress: 'charris@example.com',
+		Role: 'Sales_User',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName: string,
+  LastName?: string,
+  EmailAddress: string,
+  Role: Administrator | Marketing_User | Sales_Manager | Sales_User,
+  CustomFields?: Record<string, string>,
+  AssociatedPhoneNumbers?: string,
+  IsPhoneCallAgent?: boolean,
+  UserType?: 0 | 1,
+  ManagerUserId?: string,
+  PhoneMobile?: string,
+  TimeZone?: string,
+  DateFormat?: string,
+  TeamId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Stop a user from signing in. Their API keys stop too, also the ones of this connection when they are the same user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.users.deactivate({ user_id: '718ae557-9d0b-11e7-b0ab-02e89b2fb8f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Read one user with custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.users.get({ user_id: '718ae557-9d0b-11e7-b0ab-02e89b2fb8f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  UserId?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  AssociatedPhoneNumbers?: string | null,
+  DateFormat?: string | null,
+  TimeZone?: string | null,
+  Role?: string | null,
+  IsPhoneCallAgent?: boolean | null,
+  OrgId?: number | string | null,
+  CompanyName?: string | null,
+  UserType?: number | string | null,
+  ManagerUserId?: number | string | null,
+  Address?: string | null,
+  City?: string | null,
+  State?: string | null,
+  Country?: string | null,
+  ZipCode?: string | null,
+  TelephonyAgentId?: number | string | null,
+  ManagerName?: string | null,
+  PhoneMain?: string | null,
+  PhoneMobile?: string | null,
+  PhoneOthers?: string | null,
+  IsCheckedIn?: boolean | null,
+  LastCheckedOn?: string | null,
+  LastCheckedIpAddress?: string | null,
+  AvailabilityStatus?: string | null,
+  Designation?: string | null,
+  Department?: string | null,
+  OfficeLocationName?: string | null,
+  Skills?: string | null,
+  SalesRegions?: string | null,
+  mx_Custom_1?: string | null,
+  mx_Custom_2?: string | null,
+  mx_Custom_3?: string | null,
+  mx_Custom_4?: string | null,
+  mx_Custom_5?: string | null,
+  mx_Custom_6?: string | null,
+  mx_Custom_7?: string | null,
+  mx_Custom_8?: string | null,
+  mx_Custom_9?: string | null,
+  mx_Custom_10?: string | null,
+  Groups?: {
+    Id?: number | string | null,
+    Name?: string | null
+  }[] | null,
+  TeamId?: number | string | null,
+  TeamName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByEmail
+
+`users.getByEmail`
+
+Find a user by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.users.getByEmail({ email: 'bobdoe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  UserId?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  AssociatedPhoneNumbers?: string | null,
+  DateFormat?: string | null,
+  TimeZone?: string | null,
+  Role?: string | null,
+  IsPhoneCallAgent?: boolean | null,
+  OrgId?: number | string | null,
+  CompanyName?: string | null,
+  UserType?: number | string | null,
+  ManagerUserId?: number | string | null,
+  ManagerName?: string | null,
+  mx_Custom_1?: string | null,
+  mx_Custom_2?: string | null,
+  mx_Custom_3?: string | null,
+  mx_Custom_4?: string | null,
+  mx_Custom_5?: string | null,
+  mx_Custom_6?: string | null,
+  mx_Custom_7?: string | null,
+  mx_Custom_8?: string | null,
+  mx_Custom_9?: string | null,
+  mx_Custom_10?: string | null,
+  Groups?: {
+    Id?: number | string | null,
+    Name?: string | null
+  }[] | null,
+  TeamId?: number | string | null,
+  TeamName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List the users. StatusCode 0 is active, 1 is not.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Role?: string | null,
+  StatusCode?: number | string | null,
+  MemberOfGroups?: string[] | null,
+  Tag?: JsonValue | null,
+  IsPhoneCallAgent?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReports
+
+`users.listReports`
+
+List the IDs of everybody who reports to a manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.users.listReports({ user_id: '718ae557-9d0b-11e7-b0ab-02e89b2fb8f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## notify
+
+`users.notify`
+
+Email users of the account, by address or by role. A role reaches everybody who has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.users.notify({
+	body: {
+		EmailContent: { From: 'noreply@leadsquared.com', Subject: 'Test Subject', ContentHTML: 'this is a test email. please ignore this email' },
+		UserEmailAddresses: ['bobdoe@example.com', 'frankdoe@example.com'],
+		Roles: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EmailContent: {
+    From: string,
+    Subject: string,
+    ContentHTML: string
+  },
+  UserEmailAddresses: string[],
+  Roles: (Administrator | Marketing_User | Sales_Manager | Sales_User)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## search
+
+`users.search`
+
+Search users with several conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.users.search({
+	body: {
+		Columns: { Include_CSV: 'UserID,FirstName,LastName' },
+		GroupConditions: [{
+			Condition: [{
+				LookupName: 'AssociatedPhoneNumbers',
+				Operator: 'lik',
+				LookupValue: '23',
+				ConditionOperator: 'OR',
+			}, {
+				LookupName: 'FirstName',
+				Operator: 'lik',
+				LookupValue: 'Bo',
+				ConditionOperator: null,
+			}],
+			GroupOperator: null,
+		}],
+		GroupOperator: null,
+		Sorting: [{ ColumnName: 'FirstName', Direction: 0 }],
+		Paging: { PageIndex: 1, PageSize: 5 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Columns?: {
+    Include_CSV: string
+  },
+  GroupConditions: {
+    Condition: {
+      LookupName: string,
+      Operator: string,
+      LookupValue: string,
+      ConditionOperator?: AND | OR | null
+    }[],
+    GroupOperator?: AND | OR | null
+  }[],
+  GroupOperator?: AND | OR | null,
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }[],
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SearchInfo` | `object \| null` | No | — |
+| `Users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="SearchInfo full type">
+
+```text
+{
+  TotalUsers?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Users full type">
+
+```text
+{
+  UserId?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: JsonValue | null,
+  Role?: JsonValue | null,
+  StatusCode?: JsonValue | null,
+  AssociatedPhoneNumbers?: JsonValue | null,
+  DateFormat?: JsonValue | null,
+  TimeZone?: JsonValue | null,
+  IsPhoneCallAgent?: JsonValue | null,
+  UserType?: string | null,
+  CreatedBy?: JsonValue | null,
+  CreatedOn?: JsonValue | null,
+  ModifiedBy?: JsonValue | null,
+  ModifiedOn?: JsonValue | null,
+  IsBillingUser?: string | null,
+  ManagerUserId?: number | string | null,
+  Groups?: JsonValue | null,
+  IsEmailSender?: JsonValue | null,
+  PhotoUrl?: JsonValue | null,
+  Designation?: JsonValue | null,
+  Team?: JsonValue | null,
+  Department?: JsonValue | null,
+  SalesRegions?: JsonValue | null,
+  Skills?: JsonValue | null,
+  AvailabilityStatus?: JsonValue | null,
+  OfficeLocationName?: JsonValue | null,
+  Address?: JsonValue | null,
+  City?: JsonValue | null,
+  State?: JsonValue | null,
+  Country?: JsonValue | null,
+  ZipCode?: JsonValue | null,
+  TelephonyAgentId?: number | string | null,
+  RoleName?: JsonValue | null,
+  ManagerName?: JsonValue | null,
+  IsAdministrator?: string | null,
+  CreatedByName?: JsonValue | null,
+  ModifiedByName?: JsonValue | null,
+  AutoUserId?: number | string | null,
+  PhoneMain?: JsonValue | null,
+  PhoneMobile?: JsonValue | null,
+  PhoneOthers?: JsonValue | null,
+  IsCheckinEnabled?: string | null,
+  IsCheckedIn?: string | null,
+  LastCheckedOn?: JsonValue | null,
+  LastCheckedIpAddress?: JsonValue | null,
+  WorkDayTemplateId?: number | string | null,
+  WorkDayTemplateName?: JsonValue | null,
+  HolidayCalendarId?: number | string | null,
+  HolidayCalendarName?: JsonValue | null,
+  TeamId?: number | string | null,
+  TeamName?: string | null,
+  IsHolidayCalendarDerived?: string | null,
+  IsWorkDayTemplateDerived?: string | null,
+  HolidayCalendarDerivedFromTeamId?: number | string | null,
+  HolidayCalendarDerivedFromTeamName?: string | null,
+  WorkDayTemplateDerivedFromTeamId?: number | string | null,
+  WorkDayTemplateDerivedFromTeamName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

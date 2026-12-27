@@ -1,0 +1,1149 @@
+displayName: LeadSquared
+domain: leadsquared.com
+description: Work with leads, activities, opportunities, tasks, lists, accounts and campaigns in LeadSquared, the sales CRM.
+category: crm
+docsUrl: https://apidocs.leadsquared.com/
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Access key
+      placeholder: From API and Webhooks
+    secret_key:
+      required: true
+      label: Secret key
+      placeholder: From API and Webhooks
+    api_host:
+      required: true
+      label: API host
+      placeholder: api-us11.leadsquared.com
+      example: api-us11.leadsquared.com
+  check:
+    op: account.countDueTasks
+overviewNote: 'Three values connect an account, all from My Account, Settings, API and Webhooks in LeadSquared: the access key, the secret key and the API host. The host depends
+  on the region of the account, such as `api-us11.leadsquared.com`. If it is the wrong one, the error names the right one.
+
+
+  The keys belong to one user and can do what that user can do. LeadSquared recommends the keys of an administrator. They stop working when that user is deactivated.
+
+
+  LeadSquared works with schema names. Read them first: `leads.listFields` for leads, `activities.listTypes` and `activities.getType` for activities, `opportunities.listTypes`
+  and `opportunities.getType` for opportunities. A lead goes in as a list of attributes, such as `{"Attribute":"FirstName","Value":"Sam"}`.
+
+
+  All times are UTC and look like `2027-01-04 12:00:00`.
+
+
+  **What can reach people.** Automations of the account can start on nearly every change and message a lead. A new stage of a lead, their consent to messages and their object
+  type are only in `leads.updateSettings`. A task emails nobody unless you use `tasks.createWithReminder`. `emails.sendCampaign` goes to a whole list and can''t be stopped
+  through the API.
+
+
+  **Deleting is final.** `leads.delete` also deletes the opportunities, activities, tasks and files of the lead, and LeadSquared can''t bring them back.
+
+
+  LeadSquared allows 10 or 20 calls in 5 seconds, depending on the plan, and half of that for the operations that take many leads or activities at once.
+
+
+  The plugin manages webhooks, but doesn''t receive their events, because LeadSquared doesn''t sign them.'
+examples:
+  read:
+    path: account.countDueTasks
+    title: Count the tasks that are due in the next 15 minutes
+    args: {}
+  write:
+    path: leads.create
+    title: Create a lead
+    args:
+      body:
+      - Attribute: EmailAddress
+        Value: joe.pesci@example.com
+      - Attribute: FirstName
+        Value: Joe
+      - Attribute: LastName
+        Value: Pesci
+      - Attribute: Phone
+        Value: '8888888888'
+      - Attribute: mx_City
+        Value: New York City
+      - Attribute: LeadType
+        Value: OT_1
+      - Attribute: mx_KYC
+        Value: ''
+        Fields:
+        - Attribute: Status
+          Value: Pending
+        - Attribute: mx_CustomObject_1
+          Value: XYZ12345.png
+        - Attribute: mx_CustomObject_2
+          Value: '864563'
+apiExamples:
+  leads.search:
+    args:
+      body:
+        Parameter:
+          LookupName: CreatedOn
+          LookupValue: '2025-01-01 14:36:59'
+          SqlOperator: '>'
+        Columns:
+          Include_CSV: ProspectID, FirstName, LastName, EmailAddress, LeadType
+        Sorting:
+          ColumnName: FirstName
+          Direction: '1'
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+  leads.quickSearch:
+    args:
+      key: John
+  leads.get:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  leads.getByEmail:
+    args:
+      email: joe.pesci@example.com
+  leads.getByPhone:
+    args:
+      phone: +91-9988776655
+  leads.listModified:
+    args:
+      body:
+        Parameter:
+          FromDate: '2025-09-05 02:00:00'
+          ToDate: '2026-02-02 02:20:00'
+        Columns:
+          Include_CSV: ProspectID,FirstName,LastName,EmailAddress,LeadType
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+        Sorting:
+          ColumnName: ProspectAutoId
+          Direction: '1'
+  leads.listByIds:
+    args:
+      body:
+        SearchParameters:
+          LeadIds:
+          - cc3fef18-960b-4a60-98c0-af2ab61cee80
+          - 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+          - bd595fc2-3678-4004-9ac6-65bfd1caadb5
+        Columns:
+          Include_CSV: CreatedOn, ModifiedOn, CompanyType, EmailAddress, ProspectId, OwnerIdEmailAddress, ProspectAutoID, FirstName, LastName, ProspectStage, LeadType
+        Paging:
+          PageIndex: 1
+          PageSize: 1000
+  leads.listFields:
+    args:
+      schema_name: LeadType
+  leads.getOwner:
+    args:
+      field: EmailAddress
+      value: joe.pesci@example.com
+  leads.create:
+    args:
+      body:
+      - Attribute: EmailAddress
+        Value: joe.pesci@example.com
+      - Attribute: FirstName
+        Value: Joe
+      - Attribute: LastName
+        Value: Pesci
+      - Attribute: Phone
+        Value: '8888888888'
+      - Attribute: mx_City
+        Value: New York City
+      - Attribute: LeadType
+        Value: OT_1
+      - Attribute: mx_KYC
+        Value: ''
+        Fields:
+        - Attribute: Status
+          Value: Pending
+        - Attribute: mx_CustomObject_1
+          Value: XYZ12345.png
+        - Attribute: mx_CustomObject_2
+          Value: '864563'
+  leads.capture:
+    args:
+      body:
+      - Attribute: FirstName
+        Value: Wim
+      - Attribute: LastName
+        Value: Wenders
+      - Attribute: EmailAddress
+        Value: wim.wenders@example.com
+      - Attribute: Phone
+        Value: '7777777777'
+      - Attribute: ProspectID
+        Value: 45b5fded-e696-45a6-9fbb-c6af6178229e
+      - Attribute: SearchBy
+        Value: Phone
+      - Attribute: RelatedCompanyId
+        Value: 82a19544-ef4f-4cef-a09c-d68b939742f9
+      - Attribute: LeadType
+        Value: OT_1
+  leads.update:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+      body:
+      - Attribute: Phone
+        Value: +91-9988776655
+      - Attribute: mx_City
+        Value: Chennai
+  leads.updateSettings:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+      body:
+      - Attribute: MailingPreferences
+        Value: 53,54
+  leads.createMany:
+    args:
+      body:
+      - - Attribute: EmailAddress
+          Value: king@myleadsquared.com
+        - Attribute: FirstName
+          Value: Martin Luther
+        - Attribute: LastName
+          Value: King
+        - Attribute: Phone
+          Value: '8888888888'
+        - Attribute: mx_City
+          Value: New York
+        - Attribute: LeadType
+          Value: OT_1
+        - Attribute: mx_KYC
+          Value: ''
+          Fields:
+          - Attribute: Status
+            Value: Pending
+          - Attribute: mx_CustomObject_1
+            Value: XYZ12345.png
+          - Attribute: mx_CustomObject_2
+            Value: '864563'
+      - - Attribute: EmailAddress
+          Value: mkgandhi@myleadsquared.com
+        - Attribute: FirstName
+          Value: Mahatma
+        - Attribute: LastName
+          Value: Gandhi
+        - Attribute: Phone
+          Value: '8888888888'
+        - Attribute: mx_City
+          Value: Sabarmati
+        - Attribute: LeadType
+          Value: OT_1
+        - Attribute: mx_KYC
+          Value: ''
+          Fields:
+          - Attribute: Status
+            Value: Pending
+          - Attribute: mx_CustomObject_1
+            Value: XYZ12345.png
+          - Attribute: mx_CustomObject_2
+            Value: '864563'
+  leads.updateMany:
+    args:
+      body:
+        LeadIds:
+        - ce7d56da-7864-495e-9c09-3da7e034aac4
+        - 95e9618d-e20b-44d0-bb3f-2dbbf268d2fb
+        - b5a4413a-fd4b-464f-9db6-36b20abb8b3e
+        LeadFields:
+        - Attribute: mx_City
+          Value: Bangalore
+        - Attribute: LeadType
+          Value: OT_1
+  leads.merge:
+    args:
+      master_lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+      child_lead_id: cc3fef18-960b-4a60-98c0-af2ab61cee80
+  leads.reset:
+    args:
+      body:
+        ProspectId: fea01c86-5617-44d6-8469-4dbc409ab8f8
+        TaskTypeList:
+        - 3c8c1a5b-8374-11e7-ab78-02de49b06427
+        - 128acb87-542d-11e8-8455-020714094d7e
+        ActivityEventList:
+        - 166
+        - 167
+        ShouldDeleteProspectNotes: false
+        AuditActivityList:
+        - StageChange
+        - OwnerChange
+        FromDate: '2020-10-14 18:30:00'
+        ToDate: '2020-10-16 18:29:59'
+  leads.delete:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  leads.markInvalid:
+    args:
+      body:
+        EmailAddress: example@example.com
+        Message: Example Message
+  leads.markValid:
+    args:
+      body:
+        EmailAddress: example@example.com
+        Message: Example Message
+  leads.createField:
+    args:
+      body:
+        DisplayName: Text Field
+        DataType: Text
+        IsMandatory: false
+        RenderTypeTextValue: Textbox
+        ShowInImport: true
+        ShowInMailMerge: true
+        LockAfterCreate: 0
+        UseInLeadClone: false
+        MaxLength: '60'
+        OptionsJson: ''
+  leads.listTasks:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  notes.list:
+    args:
+      body:
+        Parameter:
+          RelatedId: 06a854bf-cd64-4328-abec-2968fd5e1232
+          Id: 5b25bd3d-cb2f-11e6-b5f1-22000aa8e760
+        Paging:
+          PageIndex: 1
+          PageSize: 200
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: 1
+  notes.create:
+    args:
+      body:
+        RelatedProspectId: d7988ca3-c5f7-11e6-b5f1-22000aa8e760
+        Note: Hi, this is a test note created through API.
+        AttachmentName: http://help.leadsquared.com/wp-content/uploads/2015/02/reports-home.png
+  notes.update:
+    args:
+      body:
+        RelatedProspectId: ed477dea-d2fe-11e6-b5f1-22000aa8e760
+        ProspectNoteId: cf75b465-dcb2-11e6-b5f1-22000aa8e760
+        Note: Updated Note text
+        AttachmentName: provide a file URL here if any
+  notes.delete:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+      note_id: 5b25bd3d-cb2f-11e6-b5f1-22000aa8e760
+  lists.list:
+    args:
+      page: 1
+      type: 0
+  lists.listLeads:
+    args:
+      body:
+        SearchParameters:
+          ListId: 42e2bc7f-7b96-11e9-ae3d-020714094d7e
+          RetrieveBehaviour: '0'
+        Columns:
+          Include_CSV: ProspectAutoId,EmailAddress,Score
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: '1'
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+  lists.countLeads:
+    args:
+      list_id: 42e2bc7f-7b96-11e9-ae3d-020714094d7e
+  lists.listForLead:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  lists.hasLead:
+    args:
+      list_id: 42e2bc7f-7b96-11e9-ae3d-020714094d7e
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  lists.create:
+    args:
+      body:
+        Name: Here is the list name
+        Description: Here is the list description
+  lists.addLeads:
+    args:
+      body:
+        listId: 13eeca05-e095-11e7-9f0f-0236dfe9c25a
+        leadIds:
+        - 5501cfea-34b3-4ce2-9eac-00715e7a9e70
+        - 08c04088-9d27-428c-8117-683425ae9a60
+  lists.removeLead:
+    args:
+      list_id: 42e2bc7f-7b96-11e9-ae3d-020714094d7e
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  lists.empty:
+    args:
+      list_id: 42e2bc7f-7b96-11e9-ae3d-020714094d7e
+  activities.getType:
+    args:
+      code: 201
+  activities.listForLead:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+      body:
+        Parameter:
+          ActivityEvent: 201
+        Paging:
+          Offset: '0'
+          RowCount: '10'
+  activities.get:
+    args:
+      activity_id: e85e72ee-a9a9-498c-9b26-ffd9db2df311
+  activities.listByType:
+    args:
+      body:
+        Parameter:
+          FromDate: '2017-11-02 18:30:00'
+          ToDate: '2017-11-06 18:29:59'
+          ActivityEvent: 154
+          RemoveEmptyValue: true
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+        Sorting:
+          ColumnName: ModifiedOn
+          Direction: 1
+  activities.listByDate:
+    args:
+      body:
+        Parameter:
+          FromDate: '2022-10-21 00:00:00'
+          ToDate: '2022-10-21 23:59:59'
+          IncludeCustomFields: 1
+        Paging:
+          PageIndex: 1
+          PageSize: 20
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: 1
+  activities.search:
+    args:
+      body:
+        ActivityEvent: 30
+        AdvancedSearch: '{"GrpConOp":"And","Conditions":[{"Type":"Activity","ConOp":"and","RowCondition":[{"SubConOp":"And","LSO":"ActivityEvent","LSO_Type":"PAEvent","Operator":"eq","RSO":"30"}]}],"QueryTimeZone":"India
+          Standard Time"}'
+        Paging:
+          PageIndex: 1
+          PageSize: 10
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: 1
+        Columns:
+          Include_CSV: ProspectActivityId
+  activities.listChanges:
+    args:
+      body:
+        Parameter:
+          FromDate: '2021-09-13 18:29:59'
+          ToDate: '2022-03-14 10:45:59'
+          ActivityID: 62e0feb3-9ee2-11e8-9f20-020714094d7e
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+  activities.listAttachments:
+    args:
+      activity_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  activities.create:
+    args:
+      body:
+        RelatedProspectId: 00727844-51aa-11e2-9e64-12314004ac6b
+        ActivityEvent: 201
+        ActivityNote: Your Activity Note
+        ProcessFilesAsync: true
+        ActivityDateTime: '2015-10-11 12:13:44'
+        Fields:
+        - SchemaName: mx_Custom_1
+          Value: '123123123'
+        - SchemaName: mx_Custom_2
+          Value: '123'
+        - SchemaName: mx_Custom_3
+          Value: '3'
+        - SchemaName: mx_Custom_4
+          Value: '4'
+        - SchemaName: mx_Custom_5
+          Value: '2016-07-07 10:55:00'
+        - SchemaName: mx_Custom_6
+          Value: Value for Custom field
+        - SchemaName: mx_Custom_7
+          Value: Value for Custom field
+        - SchemaName: mx_Custom_8
+          Value: '1'
+        - SchemaName: mx_Custom_9
+          Value: Value for Custom field
+        - SchemaName: mx_Custom_10
+          Value: ''
+        - SchemaName: mx_Custom_11
+          Value: ''
+        - SchemaName: mx_Custom_12
+          Value: ''
+        - SchemaName: mx_Custom_13
+          Value: Value for Custom field
+        - SchemaName: mx_Custom_14
+          Value: Value for Custom field
+        - SchemaName: mx_Custom_15
+          Value: asd
+  activities.createMany:
+    args:
+      body:
+      - RelatedProspectId: 2bf6a491-c144-4ac9-90f9-f52b6fc44413
+        ActivityEvent: 320
+        ActivityNote: Add/ByLeadId
+        ActivityOwnerEmail: example@example.com
+        Fields:
+        - SchemaName: mx_Custom_1
+          Value: First
+        - SchemaName: mx_Custom_2
+          Value: '0419'
+        - SchemaName: mx_Custom_3
+          Value: Activity Test
+        - SchemaName: mx_Custom_4
+          Value: '2016-09-18 12:12:12'
+      - RelatedProspectId: c988e982-d01d-11e7-b4ec-069729b2474c
+        ActivityEvent: 320
+        ActivityNote: Add/ByLeadId
+        ActivityOwnerEmail: example2@example.com
+        Fields:
+        - SchemaName: mx_Custom_1
+          Value: First
+        - SchemaName: mx_Custom_2
+          Value: '0419'
+        - SchemaName: mx_Custom_3
+          Value: Activity Test
+        - SchemaName: mx_Custom_4
+          Value: '2016-09-18 12:12:12'
+  activities.update:
+    args:
+      body:
+        ProspectActivityId: 093d5c54-6009-48d4-840e-84fd12e8d63a
+        ActivityEvent: 313
+        ActivityNote: Sample Note
+        ProcessFilesAsync: true
+        Fields:
+        - SchemaName: mx_Custom_1
+          Value: abcd
+        - SchemaName: mx_Custom_2
+          Value: ''
+        - SchemaName: mx_Custom_3
+          Value: ''
+        - SchemaName: mx_Custom_4
+          Value: '1'
+        - SchemaName: mx_Custom_5
+          Value: ''
+        - SchemaName: mx_Custom_6
+          Value: ''
+        - SchemaName: mx_Custom_7
+          Value: ''
+        - SchemaName: mx_Custom_8
+          Value: ''
+        - SchemaName: mx_Custom_9
+          Value: '1'
+        - SchemaName: mx_Custom_10
+          Value: ''
+        - SchemaName: mx_Custom_11
+          Value: ''
+        - SchemaName: mx_Custom_12
+          Value: ''
+        - SchemaName: mx_Custom_13
+          Value: ''
+        - SchemaName: mx_Custom_14
+          Value: ''
+        - SchemaName: mx_Custom_15
+          Value: ''
+        - SchemaName: Status
+          Value: ''
+        - SchemaName: Owner
+          Value: c7b539c1-3f7f-11e6-bec9-22000aa5088d
+  activities.createType:
+    args:
+      body:
+        ActivityEventName: New Custom Activity Type
+        Score: 5
+        Description: Activity type description
+        Direction: 0
+        TrackLocation: 1
+        AllowAttachments: 1
+        ShowInActivityGrid: 1
+        CanDeleteActivity: false
+        Fields:
+        - SchemaName: mx_Custom_1
+          DisplayName: Custom 1
+          Value: null
+          DataType: String
+          IsMandatory: false
+          ShowInForm: false
+          Sequence: 1
+          OptionSet: null
+        - SchemaName: mx_Custom_2
+          DisplayName: Custom 2
+          Value: null
+          DataType: String
+          IsMandatory: false
+          ShowInForm: false
+          Sequence: 2
+          OptionSet: null
+        - SchemaName: mx_Custom_3
+          DisplayName: Custom 3
+          Value: null
+          DataType: String
+          IsMandatory: false
+          ShowInForm: false
+          Sequence: 3
+          OptionSet: null
+  activities.lock:
+    args:
+      activity_id: e85e72ee-a9a9-498c-9b26-ffd9db2df311
+  activities.unlock:
+    args:
+      activity_id: e85e72ee-a9a9-498c-9b26-ffd9db2df311
+  activities.delete:
+    args:
+      activity_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  activities.deleteMany:
+    args:
+      body:
+        ProspectId: 3aee22bd-8419-422a-8242-c510df9af021
+        ActivityEventList:
+        - '163'
+        - '166'
+        FromDate: '2018-04-30 18:30:00'
+        ToDate: '2018-06-20 18:29:59'
+  opportunities.getType:
+    args:
+      code: 12005
+  opportunities.get:
+    args:
+      opportunity_id: 4597c076-be5a-4ba2-9b08-ecd21626750f
+  opportunities.listForLead:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+      body:
+        Columns:
+          Include_CSV: mx_Custom_3,Owner,Status,mx_Custom_6,mx_Custom_8
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+        Sorting:
+          ColumnName: Owner
+          Direction: '1'
+  opportunities.listByLeadField:
+    args:
+      body:
+        Parameter:
+          LookupName: Mobile
+          LookupValue: +91-8271229832
+          SqlOperator: '='
+        Columns:
+          Include_CSV: ProspectId,FirstName
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: '1'
+        Paging:
+          PageIndex: 1
+          PageSize: 25
+  opportunities.search:
+    args:
+      body:
+        OpportunityEventCode: 12005
+        AdvancedSearch: '{"GrpConOp":"And","Conditions":[{"Type":"Activity","ConOp":"and","RowCondition":[{"SubConOp":"And","LSO":"ActivityEvent","LSO_Type":"PAEvent","Operator":"eq","RSO":"12005"}]}],"QueryTimeZone":"India
+          Standard Time"}'
+        Paging:
+          PageIndex: 1
+          PageSize: 10
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: 1
+  opportunities.listActivities:
+    args:
+      opportunity_id: 4597c076-be5a-4ba2-9b08-ecd21626750f
+      body:
+        Columns:
+          Include_CSV: CreatedOn,Status
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+        Sorting:
+          ColumnName: LeadOwner
+  opportunities.listTasks:
+    args:
+      opportunity_id: 4597c076-be5a-4ba2-9b08-ecd21626750f
+  opportunities.listLists:
+    args:
+      body:
+        ListType: 0
+        SearchText: Chennai
+        SortColumn: MemberCount
+        SortOrder: 1
+        Columns: ListId,Name,MemberCount,ListType,CreatedOn
+        Paging:
+          PageIndex: 1
+          PageSize: 50
+  opportunities.capture:
+    args:
+      body:
+        LeadDetails:
+        - Attribute: EmailAddress
+          Value: johndoe4633@example.com
+        - Attribute: ProspectID
+          Value: 4d03f397-49e7-4e4e-8168-5f51d591c592
+        - Attribute: SearchBy
+          Value: ProspectId
+        - Attribute: __UseUserDefinedGuid__
+          Value: 'true'
+        Opportunity:
+          OpportunityEventCode: 12000
+          OpportunityNote: Opportunity capture api overwrite
+          UpdateEmptyFields: true
+          DoNotPostDuplicateActivity: true
+          DoNotChangeOwner: true
+          Fields:
+          - SchemaName: mx_Custom_1
+            Value: Opportunity-Test
+          - SchemaName: mx_Custom_2
+            Value: Prospecting
+          - SchemaName: mx_Custom_5
+            Value: Prospecting
+          - SchemaName: Status
+            Value: Open
+  opportunities.update:
+    args:
+      body:
+        ProspectOpportunityId: 25b98314-c576-4145-bd97-d6e443f3de50
+        OpportunityNote: Update note
+        Fields:
+        - SchemaName: mx_Custom_7
+          Value: 200,000
+        - SchemaName: mx_Custom_9
+          Value: '2024-04-04 12:13:44'
+        - SchemaName: mx_Custom_14
+          Value: ''
+          Fields:
+          - SchemaName: mx_CustomObject_1
+            Value: Passport.png
+          - SchemaName: mx_CustomObject_2
+            Value: Pan.png
+  opportunities.updateMany:
+    args:
+      body:
+      - ProspectOpportunityId: 4f530c63-4c93-4150-8b8e-83487befb3b2
+        OpportunityEventCode: 12003
+        Fields:
+        - SchemaName: Status
+          Value: Won
+        - SchemaName: Owner
+          Value: 96105aa0-61f2-11ea-8109-022edb41208c
+      - ProspectOpportunityId: c5a7f37c-b789-44c9-929b-74aa6250b539
+        OpportunityEventCode: 12000
+        Fields:
+        - SchemaName: mx_Custom_6
+          Value: '23500'
+  opportunities.delete:
+    args:
+      opportunity_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  tasks.create:
+    args:
+      body:
+        Name: 'Meeting: Subject'
+        Description: Describing the task
+        RelatedEntity: 0
+        DueDate: '2020-11-11 10:30:00'
+        EndDate: '2020-11-11 10:45:00'
+        OwnerEmailAddress: taskowner@example.com
+        TaskType:
+          Name: Meeting
+  tasks.createWithReminder:
+    args:
+      body:
+        Name: 'Meeting: Subject'
+        Description: Describing the task
+        RelatedEntity: 0
+        RelatedEntityId: ''
+        DueDate: '2020-11-11 10:30:00'
+        EndDate: '2020-11-11 10:45:00'
+        Reminder: 30
+        NotifyBy: '1100'
+        OwnerEmailAddress: taskowner@example.com
+        TaskType:
+          Name: Meeting
+  tasks.update:
+    args:
+      body:
+        UserTaskId: 04901f02-4d0c-11ec-993a-06f221480cd8
+        Name: Document Collection
+        Description: I'm assigning a new task
+        RelatedEntity: 1
+        RelatedEntityId: 6f75b09d-0187-45d6-86dd-f848bd5a0aca
+        DueDate: '2022-10-10 10:11:23'
+        Reminder: 30
+        NotifyBy: '1100'
+        OwnerId: 1a50c565-8525-11ea-a93b-0aa4c559f4ca
+  tasks.complete:
+    args:
+      task_id: 1c12e3d1-5153-11e5-981b-22000a9700b4
+  tasks.delete:
+    args:
+      task_id: 1c12e3d1-5153-11e5-981b-22000a9700b4
+  tasks.get:
+    args:
+      task_id: 1c12e3d1-5153-11e5-981b-22000a9700b4
+  tasks.list:
+    args:
+      body:
+        Parameter:
+          LookupName: OwnerEmailAddress
+          LookupValue: virkdsingh@gmail.com
+          FromDate: '2017-05-09 18:30:00'
+          ToDate: '2022-05-10 18:29:59'
+          StatusCode: 0
+          TypeName: 0500cfd9-4cf5-11ec-993a-06f221480cd8
+        Columns:
+          Exclude_CSV: ProspectID,FirstName
+        Sorting:
+          ColumnName: Duedate
+          Direction: '1'
+        Paging:
+          Offset: 0
+          RowCount: 200
+  tasks.listAppointments:
+    args:
+      body:
+        FromDate: '2018-08-25'
+        ToDate: '2018-09-25'
+        Users:
+        - 8fce0bee-a46a-11e8-a43f-02742c1c8abe
+        - 3b1041fb-8374-11e7-8758-0a106ee76b21
+        Paging:
+          PageIndex: 1
+          PageSize: 200
+  tasks.listTodos:
+    args:
+      body:
+        FromDate: '2018-09-25'
+        ToDate: '2018-09-25'
+        Users:
+        - 8fce0bee-a46a-11e8-a43f-02742c1c8abe
+        Paging:
+          PageIndex: 1
+          PageSize: 200
+  tasks.listFreeSlots:
+    args:
+      body:
+        FromDate: '2018-08-25'
+        ToDate: '2018-09-25'
+        Users:
+        - 477aec30-bfee-11e8-a43f-02742c1c8abe
+        - 8371b49f-a465-11e8-aa96-0258598489d8
+        IncludeAllowedConflictSlots: true
+        Paging:
+          PageIndex: 1
+          PageSize: 2
+  tasks.cancelAppointments:
+    args:
+      body:
+        TaskIds:
+        - 1545aa40-c7e7-11e8-aa1a-02742c1c8abe
+  sales.create:
+    args:
+      body:
+        ProspectId: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+        ProductSku: Product#01
+        Status: Open
+        Revenue: 1200
+        SalesOwnerEmail: marketeer@example.com
+        SalesDate: '2015-10-01 10:11:34'
+  sales.update:
+    args:
+      body:
+        Id: ea582d40-6cd1-11e5-a199-22000aa4133b
+        ProspectId: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+        ProductSku: Product#01
+        Revenue: 1200
+        SalesOwnerEmail: marketeer@example.com
+        SalesDate: '2015-10-01 10:11:34'
+  sales.cancel:
+    args:
+      body:
+        activityId: d10cc6e8-441b-11e6-b61b-22000aa8e760
+        activityEventNote: 'Deal is not done. '
+  sales.get:
+    args:
+      activity_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  sales.listForLead:
+    args:
+      lead_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  products.list:
+    args:
+      body:
+        Parameter:
+          SearchText: Product
+        Sorting:
+          ColumnName: ModifiedOn
+          Direction: '1'
+        Paging:
+          PageIndex: 1
+          PageSize: 10
+  products.create:
+    args:
+      body:
+        ProductSku: Your product's unique SKU/ID
+        Name: Name of your product
+        Description: Description/Notes
+  products.update:
+    args:
+      body:
+        ProductId: 1202e919-5dcd-4a11-9704-0a9700b4aa11
+        ProductSku: Product#01
+        Name: API Product
+        Description: API Product
+  products.delete:
+    args:
+      product_id: 5492ac10-3fc9-4114-8d07-04a5e8917b3e
+  accounts.search:
+    args:
+      body:
+        Query:
+          CompanyType:
+            CompanyTypeName: Partners
+          SearchText: Partner
+          DateRange:
+            DateField: ModifiedOn
+            FromDate: '2018-09-23 18:30:00'
+            ToDate: '2018-09-24 18:29:59'
+          FilterBy:
+            LookupName: Stage
+            LookupValue: Partner
+            SqlOperator: '='
+        Columns:
+          Include_CSV: CompanyId,CompanyName,Phone,Website
+        Sorting:
+          ColumnName: ModifiedOn
+          Direction: '1'
+        Paging:
+          PageIndex: 1
+          PageSize: 100
+  accounts.create:
+    args:
+      body:
+        CompanyType:
+          CompanyTypeName: Partners
+        CompanyProperties:
+        - Attribute: CompanyName
+          Value: Partner Name
+        - Attribute: Phone
+          Value: +91-8923748971
+        - Attribute: Website
+          Value: www.partner.com
+  accounts.update:
+    args:
+      account_id: 66e996af-db9b-433b-9a4e-589195e69e5c
+      body:
+        CompanyProperties:
+        - Attribute: City
+          Value: Bangalore
+        - Attribute: State
+          Value: Karnataka
+  accounts.delete:
+    args:
+      account_id: 66e996af-db9b-433b-9a4e-589195e69e5c
+      with_leads: false
+  accounts.listActivities:
+    args:
+      account_id: 66e996af-db9b-433b-9a4e-589195e69e5c
+      body:
+        Parameter:
+          FromDate: '2019-03-01 00:00:00'
+          ToDate: '2019-03-31 23:59:59'
+        Paging:
+          PageIndex: '1'
+          PageSize: '100'
+  accounts.addActivity:
+    args:
+      body:
+        RelatedCompanyId: 8933fa5e-5b39-11e9-826a-0622360da6fe
+        ActivityEvent: 10001
+        ActivityNote: Activity Notes
+        Fields:
+        - SchemaName: Status
+          Value: Active
+        - SchemaName: Owner
+          Value: 643f6525-3e7a-11e6-b61b-22000aa8e760
+        - SchemaName: mx_Custom_1
+          Value: String
+  users.get:
+    args:
+      user_id: 718ae557-9d0b-11e7-b0ab-02e89b2fb8f4
+  users.getByEmail:
+    args:
+      email: bobdoe@example.com
+  users.search:
+    args:
+      body:
+        Columns:
+          Include_CSV: UserID,FirstName,LastName
+        GroupConditions:
+        - Condition:
+          - LookupName: AssociatedPhoneNumbers
+            Operator: lik
+            LookupValue: '23'
+            ConditionOperator: OR
+          - LookupName: FirstName
+            Operator: lik
+            LookupValue: Bo
+            ConditionOperator: null
+          GroupOperator: null
+        GroupOperator: null
+        Sorting:
+        - ColumnName: FirstName
+          Direction: 0
+        Paging:
+          PageIndex: 1
+          PageSize: 5
+  users.listReports:
+    args:
+      user_id: 718ae557-9d0b-11e7-b0ab-02e89b2fb8f4
+  users.create:
+    args:
+      body:
+        FirstName: Chris
+        LastName: Harris
+        EmailAddress: charris@example.com
+        Role: Sales_User
+  users.activate:
+    args:
+      user_id: 718ae557-9d0b-11e7-b0ab-02e89b2fb8f4
+  users.deactivate:
+    args:
+      user_id: 718ae557-9d0b-11e7-b0ab-02e89b2fb8f4
+  users.notify:
+    args:
+      body:
+        EmailContent:
+          From: noreply@leadsquared.com
+          Subject: Test Subject
+          ContentHTML: this is a test email. please ignore this email
+        UserEmailAddresses:
+        - bobdoe@example.com
+        - frankdoe@example.com
+        Roles: []
+  teams.list:
+    args:
+      hierarchical: true
+  salesGroups.listUsers:
+    args:
+      group_id: ed3ea545-b1fa-11e9-9371-0666b2d6ef5e
+  emails.sendToLead:
+    args:
+      body:
+        SenderType: UserEmailAddress
+        Sender: marketeer@example.com
+        RecipientType: LeadEmailAddress
+        Recipient: johnsmith@example.com
+        EmailType: Html
+        ContentHTML: Welcome John
+        ContentText: Welcome John
+        Subject: Example Subject
+        IncludeEmailFooter: true
+  emails.sendCampaign:
+    args:
+      body:
+        EmailLibraryName: Spring offer
+        SenderType: User
+        From_UserIdEmailAddress: marketeer@example.com
+        ListId: 42e2bc7f-7b96-11e9-ae3d-020714094d7e
+        Schedule: '2017-07-13 11:06:00'
+        EmailCampaignName: Spring offer
+        IncludeEmailFooter: true
+  emails.listSent:
+    args:
+      body:
+        Parameter:
+          FromDate: '2017-01-11 12:13:44'
+          ToDate: '2022-07-11 12:13:44'
+          EmailEvent: Sent
+        Paging:
+          PageIndex: 1
+          PageSize: 10
+  emails.listCampaignStats:
+    args:
+      body:
+        Parameter:
+          FromDate: '2012-12-28 00:00:00'
+          ToDate: '2016-12-29 00:00:00'
+        Paging:
+          PageIndex: 1
+          PageSize: 1000
+        Sorting:
+          ColumnName: CreatedOn
+          Direction: 1
+  emails.getTemplate:
+    args:
+      template_id: 524d0530-ef32-11e5-b61b-22000aa8e760
+  emails.createTemplate:
+    args:
+      body:
+        Name: EmailTemplate - API
+        Description: EmailTemplate - via API
+        Subject: EmailTemplate created via API
+        Content_Html: Hi @{Lead:FirstName,}, @{Sender:FirstName ,}
+  landingPages.list:
+    args:
+      body:
+        SearchParameters:
+          SearchText: ''
+          StatusCode: 1
+          StatusReason: 1
+          CreatedBy: d2022121-6670-11e4-a56d-22000b5382a8
+          ShowHidden: 'true'
+        Sorting:
+          ColumnName: ModifiedOn
+          Direction: '1'
+        Paging:
+          PageIndex: '0'
+          PageSize: '100'
+  webhooks.list:
+    args:
+      body:
+        Parameter:
+          Type: Webhook
+          WebhookEvent: Lead_Post_Create
+          StatusCode: 0
+          WebhookId: ''
+          SearchText: ''
+        Sorting:
+          ColumnName: ModifiedOn
+          Direction: '1'
+        Paging:
+          PageIndex: 1
+          PageSize: 25
+  webhooks.create:
+    args:
+      body:
+        Description: New leads
+        URL: https://hooks.example.org/leadsquared
+        Method: POST
+        ContentType: application/json
+        WebhookEvent: '3'
+        NotifyOnFailure: true
+        CustomHeaders:
+        - Key: x-api-key
+          Value: a long random text
+  webhooks.update:
+    args:
+      body:
+        WebhookId: b1c420d7-9c3e-11e7-b0ab-02e89b2fb8f4
+        Description: New leads
+        URL: https://hooks.example.org/leadsquared
+        Method: POST
+        ContentType: application/json
+        WebhookEvent: '3'
+        NotifyOnFailure: true
+        CustomHeaders:
+        - Key: x-api-key
+          Value: a long random text
+  webhooks.delete:
+    args:
+      webhook_id: b1c420d7-9c3e-11e7-b0ab-02e89b2fb8f4

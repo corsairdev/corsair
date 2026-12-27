@@ -1,0 +1,1624 @@
+---
+title: "LeadSquared API: Leads"
+sidebarTitle: "Leads"
+description: "LeadSquared API reference for Leads: 22 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`leads.capture`
+
+Create a lead, or overwrite the fields of the one that has the same email or phone. SearchBy names another field to match on. The reply says in IsCreated which of the two happened. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.capture({
+	body: [{ Attribute: 'FirstName', Value: 'Wim' }, { Attribute: 'LastName', Value: 'Wenders' }, { Attribute: 'EmailAddress', Value: 'wim.wenders@example.com' }, { Attribute: 'Phone', Value: '7777777777' }, { Attribute: 'ProspectID', Value: '45b5fded-e696-45a6-9fbb-c6af6178229e' }, { Attribute: 'SearchBy', Value: 'Phone' }, { Attribute: 'RelatedCompanyId', Value: '82a19544-ef4f-4cef-a09c-d68b939742f9' }, { Attribute: 'LeadType', Value: 'OT_1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Attribute: string,
+  Value: string | number | boolean | null,
+  Fields?: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`leads.create`
+
+Create a lead. Email and phone are unique, so LeadSquared refuses a second lead with the same one. LeadType can be set only once. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.leads.create({
+	body: [{ Attribute: 'EmailAddress', Value: 'joe.pesci@example.com' }, { Attribute: 'FirstName', Value: 'Joe' }, { Attribute: 'LastName', Value: 'Pesci' }, { Attribute: 'Phone', Value: '8888888888' }, { Attribute: 'mx_City', Value: 'New York City' }, { Attribute: 'LeadType', Value: 'OT_1' }, {
+		Attribute: 'mx_KYC',
+		Value: '',
+		Fields: [{ Attribute: 'Status', Value: 'Pending' }, { Attribute: 'mx_CustomObject_1', Value: 'XYZ12345.png' }, { Attribute: 'mx_CustomObject_2', Value: '864563' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Attribute: string,
+  Value: string | number | boolean | null,
+  Fields?: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createField
+
+`leads.createField`
+
+Create a custom field for leads. Its schema name is mx_ and the name with underscores. The API has no way to delete it.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.leads.createField({
+	body: {
+		DisplayName: 'Text Field',
+		DataType: 'Text',
+		IsMandatory: false,
+		RenderTypeTextValue: 'Textbox',
+		ShowInImport: true,
+		ShowInMailMerge: true,
+		LockAfterCreate: 0,
+		UseInLeadClone: false,
+		MaxLength: '60',
+		OptionsJson: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DisplayName: string,
+  DataType: string,
+  RenderTypeTextValue: string,
+  IsMandatory?: boolean,
+  ShowInImport?: boolean,
+  ShowInMailMerge?: boolean,
+  LockAfterCreate?: 0 | 1 | boolean,
+  UseInLeadClone?: boolean,
+  MaxLength?: string,
+  OptionsJson?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`leads.createMany`
+
+Create up to 50 leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.leads.createMany({
+	body: [[{ Attribute: 'EmailAddress', Value: 'king@myleadsquared.com' }, { Attribute: 'FirstName', Value: 'Martin Luther' }, { Attribute: 'LastName', Value: 'King' }, { Attribute: 'Phone', Value: '8888888888' }, { Attribute: 'mx_City', Value: 'New York' }, { Attribute: 'LeadType', Value: 'OT_1' }, {
+		Attribute: 'mx_KYC',
+		Value: '',
+		Fields: [{ Attribute: 'Status', Value: 'Pending' }, { Attribute: 'mx_CustomObject_1', Value: 'XYZ12345.png' }, { Attribute: 'mx_CustomObject_2', Value: '864563' }],
+	}], [{ Attribute: 'EmailAddress', Value: 'mkgandhi@myleadsquared.com' }, { Attribute: 'FirstName', Value: 'Mahatma' }, { Attribute: 'LastName', Value: 'Gandhi' }, { Attribute: 'Phone', Value: '8888888888' }, { Attribute: 'mx_City', Value: 'Sabarmati' }, { Attribute: 'LeadType', Value: 'OT_1' }, {
+		Attribute: 'mx_KYC',
+		Value: '',
+		Fields: [{ Attribute: 'Status', Value: 'Pending' }, { Attribute: 'mx_CustomObject_1', Value: 'XYZ12345.png' }, { Attribute: 'mx_CustomObject_2', Value: '864563' }],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Attribute: string,
+  Value: string | number | boolean | null,
+  Fields?: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  RowNumber?: number | string | null,
+  LeadId?: number | string | null,
+  LeadCreated?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leads.delete`
+
+Delete a lead for good, with all its opportunities, activities, tasks and files. LeadSquared cannot bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.delete({ lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`leads.get`
+
+Read one lead with all its fields. An empty list means that there is none with this ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.get({ lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  LeadType?: string | null,
+  FirstLandingPageSubmissionDate?: JsonValue | null,
+  Web_RefKeyword?: JsonValue | null,
+  Web_Referrer?: JsonValue | null,
+  ProspectActivityDate_Min?: string | null,
+  ProspectActivityDate_Max?: string | null,
+  ProspectActivityName_Max?: string | null,
+  LeadLastModifiedOn?: string | null,
+  FirstLandingPageSubmissionId?: number | string | null,
+  RelatedLandingPageId?: number | string | null,
+  LastVisitDate?: string | null,
+  NotableEventdate?: string | null,
+  NotableEvent?: string | null,
+  SourceReferrer?: JsonValue | null,
+  ProspectID?: string | null,
+  Longitude?: JsonValue | null,
+  Latitude?: JsonValue | null,
+  SourceIPAddress?: JsonValue | null,
+  SourceReferrerURL?: JsonValue | null,
+  ConversionReferrerURL?: JsonValue | null,
+  StatusCode?: string | null,
+  ProspectActivityId_Min?: string | null,
+  ProspectActivityId_Max?: string | null,
+  StatusReason?: string | null,
+  RelatedProspectId?: number | string | null,
+  ProspectAutoId?: number | string | null,
+  DeletionStatusCode?: string | null,
+  IsLead?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Phone?: string | null,
+  Company?: JsonValue | null,
+  Website?: JsonValue | null,
+  DoNotSMS?: string | null,
+  DoNotTrack?: string | null,
+  DoNotEmail?: string | null,
+  DoNotCall?: string | null,
+  Source?: JsonValue | null,
+  SourceCampaign?: JsonValue | null,
+  Mobile?: JsonValue | null,
+  SourceMedium?: JsonValue | null,
+  SourceContent?: JsonValue | null,
+  JobTitle?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Revenue?: string | null,
+  EngagementScore?: string | null,
+  Score?: string | null,
+  QualityScore01?: JsonValue | null,
+  ProspectStage?: string | null,
+  OwnerId?: number | string | null,
+  CreatedByName?: string | null,
+  CreatedBy?: string | null,
+  LeadConversionDate?: string | null,
+  CreatedOn?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  TimeZone?: JsonValue | null,
+  TotalVisits?: JsonValue | null,
+  PageViewsPerVisit?: JsonValue | null,
+  AvgTimePerVisit?: JsonValue | null,
+  mx_Street1?: JsonValue | null,
+  mx_Street2?: JsonValue | null,
+  mx_City?: JsonValue | null,
+  mx_State?: JsonValue | null,
+  mx_Country?: JsonValue | null,
+  mx_Zip?: JsonValue | null,
+  OwnerIdName?: string | null,
+  OwnerIdEmailAddress?: string | null,
+  Origin?: string | null,
+  MailingPreferences?: JsonValue | null,
+  Groups?: JsonValue | null,
+  PhotoUrl?: JsonValue | null,
+  TwitterId?: number | string | null,
+  FacebookId?: number | string | null,
+  LinkedInId?: number | string | null,
+  SkypeId?: number | string | null,
+  GooglePlusId?: number | string | null,
+  GTalkId?: number | string | null,
+  CurrentOptInStatus?: string | null,
+  OptInDate?: JsonValue | null,
+  OptInDetails?: JsonValue | null,
+  LastOptInEmailSentDate?: JsonValue | null,
+  LeadAge?: string | null,
+  mx_Residential_Address?: string | null,
+  LeadTypeAssociation_OT_1_OT_2?: JsonValue | null,
+  LeadTypeAssociation_OT_2_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_3?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_2?: JsonValue | null,
+  mx_Portal_IsPortalUser?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_1_OT_3?: JsonValue | null,
+  mx_Loan_Number?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_5_OT_4?: JsonValue | null,
+  CanUpdate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByEmail
+
+`leads.getByEmail`
+
+Find a lead by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.getByEmail({ email: 'joe.pesci@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  LeadType?: string | null,
+  FirstLandingPageSubmissionDate?: JsonValue | null,
+  Web_RefKeyword?: JsonValue | null,
+  Web_Referrer?: JsonValue | null,
+  ProspectActivityDate_Min?: string | null,
+  ProspectActivityDate_Max?: string | null,
+  ProspectActivityName_Max?: string | null,
+  LeadLastModifiedOn?: string | null,
+  FirstLandingPageSubmissionId?: number | string | null,
+  RelatedLandingPageId?: number | string | null,
+  LastVisitDate?: string | null,
+  NotableEventdate?: string | null,
+  NotableEvent?: string | null,
+  SourceReferrer?: JsonValue | null,
+  ProspectID?: string | null,
+  Longitude?: JsonValue | null,
+  Latitude?: JsonValue | null,
+  SourceIPAddress?: JsonValue | null,
+  SourceReferrerURL?: JsonValue | null,
+  ConversionReferrerURL?: JsonValue | null,
+  StatusCode?: string | null,
+  ProspectActivityId_Min?: string | null,
+  ProspectActivityId_Max?: string | null,
+  StatusReason?: string | null,
+  RelatedProspectId?: number | string | null,
+  ProspectAutoId?: number | string | null,
+  DeletionStatusCode?: string | null,
+  IsLead?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Phone?: string | null,
+  Company?: JsonValue | null,
+  Website?: JsonValue | null,
+  DoNotSMS?: string | null,
+  DoNotTrack?: string | null,
+  DoNotEmail?: string | null,
+  DoNotCall?: string | null,
+  Source?: JsonValue | null,
+  SourceCampaign?: JsonValue | null,
+  Mobile?: JsonValue | null,
+  SourceMedium?: JsonValue | null,
+  SourceContent?: JsonValue | null,
+  JobTitle?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Revenue?: string | null,
+  EngagementScore?: string | null,
+  Score?: string | null,
+  QualityScore01?: JsonValue | null,
+  ProspectStage?: string | null,
+  OwnerId?: number | string | null,
+  CreatedByName?: string | null,
+  CreatedBy?: string | null,
+  LeadConversionDate?: string | null,
+  CreatedOn?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  TimeZone?: JsonValue | null,
+  TotalVisits?: JsonValue | null,
+  PageViewsPerVisit?: JsonValue | null,
+  AvgTimePerVisit?: JsonValue | null,
+  mx_Street1?: JsonValue | null,
+  mx_Street2?: JsonValue | null,
+  mx_City?: JsonValue | null,
+  mx_State?: JsonValue | null,
+  mx_Country?: JsonValue | null,
+  mx_Zip?: JsonValue | null,
+  OwnerIdName?: string | null,
+  OwnerIdEmailAddress?: string | null,
+  Origin?: string | null,
+  MailingPreferences?: JsonValue | null,
+  Groups?: JsonValue | null,
+  PhotoUrl?: JsonValue | null,
+  TwitterId?: number | string | null,
+  FacebookId?: number | string | null,
+  LinkedInId?: number | string | null,
+  SkypeId?: number | string | null,
+  GooglePlusId?: number | string | null,
+  GTalkId?: number | string | null,
+  CurrentOptInStatus?: string | null,
+  OptInDate?: JsonValue | null,
+  OptInDetails?: JsonValue | null,
+  LastOptInEmailSentDate?: JsonValue | null,
+  LeadAge?: string | null,
+  mx_Residential_Address?: string | null,
+  LeadTypeAssociation_OT_1_OT_2?: JsonValue | null,
+  LeadTypeAssociation_OT_2_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_3?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_2?: JsonValue | null,
+  mx_Portal_IsPortalUser?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_1_OT_3?: JsonValue | null,
+  mx_Loan_Number?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_5_OT_4?: JsonValue | null,
+  IsStarredLead?: string | null,
+  IsTaggedLead?: string | null,
+  CanUpdate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByPhone
+
+`leads.getByPhone`
+
+Find a lead by phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.getByPhone({ phone: '+91-9988776655' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | The number as LeadSquared has it, such as +91-9988776655. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  LeadType?: string | null,
+  FirstLandingPageSubmissionDate?: JsonValue | null,
+  Web_RefKeyword?: JsonValue | null,
+  Web_Referrer?: JsonValue | null,
+  ProspectActivityDate_Min?: string | null,
+  ProspectActivityDate_Max?: string | null,
+  ProspectActivityName_Max?: string | null,
+  LeadLastModifiedOn?: string | null,
+  FirstLandingPageSubmissionId?: number | string | null,
+  RelatedLandingPageId?: number | string | null,
+  LastVisitDate?: string | null,
+  NotableEventdate?: string | null,
+  NotableEvent?: string | null,
+  SourceReferrer?: JsonValue | null,
+  ProspectID?: string | null,
+  Longitude?: JsonValue | null,
+  Latitude?: JsonValue | null,
+  SourceIPAddress?: JsonValue | null,
+  SourceReferrerURL?: JsonValue | null,
+  ConversionReferrerURL?: JsonValue | null,
+  StatusCode?: string | null,
+  ProspectActivityId_Min?: string | null,
+  ProspectActivityId_Max?: string | null,
+  StatusReason?: string | null,
+  RelatedProspectId?: number | string | null,
+  ProspectAutoId?: number | string | null,
+  DeletionStatusCode?: string | null,
+  IsLead?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Phone?: string | null,
+  Company?: JsonValue | null,
+  Website?: JsonValue | null,
+  DoNotSMS?: string | null,
+  DoNotTrack?: string | null,
+  DoNotEmail?: string | null,
+  DoNotCall?: string | null,
+  Source?: JsonValue | null,
+  SourceCampaign?: JsonValue | null,
+  Mobile?: JsonValue | null,
+  SourceMedium?: JsonValue | null,
+  SourceContent?: JsonValue | null,
+  JobTitle?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Revenue?: string | null,
+  EngagementScore?: string | null,
+  Score?: string | null,
+  QualityScore01?: JsonValue | null,
+  ProspectStage?: string | null,
+  OwnerId?: number | string | null,
+  CreatedByName?: string | null,
+  CreatedBy?: string | null,
+  LeadConversionDate?: string | null,
+  CreatedOn?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  TimeZone?: JsonValue | null,
+  TotalVisits?: JsonValue | null,
+  PageViewsPerVisit?: JsonValue | null,
+  AvgTimePerVisit?: JsonValue | null,
+  mx_Street1?: JsonValue | null,
+  mx_Street2?: JsonValue | null,
+  mx_City?: JsonValue | null,
+  mx_State?: JsonValue | null,
+  mx_Country?: JsonValue | null,
+  mx_Zip?: JsonValue | null,
+  OwnerIdName?: string | null,
+  OwnerIdEmailAddress?: string | null,
+  Origin?: string | null,
+  MailingPreferences?: JsonValue | null,
+  Groups?: JsonValue | null,
+  PhotoUrl?: JsonValue | null,
+  TwitterId?: number | string | null,
+  FacebookId?: number | string | null,
+  LinkedInId?: number | string | null,
+  SkypeId?: number | string | null,
+  GooglePlusId?: number | string | null,
+  GTalkId?: number | string | null,
+  CurrentOptInStatus?: string | null,
+  OptInDate?: JsonValue | null,
+  OptInDetails?: JsonValue | null,
+  LastOptInEmailSentDate?: JsonValue | null,
+  LeadAge?: string | null,
+  mx_Residential_Address?: string | null,
+  LeadTypeAssociation_OT_1_OT_2?: JsonValue | null,
+  LeadTypeAssociation_OT_2_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_3?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_2?: JsonValue | null,
+  mx_Portal_IsPortalUser?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_1_OT_3?: JsonValue | null,
+  mx_Loan_Number?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_5_OT_4?: JsonValue | null,
+  IsStarredLead?: string | null,
+  CanUpdate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOwner
+
+`leads.getOwner`
+
+Read who owns a lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.getOwner({ field: 'EmailAddress', value: 'joe.pesci@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | Lead field to find the lead by, such as EmailAddress or LeadId. |
+| `value` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  UserId?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  AssociatedPhoneNumbers?: string | null,
+  AssociatedWhatsAppNumbers?: string | null,
+  DateFormat?: string | null,
+  CreatedBy?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  TimeZone?: string | null,
+  IsAdministrator?: boolean | null,
+  Role?: string | null,
+  IsPhoneCallAgent?: boolean | null,
+  UserType?: number | string | null,
+  StatusCode?: number | string | null,
+  ManagerName?: string | null,
+  CreatedByName?: string | null,
+  ModifiedByName?: string | null,
+  AutoUserId?: number | string | null,
+  IsCheckedIn?: boolean | null,
+  AvailabilityStatus?: string | null,
+  TeamId?: number | string | null,
+  TeamName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByIds
+
+`leads.listByIds`
+
+Read up to 10,000 leads by their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.listByIds({
+	body: {
+		SearchParameters: {
+			LeadIds: ['cc3fef18-960b-4a60-98c0-af2ab61cee80', '5492ac10-3fc9-4114-8d07-04a5e8917b3e', 'bd595fc2-3678-4004-9ac6-65bfd1caadb5'],
+		},
+		Columns: { Include_CSV: 'CreatedOn, ModifiedOn, CompanyType, EmailAddress, ProspectId, OwnerIdEmailAddress, ProspectAutoID, FirstName, LastName, ProspectStage, LeadType' },
+		Paging: { PageIndex: 1, PageSize: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SearchParameters: {
+    LeadIds: string[]
+  },
+  Columns: {
+    Include_CSV: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `Leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Leads full type">
+
+```text
+{
+  CreatedOn?: string | null,
+  ModifiedOn?: string | null,
+  EmailAddress?: string | null,
+  OwnerIdEmailAddress?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  ProspectStage?: string | null,
+  LeadType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`leads.listFields`
+
+List the fields that a lead can have, with their schema names, types and choices. All other lead operations take these names.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.listFields({ schema_name: 'LeadType' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_name` | `string` | No | Only this field. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Entity?: string | null,
+  SchemaName?: string | null,
+  DisplayName?: string | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  MaxLength?: string | null,
+  EntityAttributeId?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  EntityAttributeType?: number | string | null,
+  RenderTypeTextValue?: string | null,
+  IsVisible?: boolean | null,
+  IsSearchable?: boolean | null,
+  DefaultValue?: string | null,
+  RangeMin?: string | null,
+  ShowInImport?: boolean | null,
+  ValidationMessage?: string | null,
+  Txt_Row?: number | string | null,
+  Txt_Col?: number | string | null,
+  OwnerID?: string | null,
+  CreatedBy?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  OwnerIdName?: string | null,
+  CreatedByName?: string | null,
+  ModifiedByName?: string | null,
+  IsLeadIdentifier?: boolean | null,
+  LockAfterCreate?: number | string | null,
+  UseInLeadClone?: boolean | null,
+  ParentField?: string | null,
+  IsSortable?: boolean | null,
+  ShowInMailMerge?: boolean | null,
+  AllowMultiple?: boolean | null,
+  ShowInQuickAdd?: boolean | null,
+  RenderType?: number | string | null,
+  IsReadOnly?: boolean | null,
+  DefaultMailMergeValue?: string | null,
+  FieldProperties?: {
+    CustomObjectId?: number | string | null,
+    FormMetaData?: {
+      SchemaName?: string | null,
+      DisplayName?: string | null,
+      DataType?: string | null,
+      IsMandatory?: boolean | null,
+      ShowInForm?: boolean | null,
+      Sequence?: number | string | null,
+      ParentField?: string | null,
+      DependentOptionSet?: string | null,
+      IsReadOnly?: boolean | null,
+      IsEncrypted?: number | string | null,
+      OptionSet?: string | null,
+      OptionsCSV?: string | null,
+      DependentOptionsCSV?: string | null
+    }[] | null
+  } | null,
+  Options?: {
+    Value?: string | null
+  }[] | null,
+  IsDerived?: boolean | null,
+  IsUnique?: boolean | null,
+  ShowInQuickSearch?: boolean | null,
+  AllowAutoUpdateToOptions?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listModified
+
+`leads.listModified`
+
+List the leads that were changed between two moments. One call returns 5,000 at most.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.listModified({
+	body: {
+		Parameter: { FromDate: '2025-09-05 02:00:00', ToDate: '2026-02-02 02:20:00' },
+		Columns: { Include_CSV: 'ProspectID,FirstName,LastName,EmailAddress,LeadType' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+		Sorting: { ColumnName: 'ProspectAutoId', Direction: '1' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string
+  },
+  Columns?: {
+    Include_CSV: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `Leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Leads full type">
+
+```text
+{
+  LeadPropertyList?: {
+    Attribute?: string | null,
+    Value?: string | null,
+    Fields?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`leads.listTasks`
+
+List the tasks of a lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.listTasks({ lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `TaskList` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="TaskList full type">
+
+```text
+{
+  TaskID?: string | null,
+  Name?: string | null,
+  Description?: string | null,
+  DueDate?: string | null,
+  CreatedOn?: string | null,
+  OwnerID?: string | null,
+  OwnerName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  Status?: string | null,
+  Reminder?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markInvalid
+
+`leads.markInvalid`
+
+Mark the email address of a lead as invalid. They get no email any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.markInvalid({
+	body: { EmailAddress: 'example@example.com', Message: 'Example Message' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EmailAddress: string,
+  Message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## markValid
+
+`leads.markValid`
+
+Mark the email address of a lead as valid again. Campaigns reach them again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.markValid({
+	body: { EmailAddress: 'example@example.com', Message: 'Example Message' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EmailAddress: string,
+  Message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## merge
+
+`leads.merge`
+
+Merge one lead into another. The master keeps its field values and gets the history of the other one, which is gone afterwards. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.merge({ master_lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e', child_lead_id: 'cc3fef18-960b-4a60-98c0-af2ab61cee80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `child_lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## quickSearch
+
+`leads.quickSearch`
+
+Search leads by a word in the fields that quick search covers, such as name, email and phone.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.quickSearch({ key: 'John' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  LeadType?: string | null,
+  FirstLandingPageSubmissionDate?: JsonValue | null,
+  Web_RefKeyword?: JsonValue | null,
+  Web_Referrer?: JsonValue | null,
+  ProspectActivityDate_Min?: string | null,
+  ProspectActivityDate_Max?: string | null,
+  ProspectActivityName_Max?: string | null,
+  LeadLastModifiedOn?: string | null,
+  FirstLandingPageSubmissionId?: number | string | null,
+  RelatedLandingPageId?: number | string | null,
+  LastVisitDate?: string | null,
+  NotableEventdate?: string | null,
+  NotableEvent?: string | null,
+  SourceReferrer?: JsonValue | null,
+  ProspectID?: string | null,
+  Longitude?: JsonValue | null,
+  Latitude?: JsonValue | null,
+  SourceIPAddress?: JsonValue | null,
+  SourceReferrerURL?: JsonValue | null,
+  ConversionReferrerURL?: JsonValue | null,
+  StatusCode?: string | null,
+  ProspectActivityId_Min?: string | null,
+  ProspectActivityId_Max?: string | null,
+  StatusReason?: string | null,
+  RelatedProspectId?: number | string | null,
+  ProspectAutoId?: number | string | null,
+  DeletionStatusCode?: string | null,
+  IsLead?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Phone?: string | null,
+  Company?: JsonValue | null,
+  Website?: JsonValue | null,
+  DoNotSMS?: string | null,
+  DoNotTrack?: string | null,
+  DoNotEmail?: string | null,
+  DoNotCall?: string | null,
+  Source?: JsonValue | null,
+  SourceCampaign?: JsonValue | null,
+  Mobile?: JsonValue | null,
+  SourceMedium?: JsonValue | null,
+  SourceContent?: JsonValue | null,
+  JobTitle?: JsonValue | null,
+  Notes?: JsonValue | null,
+  Revenue?: string | null,
+  EngagementScore?: string | null,
+  Score?: string | null,
+  QualityScore01?: JsonValue | null,
+  ProspectStage?: string | null,
+  OwnerId?: number | string | null,
+  CreatedByName?: string | null,
+  CreatedBy?: string | null,
+  LeadConversionDate?: string | null,
+  CreatedOn?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  TimeZone?: JsonValue | null,
+  TotalVisits?: JsonValue | null,
+  PageViewsPerVisit?: JsonValue | null,
+  AvgTimePerVisit?: JsonValue | null,
+  mx_Street1?: JsonValue | null,
+  mx_Street2?: JsonValue | null,
+  mx_City?: JsonValue | null,
+  mx_State?: JsonValue | null,
+  mx_Country?: JsonValue | null,
+  mx_Zip?: JsonValue | null,
+  OwnerIdName?: string | null,
+  OwnerIdEmailAddress?: string | null,
+  Origin?: string | null,
+  MailingPreferences?: JsonValue | null,
+  Groups?: JsonValue | null,
+  PhotoUrl?: JsonValue | null,
+  TwitterId?: number | string | null,
+  FacebookId?: number | string | null,
+  LinkedInId?: number | string | null,
+  SkypeId?: number | string | null,
+  GooglePlusId?: number | string | null,
+  GTalkId?: number | string | null,
+  CurrentOptInStatus?: string | null,
+  OptInDate?: JsonValue | null,
+  OptInDetails?: JsonValue | null,
+  LastOptInEmailSentDate?: JsonValue | null,
+  LeadAge?: string | null,
+  mx_Residential_Address?: string | null,
+  LeadTypeAssociation_OT_1_OT_2?: JsonValue | null,
+  LeadTypeAssociation_OT_2_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_3?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_2?: JsonValue | null,
+  mx_Portal_IsPortalUser?: JsonValue | null,
+  LeadTypeAssociation_OT_3_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_1?: JsonValue | null,
+  LeadTypeAssociation_OT_1_OT_3?: JsonValue | null,
+  mx_Loan_Number?: JsonValue | null,
+  LeadTypeAssociation_OT_4_OT_4?: JsonValue | null,
+  LeadTypeAssociation_OT_5_OT_4?: JsonValue | null,
+  IsStarredLead?: string | null,
+  CanUpdate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reset
+
+`leads.reset`
+
+Delete activities, tasks, notes or history of a lead for good. It takes only what you name. LeadSquared does it later, so the reply says only that it is queued.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.reset({
+	body: {
+		ProspectId: 'fea01c86-5617-44d6-8469-4dbc409ab8f8',
+		TaskTypeList: ['3c8c1a5b-8374-11e7-ab78-02de49b06427', '128acb87-542d-11e8-8455-020714094d7e'],
+		ActivityEventList: [166, 167],
+		ShouldDeleteProspectNotes: false,
+		AuditActivityList: ['StageChange', 'OwnerChange'],
+		FromDate: '2020-10-14 18:30:00',
+		ToDate: '2020-10-16 18:29:59',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProspectId: string,
+  TaskTypeList?: string[],
+  ActivityEventList?: number[],
+  ShouldDeleteProspectNotes?: boolean,
+  AuditActivityList?: (StageChange | OwnerChange)[],
+  FromDate: string,
+  ToDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## search
+
+`leads.search`
+
+Search leads by one field, such as everybody created after a day or with a last name.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.leads.search({
+	body: {
+		Parameter: { LookupName: 'CreatedOn', LookupValue: '2025-01-01 14:36:59', SqlOperator: '>' },
+		Columns: { Include_CSV: 'ProspectID, FirstName, LastName, EmailAddress, LeadType' },
+		Sorting: { ColumnName: 'FirstName', Direction: '1' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    LookupName: string,
+    LookupValue: string,
+    SqlOperator: = | LIKE |
+  > | < | <= |>= | <>},
+  Columns?: {
+    Include_CSV: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ProspectID?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  LeadType?: string | null,
+  ProspectAutoId?: number | string | null,
+  OwnerId?: number | string | null,
+  CreatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leads.update`
+
+Change fields of a lead. Fields you leave out stay. Stage, consent, mailing preferences and object type change with leads.updateSettings. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.leads.update({
+	lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+	body: [{ Attribute: 'Phone', Value: '+91-9988776655' }, { Attribute: 'mx_City', Value: 'Chennai' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Attribute: string,
+  Value: string | number | boolean | null,
+  Fields?: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`leads.updateMany`
+
+Set the same field to the same value on up to 50 leads. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.updateMany({
+	body: {
+		LeadIds: ['ce7d56da-7864-495e-9c09-3da7e034aac4', '95e9618d-e20b-44d0-bb3f-2dbbf268d2fb', 'b5a4413a-fd4b-464f-9db6-36b20abb8b3e'],
+		LeadFields: [{ Attribute: 'mx_City', Value: 'Bangalore' }, { Attribute: 'LeadType', Value: 'OT_1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  LeadIds: string[],
+  LeadFields: {
+    Attribute: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      Attribute: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`leads.updateSettings`
+
+Change the stage of a lead, whether they get emails, calls and texts (DoNotEmail, DoNotCall, MailingPreferences), or their object type. A new stage can start automations that message them. Allow messages only when they agreed. LeadType can be changed only once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.leads.updateSettings({
+	lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+	body: [{ Attribute: 'MailingPreferences', Value: '53,54' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Attribute: string,
+  Value: string | number | boolean | null,
+  Fields?: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+

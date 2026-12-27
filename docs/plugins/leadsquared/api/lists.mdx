@@ -1,0 +1,402 @@
+---
+title: "LeadSquared API: Lists"
+sidebarTitle: "Lists"
+description: "LeadSquared API reference for Lists: 9 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLeads
+
+`lists.addLeads`
+
+Add leads to a static list. A lead that is in it already is not added twice. A campaign that is planned for the list goes to them too.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.lists.addLeads({
+	body: {
+		listId: '13eeca05-e095-11e7-9f0f-0236dfe9c25a',
+		leadIds: ['5501cfea-34b3-4ce2-9eac-00715e7a9e70', '08c04088-9d27-428c-8117-683425ae9a60'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listId: string,
+  leadIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## countLeads
+
+`lists.countLeads`
+
+Count the leads in a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.lists.countLeads({ list_id: '42e2bc7f-7b96-11e9-ae3d-020714094d7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create an empty static list.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.lists.create({
+	body: { Name: 'Here is the list name', Description: 'Here is the list description' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## empty
+
+`lists.empty`
+
+Take all leads out of a static list. The leads stay in LeadSquared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.lists.empty({ list_id: '42e2bc7f-7b96-11e9-ae3d-020714094d7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hasLead
+
+`lists.hasLead`
+
+Check whether a lead is in a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.lists.hasLead({ list_id: '42e2bc7f-7b96-11e9-ae3d-020714094d7e', lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## list
+
+`lists.list`
+
+List the lead lists, with how many leads each has.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.lists.list({ page: 1, type: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. |
+| `type` | `0 \| 1 \| 2` | No | 0 static, 1 dynamic, 2 refreshable. |
+| `search` | `string` | No | Part of the name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ListId?: number | string | null,
+  ListName?: string | null,
+  ListDescription?: string | null,
+  ListType?: string | null,
+  MemberCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForLead
+
+`lists.listForLead`
+
+List the lists that a lead is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.lists.listForLead({ lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLeads
+
+`lists.listLeads`
+
+List the leads in a list with the fields you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.lists.listLeads({
+	body: {
+		SearchParameters: { ListId: '42e2bc7f-7b96-11e9-ae3d-020714094d7e', RetrieveBehaviour: '0' },
+		Columns: { Include_CSV: 'ProspectAutoId,EmailAddress,Score' },
+		Sorting: { ColumnName: 'CreatedOn', Direction: '1' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SearchParameters: {
+    ListId: string,
+    RetrieveBehaviour?: 0 | 1
+  },
+  Columns?: {
+    Include_CSV: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `Leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Leads full type">
+
+```text
+{
+  LeadPropertyList?: {
+    Attribute?: string | null,
+    Value?: string | null,
+    Fields?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeLead
+
+`lists.removeLead`
+
+Take one lead out of a static list. The lead stays in LeadSquared.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.lists.removeLead({ list_id: '42e2bc7f-7b96-11e9-ae3d-020714094d7e', lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+

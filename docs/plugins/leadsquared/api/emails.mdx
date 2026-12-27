@@ -1,0 +1,418 @@
+---
+title: "LeadSquared API: Emails"
+sidebarTitle: "Emails"
+description: "LeadSquared API reference for Emails: 6 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTemplate
+
+`emails.createTemplate`
+
+Create an email template. It sends nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.emails.createTemplate({
+	body: {
+		Name: 'EmailTemplate - API',
+		Description: 'EmailTemplate - via API',
+		Subject: 'EmailTemplate created via API',
+		Content_Html: 'Hi @{Lead:FirstName,}, @{Sender:FirstName ,}',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string,
+  Subject: string,
+  Content_Html: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`emails.getTemplate`
+
+Read one email template with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.emails.getTemplate({ template_id: '524d0530-ef32-11e5-b61b-22000aa8e760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContentTemplateId` | `number \| string \| null` | No | — |
+| `ContentTemplateAutoId` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Content_Html` | `string \| null` | No | — |
+| `Content_Text` | `string \| null` | No | — |
+| `Layout` | `string \| null` | No | — |
+| `Subject_Published` | `string \| null` | No | — |
+| `Content_Html_Published` | `string \| null` | No | — |
+| `Content_Text_Published` | `string \| null` | No | — |
+| `Layout_Published` | `string \| null` | No | — |
+| `ThumbnailURL` | `string \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `StatusCode` | `number \| string \| null` | No | — |
+| `StatusReason` | `number \| string \| null` | No | — |
+| `OwnerId` | `number \| string \| null` | No | — |
+| `OwnerName` | `string \| null` | No | — |
+| `CreatedBy` | `string \| null` | No | — |
+| `CreatedByName` | `string \| null` | No | — |
+| `CreatedOn` | `string \| null` | No | — |
+| `ModifiedBy` | `string \| null` | No | — |
+| `ModifiedByName` | `string \| null` | No | — |
+| `ModifiedOn` | `string \| null` | No | — |
+| `Total` | `number \| string \| null` | No | — |
+| `ContentFooter` | `string \| null` | No | — |
+| `StatusText` | `string \| null` | No | — |
+
+
+
+---
+
+## listCampaignStats
+
+`emails.listCampaignStats`
+
+Read the results of the campaigns that were sent between two moments.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.emails.listCampaignStats({
+	body: {
+		Parameter: { FromDate: '2012-12-28 00:00:00', ToDate: '2016-12-29 00:00:00' },
+		Paging: { PageIndex: 1, PageSize: 1000 },
+		Sorting: { ColumnName: 'CreatedOn', Direction: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  Id?: number | string | null,
+  CampaignName?: string | null,
+  Subject?: string | null,
+  TotalRecipients?: number | string | null,
+  ScheduledOn?: string | null,
+  NoAction?: number | string | null,
+  Delivered?: number | string | null,
+  Open?: number | string | null,
+  Click?: number | string | null,
+  Bounce?: number | string | null,
+  Unsubscribed?: number | string | null,
+  Spam?: number | string | null,
+  FromUser?: string | null,
+  FromUserName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSent
+
+`emails.listSent`
+
+List the emails that were sent, opened, clicked or bounced between two moments.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.emails.listSent({
+	body: {
+		Parameter: { FromDate: '2017-01-11 12:13:44', ToDate: '2022-07-11 12:13:44', EmailEvent: 'Sent' },
+		Paging: { PageIndex: 1, PageSize: 10 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string,
+    EmailEvent: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TotalRecords` | `number \| string \| null` | No | — |
+| `Records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Records full type">
+
+```text
+{
+  EmailId?: number | string | null,
+  RelatedProspectId?: number | string | null,
+  FromEmail?: string | null,
+  RecipientEmailFields?: string | null,
+  RecipientEmailIds?: string | null,
+  Subject?: string | null,
+  Content_Html?: string | null,
+  Content_Text?: string | null,
+  SentOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendCampaign
+
+`emails.sendCampaign`
+
+Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.emails.sendCampaign({
+	body: {
+		EmailLibraryName: 'Spring offer',
+		SenderType: 'User',
+		From_UserIdEmailAddress: 'marketeer@example.com',
+		ListId: '42e2bc7f-7b96-11e9-ae3d-020714094d7e',
+		Schedule: '2017-07-13 11:06:00',
+		EmailCampaignName: 'Spring offer',
+		IncludeEmailFooter: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EmailLibraryName: string,
+  SenderType: string,
+  From_UserIdEmailAddress: string,
+  ListId: string,
+  Schedule?: string,
+  EmailCampaignName: string,
+  IncludeEmailFooter: boolean,
+  EmailCategory?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `MemberCount` | `number \| string \| null` | No | — |
+| `TotalRecipient` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## sendToLead
+
+`emails.sendToLead`
+
+Email one lead, at once or at a set time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.emails.sendToLead({
+	body: {
+		SenderType: 'UserEmailAddress',
+		Sender: 'marketeer@example.com',
+		RecipientType: 'LeadEmailAddress',
+		Recipient: 'johnsmith@example.com',
+		EmailType: 'Html',
+		ContentHTML: 'Welcome John',
+		ContentText: 'Welcome John',
+		Subject: 'Example Subject',
+		IncludeEmailFooter: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SenderType: string,
+  Sender: string,
+  CCEmailAddress?: string,
+  RecipientType: LeadEmailAddress | LeadId | LeadNumber,
+  RecipientEmailFields?: string,
+  Recipient: string,
+  EmailType: Html | HTML | Template,
+  EmailLibraryName?: string,
+  ContentHTML?: string,
+  ContentText?: string,
+  Subject: string,
+  IncludeEmailFooter: boolean,
+  Schedule?: string,
+  EmailCategory?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `MemberCount` | `number \| string \| null` | No | — |
+| `TotalRecipient` | `number \| string \| null` | No | — |
+
+
+
+---
+
