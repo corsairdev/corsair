@@ -96,7 +96,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Send each new submission of a form, with all answers, to an address. Youform sends a test at once, and switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks.',
+			'Send each new submission of a form, with all answers, to an address. Youform sends a test at once, and switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks. If the answer is lost, look in the Integrations page of the form.',
 	},
 	'webhooks.delete': {
 		method: 'DELETE',

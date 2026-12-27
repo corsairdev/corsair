@@ -23,7 +23,7 @@ pnpm add @corsair-dev/youform
 | `submissions.getLatest` | `youform.api.submissions.getLatest` | `read` | Get the most recent submission with its questions, in the shape webhooks use. It can be a partial one. data is an empty list when there is none. |
 | `submissions.list` | `youform.api.submissions.list` | `read` | List the submissions of a form, oldest first unless you sort them. Each answer stands under the id of its question. |
 | `submissions.setRefillLink` | `youform.api.submissions.setRefillLink` | `destructive` | Turn the refill link of a submission on or off. With it on, whoever has the link sees the answers that were given and can send them again. Needs a Pro plan. |
-| `webhooks.create` | `youform.api.webhooks.create` | `destructive` | Send each new submission of a form, with all answers, to an address. Youform sends a test at once, and switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks. |
+| `webhooks.create` | `youform.api.webhooks.create` | `destructive` | Send each new submission of a form, with all answers, to an address. Youform sends a test at once, and switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks. If the answer is lost, look in the Integrations page of the form. |
 | `webhooks.delete` | `youform.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more submissions. |
 
 ## Auth

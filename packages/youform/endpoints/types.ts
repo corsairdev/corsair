@@ -81,7 +81,9 @@ const submission = z.looseObject({
 /** The help center does not show the reply of this change. A yes or the changed record counts as done, a bare message does not. */
 const changed = z.union([
 	z.looseObject({ success: z.literal(true) }),
-	z.looseObject({ data: z.record(z.string(), open) }),
+	z.looseObject({
+		data: z.looseObject({ id: z.union([z.string().min(1), z.number()]) }),
+	}),
 	z.null(),
 ]);
 
@@ -177,7 +179,7 @@ export const youformEndpointInputSchemas = {
 			.min(16)
 			.optional()
 			.describe(
-				'A secret of your own. Youform signs each delivery with it, in the Signature header.',
+				'A secret of your own. Youform signs each delivery with it, in the Signature header. Without it nothing is signed, and Corsair takes no events from this webhook.',
 			),
 	}),
 	'webhooks.delete': z.strictObject({

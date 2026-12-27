@@ -116,10 +116,17 @@ test('takes a yes or the changed record, and not a bare message', async () => {
 			api.blocks.duplicate({ ...form, block_id: 'b1' }),
 		).resolves.toEqual(reply);
 	}
-	mock.mockResolvedValueOnce(Response.json({ message: 'Form is not ready' }));
-	expect(await words(api.forms.publish(form))).toContain(
-		'Check the outcome before retrying.',
-	);
+	for (const reply of [
+		{ message: 'Form is not ready' },
+		{ data: { message: 'Form is not ready' } },
+		{ data: { error: 'no', success: false } },
+		{ data: {} },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		expect(await words(api.forms.publish(form))).toContain(
+			'Check the outcome before retrying.',
+		);
+	}
 });
 
 test('says what a refusal means', async () => {
