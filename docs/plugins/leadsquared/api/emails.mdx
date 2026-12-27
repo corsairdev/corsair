@@ -292,7 +292,7 @@ await corsair.leadsquared.api.emails.listSent({
 
 `emails.sendCampaign`
 
-Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it.
+Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it. One that is planned for later can be cancelled in LeadSquared.
 
 **Risk:** `destructive`
 
@@ -303,7 +303,7 @@ await corsair.leadsquared.api.emails.sendCampaign({
 		SenderType: 'User',
 		From_UserIdEmailAddress: 'marketeer@example.com',
 		ListId: '42e2bc7f-7b96-11e9-ae3d-020714094d7e',
-		Schedule: '2017-07-13 11:06:00',
+		Schedule: '2030-01-15 10:00:00',
 		EmailCampaignName: 'Spring offer',
 		IncludeEmailFooter: true,
 	},
@@ -322,8 +322,8 @@ await corsair.leadsquared.api.emails.sendCampaign({
 ```text
 {
   EmailLibraryName: string,
-  SenderType: string,
-  From_UserIdEmailAddress: string,
+  SenderType: UserEmailAddress | UserId | APICaller | LeadOwner | User,
+  From_UserIdEmailAddress?: string,
   ListId: string,
   Schedule?: string,
   EmailCampaignName: string,
@@ -352,7 +352,7 @@ await corsair.leadsquared.api.emails.sendCampaign({
 
 `emails.sendToLead`
 
-Email one lead, at once or at a set time.
+Email one lead, at once or at a set time. LeadSquared also sends it to the addresses in the custom email fields of the lead, which can belong to a parent or a guarantor: RecipientEmailFields says which field it goes to.
 
 **Risk:** `destructive`
 
@@ -368,6 +368,7 @@ await corsair.leadsquared.api.emails.sendToLead({
 		ContentText: 'Welcome John',
 		Subject: 'Example Subject',
 		IncludeEmailFooter: true,
+		RecipientEmailFields: 'mx_Secondary_Email',
 	},
 });
 ```
@@ -383,17 +384,17 @@ await corsair.leadsquared.api.emails.sendToLead({
 
 ```text
 {
-  SenderType: string,
-  Sender: string,
+  SenderType: UserEmailAddress | UserId | APICaller | LeadOwner,
+  Sender?: string,
   CCEmailAddress?: string,
   RecipientType: LeadEmailAddress | LeadId | LeadNumber,
-  RecipientEmailFields?: string,
+  RecipientEmailFields: string | null,
   Recipient: string,
   EmailType: Html | HTML | Template,
   EmailLibraryName?: string,
   ContentHTML?: string,
   ContentText?: string,
-  Subject: string,
+  Subject?: string,
   IncludeEmailFooter: boolean,
   Schedule?: string,
   EmailCategory?: string

@@ -33,13 +33,25 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -146,8 +158,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a lead. Email and phone are unique, so LeadSquared refuses a second lead with the same one. LeadType can be set only once. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Status'],
+			'Create a lead. Email and phone are unique, so LeadSquared refuses a second lead with the same one. LeadType can be set only once. The account can hand new leads to users by itself. The automations and webhooks of the account can start on it and message people.',
+		tells: ['Message.Id'],
 	},
 	'leads.capture': {
 		method: 'POST',
@@ -156,7 +168,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a lead, or overwrite the fields of the one that has the same email or phone. SearchBy names another field to match on. The reply says in IsCreated which of the two happened. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'leads.update': {
 		method: 'POST',
@@ -164,18 +176,18 @@ export const routes = {
 		query: ['lead_id'],
 		riskLevel: 'write',
 		description:
-			'Change fields of a lead. Fields you leave out stay. Stage, consent, mailing preferences and object type change with leads.updateSettings. The automations and webhooks of the account can start on it and message people.',
+			'Change fields of a lead. Fields you leave out stay. Stage, consent, mailing preferences and object type change with leads.updateSettings. LeadSquared starts no automation, webhook or rule of the account for a change that comes in this way.',
 		rename: { lead_id: 'leadId' },
 		tells: ['Status'],
 	},
 	'leads.updateSettings': {
 		method: 'POST',
 		path: '/LeadManagement.svc/Lead.Update',
-		query: ['lead_id'],
+		query: ['lead_id', 'start_automations'],
 		riskLevel: 'destructive',
 		description:
-			'Change the stage of a lead, whether they get emails, calls and texts (DoNotEmail, DoNotCall, MailingPreferences), or their object type. A new stage can start automations that message them. Allow messages only when they agreed. LeadType can be changed only once.',
-		rename: { lead_id: 'leadId' },
+			'Change the stage of a lead, whether they get emails, calls and texts (DoNotEmail, DoNotCall, MailingPreferences), or their object type. Allow messages only when they agreed. LeadType can be changed only once. LeadSquared starts automations for this change only when you say so with start_automations: a new stage can then send the lead messages.',
+		rename: { lead_id: 'leadId', start_automations: 'postUpdatedLead' },
 		tells: ['Status'],
 	},
 	'leads.createMany': {
@@ -185,6 +197,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create up to 50 leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people.',
+		tells: ['LeadId'],
 	},
 	'leads.updateMany': {
 		method: 'POST',
@@ -192,7 +205,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the same field to the same value on up to 50 leads. The automations and webhooks of the account can start on it and message people.',
+			'Set the same field to the same value on up to 50 leads. Automations start on it only when LeadSquared support has switched that on for the account.',
 		tells: ['Status'],
 	},
 	'leads.merge': {
@@ -220,7 +233,7 @@ export const routes = {
 		query: ['lead_id'],
 		riskLevel: 'destructive',
 		description:
-			'Delete a lead for good, with all its opportunities, activities, tasks and files. LeadSquared cannot bring it back.',
+			'Delete a lead for good, with all its opportunities, activities, tasks and files. LeadSquared cannot bring it back. It works only after LeadSquared support has switched it on for the account.',
 		rename: { lead_id: 'leadId' },
 		tells: ['Status'],
 	},
@@ -249,7 +262,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a custom field for leads. Its schema name is mx_ and the name with underscores. The API has no way to delete it.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'leads.listTasks': {
 		method: 'GET',
@@ -273,7 +286,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add a note to a lead. AttachmentName is the address of a file that is online already.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'notes.update': {
 		method: 'POST',
@@ -337,7 +350,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an empty static list.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'lists.addLeads': {
 		method: 'POST',
@@ -345,7 +358,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add leads to a static list. A lead that is in it already is not added twice. A campaign that is planned for the list goes to them too.',
+			'Add leads to a static list. A lead that is in it already is not added twice. A campaign that is planned for the list goes to them too, and an automation of the account can start on it, for example one that sends them emails.',
 		tells: ['Status'],
 	},
 	'lists.removeLead': {
@@ -366,7 +379,7 @@ export const routes = {
 		description:
 			'Take all leads out of a static list. The leads stay in LeadSquared.',
 		rename: { list_id: 'ListId' },
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'activities.listTypes': {
 		method: 'GET',
@@ -446,8 +459,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Record an activity on a lead, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Status'],
+			'Record an activity on a lead or one of its opportunities, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people.',
+		tells: ['Message.Id'],
 	},
 	'activities.createMany': {
 		method: 'POST',
@@ -464,8 +477,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the note or custom fields of an activity. An empty text empties a field.',
-		tells: ['Status'],
+			'Change the note or custom fields of an activity. An empty text empties a field. The automations and webhooks of the account can start on it and message people.',
+		tells: ['Message.Id'],
 	},
 	'activities.createType': {
 		method: 'POST',
@@ -474,7 +487,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create an activity type with up to 50 custom fields. Each activity of it adds Score to the lead.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'activities.lock': {
 		method: 'GET',
@@ -484,7 +497,7 @@ export const routes = {
 		description:
 			'Lock an activity, so that nobody can change or delete it until activities.unlock.',
 		rename: { activity_id: 'activityId' },
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'activities.unlock': {
 		method: 'GET',
@@ -493,7 +506,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Unlock an activity, so that people can change it again.',
 		rename: { activity_id: 'activityId' },
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'activities.delete': {
 		method: 'GET',
@@ -503,6 +516,8 @@ export const routes = {
 		description: 'Delete one custom activity of a lead.',
 		rename: { activity_id: 'id' },
 		tells: ['Status'],
+		shows: ['Message.IsSuccessful'],
+		becomes: { 'Message.IsSuccessful': [true] },
 	},
 	'activities.deleteMany': {
 		method: 'POST',
@@ -588,8 +603,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an opportunity on a lead. A lead that does not exist is created, and one that does is updated with LeadDetails. An opportunity that LeadSquared takes for the same one is changed instead, see OverwriteFields and UpdateEmptyFields. The automations and webhooks of the account can start on it and message people.',
+			'Create an opportunity on a lead. A lead that does not exist is created, and one that does is updated with LeadDetails. When LeadSquared takes it for one that exists, it makes no new one: ConflictedOpportunityId names the old one, which changes with OverwriteFields or UpdateEmptyFields. Status 2 in the reply means that the opportunity was saved and something after it failed. The automations and webhooks of the account can start on it and message people.',
 		tells: ['CreatedOpportunityId', 'ConflictedOpportunityId'],
+		becomes: { Status: [0, 2] },
+		advice:
+			'Nothing new was saved. ConflictedOpportunityId names the opportunity that LeadSquared takes for the same one.',
 	},
 	'opportunities.update': {
 		method: 'POST',
@@ -598,7 +616,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change fields of an opportunity, also its status, stage and owner. Fields you leave out stay. A new stage or status can start automations that message people.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'opportunities.updateMany': {
 		method: 'POST',
@@ -618,6 +636,8 @@ export const routes = {
 			'Delete an opportunity. It works only for types that allow it.',
 		rename: { opportunity_id: 'Id' },
 		tells: ['Status'],
+		shows: ['Message.IsSuccessful'],
+		becomes: { 'Message.IsSuccessful': [true] },
 	},
 	'tasks.create': {
 		method: 'POST',
@@ -625,9 +645,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a task or an appointment for a user, on its own, for a lead or for an opportunity. LeadSquared sends no email about it: tasks.createWithReminder does.',
+			'Create a task or an appointment for a user, on its own, for a lead or for an opportunity. LeadSquared sends its owner no reminder: tasks.createWithReminder does. An automation of the account can start on a new task of a lead and message people.',
 		fixed: { NotifyBy: '1000' },
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'tasks.createWithReminder': {
 		method: 'POST',
@@ -635,8 +655,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a task or an appointment, and let LeadSquared email its owner before it is due: Reminder minutes before, or on a day and time before it.',
-		tells: ['Status'],
+			'Create a task or an appointment, and let LeadSquared email its owner before it is due: Reminder minutes before, or on a day and time before it. An automation of the account can start on a new task of a lead and message people.',
+		tells: ['Message.Id'],
 	},
 	'tasks.update': {
 		method: 'POST',
@@ -718,7 +738,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Cancel appointments.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
+		shows: ['Message.IsSuccessful'],
+		becomes: { 'Message.IsSuccessful': [true] },
 	},
 	'sales.create': {
 		method: 'POST',
@@ -727,7 +749,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record a sale to a lead. It charges nobody. With the status Won LeadSquared can make the lead a customer, which can start automations.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'sales.update': {
 		method: 'POST',
@@ -744,7 +766,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Cancel a recorded sale.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'sales.get': {
 		method: 'GET',
@@ -783,7 +805,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a product.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'products.update': {
 		method: 'POST',
@@ -817,7 +839,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create an account. CompanyName is needed. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'accounts.update': {
 		method: 'POST',
@@ -854,7 +876,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Record an activity on an account. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'users.list': {
 		method: 'GET',
@@ -901,7 +923,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a user who can sign in to LeadSquared. It can take a paid seat. LeadSquared does not say whether it emails them. A password is left out here: the user sets it in LeadSquared.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'users.activate': {
 		method: 'GET',
@@ -961,8 +983,9 @@ export const routes = {
 		path: '/EmailMarketing.svc/SendEmailToLead',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Email one lead, at once or at a set time.',
-		tells: ['ID', 'MemberCount', 'TotalRecipient'],
+		description:
+			'Email one lead, at once or at a set time. LeadSquared also sends it to the addresses in the custom email fields of the lead, which can belong to a parent or a guarantor: RecipientEmailFields says which field it goes to.',
+		tells: ['ID'],
 	},
 	'emails.sendCampaign': {
 		method: 'POST',
@@ -970,8 +993,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it.',
-		tells: ['ID', 'MemberCount', 'TotalRecipient'],
+			'Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it. One that is planned for later can be cancelled in LeadSquared.',
+		tells: ['ID'],
 	},
 	'emails.listSent': {
 		method: 'POST',
@@ -1003,7 +1026,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an email template. It sends nothing.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'landingPages.list': {
 		method: 'POST',
@@ -1029,7 +1052,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send one kind of event to an address from now on, with the data of the lead or opportunity.',
-		tells: ['Status'],
+		tells: ['Message.Id'],
 	},
 	'webhooks.update': {
 		method: 'POST',
@@ -1037,7 +1060,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook. Send the whole webhook. Events go to the new address at once.',
+			'Change a webhook. Send the whole webhook, also its full address and all its headers: webhooks.list hides both, so you need them from elsewhere. Events go to the new address at once.',
 		tells: ['Status'],
 	},
 	'webhooks.delete': {

@@ -39,7 +39,10 @@ const stamp = z
 	.refine(exists, 'Use a date that exists')
 	.describe('YYYY-MM-DD HH:MM:SS in UTC.');
 const value = z.union([z.string(), z.number(), z.boolean()]).nullable();
-const part = z.strictObject({ Attribute: z.string().min(1), Value: value });
+const part = z.strictObject({
+	Attribute: z.string().trim().min(1),
+	Value: value,
+});
 const attribute = part.extend({
 	Fields: z
 		.array(part)
@@ -61,9 +64,21 @@ const settingAttribute = attribute.refine((v) => GUARDED.test(v.Attribute), {
 });
 const attributes = z.array(attribute).min(1);
 const smallField = z.strictObject({
-	SchemaName: z.string().min(1),
+	SchemaName: z.string().trim().min(1),
 	Value: value,
 });
+const later = stamp
+	.refine(
+		(v) => Date.parse(v.replace(' ', 'T') + 'Z') > Date.now(),
+		'Give a time that is still to come',
+	)
+	.optional()
+	.describe('When to send it, in UTC. Without it LeadSquared sends at once.');
+// Two kinds of sender need no address beside them.
+const sentBy = (type: string, sender?: string) =>
+	['APICaller', 'LeadOwner'].includes(type) || Boolean(sender);
+const SENDER =
+	'UserId needs the ID of a user, UserEmailAddress an email address';
 const activityFields = z
 	.array(smallField.extend({ Fields: z.array(smallField).min(1).optional() }))
 	.min(1)
@@ -170,6 +185,12 @@ const leadsUpdateInput = z.strictObject({
 });
 const leadsUpdateSettingsInput = z.strictObject({
 	lead_id: recordId,
+	start_automations: z
+		.boolean()
+		.transform((v) => v || undefined)
+		.describe(
+			'true starts the automations, webhooks and rules of the account that wait for a changed lead. They can message people. false starts none.',
+		),
 	body: z.array(settingAttribute).min(1),
 });
 const leadsCreateManyInput = z.strictObject({
@@ -405,6 +426,9 @@ const activitiesCreateInput = z.strictObject({
 		RelatedProspectId: recordId.describe('The lead.'),
 		ActivityEvent: eventCode,
 		ActivityNote: z.string().optional(),
+		RelatedOpportunityId: recordId
+			.optional()
+			.describe('An opportunity of that lead, when the activity is about it.'),
 		ActivityDateTime: stamp.optional(),
 		ProcessFilesAsync: z.boolean().optional(),
 		Fields: activityFields.optional(),
@@ -541,9 +565,14 @@ const opportunitiesListListsInput = z.strictObject({
 });
 const opportunitiesCaptureInput = z.strictObject({
 	body: z.strictObject({
-		LeadDetails: attributes.describe(
-			'At least one unique field, such as EmailAddress, and SearchBy.',
-		),
+		LeadDetails: attributes
+			.refine(
+				(v) => v.some((x) => x.Attribute === 'SearchBy' && Boolean(x.Value)),
+				'Name the field to match the lead on, as the attribute SearchBy',
+			)
+			.describe(
+				'At least one unique field, such as EmailAddress, and SearchBy with the name of the field to match on.',
+			),
 		Opportunity: z.strictObject({
 			OpportunityEventCode: opportunityCode,
 			OpportunityNote: z.string().optional(),
@@ -993,19 +1022,21 @@ const usersNotifyInput = z.strictObject({
 				Subject: z.string().min(1),
 				ContentHTML: z.string().min(1),
 			}),
-			UserEmailAddresses: z.array(email),
-			Roles: z.array(
-				z.enum([
-					'Administrator',
-					'Marketing_User',
-					'Sales_Manager',
-					'Sales_User',
-				]),
-			),
+			UserEmailAddresses: z.array(email).describe('[] when you give Roles.'),
+			Roles: z
+				.array(
+					z.enum([
+						'Administrator',
+						'Marketing_User',
+						'Sales_Manager',
+						'Sales_User',
+					]),
+				)
+				.describe('[] when you give addresses.'),
 		})
-		.refine((v) => v.UserEmailAddresses.length + v.Roles.length > 0, {
+		.refine((v) => v.UserEmailAddresses.length > 0 !== v.Roles.length > 0, {
 			path: ['UserEmailAddresses'],
-			message: 'Name at least one address or role',
+			message: 'Name addresses or roles, not both',
 		}),
 });
 const teamsListInput = z.strictObject({
@@ -1017,17 +1048,29 @@ const emailsSendToLeadInput = z.strictObject({
 	body: z
 		.strictObject({
 			SenderType: z
+				.enum(['UserEmailAddress', 'UserId', 'APICaller', 'LeadOwner'])
+				.describe(
+					'Who it comes from: a user by email or ID in Sender, the user behind the keys, or the owner of the lead.',
+				),
+			Sender: z
 				.string()
 				.min(1)
-				.describe('How Sender is given, such as UserEmailAddress.'),
-			Sender: z.string().min(1),
+				.optional()
+				.describe('Email or ID of the user, for the first two types.'),
 			CCEmailAddress: email
 				.optional()
 				.describe('A user of the account who gets a copy.'),
 			RecipientType: z
 				.enum(['LeadEmailAddress', 'LeadId', 'LeadNumber'])
 				.describe('How Recipient is given.'),
-			RecipientEmailFields: z.string().optional(),
+			RecipientEmailFields: z
+				.string()
+				.min(1)
+				.nullable()
+				.transform((v) => v ?? undefined)
+				.describe(
+					'Schema name of the custom email field to send to, from leads.listFields. null sends it to every address on the lead, those in all custom fields too.',
+				),
 			Recipient: z.string().min(1),
 			EmailType: z
 				.enum(['Html', 'HTML', 'Template'])
@@ -1037,49 +1080,61 @@ const emailsSendToLeadInput = z.strictObject({
 			EmailLibraryName: z.string().optional().describe('Name of a template.'),
 			ContentHTML: z.string().optional(),
 			ContentText: z.string().optional(),
-			Subject: z.string().min(1),
+			Subject: z
+				.string()
+				.min(1)
+				.optional()
+				.describe('Needed with Html. A template brings its own.'),
 			IncludeEmailFooter: z
 				.boolean()
 				.describe('true adds the footer with the link to unsubscribe.'),
-			Schedule: stamp
-				.optional()
-				.describe(
-					'Send it at this time, in UTC. Without it LeadSquared sends at once.',
-				),
+			Schedule: later,
 			EmailCategory: z.string().optional(),
 		})
 		.refine(
 			(v) =>
 				v.EmailType === 'Template'
 					? Boolean(v.EmailLibraryName)
-					: Boolean(v.ContentHTML && v.ContentText),
+					: Boolean(v.ContentHTML && v.ContentText && v.Subject),
 			{
 				path: ['EmailType'],
 				message:
-					'Template needs EmailLibraryName, Html needs ContentHTML and ContentText',
+					'Template needs EmailLibraryName, Html needs ContentHTML, ContentText and Subject',
 			},
-		),
+		)
+		.refine((v) => sentBy(v.SenderType, v.Sender), {
+			path: ['Sender'],
+			message: SENDER,
+		}),
 });
 const emailsSendCampaignInput = z.strictObject({
-	body: z.strictObject({
-		EmailLibraryName: z.string().min(1).describe('Name of a template.'),
-		SenderType: z
-			.string()
-			.min(1)
-			.describe('User, or another type LeadSquared names.'),
-		From_UserIdEmailAddress: z.string().min(1),
-		ListId: recordId,
-		Schedule: stamp
-			.optional()
-			.describe(
-				'Send it at this time, in UTC. Without it LeadSquared sends at once.',
-			),
-		EmailCampaignName: z.string().min(1),
-		IncludeEmailFooter: z
-			.boolean()
-			.describe('true adds the footer with the link to unsubscribe.'),
-		EmailCategory: z.string().optional(),
-	}),
+	body: z
+		.strictObject({
+			EmailLibraryName: z.string().min(1).describe('Name of a template.'),
+			SenderType: z
+				.enum(['UserEmailAddress', 'UserId', 'APICaller', 'LeadOwner', 'User'])
+				.describe(
+					'Who it comes from. The example of LeadSquared says User, its list of values does not have it.',
+				),
+			From_UserIdEmailAddress: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'Email address of an administrator or marketing user, or an ID with the type UserId.',
+				),
+			ListId: recordId,
+			Schedule: later,
+			EmailCampaignName: z.string().min(1),
+			IncludeEmailFooter: z
+				.boolean()
+				.describe('true adds the footer with the link to unsubscribe.'),
+			EmailCategory: z.string().optional(),
+		})
+		.refine((v) => sentBy(v.SenderType, v.From_UserIdEmailAddress), {
+			path: ['From_UserIdEmailAddress'],
+			message: SENDER,
+		}),
 });
 const emailsListSentInput = z.strictObject({
 	body: z.strictObject({
@@ -1167,7 +1222,13 @@ const webhooksListInput = z.strictObject({
 const webhooksCreateInput = z.strictObject({
 	body: z.strictObject({
 		Description: z.string().optional(),
-		URL: z.url({ protocol: /^https$/ }).describe('An https address of yours.'),
+		URL: z
+			.url({ protocol: /^https$/ })
+			.refine(
+				(v) => !v.includes('***'),
+				'Give the whole address. Reads show *** in its place',
+			)
+			.describe('An https address of yours, whole.'),
 		Method: z.literal('POST'),
 		ContentType: z.enum([
 			'application/json',
@@ -1210,7 +1271,13 @@ const webhooksUpdateInput = z.strictObject({
 	body: z.strictObject({
 		WebhookId: recordId,
 		Description: z.string().optional(),
-		URL: z.url({ protocol: /^https$/ }).describe('An https address of yours.'),
+		URL: z
+			.url({ protocol: /^https$/ })
+			.refine(
+				(v) => !v.includes('***'),
+				'Give the whole address. Reads show *** in its place',
+			)
+			.describe('An https address of yours, whole.'),
 		Method: z.literal('POST'),
 		ContentType: z.enum([
 			'application/json',
@@ -1243,9 +1310,8 @@ const webhooksUpdateInput = z.strictObject({
 				}),
 			)
 			.max(10)
-			.optional()
 			.describe(
-				'Headers of your own. A secret in one is the only way to check the sender.',
+				'Headers of your own. A secret in one is the only way to check the sender. [] means that it has none.',
 			),
 	}),
 });
@@ -1490,8 +1556,8 @@ export const leadsquaredEndpointInputSchemas: {
 	'webhooks.delete': webhooksDeleteInput,
 };
 const accountGetOutput = z.looseObject({
-	Class: z.string().nullish(),
-	Group: z.string().nullish(),
+	Class: numeric.nullish(),
+	Group: numeric.nullish(),
 	SubRegionId: reference.nullish(),
 	Id: reference.nullish(),
 	Name: z.string().nullish(),
@@ -1504,9 +1570,9 @@ const accountGetOutput = z.looseObject({
 	Type: z.string().nullish(),
 	OrgDisplayName: z.string().nullish(),
 	OrgId: reference.nullish(),
-	OrgShortCode: z.string().nullish(),
+	OrgShortCode: numeric.nullish(),
 	OrgUniqueName: z.string().nullish(),
-	DefaultCountryCode: z.string().nullish(),
+	DefaultCountryCode: numeric.nullish(),
 	Website: z.string().nullish(),
 	Street1: z.string().nullish(),
 	Street2: z.string().nullish(),
@@ -1547,10 +1613,7 @@ const accountGetOutput = z.looseObject({
 	AllowedRegions: z.json().nullish(),
 });
 const accountCountDueTasksOutput = z.array(
-	z.looseObject({
-		TaskFilter: z.string().nullish(),
-		Count: z.string().nullish(),
-	}),
+	z.looseObject({ TaskFilter: z.string().nullish(), Count: numeric.nullish() }),
 );
 const leadsSearchOutput = z.array(
 	z.looseObject({
@@ -1586,24 +1649,24 @@ const leadsQuickSearchOutput = z.array(
 		SourceIPAddress: z.json().nullish(),
 		SourceReferrerURL: z.json().nullish(),
 		ConversionReferrerURL: z.json().nullish(),
-		StatusCode: z.string().nullish(),
+		StatusCode: numeric.nullish(),
 		ProspectActivityId_Min: z.string().nullish(),
 		ProspectActivityId_Max: z.string().nullish(),
-		StatusReason: z.string().nullish(),
+		StatusReason: numeric.nullish(),
 		RelatedProspectId: reference.nullish(),
 		ProspectAutoId: reference.nullish(),
-		DeletionStatusCode: z.string().nullish(),
-		IsLead: z.string().nullish(),
+		DeletionStatusCode: numeric.nullish(),
+		IsLead: numeric.nullish(),
 		FirstName: z.string().nullish(),
 		LastName: z.string().nullish(),
 		EmailAddress: z.string().nullish(),
 		Phone: z.string().nullish(),
 		Company: z.json().nullish(),
 		Website: z.json().nullish(),
-		DoNotSMS: z.string().nullish(),
-		DoNotTrack: z.string().nullish(),
-		DoNotEmail: z.string().nullish(),
-		DoNotCall: z.string().nullish(),
+		DoNotSMS: numeric.nullish(),
+		DoNotTrack: numeric.nullish(),
+		DoNotEmail: numeric.nullish(),
+		DoNotCall: numeric.nullish(),
 		Source: z.json().nullish(),
 		SourceCampaign: z.json().nullish(),
 		Mobile: z.json().nullish(),
@@ -1611,9 +1674,9 @@ const leadsQuickSearchOutput = z.array(
 		SourceContent: z.json().nullish(),
 		JobTitle: z.json().nullish(),
 		Notes: z.json().nullish(),
-		Revenue: z.string().nullish(),
-		EngagementScore: z.string().nullish(),
-		Score: z.string().nullish(),
+		Revenue: numeric.nullish(),
+		EngagementScore: numeric.nullish(),
+		Score: numeric.nullish(),
 		QualityScore01: z.json().nullish(),
 		ProspectStage: z.string().nullish(),
 		OwnerId: reference.nullish(),
@@ -1650,7 +1713,7 @@ const leadsQuickSearchOutput = z.array(
 		OptInDate: z.json().nullish(),
 		OptInDetails: z.json().nullish(),
 		LastOptInEmailSentDate: z.json().nullish(),
-		LeadAge: z.string().nullish(),
+		LeadAge: numeric.nullish(),
 		mx_Residential_Address: z.string().nullish(),
 		LeadTypeAssociation_OT_1_OT_2: z.json().nullish(),
 		LeadTypeAssociation_OT_2_OT_1: z.json().nullish(),
@@ -1690,24 +1753,24 @@ const leadsGetOutput = z.array(
 		SourceIPAddress: z.json().nullish(),
 		SourceReferrerURL: z.json().nullish(),
 		ConversionReferrerURL: z.json().nullish(),
-		StatusCode: z.string().nullish(),
+		StatusCode: numeric.nullish(),
 		ProspectActivityId_Min: z.string().nullish(),
 		ProspectActivityId_Max: z.string().nullish(),
-		StatusReason: z.string().nullish(),
+		StatusReason: numeric.nullish(),
 		RelatedProspectId: reference.nullish(),
 		ProspectAutoId: reference.nullish(),
-		DeletionStatusCode: z.string().nullish(),
-		IsLead: z.string().nullish(),
+		DeletionStatusCode: numeric.nullish(),
+		IsLead: numeric.nullish(),
 		FirstName: z.string().nullish(),
 		LastName: z.string().nullish(),
 		EmailAddress: z.string().nullish(),
 		Phone: z.string().nullish(),
 		Company: z.json().nullish(),
 		Website: z.json().nullish(),
-		DoNotSMS: z.string().nullish(),
-		DoNotTrack: z.string().nullish(),
-		DoNotEmail: z.string().nullish(),
-		DoNotCall: z.string().nullish(),
+		DoNotSMS: numeric.nullish(),
+		DoNotTrack: numeric.nullish(),
+		DoNotEmail: numeric.nullish(),
+		DoNotCall: numeric.nullish(),
 		Source: z.json().nullish(),
 		SourceCampaign: z.json().nullish(),
 		Mobile: z.json().nullish(),
@@ -1715,9 +1778,9 @@ const leadsGetOutput = z.array(
 		SourceContent: z.json().nullish(),
 		JobTitle: z.json().nullish(),
 		Notes: z.json().nullish(),
-		Revenue: z.string().nullish(),
-		EngagementScore: z.string().nullish(),
-		Score: z.string().nullish(),
+		Revenue: numeric.nullish(),
+		EngagementScore: numeric.nullish(),
+		Score: numeric.nullish(),
 		QualityScore01: z.json().nullish(),
 		ProspectStage: z.string().nullish(),
 		OwnerId: reference.nullish(),
@@ -1754,7 +1817,7 @@ const leadsGetOutput = z.array(
 		OptInDate: z.json().nullish(),
 		OptInDetails: z.json().nullish(),
 		LastOptInEmailSentDate: z.json().nullish(),
-		LeadAge: z.string().nullish(),
+		LeadAge: numeric.nullish(),
 		mx_Residential_Address: z.string().nullish(),
 		LeadTypeAssociation_OT_1_OT_2: z.json().nullish(),
 		LeadTypeAssociation_OT_2_OT_1: z.json().nullish(),
@@ -1793,24 +1856,24 @@ const leadsGetByEmailOutput = z.array(
 		SourceIPAddress: z.json().nullish(),
 		SourceReferrerURL: z.json().nullish(),
 		ConversionReferrerURL: z.json().nullish(),
-		StatusCode: z.string().nullish(),
+		StatusCode: numeric.nullish(),
 		ProspectActivityId_Min: z.string().nullish(),
 		ProspectActivityId_Max: z.string().nullish(),
-		StatusReason: z.string().nullish(),
+		StatusReason: numeric.nullish(),
 		RelatedProspectId: reference.nullish(),
 		ProspectAutoId: reference.nullish(),
-		DeletionStatusCode: z.string().nullish(),
-		IsLead: z.string().nullish(),
+		DeletionStatusCode: numeric.nullish(),
+		IsLead: numeric.nullish(),
 		FirstName: z.string().nullish(),
 		LastName: z.string().nullish(),
 		EmailAddress: z.string().nullish(),
 		Phone: z.string().nullish(),
 		Company: z.json().nullish(),
 		Website: z.json().nullish(),
-		DoNotSMS: z.string().nullish(),
-		DoNotTrack: z.string().nullish(),
-		DoNotEmail: z.string().nullish(),
-		DoNotCall: z.string().nullish(),
+		DoNotSMS: numeric.nullish(),
+		DoNotTrack: numeric.nullish(),
+		DoNotEmail: numeric.nullish(),
+		DoNotCall: numeric.nullish(),
 		Source: z.json().nullish(),
 		SourceCampaign: z.json().nullish(),
 		Mobile: z.json().nullish(),
@@ -1818,9 +1881,9 @@ const leadsGetByEmailOutput = z.array(
 		SourceContent: z.json().nullish(),
 		JobTitle: z.json().nullish(),
 		Notes: z.json().nullish(),
-		Revenue: z.string().nullish(),
-		EngagementScore: z.string().nullish(),
-		Score: z.string().nullish(),
+		Revenue: numeric.nullish(),
+		EngagementScore: numeric.nullish(),
+		Score: numeric.nullish(),
 		QualityScore01: z.json().nullish(),
 		ProspectStage: z.string().nullish(),
 		OwnerId: reference.nullish(),
@@ -1857,7 +1920,7 @@ const leadsGetByEmailOutput = z.array(
 		OptInDate: z.json().nullish(),
 		OptInDetails: z.json().nullish(),
 		LastOptInEmailSentDate: z.json().nullish(),
-		LeadAge: z.string().nullish(),
+		LeadAge: numeric.nullish(),
 		mx_Residential_Address: z.string().nullish(),
 		LeadTypeAssociation_OT_1_OT_2: z.json().nullish(),
 		LeadTypeAssociation_OT_2_OT_1: z.json().nullish(),
@@ -1872,7 +1935,7 @@ const leadsGetByEmailOutput = z.array(
 		LeadTypeAssociation_OT_4_OT_4: z.json().nullish(),
 		LeadTypeAssociation_OT_5_OT_4: z.json().nullish(),
 		IsStarredLead: z.string().nullish(),
-		IsTaggedLead: z.string().nullish(),
+		IsTaggedLead: numeric.nullish(),
 		CanUpdate: z.string().nullish(),
 	}),
 );
@@ -1898,24 +1961,24 @@ const leadsGetByPhoneOutput = z.array(
 		SourceIPAddress: z.json().nullish(),
 		SourceReferrerURL: z.json().nullish(),
 		ConversionReferrerURL: z.json().nullish(),
-		StatusCode: z.string().nullish(),
+		StatusCode: numeric.nullish(),
 		ProspectActivityId_Min: z.string().nullish(),
 		ProspectActivityId_Max: z.string().nullish(),
-		StatusReason: z.string().nullish(),
+		StatusReason: numeric.nullish(),
 		RelatedProspectId: reference.nullish(),
 		ProspectAutoId: reference.nullish(),
-		DeletionStatusCode: z.string().nullish(),
-		IsLead: z.string().nullish(),
+		DeletionStatusCode: numeric.nullish(),
+		IsLead: numeric.nullish(),
 		FirstName: z.string().nullish(),
 		LastName: z.string().nullish(),
 		EmailAddress: z.string().nullish(),
 		Phone: z.string().nullish(),
 		Company: z.json().nullish(),
 		Website: z.json().nullish(),
-		DoNotSMS: z.string().nullish(),
-		DoNotTrack: z.string().nullish(),
-		DoNotEmail: z.string().nullish(),
-		DoNotCall: z.string().nullish(),
+		DoNotSMS: numeric.nullish(),
+		DoNotTrack: numeric.nullish(),
+		DoNotEmail: numeric.nullish(),
+		DoNotCall: numeric.nullish(),
 		Source: z.json().nullish(),
 		SourceCampaign: z.json().nullish(),
 		Mobile: z.json().nullish(),
@@ -1923,9 +1986,9 @@ const leadsGetByPhoneOutput = z.array(
 		SourceContent: z.json().nullish(),
 		JobTitle: z.json().nullish(),
 		Notes: z.json().nullish(),
-		Revenue: z.string().nullish(),
-		EngagementScore: z.string().nullish(),
-		Score: z.string().nullish(),
+		Revenue: numeric.nullish(),
+		EngagementScore: numeric.nullish(),
+		Score: numeric.nullish(),
 		QualityScore01: z.json().nullish(),
 		ProspectStage: z.string().nullish(),
 		OwnerId: reference.nullish(),
@@ -1962,7 +2025,7 @@ const leadsGetByPhoneOutput = z.array(
 		OptInDate: z.json().nullish(),
 		OptInDetails: z.json().nullish(),
 		LastOptInEmailSentDate: z.json().nullish(),
-		LeadAge: z.string().nullish(),
+		LeadAge: numeric.nullish(),
 		mx_Residential_Address: z.string().nullish(),
 		LeadTypeAssociation_OT_1_OT_2: z.json().nullish(),
 		LeadTypeAssociation_OT_2_OT_1: z.json().nullish(),
@@ -2013,12 +2076,12 @@ const leadsListByIdsOutput = z.looseObject({
 });
 const leadsListFieldsOutput = z.array(
 	z.looseObject({
-		Entity: z.string().nullish(),
+		Entity: numeric.nullish(),
 		SchemaName: z.string().nullish(),
 		DisplayName: z.string().nullish(),
 		DataType: z.string().nullish(),
 		IsMandatory: z.boolean().nullish(),
-		MaxLength: z.string().nullish(),
+		MaxLength: numeric.nullish(),
 		EntityAttributeId: reference.nullish(),
 		Name: z.string().nullish(),
 		Description: z.string().nullish(),
@@ -2027,7 +2090,7 @@ const leadsListFieldsOutput = z.array(
 		IsVisible: z.boolean().nullish(),
 		IsSearchable: z.boolean().nullish(),
 		DefaultValue: z.string().nullish(),
-		RangeMin: z.string().nullish(),
+		RangeMin: numeric.nullish(),
 		ShowInImport: z.boolean().nullish(),
 		ValidationMessage: z.string().nullish(),
 		Txt_Row: numeric.nullish(),
@@ -2176,7 +2239,7 @@ const leadsListTasksOutput = z.looseObject({
 			CreatedBy: z.string().nullish(),
 			CreatedByName: z.string().nullish(),
 			Status: z.string().nullish(),
-			Reminder: z.string().nullish(),
+			Reminder: numeric.nullish(),
 		}),
 	),
 });
@@ -2360,7 +2423,7 @@ const activitiesGetOutput = z.looseObject({
 	IsEditable: numeric.nullish(),
 	ActivityEvent: numeric.nullish(),
 	CreatedOnString: z.string().nullish(),
-	ActivityEventType: z.string().nullish(),
+	ActivityEventType: numeric.nullish(),
 	FormLayout: z
 		.looseObject({
 			AvailableFields: z
@@ -2413,8 +2476,8 @@ const activitiesListByTypeOutput = z.looseObject({
 		z.looseObject({
 			ProspectActivityId: reference.nullish(),
 			RelatedProspectId: reference.nullish(),
-			ActivityType: z.string().nullish(),
-			ActivityEvent: z.string().nullish(),
+			ActivityType: numeric.nullish(),
+			ActivityEvent: numeric.nullish(),
 			Status: z.string().nullish(),
 			mx_Custom_3: z.string().nullish(),
 			CreatedOn: z.string().nullish(),
@@ -2472,8 +2535,8 @@ const activitiesSearchOutput = z.looseObject({
 		z.looseObject({
 			ProspectActivityId: reference.nullish(),
 			RelatedProspectId: reference.nullish(),
-			ActivityEvent: z.string().nullish(),
-			ActivityType: z.string().nullish(),
+			ActivityEvent: numeric.nullish(),
+			ActivityType: numeric.nullish(),
 			CreatedOn: z.string().nullish(),
 			ModifiedOn: z.string().nullish(),
 		}),
@@ -2487,9 +2550,9 @@ const activitiesListChangesOutput = z.looseObject({
 				.looseObject({
 					ProspectActivityId: reference.nullish(),
 					RelatedProspectId: reference.nullish(),
-					ActivityType: z.string().nullish(),
-					ActivityEvent: z.string().nullish(),
-					Score: z.string().nullish(),
+					ActivityType: numeric.nullish(),
+					ActivityEvent: numeric.nullish(),
+					Score: numeric.nullish(),
 					CreatedOn: z.string().nullish(),
 					CreatedBy: z.string().nullish(),
 					ModifiedOn: z.string().nullish(),
@@ -2646,8 +2709,8 @@ const opportunitiesGetTypeOutput = z.looseObject({
 										FileContentProperties: z
 											.looseObject({
 												AllowedExtensions: z.array(z.string()).nullish(),
-												AllowedMaxFiles: z.string().nullish(),
-												AllowedMaxSize: z.string().nullish(),
+												AllowedMaxFiles: numeric.nullish(),
+												AllowedMaxSize: numeric.nullish(),
 												BlockedExtensions: z.json().nullish(),
 												Configuration: z.json().nullish(),
 												PreSignedURLExpiry: z.json().nullish(),
@@ -2764,8 +2827,8 @@ const opportunitiesGetOutput = z.looseObject({
 										FileContentProperties: z
 											.looseObject({
 												AllowedExtensions: z.array(z.string()).nullish(),
-												AllowedMaxFiles: z.string().nullish(),
-												AllowedMaxSize: z.string().nullish(),
+												AllowedMaxFiles: numeric.nullish(),
+												AllowedMaxSize: numeric.nullish(),
 												BlockedExtensions: z.json().nullish(),
 												Configuration: z.json().nullish(),
 												PreSignedURLExpiry: z.json().nullish(),
@@ -2835,7 +2898,7 @@ const opportunitiesGetOutput = z.looseObject({
 	OpportunityNote: z.string().nullish(),
 	OpportunityEvent: numeric.nullish(),
 	CreatedOnString: z.string().nullish(),
-	OpportunityEventType: z.string().nullish(),
+	OpportunityEventType: numeric.nullish(),
 	FormLayout: z
 		.looseObject({
 			AvailableFields: z
@@ -2907,14 +2970,14 @@ const opportunitiesListForLeadOutput = z.looseObject({
 			LastName: z.string().nullish(),
 			EmailAddress: z.string().nullish(),
 			Phone: z.string().nullish(),
-			DoNotCall: z.string().nullish(),
-			DoNotEmail: z.string().nullish(),
+			DoNotCall: numeric.nullish(),
+			DoNotEmail: numeric.nullish(),
 			LeadName: z.string().nullish(),
 			LeadOwner: z.string().nullish(),
-			OpportunityEventType: z.string().nullish(),
-			OpportunityEvent: z.string().nullish(),
+			OpportunityEventType: numeric.nullish(),
+			OpportunityEvent: numeric.nullish(),
 			OpportunityNote: z.string().nullish(),
-			Score: z.string().nullish(),
+			Score: numeric.nullish(),
 			PACreatedOn: z.string().nullish(),
 			PAModifiedOn: z.string().nullish(),
 			IP_Latitude: z.json().nullish(),
@@ -2928,7 +2991,7 @@ const opportunitiesListForLeadOutput = z.looseObject({
 			Owner: z.string().nullish(),
 			OwnerName: z.string().nullish(),
 			OpportunityId: reference.nullish(),
-			Total: z.string().nullish(),
+			Total: numeric.nullish(),
 		}),
 	),
 });
@@ -2939,8 +3002,8 @@ const opportunitiesListByLeadFieldOutput = z.looseObject({
 			ProspectId: reference.nullish(),
 			FirstName: z.string().nullish(),
 			RelatedProspectId: reference.nullish(),
-			OpportunityEvent: z.string().nullish(),
-			OpportunityEventType: z.string().nullish(),
+			OpportunityEvent: numeric.nullish(),
+			OpportunityEventType: numeric.nullish(),
 			TrackingNormalized: z.json().nullish(),
 			ProspectActivityAutoId: reference.nullish(),
 			OpportunityNote: z.string().nullish(),
@@ -2972,15 +3035,15 @@ const opportunitiesListByLeadFieldOutput = z.looseObject({
 			P_EmailAddress: z.string().nullish(),
 			P_OwnerIdName: z.string().nullish(),
 			P_Phone: z.string().nullish(),
-			P_DoNotCall: z.string().nullish(),
-			P_DoNotEmail: z.string().nullish(),
+			P_DoNotCall: numeric.nullish(),
+			P_DoNotEmail: numeric.nullish(),
 			P_CreatedOn: z.string().nullish(),
 			LastName: z.string().nullish(),
 			EmailAddress: z.string().nullish(),
 			OwnerIdName: z.string().nullish(),
 			Phone: z.string().nullish(),
-			DoNotCall: z.string().nullish(),
-			DoNotEmail: z.string().nullish(),
+			DoNotCall: numeric.nullish(),
+			DoNotEmail: numeric.nullish(),
 			LeadName: z.string().nullish(),
 			PACreatedByName: z.string().nullish(),
 			PACreatedByEmail: z.string().nullish(),
@@ -3002,14 +3065,14 @@ const opportunitiesSearchOutput = z.looseObject({
 	RecordCount: numeric.nullish(),
 	List: z.array(
 		z.looseObject({
-			OpportunityEventType: z.string().nullish(),
-			OpportunityEvent: z.string().nullish(),
+			OpportunityEventType: numeric.nullish(),
+			OpportunityEvent: numeric.nullish(),
 			CreatedOn: z.string().nullish(),
 			ModifiedOn: z.string().nullish(),
 			mx_Custom_1: z.string().nullish(),
 			Status: z.string().nullish(),
 			mx_Custom_2: z.string().nullish(),
-			mx_Custom_6: z.string().nullish(),
+			mx_Custom_6: numeric.nullish(),
 			mx_Custom_8: z.string().nullish(),
 			Owner: z.string().nullish(),
 			RelatedProspectId: reference.nullish(),
@@ -3026,14 +3089,14 @@ const opportunitiesListActivitiesOutput = z.looseObject({
 			LastName: z.string().nullish(),
 			EmailAddress: z.string().nullish(),
 			Phone: z.string().nullish(),
-			DoNotCall: z.string().nullish(),
-			DoNotEmail: z.string().nullish(),
+			DoNotCall: numeric.nullish(),
+			DoNotEmail: numeric.nullish(),
 			LeadName: z.string().nullish(),
 			LeadOwner: z.string().nullish(),
 			ProspectActivityId: reference.nullish(),
-			ActivityType: z.string().nullish(),
-			ActivityEvent: z.string().nullish(),
-			Score: z.string().nullish(),
+			ActivityType: numeric.nullish(),
+			ActivityEvent: numeric.nullish(),
+			Score: numeric.nullish(),
 			PACreatedOn: z.string().nullish(),
 			PAModifiedOn: z.string().nullish(),
 			ActivityEvent_Note: z.json().nullish(),
@@ -3042,7 +3105,7 @@ const opportunitiesListActivitiesOutput = z.looseObject({
 			PACreatedByName: z.string().nullish(),
 			Status: z.json().nullish(),
 			O_ProspectActivityId: reference.nullish(),
-			Total: z.string().nullish(),
+			Total: numeric.nullish(),
 			O_ActivityEventName: z.string().nullish(),
 			O_ActivityEvent: z.string().nullish(),
 			O_mx_Custom_1: z.string().nullish(),
@@ -3065,7 +3128,7 @@ const opportunitiesListTasksOutput = z.looseObject({
 			CreatedBy: z.string().nullish(),
 			CreatedByName: z.string().nullish(),
 			Status: z.string().nullish(),
-			Reminder: z.string().nullish(),
+			Reminder: numeric.nullish(),
 		}),
 	),
 });
@@ -3144,7 +3207,7 @@ const tasksGetOutput = z.array(
 		RelatedEntityId: reference.nullish(),
 		DueDate: z.string().nullish(),
 		Reminder: numeric.nullish(),
-		NotifyBy: z.string().nullish(),
+		NotifyBy: numeric.nullish(),
 		StatusCode: numeric.nullish(),
 		StatusReason: numeric.nullish(),
 		OwnerId: reference.nullish(),
@@ -3172,7 +3235,7 @@ const tasksListOutput = z.looseObject({
 			Reminder: numeric.nullish(),
 			ReminderBeforeDays: numeric.nullish(),
 			ReminderTime: z.string().nullish(),
-			NotifyBy: z.string().nullish(),
+			NotifyBy: numeric.nullish(),
 			StatusCode: numeric.nullish(),
 			OwnerId: reference.nullish(),
 			OwnerName: z.string().nullish(),
@@ -3269,7 +3332,7 @@ const tasksListOutput = z.looseObject({
 							EffortEstimate: z
 								.looseObject({
 									IsEnabled: z.boolean().nullish(),
-									Value: z.string().nullish(),
+									Value: numeric.nullish(),
 									ValueUnit: z.string().nullish(),
 									Values: z.json().nullish(),
 								})
@@ -3400,7 +3463,7 @@ const tasksListTypesOutput = z.array(
 				Duration: z
 					.looseObject({
 						IsEnabled: z.boolean().nullish(),
-						Value: z.string().nullish(),
+						Value: numeric.nullish(),
 						Values: z.json().nullish(),
 					})
 					.nullish(),
@@ -3446,7 +3509,7 @@ const tasksListAppointmentsOutput = z.looseObject({
 			DueDate: z.string().nullish(),
 			Reminder: numeric.nullish(),
 			ReminderBeforeDays: numeric.nullish(),
-			NotifyBy: z.string().nullish(),
+			NotifyBy: numeric.nullish(),
 			StatusCode: numeric.nullish(),
 			OwnerId: reference.nullish(),
 			OwnerName: z.string().nullish(),
@@ -3536,7 +3599,7 @@ const tasksListAppointmentsOutput = z.looseObject({
 							Duration: z
 								.looseObject({
 									IsEnabled: z.boolean().nullish(),
-									Value: z.string().nullish(),
+									Value: numeric.nullish(),
 									Values: z.json().nullish(),
 								})
 								.nullish(),
@@ -3595,7 +3658,7 @@ const tasksListTodosOutput = z.looseObject({
 			DueDate: z.string().nullish(),
 			Reminder: numeric.nullish(),
 			ReminderBeforeDays: numeric.nullish(),
-			NotifyBy: z.string().nullish(),
+			NotifyBy: numeric.nullish(),
 			StatusCode: numeric.nullish(),
 			OwnerId: reference.nullish(),
 			OwnerName: z.string().nullish(),
@@ -3692,7 +3755,7 @@ const tasksListTodosOutput = z.looseObject({
 							EffortEstimate: z
 								.looseObject({
 									IsEnabled: z.boolean().nullish(),
-									Value: z.string().nullish(),
+									Value: numeric.nullish(),
 									ValueUnit: z.string().nullish(),
 									Values: z.json().nullish(),
 								})
@@ -4009,7 +4072,7 @@ const usersGetOutput = z.array(
 		City: z.string().nullish(),
 		State: z.string().nullish(),
 		Country: z.string().nullish(),
-		ZipCode: z.string().nullish(),
+		ZipCode: numeric.nullish(),
 		TelephonyAgentId: reference.nullish(),
 		ManagerName: z.string().nullish(),
 		PhoneMain: z.string().nullish(),
@@ -4092,7 +4155,7 @@ const usersSearchOutput = z.looseObject({
 			DateFormat: z.json().nullish(),
 			TimeZone: z.json().nullish(),
 			IsPhoneCallAgent: z.json().nullish(),
-			UserType: z.string().nullish(),
+			UserType: numeric.nullish(),
 			CreatedBy: z.json().nullish(),
 			CreatedOn: z.json().nullish(),
 			ModifiedBy: z.json().nullish(),
@@ -4319,7 +4382,7 @@ const salesGroupsListOutput = z.looseObject({
 			Name: z.string().nullish(),
 			Description: z.string().nullish(),
 			CreatedOn: z.string().nullish(),
-			UserCount: z.string().nullish(),
+			UserCount: numeric.nullish(),
 		}),
 	),
 });

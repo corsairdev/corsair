@@ -13,7 +13,7 @@ Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists e
 
 `activities.create`
 
-Record an activity on a lead, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people.
+Record an activity on a lead or one of its opportunities, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people.
 
 **Risk:** `write`
 
@@ -44,6 +44,7 @@ await corsair.leadsquared.api.activities.create({
   RelatedProspectId: string,
   ActivityEvent: number | string,
   ActivityNote?: string,
+  RelatedOpportunityId?: string,
   ActivityDateTime?: string,
   ProcessFilesAsync?: boolean,
   Fields?: {
@@ -389,7 +390,7 @@ await corsair.leadsquared.api.activities.get({ activity_id: 'e85e72ee-a9a9-498c-
 | `IsEditable` | `number \| string \| null` | No | — |
 | `ActivityEvent` | `number \| string \| null` | No | — |
 | `CreatedOnString` | `string \| null` | No | — |
-| `ActivityEventType` | `string \| null` | No | — |
+| `ActivityEventType` | `number \| string \| null` | No | — |
 | `FormLayout` | `object \| null` | No | — |
 | `AllowPreDatedActivity` | `boolean \| null` | No | — |
 | `VCardFormLayout` | `object \| null` | No | — |
@@ -742,8 +743,8 @@ await corsair.leadsquared.api.activities.listByType({
 {
   ProspectActivityId?: number | string | null,
   RelatedProspectId?: number | string | null,
-  ActivityType?: string | null,
-  ActivityEvent?: string | null,
+  ActivityType?: number | string | null,
+  ActivityEvent?: number | string | null,
   Status?: string | null,
   mx_Custom_3?: string | null,
   CreatedOn?: string | null,
@@ -823,9 +824,9 @@ await corsair.leadsquared.api.activities.listChanges({
   Activity?: {
     ProspectActivityId?: number | string | null,
     RelatedProspectId?: number | string | null,
-    ActivityType?: string | null,
-    ActivityEvent?: string | null,
-    Score?: string | null,
+    ActivityType?: number | string | null,
+    ActivityEvent?: number | string | null,
+    Score?: number | string | null,
     CreatedOn?: string | null,
     CreatedBy?: string | null,
     ModifiedOn?: string | null,
@@ -1090,8 +1091,8 @@ await corsair.leadsquared.api.activities.search({
 {
   ProspectActivityId?: number | string | null,
   RelatedProspectId?: number | string | null,
-  ActivityEvent?: string | null,
-  ActivityType?: string | null,
+  ActivityEvent?: number | string | null,
+  ActivityType?: number | string | null,
   CreatedOn?: string | null,
   ModifiedOn?: string | null
 }[]
@@ -1149,7 +1150,7 @@ await corsair.leadsquared.api.activities.unlock({ activity_id: 'e85e72ee-a9a9-49
 
 `activities.update`
 
-Change the note or custom fields of an activity. An empty text empties a field.
+Change the note or custom fields of an activity. An empty text empties a field. The automations and webhooks of the account can start on it and message people.
 
 **Risk:** `write`
 

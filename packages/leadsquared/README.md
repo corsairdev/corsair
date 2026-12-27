@@ -20,7 +20,7 @@ pnpm add @corsair-dev/leadsquared
 | `accounts.listActivities` | `leadsquared.api.accounts.listActivities` | `read` | List the activities on an account between two moments. |
 | `accounts.search` | `leadsquared.api.accounts.search` | `read` | List and search the accounts of one type. LeadSquared calls the companies behind leads accounts. |
 | `accounts.update` | `leadsquared.api.accounts.update` | `write` | Change fields of an account. Fields you leave out stay. The automations and webhooks of the account can start on it and message people. |
-| `activities.create` | `leadsquared.api.activities.create` | `write` | Record an activity on a lead, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people. |
+| `activities.create` | `leadsquared.api.activities.create` | `write` | Record an activity on a lead or one of its opportunities, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people. |
 | `activities.createMany` | `leadsquared.api.activities.createMany` | `write` | Record up to 25 activities on one or more leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people. |
 | `activities.createType` | `leadsquared.api.activities.createType` | `write` | Create an activity type with up to 50 custom fields. Each activity of it adds Score to the lead. |
 | `activities.delete` | `leadsquared.api.activities.delete` | `destructive` | Delete one custom activity of a lead. |
@@ -36,19 +36,19 @@ pnpm add @corsair-dev/leadsquared
 | `activities.lock` | `leadsquared.api.activities.lock` | `write` | Lock an activity, so that nobody can change or delete it until activities.unlock. |
 | `activities.search` | `leadsquared.api.activities.search` | `read` | Search activities of one type with several conditions. AdvancedSearch is JSON text in the form that the activity page of LeadSquared sends. |
 | `activities.unlock` | `leadsquared.api.activities.unlock` | `write` | Unlock an activity, so that people can change it again. |
-| `activities.update` | `leadsquared.api.activities.update` | `write` | Change the note or custom fields of an activity. An empty text empties a field. |
+| `activities.update` | `leadsquared.api.activities.update` | `write` | Change the note or custom fields of an activity. An empty text empties a field. The automations and webhooks of the account can start on it and message people. |
 | `emails.createTemplate` | `leadsquared.api.emails.createTemplate` | `write` | Create an email template. It sends nothing. |
 | `emails.getTemplate` | `leadsquared.api.emails.getTemplate` | `read` | Read one email template with its text. |
 | `emails.listCampaignStats` | `leadsquared.api.emails.listCampaignStats` | `read` | Read the results of the campaigns that were sent between two moments. |
 | `emails.listSent` | `leadsquared.api.emails.listSent` | `read` | List the emails that were sent, opened, clicked or bounced between two moments. |
-| `emails.sendCampaign` | `leadsquared.api.emails.sendCampaign` | `destructive` | Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it. |
-| `emails.sendToLead` | `leadsquared.api.emails.sendToLead` | `destructive` | Email one lead, at once or at a set time. |
+| `emails.sendCampaign` | `leadsquared.api.emails.sendCampaign` | `destructive` | Send an email campaign to everybody in a list, at a set time or at once. Check the size of the list first with lists.countLeads. The API has no way to stop it. One that is planned for later can be cancelled in LeadSquared. |
+| `emails.sendToLead` | `leadsquared.api.emails.sendToLead` | `destructive` | Email one lead, at once or at a set time. LeadSquared also sends it to the addresses in the custom email fields of the lead, which can belong to a parent or a guarantor: RecipientEmailFields says which field it goes to. |
 | `landingPages.list` | `leadsquared.api.landingPages.list` | `read` | Search the landing pages by name, status or maker. |
 | `leads.capture` | `leadsquared.api.leads.capture` | `destructive` | Create a lead, or overwrite the fields of the one that has the same email or phone. SearchBy names another field to match on. The reply says in IsCreated which of the two happened. The automations and webhooks of the account can start on it and message people. |
-| `leads.create` | `leadsquared.api.leads.create` | `write` | Create a lead. Email and phone are unique, so LeadSquared refuses a second lead with the same one. LeadType can be set only once. The automations and webhooks of the account can start on it and message people. |
+| `leads.create` | `leadsquared.api.leads.create` | `write` | Create a lead. Email and phone are unique, so LeadSquared refuses a second lead with the same one. LeadType can be set only once. The account can hand new leads to users by itself. The automations and webhooks of the account can start on it and message people. |
 | `leads.createField` | `leadsquared.api.leads.createField` | `destructive` | Create a custom field for leads. Its schema name is mx_ and the name with underscores. The API has no way to delete it. |
 | `leads.createMany` | `leadsquared.api.leads.createMany` | `write` | Create up to 50 leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people. |
-| `leads.delete` | `leadsquared.api.leads.delete` | `destructive` | Delete a lead for good, with all its opportunities, activities, tasks and files. LeadSquared cannot bring it back. |
+| `leads.delete` | `leadsquared.api.leads.delete` | `destructive` | Delete a lead for good, with all its opportunities, activities, tasks and files. LeadSquared cannot bring it back. It works only after LeadSquared support has switched it on for the account. |
 | `leads.get` | `leadsquared.api.leads.get` | `read` | Read one lead with all its fields. An empty list means that there is none with this ID. |
 | `leads.getByEmail` | `leadsquared.api.leads.getByEmail` | `read` | Find a lead by email address. |
 | `leads.getByPhone` | `leadsquared.api.leads.getByPhone` | `read` | Find a lead by phone number. |
@@ -63,10 +63,10 @@ pnpm add @corsair-dev/leadsquared
 | `leads.quickSearch` | `leadsquared.api.leads.quickSearch` | `read` | Search leads by a word in the fields that quick search covers, such as name, email and phone. |
 | `leads.reset` | `leadsquared.api.leads.reset` | `destructive` | Delete activities, tasks, notes or history of a lead for good. It takes only what you name. LeadSquared does it later, so the reply says only that it is queued. |
 | `leads.search` | `leadsquared.api.leads.search` | `read` | Search leads by one field, such as everybody created after a day or with a last name. |
-| `leads.update` | `leadsquared.api.leads.update` | `write` | Change fields of a lead. Fields you leave out stay. Stage, consent, mailing preferences and object type change with leads.updateSettings. The automations and webhooks of the account can start on it and message people. |
-| `leads.updateMany` | `leadsquared.api.leads.updateMany` | `destructive` | Set the same field to the same value on up to 50 leads. The automations and webhooks of the account can start on it and message people. |
-| `leads.updateSettings` | `leadsquared.api.leads.updateSettings` | `destructive` | Change the stage of a lead, whether they get emails, calls and texts (DoNotEmail, DoNotCall, MailingPreferences), or their object type. A new stage can start automations that message them. Allow messages only when they agreed. LeadType can be changed only once. |
-| `lists.addLeads` | `leadsquared.api.lists.addLeads` | `write` | Add leads to a static list. A lead that is in it already is not added twice. A campaign that is planned for the list goes to them too. |
+| `leads.update` | `leadsquared.api.leads.update` | `write` | Change fields of a lead. Fields you leave out stay. Stage, consent, mailing preferences and object type change with leads.updateSettings. LeadSquared starts no automation, webhook or rule of the account for a change that comes in this way. |
+| `leads.updateMany` | `leadsquared.api.leads.updateMany` | `destructive` | Set the same field to the same value on up to 50 leads. Automations start on it only when LeadSquared support has switched that on for the account. |
+| `leads.updateSettings` | `leadsquared.api.leads.updateSettings` | `destructive` | Change the stage of a lead, whether they get emails, calls and texts (DoNotEmail, DoNotCall, MailingPreferences), or their object type. Allow messages only when they agreed. LeadType can be changed only once. LeadSquared starts automations for this change only when you say so with start_automations: a new stage can then send the lead messages. |
+| `lists.addLeads` | `leadsquared.api.lists.addLeads` | `write` | Add leads to a static list. A lead that is in it already is not added twice. A campaign that is planned for the list goes to them too, and an automation of the account can start on it, for example one that sends them emails. |
 | `lists.countLeads` | `leadsquared.api.lists.countLeads` | `read` | Count the leads in a list. |
 | `lists.create` | `leadsquared.api.lists.create` | `write` | Create an empty static list. |
 | `lists.empty` | `leadsquared.api.lists.empty` | `destructive` | Take all leads out of a static list. The leads stay in LeadSquared. |
@@ -79,7 +79,7 @@ pnpm add @corsair-dev/leadsquared
 | `notes.delete` | `leadsquared.api.notes.delete` | `destructive` | Delete a note of a lead. |
 | `notes.list` | `leadsquared.api.notes.list` | `read` | List the notes on a lead, or read one of them with Id. |
 | `notes.update` | `leadsquared.api.notes.update` | `write` | Change the text or the attachment of a note. |
-| `opportunities.capture` | `leadsquared.api.opportunities.capture` | `destructive` | Create an opportunity on a lead. A lead that does not exist is created, and one that does is updated with LeadDetails. An opportunity that LeadSquared takes for the same one is changed instead, see OverwriteFields and UpdateEmptyFields. The automations and webhooks of the account can start on it and message people. |
+| `opportunities.capture` | `leadsquared.api.opportunities.capture` | `destructive` | Create an opportunity on a lead. A lead that does not exist is created, and one that does is updated with LeadDetails. When LeadSquared takes it for one that exists, it makes no new one: ConflictedOpportunityId names the old one, which changes with OverwriteFields or UpdateEmptyFields. Status 2 in the reply means that the opportunity was saved and something after it failed. The automations and webhooks of the account can start on it and message people. |
 | `opportunities.delete` | `leadsquared.api.opportunities.delete` | `destructive` | Delete an opportunity. It works only for types that allow it. |
 | `opportunities.get` | `leadsquared.api.opportunities.get` | `read` | Read one opportunity with its fields. |
 | `opportunities.getType` | `leadsquared.api.opportunities.getType` | `read` | Read the fields of one opportunity type. |
@@ -106,8 +106,8 @@ pnpm add @corsair-dev/leadsquared
 | `salesGroups.listUsers` | `leadsquared.api.salesGroups.listUsers` | `read` | List the users of a sales group and what they may see and change. |
 | `tasks.cancelAppointments` | `leadsquared.api.tasks.cancelAppointments` | `destructive` | Cancel appointments. |
 | `tasks.complete` | `leadsquared.api.tasks.complete` | `write` | Mark a task as done. The automations and webhooks of the account can start on it and message people. |
-| `tasks.create` | `leadsquared.api.tasks.create` | `write` | Create a task or an appointment for a user, on its own, for a lead or for an opportunity. LeadSquared sends no email about it: tasks.createWithReminder does. |
-| `tasks.createWithReminder` | `leadsquared.api.tasks.createWithReminder` | `destructive` | Create a task or an appointment, and let LeadSquared email its owner before it is due: Reminder minutes before, or on a day and time before it. |
+| `tasks.create` | `leadsquared.api.tasks.create` | `write` | Create a task or an appointment for a user, on its own, for a lead or for an opportunity. LeadSquared sends its owner no reminder: tasks.createWithReminder does. An automation of the account can start on a new task of a lead and message people. |
+| `tasks.createWithReminder` | `leadsquared.api.tasks.createWithReminder` | `destructive` | Create a task or an appointment, and let LeadSquared email its owner before it is due: Reminder minutes before, or on a day and time before it. An automation of the account can start on a new task of a lead and message people. |
 | `tasks.delete` | `leadsquared.api.tasks.delete` | `destructive` | Delete a task. |
 | `tasks.get` | `leadsquared.api.tasks.get` | `read` | Read one task. |
 | `tasks.list` | `leadsquared.api.tasks.list` | `read` | List the tasks of a user. StatusCode 0 returns the open ones and 1 the completed ones. |
@@ -129,7 +129,7 @@ pnpm add @corsair-dev/leadsquared
 | `webhooks.create` | `leadsquared.api.webhooks.create` | `destructive` | Send one kind of event to an address from now on, with the data of the lead or opportunity. |
 | `webhooks.delete` | `leadsquared.api.webhooks.delete` | `destructive` | Delete a webhook. The tool behind it gets no more events. |
 | `webhooks.list` | `leadsquared.api.webhooks.list` | `read` | List the webhooks. Of each address only the host shows, and headers are left out. |
-| `webhooks.update` | `leadsquared.api.webhooks.update` | `destructive` | Change a webhook. Send the whole webhook. Events go to the new address at once. |
+| `webhooks.update` | `leadsquared.api.webhooks.update` | `destructive` | Change a webhook. Send the whole webhook, also its full address and all its headers: webhooks.list hides both, so you need them from elsewhere. Events go to the new address at once. |
 
 ## Auth
 

@@ -78,7 +78,8 @@ function saysNo(value: Unchecked, empty = false) {
 	if (
 		'Status' in value &&
 		typeof value.Status === 'string' &&
-		'ExceptionType' in value
+		'ExceptionType' in value &&
+		value.ExceptionType
 	)
 		return true;
 	if (
@@ -106,12 +107,27 @@ function saysNo(value: Unchecked, empty = false) {
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
+// A value on a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
+// An ID of 0 stands for no record. A switch that is off, or an amount of 0, is an answer.
+function proves(value: Unchecked, path: string) {
+	const found = at(value, path);
+	if (found === undefined || found === null || found === '') return false;
+	return (
+		!/(^|[._])(id|ID|uuid)$|[a-z]I[dD]$/.test(path) ||
+		!['0', 'false'].includes(String(found))
+	);
+}
 function saysDone(value: Unchecked, route: Route): boolean {
 	if (Array.isArray(value) && route.tells)
-		return (
-			value.length > 0 &&
-			value.every((item) => typeof item !== 'object' || saysDone(item, route))
-		);
+		return value.length > 0 && value.every((item) => saysDone(item, route));
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
 	const names = Object.entries(value)
@@ -119,20 +135,77 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	// A switch that is off now, or an amount of 0, is an answer too.
 	return (
-		!route.tells ||
-		route.tells.some(
-			(name) => name in value && !['', null].includes(Reflect.get(value, name)),
-		)
+		(!route.tells || route.tells.some((path) => proves(value, path))) &&
+		(!route.shows || route.shows.every((path) => proves(value, path)))
 	);
 }
+// 1, "1" and true are the same answer, and so are 1000 and "1000.00".
+function plain(value: Unchecked) {
+	const text = String(typeof value === 'boolean' ? Number(value) : value)
+		.trim()
+		.toLowerCase();
+	return /^-?\d{1,15}(\.\d+)?$/.test(text) ? Number(text) : text;
+}
+// Numbers and short codes only. An address or a name stays out of the error.
+const short = (value: Unchecked) => /^[\w.:+-]{1,40}$/.test(String(value));
+/** What was saved, when it isn't what the request asked for. */
+function saved(asked: Unchecked, value: Unchecked, route: Route) {
+	const wanted = Object.entries(route.repeats ?? {}).map(
+		([name, path]) => [path, [at(asked, name)]] as const,
+	);
+	for (const [path, right] of [
+		...wanted,
+		...Object.entries(route.becomes ?? {}),
+	]) {
+		const found = at(value, path);
+		if (
+			found === undefined ||
+			found === null ||
+			right[0] === undefined ||
+			right[0] === null
+		)
+			continue;
+		if (!right.some((item) => plain(item) === plain(found)))
+			return short(found) && short(right[0])
+				? path + ' is ' + found + ' and not ' + right[0]
+				: path + ' is not what was asked for';
+	}
+}
+const regions: Record<string, string> = {
+	us11: 'United States (us11)',
+	in21: 'Mumbai, India (in21)',
+	in22: 'Hyderabad, India (in22)',
+	me61: 'Middle East (me61)',
+	ir31: 'Ireland (ir31)',
+	ca12: 'Canada (ca12)',
+};
 // A wrong region is answered with 401 and the host of the account.
-function rightHost(value: Unchecked) {
-	const host = /use[^\w]*(api(?:-[a-z]{2}\d{2})?\.leadsquared\.com)/i.exec(
-		JSON.stringify(value) ?? '',
-	)?.[1];
-	return host ? '. The API host of this account is ' + host : '';
+function rightRegion(value: Unchecked) {
+	const [, host, code] =
+		/use[^\w]*(api(?:-([a-z]{2}\d{2}))?\.leadsquared\.com)/i.exec(
+			JSON.stringify(value) ?? '',
+		) ?? [];
+	if (!host) return '';
+	const region = code
+		? (regions[code.toLowerCase()] ?? code)
+		: 'Singapore (no code)';
+	return (
+		'. The account is in the region ' + region + ', so its API host is ' + host
+	);
+}
+// LeadSquared answers an ordinary refusal with 500 and the type of the mistake. Only a
+// fault of its own stays a 500.
+function realStatus(status: number, value: Unchecked) {
+	const type = status === 500 ? errorCode(value) : undefined;
+	if (
+		typeof type !== 'string' ||
+		/internal|unknown|unhandled|unexpected|timeout|database|sql|unavailable|system/i.test(
+			type,
+		)
+	)
+		return status;
+	return /quota|ratelimit|toomany/i.test(type) ? 429 : 400;
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -254,17 +327,19 @@ export async function send(
 	});
 	for (const [name, field] of Object.entries(route.headers ?? {}))
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
+	const content = route.fixed
+		? {
+				...route.fixed,
+				// Routes with fixed values have an object body, checked by its schema.
+				...(args.body as object | undefined),
+			}
+		: args.body;
 	let body: string | FormData | undefined;
-	if (args.body instanceof FormData) body = args.body;
+	if (content instanceof FormData) body = content;
 	else {
-		const content = route.fixed
-			? {
-					...route.fixed,
-					// Routes with fixed values have an object body, checked by its schema.
-					...(args.body as object | undefined),
-				}
-			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		// A look-up before a change gets the input of that change, and a GET has no body.
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -319,24 +394,35 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const status = refused
+			? innerStatus(value)
+			: realStatus(response.status, value);
+		const message =
+			'LeadSquared ' +
+			id +
+			' failed with ' +
+			status +
+			'. ' +
+			(reasons[status] ??
+				(status >= 500
+					? 'Service unavailable'
+					: 'LeadSquared refused the request')) +
+			rightRegion(value) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'LeadSquared ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(errorCode(value) || status < 500
-						? 'LeadSquared refused the request'
-						: 'Service unavailable')) +
-				rightHost(value) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that show the body get this sentence, never the vendor's own text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -355,6 +441,16 @@ export async function send(
 				id +
 				' in a way it does not document.' +
 				warning,
+		);
+	const other = saved(content, value, route);
+	if (other)
+		throw new Error(
+			'LeadSquared answered ' +
+				id +
+				', but in its reply ' +
+				other +
+				'. ' +
+				(route.advice ?? 'Read the record first, and do not send this again.'),
 		);
 	if (route.empty) return null;
 	if (route.maskUrls && value && typeof value === 'object')

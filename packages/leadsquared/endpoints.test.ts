@@ -97,6 +97,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 			.slice(0, -1)
 			.map(([url, init]) => [init?.method, String(url)]),
 	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	// fetch refuses what a mock takes, such as a GET with a body.
+	for (const [sentTo, options] of spy.mock.calls)
+		expect(() => new Request(sentTo, options)).not.toThrow();
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
@@ -174,6 +177,7 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('MXApiCallQuotaExceededException');
 	expect(error.message).not.toContain('private');
+	expect(error.body).toEqual({ message: error.message });
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
@@ -205,7 +209,7 @@ it('names the right host when the region is wrong', async () => {
 	const error = await refusal(byRisk('read'));
 	expect(error.status).toBe(401);
 	expect(error.message).toContain(
-		'The API host of this account is api-us11.leadsquared.com',
+		'in the region United States (us11), so its API host is api-us11.leadsquared.com',
 	);
 });
 it('passes on the type of an error, and never its message', async () => {
@@ -218,10 +222,66 @@ it('passes on the type of an error, and never its message', async () => {
 	const c = byRisk('destructive');
 	for (const status of [500, 200]) {
 		mock().mockResolvedValueOnce(Response.json(body, { status }));
-		const { message } = await refusal(c);
+		const { message, status: thrown } = await refusal(c);
 		expect(message).toContain('MXMandatoryAttributeMissingException');
 		expect(message).not.toContain('private');
+		// Nothing was changed, so nobody is told to send it again.
+		expect(thrown).toBe(400);
 	}
+	// A fault of LeadSquared itself says nothing about the outcome.
+	for (const type of [
+		'MXInternalException',
+		'MXDatabaseTimeoutException',
+		undefined,
+	]) {
+		mock().mockResolvedValueOnce(
+			Response.json({ ...body, ExceptionType: type }, { status: 500 }),
+		);
+		const error = await refusal(c);
+		expect(error.status).toBe(500);
+		expect(error.message).toContain('Check the outcome before retrying');
+	}
+});
+it('leaves automations alone unless somebody asks for them', async () => {
+	const c = cases.find((x) => x.id === 'leads.updateSettings')!;
+	for (const [start_automations, sent] of [
+		[true, 'true'],
+		[false, null],
+	] as const) {
+		const spy = mock().mockResolvedValueOnce(reply(c.response));
+		await call(c.id, { ...c.args, start_automations });
+		expect(
+			new URL(String(spy.mock.calls.at(-1)![0])).searchParams.get(
+				'postUpdatedLead',
+			),
+		).toBe(sent);
+	}
+	await expect(
+		call(c.id, { ...c.args, start_automations: null }),
+	).rejects.toThrow('start_automations');
+});
+it('says so when an opportunity was not saved', async () => {
+	const c = cases.find((x) => x.id === 'opportunities.capture')!;
+	const row = c.response as Json;
+	const twin = {
+		...row,
+		CreatedOpportunityId: null,
+		ConflictedOpportunityId: 'o1',
+	};
+	for (const Status of [0, 2]) {
+		mock().mockResolvedValueOnce(Response.json({ ...twin, Status }));
+		await expect(call(c.id, c.args)).resolves.toMatchObject({ Status });
+	}
+	mock().mockResolvedValueOnce(Response.json({ ...twin, Status: 1 }));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Status is 1 and not 0. Nothing new was saved',
+	);
+	mock().mockResolvedValueOnce(
+		Response.json({ ...twin, ConflictedOpportunityId: false }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'in a way it does not document',
+	);
 });
 it('names the refused fields and keeps their messages out', async () => {
 	mock().mockResolvedValueOnce(
@@ -298,10 +358,17 @@ it('takes only the documented answer to a change for done', async () => {
 	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
-		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
+		const { empty, mayBeEmpty, open, tells } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"id":0}',
+			'{"data":{}}',
+			'{"data":{"id":0}}',
+			'{"data":{"message":"Not saved"}}',
+		];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
-		else if (!mayBeEmpty && !open) words.push('{}');
+		else if (!mayBeEmpty && (!open || tells)) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
@@ -311,9 +378,50 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+// Puts a value on a path such as data.id. Every step on it is an object here.
+function put(node: Value, path: string, value: Value) {
+	const names = path.split('.');
+	const last = names.pop()!;
+	const parent = names.reduce(
+		(item, name) => (item as Json)[name]!,
+		node,
+	) as Json;
+	parent[last] = value;
+}
+it('says so when the reply shows something else than was asked for', async () => {
+	let checked = 0;
+	for (const c of cases) {
+		const { repeats = {}, becomes = {}, fixed } = byId[c.id]!;
+		// The body of these changes is an object.
+		const asked: Json = { ...fixed, ...(c.args.body as Json | undefined) };
+		const paths = [
+			...Object.entries(repeats).flatMap(([name, path]) =>
+				name
+					.split('.')
+					.reduce<Value | undefined>(
+						(item, key) => (item as Json | undefined)?.[key],
+						asked,
+					) == null
+					? []
+					: [path],
+			),
+			...Object.keys(becomes),
+		];
+		for (const path of paths) {
+			checked++;
+			const body = structuredClone(c.response);
+			put(body, path, 'other');
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			expect(message).toContain('in its reply ' + path + ' is ');
+		}
+	}
+	expect(checked).toBeGreaterThan(0);
+});
+
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
-		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+		(c) => byId[c.id]!.tells && !byId[c.id]!.open && !Array.isArray(c.response),
 	);
 	expect(saved.length).toBeGreaterThan(0);
 	for (const c of saved) {
@@ -369,6 +477,142 @@ it.each<[string, Json, string]>([
 		'leads.update',
 		{
 			lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+			body: [{ Attribute: ' ProspectStage', Value: 'Customer' }],
+		},
+		'body.0.Attribute',
+	],
+	[
+		'leads.updateSettings',
+		{
+			lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+			body: [{ Attribute: 'ProspectStage', Value: 'Customer' }],
+		},
+		'start_automations',
+	],
+	[
+		'emails.sendToLead',
+		{
+			body: {
+				SenderType: 'UserEmailAddress',
+				Sender: 'marketeer@example.com',
+				RecipientType: 'LeadEmailAddress',
+				Recipient: 'johnsmith@example.com',
+				EmailType: 'Html',
+				ContentHTML: 'Welcome John',
+				ContentText: 'Welcome John',
+				Subject: 'Example Subject',
+				IncludeEmailFooter: true,
+			},
+		},
+		'body.RecipientEmailFields',
+	],
+	[
+		'emails.sendToLead',
+		{
+			body: {
+				SenderType: 'UserEmailAddress',
+				RecipientType: 'LeadEmailAddress',
+				Recipient: 'johnsmith@example.com',
+				EmailType: 'Html',
+				ContentHTML: 'Welcome John',
+				ContentText: 'Welcome John',
+				Subject: 'Example Subject',
+				IncludeEmailFooter: true,
+				RecipientEmailFields: 'mx_Secondary_Email',
+			},
+		},
+		'body.Sender',
+	],
+	[
+		'emails.sendToLead',
+		{
+			body: {
+				SenderType: 'UserEmailAddress',
+				Sender: 'marketeer@example.com',
+				RecipientType: 'LeadEmailAddress',
+				Recipient: 'johnsmith@example.com',
+				EmailType: 'Html',
+				ContentHTML: 'Welcome John',
+				ContentText: 'Welcome John',
+				Subject: 'Example Subject',
+				IncludeEmailFooter: true,
+				RecipientEmailFields: 'mx_Secondary_Email',
+				Schedule: '2017-10-13 10:00:00',
+			},
+		},
+		'body.Schedule',
+	],
+	[
+		'emails.sendCampaign',
+		{
+			body: {
+				EmailLibraryName: 'Spring offer',
+				SenderType: 'User',
+				From_UserIdEmailAddress: 'marketeer@example.com',
+				ListId: '42e2bc7f-7b96-11e9-ae3d-020714094d7e',
+				Schedule: '2017-10-13 10:00:00',
+				EmailCampaignName: 'Spring offer',
+				IncludeEmailFooter: true,
+			},
+		},
+		'body.Schedule',
+	],
+	[
+		'webhooks.update',
+		{
+			body: {
+				WebhookId: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+				Description: 'New leads',
+				URL: 'https://hooks.example.org/***',
+				Method: 'POST',
+				ContentType: 'application/json',
+				WebhookEvent: '3',
+				NotifyOnFailure: true,
+				CustomHeaders: [{ Key: 'x-api-key', Value: 'a long random text' }],
+			},
+		},
+		'body.URL',
+	],
+	[
+		'webhooks.update',
+		{
+			body: {
+				WebhookId: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+				Description: 'New leads',
+				URL: 'https://hooks.example.org/leadsquared',
+				Method: 'POST',
+				ContentType: 'application/json',
+				WebhookEvent: '3',
+				NotifyOnFailure: true,
+			},
+		},
+		'body.CustomHeaders',
+	],
+	[
+		'users.notify',
+		{
+			body: {
+				EmailContent: { From: 'a@example.org', Subject: 'a', ContentHTML: 'b' },
+				UserEmailAddresses: ['a@example.org'],
+				Roles: ['Administrator'],
+			},
+		},
+		'body.UserEmailAddresses',
+	],
+	[
+		'opportunities.capture',
+		{
+			body: {
+				LeadDetails: [{ Attribute: 'EmailAddress', Value: 'a@example.org' }],
+				Opportunity: { OpportunityEventCode: 12000 },
+			},
+		},
+		'body.LeadDetails',
+	],
+	[
+		'leads.update',
+		{
+			lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
 			body: [{ Attribute: 'ProspectStage', Value: 'Customer' }],
 		},
 		'body.0.Attribute',
@@ -393,6 +637,7 @@ it.each<[string, Json, string]>([
 		'leads.updateSettings',
 		{
 			lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+			start_automations: false,
 			body: [{ Attribute: 'mx_City', Value: 'Chennai' }],
 		},
 		'body.0.Attribute',
@@ -549,6 +794,7 @@ it.each<[string, Json, string]>([
 				ContentText: 'Welcome John',
 				Subject: 'Example Subject',
 				IncludeEmailFooter: true,
+				RecipientEmailFields: 'mx_Secondary_Email',
 			},
 		},
 		'body.EmailType',
@@ -565,6 +811,7 @@ it.each<[string, Json, string]>([
 				ContentHTML: 'Welcome John',
 				ContentText: 'Welcome John',
 				Subject: 'Example Subject',
+				RecipientEmailFields: 'mx_Secondary_Email',
 			},
 		},
 		'body.IncludeEmailFooter',
