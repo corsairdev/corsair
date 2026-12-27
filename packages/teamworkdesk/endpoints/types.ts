@@ -1,13 +1,6 @@
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
-const segment = z
-	.union([z.string().min(1), z.number()])
-	.refine(
-		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
-		'Not a valid id',
-	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -25,10 +18,10 @@ const done = z.union([
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
-/** Records are numbered. A number read as text works too. */
+/** Records are numbered. A number read as text works too. A word is refused: Desk has calls for many records at the same addresses. */
 const recordId = z.union([
 	z.int().positive(),
-	z.string().regex(/^[1-9]\d*$/, 'Give the number of the record'),
+	z.string().regex(/^[1-9]\d{0,14}$/, 'Give the number of the record'),
 ]);
 const email = z.email();
 const moment = z.iso.datetime({
@@ -1142,7 +1135,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'businessHours.get': z.strictObject({
-		businessHoursId: segment,
+		businessHoursId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -1196,7 +1189,7 @@ export const teamworkdeskEndpointInputSchemas = {
 		inboxId: recordId.describe('Inbox it belongs to, from inboxes.list.'),
 	}),
 	'cannedResponses.get': z.strictObject({
-		cannedResponseId: segment,
+		cannedResponseId: recordId,
 		includes: z
 			.array(z.enum(['files', 'inboxes', 'users', 'all']))
 			.min(1)
@@ -1205,7 +1198,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'cannedResponses.update': z
 		.strictObject({
-			cannedResponseId: segment,
+			cannedResponseId: recordId,
 			name: z.string().min(1).optional().describe('Name agents find it by.'),
 			reply: z
 				.string()
@@ -1224,7 +1217,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
 		),
-	'cannedResponses.delete': z.strictObject({ cannedResponseId: segment }),
+	'cannedResponses.delete': z.strictObject({ cannedResponseId: recordId }),
 	'companies.list': z.strictObject({
 		filter: filter
 			.optional()
@@ -1270,7 +1263,7 @@ export const teamworkdeskEndpointInputSchemas = {
 		details: z.string().min(1).optional().describe('Notes about the company.'),
 	}),
 	'companies.get': z.strictObject({
-		companyId: segment,
+		companyId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -1289,7 +1282,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'companies.update': z
 		.strictObject({
-			companyId: segment,
+			companyId: recordId,
 			name: z
 				.string()
 				.min(1)
@@ -1310,14 +1303,14 @@ export const teamworkdeskEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'companies.setTicketAccess': z.strictObject({
-		companyId: segment,
+		companyId: recordId,
 		permission: z
 			.enum(['own', 'all'])
 			.describe(
 				'own: only their own tickets. all: the tickets of everyone in the company. A setting on a single customer goes before it.',
 			),
 	}),
-	'companies.delete': z.strictObject({ companyId: segment }),
+	'companies.delete': z.strictObject({ companyId: recordId }),
 	'customers.list': z.strictObject({
 		filter: filter
 			.optional()
@@ -1398,7 +1391,7 @@ export const teamworkdeskEndpointInputSchemas = {
 		twitterHandle: z.string().min(1).optional().describe('X handle.'),
 	}),
 	'customers.get': z.strictObject({
-		customerId: segment,
+		customerId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -1415,7 +1408,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'customers.update': z
 		.strictObject({
-			customerId: segment,
+			customerId: recordId,
 			firstName: z.string().min(1).optional().describe('First name.'),
 			lastName: z.string().min(1).optional().describe('Last name.'),
 			phone: z.string().min(1).optional().describe('Phone number.'),
@@ -1442,12 +1435,12 @@ export const teamworkdeskEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'customers.setEmail': z.strictObject({
-		customerId: segment,
+		customerId: recordId,
 		email: email.describe('New email address.'),
 	}),
 	'customers.setCompany': z
 		.strictObject({
-			customerId: segment,
+			customerId: recordId,
 			companyId: recordId.optional().describe('Company, from companies.list.'),
 			permission: z
 				.enum(['own', 'all'])
@@ -1461,9 +1454,9 @@ export const teamworkdeskEndpointInputSchemas = {
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
 		),
-	'customers.delete': z.strictObject({ customerId: segment }),
-	'customers.resendWelcome': z.strictObject({ customerId: segment }),
-	'customers.restore': z.strictObject({ customerId: segment }),
+	'customers.delete': z.strictObject({ customerId: recordId }),
+	'customers.resendWelcome': z.strictObject({ customerId: recordId }),
+	'customers.restore': z.strictObject({ customerId: recordId }),
 	'customFields.listOptions': z.strictObject({
 		filter: filter
 			.optional()
@@ -1514,7 +1507,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'customFields.get': z.strictObject({
-		customFieldId: segment,
+		customFieldId: recordId,
 		includes: z
 			.array(z.enum(['customfieldapps', 'customfieldoptions', 'users', 'all']))
 			.min(1)
@@ -1574,7 +1567,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'ratings.get': z.strictObject({
-		ratingId: segment,
+		ratingId: recordId,
 		includes: z
 			.array(z.enum(['happinessratingoptions', 'tickets', 'users', 'all']))
 			.min(1)
@@ -1626,7 +1619,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Category it goes under. Three levels are possible.'),
 	}),
 	'helpDocs.getCategory': z.strictObject({
-		categoryId: segment,
+		categoryId: recordId,
 		includes: z
 			.array(z.enum(['users', 'all']))
 			.min(1)
@@ -1635,7 +1628,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'helpDocs.updateCategory': z
 		.strictObject({
-			categoryId: segment,
+			categoryId: recordId,
 			name: z.string().min(1).optional().describe('Name of the category.'),
 			slug: z.string().min(1).optional().describe('Last part of its address.'),
 			displayOnDocHomepage: z
@@ -1654,7 +1647,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
 		),
-	'helpDocs.deleteCategory': z.strictObject({ categoryId: segment }),
+	'helpDocs.deleteCategory': z.strictObject({ categoryId: recordId }),
 	'helpDocs.listSites': z.strictObject({
 		filter: filter
 			.optional()
@@ -1683,7 +1676,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'helpDocs.getSite': z.strictObject({
-		siteId: segment,
+		siteId: recordId,
 		includes: z
 			.array(z.enum(['helpdoctemplates', 'users', 'all']))
 			.min(1)
@@ -1691,7 +1684,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Records to add under included.'),
 	}),
 	'helpDocs.createArticle': z.strictObject({
-		siteId: segment,
+		siteId: recordId,
 		title: z.string().min(1).describe('Title.'),
 		contents: z
 			.string()
@@ -1722,8 +1715,8 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('How the text is written.'),
 	}),
 	'helpDocs.getArticle': z.strictObject({
-		siteId: segment,
-		articleId: segment,
+		siteId: recordId,
+		articleId: recordId,
 		includes: z
 			.array(z.enum(['sites', 'users', 'all']))
 			.min(1)
@@ -1732,8 +1725,8 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'helpDocs.updateArticle': z
 		.strictObject({
-			siteId: segment,
-			articleId: segment,
+			siteId: recordId,
+			articleId: recordId,
 			title: z.string().min(1).optional().describe('Title.'),
 			contents: z
 				.string()
@@ -1767,8 +1760,8 @@ export const teamworkdeskEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'helpDocs.setArticleStatus': z.strictObject({
-		siteId: segment,
-		articleId: segment,
+		siteId: recordId,
+		articleId: recordId,
 		status: z
 			.enum(['draft', 'unpublished', 'published'])
 			.describe(
@@ -1776,8 +1769,8 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'helpDocs.deleteArticle': z.strictObject({
-		siteId: segment,
-		articleId: segment,
+		siteId: recordId,
+		articleId: recordId,
 	}),
 	'helpDocs.listArticles': z.strictObject({
 		filter: filter
@@ -1845,7 +1838,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'inboxes.get': z.strictObject({
-		inboxId: segment,
+		inboxId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -1863,7 +1856,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.optional()
 			.describe('Records to add under included.'),
 	}),
-	'inboxes.getSyncStatus': z.strictObject({ inboxId: segment }),
+	'inboxes.getSyncStatus': z.strictObject({ inboxId: recordId }),
 	'inboxes.getCounts': z.strictObject({}),
 	'users.getMe': z.strictObject({
 		includes: z
@@ -1947,7 +1940,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'scheduledReplies.get': z.strictObject({
-		scheduledReplyId: segment,
+		scheduledReplyId: recordId,
 		includes: z
 			.array(
 				z.enum(['files', 'scheduledemailsrefs', 'timezones', 'users', 'all']),
@@ -1956,7 +1949,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.optional()
 			.describe('Records to add under included.'),
 	}),
-	'scheduledReplies.cancel': z.strictObject({ scheduledReplyId: segment }),
+	'scheduledReplies.cancel': z.strictObject({ scheduledReplyId: recordId }),
 	'customers.search': z.strictObject({
 		search: z
 			.string()
@@ -2188,7 +2181,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'slas.get': z.strictObject({
-		slaId: segment,
+		slaId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -2209,7 +2202,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Records to add under included.'),
 	}),
 	'slas.getBreachOfTicket': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -2230,7 +2223,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Records to add under included.'),
 	}),
 	'slas.checkTicket': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -2278,7 +2271,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'views.get': z.strictObject({
-		viewId: segment,
+		viewId: recordId,
 		includes: z
 			.array(z.enum(['conditions', 'users', 'all']))
 			.min(1)
@@ -2286,7 +2279,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Records to add under included.'),
 	}),
 	'views.listTickets': z.strictObject({
-		viewId: segment,
+		viewId: recordId,
 		groupId: id
 			.optional()
 			.describe(
@@ -2355,7 +2348,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				'whitelist always lets it in, blacklist always counts it as spam.',
 			),
 	}),
-	'spamRules.delete': z.strictObject({ ruleId: segment }),
+	'spamRules.delete': z.strictObject({ ruleId: recordId }),
 	'insights.listSuggestedReplies': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page to give, from 1.'),
 		pageSize: z
@@ -2367,7 +2360,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				'How many to give on a page. pagination.pageSize shows what Desk used.',
 			),
 	}),
-	'insights.getSuggestedReply': z.strictObject({ suggestedReplyId: segment }),
+	'insights.getSuggestedReply': z.strictObject({ suggestedReplyId: recordId }),
 	'tags.list': z.strictObject({
 		filter: filter
 			.optional()
@@ -2400,7 +2393,7 @@ export const teamworkdeskEndpointInputSchemas = {
 		color: z.string().min(1).optional().describe('Color, such as #2f80ed.'),
 	}),
 	'tags.get': z.strictObject({
-		tagId: segment,
+		tagId: recordId,
 		includes: z
 			.array(z.enum(['tickets', 'users', 'all']))
 			.min(1)
@@ -2409,7 +2402,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'tags.update': z
 		.strictObject({
-			tagId: segment,
+			tagId: recordId,
 			name: z.string().min(1).optional().describe('New name.'),
 			color: z.string().min(1).optional().describe('Color, such as #2f80ed.'),
 		})
@@ -2418,7 +2411,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
 		),
-	'tags.delete': z.strictObject({ tagId: segment }),
+	'tags.delete': z.strictObject({ tagId: recordId }),
 	'tags.merge': z.strictObject({
 		name: z.string().min(1).describe('Name of the tag they become.'),
 		tagIds: z.array(recordId).min(2).describe('Tags to merge, at least two.'),
@@ -2461,7 +2454,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Place in the list.'),
 	}),
 	'priorities.get': z.strictObject({
-		priorityId: segment,
+		priorityId: recordId,
 		includes: z
 			.array(z.enum(['users', 'all']))
 			.min(1)
@@ -2470,7 +2463,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'priorities.update': z
 		.strictObject({
-			priorityId: segment,
+			priorityId: recordId,
 			name: z.string().min(1).optional().describe('New name.'),
 			color: z.string().min(1).optional().describe('Color, such as #2f80ed.'),
 			displayOrder: z
@@ -2517,7 +2510,7 @@ export const teamworkdeskEndpointInputSchemas = {
 		userId: recordId.optional().describe('Agent to notify.'),
 	}),
 	'reminders.get': z.strictObject({
-		reminderId: segment,
+		reminderId: recordId,
 		includes: z
 			.array(z.enum(['users', 'all']))
 			.min(1)
@@ -2526,7 +2519,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'reminders.update': z
 		.strictObject({
-			reminderId: segment,
+			reminderId: recordId,
 			name: z.string().min(1).optional().describe('What to remember.'),
 			notifyAt: moment
 				.optional()
@@ -2537,7 +2530,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
 		),
-	'reminders.delete': z.strictObject({ reminderId: segment }),
+	'reminders.delete': z.strictObject({ reminderId: recordId }),
 	'tickets.list': z.strictObject({
 		filter: filter
 			.optional()
@@ -2657,10 +2650,10 @@ export const teamworkdeskEndpointInputSchemas = {
 				(customerId === undefined) !== (customerEmail === undefined),
 			'Give customerId or customerEmail, and not both',
 		),
-	'tickets.markRead': z.strictObject({ ticketId: segment }),
-	'tickets.markUnread': z.strictObject({ ticketId: segment }),
+	'tickets.markRead': z.strictObject({ ticketId: recordId }),
+	'tickets.markUnread': z.strictObject({ ticketId: recordId }),
 	'tickets.get': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		includes: z
 			.array(word)
 			.min(1)
@@ -2671,7 +2664,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'tickets.update': z
 		.strictObject({
-			ticketId: segment,
+			ticketId: recordId,
 			subject: z.string().min(1).optional().describe('New subject.'),
 			priorityId: recordId
 				.optional()
@@ -2695,33 +2688,33 @@ export const teamworkdeskEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'tickets.assign': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		agentId: recordId.describe('Agent who takes it, from users.list.'),
 	}),
 	'tickets.setStatus': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		statusId: recordId.describe('New status, from statuses.list.'),
 	}),
 	'tickets.moveToInbox': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		inboxId: recordId.describe('Inbox it moves to, from inboxes.list.'),
 	}),
 	'tickets.setCustomer': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		customerId: recordId.describe('New customer, from customers.search.'),
 	}),
-	'tickets.delete': z.strictObject({ ticketId: segment }),
-	'tickets.downloadAllFiles': z.strictObject({ ticketId: segment }),
-	'tickets.restore': z.strictObject({ ticketId: segment }),
-	'tickets.getSignature': z.strictObject({ ticketId: segment }),
-	'tickets.undoSend': z.strictObject({ ticketId: segment }),
-	'tickets.listCopies': z.strictObject({ ticketId: segment }),
+	'tickets.delete': z.strictObject({ ticketId: recordId }),
+	'tickets.downloadAllFiles': z.strictObject({ ticketId: recordId }),
+	'tickets.restore': z.strictObject({ ticketId: recordId }),
+	'tickets.getSignature': z.strictObject({ ticketId: recordId }),
+	'tickets.undoSend': z.strictObject({ ticketId: recordId }),
+	'tickets.listCopies': z.strictObject({ ticketId: recordId }),
 	'tickets.downloadFile': z.strictObject({
-		ticketId: segment,
-		fileId: segment,
+		ticketId: recordId,
+		fileId: recordId,
 	}),
 	'messages.list': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		filter: filter
 			.optional()
 			.describe(
@@ -2764,7 +2757,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'messages.reply': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		message: z
 			.string()
 			.min(1)
@@ -2795,7 +2788,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('How the text is written.'),
 	}),
 	'messages.addNote': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		message: z
 			.string()
 			.min(1)
@@ -2815,7 +2808,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('How the text is written.'),
 	}),
 	'messages.saveDraft': z.strictObject({
-		ticketId: segment,
+		ticketId: recordId,
 		message: z
 			.string()
 			.min(1)
@@ -2841,8 +2834,8 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('How the text is written.'),
 	}),
 	'messages.update': z.strictObject({
-		ticketId: segment,
-		messageId: segment,
+		ticketId: recordId,
+		messageId: recordId,
 		message: z
 			.string()
 			.min(1)
@@ -2851,8 +2844,8 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'messages.updateAndResend': z.strictObject({
-		ticketId: segment,
-		messageId: segment,
+		ticketId: recordId,
+		messageId: recordId,
 		message: z
 			.string()
 			.min(1)
@@ -2860,8 +2853,11 @@ export const teamworkdeskEndpointInputSchemas = {
 				'New text. HTML, or Markdown when the message was written that way.',
 			),
 	}),
-	'messages.delete': z.strictObject({ ticketId: segment, messageId: segment }),
-	'messages.deleteDraft': z.strictObject({ ticketId: segment }),
+	'messages.delete': z.strictObject({
+		ticketId: recordId,
+		messageId: recordId,
+	}),
+	'messages.deleteDraft': z.strictObject({ ticketId: recordId }),
 	'tickets.listActivities': z.strictObject({
 		filter: filter.optional().describe('Filter by any of: createdAt, id.'),
 		orderBy: order
@@ -2960,7 +2956,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('Place in the list.'),
 	}),
 	'statuses.get': z.strictObject({
-		statusId: segment,
+		statusId: recordId,
 		includes: z
 			.array(z.enum(['users', 'all']))
 			.min(1)
@@ -2969,7 +2965,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'statuses.update': z
 		.strictObject({
-			statusId: segment,
+			statusId: recordId,
 			name: z.string().min(1).optional().describe('New name.'),
 			color: z.string().min(1).optional().describe('Color, such as #2f80ed.'),
 			displayOrder: z
@@ -3010,7 +3006,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'insights.getSummary': z.strictObject({
-		summaryId: segment,
+		summaryId: recordId,
 		includes: z
 			.array(z.enum(['jobstatuses', 'users', 'all']))
 			.min(1)
@@ -3058,7 +3054,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'templates.get': z.strictObject({
-		templateId: segment,
+		templateId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -3119,7 +3115,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('true to offer it in inboxes that are added later.'),
 	}),
 	'types.get': z.strictObject({
-		typeId: segment,
+		typeId: recordId,
 		includes: z
 			.array(z.enum(['inboxes', 'users', 'all']))
 			.min(1)
@@ -3128,7 +3124,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'types.update': z
 		.strictObject({
-			typeId: segment,
+			typeId: recordId,
 			name: z.string().min(1).optional().describe('New name.'),
 			displayOrder: z
 				.number()
@@ -3186,7 +3182,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'timelogs.get': z.strictObject({
-		timelogId: segment,
+		timelogId: recordId,
 		includes: z
 			.array(z.enum(['tickets', 'users', 'all']))
 			.min(1)
@@ -3195,7 +3191,7 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'timelogs.update': z
 		.strictObject({
-			timelogId: segment,
+			timelogId: recordId,
 			seconds: z
 				.number()
 				.int()
@@ -3216,7 +3212,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
 		),
-	'timelogs.delete': z.strictObject({ timelogId: segment }),
+	'timelogs.delete': z.strictObject({ timelogId: recordId }),
 	'insights.listTrends': z.strictObject({
 		filter: filter
 			.optional()
@@ -3239,7 +3235,7 @@ export const teamworkdeskEndpointInputSchemas = {
 				'How many to give on a page. pagination.pageSize shows what Desk used.',
 			),
 	}),
-	'insights.getTrend': z.strictObject({ trendId: segment }),
+	'insights.getTrend': z.strictObject({ trendId: recordId }),
 	'triggers.list': z.strictObject({
 		filter: filter
 			.optional()
@@ -3280,7 +3276,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			),
 	}),
 	'triggers.get': z.strictObject({
-		triggerId: segment,
+		triggerId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -3339,7 +3335,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.describe('true to list archived agents too.'),
 	}),
 	'users.get': z.strictObject({
-		userId: segment,
+		userId: recordId,
 		includes: z
 			.array(
 				z.enum([
@@ -3354,7 +3350,7 @@ export const teamworkdeskEndpointInputSchemas = {
 			.optional()
 			.describe('Records to add under included.'),
 	}),
-	'users.countReplies': z.strictObject({ userId: segment }),
+	'users.countReplies': z.strictObject({ userId: recordId }),
 };
 
 export const teamworkdeskEndpointOutputSchemas = {

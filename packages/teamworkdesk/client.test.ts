@@ -1,11 +1,19 @@
 import { createCorsair } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import {
 	teamworkdeskEndpointInputSchemas as inputs,
 	teamworkdesk,
 } from './index';
 import { baseOf } from './site';
 
+jest.mock('corsair/http', () => {
+	const http =
+		jest.requireActual<typeof import('corsair/http')>('corsair/http');
+	return { ...http, resolveFileInput: jest.fn(http.resolveFileInput) };
+});
+const fetched = jest.mocked(resolveFileInput);
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
 	mock.mockReset().mockRejectedValue(new Error('offline'));
@@ -346,32 +354,93 @@ test('a change is done only when the answer names the record', async () => {
 });
 
 test('a file kept elsewhere is read without the key', async () => {
-	mock
-		.mockResolvedValueOnce(
-			new Response(null, {
-				status: 302,
-				headers: { Location: 'https://files.example/a.pdf?sig=1' },
-			}),
-		)
-		.mockResolvedValueOnce(
-			new Response('Hello', { headers: { 'Content-Type': 'application/pdf' } }),
+	const place = 'https://files.example/a.pdf?sig=private';
+	const moved = (location?: string) =>
+		mock.mockImplementation(
+			async () =>
+				new Response(null, {
+					status: 302,
+					headers: location ? { Location: location } : {},
+				}),
 		);
-	await api.tickets.downloadFile({ ticketId: 1, fileId: 2 });
-	expect(String(mock.mock.calls[1]![0])).toBe(
-		'https://files.example/a.pdf?sig=1',
+	const get = () => api.tickets.downloadFile({ ticketId: 1, fileId: 2 });
+	moved(place);
+	const bytes = Buffer.from('Hello');
+	fetched.mockResolvedValueOnce({
+		bytes,
+		filename: 'a.pdf',
+		contentType: 'application/pdf',
+		file: new File([bytes], 'a.pdf'),
+	});
+	await expect(get()).resolves.toMatchObject({
+		byteLength: 5,
+		contentType: 'application/pdf',
+		filename: 'a.pdf',
+	});
+	// Corsair's own download: it takes the address alone, and only a public one.
+	expect(fetched).toHaveBeenLastCalledWith(
+		{ url: place },
+		{ httpsOnly: true, maxBytes: expect.any(Number) },
 	);
-	expect(
-		new Headers(mock.mock.calls[1]![1]?.headers).has('Authorization'),
-	).toBe(false);
-	mock.mockResolvedValueOnce(
-		new Response(null, {
-			status: 302,
-			headers: { Location: 'http://files.example/a.pdf' },
-		}),
+	fetched.mockRejectedValueOnce(new Error('private'));
+	const failed = get();
+	await expect(failed).rejects.toThrow(
+		'could not be read from where it is kept',
 	);
-	await expect(
-		api.tickets.downloadFile({ ticketId: 1, fileId: 2 }),
-	).rejects.toThrow('without an address');
+	await expect(failed).rejects.not.toThrow('private');
+	for (const location of [undefined, 'http://files.example/a.pdf', '/local']) {
+		moved(location);
+		await expect(get()).rejects.toThrow('without an address');
+	}
+	moved('https://127.0.0.1/a.pdf');
+	await expect(get()).rejects.toThrow(
+		'could not be read from where it is kept',
+	);
+});
+
+test('an id is a number, so no word reaches the calls for many records', async () => {
+	// DELETE /tickets/delete.json deletes what a filter matches, and /tickets/emptytrash.json empties the trash.
+	const words = [
+		'delete',
+		'update',
+		'restore',
+		'emptytrash',
+		'triggerapply',
+		'reorder',
+		'draft',
+		'merge',
+		'0',
+		'-1',
+		'1.5',
+		'1e3',
+		'01',
+		'9'.repeat(16),
+	];
+	let checked = 0;
+	for (const [id, { path }] of Object.entries(routes))
+		for (const [, name] of path.matchAll(/\{(\w+)\}/g)) {
+			const shape = inputs[id as keyof typeof inputs] as unknown as {
+				shape: Record<
+					string,
+					{ safeParse(value: unknown): { success: boolean } }
+				>;
+			};
+			for (const word of words)
+				expect([
+					id,
+					name,
+					word,
+					shape.shape[name!]!.safeParse(word).success,
+				]).toEqual([id, name, word, false]);
+			for (const number of [7, '7'])
+				expect(shape.shape[name!]!.safeParse(number).success).toBe(true);
+			checked++;
+		}
+	expect(checked).toBeGreaterThan(70);
+	await expect(api.tickets.delete({ ticketId: 'delete' })).rejects.toThrow(
+		'Give the number of the record',
+	);
+	expect(mock).not.toHaveBeenCalled();
 });
 
 test('the key goes only to a site of Teamwork', () => {

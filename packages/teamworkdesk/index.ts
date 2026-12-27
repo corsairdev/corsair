@@ -125,10 +125,12 @@ export function teamworkdesk<const T extends TeamworkDeskPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			const stored = {
-				key: await storedValue(() => ctx.keys?.get_api_key?.()),
-				site: await storedValue(() => ctx.keys?.get_site_name?.()),
-			};
+			// Asked for together, so they come from one read of the account and belong to each other.
+			const values = await Promise.all([
+				storedValue(() => ctx.keys?.get_api_key?.()),
+				storedValue(() => ctx.keys?.get_site_name?.()),
+			]);
+			const stored = { key: values[0], site: values[1] };
 			// Stored values and options are never mixed: options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { key, site } = inline ? options : stored;
