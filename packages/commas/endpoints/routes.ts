@@ -45,9 +45,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/public-api/checkout-sessions/embedded/{checkoutSessionId}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add or change values on an embedded checkout session. Names you leave out stay. allowed_payment_methods takes the place of the list there.',
+			'Add or change values on an embedded checkout session. One secret can stand in a whole website, so the change counts at once for every checkout and product that uses it. Names you leave out stay. allowed_payment_methods takes the place of the list there: with only crypto in it, nobody can pay by card any more.',
 	},
 	'customers.list': {
 		method: 'GET',
@@ -72,7 +72,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Charge a saved payment method now, without a checkout page. You give cents and the reply has dollars. Commas must have turned on manual rebilling for you, and the customer needs an earlier paid purchase and an authorized subscription. "No authorized subscription" is about that, not about a wrong id.',
+			'Charge a saved payment method now, without a checkout page. You give cents and the reply has dollars. Commas must have turned on manual rebilling for you, and the customer needs an earlier paid purchase and an authorized subscription. "No authorized subscription" is about that, not about a wrong id. Only the status succeeded means paid: a bank payment can still be under way, and the reply then says so in note.',
 	},
 	'subscriptions.list': {
 		method: 'GET',
@@ -183,7 +183,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a discount code. Send every value, because this is a full replacement. discountCodes.get shows them under other names: type is discount_type here, and services have ids in letters where service_ids takes numbers.',
+			'Replace a discount code. Send every value, because this is a full replacement: what is missing is gone. discountCodes.get shows them under other names: type is discount_type here, and services have ids in letters where service_ids takes numbers.',
 	},
 	'discountCodes.delete': {
 		method: 'DELETE',
@@ -292,7 +292,7 @@ export const routes = {
 		query: ['product_id', 'customer_id', 'page', 'per_page'],
 		riskLevel: 'read',
 		description:
-			'List payments over all products, with fee and payout in dollars.',
+			'List payments over all products, with fee and payout in dollars. The id here is a number, and transactions.get and transactions.refund may not find a payment by it. The order ID (ORD-...) or the id in letters works: paymentId of the event payment.succeeded.',
 	},
 	'transactions.refund': {
 		method: 'POST',
@@ -309,7 +309,7 @@ export const routes = {
 		path: '/public-api/webhook-subscriptions',
 		riskLevel: 'read',
 		description:
-			'List webhooks with their events. Of each address only the server is shown.',
+			'List webhooks with their events. Of each address only the server is shown, so to make one again the whole address has to come from the person.',
 	},
 	'webhooks.create': {
 		method: 'POST',

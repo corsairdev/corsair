@@ -36,12 +36,17 @@ overviewNote: 'In Commas, open Account, then API Keys, and create a key. A new k
 
 
   An invoice is emailed when it is created. Charges, refunds, upgrades and cancellations happen at once. Charges
-  and refunds take an idempotency_key: keep it when you try again, and a repeat within 10 minutes is refused instead
-  of paid twice.
+  and refunds take an idempotency_key: keep it when you try again, and a repeat within 10 minutes is refused. After
+  10 minutes the same key charges or refunds again, so look at transactions.list first. A charge is paid only when
+  its status is succeeded.
 
 
-  Lists give 10 results unless you ask for more. Raise page while pagination.has_more is true. Products and discount
-  codes give total instead, and invoices use limit and offset.
+  Lists show a payment by a number, and transactions.get and transactions.refund may not find it by that. They ask
+  for the order ID (ORD-...) or the id in letters: paymentId of the event payment.succeeded.
+
+
+  Ask for as many results as you need with per_page. Raise page while pagination.has_more is true. Products and
+  discount codes give total instead, and invoices use limit and offset.
 
 
   Commas sends each event once and never again, so compare with transactions.list after an outage. Invoices do not
@@ -165,15 +170,17 @@ apiExamples:
     args:
       discountCodeId: z41y
       code: SUMMER20
+      description: 20% off for new subscribers
       discount_type: percentage
       value: 20
       duration: once
+      expiry: '2027-12-31'
       limited_redemptions: true
       one_time: true
       service_ids:
       - 101
       usable_number: 200
-      expiry: '2027-12-31'
+      expiry_time: '18:00'
   discountCodes.delete:
     args:
       discountCodeId: z41y

@@ -15,12 +15,6 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The reference leaves these open: custom checkout fields, refunds and values of the seller.
 const open = z.json();
-// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
-const done = z.union([
-	z.record(z.string(), z.json()),
-	z.array(z.json()),
-	z.literal(true),
-]);
 // Names and values the seller chose.
 const map = z.record(z.string(), z.json());
 
@@ -30,6 +24,7 @@ const numberId = z.union(
 	{ error: 'Give the number, not the id in letters' },
 );
 const day = z.iso.date({ error: 'Give a day such as 2026-09-01' });
+const clock = z.iso.time({ precision: -1, error: 'Give a time such as 18:00' });
 const webAddress = z.url({ protocol: /^https?$/ });
 const hookAddress = z.url({
 	protocol: /^https$/,
@@ -318,7 +313,7 @@ export const commasEndpointInputSchemas = {
 			expiration_date: day
 				.optional()
 				.describe(
-					'Last day the link takes payments, such as 2027-06-30. Left out, it works until you delete it.',
+					'Day on which the link stops taking payments, such as 2027-07-01. Commas does not give the hour, and the link may already be closed on that day, so give the day after the last one you want. Left out, it works until you delete it.',
 				),
 			success_url: webAddress
 				.optional()
@@ -350,7 +345,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'checkoutSessions.createEmbedded': z.strictObject({
 		metadata: metadata
@@ -385,7 +382,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'customers.listPaymentMethods': z.strictObject({
 		customerId: numberId.describe(
@@ -412,7 +411,7 @@ export const commasEndpointInputSchemas = {
 				'Use letters, digits and signs without spaces',
 			)
 			.describe(
-				'Any text that is new for each charge. A repeat with the same text within 10 minutes is refused instead of done twice.',
+				'Any text that is new for each charge. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text charges again, so look at transactions.list first.',
 			),
 	}),
 	'subscriptions.list': z.strictObject({
@@ -433,7 +432,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'subscriptions.listForSession': z.strictObject({
 		checkoutSessionId: segment.describe(
@@ -446,7 +447,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'subscriptions.listForProduct': z.strictObject({
 		productId: numberId.describe(
@@ -459,7 +462,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'subscriptions.cancel': z.strictObject({
 		checkoutSessionId: segment.describe(
@@ -800,6 +805,11 @@ export const commasEndpointInputSchemas = {
 				.optional()
 				.describe('Number of months. Needed for multiple_months.'),
 			expiry: day.optional().describe('Day the code ends, such as 2027-08-31.'),
+			expiry_time: clock
+				.optional()
+				.describe(
+					'Time of that day at which it ends, such as 18:00. Left out, it can be 00:00, the start of the day.',
+				),
 			limited_redemptions: z
 				.boolean()
 				.optional()
@@ -838,6 +848,10 @@ export const commasEndpointInputSchemas = {
 				Boolean(value.limited_redemptions) ===
 				(value.usable_number !== undefined),
 			'limited_redemptions true and usable_number go together',
+		)
+		.refine(
+			(value) => value.expiry_time === undefined || Boolean(value.expiry),
+			'expiry_time needs expiry',
 		),
 	'discountCodes.get': z.strictObject({
 		discountCodeId: segment.describe(
@@ -856,11 +870,8 @@ export const commasEndpointInputSchemas = {
 				.describe('What buyers type in, such as SUMMER20.'),
 			description: z
 				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Note for yourself. This replaces the code, so leaving it out can clear it.',
-				),
+				.nullable()
+				.describe('Note for yourself, or null for none.'),
 			discount_type: z
 				.enum(['percentage', 'cash'])
 				.describe('percentage, or cash for a fixed amount.'),
@@ -882,9 +893,14 @@ export const commasEndpointInputSchemas = {
 				.optional()
 				.describe('Number of months. Needed for multiple_months.'),
 			expiry: day
+				.nullable()
+				.describe(
+					'Day the code ends, such as 2027-12-31, or null for no end. discountCodes.get shows the present one.',
+				),
+			expiry_time: clock
 				.optional()
 				.describe(
-					'Day the code ends, such as 2027-12-31. This replaces the code, so leaving it out can remove the end date.',
+					'Time of that day at which it ends, such as 18:00. discountCodes.get shows the present one. Left out, it can become 00:00, the start of the day.',
 				),
 			limited_redemptions: z
 				.boolean()
@@ -922,6 +938,10 @@ export const commasEndpointInputSchemas = {
 				Boolean(value.limited_redemptions) ===
 				(value.usable_number !== undefined),
 			'limited_redemptions true and usable_number go together',
+		)
+		.refine(
+			(value) => value.expiry_time === undefined || Boolean(value.expiry),
+			'expiry_time needs expiry',
 		),
 	'discountCodes.delete': z.strictObject({
 		discountCodeId: segment.describe(
@@ -936,7 +956,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'products.create': z
 		.strictObject({
@@ -1025,7 +1047,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'invoices.list': z.strictObject({
 		status: z
@@ -1135,23 +1159,6 @@ export const commasEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Taxes to add.'),
-			discount: z
-				.strictObject({
-					type: z
-						.enum(['percentage', 'fixed'])
-						.describe('percentage or fixed.'),
-					value: z
-						.number()
-						.int()
-						.min(0)
-						.describe(
-							'Commas gives the unit for taxes only: a percentage times 100, a fixed amount in cents.',
-						),
-				})
-				.optional()
-				.describe(
-					'Discount on the subtotal, at most the subtotal. Check discountAmount in the reply.',
-				),
 		})
 		.refine(
 			(value) =>
@@ -1197,7 +1204,9 @@ export const commasEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Results per page, at most 100. Without it Commas gives 10.'),
+			.describe(
+				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+			),
 	}),
 	'transactions.refund': z.strictObject({
 		transactionId: segment.describe(
@@ -1222,7 +1231,7 @@ export const commasEndpointInputSchemas = {
 				'Use letters, digits and signs without spaces',
 			)
 			.describe(
-				'Any text that is new for each refund. A repeat with the same text within 10 minutes is refused instead of done twice.',
+				'Any text that is new for each refund. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text refunds again, so look at transactions.list first.',
 			),
 	}),
 	'webhooks.list': z.strictObject({}),
@@ -1355,7 +1364,12 @@ export const commasEndpointOutputSchemas = {
 			status: text.nullish(),
 			created_at: text.nullish(),
 		}),
-	),
+	).extend({
+		note: z
+			.string()
+			.optional()
+			.describe('Set by the plugin while the charge is not paid.'),
+	}),
 	'subscriptions.list': reply(
 		z.looseObject({
 			subscribers: z.array(

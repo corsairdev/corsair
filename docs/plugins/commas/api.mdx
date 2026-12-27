@@ -37,7 +37,7 @@ await corsair.commas.api.checkoutSessions.create({
 | `subscription` | `object` | No | Needed for the type subscription. |
 | `discount_code` | `string` | No | A discount code to apply at checkout. |
 | `metadata` | `object` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
-| `expiration_date` | `string` | No | Last day the link takes payments, such as 2027-06-30. Left out, it works until you delete it. |
+| `expiration_date` | `string` | No | Day on which the link stops taking payments, such as 2027-07-01. Commas does not give the hour, and the link may already be closed on that day, so give the day after the last one you want. Left out, it works until you delete it. |
 | `success_url` | `string` | No | Where buyers go after paying. |
 
 <AccordionGroup>
@@ -271,7 +271,7 @@ await corsair.commas.api.checkoutSessions.listTransactions({ checkoutSessionId: 
 |------|------|----------|-------------|
 | `checkoutSessionId` | `string \| number` | Yes | The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -347,9 +347,9 @@ await corsair.commas.api.checkoutSessions.listTransactions({ checkoutSessionId: 
 
 `checkoutSessions.updateEmbedded`
 
-Add or change values on an embedded checkout session. Names you leave out stay. allowed_payment_methods takes the place of the list there.
+Add or change values on an embedded checkout session. One secret can stand in a whole website, so the change counts at once for every checkout and product that uses it. Names you leave out stay. allowed_payment_methods takes the place of the list there: with only crypto in it, nobody can pay by card any more.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.commas.api.checkoutSessions.updateEmbedded({
@@ -414,7 +414,7 @@ await corsair.commas.api.checkoutSessions.updateEmbedded({
 
 `customers.charge`
 
-Charge a saved payment method now, without a checkout page. You give cents and the reply has dollars. Commas must have turned on manual rebilling for you, and the customer needs an earlier paid purchase and an authorized subscription. "No authorized subscription" is about that, not about a wrong id.
+Charge a saved payment method now, without a checkout page. You give cents and the reply has dollars. Commas must have turned on manual rebilling for you, and the customer needs an earlier paid purchase and an authorized subscription. "No authorized subscription" is about that, not about a wrong id. Only the status succeeded means paid: a bank payment can still be under way, and the reply then says so in note.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -436,7 +436,7 @@ await corsair.commas.api.customers.charge({
 | `payment_method_id` | `string \| number` | Yes | The id of a saved payment method, from customers.listPaymentMethods. |
 | `amount_cents` | `number` | Yes | Amount to charge in cents: 1999 is $19.99. |
 | `description` | `string` | Yes | What the charge is for. |
-| `idempotency_key` | `string` | Yes | Any text that is new for each charge. A repeat with the same text within 10 minutes is refused instead of done twice. |
+| `idempotency_key` | `string` | Yes | Any text that is new for each charge. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text charges again, so look at transactions.list first. |
 
 
 
@@ -448,6 +448,7 @@ await corsair.commas.api.customers.charge({
 | `message` | `string \| null` | No | — |
 | `data` | `object` | Yes | — |
 | `request_id` | `string \| null` | No | — |
+| `note` | `string` | No | Set by the plugin while the charge is not paid. |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -485,7 +486,7 @@ await corsair.commas.api.customers.list({});
 |------|------|----------|-------------|
 | `search` | `string` | No | Part of a name, an email or a phone number. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -618,6 +619,7 @@ await corsair.commas.api.discountCodes.create({
 | `duration` | `once \| forever \| multiple_months` | Yes | once is the first payment, forever every payment, multiple_months the number of months in no_of_months. |
 | `no_of_months` | `number` | No | Number of months. Needed for multiple_months. |
 | `expiry` | `string` | No | Day the code ends, such as 2027-08-31. |
+| `expiry_time` | `string` | No | Time of that day at which it ends, such as 18:00. Left out, it can be 00:00, the start of the day. |
 | `limited_redemptions` | `boolean` | No | Set a limit on how often the code can be used. Give usable_number too. |
 | `usable_number` | `number` | No | How often the code can be used in total. |
 | `one_time` | `boolean` | No | Each customer can use the code once. |
@@ -852,7 +854,7 @@ await corsair.commas.api.discountCodes.list({});
 
 `discountCodes.update`
 
-Replace a discount code. Send every value, because this is a full replacement. discountCodes.get shows them under other names: type is discount_type here, and services have ids in letters where service_ids takes numbers.
+Replace a discount code. Send every value, because this is a full replacement: what is missing is gone. discountCodes.get shows them under other names: type is discount_type here, and services have ids in letters where service_ids takes numbers.
 
 **Risk:** `destructive`
 
@@ -860,14 +862,16 @@ Replace a discount code. Send every value, because this is a full replacement. d
 await corsair.commas.api.discountCodes.update({
 	discountCodeId: 'z41y',
 	code: 'SUMMER20',
+	description: '20% off for new subscribers',
 	discount_type: 'percentage',
 	value: 20,
 	duration: 'once',
+	expiry: '2027-12-31',
 	limited_redemptions: true,
 	one_time: true,
 	service_ids: [101],
 	usable_number: 200,
-	expiry: '2027-12-31',
+	expiry_time: '18:00',
 });
 ```
 
@@ -877,12 +881,13 @@ await corsair.commas.api.discountCodes.update({
 |------|------|----------|-------------|
 | `discountCodeId` | `string \| number` | Yes | The id in letters and digits that discountCodes.list gives, such as z41y. |
 | `code` | `string` | Yes | What buyers type in, such as SUMMER20. |
-| `description` | `string` | No | Note for yourself. This replaces the code, so leaving it out can clear it. |
+| `description` | `string \| null` | Yes | Note for yourself, or null for none. |
 | `discount_type` | `percentage \| cash` | Yes | percentage, or cash for a fixed amount. |
 | `value` | `number` | Yes | For percentage 20 is 20% off. For cash the amount in dollars, not cents: 5 is $5.00 off. |
 | `duration` | `once \| forever \| multiple_months` | Yes | once is the first payment, forever every payment, multiple_months the number of months in no_of_months. |
 | `no_of_months` | `number` | No | Number of months. Needed for multiple_months. |
-| `expiry` | `string` | No | Day the code ends, such as 2027-12-31. This replaces the code, so leaving it out can remove the end date. |
+| `expiry` | `string \| null` | Yes | Day the code ends, such as 2027-12-31, or null for no end. discountCodes.get shows the present one. |
+| `expiry_time` | `string` | No | Time of that day at which it ends, such as 18:00. discountCodes.get shows the present one. Left out, it can become 00:00, the start of the day. |
 | `limited_redemptions` | `boolean` | Yes | Whether there is a limit on how often the code can be used. Give usable_number with true. |
 | `usable_number` | `number` | No | How often the code can be used in total. |
 | `one_time` | `boolean` | Yes | Whether each customer can use the code only once. |
@@ -972,7 +977,6 @@ await corsair.commas.api.invoices.create({
 | `ccEmail` | `string` | No | Send a copy of the email to this address. |
 | `bccEmail` | `string` | No | Send a hidden copy to this address. |
 | `taxes` | `object[]` | No | Taxes to add. |
-| `discount` | `object` | No | Discount on the subtotal, at most the subtotal. Check discountAmount in the reply. |
 
 <AccordionGroup>
 <Accordion title="newInvoiceRecipient full type">
@@ -1005,16 +1009,6 @@ await corsair.commas.api.invoices.create({
   type: percentage | fixed,
   value: number
 }[]
-```
-</Accordion>
-
-<Accordion title="discount full type">
-
-```text
-{
-  type: percentage | fixed,
-  value: number
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1514,7 +1508,7 @@ await corsair.commas.api.products.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -1572,7 +1566,7 @@ await corsair.commas.api.products.listTransactions({ productId: 1023864 });
 |------|------|----------|-------------|
 | `productId` | `number \| string` | Yes | The product as a number. products.list gives an id in letters: checkoutSessions.get with that id shows the number as product.id. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -1889,7 +1883,7 @@ await corsair.commas.api.subscriptions.list({});
 | `product_id` | `string \| number` | No | Only subscribers of this product: the id in letters from products.list. |
 | `customer_id` | `number \| string` | No | Only this customer: the number customers.list gives as id. The id in letters does not match anyone here. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -1971,7 +1965,7 @@ await corsair.commas.api.subscriptions.listForProduct({ productId: 1023864 });
 |------|------|----------|-------------|
 | `productId` | `number \| string` | Yes | The product as a number. products.list gives an id in letters: checkoutSessions.get with that id shows the number as product.id. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -2035,7 +2029,7 @@ await corsair.commas.api.subscriptions.listForSession({ checkoutSessionId: 'NLxj
 |------|------|----------|-------------|
 | `checkoutSessionId` | `string \| number` | Yes | The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -2414,7 +2408,7 @@ await corsair.commas.api.transactions.get({ transactionId: 'pX9vQ' });
 
 `transactions.list`
 
-List payments over all products, with fee and payout in dollars.
+List payments over all products, with fee and payout in dollars. The id here is a number, and transactions.get and transactions.refund may not find a payment by it. The order ID (ORD-...) or the id in letters works: paymentId of the event payment.succeeded.
 
 **Risk:** `read`
 
@@ -2429,7 +2423,7 @@ await corsair.commas.api.transactions.list({});
 | `product_id` | `string \| number` | No | Only this product: its id in letters from products.list. |
 | `customer_id` | `number \| string` | No | Only this customer: the number customers.list gives as id. Commas lists everyone when it does not know the number, so the customer is looked up first, which needs the customers permission. |
 | `page` | `number` | No | Page number, from 1. |
-| `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true. |
 
 
 
@@ -2525,7 +2519,7 @@ await corsair.commas.api.transactions.refund({
 | `transactionId` | `string \| number` | Yes | The id in letters and digits, such as pX9vQ, or the order ID from an event, such as ORD-8F3K-2MQ9-X7LP. The number that lists give as id also works when Commas finds the same transaction by it, which is checked first. |
 | `amount_cents` | `number` | Yes | Amount to give back in cents: 2500 is $25.00. For a full refund give all that is left. |
 | `reason` | `string` | Yes | Why, in 3 to 255 characters. The customer may see it. |
-| `idempotency_key` | `string` | Yes | Any text that is new for each refund. A repeat with the same text within 10 minutes is refused instead of done twice. |
+| `idempotency_key` | `string` | Yes | Any text that is new for each refund. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text refunds again, so look at transactions.list first. |
 
 
 
@@ -2654,7 +2648,7 @@ await corsair.commas.api.webhooks.delete({ webhookSubscriptionId: '184' });
 
 `webhooks.list`
 
-List webhooks with their events. Of each address only the server is shown.
+List webhooks with their events. Of each address only the server is shown, so to make one again the whole address has to come from the person.
 
 **Risk:** `read`
 

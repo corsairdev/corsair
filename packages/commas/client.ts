@@ -1,4 +1,5 @@
-import { hidden } from './address';
+import { ApiError } from 'corsair/http';
+import { hidden, refuseExample, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Target } from './transport';
 import { run } from './transport';
@@ -81,12 +82,15 @@ const problem =
 		};
 	};
 
-/** The address of a webhook can hold a key of the system it goes to. */
+/** The address of a webhook can hold a key of the system it goes to. The signing secret is shown only when the webhook is made. */
 // Replies have passed no schema yet, so anything can come in.
-function masked(reply: unknown) {
+function masked(reply: unknown, created = false) {
 	const { data } = Object(reply);
-	for (const row of [data].flat())
+	for (const row of [data].flat()) {
 		if (Object(row).webhook_url) row.webhook_url = hidden(row.webhook_url);
+		if (!created && Object(row).secret_key !== undefined)
+			row.secret_key = undefined;
+	}
 	return reply;
 }
 
@@ -112,15 +116,21 @@ export async function request(resolved: string, id: Id, args: Loose) {
  */
 async function found(resolved: string, args: Loose) {
 	const { transactionId } = args;
-	const reply = await request(resolved, 'transactions.get', { transactionId });
-	const { id } = Object(Object(reply).data);
-	if (
-		/^\d+$/.test(String(transactionId)) &&
-		String(id) !== String(transactionId)
-	)
-		throw new Error(
-			'Commas does not find this payment by its number. Nothing was changed. Give the order ID (ORD-...) or the id in letters.',
+	const number = /^\d+$/.test(String(transactionId));
+	const missed = () =>
+		new Error(
+			'Commas does not find this payment by its number, which does not mean that there is none. Nothing was changed. Give the order ID (ORD-...) or the id in letters: paymentId of the event payment.succeeded.',
 		);
+	// Anything can be thrown; only a "not found" for a number is explained here.
+	const reply = await request(resolved, 'transactions.get', {
+		transactionId,
+	}).catch((error: unknown) => {
+		throw number && error instanceof ApiError && error.status === 404
+			? missed()
+			: error;
+	});
+	if (number && String(Object(Object(reply).data).id) !== String(transactionId))
+		throw missed();
 	return reply;
 }
 
@@ -132,33 +142,77 @@ const same = (value: unknown) =>
 
 /**
  * Commas drops a customer it does not know from the search and lists everyone, with a good status. So the
- * customer is looked up first, and each payment has to be theirs. The lists show another id for a buyer,
- * which leaves the email to compare.
+ * customer is looked up first, and each row has to be theirs. The lists show another id for a buyer, which
+ * leaves the email to compare. The product is compared as well.
  */
-async function ofCustomer(resolved: string, args: Loose) {
-	const known = await request(resolved, 'customers.listPaymentMethods', {
-		customerId: args.customer_id,
-	});
+async function narrowed(
+	resolved: string,
+	id: 'transactions.list' | 'subscriptions.list',
+	args: Loose,
+) {
+	const { customer_id, product_id } = args;
+	const known =
+		customer_id === undefined
+			? undefined
+			: await request(resolved, 'customers.listPaymentMethods', {
+					customerId: customer_id,
+				});
 	const email = same(Object(Object(Object(known).data).customer).email);
-	const reply = await request(resolved, 'transactions.list', args);
-	const { transactions } = Object(Object(reply).data);
-	for (const row of [transactions ?? []].flat())
-		if (!email || same(Object(Object(row).fan).email) !== email)
+	const reply = await request(resolved, id, args);
+	const { transactions, subscribers } = Object(Object(reply).data);
+	for (const row of [transactions ?? subscribers ?? []].flat()) {
+		const { fan, customer, product, service } = Object(row);
+		if (known && (!email || same(Object(fan ?? customer).email) !== email))
 			throw new Error(
-				'Commas listed payments of other customers too, so this search was not used. Take customer_id from customers.list, or read the payments without it.',
+				`Commas ${id}: the answer has other customers in it too, so this search was not used. Take customer_id from customers.list, or read the list without it.`,
 			);
+		if (
+			product_id !== undefined &&
+			String(Object(product ?? service).id) !== String(product_id)
+		)
+			throw new Error(
+				`Commas ${id}: the answer has other products in it too, so this search was not used. Take product_id, the id in letters, from products.list, or read the list without it.`,
+			);
+	}
 	return reply;
+}
+
+/** A charge is paid when its status is "succeeded". A bank payment can be accepted and still be under way. */
+// Replies have passed no schema yet, so anything can come in.
+function charged(reply: unknown) {
+	const status = String(Object(Object(reply).data).status ?? '');
+	if (!Object(Object(reply).data).charge_id || /^succeeded$/i.test(status))
+		return reply;
+	if (/^(fail|declin|cancel|reject|refus|expir|error|void)/i.test(status))
+		throw new Error(
+			'Commas customers.charge: the charge failed, so nothing was paid. Look at transactions.list before you try again.',
+		);
+	return {
+		...Object(reply),
+		note: 'Not paid yet: the charge is still in progress. Do not charge again. transactions.list shows it once it is paid.',
+	};
 }
 
 /** Sends one operation with an API key. */
 export async function send(resolved: string, id: Id, args: Loose) {
+	if (id === 'webhooks.create') {
+		refuseHidden(args.webhook_url);
+		refuseExample(args.webhook_url);
+	}
+	if (id === 'invoices.create')
+		refuseExample(
+			Object(args.newInvoiceRecipient).email,
+			args.ccEmail,
+			args.bccEmail,
+		);
 	if (id === 'transactions.get') return found(resolved, args);
 	if (id === 'transactions.refund' && /^\d+$/.test(String(args.transactionId)))
 		await found(resolved, args);
-	if (id === 'transactions.list' && args.customer_id !== undefined)
-		return ofCustomer(resolved, args);
+	if (id === 'transactions.list' || id === 'subscriptions.list')
+		return narrowed(resolved, id, args);
 	const reply = await request(resolved, id, args);
+	if (id === 'customers.charge') return charged(reply);
 	return id.startsWith('webhooks.') || id === 'checkoutSessions.get'
-		? masked(reply)
+		? masked(reply, id === 'webhooks.create')
 		: reply;
 }

@@ -294,13 +294,29 @@ describe('setup', () => {
 		});
 	});
 
-	test('removes a webhook only while it is at our address', async () => {
+	test('removes every webhook at our address and no other', async () => {
 		const drop = (vendorId: string) =>
 			contract.unsubscribe!(ctx, { vendorId } as never);
-		await drop(`183 ${target}`);
 		await drop('184 https://elsewhere.example');
-		expect(sent).toEqual(['GET', 'GET']);
-		await drop(`184 ${target}`);
-		expect(sent.at(-1)).toBe('DELETE 184');
+		expect(sent).toEqual(['GET']);
+		// An earlier setup could not remove 184, and 185 is the one that was saved.
+		hooks.push({ id: '185', webhook_url: target });
+		await drop(`185 ${target}`);
+		expect(sent.slice(-2).sort()).toEqual(['DELETE 184', 'DELETE 185']);
+		expect(hooks.map(({ id }) => id)).toEqual(['183']);
+	});
+
+	test('says so when one of them could not be removed, after trying all', async () => {
+		hooks.push({ id: '185', webhook_url: target });
+		const usual = mock.getMockImplementation()!;
+		mock.mockImplementation(async (address, init) =>
+			init?.method === 'DELETE' && String(address).endsWith('184')
+				? Response.json({ status: 'error' }, { status: 500 })
+				: usual(address, init),
+		);
+		await expect(
+			contract.unsubscribe!(ctx, { vendorId: `185 ${target}` } as never),
+		).rejects.toMatchObject({ status: 500 });
+		expect(hooks.map(({ id }) => id)).toEqual(['183', '184']);
 	});
 });

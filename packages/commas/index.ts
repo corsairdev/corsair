@@ -126,7 +126,8 @@ export function commas<const T extends CommasPluginOptions>(
 			};
 			// Stored values and options are never mixed: options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
-			const { key, environment } = inline ? options : stored;
+			const { key, environment: given } = inline ? options : stored;
+			const environment = given?.trim();
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('commas', 'api_key');
 			if (environment && /[^!-~]/.test(environment))

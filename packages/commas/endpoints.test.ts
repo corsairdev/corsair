@@ -205,6 +205,30 @@ it('refuses a list reply without its list', async () => {
 	expect(mock).toHaveBeenCalledTimes(lists.length);
 });
 
+it('takes no message, refusal in words or error code for a finished change', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of [
+			{ message: 'Not saved' },
+			{ message: 'Not saved', request_id: 'r1' },
+			{ status: 'rejected' },
+			{ status: 'declined', message: 'Not saved' },
+			{ code: 400, message: 'Not saved' },
+			{ status: 422 },
+		]) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			expect(error.message).toContain('Check the outcome before retrying.');
+			expect(error.message).not.toContain('Not saved');
+		}
+});
+
 it('does not take a bare false, 0 or word for a finished change', async () => {
 	const changes = wire.filter(
 		(c) =>

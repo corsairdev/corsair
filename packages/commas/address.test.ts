@@ -1,7 +1,8 @@
-import { hidden } from './address';
+import { hidden, refuseExample, refuseHidden } from './address';
 
 test.each([
 	['https://bob:pw123@host.example/hook', 'https://host.example/[set]'],
+	['https://bob:pw@123@host.example/hook', 'https://host.example/[set]'],
 	['https://bob:pw@12/3@host.example/hook', 'https://0.0.0.12/[set]'],
 	['https://host.example/hook/s3cr3t', 'https://host.example/[set]'],
 	['https://host.example/?token=s3cr3t', 'https://host.example/[set]'],
@@ -16,4 +17,38 @@ test.each([
 	[null, null],
 ])('shows %s as %s', (saved, shown) => {
 	expect(hidden(saved)).toBe(shown);
+});
+
+test('refuses to save the mark, also encoded', () => {
+	for (const value of [
+		'https://host.example/[set]',
+		'https://a.example/%5Bset%5D',
+		'https://a.example/%255Bset%255D',
+	])
+		expect(() => refuseHidden(value)).toThrow('Give the whole value');
+	expect(() =>
+		refuseHidden(undefined, 'https://host.example/hook'),
+	).not.toThrow();
+});
+
+test('refuses what stands in the examples', () => {
+	for (const value of [
+		'https://example.com/hook',
+		'https://hooks.example.org',
+		'https://EXAMPLE.com./a',
+		'jane@example.com',
+		'https://bob:pw@example.net/x',
+	])
+		expect(() => refuseExample(value)).toThrow('only for examples');
+	expect(() => refuseExample('use-a-long-random-text')).toThrow(
+		'Take one of your own',
+	);
+	for (const value of [
+		undefined,
+		'https://hooks.acme.test/example.com',
+		'https://myexample.com',
+		'jane@acme.test',
+		'example',
+	])
+		expect(() => refuseExample(value)).not.toThrow();
 });

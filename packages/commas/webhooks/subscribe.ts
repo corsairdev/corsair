@@ -68,9 +68,13 @@ export const subscriber = (events: string[]) => ({
 		return { vendorId: `${made.id} ${target}`, secret: made.secret_key };
 	},
 	async unsubscribe(ctx: Context, { vendorId }: { vendorId: string }) {
-		const [saved, target] = vendorId.split(' ');
-		if (!saved || !target) return;
-		for (const row of await at(ctx, target))
-			if (row.id === saved) await remove(ctx, saved);
+		const target = vendorId.split(' ')[1];
+		if (!target) return;
+		// Every webhook at our address goes, also one that an earlier setup could not remove.
+		const done = await Promise.allSettled(
+			(await at(ctx, target)).map((row) => remove(ctx, row.id)),
+		);
+		const failed = done.find((one) => one.status === 'rejected');
+		if (failed) throw failed.reason;
 	},
 });

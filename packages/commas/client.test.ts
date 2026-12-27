@@ -100,11 +100,21 @@ test('a payment given by number is refunded only when Commas finds the same one'
 		'/public-api/transactions/919049',
 		'/public-api/checkout-sessions/transactions/919049/refund',
 	]);
+	// "Not found" for a number says where the other id comes from, not that there is no payment.
+	for (const call of [
+		() => api.transactions.refund({ ...refund, transactionId: '7' }),
+		() => api.transactions.get({ transactionId: 7 }),
+	]) {
+		mock.mockResolvedValueOnce(no('not found', 404));
+		const text = await words(call());
+		expect(text).toContain('does not mean that there is none');
+		expect(text).toContain('paymentId of the event');
+	}
+	expect(mock).toHaveBeenCalledTimes(5);
 	mock.mockResolvedValueOnce(no('not found', 404));
 	await expect(
-		api.transactions.refund({ ...refund, transactionId: '7' }),
+		api.transactions.get({ transactionId: 'ORD-8F3K' }),
 	).rejects.toMatchObject({ status: 404 });
-	expect(mock).toHaveBeenCalledTimes(4);
 	mock.mockResolvedValueOnce(row(5));
 	await expect(
 		api.transactions.get({ transactionId: '919049' }),
@@ -152,7 +162,7 @@ test('payments of one customer are checked against that customer', async () => {
 		mock.mockResolvedValueOnce(jane()).mockResolvedValueOnce(list(other));
 		expect(
 			await words(api.transactions.list({ customer_id: 102482, per_page: 1 })),
-		).toContain('payments of other customers');
+		).toContain('other customers in it');
 	}
 	mock.mockClear();
 	mock.mockResolvedValueOnce(no('Customer not found', 404));
@@ -162,6 +172,133 @@ test('payments of one customer are checked against that customer', async () => {
 	expect(mock).toHaveBeenCalledTimes(1);
 	mock.mockResolvedValueOnce(list('jane@example.com', 'bob@example.com'));
 	await expect(api.transactions.list({})).resolves.toBeDefined();
+});
+
+test('subscriptions of one customer and lists of one product are checked too', async () => {
+	const sub = (email: string, product = 'NLxj6') => ({
+		id: 1,
+		customer: { id: '5yWjR', email },
+		product: { id: product },
+	});
+	const list = (...subscribers: object[]) =>
+		yes({ subscribers, pagination: { current_page: 1, has_more: false } });
+	const jane = () =>
+		yes({
+			customer: { id: 102482, email: 'jane@example.com' },
+			payment_methods: [],
+		});
+	mock
+		.mockResolvedValueOnce(jane())
+		.mockResolvedValueOnce(list(sub('jane@example.com')));
+	await expect(
+		api.subscriptions.list({ customer_id: 102482 }),
+	).resolves.toBeDefined();
+	mock
+		.mockResolvedValueOnce(jane())
+		.mockResolvedValueOnce(
+			list(sub('jane@example.com'), sub('bob@example.com')),
+		);
+	expect(
+		await words(api.subscriptions.list({ customer_id: 102482 })),
+	).toContain('other customers in it');
+	mock.mockResolvedValueOnce(
+		list(sub('bob@example.com'), sub('jane@example.com')),
+	);
+	await expect(
+		api.subscriptions.list({ product_id: 'NLxj6' }),
+	).resolves.toBeDefined();
+	mock.mockResolvedValueOnce(list(sub('bob@example.com', 'other')));
+	expect(
+		await words(api.subscriptions.list({ product_id: 'NLxj6' })),
+	).toContain('other products in it');
+	const paid = (product: object) =>
+		yes({
+			transactions: [{ id: 1, ...product }],
+			pagination: { current_page: 1, has_more: false },
+		});
+	mock.mockResolvedValueOnce(paid({ service: { id: 'NLxj6' } }));
+	await expect(
+		api.transactions.list({ product_id: 'NLxj6' }),
+	).resolves.toBeDefined();
+	mock.mockResolvedValueOnce(paid({ product: { id: 'nlXJ6' } }));
+	expect(await words(api.transactions.list({ product_id: 'NLxj6' }))).toContain(
+		'other products in it',
+	);
+});
+
+test('only "succeeded" is a paid charge', async () => {
+	const answer = (status?: string) =>
+		mock.mockResolvedValueOnce(yes({ charge_id: 'c1', amount: 19.99, status }));
+	answer('succeeded');
+	expect(await api.customers.charge(charge)).not.toHaveProperty('note');
+	for (const status of ['processing', 'pending', undefined]) {
+		answer(status);
+		expect(await api.customers.charge(charge)).toMatchObject({
+			data: { charge_id: 'c1' },
+			note: expect.stringContaining('Do not charge again'),
+		});
+	}
+	for (const status of ['failed', 'declined', 'canceled']) {
+		answer(status);
+		expect(await words(api.customers.charge(charge))).toContain(
+			'nothing was paid',
+		);
+	}
+});
+
+test('says how long an idempotency key protects', () => {
+	for (const id of ['customers.charge', 'transactions.refund'] as const)
+		expect(inputs[id].shape.idempotency_key.description).toContain(
+			'After 10 minutes the same text',
+		);
+});
+
+test('what stands in the examples is never sent, and neither is a hidden address', async () => {
+	const invoice = {
+		invoiceNo: 'INV-001',
+		issueDate: '2026-09-01',
+		dueDate: '2026-09-15',
+		lineItems: [{ name: 'Consulting', quantity: 1, unitPrice: 50000 }],
+		newInvoiceRecipient: { name: 'Jane Doe', email: 'jane@acme.test' },
+	};
+	const event_types = ['refund.created' as const];
+	expect(
+		await words(
+			api.webhooks.create({
+				webhook_url: 'https://example.com/hooks/commas',
+				event_types,
+			}),
+		),
+	).toContain('only for examples');
+	expect(
+		await words(
+			api.webhooks.create({
+				webhook_url: 'https://crm.acme.test/[set]',
+				event_types,
+			}),
+		),
+	).toContain('Give the whole value');
+	expect(
+		await words(
+			api.invoices.create({
+				...invoice,
+				newInvoiceRecipient: { name: 'Jane Doe', email: 'jane@example.com' },
+			}),
+		),
+	).toContain('only for examples');
+	expect(
+		await words(
+			api.invoices.create({ ...invoice, bccEmail: 'boss@example.org' }),
+		),
+	).toContain('only for examples');
+	expect(mock).not.toHaveBeenCalled();
+	// The unit of a discount is not documented, and the invoice is emailed before anybody sees it.
+	expect(
+		inputs['invoices.create'].safeParse({
+			...invoice,
+			discount: { type: 'percentage', value: 10 },
+		}).success,
+	).toBe(false);
 });
 
 test('routes that read letters as a number take digits only', () => {
@@ -256,6 +393,13 @@ test('a link that sends its events elsewhere is not made by the way', () => {
 	).toBe(false);
 });
 
+test('a change to an embedded checkout needs approval', () => {
+	expect(endpointMeta['checkoutSessions.updateEmbedded']).toMatchObject({
+		riskLevel: 'destructive',
+		description: expect.stringContaining('every checkout'),
+	});
+});
+
 test('metadata is text, and ways to pay are the ones Commas has', () => {
 	const make = (metadata: object) => [
 		inputs['checkoutSessions.create'].safeParse({
@@ -342,14 +486,37 @@ test('a discount code is whole, and replacing one says so', () => {
 	expect(update.safeParse({ discountCodeId: 'z41y', ...code }).success).toBe(
 		false,
 	);
+	const whole = {
+		discountCodeId: 'z41y',
+		...code,
+		limited_redemptions: false,
+		one_time: true,
+		expiry: '2027-12-31',
+		expiry_time: '18:00',
+		description: 'Summer',
+	};
+	expect(update.safeParse(whole).success).toBe(true);
 	expect(
 		update.safeParse({
-			discountCodeId: 'z41y',
-			...code,
-			limited_redemptions: false,
-			one_time: true,
+			...whole,
+			expiry: null,
+			expiry_time: undefined,
+			description: null,
 		}).success,
 	).toBe(true);
+	for (const bad of [
+		{ expiry: undefined },
+		{ description: undefined },
+		{ expiry: null },
+		{ expiry_time: '6 pm' },
+		{ expiry_time: '18:00:00' },
+	])
+		expect([bad, update.safeParse({ ...whole, ...bad }).success]).toEqual([
+			bad,
+			false,
+		]);
+	expect(create({ expiry_time: '18:00' })).toBe(false);
+	expect(create({ expiry: '2027-08-31', expiry_time: '18:00' })).toBe(true);
 	expect(endpointMeta['discountCodes.update'].riskLevel).toBe('destructive');
 });
 
@@ -469,6 +636,9 @@ test('shows the signing secret once and never the path of an address', async () 
 			event_types: ['refund.created'],
 		}),
 	).resolves.toMatchObject({ data: { ...shown, secret_key: 'whsk_1' } });
+	// The secret stays hidden in a list, should Commas ever send it there.
+	mock.mockResolvedValueOnce(yes([{ ...hook, secret_key: 'whsk_1' }]));
+	expect(JSON.stringify(await api.webhooks.list({}))).not.toContain('whsk_1');
 	mock.mockResolvedValueOnce(yes([hook]));
 	await expect(api.webhooks.list({})).resolves.toMatchObject({ data: [shown] });
 	mock.mockResolvedValueOnce(
