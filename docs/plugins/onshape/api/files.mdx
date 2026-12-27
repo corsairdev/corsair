@@ -1,0 +1,369 @@
+---
+title: "Onshape API: Files"
+sidebarTitle: "Files"
+description: "Onshape API reference for Files: 5 `onshape.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onshape API reference](/plugins/onshape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`files.download`
+
+Download the file of a file tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.files.download({ did: 'e60c4803eaf2ac8be492c18e', wid: 'd2558da712764516cc9fec62', eid: '6bed6b43463f6a46a37b4a22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## export
+
+`files.export`
+
+Start the export of a file tab, such as a STEP file, to another format. elements.listFormats names the formats. Follow it with translations.get, then get the file with translations.download.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.files.export({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wv: 'w',
+	wvid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { formatName: 'PARASOLID', storeInDocument: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wv` | `w \| v` | Yes | What wvid is: a workspace (w) or a version (v). |
+| `wvid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allowFaultyParts?: boolean,
+  angularTolerance?: number,
+  configuration?: string,
+  destinationName?: string,
+  distanceTolerance?: number,
+  evaluateExportRule?: boolean,
+  excludeHiddenEntities?: boolean,
+  flatten?: boolean,
+  formatName: string,
+  grouping?: boolean,
+  includeExportIds?: boolean,
+  includeSketches?: boolean,
+  linkDocumentId?: number | string,
+  linkDocumentWorkspaceId?: number | string,
+  maximumChordLength?: number,
+  parasolidMode?: TEXT | BINARY | UNKNOWN,
+  resolution?: fine | medium | coarse,
+  rhinoVersion?: V2 | V3 | V4 | V5 | V6 | V7 | V8 | UNKNOWN,
+  stepVersionString?: string,
+  stlMode?: TEXT | BINARY | UNKNOWN,
+  storeInDocument?: boolean,
+  unit?: string,
+  useGlbCompression?: boolean,
+  useGltfCompression?: boolean,
+  versionString?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `number \| string \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `exportRuleFileName` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `requestElementId` | `number \| string \| null` | No | — |
+| `requestState` | `string \| null` | No | — |
+| `resultDocumentId` | `number \| string \| null` | No | — |
+| `resultElementIds` | `string[] \| null` | No | — |
+| `resultExternalDataIds` | `string[] \| null` | No | — |
+| `resultWorkspaceId` | `number \| string \| null` | No | — |
+| `versionId` | `number \| string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`files.replace`
+
+Replace the file of a file tab. What uses the tab gets the new file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.files.replace({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	file: 'https://example.org/gear.step',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tab. |
+| `name` | `string \| null` | No | — |
+| `translationId` | `string \| null` | No | — |
+
+
+
+---
+
+## setUnits
+
+`files.setUnits`
+
+Change the units in which a file tab with a mesh is read.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.files.setUnits({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { units: 'MILLIMETER' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  units: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accelerationUnits` | `string \| null` | No | — |
+| `angleUnits` | `string \| null` | No | — |
+| `angularVelocityUnits` | `string \| null` | No | — |
+| `applicationTarget` | `object \| null` | No | — |
+| `areaUnits` | `string \| null` | No | — |
+| `dataType` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `densityUnits` | `string \| null` | No | — |
+| `elementType` | `string \| null` | No | — |
+| `energyUnits` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `forceUnits` | `string \| null` | No | — |
+| `foreignDataId` | `number \| string \| null` | No | — |
+| `frequencyUnits` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `lengthUnits` | `string \| null` | No | — |
+| `massUnits` | `string \| null` | No | — |
+| `microversionId` | `number \| string \| null` | No | — |
+| `momentUnits` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pressureUnits` | `string \| null` | No | — |
+| `prettyType` | `string \| null` | No | — |
+| `safeToShow` | `boolean \| null` | No | — |
+| `specifiedUnit` | `string \| null` | No | — |
+| `thumbnailInfo` | `object \| null` | No | — |
+| `thumbnails` | `string \| null` | No | — |
+| `timeUnits` | `string \| null` | No | — |
+| `translationEventKey` | `string \| null` | No | — |
+| `translationId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `unupdatable` | `boolean \| null` | No | — |
+| `volumeUnits` | `string \| null` | No | — |
+| `zip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applicationTarget full type">
+
+```text
+{
+  baseHref?: string | null,
+  clientId?: number | string | null,
+  supportsCollaboration?: boolean | null,
+  tabIconHref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailInfo full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  secondarySizes?: JsonValue[][] | null,
+  sizes?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zip full type">
+
+```text
+{
+  files?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload any file of up to 100 MB as a tab of a document, as it is. To make parts from a CAD file use translations.import.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.files.upload({ did: 'e60c4803eaf2ac8be492c18e', wid: 'd2558da712764516cc9fec62', file: 'https://example.org/gear.step' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `locationElementId` | `string` | No | Put it after this tab. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tab. |
+| `name` | `string \| null` | No | — |
+| `translationId` | `string \| null` | No | — |
+
+
+
+---
+

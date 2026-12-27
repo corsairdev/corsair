@@ -1,0 +1,878 @@
+import { readFileSync } from 'node:fs';
+import type { ApiError } from 'corsair/http';
+import type { z } from 'zod';
+import {
+	endpointMeta,
+	endpointSchemas,
+	endpoints as endpointTree,
+} from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
+
+// Requests and replies differ by operation. Each one goes through its own schema.
+type Value = z.infer<ReturnType<typeof z.json>>;
+type Json = Record<string, Value>;
+type Case = {
+	id: string;
+	method: string;
+	url: string;
+	args: Json;
+	response: Value;
+	/** Set when the plugin leaves a credential out of the reply. */
+	result?: Value;
+	status?: number;
+	headers?: Record<string, string>;
+	body?: Value;
+	/** What the operation looks up before its change. */
+	before?: { method: string; url: string; response: Value }[];
+};
+const load = (file: string) =>
+	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
+const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
+const key = 'mock-access';
+const reply = (body: Value, init?: ResponseInit) =>
+	body === null
+		? new Response(null, { status: 204, ...init })
+		: Response.json(body, init);
+
+function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
+	const [group, action] = id.split('.') as [string, string];
+	// The fixture names the operation, so its input type is only known at run time.
+	const tree = endpointTree as unknown as Record<
+		string,
+		Record<string, (ctx: object, args: Json) => Promise<Value>>
+	>;
+	return tree[group]![action]!(ctx, args);
+}
+const mock = () => jest.spyOn(globalThis, 'fetch');
+const byId: Record<string, Route> = routes;
+const byRisk = (risk: string) =>
+	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
+// Lets every look-up before a change succeed, then answers the change itself.
+function answer(c: Case, response: Response) {
+	const spy = mock();
+	for (const look of c.before ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy.mockResolvedValueOnce(response);
+}
+// Resolves with the refusal, so its fields can be checked.
+const refusal = (c: Case): Promise<ApiError> =>
+	call(c.id, c.args).then(
+		() => {
+			throw new Error(c.id + ' was not refused');
+		},
+		(error: ApiError) => error,
+	);
+
+it('has a request fixture for every route', () => {
+	expect(cases.map((c) => c.id).sort()).toEqual(Object.keys(routes).sort());
+	expect(Object.keys(endpointMeta).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	);
+});
+
+it.each(cases)('$id sends $method and reads the reply', async (c) => {
+	const spy = answer(
+		c,
+		reply(c.response, c.status ? { status: c.status } : undefined),
+	);
+	expect(await call(c.id, c.args)).toEqual(
+		byId[c.id]!.empty ? null : (c.result ?? c.response),
+	);
+	expect(
+		spy.mock.calls
+			.slice(0, -1)
+			.map(([url, init]) => [init?.method, String(url)]),
+	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	const [url, init] = spy.mock.calls.at(-1)!;
+	expect(String(url)).toBe(c.url);
+	expect(init?.method).toBe(c.method);
+	expect(init?.redirect).toBe('manual');
+	const headers = new Headers(init?.headers);
+	expect(headers.get('Authorization')).toBe('Bearer ' + key);
+	expect(headers.get('Accept')).toBe(
+		byId[c.id]!.binary ? '*/*' : 'application/json',
+	);
+	expect(headers.get('Content-Type')).toBe(
+		c.method === 'GET' || byId[c.id]!.form ? null : 'application/json',
+	);
+	for (const [name, value] of Object.entries(c.headers ?? {}))
+		expect(headers.get(name)).toBe(value);
+	const sent =
+		init?.body instanceof FormData
+			? Object.fromEntries(init.body)
+			: init?.body && JSON.parse(String(init.body));
+	expect(sent ?? undefined).toEqual(c.body);
+});
+
+it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
+});
+it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
+	for (const [id, body] of examples.replies) {
+		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
+	}
+});
+
+it('refuses a malformed token before a request and never repeats it', async () => {
+	const spy = mock();
+	const c = byRisk('read');
+	for (const bad of ['bad key', 'bad\nkey', 'clé', '']) {
+		const error = await call(c.id, c.args, { key: bad }).catch((e) => e);
+		expect(error).toBeInstanceOf(Error);
+		if (bad) expect(String(error)).not.toContain(bad);
+	}
+	expect(spy).not.toHaveBeenCalled();
+});
+it('keeps path values inside their segment', async () => {
+	const spy = mock();
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+		// These have a file of their own.
+		...([
+			[
+				'files.download',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+				},
+				'/blobelements/d/{did}/w/{wid}/e/{eid}',
+			],
+			[
+				'translations.download',
+				{ did: 'e60c4803eaf2ac8be492c18e', fid: '5f0c3b2a9d1e4c7788aa1122' },
+				'/documents/d/{did}/externaldata/{fid}',
+			],
+			[
+				'comments.downloadAttachment',
+				{
+					cid: '5f0c3b2a9d1e4c7788aa1122',
+					fdid: '5f0c3b2a9d1e4c7788aa1122',
+					ext: 'png',
+				},
+				'/comments/{cid}/attachment/{fdid}.{ext}',
+			],
+			[
+				'thumbnails.download',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wv: 'w',
+					wvid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					sz: '300x170',
+				},
+				'/thumbnails/d/{did}/{wv}/{wvid}/e/{eid}/s/{sz}',
+			],
+			[
+				'thumbnails.downloadForDocument',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wid: 'd2558da712764516cc9fec62',
+					sz: '300x170',
+				},
+				'/thumbnails/d/{did}/w/{wid}/s/{sz}',
+			],
+			[
+				'parts.downloadStl',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wvm: 'w',
+					wvmid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					partid: 'JHD',
+					units: 'millimeter',
+				},
+				'/parts/d/{did}/{wvm}/{wvmid}/e/{eid}/partid/{partid}/stl',
+			],
+			[
+				'parts.downloadGltf',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wvm: 'w',
+					wvmid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					partid: 'JHD',
+				},
+				'/parts/d/{did}/{wvm}/{wvmid}/e/{eid}/partid/{partid}/gltf',
+			],
+			[
+				'parts.downloadParasolid',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wvm: 'w',
+					wvmid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					partid: 'JHD',
+				},
+				'/parts/d/{did}/{wvm}/{wvmid}/e/{eid}/partid/{partid}/parasolid',
+			],
+			[
+				'partStudios.downloadStl',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wvm: 'w',
+					wvmid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					units: 'millimeter',
+				},
+				'/partstudios/d/{did}/{wvm}/{wvmid}/e/{eid}/stl',
+			],
+			[
+				'partStudios.downloadGltf',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wvm: 'w',
+					wvmid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+				},
+				'/partstudios/d/{did}/{wvm}/{wvmid}/e/{eid}/gltf',
+			],
+			[
+				'partStudios.downloadParasolid',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wvm: 'w',
+					wvmid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+				},
+				'/partstudios/d/{did}/{wvm}/{wvmid}/e/{eid}/parasolid',
+			],
+			[
+				'files.upload',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wid: 'd2558da712764516cc9fec62',
+					file: 'https://example.org/gear.step',
+				},
+				'/blobelements/d/{did}/w/{wid}',
+			],
+			[
+				'files.replace',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					file: 'https://example.org/gear.step',
+				},
+				'/blobelements/d/{did}/w/{wid}/e/{eid}',
+			],
+			[
+				'translations.import',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wid: 'd2558da712764516cc9fec62',
+					file: 'https://example.org/gear.step',
+				},
+				'/translations/d/{did}/w/{wid}',
+			],
+			[
+				'comments.attachImage',
+				{
+					cid: '5f0c3b2a9d1e4c7788aa1122',
+					file: 'https://example.org/wall.png',
+				},
+				'/comments/{cid}/attachment',
+			],
+			[
+				'materials.replaceLibrary',
+				{
+					did: 'e60c4803eaf2ac8be492c18e',
+					wid: 'd2558da712764516cc9fec62',
+					eid: '6bed6b43463f6a46a37b4a22',
+					file: 'https://example.org/materials.csv',
+				},
+				'/materials/libraries/d/{did}/w/{wid}/e/{eid}/csv',
+			],
+		] as [string, Json, string][]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('writes the calls the way the guides show them', async () => {
+	const spy = mock().mockImplementation(async () => Response.json({ id: 'a' }));
+	const ID = '5f0c3b2a9d1e4c7788aa1122';
+	const did = 'e60c4803eaf2ac8be492c18e';
+	const wid = 'd2558da712764516cc9fec62';
+	const eid = '6bed6b43463f6a46a37b4a22';
+	const properties = [{ propertyId: 'a1', value: 'Drill bit' }];
+	for (const [id, args, path, body] of [
+		[
+			'metadata.updatePart',
+			{ did, wid, eid, pid: 'JHD', body: { properties } },
+			`/metadata/d/${did}/w/${wid}/e/${eid}/p/JHD`,
+			{ jsonType: 'metadata-part', partId: 'JHD', properties },
+		],
+		[
+			'versions.create',
+			{ did, body: { name: 'V2', workspaceId: wid } },
+			`/documents/d/${did}/versions`,
+			{ documentId: did, workspaceId: wid, name: 'V2' },
+		],
+		[
+			'releases.transition',
+			{ rpid: ID, wfaction: 'RELEASE', body: {} },
+			`/releasepackages/${ID}?action=UPDATE&wfaction=RELEASE`,
+			{},
+		],
+		[
+			'releases.removeItems',
+			{ rpid: ID, body: { itemIds: ['a'] } },
+			`/releasepackages/${ID}?action=REMOVE_ITEMS`,
+			{ itemIds: ['a'] },
+		],
+		[
+			'documents.create',
+			{ body: { name: 'Gearbox' } },
+			'/documents',
+			{ name: 'Gearbox', isPublic: false },
+		],
+		[
+			'documents.deleteForever',
+			{ did },
+			`/documents/${did}?forever=true`,
+			undefined,
+		],
+		['documents.delete', { did }, `/documents/${did}`, undefined],
+		[
+			'assemblies.getBom',
+			{
+				did,
+				wvm: 'v',
+				wvmid: wid,
+				eid,
+				bomColumnIds: ['a', 'b'],
+				configuration: 'List_a=_500_mm',
+			},
+			`/assemblies/d/${did}/v/${wid}/e/${eid}/bom?configuration=List_a%3D_500_mm&bomColumnIds=a&bomColumnIds=b`,
+			undefined,
+		],
+	] as [string, Json, string, Json | undefined][]) {
+		await call(id, args).catch(() => undefined);
+		const [url, init] = spy.mock.calls.at(-1)!;
+		expect(String(url)).toBe('https://cad.onshape.com/api/v17' + path);
+		expect(init?.body && JSON.parse(String(init.body))).toEqual(body);
+	}
+});
+it('says when the calls of the year are used up', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ message: 'private', status: 402, code: 0 },
+			{ status: 402 },
+		),
+	);
+	const { message } = await refusal(byRisk('read'));
+	expect(message).toContain(
+		'failed with 402. The API calls of this year are used up.',
+	);
+	expect(message).not.toContain('private');
+});
+it('takes a blank answer or a short yes where the reference gives no shape', async () => {
+	const open = cases.filter(
+		(c) => byId[c.id]!.riskLevel !== 'read' && byId[c.id]!.mayBeEmpty,
+	);
+	expect(open.length).toBeGreaterThan(20);
+	for (const c of open) {
+		for (const [body, result] of [
+			['', null],
+			['{}', {}],
+			['{"status":"OK"}', { status: 'OK' }],
+			[
+				'{"href":"https://cad.onshape.com/api/a"}',
+				{ href: 'https://cad.onshape.com/api/a' },
+			],
+		] as const) {
+			mock().mockResolvedValueOnce(new Response(body));
+			expect(await call(c.id, c.args)).toEqual(result);
+		}
+	}
+});
+it('gives null when a part number has no revision', async () => {
+	mock().mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const c = cases.find((x) => x.id === 'revisions.getLatest')!;
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it('names an unknown field without sending it', async () => {
+	const spy = mock();
+	const c = byRisk('read');
+	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
+		'Invalid Onshape',
+	);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('reports the status, code and wait of a throttled read', async () => {
+	const c = byRisk('read');
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ message: 'private', status: 429, code: 4290 },
+			{
+				status: 429,
+				headers: { 'Retry-After': '4' },
+			},
+		),
+	);
+	const error = await refusal(c);
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).toContain('4290');
+	expect(error.message).not.toContain('private');
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
+		maxRetries: 3,
+		headersRetryAfterMs: 4000,
+	});
+});
+it('keeps the status and the wait of an error whose text breaks off', async () => {
+	const broken = new ReadableStream({
+		start: (stream) => stream.error(new Error('private')),
+	});
+	mock().mockResolvedValueOnce(
+		new Response(broken, { status: 429, headers: { 'Retry-After': '4' } }),
+	);
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('private');
+});
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	const check = cases.find((c) => c.id === 'account.get')!;
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'invalid_token', error_description: 'invalid token' },
+				{ status: 401 },
+			),
+		);
+	for (let i = 0; i < 2; i++)
+		await expect(call(check.id, check.args)).rejects.toThrow(
+			'Invalid or empty',
+		);
+	expect(await refusal(check)).toMatchObject({ status: 401 });
+});
+it('never reports a finished change as failed', async () => {
+	const change = cases.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
+	)!;
+	// One reply is not what the reference shows, the others can't be read at all.
+	const replies: [string, string][] = [
+		['"text"', 'but its reply was unexpected'],
+		['{"id":', "but its reply couldn't be read"],
+		['<html>', "but its reply couldn't be read"],
+	];
+	for (const [body, text] of replies) {
+		mock().mockResolvedValueOnce(new Response(body));
+		const { message } = await refusal(change);
+		expect(message).toContain('Onshape accepted ' + change.id);
+		expect(message).toContain(text);
+		expect(message).toContain('Check the outcome before retrying');
+	}
+});
+it('does not return a refusal inside a 200 as a record', async () => {
+	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
+	const write = some.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
+	)!;
+	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
+	for (const c of [write, read])
+		for (const [body, status] of [
+			[{ status: 422, success: false, message: 'private' }, 422],
+			[{ success: false }, 400],
+			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+		] as const) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			const error = await refusal(c);
+			expect(error).toMatchObject({ status });
+			expect(error.message).toContain(c.id + ' failed with ' + status);
+			expect(error.message).not.toContain('private');
+		}
+});
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		else if (!mayBeEmpty) words.push('{}');
+		for (const body of words) {
+			answer(c, new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+it('keeps a saved record whose own status is a failure', async () => {
+	const saved = cases.filter(
+		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+	);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		// Every reply here is an object, which the filter above can't tell TypeScript.
+		const { status: _, ...record } = c.response as Json;
+		answer(c, Response.json({ ...record, state: 'failed' }));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+	}
+});
+it('hides every part of a saved address but its host', async () => {
+	const c = cases.find((x) => byId[x.id]!.maskUrls)!;
+	const field = byId[c.id]!.maskUrls![0]!.split('.').at(-1)!;
+	for (const [saved, shown] of [
+		['https://example.org', 'https://example.org'],
+		['https://example.org/', 'https://example.org'],
+		['https://example.org/private/..', 'https://example.org/***'],
+		['https://example.org/private/%2e%2e/', 'https://example.org/***'],
+		['https://user:private@example.org/', 'https://example.org/***'],
+		['https://example.org/?key=private', 'https://example.org/***'],
+		['https://example.org/#private', 'https://example.org/***'],
+		['private', '***'],
+	]) {
+		const body = JSON.parse(JSON.stringify(c.response), (name, item) =>
+			name === field && item ? saved : item,
+		);
+		answer(c, Response.json(body));
+		const text = JSON.stringify(await call(c.id, c.args));
+		expect(text).toContain(JSON.stringify(field) + ':' + JSON.stringify(shown));
+		expect(text).not.toContain('private');
+	}
+});
+
+// Each of these publishes, shares, or replaces or removes something saved.
+it.each([
+	'documents.createPublic',
+	'documents.delete',
+	'documents.deleteForever',
+	'documents.share',
+	'documents.unshare',
+	'documents.setPublic',
+	'documents.setLinkAccess',
+	'documents.copyPublic',
+	'workspaces.delete',
+	'workspaces.merge',
+	'workspaces.restore',
+	'elements.move',
+	'elements.delete',
+	'elements.replaceConfiguration',
+	'folders.share',
+	'folders.unshare',
+	'assemblies.deleteFeature',
+	'assemblies.deleteInstance',
+	'partStudios.deleteFeature',
+	'featureStudios.replace',
+	'translations.delete',
+	'variables.replaceAll',
+	'variables.replaceReferences',
+	'standardContent.updateMetadata',
+	'standardContent.setPartNumbers',
+	'tableTemplates.delete',
+	'comments.delete',
+	'comments.deleteAttachments',
+	'releases.transition',
+	'items.delete',
+	'publications.addItems',
+	'publications.removeItem',
+	'publications.delete',
+	'tasks.transition',
+	'webhookSubscriptions.create',
+	'webhookSubscriptions.update',
+	'webhookSubscriptions.delete',
+] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it.each<[string, Json, string]>([
+	['documents.create', { body: { name: 'a', isPublic: true } }, 'body'],
+	[
+		'documents.update',
+		{ did: 'e60c4803eaf2ac8be492c18e', body: { isPublic: true } },
+		'body',
+	],
+	['documents.update', { did: 'e60c4803eaf2ac8be492c18e', body: {} }, 'body'],
+	[
+		'documents.delete',
+		{ did: 'e60c4803eaf2ac8be492c18e', forever: true },
+		'request',
+	],
+	['documents.get', { did: 'abc' }, 'did'],
+	[
+		'documents.share',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			body: {
+				permissionSet: ['READ'],
+				entries: [{ entryType: 1, email: 'sam@example.org' }],
+			},
+		},
+		'body.entries.0',
+	],
+	[
+		'documents.share',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			body: {
+				permissionSet: ['READ'],
+				entries: [
+					{
+						entryType: 0,
+						email: 'sam@example.org',
+						teamId: '5f0c3b2a9d1e4c7788aa1122',
+					},
+				],
+			},
+		},
+		'body.entries.0',
+	],
+	[
+		'documents.share',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			body: {
+				permissionSet: ['OWNER'],
+				entries: [{ entryType: 0, userId: '5f0c3b2a9d1e4c7788aa1122' }],
+			},
+		},
+		'body.permissionSet.0',
+	],
+	[
+		'documents.setLinkAccess',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			body: { anonymousAccessAllowed: false, anonymousAllowsExport: true },
+		},
+		'body.anonymousAllowsExport',
+	],
+	[
+		'documents.copy',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			body: { newName: 'a', isPublic: true },
+		},
+		'body',
+	],
+	[
+		'assemblies.modify',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { deleteInstances: ['a'] },
+		},
+		'body',
+	],
+	[
+		'parts.whereUsed',
+		{
+			documentId: 'e60c4803eaf2ac8be492c18e',
+			elementId: '6bed6b43463f6a46a37b4a22',
+		},
+		'versionId',
+	],
+	[
+		'assemblies.modify',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { editDescription: 'a' },
+		},
+		'body',
+	],
+	[
+		'assemblies.moveInstances',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { occurrences: [{ path: ['a'] }], transform: [1, 2] },
+		},
+		'body.transform',
+	],
+	[
+		'partStudios.addFeature',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {},
+		},
+		'body.feature',
+	],
+	[
+		'partStudios.export',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wv: 'w',
+			wvid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { formatName: 'STEP', emailTo: ['sam@example.org'] },
+		},
+		'body',
+	],
+	[
+		'assemblies.exportStep',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wv: 'w',
+			wvid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { emailExportOptions: {} },
+		},
+		'body',
+	],
+	[
+		'partStudios.exportGltf',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wv: 'm',
+			wvid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {},
+		},
+		'wv',
+	],
+	[
+		'metadata.updateElement',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { properties: [] },
+		},
+		'body.properties',
+	],
+	['releases.update', { rpid: '5f0c3b2a9d1e4c7788aa1122', body: {} }, 'body'],
+	[
+		'releases.update',
+		{
+			rpid: '5f0c3b2a9d1e4c7788aa1122',
+			wfaction: 'RELEASE',
+			body: { properties: [{ propertyId: 'a', value: 1 }] },
+		},
+		'request',
+	],
+	['items.list', {}, 'companyId'],
+	[
+		'items.update',
+		{
+			iid: '5f0c3b2a9d1e4c7788aa1122',
+			body: { companyId: '5f0c3b2a9d1e4c7788aa1122' },
+		},
+		'body',
+	],
+	[
+		'tasks.update',
+		{
+			tid: '5f0c3b2a9d1e4c7788aa1122',
+			body: { companyId: '5f0c3b2a9d1e4c7788aa1122' },
+		},
+		'body',
+	],
+	[
+		'webhookSubscriptions.create',
+		{ body: { url: 'http://example.org', events: ['onshape.comment.create'] } },
+		'body.url',
+	],
+	[
+		'webhookSubscriptions.create',
+		{
+			body: {
+				url: 'https://example.org/***',
+				events: ['onshape.comment.create'],
+			},
+		},
+		'body.url',
+	],
+	[
+		'webhookSubscriptions.create',
+		{ body: { url: 'https://example.org', events: ['onshape.other'] } },
+		'body.events.0',
+	],
+	[
+		'webhookSubscriptions.update',
+		{ webhookid: '5f0c3b2a9d1e4c7788aa1122', body: {} },
+		'body',
+	],
+	[
+		'companies.listUsers',
+		{ cid: '5f0c3b2a9d1e4c7788aa1122', afterDateAdded: '2026-02-30T00:00:00Z' },
+		'afterDateAdded',
+	],
+	['documents.list', { limit: 0 }, 'limit'],
+])('%s refuses %j', async (id, args, place) => {
+	const spy = mock();
+	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
+	expect(spy).not.toHaveBeenCalled();
+});
+
+it('never retries a throttled write and warns after an uncertain one', async () => {
+	const c = byRisk('destructive');
+	mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 429 }))
+		.mockRejectedValueOnce(new Error('private'))
+		.mockResolvedValueOnce(Response.json({}, { status: 502 }));
+	const error = await refusal(c);
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+		maxRetries: 0,
+	});
+	for (let i = 0; i < 2; i++)
+		await expect(call(c.id, c.args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+});
+it('renews a refused write once and gives up on the second refusal', async () => {
+	const c = byRisk('destructive');
+	const fresh = 'fresh';
+	const refresh = jest.fn(async () => fresh);
+	const spy = mock().mockImplementation(async () =>
+		Response.json({}, { status: 401 }),
+	);
+	await expect(
+		call(c.id, c.args, { key, _refreshAuth: refresh }),
+	).rejects.toMatchObject({ status: 401 });
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(spy).toHaveBeenCalledTimes(2);
+	expect(new Headers(spy.mock.calls[1]![1]?.headers).get('Authorization')).toBe(
+		'Bearer fresh',
+	);
+});

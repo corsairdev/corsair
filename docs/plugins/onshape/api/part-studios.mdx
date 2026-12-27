@@ -1,0 +1,2290 @@
+---
+title: "Onshape API: Part Studios"
+sidebarTitle: "Part Studios"
+description: "Onshape API reference for Part Studios: 27 `onshape.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onshape API reference](/plugins/onshape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFeature
+
+`partStudios.addFeature`
+
+Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.addFeature({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: {
+		feature: {
+			btType: 'BTMSketch-151',
+			featureType: 'newSketch',
+			name: 'Sketch 1',
+			parameters: [{
+				btType: 'BTMParameterQueryList-148',
+				queries: [{ btType: 'BTMIndividualQuery-138', queryString: 'query=qCreatedBy(makeId("Front"), EntityType.FACE);' }],
+				parameterId: 'sketchPlane',
+			}],
+			entities: [{
+				btType: 'BTMSketchCurve-4',
+				geometry: {
+					btType: 'BTCurveGeometryCircle-115',
+					radius: 0.025,
+					xCenter: 0.05,
+					yCenter: 0.05,
+					xDir: 1,
+					yDir: 0,
+					clockwise: false,
+				},
+				centerId: 'circle-entity.center',
+				entityId: 'circle-entity',
+			}],
+			constraints: [],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  feature: {
+    btType?: string,
+    featureId?: string,
+    featureType?: string,
+    name?: string,
+    parameters?: {
+    }[]
+  },
+  rejectMicroversionSkew?: boolean,
+  serializationVersion?: string,
+  sourceMicroversion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `feature` | `object \| null` | No | — |
+| `featureState` | `object \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature full type">
+
+```text
+{
+  btType?: string | null,
+  featureId?: number | string | null,
+  featureType?: string | null,
+  mateConnectorFeature?: boolean | null,
+  name?: string | null,
+  namespace?: string | null,
+  nodeId?: number | string | null,
+  parameterLibraries?: JsonValue[] | null,
+  parameters?: JsonValue[] | null,
+  parentSuppressed?: boolean | null,
+  returnAfterSubfeatures?: boolean | null,
+  subFeatures?: JsonValue[] | null,
+  suppressed?: boolean | null,
+  suppressionConfigured?: boolean | null,
+  suppressionState?: JsonValue | null,
+  variableStudioReference?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="featureState full type">
+
+```text
+{
+  btType?: string | null,
+  featureStatus?: string | null,
+  inactive?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compare
+
+`partStudios.compare`
+
+Show the differences between two states of a Part Studio.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.compare({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	versionId: '405ba186c3a70e0227ab2941',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `workspaceId` | `number \| string` | No | — |
+| `versionId` | `number \| string` | No | — |
+| `microversionId` | `number \| string` | No | — |
+| `sourceConfiguration` | `string` | No | — |
+| `targetConfiguration` | `string` | No | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `Record<string, JsonValue> \| null` | No | — |
+| `collectionChanges` | `Record<string, JsonValue[]> \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `geometryChangeMessages` | `string[] \| null` | No | — |
+| `sourceConfiguration` | `string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+| `sourceMicroversionId` | `number \| string \| null` | No | — |
+| `sourceValue` | `string \| null` | No | — |
+| `sourceVersionId` | `number \| string \| null` | No | — |
+| `sourceWorkspaceId` | `number \| string \| null` | No | — |
+| `targetConfiguration` | `string \| null` | No | — |
+| `targetId` | `number \| string \| null` | No | — |
+| `targetMicroversionId` | `number \| string \| null` | No | — |
+| `targetValue` | `string \| null` | No | — |
+| `targetVersionId` | `number \| string \| null` | No | — |
+| `targetWorkspaceId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`partStudios.create`
+
+Create a Part Studio as a new tab.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.create({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	body: { name: 'Housing' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accelerationUnits` | `string \| null` | No | — |
+| `angleUnits` | `string \| null` | No | — |
+| `angularVelocityUnits` | `string \| null` | No | — |
+| `applicationTarget` | `object \| null` | No | — |
+| `areaUnits` | `string \| null` | No | — |
+| `dataType` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `densityUnits` | `string \| null` | No | — |
+| `elementType` | `string \| null` | No | — |
+| `energyUnits` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `forceUnits` | `string \| null` | No | — |
+| `foreignDataId` | `number \| string \| null` | No | — |
+| `frequencyUnits` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `lengthUnits` | `string \| null` | No | — |
+| `massUnits` | `string \| null` | No | — |
+| `microversionId` | `number \| string \| null` | No | — |
+| `momentUnits` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pressureUnits` | `string \| null` | No | — |
+| `prettyType` | `string \| null` | No | — |
+| `safeToShow` | `boolean \| null` | No | — |
+| `specifiedUnit` | `string \| null` | No | — |
+| `thumbnailInfo` | `object \| null` | No | — |
+| `thumbnails` | `string \| null` | No | — |
+| `timeUnits` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `unupdatable` | `boolean \| null` | No | — |
+| `volumeUnits` | `string \| null` | No | — |
+| `zip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applicationTarget full type">
+
+```text
+{
+  baseHref?: string | null,
+  clientId?: number | string | null,
+  supportsCollaboration?: boolean | null,
+  tabIconHref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailInfo full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  secondarySizes?: JsonValue[][] | null,
+  sizes?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zip full type">
+
+```text
+{
+  files?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFeature
+
+`partStudios.deleteFeature`
+
+Delete a feature from a Part Studio. Features that build on it can break.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.partStudios.deleteFeature({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	fid: 'FcQbS4mVHkgAWcm_0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `fid` | `number \| string` | Yes | The featureId, the same as in the feature itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+
+
+---
+
+## downloadGltf
+
+`partStudios.downloadGltf`
+
+Download all parts of a Part Studio as binary glTF.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.downloadGltf({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `angleTolerance` | `number` | No | In radians. Smaller is finer. |
+| `chordTolerance` | `number` | No | In meters. Smaller is finer. |
+| `maxFacetWidth` | `number` | No | In meters. |
+| `outputFaceAppearances` | `boolean` | No | true keeps the colors of single faces. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadParasolid
+
+`partStudios.downloadParasolid`
+
+Download all parts of a Part Studio as Parasolid.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.downloadParasolid({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `partIds` | `string` | No | Only these parts, with commas between the IDs, such as JHK,JHD. |
+| `version` | `string` | No | The Parasolid version. 0, the default, is the latest. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadStl
+
+`partStudios.downloadStl`
+
+Download all parts of a Part Studio as STL.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.downloadStl({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	units: 'millimeter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `partIds` | `string` | No | Only these parts, with commas between the IDs, such as JHK,JHD. |
+| `units` | `meter \| centimeter \| millimeter \| inch \| foot \| yard` | No | An STL file does not say its unit. The default is inch. |
+| `mode` | `text \| binary` | No | The default is text. |
+| `scale` | `number` | No | The default is 1. |
+| `grouping` | `boolean` | No | false gives a zip with one file for each part. |
+| `angleTolerance` | `number` | No | In radians. Smaller is finer. |
+| `chordTolerance` | `number` | No | In meters. Smaller is finer. |
+| `maxFacetWidth` | `number` | No | In meters. |
+| `minFacetWidth` | `number` | No | In meters. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## evaluateFeatureScript
+
+`partStudios.evaluateFeatureScript`
+
+Run a FeatureScript function on a Part Studio to measure something. It cannot change the model.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.evaluateFeatureScript({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { script: 'function(context is Context, queries) { return transientQueriesToStrings(evaluateQuery(context, qCreatedBy(makeId("Front"), EntityType.FACE))); }' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  libraryVersion?: number,
+  queries?: Record<string, JsonValue>,
+  script: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `console` | `string \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `notices` | `object[] \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  btType?: string | null,
+  expressionErrorInfo?: JsonValue | null,
+  level?: string | null,
+  locationInfos?: JsonValue[] | null,
+  message?: string | null,
+  nodeId?: number | string | null,
+  parameterId?: number | string | null,
+  stackTrace?: JsonValue[] | null,
+  tryNode?: JsonValue | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  btType?: string | null,
+  typeTag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`partStudios.export`
+
+Start the export of a Part Studio to another format. elements.listFormats names the formats. Follow it with translations.get, then get the file with translations.download.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.export({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wv: 'w',
+	wvid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { formatName: 'PARASOLID', storeInDocument: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wv` | `w \| v` | Yes | What wvid is: a workspace (w) or a version (v). |
+| `wvid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allowFaultyParts?: boolean,
+  angularTolerance?: number,
+  configuration?: string,
+  destinationName?: string,
+  distanceTolerance?: number,
+  evaluateExportRule?: boolean,
+  excludeHiddenEntities?: boolean,
+  flatten?: boolean,
+  formatName: string,
+  grouping?: boolean,
+  includeExportIds?: boolean,
+  includeSketches?: boolean,
+  linkDocumentId?: number | string,
+  linkDocumentWorkspaceId?: number | string,
+  maximumChordLength?: number,
+  parasolidMode?: TEXT | BINARY | UNKNOWN,
+  partIds?: string,
+  resolution?: fine | medium | coarse,
+  rhinoVersion?: V2 | V3 | V4 | V5 | V6 | V7 | V8 | UNKNOWN,
+  stepVersionString?: string,
+  stlMode?: TEXT | BINARY | UNKNOWN,
+  storeInDocument?: boolean,
+  unit?: string,
+  useGlbCompression?: boolean,
+  useGltfCompression?: boolean,
+  versionString?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `number \| string \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `exportRuleFileName` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `requestElementId` | `number \| string \| null` | No | — |
+| `requestState` | `string \| null` | No | — |
+| `resultDocumentId` | `number \| string \| null` | No | — |
+| `resultElementIds` | `string[] \| null` | No | — |
+| `resultExternalDataIds` | `string[] \| null` | No | — |
+| `resultWorkspaceId` | `number \| string \| null` | No | — |
+| `versionId` | `number \| string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## exportGltf
+
+`partStudios.exportGltf`
+
+Start the export of a Part Studio as glTF. Follow it with translations.get, then get the file with translations.download.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.exportGltf({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wv: 'w',
+	wvid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { storeInDocument: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wv` | `w \| v` | Yes | What wvid is: a workspace (w) or a version (v). |
+| `wvid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  advancedParams?: {
+    assemblyExportParams?: {
+      occurrencesToExport?: string
+    },
+    configuration?: string,
+    elementIds?: string[],
+    evaluateExportRule?: boolean,
+    ignoreExportRulesForContents?: boolean,
+    linkDocumentId?: number | string,
+    linkDocumentWorkspaceId?: number | string,
+    partIds?: string,
+    partsExportFilter?: {
+      btType?: string,
+      skipAllMesh?: boolean,
+      skipCurves?: boolean,
+      skipPartialMesh?: boolean
+    }
+  },
+  destinationName?: string,
+  excludeHiddenEntities?: boolean,
+  grouping?: boolean,
+  includeExportIds?: boolean,
+  isYAxisUp?: boolean,
+  meshParams?: {
+    angularTolerance?: number,
+    distanceTolerance?: number,
+    maximumChordLength?: number,
+    resolution?: FINE | MEDIUM | COARSE | UNKNOWN,
+    unit?: METER | CENTIMETER | MILLIMETER | INCH | FOOT | YARD | UNKNOWN
+  },
+  storeInDocument?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `number \| string \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `exportRuleFileName` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `requestElementId` | `number \| string \| null` | No | — |
+| `requestState` | `string \| null` | No | — |
+| `resultDocumentId` | `number \| string \| null` | No | — |
+| `resultElementIds` | `string[] \| null` | No | — |
+| `resultExternalDataIds` | `string[] \| null` | No | — |
+| `resultWorkspaceId` | `number \| string \| null` | No | — |
+| `versionId` | `number \| string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## exportObj
+
+`partStudios.exportObj`
+
+Start the export of a Part Studio as OBJ. Follow it with translations.get, then get the file with translations.download.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.exportObj({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wv: 'w',
+	wvid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { storeInDocument: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wv` | `w \| v` | Yes | What wvid is: a workspace (w) or a version (v). |
+| `wvid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  advancedParams?: {
+    assemblyExportParams?: {
+      occurrencesToExport?: string
+    },
+    configuration?: string,
+    elementIds?: string[],
+    evaluateExportRule?: boolean,
+    ignoreExportRulesForContents?: boolean,
+    linkDocumentId?: number | string,
+    linkDocumentWorkspaceId?: number | string,
+    partIds?: string,
+    partsExportFilter?: {
+      btType?: string,
+      skipAllMesh?: boolean,
+      skipCurves?: boolean,
+      skipPartialMesh?: boolean
+    }
+  },
+  destinationName?: string,
+  excludeHiddenEntities?: boolean,
+  grouping?: boolean,
+  includeExportIds?: boolean,
+  isYAxisUp?: boolean,
+  meshParams?: {
+    angularTolerance?: number,
+    distanceTolerance?: number,
+    maximumChordLength?: number,
+    resolution?: FINE | MEDIUM | COARSE | UNKNOWN,
+    unit?: METER | CENTIMETER | MILLIMETER | INCH | FOOT | YARD | UNKNOWN
+  },
+  storeInDocument?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `number \| string \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `exportRuleFileName` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `requestElementId` | `number \| string \| null` | No | — |
+| `requestState` | `string \| null` | No | — |
+| `resultDocumentId` | `number \| string \| null` | No | — |
+| `resultElementIds` | `string[] \| null` | No | — |
+| `resultExternalDataIds` | `string[] \| null` | No | — |
+| `resultWorkspaceId` | `number \| string \| null` | No | — |
+| `versionId` | `number \| string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## exportStep
+
+`partStudios.exportStep`
+
+Start the export of a Part Studio as STEP. Follow it with translations.get, then get the file with translations.download.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.exportStep({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wv: 'w',
+	wvid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { storeInDocument: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wv` | `w \| v` | Yes | What wvid is: a workspace (w) or a version (v). |
+| `wvid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  advancedParams?: {
+    assemblyExportParams?: {
+      occurrencesToExport?: string
+    },
+    configuration?: string,
+    elementIds?: string[],
+    evaluateExportRule?: boolean,
+    ignoreExportRulesForContents?: boolean,
+    linkDocumentId?: number | string,
+    linkDocumentWorkspaceId?: number | string,
+    partIds?: string,
+    partsExportFilter?: {
+      btType?: string,
+      skipAllMesh?: boolean,
+      skipCurves?: boolean,
+      skipPartialMesh?: boolean
+    }
+  },
+  destinationName?: string,
+  excludeHiddenEntities?: boolean,
+  grouping?: boolean,
+  includeExportIds?: boolean,
+  isYAxisUp?: boolean,
+  stepParasolidPreprocessingOption?: NO_PRE_PROCESSING | USE_BODYSHOP_PRE_PROCESSING_ADVANCED | USE_TRANSLATOR_PRE_PROCESSING | USE_BODYSHOP_PRE_PROCESSING | USE_BODYSHOP_PRE_PROCESSING_ADVANCED_WITH_SURFS_TO_BSURFS_CONVERTING | UNKNOWN,
+  stepUnit?: METER | CENTIMETER | MILLIMETER | INCH | FOOT | YARD | UNKNOWN,
+  stepVersionString?: AP242 | AP203 | AP214,
+  storeInDocument?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `number \| string \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `exportRuleFileName` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `requestElementId` | `number \| string \| null` | No | — |
+| `requestState` | `string \| null` | No | — |
+| `resultDocumentId` | `number \| string \| null` | No | — |
+| `resultElementIds` | `string[] \| null` | No | — |
+| `resultExternalDataIds` | `string[] \| null` | No | — |
+| `resultWorkspaceId` | `number \| string \| null` | No | — |
+| `versionId` | `number \| string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+| `workspaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getBodyDetails
+
+`partStudios.getBodyDetails`
+
+Read the faces and edges of all parts of a Part Studio, with their size and place. In meters.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.getBodyDetails({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+| `partIds` | `string[]` | No | If specified, the response will only include body details for the specific parts as indicated here by their corresponding Id |
+| `includeSurfaces` | `boolean` | No | Whether or not surfaces should be included in the response. The default is false. |
+| `includeCompositeParts` | `boolean` | No | Whether or not composite parts should be included in the response. The default is false. |
+| `includeGeometricData` | `boolean` | No | Whether or not geometric data should be included in the response. The default is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bodies` | `object[] \| null` | No | — |
+| `btType` | `string \| null` | No | — |
+| `errorEnum` | `string \| null` | No | — |
+| `microversionId` | `object \| null` | No | — |
+| `nodeIdToReferencedProperty` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bodies full type">
+
+```text
+{
+  btType?: string | null,
+  closed?: boolean | null,
+  constituentBodyIds?: string[] | null,
+  consumedByComposite?: boolean | null,
+  edges?: JsonValue[] | null,
+  faces?: JsonValue[] | null,
+  id?: number | string | null,
+  properties?: JsonValue | null,
+  type?: string | null,
+  vertices?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="microversionId full type">
+
+```text
+{
+  ambiguous?: boolean | null,
+  btType?: string | null,
+  deleted?: boolean | null,
+  theId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBoundingBoxes
+
+`partStudios.getBoundingBoxes`
+
+Read the size of the box around all parts of a Part Studio. It is not exact.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.getBoundingBoxes({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `includeHidden` | `boolean` | No | Whether or not to include bounding boxes for hidden parts. The default is false. |
+| `includeWireBodies` | `boolean` | No | Whether to include wire bodies in the bounding box. The default is true. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highX` | `number \| string \| null` | No | — |
+| `highY` | `number \| string \| null` | No | — |
+| `highZ` | `number \| string \| null` | No | — |
+| `lowX` | `number \| string \| null` | No | — |
+| `lowY` | `number \| string \| null` | No | — |
+| `lowZ` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getFeatureScript
+
+`partStudios.getFeatureScript`
+
+Read a Part Studio as FeatureScript code.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.getFeatureScript({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `atomic` | `boolean \| null` | No | — |
+| `btType` | `string \| null` | No | — |
+| `documentationType` | `string \| null` | No | — |
+| `endSourceLocation` | `number \| string \| null` | No | — |
+| `nodeId` | `number \| string \| null` | No | — |
+| `shortDescriptor` | `string \| null` | No | — |
+| `spaceAfter` | `object \| null` | No | — |
+| `spaceBefore` | `object \| null` | No | — |
+| `spaceDefault` | `boolean \| null` | No | — |
+| `startSourceLocation` | `number \| string \| null` | No | — |
+| `deepImports` | `Record<string, JsonValue[]> \| null` | No | — |
+| `fullyParsed` | `boolean \| null` | No | — |
+| `imports` | `object[] \| null` | No | — |
+| `isBlob` | `boolean \| null` | No | — |
+| `isInternalModule` | `boolean \| null` | No | — |
+| `mayHaveImplicitImports` | `boolean \| null` | No | — |
+| `pathMap` | `Record<string, JsonValue> \| null` | No | — |
+| `toBeParsed` | `object \| null` | No | — |
+| `topLevel` | `object[] \| null` | No | — |
+| `version` | `object \| null` | No | — |
+| `versionNumber` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaceAfter full type">
+
+```text
+{
+  btType?: string | null,
+  lines?: string[] | null,
+  nodeId?: number | string | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spaceBefore full type">
+
+```text
+{
+  btType?: string | null,
+  lines?: string[] | null,
+  nodeId?: number | string | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="imports full type">
+
+```text
+{
+  atomic?: boolean | null,
+  btType?: string | null,
+  documentationType?: string | null,
+  endSourceLocation?: number | string | null,
+  nodeId?: number | string | null,
+  shortDescriptor?: string | null,
+  spaceAfter?: JsonValue | null,
+  spaceBefore?: JsonValue | null,
+  spaceDefault?: boolean | null,
+  startSourceLocation?: number | string | null,
+  annotation?: JsonValue | null,
+  argumentsToDocument?: JsonValue[] | null,
+  deprecated?: boolean | null,
+  deprecatedExplanation?: string | null,
+  forExport?: boolean | null,
+  spaceAfterExport?: JsonValue | null,
+  symbolName?: JsonValue | null,
+  topLevelType?: string | null,
+  combinedNamespacePathAndVersion?: string | null,
+  moduleId?: JsonValue | null,
+  namespace?: JsonValue[] | null,
+  namespaceString?: string | null,
+  spaceBeforeImport?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toBeParsed full type">
+
+```text
+{
+  checksum?: JsonValue | null,
+  languageVersion?: number | string | null,
+  lines?: JsonValue | null,
+  model?: JsonValue | null,
+  module?: JsonValue | null,
+  moduleId?: JsonValue | null,
+  noticeModuleIds?: JsonValue | null,
+  references?: Record<string, JsonValue> | null,
+  sizeInKBEstimate?: number | string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="topLevel full type">
+
+```text
+{
+  atomic?: boolean | null,
+  btType?: string | null,
+  documentationType?: string | null,
+  endSourceLocation?: number | string | null,
+  nodeId?: number | string | null,
+  shortDescriptor?: string | null,
+  spaceAfter?: JsonValue | null,
+  spaceBefore?: JsonValue | null,
+  spaceDefault?: boolean | null,
+  startSourceLocation?: number | string | null,
+  annotation?: JsonValue | null,
+  argumentsToDocument?: JsonValue[] | null,
+  deprecated?: boolean | null,
+  deprecatedExplanation?: string | null,
+  forExport?: boolean | null,
+  spaceAfterExport?: JsonValue | null,
+  symbolName?: JsonValue | null,
+  topLevelType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  atomic?: boolean | null,
+  btType?: string | null,
+  documentationType?: string | null,
+  endSourceLocation?: number | string | null,
+  integer?: boolean | null,
+  nodeId?: number | string | null,
+  shortDescriptor?: string | null,
+  spaceAfter?: JsonValue | null,
+  spaceBefore?: JsonValue | null,
+  spaceDefault?: boolean | null,
+  startSourceLocation?: number | string | null,
+  text?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMassProperties
+
+`partStudios.getMassProperties`
+
+Read the mass, the volume and the center of mass of all parts of a Part Studio. Parts need a material.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.getMassProperties({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+| `partId` | `(number \| string)[]` | No | — |
+| `massAsGroup` | `boolean` | No | If true, specified parts will be evaluated as a single object instead of individually. The default is true. |
+| `useMassPropertyOverrides` | `boolean` | No | If true, use the user mass property overrides when calculated mass properties. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bodies` | `Record<string, JsonValue> \| null` | No | — |
+| `microversionId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getShadedViews
+
+`partStudios.getShadedViews`
+
+Get a picture of all parts of a Part Studio from a side, as base64 PNG.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.getShadedViews({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	viewMatrix: 'front',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `viewMatrix` | `string` | No | front, back, top, bottom, left, right, or 12 numbers with commas between them. |
+| `outputHeight` | `number` | No | Output image height (in pixels). The default is 500. |
+| `outputWidth` | `number` | No | Output image width (in pixels). The default is 500. |
+| `pixelSize` | `number` | No | Height and width represented by each pixel (in meters). If the value is 0, the display will be sized to fit the output image dimensions. The default is 0.003. |
+| `edges` | `show \| hide` | No | The treatment to be applied to edges in the display. Options are show: show visible edges, hide: hide visible edges. The default is show. |
+| `showAllParts` | `boolean` | No | Whether or not all parts should be shown in the element, regardless of user setting. If false, the visibility setting made by the user will be reflected in the image. If true, all parts will be shown. The default is false. |
+| `includeSurfaces` | `boolean` | No | Whether or not surfaces should be shown in the element. It is applicable only when showAllParts is true. If false, surfaces will be excluded. If true, all surfaces will be shown. The default is false. |
+| `useAntiAliasing` | `boolean` | No | If true, an anti-aliasing factor will be used to smooth model boundaries in the final image result. If false, the image will be rasterized at the given resolution. Setting to true can have negative performance implications with respect to rendering time and memory usage. The default is false. |
+| `includeWires` | `boolean` | No | The default is false. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getTable
+
+`partStudios.getTable`
+
+Compute a table for a Part Studio, such as a cut list or a hole table.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.getTable({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	tableType: 'cutlistTable',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `tableNamespace` | `string` | No | Namespace of the custom table in FS. Must be in the form of: * `e{eid}::m{mid}` if the FS and PS tabs are in the same workspace. * `d{did}::v{vid}::e{eid}::m{mid}` if the tabs are in different workspaces. elements.list has the microversion of a tab. |
+| `tableType` | `string` | Yes | May be any standard table type (i.e., `holeTable` or `cutlistTable`) or custom table type name defined in FeatureScript. If using a custom table type, `tableNamespace` must also be specified. |
+| `tableParameters` | `string` | No | Include all parameters for the table. i.e., `customBool=false` |
+| `partId` | `number \| string` | No | ID of the part to retrieve. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `tables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  btType?: string | null,
+  columns?: JsonValue[] | null,
+  entityIds?: string[] | null,
+  id?: number | string | null,
+  rows?: JsonValue[] | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeatures
+
+`partStudios.listFeatures`
+
+List the features of a Part Studio in order, such as sketches and extrudes, with their parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.listFeatures({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+| `includeGeometryIds` | `boolean` | No | If true, include the underlying geometry IDs in the feature definition. The default is true. |
+| `featureId` | `(number \| string)[]` | No | ID of a feature; repeat query param to add more than one |
+| `noSketchGeometry` | `boolean` | No | Whether or not to output simple sketch info without geometry. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `defaultFeatures` | `object[] \| null` | No | — |
+| `featureStates` | `Record<string, JsonValue> \| null` | No | — |
+| `features` | `object[] \| null` | No | — |
+| `imports` | `object[] \| null` | No | — |
+| `isComplete` | `boolean \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `rollbackIndex` | `number \| string \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultFeatures full type">
+
+```text
+{
+  btType?: string | null,
+  featureId?: number | string | null,
+  featureType?: string | null,
+  mateConnectorFeature?: boolean | null,
+  name?: string | null,
+  namespace?: string | null,
+  nodeId?: number | string | null,
+  parameterLibraries?: JsonValue[] | null,
+  parameters?: JsonValue[] | null,
+  parentSuppressed?: boolean | null,
+  returnAfterSubfeatures?: boolean | null,
+  subFeatures?: JsonValue[] | null,
+  suppressed?: boolean | null,
+  suppressionConfigured?: boolean | null,
+  suppressionState?: JsonValue | null,
+  variableStudioReference?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  btType?: string | null,
+  featureId?: number | string | null,
+  featureType?: string | null,
+  mateConnectorFeature?: boolean | null,
+  name?: string | null,
+  namespace?: string | null,
+  nodeId?: number | string | null,
+  parameterLibraries?: JsonValue[] | null,
+  parameters?: JsonValue[] | null,
+  parentSuppressed?: boolean | null,
+  returnAfterSubfeatures?: boolean | null,
+  subFeatures?: JsonValue[] | null,
+  suppressed?: boolean | null,
+  suppressionConfigured?: boolean | null,
+  suppressionState?: JsonValue | null,
+  variableStudioReference?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="imports full type">
+
+```text
+{
+  btType?: string | null,
+  nodeId?: number | string | null,
+  elementImport?: boolean | null,
+  importedExternalDocumentId?: number | string | null,
+  namespace?: string | null,
+  path?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeatureSpecs
+
+`partStudios.listFeatureSpecs`
+
+List which features a Part Studio can have, with their parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.listFeatureSpecs({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `featureSpecs` | `object[] \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="featureSpecs full type">
+
+```text
+{
+  allParameters?: JsonValue[] | null,
+  btType?: string | null,
+  computedPartPropertySpec?: boolean | null,
+  descriptionImageUri?: string | null,
+  editingLogic?: JsonValue | null,
+  featureNameTemplate?: string | null,
+  featureType?: string | null,
+  featureTypeDescription?: string | null,
+  featureTypeName?: string | null,
+  filterSelectors?: string[] | null,
+  fullFeatureType?: string | null,
+  groups?: JsonValue[] | null,
+  iconUri?: string | null,
+  languageVersion?: number | string | null,
+  linkedLocationName?: string | null,
+  localizableName?: string | null,
+  locationInfos?: JsonValue[] | null,
+  manipulatorChangeFunction?: string | null,
+  namespace?: string | null,
+  namespaceTheSource?: boolean | null,
+  parameterIdToSpec?: Record<string, JsonValue> | null,
+  parameterLibraryDefinitionIds?: string[] | null,
+  parameters?: JsonValue[] | null,
+  signature?: string | null,
+  sourceLocation?: JsonValue | null,
+  sourceMicroversionId?: number | string | null,
+  stringsToLocalize?: string[] | null,
+  tableSpec?: boolean | null,
+  toleranceSpec?: boolean | null,
+  tooltipTemplate?: string | null,
+  uiHints?: string[] | null,
+  variableStudioReferenceSpec?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNamedViews
+
+`partStudios.listNamedViews`
+
+List the named views of a Part Studio.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.listNamedViews({ did: 'e60c4803eaf2ac8be492c18e', eid: '6bed6b43463f6a46a37b4a22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `skipPerspective` | `boolean` | No | Whether views with a perspective projection should be omitted. The default is true. |
+| `includeSectionCutViews` | `boolean` | No | Whether to include named views that have section cuts applied. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namedViews` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listTessellatedEdges
+
+`partStudios.listTessellatedEdges`
+
+Read the edges of all parts of a Part Studio as points. In meters.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.listTessellatedEdges({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+| `partId` | `(number \| string)[]` | No | — |
+| `angleTolerance` | `number` | No | — |
+| `chordTolerance` | `number` | No | — |
+| `precomputedLevelOfDetail` | `string` | No | — |
+| `edgeId` | `(number \| string)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bodies` | `object[] \| null` | No | — |
+| `btType` | `string \| null` | No | — |
+| `errorEnum` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bodies full type">
+
+```text
+{
+  btType?: string | null,
+  constituents?: string[] | null,
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTessellatedFaces
+
+`partStudios.listTessellatedFaces`
+
+Read the faces of all parts of a Part Studio as triangles. In meters.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.listTessellatedFaces({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `rollbackBarIndex` | `number` | No | Look at the model after this many features. -1, the default, is after the last. |
+| `elementMicroversionId` | `string` | No | A microversion of the tab, to look at an earlier state. |
+| `partId` | `(number \| string)[]` | No | — |
+| `angleTolerance` | `number` | No | — |
+| `chordTolerance` | `number` | No | — |
+| `precomputedLevelOfDetail` | `string` | No | — |
+| `faceId` | `(number \| string)[]` | No | — |
+| `outputFaceAppearances` | `boolean` | No | The default is false. |
+| `maxFacetWidth` | `number` | No | — |
+| `outputVertexNormals` | `boolean` | No | The default is false. |
+| `outputFacetNormals` | `boolean` | No | The default is true. |
+| `outputTextureCoordinates` | `boolean` | No | The default is false. |
+| `outputIndexTable` | `boolean` | No | The default is false. |
+| `outputErrorFaces` | `boolean` | No | The default is false. |
+| `combineCompositePartConstituents` | `boolean` | No | The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bodies` | `object[] \| null` | No | — |
+| `bodiesInfo` | `object \| null` | No | — |
+| `btType` | `string \| null` | No | — |
+| `combineCompositePartConstituents` | `boolean \| null` | No | — |
+| `displayData` | `object \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `elementId` | `number \| string \| null` | No | — |
+| `errorEnum` | `string \| null` | No | — |
+| `facetPoints` | `object[] \| null` | No | — |
+| `fullElementId` | `object \| null` | No | — |
+| `outputFaceAppearances` | `boolean \| null` | No | — |
+| `outputSeparateFaceNodes` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bodies full type">
+
+```text
+{
+  btType?: string | null,
+  constituents?: string[] | null,
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bodiesInfo full type">
+
+```text
+{
+  bodies?: JsonValue[] | null,
+  btType?: string | null,
+  errorEnum?: string | null,
+  microversionId?: JsonValue | null,
+  nodeIdToReferencedProperty?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="displayData full type">
+
+```text
+{
+  allInsertableDisplayData?: Record<string, JsonValue> | null,
+  annotationsForElement?: JsonValue | null,
+  appearanceIdToAppearanceOverride?: Record<string, JsonValue> | null,
+  assemblyReferenceDisplayData?: JsonValue | null,
+  bodyIdToEntityAppearanceSettings?: Record<string, JsonValue> | null,
+  bodyIdToEntityAppearanceSettingsChanged?: boolean | null,
+  btType?: string | null,
+  cacheablePartStudioDisplayDataVersion?: string | null,
+  debugDescription?: string | null,
+  decalIdToDecal?: Record<string, JsonValue> | null,
+  deterministicIdToAssociatedFeatureIds?: Record<string, JsonValue> | null,
+  deterministicIdToEntity?: Record<string, JsonValue> | null,
+  deterministicIdToPartDisplayData?: Record<string, JsonValue> | null,
+  deterministicPartIdToData?: Record<string, JsonValue> | null,
+  dimensions?: JsonValue[] | null,
+  displayStateId?: number | string | null,
+  elementId?: number | string | null,
+  featureIdToOperationIndices?: Record<string, JsonValue> | null,
+  fromCache?: boolean | null,
+  fromFullElementId?: JsonValue | null,
+  fullElementId?: JsonValue | null,
+  incremental?: boolean | null,
+  instanceCount?: number | string | null,
+  isBase?: boolean | null,
+  isExternal?: boolean | null,
+  isNoop?: boolean | null,
+  keepFromMicroversion?: boolean | null,
+  microversionConfigIntervalAdvancing?: boolean | null,
+  microversionId?: JsonValue | null,
+  microversionIdAndConfigurationInterval?: JsonValue | null,
+  microversionInterval?: JsonValue | null,
+  numberOfSketchEntities?: number | string | null,
+  partColorCycle?: JsonValue | null,
+  partDisplayData?: JsonValue[] | null,
+  partIdAndTessellationSettingToBuffers?: Record<string, JsonValue> | null,
+  partIdToVisibilityScore?: Record<string, JsonValue> | null,
+  sketchFeatureIdAndTessellationSettingToBuffers?: Record<string, JsonValue> | null,
+  sketchImages?: Record<string, JsonValue> | null,
+  updatedParts?: string[] | null,
+  usage?: string | null,
+  usesMultipleTessellationSettings?: boolean | null,
+  versionForRasterization?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="facetPoints full type">
+
+```text
+{
+  btType?: string | null,
+  x?: number | string | null,
+  y?: number | string | null,
+  z?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fullElementId full type">
+
+```text
+{
+  btType?: string | null,
+  configured?: boolean | null,
+  elementId?: number | string | null,
+  microversionId?: JsonValue | null,
+  microversionIdAndConfiguration?: JsonValue | null,
+  target?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRollback
+
+`partStudios.setRollback`
+
+Move the rollback bar in the list of features. Features below it are not built.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.setRollback({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: { rollbackIndex: -1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rollbackIndex: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionId` | `object \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `rollbackIndex` | `number \| string \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="microversionId full type">
+
+```text
+{
+  ambiguous?: boolean | null,
+  btType?: string | null,
+  deleted?: boolean | null,
+  theId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translateIds
+
+`partStudios.translateIds`
+
+Find the IDs that faces, edges and parts of an earlier microversion have now.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.partStudios.translateIds({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: {
+		ids: ['JHD'],
+		sourceDocumentMicroversion: '5f0c3b2a9d1e4c7788aa1122',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[],
+  sourceConfiguration?: string,
+  sourceDocumentMicroversion: string,
+  targetConfiguration?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string \| null` | No | — |
+| `elementId` | `number \| string \| null` | No | — |
+| `ids` | `object[] \| null` | No | — |
+| `sourceDocumentMicroversion` | `string \| null` | No | — |
+| `targetDocumentMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ids full type">
+
+```text
+{
+  source?: string | null,
+  status?: string | null,
+  target?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFeature
+
+`partStudios.updateFeature`
+
+Replace a feature of a Part Studio. Read it first and send all of it.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.updateFeature({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	fid: 'FcQbS4mVHkgAWcm_0',
+	body: {
+		feature: {
+			featureId: 'FcQbS4mVHkgAWcm_0',
+			featureType: 'cube',
+			name: 'Cube 1',
+			parameters: [{
+				btType: 'BTMParameterQuantity-147',
+				isInteger: false,
+				expression: '2 in',
+				parameterId: 'sideLength',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `fid` | `number \| string` | Yes | The featureId, the same as in the feature itself. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  feature: {
+    btType?: string,
+    featureId?: string,
+    featureType?: string,
+    name?: string,
+    parameters?: {
+    }[]
+  },
+  rejectMicroversionSkew?: boolean,
+  serializationVersion?: string,
+  sourceMicroversion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `feature` | `object \| null` | No | — |
+| `featureState` | `object \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature full type">
+
+```text
+{
+  btType?: string | null,
+  featureId?: number | string | null,
+  featureType?: string | null,
+  mateConnectorFeature?: boolean | null,
+  name?: string | null,
+  namespace?: string | null,
+  nodeId?: number | string | null,
+  parameterLibraries?: JsonValue[] | null,
+  parameters?: JsonValue[] | null,
+  parentSuppressed?: boolean | null,
+  returnAfterSubfeatures?: boolean | null,
+  subFeatures?: JsonValue[] | null,
+  suppressed?: boolean | null,
+  suppressionConfigured?: boolean | null,
+  suppressionState?: JsonValue | null,
+  variableStudioReference?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="featureState full type">
+
+```text
+{
+  btType?: string | null,
+  featureStatus?: string | null,
+  inactive?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFeatures
+
+`partStudios.updateFeatures`
+
+Change parameters of several features at once. Parameters you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.partStudios.updateFeatures({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: {
+		features: [{
+			btType: 'BTMFeature-134',
+			featureId: 'FcQbS4mVHkgAWcm_0',
+			parameters: [],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  features: {
+    btType?: string,
+    featureId?: string,
+    featureType?: string,
+    name?: string,
+    parameters?: {
+    }[]
+  }[],
+  rejectMicroversionSkew?: boolean,
+  serializationVersion?: string,
+  sourceMicroversion?: string,
+  updateSuppressionAttributes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `btType` | `string \| null` | No | — |
+| `featureStates` | `Record<string, JsonValue> \| null` | No | — |
+| `features` | `object[] \| null` | No | — |
+| `libraryVersion` | `number \| string \| null` | No | — |
+| `microversionSkew` | `boolean \| null` | No | — |
+| `rejectMicroversionSkew` | `boolean \| null` | No | — |
+| `serializationVersion` | `string \| null` | No | — |
+| `sourceMicroversion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  btType?: string | null,
+  featureId?: number | string | null,
+  featureType?: string | null,
+  mateConnectorFeature?: boolean | null,
+  name?: string | null,
+  namespace?: string | null,
+  nodeId?: number | string | null,
+  parameterLibraries?: JsonValue[] | null,
+  parameters?: JsonValue[] | null,
+  parentSuppressed?: boolean | null,
+  returnAfterSubfeatures?: boolean | null,
+  subFeatures?: JsonValue[] | null,
+  suppressed?: boolean | null,
+  suppressionConfigured?: boolean | null,
+  suppressionState?: JsonValue | null,
+  variableStudioReference?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
