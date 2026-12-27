@@ -76,6 +76,7 @@ describe('auth', () => {
 		expect(Object.keys(plugin.authConfig ?? {})).toEqual([
 			'api_key',
 			'oauth_2',
+			'managed',
 		]);
 	});
 
