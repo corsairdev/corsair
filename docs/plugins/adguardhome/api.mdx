@@ -1,0 +1,2689 @@
+---
+title: "AdGuard Home API reference"
+sidebarTitle: "API"
+description: "API reference for the AdGuard Home plugin in Corsair: every `adguardhome.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access
+
+### getSettings
+
+`access.getSettings`
+
+Reads which clients may use the DNS server, which may not, and which names nobody may ask for.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.access.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked_hosts` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+### updateSettings
+
+`access.updateSettings`
+
+Changes which clients may use the DNS server and which names nobody may ask for. A list replaces the present one, and fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.access.updateSettings({
+	disallowed_clients: ['192.0.2.50'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_clients` | `string[]` | No | The only clients that may use the DNS server: IP addresses, subnets or ClientIDs. As soon as there is one, ALL OTHERS ARE SHUT OUT. An empty list lets everyone in |
+| `disallowed_clients` | `string[]` | No | Clients that may not use the DNS server. Your own network cannot be shut out here. It does not count while allowed_clients holds any |
+| `blocked_hosts` | `string[]` | No | Names that nobody may ask for, as a name or a rule. Such queries get no answer and no entry in the query log |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_clients` | `(string \| number)[] \| null` | No | — |
+| `disallowed_clients` | `(string \| number)[] \| null` | No | — |
+| `blocked_hosts` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Clients
+
+### add
+
+`clients.add`
+
+Gives a device a name, and settings of its own if you want: filtering, safe search, blocked services or upstream servers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.clients.add({
+	name: 'Tablet of Kim',
+	ids: ['192.168.1.20'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `ids` | `string[]` | Yes | How AdGuard Home knows the device: IP address, subnet such as 192.168.1.0/28, MAC address, or the ClientID it sends with encrypted DNS. A MAC address only works while the DHCP server of AdGuard Home is on |
+| `tags` | `(device_audio \| device_camera \| device_gameconsole \| device_laptop \| device_nas \| device_other \| device_pc \| device_phone \| device_printer \| device_securityalarm \| device_tablet \| device_tv \| os_android \| os_ios \| os_linux \| os_macos \| os_other \| os_windows \| user_admin \| user_child \| user_regular)[]` | No | Kinds of device or user, for rules with $ctag= |
+| `use_global_settings` | `boolean` | No | true uses the settings of the whole network, false its own from the next four fields. true if left out |
+| `filtering_enabled` | `boolean` | No | Whether lists and rules work for it. NOTHING of them does with false |
+| `safebrowsing_enabled` | `boolean` | No | Whether malware and phishing sites are blocked for it |
+| `parental_enabled` | `boolean` | No | Whether adult sites are blocked for it |
+| `safe_search` | `object` | No | Safe search for it: enabled, and true or false for single search engines |
+| `use_global_blocked_services` | `boolean` | No | true blocks the services of the whole network, false its own from the next two fields. true if left out |
+| `blocked_services` | `string[]` | No | Services that are blocked for it, from services.list. They replace the present ones |
+| `blocked_services_schedule` | `object` | No | Times at which its blocked services are open. They replace the present ones |
+| `upstreams` | `string[]` | No | Upstream servers for it alone, in the place of the usual ones. An empty list goes back to those |
+| `upstreams_cache_enabled` | `boolean` | No | Whether answers of its own upstream servers are cached |
+| `upstreams_cache_size` | `number` | No | Size of that cache in bytes |
+| `ignore_querylog` | `boolean` | No | true keeps its queries out of the query log |
+| `ignore_statistics` | `boolean` | No | true keeps its queries out of the statistics |
+
+<AccordionGroup>
+<Accordion title="safe_search full type">
+
+```text
+{
+  enabled?: boolean,
+  bing?: boolean,
+  duckduckgo?: boolean,
+  ecosia?: boolean,
+  google?: boolean,
+  pixabay?: boolean,
+  yandex?: boolean,
+  youtube?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="blocked_services_schedule full type">
+
+```text
+{
+  time_zone: string,
+  open: {
+    day: mon | tue | wed | thu | fri | sat | sun,
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `safe_search` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `ids` | `(string \| number)[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `filtering_enabled` | `boolean \| number \| string \| null` | No | — |
+| `parental_enabled` | `boolean \| number \| string \| null` | No | — |
+| `safebrowsing_enabled` | `boolean \| number \| string \| null` | No | — |
+| `use_global_blocked_services` | `boolean \| number \| string \| null` | No | — |
+| `use_global_settings` | `boolean \| number \| string \| null` | No | — |
+| `ignore_querylog` | `boolean \| number \| string \| null` | No | — |
+| `ignore_statistics` | `boolean \| number \| string \| null` | No | — |
+| `upstreams_cache_size` | `number \| string \| null` | No | — |
+| `upstreams_cache_enabled` | `boolean \| number \| string \| null` | No | — |
+| `blocked_services` | `(string \| number)[] \| null` | No | — |
+| `blocked_services_schedule` | `object \| null` | No | — |
+| `upstreams` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="safe_search full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  bing?: boolean | number | string | null,
+  duckduckgo?: boolean | number | string | null,
+  ecosia?: boolean | number | string | null,
+  google?: boolean | number | string | null,
+  pixabay?: boolean | number | string | null,
+  yandex?: boolean | number | string | null,
+  youtube?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blocked_services_schedule full type">
+
+```text
+{
+  time_zone?: string | number | null,
+  open?: {
+    day?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`clients.delete`
+
+Forgets a client with its name and settings. The settings of the whole network then hold for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.clients.delete({ name: 'Tablet of Kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name as clients.list shows it |
+
+
+
+**Output:** `null`
+
+
+---
+
+### find
+
+`clients.find`
+
+Looks up clients by IP address, subnet, MAC address or ClientID, with their settings and whether they are shut out.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.clients.find({
+	ids: ['192.168.1.20'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | What to look up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  asked?: string | number | null,
+  has_settings?: boolean | number | string | null,
+  disallowed?: boolean | number | string | null,
+  safe_search?: {
+    enabled?: boolean | number | string | null,
+    bing?: boolean | number | string | null,
+    duckduckgo?: boolean | number | string | null,
+    ecosia?: boolean | number | string | null,
+    google?: boolean | number | string | null,
+    pixabay?: boolean | number | string | null,
+    yandex?: boolean | number | string | null,
+    youtube?: boolean | number | string | null
+  } | null,
+  name?: string | number | null,
+  ids?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  filtering_enabled?: boolean | number | string | null,
+  parental_enabled?: boolean | number | string | null,
+  safebrowsing_enabled?: boolean | number | string | null,
+  use_global_blocked_services?: boolean | number | string | null,
+  use_global_settings?: boolean | number | string | null,
+  ignore_querylog?: boolean | number | string | null,
+  ignore_statistics?: boolean | number | string | null,
+  upstreams_cache_size?: number | string | null,
+  upstreams_cache_enabled?: boolean | number | string | null,
+  blocked_services?: JsonValue[] | null,
+  blocked_services_schedule?: {
+    time_zone?: string | number | null,
+    open?: JsonValue[] | null
+  } | null,
+  upstreams?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`clients.list`
+
+Lists the clients that have a name and settings of their own.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the name, an id or a tag |
+| `offset` | `number` | No | How many to skip |
+| `limit` | `number` | No | Most clients to give, 100 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `clients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  safe_search?: {
+    enabled?: boolean | number | string | null,
+    bing?: boolean | number | string | null,
+    duckduckgo?: boolean | number | string | null,
+    ecosia?: boolean | number | string | null,
+    google?: boolean | number | string | null,
+    pixabay?: boolean | number | string | null,
+    yandex?: boolean | number | string | null,
+    youtube?: boolean | number | string | null
+  } | null,
+  name?: string | number | null,
+  ids?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  filtering_enabled?: boolean | number | string | null,
+  parental_enabled?: boolean | number | string | null,
+  safebrowsing_enabled?: boolean | number | string | null,
+  use_global_blocked_services?: boolean | number | string | null,
+  use_global_settings?: boolean | number | string | null,
+  ignore_querylog?: boolean | number | string | null,
+  ignore_statistics?: boolean | number | string | null,
+  upstreams_cache_size?: number | string | null,
+  upstreams_cache_enabled?: boolean | number | string | null,
+  blocked_services?: (string | number)[] | null,
+  blocked_services_schedule?: {
+    time_zone?: string | number | null,
+    open?: {
+      day?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null
+    }[] | null
+  } | null,
+  upstreams?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSeen
+
+`clients.listSeen`
+
+Lists other devices that AdGuard Home knows from their queries, from DHCP or from the network, without settings of their own. They are personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.clients.listSeen({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the name, address or source |
+| `offset` | `number` | No | How many to skip |
+| `limit` | `number` | No | Most clients to give, 100 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `clients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  ip?: string | number | null,
+  name?: string | number | null,
+  source?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`clients.update`
+
+Changes the name, addresses, tags or settings of a client. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.clients.update({
+	name: 'Tablet of Kim',
+	tags: ['device_tablet'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name as clients.list shows it |
+| `new_name` | `string` | No | New name |
+| `ids` | `string[]` | No | How AdGuard Home knows the device: IP address, subnet such as 192.168.1.0/28, MAC address, or the ClientID it sends with encrypted DNS. A MAC address only works while the DHCP server of AdGuard Home is on. They replace the present ones |
+| `tags` | `(device_audio \| device_camera \| device_gameconsole \| device_laptop \| device_nas \| device_other \| device_pc \| device_phone \| device_printer \| device_securityalarm \| device_tablet \| device_tv \| os_android \| os_ios \| os_linux \| os_macos \| os_other \| os_windows \| user_admin \| user_child \| user_regular)[]` | No | Kinds of device or user, for rules with $ctag=. They replace the present ones |
+| `use_global_settings` | `boolean` | No | true uses the settings of the whole network, false its own from the next four fields |
+| `filtering_enabled` | `boolean` | No | Whether lists and rules work for it. NOTHING of them does with false |
+| `safebrowsing_enabled` | `boolean` | No | Whether malware and phishing sites are blocked for it |
+| `parental_enabled` | `boolean` | No | Whether adult sites are blocked for it |
+| `safe_search` | `object` | No | Safe search for it: enabled, and true or false for single search engines |
+| `use_global_blocked_services` | `boolean` | No | true blocks the services of the whole network, false its own from the next two fields |
+| `blocked_services` | `string[]` | No | Services that are blocked for it, from services.list. They replace the present ones |
+| `blocked_services_schedule` | `object` | No | Times at which its blocked services are open. They replace the present ones |
+| `upstreams` | `string[]` | No | Upstream servers for it alone, in the place of the usual ones. An empty list goes back to those |
+| `upstreams_cache_enabled` | `boolean` | No | Whether answers of its own upstream servers are cached |
+| `upstreams_cache_size` | `number` | No | Size of that cache in bytes |
+| `ignore_querylog` | `boolean` | No | true keeps its queries out of the query log |
+| `ignore_statistics` | `boolean` | No | true keeps its queries out of the statistics |
+
+<AccordionGroup>
+<Accordion title="safe_search full type">
+
+```text
+{
+  enabled?: boolean,
+  bing?: boolean,
+  duckduckgo?: boolean,
+  ecosia?: boolean,
+  google?: boolean,
+  pixabay?: boolean,
+  yandex?: boolean,
+  youtube?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="blocked_services_schedule full type">
+
+```text
+{
+  time_zone: string,
+  open: {
+    day: mon | tue | wed | thu | fri | sat | sun,
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `safe_search` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `ids` | `(string \| number)[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `filtering_enabled` | `boolean \| number \| string \| null` | No | — |
+| `parental_enabled` | `boolean \| number \| string \| null` | No | — |
+| `safebrowsing_enabled` | `boolean \| number \| string \| null` | No | — |
+| `use_global_blocked_services` | `boolean \| number \| string \| null` | No | — |
+| `use_global_settings` | `boolean \| number \| string \| null` | No | — |
+| `ignore_querylog` | `boolean \| number \| string \| null` | No | — |
+| `ignore_statistics` | `boolean \| number \| string \| null` | No | — |
+| `upstreams_cache_size` | `number \| string \| null` | No | — |
+| `upstreams_cache_enabled` | `boolean \| number \| string \| null` | No | — |
+| `blocked_services` | `(string \| number)[] \| null` | No | — |
+| `blocked_services_schedule` | `object \| null` | No | — |
+| `upstreams` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="safe_search full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  bing?: boolean | number | string | null,
+  duckduckgo?: boolean | number | string | null,
+  ecosia?: boolean | number | string | null,
+  google?: boolean | number | string | null,
+  pixabay?: boolean | number | string | null,
+  yandex?: boolean | number | string | null,
+  youtube?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blocked_services_schedule full type">
+
+```text
+{
+  time_zone?: string | number | null,
+  open?: {
+    day?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dhcp
+
+### addStaticLease
+
+`dhcp.addStaticLease`
+
+Ties a MAC address to a fixed IP address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.dhcp.addStaticLease({ mac: '00:20:e0:3b:13:af', ip: '192.168.1.50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string` | Yes | MAC address of the device |
+| `ip` | `string` | Yes | Address it always gets, in the network of the DHCP server |
+| `hostname` | `string` | No | Name it gets |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string \| number \| null` | No | — |
+| `ip` | `string \| number \| null` | No | — |
+| `hostname` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### deleteAllLeases
+
+`dhcp.deleteAllLeases`
+
+Forgets every address that was given out, and ALL FIXED ONES too. Devices keep theirs until they ask again, so two can end up with the same one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.dhcp.deleteAllLeases({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+### findServers
+
+`dhcp.findServers`
+
+Searches the network of an interface for another DHCP server, by asking for an address. It takes some seconds and changes no setting.
+
+**Risk:** `write`
+
+```ts
+await corsair.adguardhome.api.dhcp.findServers({ interface_name: 'eth0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interface_name` | `string` | Yes | Name of the interface, from dhcp.listInterfaces |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `v4` | `object` | Yes | — |
+| `v6` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="v4 full type">
+
+```text
+{
+  other_server?: {
+    found?: string | number | null
+  } | null,
+  static_ip?: {
+    static?: string | number | null,
+    error?: string | number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="v6 full type">
+
+```text
+{
+  other_server?: {
+    found?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatus
+
+`dhcp.getStatus`
+
+Reads the settings of the DHCP server, the addresses it has given out and the fixed ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.dhcp.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interface_name` | `string \| number \| null` | No | — |
+| `leases` | `JsonValue[] \| null` | No | — |
+| `static_leases` | `object[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `v4` | `object \| null` | No | — |
+| `v6` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="static_leases full type">
+
+```text
+{
+  mac?: string | number | null,
+  ip?: string | number | null,
+  hostname?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="v4 full type">
+
+```text
+{
+  gateway_ip?: string | number | null,
+  range_start?: string | number | null,
+  range_end?: string | number | null,
+  subnet_mask?: string | number | null,
+  lease_duration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="v6 full type">
+
+```text
+{
+  lease_duration?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInterfaces
+
+`dhcp.listInterfaces`
+
+Lists the network interfaces of the server with their addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.dhcp.listInterfaces({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interfaces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="interfaces full type">
+
+```text
+{
+  name?: string | number | null,
+  hardware_address?: string | number | null,
+  flags?: string | number | null,
+  gateway_ip?: string | number | null,
+  ipv4_addresses?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeStaticLease
+
+`dhcp.removeStaticLease`
+
+Removes a fixed address. The device gets one from the range at its next lease.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.dhcp.removeStaticLease({ mac: '00:20:e0:3b:13:af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string` | Yes | MAC address of the device |
+
+
+
+**Output:** `null`
+
+
+---
+
+### updateSettings
+
+`dhcp.updateSettings`
+
+Switches the DHCP server on or off, or changes its interface, range or lease time. Fields left out stay. Switched off, devices lose their network when no other DHCP server runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.dhcp.updateSettings({
+	v4: { lease_duration: 86400 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | true makes AdGuard Home hand out addresses. Two DHCP servers in one network disturb each other, so it is refused while another one answers. Switching it on can also give the server itself a fixed address. false stops it, and devices lose their network as their addresses run out, if no other DHCP server runs |
+| `interface_name` | `string` | No | Interface it works on, from dhcp.listInterfaces |
+| `v4` | `object` | No | IPv4: gateway_ip, subnet_mask, range_start, range_end and lease_duration. What is left out stays |
+| `v6` | `object` | No | IPv6: range_start and lease_duration. What is left out stays |
+| `skip_check` | `boolean` | No | true switches it on without looking for another DHCP server |
+
+<AccordionGroup>
+<Accordion title="v4 full type">
+
+```text
+{
+  gateway_ip?: string,
+  subnet_mask?: string,
+  range_start?: string,
+  range_end?: string,
+  lease_duration?: number
+}
+```
+</Accordion>
+
+<Accordion title="v6 full type">
+
+```text
+{
+  range_start?: string,
+  lease_duration?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interface_name` | `string \| number \| null` | No | — |
+| `leases` | `JsonValue[] \| null` | No | — |
+| `static_leases` | `JsonValue[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `v4` | `object \| null` | No | — |
+| `v6` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="v4 full type">
+
+```text
+{
+  gateway_ip?: string | number | null,
+  range_start?: string | number | null,
+  range_end?: string | number | null,
+  subnet_mask?: string | number | null,
+  lease_duration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="v6 full type">
+
+```text
+{
+  lease_duration?: number | string | null,
+  range_start?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateStaticLease
+
+`dhcp.updateStaticLease`
+
+Changes the IP address or the name of a fixed address. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.dhcp.updateStaticLease({ mac: '00:20:e0:3b:13:af', hostname: 'laptop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string` | Yes | MAC address of the device |
+| `ip` | `string` | No | Address it always gets, in the network of the DHCP server |
+| `hostname` | `string` | No | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string \| number \| null` | No | — |
+| `ip` | `string \| number \| null` | No | — |
+| `hostname` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Dns
+
+### clearCache
+
+`dns.clearCache`
+
+Empties the DNS cache, so that every name is asked again upstream.
+
+**Risk:** `write`
+
+```ts
+await corsair.adguardhome.api.dns.clearCache({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+### getSettings
+
+`dns.getSettings`
+
+Reads the DNS settings: upstream servers, blocking mode, cache, rate limit, DNSSEC and more. Logins, paths and secrets in the address of an upstream are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.dns.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upstream_dns` | `(string \| number)[] \| null` | No | — |
+| `bootstrap_dns` | `(string \| number)[] \| null` | No | — |
+| `fallback_dns` | `JsonValue[] \| null` | No | — |
+| `protection_enabled` | `boolean \| number \| string \| null` | No | — |
+| `ratelimit` | `number \| string \| null` | No | — |
+| `ratelimit_subnet_len_ipv4` | `number \| string \| null` | No | — |
+| `ratelimit_subnet_len_ipv6` | `number \| string \| null` | No | — |
+| `upstream_timeout` | `number \| string \| null` | No | — |
+| `ratelimit_whitelist` | `JsonValue[] \| null` | No | — |
+| `blocking_mode` | `string \| number \| null` | No | — |
+| `edns_cs_enabled` | `boolean \| number \| string \| null` | No | — |
+| `edns_cs_use_custom` | `boolean \| number \| string \| null` | No | — |
+| `dnssec_enabled` | `boolean \| number \| string \| null` | No | — |
+| `disable_ipv6` | `boolean \| number \| string \| null` | No | — |
+| `upstream_mode` | `string \| number \| null` | No | — |
+| `blocked_response_ttl` | `number \| string \| null` | No | — |
+| `cache_size` | `number \| string \| null` | No | — |
+| `cache_ttl_min` | `number \| string \| null` | No | — |
+| `cache_ttl_max` | `number \| string \| null` | No | — |
+| `cache_enabled` | `boolean \| number \| string \| null` | No | — |
+| `cache_optimistic` | `boolean \| number \| string \| null` | No | — |
+| `resolve_clients` | `boolean \| number \| string \| null` | No | — |
+| `use_private_ptr_resolvers` | `boolean \| number \| string \| null` | No | — |
+| `local_ptr_upstreams` | `JsonValue[] \| null` | No | — |
+| `blocking_ipv4` | `string \| number \| null` | No | — |
+| `blocking_ipv6` | `string \| number \| null` | No | — |
+| `default_local_ptr_upstreams` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+### testUpstreams
+
+`dns.testUpstreams`
+
+Sends a test query from the server to upstream DNS servers and tells which answer. It changes no setting. One that is silent takes up to the timeout of the settings, and other calls wait meanwhile.
+
+**Risk:** `write`
+
+```ts
+await corsair.adguardhome.api.dns.testUpstreams({
+	upstream_dns: ['https://dns.quad9.net/dns-query'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upstream_dns` | `string[]` | Yes | Servers to try, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query |
+| `bootstrap_dns` | `string[]` | No | Servers, by IP address, that find the ones with a name. The saved ones if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  address?: string | number | null,
+  answers?: boolean | number | string | null,
+  problem?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSettings
+
+`dns.updateSettings`
+
+Changes the DNS settings for the whole network. Fields left out stay, a list replaces the present one. New upstream servers are tried first, and one that does not answer is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.dns.updateSettings({ upstream_timeout: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upstream_dns` | `string[]` | No | Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. They replace the present ones |
+| `fallback_dns` | `string[]` | No | Servers to ask when none of the others answers. They replace the present ones |
+| `bootstrap_dns` | `string[]` | No | Servers, by IP address, that find the address of upstream servers with a name. They replace the present ones |
+| `upstream_mode` | `load_balance \| parallel \| fastest_addr` | No | load_balance prefers the fastest server, parallel asks all at once, fastest_addr tries all addresses of a name and gives the fastest |
+| `upstream_timeout` | `number` | No | Seconds to wait for an upstream server |
+| `blocking_mode` | `default \| null_ip \| nxdomain \| refused \| custom_ip` | No | What a blocked query gets: default is 0.0.0.0 and ::, or the address in a hosts rule, null_ip always 0.0.0.0 and ::, nxdomain says that there is no such name, refused refuses, custom_ip gives your own addresses |
+| `blocking_ipv4` | `string` | No | Address for blocked names with custom_ip |
+| `blocking_ipv6` | `string` | No | IPv6 address for blocked names with custom_ip |
+| `blocked_response_ttl` | `number` | No | Seconds that devices keep the answer to a blocked query |
+| `ratelimit` | `number` | No | Queries a second that one client may send before more are dropped. 0 is no limit, and a low number breaks web pages |
+| `ratelimit_subnet_len_ipv4` | `number` | No | Clients in the same subnet of this length share the limit. 32 counts each address alone |
+| `ratelimit_subnet_len_ipv6` | `number` | No | The same for IPv6 |
+| `ratelimit_whitelist` | `(string \| string)[]` | No | Addresses without a limit. They replace the present ones |
+| `edns_cs_enabled` | `boolean` | No | true tells upstream servers the network of the client, for closer answers and with less privacy |
+| `edns_cs_use_custom` | `boolean` | No | true sends edns_cs_custom_ip in the place of the real network |
+| `edns_cs_custom_ip` | `string \| string` | No | Address to send for all clients |
+| `disable_ipv6` | `boolean` | No | true drops all answers with IPv6 addresses |
+| `dnssec_enabled` | `boolean` | No | true asks upstream servers to check signatures |
+| `cache_enabled` | `boolean` | No | false switches the cache off |
+| `cache_size` | `number` | No | Size of the cache in bytes |
+| `cache_ttl_min` | `number` | No | Seconds that an answer stays in the cache at least. 0 takes what the answer says |
+| `cache_ttl_max` | `number` | No | Seconds that an answer stays in the cache at most. 0 takes what the answer says |
+| `cache_optimistic` | `boolean` | No | true gives old answers at once and renews them after that |
+| `use_private_ptr_resolvers` | `boolean` | No | true finds the names of devices in your network with local_ptr_upstreams, or with the resolver of the server |
+| `local_ptr_upstreams` | `string[]` | No | Servers that know the names of devices in your network, often the router. They replace the present ones |
+| `resolve_clients` | `boolean` | No | true looks up the names of clients |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upstream_dns` | `(string \| number)[] \| null` | No | — |
+| `bootstrap_dns` | `(string \| number)[] \| null` | No | — |
+| `fallback_dns` | `(string \| number)[] \| null` | No | — |
+| `protection_enabled` | `boolean \| number \| string \| null` | No | — |
+| `ratelimit` | `number \| string \| null` | No | — |
+| `ratelimit_subnet_len_ipv4` | `number \| string \| null` | No | — |
+| `ratelimit_subnet_len_ipv6` | `number \| string \| null` | No | — |
+| `upstream_timeout` | `number \| string \| null` | No | — |
+| `ratelimit_whitelist` | `(string \| number)[] \| null` | No | — |
+| `blocking_mode` | `string \| number \| null` | No | — |
+| `edns_cs_enabled` | `boolean \| number \| string \| null` | No | — |
+| `edns_cs_use_custom` | `boolean \| number \| string \| null` | No | — |
+| `dnssec_enabled` | `boolean \| number \| string \| null` | No | — |
+| `disable_ipv6` | `boolean \| number \| string \| null` | No | — |
+| `upstream_mode` | `string \| number \| null` | No | — |
+| `blocked_response_ttl` | `number \| string \| null` | No | — |
+| `cache_size` | `number \| string \| null` | No | — |
+| `cache_ttl_min` | `number \| string \| null` | No | — |
+| `cache_ttl_max` | `number \| string \| null` | No | — |
+| `cache_enabled` | `boolean \| number \| string \| null` | No | — |
+| `cache_optimistic` | `boolean \| number \| string \| null` | No | — |
+| `resolve_clients` | `boolean \| number \| string \| null` | No | — |
+| `use_private_ptr_resolvers` | `boolean \| number \| string \| null` | No | — |
+| `local_ptr_upstreams` | `(string \| number)[] \| null` | No | — |
+| `blocking_ipv4` | `string \| number \| null` | No | — |
+| `blocking_ipv6` | `string \| number \| null` | No | — |
+| `edns_cs_custom_ip` | `string \| number \| null` | No | — |
+| `default_local_ptr_upstreams` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Encryption
+
+### getAppleProfile
+
+`encryption.getAppleProfile`
+
+Gives a profile that makes an iPhone, iPad or Mac use this DNS server encrypted wherever it is. Open the file on the device to install it.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.encryption.getAppleProfile({ type: 'doh', host: 'dns.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `doh \| dot` | Yes | doh is DNS over HTTPS, which passes most networks. dot is DNS over TLS |
+| `host` | `string` | Yes | Name of the server for encrypted DNS, the server_name of encryption.getStatus. It has to be reachable from where the device is, with a good certificate |
+| `client_id` | `string` | No | ClientID that the device sends, to give it settings of its own with clients.add |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### getStatus
+
+`encryption.getStatus`
+
+Reads whether encrypted DNS and HTTPS are on, their ports, and whether the certificate is good and until when. The key stays on the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.encryption.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid_cert` | `boolean \| number \| string \| null` | No | — |
+| `valid_chain` | `boolean \| number \| string \| null` | No | — |
+| `valid_key` | `boolean \| number \| string \| null` | No | — |
+| `valid_pair` | `boolean \| number \| string \| null` | No | — |
+| `port_dnscrypt` | `number \| string \| null` | No | — |
+| `port_dns_over_quic` | `number \| string \| null` | No | — |
+| `port_dns_over_tls` | `number \| string \| null` | No | — |
+| `port_https` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `force_https` | `boolean \| number \| string \| null` | No | — |
+| `private_key_saved` | `boolean \| number \| string \| null` | No | — |
+| `serve_plain_dns` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Filtering
+
+### checkDomain
+
+`filtering.checkDomain`
+
+Tells what AdGuard Home would do with a domain, for the whole network or for one client, and which rule, list or service decides it. It answers as if protection and filtering were on.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.filtering.checkDomain({ name: 'www.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Domain to check |
+| `client` | `string` | No | Answer for this client: its name, IP address or ClientID |
+| `qtype` | `string` | No | Type of the query, A if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reason` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `service_name` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  text?: string | number | null,
+  filter_list_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSettings
+
+`filtering.getSettings`
+
+Reads whether filtering by lists and rules is on, how often lists are updated, and how many lists and rules there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.filtering.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `interval_hours` | `number \| string \| null` | No | — |
+| `blocklists` | `number \| string \| null` | No | — |
+| `allowlists` | `number \| string \| null` | No | — |
+| `rules` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### updateSettings
+
+`filtering.updateSettings`
+
+Switches filtering by lists and rules on or off for the whole network, or changes how often lists are updated. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.filtering.updateSettings({ interval_hours: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | false makes all lists and rules stop working for the whole network. protection.disable does that for a while |
+| `interval_hours` | `number` | No | Hours between two updates of the lists. 0 never updates them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `interval_hours` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Lists
+
+### add
+
+`lists.add`
+
+Subscribes to a blocklist or an allowlist. The server reads it at once, and it works for the whole network from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.lists.add({ type: 'block', url: 'https://example.org/hosts.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `block \| allow` | Yes | block for a blocklist. What an allowlist names is never blocked, by any list or rule |
+| `url` | `string` | Yes | Address of the list. The server of AdGuard Home reads it itself |
+| `name` | `string` | No | Name. Left out, it is the title in the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Unsubscribes from a list. Its rules stop working at once. lists.update with enabled false only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.lists.delete({ list_id: 1798409463 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | Id of the list, from lists.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`lists.list`
+
+Lists the subscribed blocklists and allowlists, with how many rules each has and when it was last updated. Logins and secrets in an address are hidden, but not a secret in its path.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `block \| allow` | No | Only blocklists or only allowlists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  list_id?: number | string | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  enabled?: boolean | number | string | null,
+  rules_count?: number | string | null,
+  last_updated?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refresh
+
+`lists.refresh`
+
+Reads all lists of one kind that are on again, without waiting for their time. Many big lists can take minutes.
+
+**Risk:** `write`
+
+```ts
+await corsair.adguardhome.api.lists.refresh({ type: 'block' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `block \| allow` | Yes | Which lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated` | `number \| string` | Yes | — |
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Switches a list on or off, renames it or gives it another address. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.lists.update({ list_id: 1798409463, enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | Id of the list, from lists.list |
+| `name` | `string` | No | New name |
+| `url` | `string` | No | New address. While the list is off, nobody checks whether there are rules at it |
+| `enabled` | `boolean` | No | false switches it off and keeps it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Parental
+
+### getStatus
+
+`parental.getStatus`
+
+Reads whether adult sites are blocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.parental.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### setEnabled
+
+`parental.setEnabled`
+
+Switches the block of adult sites on or off for the whole network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.parental.setEnabled({ enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | true blocks adult sites |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Protection
+
+### disable
+
+`protection.disable`
+
+Switches protection off for the whole network, for a number of seconds or until it is switched on again. Meanwhile no list, rule, blocked service, safe browsing or parental control works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.protection.disable({ seconds: 300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seconds` | `number \| null` | Yes | How long. Protection then comes back by itself. null switches it off until protection.enable |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protection_enabled` | `boolean \| number \| string \| null` | No | — |
+| `protection_returns_in_seconds` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### enable
+
+`protection.enable`
+
+Switches protection on for the whole network and ends a pause.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.protection.enable({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protection_enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Queries
+
+### deleteAll
+
+`queries.deleteAll`
+
+Deletes the whole query log.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.queries.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+### getSettings
+
+`queries.getSettings`
+
+Reads whether queries are logged, for how long, and which names are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.queries.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignored` | `JsonValue[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `ignored_enabled` | `boolean \| number \| string \| null` | No | — |
+| `anonymize_client_ip` | `boolean \| number \| string \| null` | No | — |
+| `interval_hours` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`queries.list`
+
+Lists DNS queries, newest first: who asked for which name, when, and what was done with it. It shows which sites each person on the network visits, so treat it as personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.queries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Only queries with this text in the name, or in the address, name or ClientID of the client. In "double quotes" it has to be the whole of it |
+| `reason` | `(NotFilteredNotFound \| NotFilteredWhiteList \| NotFilteredError \| FilteredBlackList \| FilteredSafeBrowsing \| FilteredParental \| FilteredInvalid \| FilteredSafeSearch \| FilteredBlockedService \| Rewrite \| RewriteEtcHosts \| RewriteRule)[]` | No | Only queries that ended this way: FilteredBlackList is blocked by a list or a rule, FilteredBlockedService a blocked service, NotFilteredWhiteList allowed by a rule, NotFilteredNotFound let through |
+| `older_than` | `string` | No | Only queries before that. For the next page, the older_than of the reply |
+| `limit` | `number` | No | Most queries to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[]` | Yes | — |
+| `older_than` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  answer?: {
+    type?: string | number | null,
+    value?: string | number | null,
+    ttl?: number | string | null
+  }[] | null,
+  answer_dnssec?: boolean | number | string | null,
+  cached?: boolean | number | string | null,
+  client?: string | number | null,
+  reason?: string | number | null,
+  status?: string | number | null,
+  time?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  client_name?: string | number | null,
+  elapsed_ms?: number | string | null,
+  upstream?: string | number | null,
+  rules?: {
+    filter_list_id?: number | string | null,
+    text?: string | number | null
+  }[] | null,
+  service_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSettings
+
+`queries.updateSettings`
+
+Changes whether queries are logged, for how long, and which names are left out. Fields left out stay. A SHORTER TIME DELETES older queries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.queries.updateSettings({ anonymize_client_ip: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | false stops logging and keeps what is there |
+| `interval_hours` | `number` | No | Hours to keep them, such as 24, 720 or 2160. Queries older than that are DELETED |
+| `anonymize_client_ip` | `boolean` | No | true hides the last part of the address of each client in the log and in the statistics |
+| `ignored` | `string[]` | No | Names that are not logged, as a rule: example.org is this name alone, .example.org all below it. They replace the present ones, and only count with ignored_enabled true |
+| `ignored_enabled` | `boolean` | No | Whether ignored counts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignored` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `ignored_enabled` | `boolean \| number \| string \| null` | No | — |
+| `anonymize_client_ip` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `interval_hours` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Rewrites
+
+### add
+
+`rewrites.add`
+
+Adds a DNS rewrite, so that a name leads to an address or follows another name, for the whole network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.rewrites.add({ domain: 'nas.home.example', answer: '192.168.1.5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Name. .home.example stands for all names below home.example |
+| `answer` | `string` | Yes | IP address, or a name to follow. A or AAAA keeps the real addresses of that kind. The name itself makes an exception from a rewrite with |
+| `enabled` | `boolean` | No | false saves it switched off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number \| null` | No | — |
+| `answer` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`rewrites.delete`
+
+Deletes a DNS rewrite. rewrites.update with enabled false only switches it off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.rewrites.delete({ domain: 'nas.home.example', answer: '192.168.1.5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Name as rewrites.list shows it |
+| `answer` | `string` | Yes | Answer as rewrites.list shows it |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`rewrites.list`
+
+Lists the DNS rewrites, which are your own answers for names in your network, and whether they are on.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.rewrites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the name or the answer |
+| `offset` | `number` | No | How many to skip |
+| `limit` | `number` | No | Most rewrites to give, 100 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `rewrites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rewrites full type">
+
+```text
+{
+  domain?: string | number | null,
+  answer?: string | number | null,
+  enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setEnabled
+
+`rewrites.setEnabled`
+
+Switches all DNS rewrites on or off at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.rewrites.setEnabled({ enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | false makes all rewrites stop working and keeps them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### update
+
+`rewrites.update`
+
+Changes the name or the answer of a DNS rewrite, or switches it on or off. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.rewrites.update({ domain: 'nas.home.example', answer: '192.168.1.5', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Name as rewrites.list shows it |
+| `answer` | `string` | Yes | Answer as rewrites.list shows it |
+| `new_domain` | `string` | No | New name |
+| `new_answer` | `string` | No | New IP address or name |
+| `enabled` | `boolean` | No | false switches it off and keeps it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number \| null` | No | — |
+| `answer` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Rules
+
+### add
+
+`rules.add`
+
+Adds filter rules of your own, to block or allow domains. They work within a second for the whole network, or for the clients they name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.rules.add({
+	rules: ['||ads.example.com^'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `string[]` | Yes | Rules in the syntax of AdGuard. \|\|example.org^ blocks a name and all below it, @@\|\|example.org^ allows it, \|example.org^ is this name alone, /regex/ a regular expression, and a line that starts with ! a comment. $client=192.168.1.20 at the end keeps a rule to one device, $important lets it win over others. A wide rule can block or open everything, so show it to the person first. One that is sure to fit every name is refused, but the check does not find each of them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `(string \| number)[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`rules.list`
+
+Lists your own filter rules, in their order.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.rules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in them |
+| `offset` | `number` | No | How many to skip |
+| `limit` | `number` | No | Most rules to give, 100 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `rules` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+### remove
+
+`rules.remove`
+
+Removes filter rules of your own. They stop working within a second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.rules.remove({
+	rules: ['||ads.example.com^'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `string[]` | Yes | The rules, letter by letter as rules.list shows them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `(string \| number)[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Safe Browsing
+
+### getStatus
+
+`safeBrowsing.getStatus`
+
+Reads whether known malware and phishing sites are blocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.safeBrowsing.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### setEnabled
+
+`safeBrowsing.setEnabled`
+
+Switches the block of known malware and phishing sites on or off for the whole network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.safeBrowsing.setEnabled({ enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | false lets known malware and phishing sites through, for the whole network |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Safe Search
+
+### getSettings
+
+`safeSearch.getSettings`
+
+Reads for which search engines safe search is enforced.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.safeSearch.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `bing` | `boolean \| number \| string \| null` | No | — |
+| `duckduckgo` | `boolean \| number \| string \| null` | No | — |
+| `ecosia` | `boolean \| number \| string \| null` | No | — |
+| `google` | `boolean \| number \| string \| null` | No | — |
+| `pixabay` | `boolean \| number \| string \| null` | No | — |
+| `yandex` | `boolean \| number \| string \| null` | No | — |
+| `youtube` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### updateSettings
+
+`safeSearch.updateSettings`
+
+Switches safe search on or off for the whole network, or for single search engines. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.safeSearch.updateSettings({ google: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | Whether safe search is enforced at all |
+| `google` | `boolean` | No | Whether it holds for Google |
+| `bing` | `boolean` | No | Whether it holds for Bing |
+| `duckduckgo` | `boolean` | No | Whether it holds for DuckDuckGo |
+| `ecosia` | `boolean` | No | Whether it holds for Ecosia |
+| `pixabay` | `boolean` | No | Whether it holds for Pixabay |
+| `yandex` | `boolean` | No | Whether it holds for Yandex |
+| `youtube` | `boolean` | No | Whether it holds for YouTube |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `bing` | `boolean \| number \| string \| null` | No | — |
+| `duckduckgo` | `boolean \| number \| string \| null` | No | — |
+| `ecosia` | `boolean \| number \| string \| null` | No | — |
+| `google` | `boolean \| number \| string \| null` | No | — |
+| `pixabay` | `boolean \| number \| string \| null` | No | — |
+| `yandex` | `boolean \| number \| string \| null` | No | — |
+| `youtube` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Server
+
+### checkForUpdate
+
+`server.checkForUpdate`
+
+Asks AdGuard whether there is a newer version. Where updates are done from outside, as in Docker, it only says so.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.server.checkForUpdate({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updates_from_outside` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### getStatus
+
+`server.getStatus`
+
+Reads whether AdGuard Home is running and protecting, how long a pause still lasts, its version, addresses and ports.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.server.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| number \| null` | No | — |
+| `dns_addresses` | `(string \| number)[] \| null` | No | — |
+| `dns_port` | `number \| string \| null` | No | — |
+| `http_port` | `number \| string \| null` | No | — |
+| `protection_enabled` | `boolean \| number \| string \| null` | No | — |
+| `dhcp_available` | `boolean \| number \| string \| null` | No | — |
+| `running` | `boolean \| number \| string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Services
+
+### block
+
+`services.block`
+
+Blocks services for the whole network, next to those that are blocked already.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.services.block({
+	services: ['tiktok'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `string[]` | Yes | Services to block. services.list shows the ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `(string \| number)[] \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time_zone?: string | number | null,
+  open?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBlocked
+
+`services.getBlocked`
+
+Reads which services are blocked for the whole network, and the times at which they are open.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.services.getBlocked({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `(string \| number)[] \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time_zone?: string | number | null,
+  open?: {
+    day?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`services.list`
+
+Lists the services that can be blocked with one switch, such as TikTok, YouTube or Steam, and whether each is blocked now.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the id, name or group |
+| `blocked` | `boolean` | No | Only blocked or only open ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  group?: string | number | null,
+  blocked?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setSchedule
+
+`services.setSchedule`
+
+Sets the times at which blocked services are open, in the place of the present ones. Outside of these times they stay blocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.services.setSchedule({
+	schedule: {
+		time_zone: 'Europe/Berlin',
+		open: [{ day: 'sat', start: '10:00', end: '12:00' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object \| null` | Yes | When blocked services are open: a time zone, and at most one time for each day. null takes all times away, so that they are always blocked |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time_zone: string,
+  open: {
+    day: mon | tue | wed | thu | fri | sat | sun,
+    start: string,
+    end: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `(string \| number)[] \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time_zone?: string | number | null,
+  open?: {
+    day?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unblock
+
+`services.unblock`
+
+Opens blocked services again for the whole network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adguardhome.api.services.unblock({
+	services: ['tiktok'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `string[]` | Yes | Services to open. services.list shows the ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `(string \| number)[] \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time_zone?: string | number | null,
+  open?: {
+    day?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stats
+
+### deleteAll
+
+`stats.deleteAll`
+
+Deletes all statistics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.stats.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`stats.get`
+
+Counts queries and blocked queries, and ranks the names, clients and upstream servers with the most. It shows what the network does, so treat it as personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.stats.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recent_hours` | `number` | No | Only the last hours, at most as many as are kept (24 unless it was changed). All of them if left out |
+| `top` | `number` | No | How many places of each ranking to give, 10 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_units` | `string \| number \| null` | No | — |
+| `top_queried_domains` | `object[] \| null` | No | — |
+| `top_clients` | `object[] \| null` | No | — |
+| `top_blocked_domains` | `object[] \| null` | No | — |
+| `top_upstreams_responses` | `object[] \| null` | No | — |
+| `dns_queries` | `(number \| string)[] \| null` | No | — |
+| `blocked_filtering` | `(number \| string)[] \| null` | No | — |
+| `replaced_safebrowsing` | `(number \| string)[] \| null` | No | — |
+| `replaced_parental` | `(number \| string)[] \| null` | No | — |
+| `num_dns_queries` | `number \| string \| null` | No | — |
+| `num_blocked_filtering` | `number \| string \| null` | No | — |
+| `num_replaced_safebrowsing` | `number \| string \| null` | No | — |
+| `num_replaced_safesearch` | `number \| string \| null` | No | — |
+| `num_replaced_parental` | `number \| string \| null` | No | — |
+| `avg_processing_time` | `number \| string \| null` | No | — |
+| `top_upstreams_avg_time` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="top_queried_domains full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_clients full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_blocked_domains full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_upstreams_responses full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_upstreams_avg_time full type">
+
+```text
+{
+  name?: string | number | null,
+  seconds?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSettings
+
+`stats.getSettings`
+
+Reads whether statistics are kept, for how long, and which names are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.adguardhome.api.stats.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignored` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `ignored_enabled` | `boolean \| number \| string \| null` | No | — |
+| `interval_hours` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### updateSettings
+
+`stats.updateSettings`
+
+Changes whether statistics are kept, for how long, and which names are left out. Fields left out stay. A SHORTER TIME DELETES older statistics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adguardhome.api.stats.updateSettings({ interval_hours: 720 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | false stops counting. The present numbers are then no longer shown |
+| `interval_hours` | `number` | No | Hours to keep them, such as 24, 720 or 2160. Numbers older than that are DELETED |
+| `ignored` | `string[]` | No | Names that are not counted, as a rule: example.org is this name alone, .example.org all below it. They replace the present ones, and only count with ignored_enabled true |
+| `ignored_enabled` | `boolean` | No | Whether ignored counts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignored` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `ignored_enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `interval_hours` | `number \| string \| null` | No | — |
+
+
+
+---
+

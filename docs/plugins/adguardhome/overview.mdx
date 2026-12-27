@@ -1,0 +1,139 @@
+---
+title: "AdGuard Home plugin"
+sidebarTitle: "Overview"
+description: "Look after the DNS filter of your own network: see what was blocked and for whom, pause protection for a while, write your own rules, subscribe to blocklists, block services such as TikTok, give devices settings of their own, and manage DNS rewrites, upstream servers and DHCP."
+---
+
+Use **AdGuard Home** through Corsair: one client, typed API calls.
+
+Use the address, the username and the password that you open AdGuard Home with in a browser, such as https://adguard.example.org. AdGuard Home has no API keys. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so an AdGuard Home at home needs an address there, for example through a tunnel or an HTTPS proxy. Keep port 53 closed to the internet: only the web address has to be reachable.
+
+Made for AdGuard Home 1.0.1 and later, tested on 1.0.3. The login can do all that the web page can, and there is no narrower one, so keep the address private and the password long. After five wrong tries AdGuard Home shuts the caller out for 15 minutes. Queries and statistics show which sites each person on the network visits: treat them as personal data. AdGuard Home answers most changes with nothing, so each change is read again and the reply shows the values as they are now, with changed false when they were so already. Many settings are sent back whole, so a change someone else makes at that very moment can be undone. The login and the values after a ? in the address of a list or an upstream server are shown as [hidden], and so is an unusual path of an upstream server. In dns.updateSettings, clients.update and dns.testUpstreams, an address that was read with [hidden] in it stands for the saved one. Fields without a value are left out of a reply. Certificates and updates of the program are left to AdGuard Home itself.
+
+[AdGuard Home API reference](https://github.com/AdguardTeam/AdGuardHome/tree/master/openapi)
+
+**What you get:**
+
+- 61 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/adguardhome better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/adguardhome better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/adguardhome better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/adguardhome better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { adguardhome } from '@corsair-dev/adguardhome';
+
+export const corsair = createCorsair({
+	plugins: [
+		adguardhome({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the AdGuard Home credentials for the selected tenant and account. Supply `api_key`, `base_url`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+adguardhome({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'adguardhome',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**See what was asked and blocked today**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.adguardhome.api.stats.get({ recent_hours: 24, top: 10 });
+```
+
+
+**Block a domain**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.adguardhome.api.rules.add({
+	rules: ['||ads.example.com^'],
+});
+```
+
+
+See the full list on the [API](/plugins/adguardhome/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/adguardhome/api">
+    Every `adguardhome.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,243 @@
+displayName: AdGuard Home
+domain: adguard.com
+description: 'Look after the DNS filter of your own network: see what was blocked and for whom, pause protection
+  for a while, write your own rules, subscribe to blocklists, block services such as TikTok, give devices settings
+  of their own, and manage DNS rewrites, upstream servers and DHCP.'
+category: security
+readmeAuthLine: 'Use the address, the username and the password that you open AdGuard Home with in a browser, such
+  as https://adguard.example.org. AdGuard Home has no API keys. Corsair has to reach your own server over HTTPS,
+  with a certificate it can check. For Corsair Cloud, that means from the internet, so an AdGuard Home at home needs
+  an address there, for example through a tunnel or an HTTPS proxy. Keep port 53 closed to the internet: only the
+  web address has to be reachable.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://adguard.example.org
+    username:
+      required: true
+      label: Username
+      placeholder: The one you sign in with
+    api_key:
+      required: true
+      label: Password
+      placeholder: The password of this user
+  check:
+    op: server.getStatus
+overviewNote: 'Use the address, the username and the password that you open AdGuard Home with in a browser, such
+  as https://adguard.example.org. AdGuard Home has no API keys. Corsair has to reach your own server over HTTPS,
+  with a certificate it can check. For Corsair Cloud, that means from the internet, so an AdGuard Home at home needs
+  an address there, for example through a tunnel or an HTTPS proxy. Keep port 53 closed to the internet: only the
+  web address has to be reachable.
+
+
+  Made for AdGuard Home 1.0.1 and later, tested on 1.0.3. The login can do all that the web page can, and there
+  is no narrower one, so keep the address private and the password long. After five wrong tries AdGuard Home shuts
+  the caller out for 15 minutes. Queries and statistics show which sites each person on the network visits: treat
+  them as personal data. AdGuard Home answers most changes with nothing, so each change is read again and the reply
+  shows the values as they are now, with changed false when they were so already. Many settings are sent back whole,
+  so a change someone else makes at that very moment can be undone. The login and the values after a ? in the address
+  of a list or an upstream server are shown as [hidden], and so is an unusual path of an upstream server. In dns.updateSettings,
+  clients.update and dns.testUpstreams, an address that was read with [hidden] in it stands for the saved one. Fields
+  without a value are left out of a reply. Certificates and updates of the program are left to AdGuard Home itself.
+
+
+  [AdGuard Home API reference](https://github.com/AdguardTeam/AdGuardHome/tree/master/openapi)'
+examples:
+  read:
+    path: stats.get
+    title: See what was asked and blocked today
+    args:
+      recent_hours: 24
+      top: 10
+  write:
+    path: rules.add
+    title: Block a domain
+    args:
+      rules:
+      - '||ads.example.com^'
+apiExamples:
+  server.getStatus:
+    args: {}
+  dns.getSettings:
+    args: {}
+  dns.updateSettings:
+    args:
+      upstream_timeout: 10
+  protection.enable:
+    args: {}
+  protection.disable:
+    args:
+      seconds: 300
+  dns.clearCache:
+    args: {}
+  dns.testUpstreams:
+    args:
+      upstream_dns:
+      - https://dns.quad9.net/dns-query
+  server.checkForUpdate:
+    args: {}
+  queries.list:
+    args: {}
+  queries.deleteAll:
+    args: {}
+  queries.getSettings:
+    args: {}
+  queries.updateSettings:
+    args:
+      anonymize_client_ip: true
+  stats.get:
+    args: {}
+  stats.deleteAll:
+    args: {}
+  stats.getSettings:
+    args: {}
+  stats.updateSettings:
+    args:
+      interval_hours: 720
+  encryption.getStatus:
+    args: {}
+  dhcp.getStatus:
+    args: {}
+  dhcp.listInterfaces:
+    args: {}
+  dhcp.updateSettings:
+    args:
+      v4:
+        lease_duration: 86400
+  dhcp.findServers:
+    args:
+      interface_name: eth0
+  dhcp.addStaticLease:
+    args:
+      mac: 00:20:e0:3b:13:af
+      ip: 192.168.1.50
+  dhcp.removeStaticLease:
+    args:
+      mac: 00:20:e0:3b:13:af
+  dhcp.updateStaticLease:
+    args:
+      mac: 00:20:e0:3b:13:af
+      hostname: laptop
+  dhcp.deleteAllLeases:
+    args: {}
+  filtering.getSettings:
+    args: {}
+  lists.list:
+    args: {}
+  rules.list:
+    args: {}
+  filtering.updateSettings:
+    args:
+      interval_hours: 24
+  lists.add:
+    args:
+      type: block
+      url: https://example.org/hosts.txt
+  lists.delete:
+    args:
+      list_id: 1798409463
+  lists.update:
+    args:
+      list_id: 1798409463
+      enabled: true
+  lists.refresh:
+    args:
+      type: block
+  rules.add:
+    args:
+      rules:
+      - '||ads.example.com^'
+  rules.remove:
+    args:
+      rules:
+      - '||ads.example.com^'
+  filtering.checkDomain:
+    args:
+      name: www.example.org
+  safeBrowsing.setEnabled:
+    args:
+      enabled: true
+  safeBrowsing.getStatus:
+    args: {}
+  parental.setEnabled:
+    args:
+      enabled: true
+  parental.getStatus:
+    args: {}
+  safeSearch.updateSettings:
+    args:
+      google: true
+  safeSearch.getSettings:
+    args: {}
+  clients.list:
+    args: {}
+  clients.listSeen:
+    args: {}
+  clients.add:
+    args:
+      name: Tablet of Kim
+      ids:
+      - 192.168.1.20
+  clients.delete:
+    args:
+      name: Tablet of Kim
+  clients.update:
+    args:
+      name: Tablet of Kim
+      tags:
+      - device_tablet
+  clients.find:
+    args:
+      ids:
+      - 192.168.1.20
+  access.getSettings:
+    args: {}
+  access.updateSettings:
+    args:
+      disallowed_clients:
+      - 192.0.2.50
+  services.list:
+    args: {}
+  services.getBlocked:
+    args: {}
+  services.block:
+    args:
+      services:
+      - tiktok
+  services.unblock:
+    args:
+      services:
+      - tiktok
+  services.setSchedule:
+    args:
+      schedule:
+        time_zone: Europe/Berlin
+        open:
+        - day: sat
+          start: '10:00'
+          end: '12:00'
+  rewrites.list:
+    args: {}
+  rewrites.add:
+    args:
+      domain: nas.home.example
+      answer: 192.168.1.5
+  rewrites.delete:
+    args:
+      domain: nas.home.example
+      answer: 192.168.1.5
+  rewrites.setEnabled:
+    args:
+      enabled: true
+  rewrites.update:
+    args:
+      domain: nas.home.example
+      answer: 192.168.1.5
+      enabled: true
+  encryption.getAppleProfile:
+    args:
+      type: doh
+      host: dns.example.org
