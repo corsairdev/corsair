@@ -26,10 +26,21 @@ function decoded(title: string) {
 function countBelow(top: string, reply: Unchecked) {
 	const { data, total } = record(reply);
 	if (!Array.isArray(data) || data.length !== total) return;
-	const parents = new Map(
-		data.map((page) => [uriOf(page), uriOf(record(page).parent)]),
-	);
-	if (!parents.has(top) || parents.has(undefined)) return;
+	const parents = new Map<string, string | undefined>();
+	for (const page of data) {
+		const uri = uriOf(page);
+		const { parent } = record(page);
+		// null is a page at the top. Without a word about its parent, a page could be
+		// below this one, so nothing is counted then.
+		if (
+			!uri ||
+			parent === undefined ||
+			(parent && record(parent).uri === undefined)
+		)
+			return;
+		parents.set(uri, uriOf(parent));
+	}
+	if (!parents.has(top)) return;
 	return [...parents.keys()].filter((page) => {
 		let above = parents.get(page);
 		// Never more steps than there are pages, whatever the list says.

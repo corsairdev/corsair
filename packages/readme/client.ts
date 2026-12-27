@@ -29,7 +29,7 @@ function shortCode(value: Unchecked, key: string) {
 		: '';
 }
 const lacksScope = (text: string, headers: Headers) =>
-	/insufficient[ _]?scope/i.test(
+	/insufficient[ _]?(scope|permission|privilege)/i.test(
 		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
 	);
 const reasons: Record<number, string> = {
@@ -383,7 +383,8 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.riskLevel !== 'read' && !saysDone(value, route))
+	const blank = value === null && !route.empty && response.status !== 204;
+	if (route.riskLevel !== 'read' && (blank || !saysDone(value, route)))
 		throw new Error(
 			'ReadMe answered ' + id + ' in a way it does not document.' + warning,
 		);

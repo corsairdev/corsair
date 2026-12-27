@@ -39,6 +39,8 @@ export type Route = {
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
+	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
+	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
 	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
@@ -99,9 +101,10 @@ export const routes = {
 	'pages.listCustomBlocks': {
 		method: 'GET',
 		path: '/v2/branches/{branch}/pages/{section}/{slug}/custom_blocks',
-		query: [],
+		query: ['page', 'per_page'],
 		riskLevel: 'read',
-		description: 'List the custom blocks a page uses.',
+		description:
+			'List the custom blocks a page uses. Go on with page while paging.next is set.',
 	},
 	'categories.list': {
 		method: 'GET',
@@ -174,7 +177,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a branch to work on, or a new version of the docs. Readers do not see a branch before somebody merges it in ReadMe, but everybody with its link can open it. A new version is hidden unless privacy.view says otherwise: public shows it to readers, and default makes it the one everybody lands on.',
+			'Create a branch to work on, or a new version of the docs. Readers do not see a branch before somebody merges it in ReadMe, but everybody with its link can open it. A new version is hidden unless privacy.view says otherwise: public shows it to readers, and default makes it the one readers land on.',
 		tells: ['data.uri', 'data.name'],
 	},
 	'branches.update': {
@@ -530,6 +533,10 @@ export const routes = {
 			'data.integrations.typekit.key',
 			'data.mcp.openai_challenge_token',
 			'data.notification_settings.project_topic_key',
+			'data.privacy.password',
+			'data.mcp.privacy.password',
+			'data.mcp.oauth_credentials',
+			'data.mcp.inherited_oauth_config',
 		],
 		maskUrls: ['data.webhooks.*.url'],
 	},
@@ -539,7 +546,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change settings of the whole project, for all versions and readers at once. Settings you leave out stay. default_version moves everybody to that version, and health_check with status down tells readers that the API is down. Send redirects as a whole list, from project.get. privacy.view admin closes the docs to everybody outside the project, public opens them.',
+			'Change settings of the whole project, for all versions and readers at once. Settings you leave out stay. default_version is the version readers land on when they name none, and health_check with status down tells readers that the API is down. Send redirects as a whole list, from project.get. privacy.view admin closes the docs to everybody outside the project, public opens them.',
 		hide: [
 			'data.custom_login.jwt_secret',
 			'data.integrations.intercom.secure_mode.key',
@@ -553,6 +560,10 @@ export const routes = {
 			'data.integrations.typekit.key',
 			'data.mcp.openai_challenge_token',
 			'data.notification_settings.project_topic_key',
+			'data.privacy.password',
+			'data.mcp.privacy.password',
+			'data.mcp.oauth_credentials',
+			'data.mcp.inherited_oauth_config',
 		],
 		maskUrls: ['data.webhooks.*.url'],
 		tells: ['data.id', 'data.name', 'data.subdomain'],

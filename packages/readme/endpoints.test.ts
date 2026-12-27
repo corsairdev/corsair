@@ -317,8 +317,9 @@ it('takes only the documented answer to a change for done', async () => {
 		if (empty) words.push('false', '0', '["x"]');
 		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
 		// The same inside the frame that the documented reply comes in.
+		// What stands under errors is a refusal of its own kind.
 		for (const [frame, inside] of Object.entries(c.response ?? {}))
-			if (inside && typeof inside === 'object')
+			if (frame !== 'errors' && inside && typeof inside === 'object')
 				for (const word of [
 					...(mayBeEmpty ? [] : [{}]),
 					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
@@ -328,7 +329,10 @@ it('takes only the documented answer to a change for done', async () => {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
-			expect(message).toContain('Check the outcome before retrying');
+			// Some refusals have a sentence of their own.
+			const { fails } = byId[c.id]!;
+			if (!fails || !message.includes(fails.say))
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -683,7 +687,11 @@ it('publishes the pages below one only when their number was given', async () =>
 			'https://api.readme.com/v2/branches/2.0/categories/guides/Set%20up/pages',
 		],
 	]);
-	spy = look(rows).mockResolvedValueOnce(done());
+	// A page at the top has no parent, in either form.
+	spy = look([
+		...rows,
+		{ ...row('e', null), parent: null },
+	]).mockResolvedValueOnce(done());
 	await change({ pages_below: 3 });
 	expect(JSON.parse(String(spy.mock.calls[2]![1]?.body))).toEqual({
 		privacy: { view: 'public' },
@@ -694,11 +702,14 @@ it('publishes the pages below one only when their number was given', async () =>
 	);
 
 	// What it can't count, it doesn't publish.
+	const { parent: _, ...lost } = row('e', 'top');
 	for (const [data, total] of [
 		[rows.slice(1), 5],
 		[rows, 9],
 		[{}, 0],
 		[[null], 1],
+		[[...rows, lost], 7],
+		[[...rows, { ...lost, parent: {} }], 7],
 	] as [Value, number][]) {
 		spy = look(data, total);
 		await expect(change({ pages_below: 3 })).rejects.toThrow(
@@ -735,14 +746,63 @@ it('tells a branch from a version before it deletes one', async () => {
 });
 it('takes a blank 204 to a page change for done', async () => {
 	mock().mockResolvedValueOnce(new Response(null, { status: 204 }));
-	expect(
-		await call('pages.update', {
+	const change = () =>
+		call('pages.update', {
 			branch: '2.0',
 			section: 'guides',
 			slug: 'a',
 			body: { title: 'A' },
+		});
+	expect(await change()).toBeNull();
+	for (const body of ['', 'null']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		await expect(change()).rejects.toThrow('Check the outcome');
+	}
+});
+it('reads the custom blocks of a page on their second page', async () => {
+	const block = cases.find((c) => c.id === 'pages.listCustomBlocks')!
+		.response as Json;
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({
+			...block,
+			page: 2,
+			paging: { next: null, previous: '/a', first: null, last: null },
 		}),
-	).toBeNull();
+	);
+	expect(
+		await call('pages.listCustomBlocks', {
+			branch: '2.0',
+			section: 'guides',
+			slug: 'a',
+			page: 2,
+			per_page: 50,
+		}),
+	).toMatchObject({ page: 2 });
+	expect(String(spy.mock.calls[0]![0])).toMatch(
+		/custom_blocks\?page=2&per_page=50$/,
+	);
+});
+it('gives the redirects back in the form project.update takes', async () => {
+	const redirects = [{ from: '/old', to: '/new' }];
+	mock().mockResolvedValueOnce(
+		Response.json({
+			data: { name: 'Docs', redirects, default_version: { name: '2.0' } },
+		}),
+	);
+	const { data } = endpointSchemas['project.get'].output.parse(
+		await call('project.get', {}),
+	);
+	// Typed, so no cast is needed to send the list back.
+	const kept = (data.redirects ?? []).map(({ from, to }) => ({ from, to }));
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ data: { name: 'Docs', redirects } }),
+	);
+	await call('project.update', {
+		body: { redirects: [...kept, { from: '/a', to: '/b' }] },
+	});
+	expect(JSON.parse(String(spy.mock.lastCall![1]?.body))).toEqual({
+		redirects: [...redirects, { from: '/a', to: '/b' }],
+	});
 });
 it('takes an emptied glossary for done, and an export with a number for its ID', async () => {
 	mock()

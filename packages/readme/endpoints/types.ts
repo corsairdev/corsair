@@ -90,13 +90,1057 @@ const versionOnly = z
 		/^v?(main[A-Za-z0-9.-]*|\d+(\.\d+){0,2}(-[^/_]*)?)$/,
 		'Use the number of a version, such as 1.0. stable is not taken: name the version you mean',
 	);
-const oneSource = (v: { schema?: unknown; url?: unknown }) =>
-	(v.schema === undefined) !== (v.url === undefined);
+const oneSource = (v: {
+	schema?: z.infer<typeof FileInputSchema>;
+	url?: string;
+}) => (v.schema === undefined) !== (v.url === undefined);
 const branchHasNameOnly = (v: { name?: string }) =>
 	!v.name?.includes('_') ||
 	Object.entries(v).every(
 		([key, value]) => key === 'name' || value === undefined,
 	);
+// The settings of a project, without the keys and secrets among them.
+const projectSettings = z.looseObject({
+	ai: z
+		.looseObject({
+			ai_writer: z
+				.looseObject({
+					allow_public_changelog_edits: z.boolean().nullish(),
+					enabled: z.boolean().nullish(),
+				})
+				.nullish(),
+			chat: z
+				.looseObject({
+					enabled: z.boolean().nullish(),
+					knowledge: z
+						.looseObject({ custom_knowledge: z.string().nullish() })
+						.nullish(),
+					models: z
+						.array(
+							z.looseObject({
+								enabled: z.boolean().nullish(),
+								id: reference.nullish(),
+								provider: z.string().nullish(),
+								name: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+				})
+				.nullish(),
+			discovery: z
+				.looseObject({
+					content_signal: z
+						.looseObject({
+							ai_train: z.boolean().nullish(),
+							search: z.boolean().nullish(),
+							ai_input: z.boolean().nullish(),
+						})
+						.nullish(),
+					link_headers: z.boolean().nullish(),
+					markdown_negotiation: z.boolean().nullish(),
+					agent_hint_banner: z.boolean().nullish(),
+					agent_instructions: z.string().nullish(),
+					agent_instructions_enabled: z.boolean().nullish(),
+					show_sub_pages: z.boolean().nullish(),
+					show_sibling_pages: z.boolean().nullish(),
+					show_whats_next: z.boolean().nullish(),
+					api_catalog: z.boolean().nullish(),
+					agent_skills_index: z.boolean().nullish(),
+					mcp_server_card: z.boolean().nullish(),
+					custom_mcp_server_card: z
+						.looseObject({
+							enabled: z.boolean().nullish(),
+							name: z.string().nullish(),
+							title: z.string().nullish(),
+							description: z.string().nullish(),
+							version: z.string().nullish(),
+							urls: z.array(z.string()).nullish(),
+							extra: z.string().nullish(),
+						})
+						.nullish(),
+					webmcp: z.boolean().nullish(),
+					oauth: z
+						.looseObject({
+							type: z.string().nullish(),
+							issuer_url: z.string().nullish(),
+							authorization_servers: z.array(z.string()).nullish(),
+							resource_identifier: z.string().nullish(),
+							scopes_supported: z.array(z.string()).nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			docs_audit: z.looseObject({ enabled: z.boolean().nullish() }).nullish(),
+			hidden: z.boolean().nullish(),
+			inline_editor: z
+				.looseObject({ enabled: z.boolean().nullish() })
+				.nullish(),
+			linter: z.looseObject({ enabled: z.boolean().nullish() }).nullish(),
+			readiness: z
+				.looseObject({
+					status: z.string().nullish(),
+					score: numeric.nullish(),
+					grade: z.string().nullish(),
+					category_scores: z
+						.record(
+							z.string(),
+							z.looseObject({
+								score: numeric.nullish(),
+								grade: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					pages: z.array(z.string()).nullish(),
+					summary: z
+						.looseObject({
+							total: numeric.nullish(),
+							pass: numeric.nullish(),
+							warn: numeric.nullish(),
+							fail: numeric.nullish(),
+							skip: numeric.nullish(),
+							error: numeric.nullish(),
+						})
+						.nullish(),
+					results: z
+						.array(
+							z.looseObject({
+								id: reference.nullish(),
+								category: z.string().nullish(),
+								status: z.string().nullish(),
+								message: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					resolutions: z.record(z.string(), z.string()).nullish(),
+					cap: z
+						.looseObject({
+							cap: numeric.nullish(),
+							check_id: reference.nullish(),
+							reason: z.string().nullish(),
+						})
+						.nullish(),
+					last_checked_at: z.string().nullish(),
+					error_message: z.string().nullish(),
+				})
+				.nullish(),
+			owlbot: z
+				.looseObject({
+					enabled: z.boolean().nullish(),
+					new_experience: z.boolean().nullish(),
+					placements: z.array(z.string()).nullish(),
+					visibility: z.string().nullish(),
+					is_paying: z.boolean().nullish(),
+					trial: z.looseObject({ is_paying: z.boolean().nullish() }).nullish(),
+					customization: z
+						.looseObject({
+							advanced_instruction: z.string().nullish(),
+							advanced_mode_enabled: z.boolean().nullish(),
+							ai_disclaimer_text: z.string().nullish(),
+							answer_length: z.string().nullish(),
+							custom_tone: z.string().nullish(),
+							default_answer: z.string().nullish(),
+							forbidden_words: z.string().nullish(),
+							show_ai_disclaimer: z.boolean().nullish(),
+							show_in_search: z.boolean().nullish(),
+							tone: z.string().nullish(),
+						})
+						.nullish(),
+					example_questions: z
+						.looseObject({
+							question1: z.string().nullish(),
+							question2: z.string().nullish(),
+							question3: z.string().nullish(),
+						})
+						.nullish(),
+					knowledge: z.string().nullish(),
+					llm_options: z
+						.looseObject({
+							model: z.looseObject({ model_id: reference.nullish() }).nullish(),
+						})
+						.nullish(),
+					project_scoped_knowledge: z.boolean().nullish(),
+					cross_version: z
+						.looseObject({ enabled: z.boolean().nullish() })
+						.nullish(),
+				})
+				.nullish(),
+			github: z
+				.looseObject({
+					writer: z
+						.looseObject({
+							delete_docs_branch: z.string().nullish(),
+							merge_docs_branch: z.string().nullish(),
+							open_docs_pr: z.boolean().nullish(),
+							rerun_on_new_commits: z.boolean().nullish(),
+							status_check: z.boolean().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			slack: z
+				.looseObject({
+					writer: z
+						.looseObject({
+							allow_branch_deletion: z.boolean().nullish(),
+							allow_branch_merge: z.boolean().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	allow_crawlers: z.string().nullish(),
+	api_designer: z
+		.looseObject({ allow_editing: z.string().nullish() })
+		.nullish(),
+	appearance: z
+		.looseObject({
+			border_radius: z.string().nullish(),
+			brand: z
+				.looseObject({
+					primary_color: z.string().nullish(),
+					primary_color_dark: z.string().nullish(),
+					link_color: z.string().nullish(),
+					link_color_dark: z.string().nullish(),
+					theme: z.string().nullish(),
+					theme_preset: z.string().nullish(),
+					background: z
+						.looseObject({
+							color: z.string().nullish(),
+							color_dark: z.string().nullish(),
+							tint: z.string().nullish(),
+							tint_dark: z.string().nullish(),
+						})
+						.nullish(),
+					border: z
+						.looseObject({
+							color: z.string().nullish(),
+							color_dark: z.string().nullish(),
+						})
+						.nullish(),
+					breadcrumbs: z
+						.looseObject({
+							color: z.string().nullish(),
+							color_dark: z.string().nullish(),
+						})
+						.nullish(),
+					content_link: z
+						.looseObject({
+							color: z.string().nullish(),
+							color_dark: z.string().nullish(),
+							underline: z.string().nullish(),
+							underline_dark: z.string().nullish(),
+						})
+						.nullish(),
+					header: z
+						.looseObject({
+							color: z.string().nullish(),
+							color_dark: z.string().nullish(),
+						})
+						.nullish(),
+					sidebar: z
+						.looseObject({
+							border: z.string().nullish(),
+							border_dark: z.string().nullish(),
+						})
+						.nullish(),
+					askai: z
+						.looseObject({
+							color: z.string().nullish(),
+							color_dark: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			changelog: z
+				.looseObject({
+					layout: z.string().nullish(),
+					show_author: z.boolean().nullish(),
+					show_exact_date: z.boolean().nullish(),
+				})
+				.nullish(),
+			custom_code: z
+				.looseObject({
+					css: z.string().nullish(),
+					js: z.string().nullish(),
+					html: z
+						.looseObject({
+							header: z.string().nullish(),
+							home_footer: z.string().nullish(),
+							page_footer: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			footer: z.looseObject({ readme_logo: z.string().nullish() }).nullish(),
+			header: z
+				.looseObject({
+					type: z.string().nullish(),
+					color_scheme_toggle: z.string().nullish(),
+					gradient_color: z.string().nullish(),
+					link_style: z.string().nullish(),
+					overlay: z
+						.looseObject({
+							image: z
+								.looseObject({
+									name: z.string().nullish(),
+									width: numeric.nullish(),
+									height: numeric.nullish(),
+									color: z.string().nullish(),
+									links: z
+										.looseObject({ original_url: z.string().nullish() })
+										.nullish(),
+									uri: z.string().nullish(),
+									url: z.string().nullish(),
+								})
+								.nullish(),
+							type: z.string().nullish(),
+							fill: z.string().nullish(),
+							position: z.string().nullish(),
+						})
+						.nullish(),
+					subnav: z.looseObject({ alignment: z.string().nullish() }).nullish(),
+				})
+				.nullish(),
+			layout: z
+				.looseObject({
+					full_width: z.string().nullish(),
+					sticky_header: z.boolean().nullish(),
+					style: z.string().nullish(),
+				})
+				.nullish(),
+			logo: z
+				.looseObject({
+					dark_mode: z
+						.looseObject({
+							name: z.string().nullish(),
+							width: numeric.nullish(),
+							height: numeric.nullish(),
+							color: z.string().nullish(),
+							links: z
+								.looseObject({ original_url: z.string().nullish() })
+								.nullish(),
+							uri: z.string().nullish(),
+							url: z.string().nullish(),
+						})
+						.nullish(),
+					main: z
+						.looseObject({
+							name: z.string().nullish(),
+							width: numeric.nullish(),
+							height: numeric.nullish(),
+							color: z.string().nullish(),
+							links: z
+								.looseObject({ original_url: z.string().nullish() })
+								.nullish(),
+							uri: z.string().nullish(),
+							url: z.string().nullish(),
+						})
+						.nullish(),
+					favicon: z
+						.looseObject({
+							name: z.string().nullish(),
+							width: numeric.nullish(),
+							height: numeric.nullish(),
+							color: z.string().nullish(),
+							links: z
+								.looseObject({ original_url: z.string().nullish() })
+								.nullish(),
+							uri: z.string().nullish(),
+							url: z.string().nullish(),
+						})
+						.nullish(),
+					size: z.string().nullish(),
+				})
+				.nullish(),
+			markdown: z
+				.looseObject({
+					callouts: z
+						.looseObject({ icon_font: z.string().nullish() })
+						.nullish(),
+				})
+				.nullish(),
+			typography: z
+				.looseObject({
+					heading_font: z.string().nullish(),
+					body_font: z.string().nullish(),
+					code_font: z.string().nullish(),
+					spacing: z.string().nullish(),
+					custom_heading: z
+						.looseObject({
+							url: z.string().nullish(),
+							filename: z.string().nullish(),
+							format: z.string().nullish(),
+						})
+						.nullish(),
+					custom_body: z
+						.looseObject({
+							regular: z
+								.looseObject({
+									url: z.string().nullish(),
+									filename: z.string().nullish(),
+									format: z.string().nullish(),
+								})
+								.nullish(),
+							medium: z
+								.looseObject({
+									url: z.string().nullish(),
+									filename: z.string().nullish(),
+									format: z.string().nullish(),
+								})
+								.nullish(),
+							semibold: z
+								.looseObject({
+									url: z.string().nullish(),
+									filename: z.string().nullish(),
+									format: z.string().nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					custom_code: z
+						.looseObject({
+							url: z.string().nullish(),
+							filename: z.string().nullish(),
+							format: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			navigation: z
+				.looseObject({
+					collapsible_categories: z.string().nullish(),
+					breadcrumbs: z.string().nullish(),
+					first_page: z.string().nullish(),
+					left: z
+						.array(
+							z.looseObject({
+								type: z.string().nullish(),
+								title: z.string().nullish(),
+								url: z.string().nullish(),
+								custom_page: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					links: z
+						.looseObject({
+							changelog: z
+								.looseObject({
+									label: z.string().nullish(),
+									alias: z.string().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+							discussions: z
+								.looseObject({
+									label: z.string().nullish(),
+									alias: z.string().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+							home: z
+								.looseObject({
+									label: z.string().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+							graphql: z
+								.looseObject({
+									label: z.string().nullish(),
+									visibility: z.string().nullish(),
+									schema: z.string().nullish(),
+								})
+								.nullish(),
+							guides: z
+								.looseObject({
+									label: z.string().nullish(),
+									alias: z.string().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+							recipes: z
+								.looseObject({
+									label: z.string().nullish(),
+									alias: z.string().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+							reference: z
+								.looseObject({
+									label: z.string().nullish(),
+									alias: z.string().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					logo_link: z.string().nullish(),
+					page_icons: z.string().nullish(),
+					right: z
+						.array(
+							z.looseObject({
+								type: z.string().nullish(),
+								title: z.string().nullish(),
+								url: z.string().nullish(),
+								custom_page: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					search_modal: z.string().nullish(),
+					sub_nav: z
+						.array(
+							z.looseObject({
+								type: z.string().nullish(),
+								title: z.string().nullish(),
+								url: z.string().nullish(),
+								custom_page: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					subheader_layout: z.string().nullish(),
+					version: z.string().nullish(),
+				})
+				.nullish(),
+			print_button: z.string().nullish(),
+			table_of_contents: z.string().nullish(),
+			toc_variant: z.string().nullish(),
+			ai: z
+				.looseObject({
+					dropdown: z.string().nullish(),
+					options: z
+						.looseObject({
+							ask_ai: z.string().nullish(),
+							chatgpt: z.string().nullish(),
+							claude: z.string().nullish(),
+							clipboard: z.string().nullish(),
+							mcp: z
+								.looseObject({
+									command: z.string().nullish(),
+									config: z.string().nullish(),
+									cursor: z.string().nullish(),
+									vscode: z.string().nullish(),
+								})
+								.nullish(),
+							view_as_markdown: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			landing_page: z
+				.looseObject({
+					promo: z
+						.looseObject({
+							title: z.string().nullish(),
+							text: z.string().nullish(),
+							content_type: z.string().nullish(),
+							html: z.string().nullish(),
+							button_primary: z.string().nullish(),
+							button_secondary: z.string().nullish(),
+						})
+						.nullish(),
+					sections: z
+						.array(
+							z.looseObject({
+								type: z.string().nullish(),
+								alignment: z.string().nullish(),
+								title: z.string().nullish(),
+								text: z.string().nullish(),
+								html: z.string().nullish(),
+								page_type: z.string().nullish(),
+								side: z.string().nullish(),
+								media_type: z.string().nullish(),
+								media_html: z.string().nullish(),
+								media_image: z.string().nullish(),
+								media_code: z.string().nullish(),
+								group0: z
+									.looseObject({
+										title: z.string().nullish(),
+										text: z.string().nullish(),
+									})
+									.nullish(),
+								group1: z
+									.looseObject({
+										title: z.string().nullish(),
+										text: z.string().nullish(),
+									})
+									.nullish(),
+								group2: z
+									.looseObject({
+										title: z.string().nullish(),
+										text: z.string().nullish(),
+									})
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				})
+				.nullish(),
+			whats_next_label: z.string().nullish(),
+		})
+		.nullish(),
+	canonical_url: z.string().nullish(),
+	custom_domain: z
+		.looseObject({
+			name: z.string().nullish(),
+			target: z.string().nullish(),
+			validation: z
+				.looseObject({
+					status: z.string().nullish(),
+					code: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	custom_login: z
+		.looseObject({
+			jwt_expiration_time: numeric.nullish(),
+			login_url: z.string().nullish(),
+			logout_url: z.string().nullish(),
+		})
+		.nullish(),
+	custom_style_guides: z
+		.array(
+			z.looseObject({
+				id: reference.nullish(),
+				name: z.string().nullish(),
+				description: z.string().nullish(),
+				style_guide: z.string().nullish(),
+				errors: z.string().nullish(),
+				warnings: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+	default_version: z.looseObject({ name: z.string().nullish() }).nullish(),
+	description: z.string().nullish(),
+	glossary: z
+		.array(
+			z.looseObject({
+				term: z.string().nullish(),
+				definition: z.json().nullish(),
+				inherited: z.boolean().nullish(),
+			}),
+		)
+		.nullish(),
+	health_check: z
+		.looseObject({
+			provider: z.string().nullish(),
+			settings: z
+				.looseObject({
+					manual: z
+						.looseObject({
+							status: z.string().nullish(),
+							url: z.string().nullish(),
+						})
+						.nullish(),
+					statuspage: z.looseObject({ id: reference.nullish() }).nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	hide_unchanged_branches: z.boolean().nullish(),
+	homepage_url: z.string().nullish(),
+	i18n: z
+		.looseObject({
+			defaultLanguage: z.string().nullish(),
+			languages: z
+				.array(
+					z.union([
+						z.looseObject({
+							code: z.string().nullish(),
+							type: z.string().nullish(),
+						}),
+						z.looseObject({
+							code: z.string().nullish(),
+							type: z.string().nullish(),
+							project_ids: z.array(reference).nullish(),
+							nav_names: z
+								.looseObject({
+									changelog: z.string().nullish(),
+									discuss: z.string().nullish(),
+									docs: z.string().nullish(),
+									recipes: z.string().nullish(),
+									reference: z.string().nullish(),
+									tutorials: z.string().nullish(),
+								})
+								.nullish(),
+							topnav_labels: z
+								.looseObject({
+									custom_page: z.record(z.string(), z.string()).nullish(),
+									link_url: z.record(z.string(), z.string()).nullish(),
+								})
+								.nullish(),
+							ai_disclaimer_text: z.string().nullish(),
+							publish_mode: z.string().nullish(),
+						}),
+					]),
+				)
+				.nullish(),
+			state: z.string().nullish(),
+			do_not_translate_words: z
+				.looseObject({
+					en: z.array(z.string()).nullish(),
+					ar: z.array(z.string()).nullish(),
+					cs: z.array(z.string()).nullish(),
+					de: z.array(z.string()).nullish(),
+					es: z.array(z.string()).nullish(),
+					fr: z.array(z.string()).nullish(),
+					id: z.array(reference).nullish(),
+					it: z.array(z.string()).nullish(),
+					ja: z.array(z.string()).nullish(),
+					ko: z.array(z.string()).nullish(),
+					nl: z.array(z.string()).nullish(),
+					pl: z.array(z.string()).nullish(),
+					pt: z.array(z.string()).nullish(),
+					ru: z.array(z.string()).nullish(),
+					sw: z.array(z.string()).nullish(),
+					tr: z.array(z.string()).nullish(),
+					vi: z.array(z.string()).nullish(),
+					zh: z.array(z.string()).nullish(),
+					'zh-Hant': z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			custom_contexts: z
+				.looseObject({
+					en: z.string().nullish(),
+					ar: z.string().nullish(),
+					cs: z.string().nullish(),
+					de: z.string().nullish(),
+					es: z.string().nullish(),
+					fr: z.string().nullish(),
+					id: reference.nullish(),
+					it: z.string().nullish(),
+					ja: z.string().nullish(),
+					ko: z.string().nullish(),
+					nl: z.string().nullish(),
+					pl: z.string().nullish(),
+					pt: z.string().nullish(),
+					ru: z.string().nullish(),
+					sw: z.string().nullish(),
+					tr: z.string().nullish(),
+					vi: z.string().nullish(),
+					zh: z.string().nullish(),
+					'zh-Hant': z.string().nullish(),
+				})
+				.nullish(),
+			llm_options: z
+				.looseObject({
+					model: z.looseObject({ model_id: reference.nullish() }).nullish(),
+				})
+				.nullish(),
+			ai_unlocked_languages: z.array(z.string()).nullish(),
+		})
+		.nullish(),
+	integrations: z
+		.looseObject({
+			aws: z
+				.looseObject({
+					readme_webhook_login: z
+						.looseObject({
+							external_id: reference.nullish(),
+							region: z.string().nullish(),
+							role_arn: z.string().nullish(),
+							usage_plan_id: reference.nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			bing: z.looseObject({ verify: z.string().nullish() }).nullish(),
+			google: z
+				.looseObject({
+					analytics: z.string().nullish(),
+					site_verification: z.string().nullish(),
+				})
+				.nullish(),
+			heap: z.looseObject({ id: reference.nullish() }).nullish(),
+			intercom: z
+				.looseObject({
+					app_id: reference.nullish(),
+					secure_mode: z
+						.looseObject({ email_only: z.boolean().nullish() })
+						.nullish(),
+				})
+				.nullish(),
+			postman: z
+				.looseObject({
+					client_id: reference.nullish(),
+					is_connected: z.boolean().nullish(),
+				})
+				.nullish(),
+			koala: z.record(z.string(), z.json()).nullish(),
+			localize: z.record(z.string(), z.json()).nullish(),
+			recaptcha: z.looseObject({ site_key: z.string().nullish() }).nullish(),
+			segment: z.looseObject({ domain: z.string().nullish() }).nullish(),
+			speakeasy: z.looseObject({ spec_url: z.string().nullish() }).nullish(),
+			typekit: z.record(z.string(), z.json()).nullish(),
+			zendesk: z.looseObject({ subdomain: z.string().nullish() }).nullish(),
+		})
+		.nullish(),
+	mcp: z
+		.looseObject({
+			state: z.string().nullish(),
+			custom_tools: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						description: z.string().nullish(),
+						body: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			disabled_routes: z.array(z.string()).nullish(),
+			explicitly_enabled_routes: z.array(z.string()).nullish(),
+			disabled_tools: z.array(z.string()).nullish(),
+			has_password: z.boolean().nullish(),
+			privacy: z.record(z.string(), z.json()).nullish(),
+			oauth_pages: z
+				.looseObject({
+					auth_url: z.string().nullish(),
+					success_url: z.string().nullish(),
+					error_url: z.string().nullish(),
+				})
+				.nullish(),
+			init_instructions: z.string().nullish(),
+			inherited_init_instructions: z.string().nullish(),
+			oauth_callback_url: z.string().nullish(),
+			inherit_oauth_credentials: z.boolean().nullish(),
+			require_oauth_sign_in: z.boolean().nullish(),
+		})
+		.nullish(),
+	name: z.string().nullish(),
+	onboarding_completed: z
+		.looseObject({
+			api: z.boolean().nullish(),
+			appearance: z.boolean().nullish(),
+			documentation: z.boolean().nullish(),
+			domain: z.boolean().nullish(),
+			jwt: z.boolean().nullish(),
+			logs: z.boolean().nullish(),
+			metricsSDK: z.boolean().nullish(),
+			ai_ready: z.boolean().nullish(),
+			team: z.boolean().nullish(),
+			git_sync: z.boolean().nullish(),
+			agent: z.boolean().nullish(),
+		})
+		.nullish(),
+	pages: z
+		.looseObject({
+			not_found: z.string().nullish(),
+			not_found_suggestions: z
+				.looseObject({
+					show_logo: z.boolean().nullish(),
+					suggested_links: z.boolean().nullish(),
+				})
+				.nullish(),
+			default_visibility: z.string().nullish(),
+		})
+		.nullish(),
+	parent: z.string().nullish(),
+	owner: z.looseObject({ id: reference.nullish() }).nullish(),
+	metrics: z
+		.looseObject({
+			monthly_purchase_limit: numeric.nullish(),
+			monthly_limit: numeric.nullish(),
+			pii: z.looseObject({ enabled: z.boolean().nullish() }).nullish(),
+			voting: z
+				.looseObject({
+					page_quality: z
+						.looseObject({ enabled: z.boolean().nullish() })
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	privacy: z
+		.looseObject({
+			branches: z.string().nullish(),
+			openapi: z.string().nullish(),
+			view: z.string().nullish(),
+		})
+		.nullish(),
+	redirects: z
+		.array(z.looseObject({ from: z.string(), to: z.string() }))
+		.nullish(),
+	reference: z
+		.looseObject({
+			api_sdk_snippets: z.string().nullish(),
+			sdk_snippets: z.looseObject({ external: z.string().nullish() }).nullish(),
+			defaults: z.string().nullish(),
+			show_openapi_download: z.string().nullish(),
+			fill_optional_objects_on_expand: z.string().nullish(),
+			validate_required_fields: z.string().nullish(),
+			json_editor: z.string().nullish(),
+			method_badge_style: z.string().nullish(),
+			flat_sections: z.string().nullish(),
+			param_font: z.string().nullish(),
+			credentials: z.string().nullish(),
+			param_inputs: z.string().nullish(),
+			request_examples: z.string().nullish(),
+			request_history: z.string().nullish(),
+			oauth_flows: z.string().nullish(),
+			oneof_layout: z.string().nullish(),
+			response_examples: z.string().nullish(),
+			response_schemas: z.string().nullish(),
+			show_method_in_sidebar: z.string().nullish(),
+			webhook_badge: z.string().nullish(),
+		})
+		.nullish(),
+	seo: z.looseObject({ overwrite_title_tag: z.string().nullish() }).nullish(),
+	sitemap: z.string().nullish(),
+	llms_txt: z.string().nullish(),
+	llms_txt_options: z
+		.looseObject({
+			split: z
+				.looseObject({
+					enabled: z.string().nullish(),
+					categories: z.string().nullish(),
+				})
+				.nullish(),
+			query: z.looseObject({ enabled: z.string().nullish() }).nullish(),
+			custom: z.looseObject({ enabled: z.string().nullish() }).nullish(),
+		})
+		.nullish(),
+	ssl: z.looseObject({ min_tls_version: z.string().nullish() }).nullish(),
+	hsts: z.looseObject({ include_subdomains: z.boolean().nullish() }).nullish(),
+	subdomain: z.string().nullish(),
+	suggested_edits: z.string().nullish(),
+	variable_defaults: z
+		.array(
+			z.looseObject({
+				id: reference.nullish(),
+				name: z.string().nullish(),
+				default: z.string().nullish(),
+				source: z.string().nullish(),
+				type: z.string().nullish(),
+				scheme: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+	webhooks: z
+		.array(
+			z.looseObject({
+				action: z.string().nullish(),
+				timeout: numeric.nullish(),
+				url: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+	id: reference.nullish(),
+	created_at: z.string().nullish(),
+	updated_at: z.string().nullish(),
+	features: z.looseObject({ mdx: z.string().nullish() }).nullish(),
+	feature_rules: z
+		.looseObject({
+			merge: z
+				.looseObject({
+					requirements: z.array(z.string()).nullish(),
+					allow_override: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	git: z
+		.looseObject({
+			repository_name: z.string().nullish(),
+			connection: z
+				.looseObject({
+					repository: z
+						.looseObject({
+							provider_type: z.string().nullish(),
+							name: z.string().nullish(),
+							full_name: z.string().nullish(),
+							privacy: z
+								.looseObject({
+									private: z.boolean().nullish(),
+									visibility: z.string().nullish(),
+								})
+								.nullish(),
+							url: z.string().nullish(),
+						})
+						.nullish(),
+					organization: z
+						.looseObject({
+							name: z.string().nullish(),
+							provider_type: z.string().nullish(),
+						})
+						.nullish(),
+					status: z.string().nullish(),
+				})
+				.nullish(),
+			remediation_status: z.string().nullish(),
+			remediated_at: z.string().nullish(),
+			remediation_initiated_by: z.string().nullish(),
+			remediation_dry_run: z.boolean().nullish(),
+			remediation_job_id: reference.nullish(),
+		})
+		.nullish(),
+	permissions: z
+		.looseObject({
+			appearance: z
+				.looseObject({
+					private_label: z.string().nullish(),
+					custom_code: z
+						.looseObject({
+							css: z.string().nullish(),
+							html: z.string().nullish(),
+							js: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			branches: z
+				.looseObject({
+					merge: z
+						.looseObject({
+							admin: z.boolean().nullish(),
+							editor: z.boolean().nullish(),
+						})
+						.nullish(),
+					approve: z
+						.looseObject({
+							admin: z.boolean().nullish(),
+							editor: z.boolean().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			comments: z
+				.looseObject({
+					block: z
+						.looseObject({
+							admin: z.boolean().nullish(),
+							editor: z.boolean().nullish(),
+						})
+						.nullish(),
+					create: z
+						.looseObject({
+							admin: z.boolean().nullish(),
+							editor: z.boolean().nullish(),
+							viewer: z.boolean().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+			versions: z
+				.looseObject({
+					edit: z
+						.looseObject({
+							admin: z.boolean().nullish(),
+							editor: z.boolean().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+	refactored: z
+		.looseObject({
+			status: z.string().nullish(),
+			migrated: z.string().nullish(),
+		})
+		.nullish(),
+	notification_settings: z.record(z.string(), z.json()).nullish(),
+	uri: z.string().nullish(),
+});
 
 const pagesGetInput = z.strictObject({
 	branch: branchName.describe(
@@ -479,6 +1523,8 @@ const pagesListCustomBlocksInput = z.strictObject({
 		'guides, reference, or a section of your own from search.listSections.',
 	),
 	slug: segment.describe('A URL-safe representation of the resource.'),
+	page: z.number().int().min(1).optional().describe('From 1.'),
+	per_page: z.number().int().min(1).max(100).optional(),
 });
 const categoriesListInput = z.strictObject({
 	branch: branchName.describe(
@@ -5836,20 +6882,12 @@ const glossaryReplaceOutput = z.looseObject({
 		.nullish(),
 });
 const projectGetOutput = z.looseObject({
-	data: z.looseObject({
-		name: z.string().nullish(),
-		subdomain: z.string().nullish(),
-		id: z.string().nullish(),
-	}),
-	access: z.json().optional(),
+	data: projectSettings,
+	access: z.string().nullish(),
 });
 const projectUpdateOutput = z.looseObject({
-	data: z.looseObject({
-		name: z.string().nullish(),
-		subdomain: z.string().nullish(),
-		id: z.string().nullish(),
-	}),
-	access: z.json().optional(),
+	data: projectSettings,
+	access: z.string().nullish(),
 });
 const apiKeysListOutput = z.looseObject({
 	total: numeric.nullish(),
