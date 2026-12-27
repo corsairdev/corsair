@@ -29,9 +29,9 @@ function shortCode(value: Unchecked, key: string) {
 }
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
-	401: 'Reconnect the account',
+	401: 'The key is wrong, was revoked or has expired. DoorLoop keys last 90 days: make a new one under Settings, Zapier & API Keys',
 	402: 'The plan does not cover this',
-	403: 'The account or its granted access does not allow this',
+	403: 'The key does not allow this, or DoorLoop blocked these requests for a while. Wait some minutes before you try again',
 	404: 'Not found',
 	405: 'The user behind this API key has no right to this in DoorLoop',
 	409: 'Conflicts with the current record',
@@ -98,45 +98,92 @@ function saysNo(value: Unchecked, empty = false) {
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
-// Where the reference shows no reply, a bare sentence has to say that it worked.
+// Where the reference shows no reply, a sentence has to say that it worked.
 const WORKED =
 	/\b(ok|success\w*|created|added|updated|saved|deleted|removed|archived|sent|scheduled|refreshed|completed?|dispatched)\b/i;
+// "wasn't deleted", "nothing deleted" and "rejected" name the same change and deny it.
 const FAILED =
-	/\b(not|no|un\w*able|fail\w*|error\w*|invalid|denied|cannot|can't)\b/i;
+	/\b(not|no|none|nothing|nobody|never|neither|nor|zero|0|without|unable|un(success|chang|sav|sent|deliver)\w*|fail\w*|error\w*|invalid|denied|reject\w*|refus\w*|declined|forbidden|cannot|skipped|ignored|partial\w*|except|but|however)\b|\b(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t\b/i;
+// Nothing in it: {}, [], {"id":0} or {"data":{}}.
+const blank = (value: Unchecked): boolean =>
+	value && typeof value === 'object'
+		? Object.values(value).every(blank)
+		: !value || value === '0';
 function saysItWorked(value: Unchecked): boolean {
-	if (value === null) return true;
+	if (value === null || value === true) return true;
+	if (typeof value === 'string')
+		return WORKED.test(value) && !FAILED.test(value);
+	if (typeof value !== 'object') return false;
 	if (Array.isArray(value))
-		return value.every((item) =>
-			item && typeof item === 'object'
-				? !saysNo(item) && saysItWorked(item)
-				: typeof item !== 'string' || !FAILED.test(item),
-		);
-	if (typeof value !== 'object')
+		return value.every((item) => !blank(item) && saysItWorked(item));
+	// Untrusted JSON: any of these can be missing or of any type.
+	const { status, code, success, message, error, errors, data, ...record } =
+		value as Partial<Record<string, Unchecked>>;
+	if (
+		!blank(error) ||
+		!blank(errors) ||
+		success === false ||
+		[status, code].some((n) => Number(n) >= 400)
+	)
+		return false;
+	if (typeof message === 'string' && FAILED.test(message)) return false;
+	// A frame promises a record. An empty one is only fine beside a clear yes.
+	if (!blank(data)) return saysItWorked(data);
+	if (
+		success === true ||
+		status === true ||
+		/^(ok|success\w*|20\d)$/i.test(String(status))
+	)
+		return true;
+	if (data !== undefined) return false;
+	// {"result":"error"} holds a word and no record.
+	if (Object.keys(record).length)
 		return (
-			value === true ||
-			(typeof value === 'string' && WORKED.test(value) && !FAILED.test(value))
+			!blank(record) &&
+			!Object.values(record).some(
+				(item) =>
+					typeof item === 'string' &&
+					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			)
 		);
-	const items = Object.entries(value).filter(
-		([, item]) => item !== null && item !== '',
-	);
-	if (items.some(([name]) => !REFUSAL.includes(name))) return true;
-	const words = items
-		.filter(([, item]) => typeof item === 'string')
-		.map(([, item]) => item)
+	const words = [status, message]
+		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
 	return (
-		!items.length ||
-		(WORKED.test(words) && !FAILED.test(words)) ||
-		items.every(([, item]) => item === true)
+		!Object.keys(value).length || (WORKED.test(words) && !FAILED.test(words))
+	);
+}
+// A value on a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
+// An ID of 0 stands for no record. A switch that is off, or an amount of 0, is an answer.
+function proves(value: Unchecked, path: string) {
+	const found = at(value, path);
+	if (found === undefined || found === null || found === '') return false;
+	return (
+		!/(^|[._])(id|ID|uuid)$|[a-z]I[dD]$/.test(path) ||
+		!['0', 'false'].includes(String(found))
 	);
 }
 function saysDone(value: Unchecked, route: Route): boolean {
-	if (route.open) return saysItWorked(value);
-	if (Array.isArray(value) && route.tells)
+	if (route.open) {
+		const all = Array.isArray(value) ? value : [value];
+		const { tells } = route;
 		return (
-			value.length > 0 &&
-			value.every((item) => typeof item !== 'object' || saysDone(item, route))
+			saysItWorked(value) &&
+			(!tells ||
+				(all.length > 0 &&
+					all.every((item) => tells.some((path) => proves(item, path)))))
 		);
+	}
+	if (Array.isArray(value) && route.tells)
+		return value.length > 0 && value.every((item) => saysDone(item, route));
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
 	const names = Object.entries(value)
@@ -144,13 +191,39 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	// A switch that is off now, or an amount of 0, is an answer too.
-	return (
-		!route.tells ||
-		route.tells.some(
-			(name) => name in value && !['', null].includes(Reflect.get(value, name)),
-		)
+	return !route.tells || route.tells.some((path) => proves(value, path));
+}
+// 1, "1" and true are the same answer, and so are 1000 and "1000.00".
+function plain(value: Unchecked) {
+	const text = String(typeof value === 'boolean' ? Number(value) : value)
+		.trim()
+		.toLowerCase();
+	return /^-?\d{1,15}(\.\d+)?$/.test(text) ? Number(text) : text;
+}
+// Numbers and short codes only. An address or a name stays out of the error.
+const short = (value: Unchecked) => /^[\w.:+-]{1,40}$/.test(String(value));
+/** What was saved, when it isn't what the request asked for. */
+function saved(asked: Unchecked, value: Unchecked, route: Route) {
+	const wanted = Object.entries(route.repeats ?? {}).map(
+		([name, path]) => [path, [at(asked, name)]] as const,
 	);
+	for (const [path, right] of [
+		...wanted,
+		...Object.entries(route.becomes ?? {}),
+	]) {
+		const found = at(value, path);
+		if (
+			found === undefined ||
+			found === null ||
+			right[0] === undefined ||
+			right[0] === null
+		)
+			continue;
+		if (!right.some((item) => plain(item) === plain(found)))
+			return short(found) && short(right[0])
+				? path + ' is ' + found + ' and not ' + right[0]
+				: path + ' is not what was asked for';
+	}
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -242,16 +315,16 @@ export async function send(
 	});
 	for (const [name, field] of Object.entries(route.headers ?? {}))
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
+	const content = route.fixed
+		? {
+				...route.fixed,
+				// Routes with fixed values have an object body, checked by its schema.
+				...(args.body as object | undefined),
+			}
+		: args.body;
 	let body: string | FormData | undefined;
-	if (args.body instanceof FormData) body = args.body;
+	if (content instanceof FormData) body = content;
 	else {
-		const content = route.fixed
-			? {
-					...route.fixed,
-					// Routes with fixed values have an object body, checked by its schema.
-					...(args.body as object | undefined),
-				}
-			: args.body;
 		// A look-up before a change gets the input of that change, and a GET has no body.
 		if (content !== undefined && route.method !== 'GET')
 			body = JSON.stringify(content);
@@ -316,20 +389,29 @@ export async function send(
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
+		const message =
+			'DoorLoop ' +
+			id +
+			' failed with ' +
+			status +
+			'. ' +
+			(reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'DoorLoop ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that show the body get this sentence, never the vendor's own text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -346,6 +428,16 @@ export async function send(
 		throw new Error(
 			'DoorLoop answered ' + id + ' in a way it does not document.' + warning,
 		);
+	const other = saved(content, value, route);
+	if (other)
+		throw new Error(
+			'DoorLoop answered ' +
+				id +
+				', but in its reply ' +
+				other +
+				'. ' +
+				(route.advice ?? 'Read the record first, and do not send this again.'),
+		);
 	if (route.empty) return null;
 
 	return value;
@@ -354,16 +446,24 @@ export async function send(
 type Caller = { key: string };
 const isRecord = (value: Unchecked): value is Fields =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
-// An object inside a record keeps its other fields too. A list is replaced as a whole.
+// An object inside a record keeps its other fields too. A list is replaced as a whole,
+// and so is an address: a new street can't keep the old zip.
 // DoorLoop empties a field that is left out, so that is what null does here.
-function merged(saved: Fields, change: Fields): Fields {
+function merged(
+	saved: Fields,
+	change: Fields,
+	whole: readonly string[] = [],
+): Fields {
 	const all = { ...saved };
 	for (const [name, value] of Object.entries(change)) {
 		const old = saved[name];
 		if (value === undefined) continue;
 		if (value === null) delete all[name];
 		else
-			all[name] = isRecord(old) && isRecord(value) ? merged(old, value) : value;
+			all[name] =
+				isRecord(old) && isRecord(value) && !whole.includes(name)
+					? merged(old, value)
+					: value;
 	}
 	return all;
 }
@@ -374,6 +474,58 @@ function savedRecord(reply: Unchecked) {
 	const only: Unchecked = reply.data.length === 1 ? reply.data[0] : undefined;
 	return isRecord(only) ? only : undefined;
 }
+const processed = (id: Id) =>
+	new Error(
+		'DoorLoop ' +
+			id +
+			' stopped: DoorLoop itself processed this payment. Nothing was changed.',
+	);
+const GUARDED: readonly string[] = [
+	'leasePayments.delete',
+	'returnedPayments.create',
+	'returnedPayments.delete',
+	'expenses.delete',
+];
+// DoorLoop's own app neither deletes a payment that it processed nor marks it as returned.
+async function paidWith(ctx: Caller, id: Id, args: Fields): Promise<Unchecked> {
+	const read = async (from: Id, name: string, value: Unchecked) =>
+		value
+			? savedRecord(await send(ctx.key, from, { [name]: value }, routes[from]))
+			: undefined;
+	if (id === 'expenses.delete')
+		return (await read('expenses.get', 'expense_id', args.expense_id))
+			?.paymentMethod;
+	let payment = args.lease_payment_id;
+	if (id === 'returnedPayments.create') payment = at(args.body, 'leasePayment');
+	if (id === 'returnedPayments.delete') {
+		const name = 'lease_reversed_payment_id';
+		payment = (await read('returnedPayments.get', name, args[name]))
+			?.leasePayment;
+	}
+	return (await read('leasePayments.get', 'lease_payment_id', payment))
+		?.paymentMethod;
+}
+const sum = (lines: Unchecked) =>
+	Array.isArray(lines) &&
+	lines.length &&
+	lines.every((line) => typeof line?.amount === 'number')
+		? lines.reduce((all, line) => all + Math.round(line.amount * 100), 0) / 100
+		: undefined;
+// The lines can come back in another order, so their sum is compared.
+function checkSum(id: Id, asked: Unchecked, reply: Unchecked) {
+	const [wanted, saved] = [sum(at(asked, 'lines')), sum(at(reply, 'lines'))];
+	if (wanted === undefined || saved === undefined || wanted === saved)
+		return reply;
+	throw new Error(
+		'DoorLoop answered ' +
+			id +
+			', but its lines add up to ' +
+			saved +
+			' and not to ' +
+			wanted +
+			'. Read the record first, and do not send this again.',
+	);
+}
 export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
@@ -381,8 +533,19 @@ export async function sendAuthorized(
 	// The reply depends on the operation, which checks it.
 ): Promise<Unchecked> {
 	const route: Route = routes[id];
-	if (!route.merge) return send(ctx.key, id, args, route);
-	const { from, needs } = route.merge;
+	if (GUARDED.includes(id)) {
+		const method = await paidWith(ctx, id, args);
+		if (method === 'EPAY') throw processed(id);
+		if (typeof method !== 'string')
+			throw new Error(
+				'DoorLoop ' +
+					id +
+					' stopped: the method of the payment could not be read. Nothing was changed.',
+			);
+	}
+	if (!route.merge)
+		return checkSum(id, args.body, await send(ctx.key, id, args, route));
+	const { from, needs, whole, leaves = [] } = route.merge;
 	// The name comes from the route table, whose test looks every one of them up.
 	const saved = savedRecord(
 		await send(ctx.key, from, args, routes[from as Id]),
@@ -402,13 +565,23 @@ export async function sendAuthorized(
 				from +
 				' did not return the whole record, and saving it again would empty the rest. Nothing was changed.',
 		);
-	if (saved.paymentMethod === 'EPAY')
+	if (saved.paymentMethod === 'EPAY') throw processed(id);
+	// The body is an object, checked by its schema.
+	const body = merged(saved, args.body as Fields, whole);
+	// Without this switch DoorLoop puts the address of the property in its place.
+	if (
+		from === 'units.get' &&
+		isRecord(body.address) &&
+		Object.keys(body.address).length &&
+		body.addressSameAsProperty === undefined
+	)
 		throw new Error(
 			'DoorLoop ' +
 				id +
-				' stopped: DoorLoop itself processed this payment. Nothing was changed.',
+				' stopped: the unit has an address, but DoorLoop does not say whether it is its own. Nothing was changed. Send address and addressSameAsProperty with units.update.',
 		);
-	// The body is an object, checked by its schema.
-	const body = merged(saved, args.body as Fields);
-	return send(ctx.key, id, { ...args, body }, route);
+	// DoorLoop keeps the listing of an active unit that is left out, also one that was
+	// changed since the read.
+	if (body.active === true) for (const name of leaves) delete body[name];
+	return checkSum(id, body, await send(ctx.key, id, { ...args, body }, route));
 }

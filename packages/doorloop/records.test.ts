@@ -97,6 +97,145 @@ it('changes no payment that DoorLoop processed', async () => {
 	).rejects.toThrow('processed this payment. Nothing was changed');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
+it.each([
+	['leasePayments', 'delete', { lease_payment_id: 'y1' }],
+	['returnedPayments', 'delete', { lease_reversed_payment_id: 'r1' }],
+	['expenses', 'delete', { expense_id: 'y1' }],
+	[
+		'returnedPayments',
+		'create',
+		{
+			body: {
+				leasePayment: 'y1',
+				lease: 'l1',
+				date: '2027-01-05',
+				lines: [{ amount: 5, account: 'a1' }],
+			},
+		},
+	],
+] as const)(
+	'%s.%s leaves a payment alone that DoorLoop processed',
+	async (group, action, args) => {
+		const tree = endpoints as unknown as Record<
+			string,
+			Record<string, (context: typeof ctx, args: object) => Promise<unknown>>
+		>;
+		const saved = (paymentMethod?: string) => ({
+			id: 'y1',
+			leasePayment: 'y1',
+			lease: 'l1',
+			paymentMethod,
+		});
+		for (const [method, text] of [
+			['EPAY', 'processed this payment. Nothing was changed'],
+			[undefined, 'could not be read. Nothing was changed'],
+		] as const) {
+			const spy = mock().mockImplementation(async () =>
+				Response.json(saved(method)),
+			);
+			await expect(tree[group]![action]!(ctx, args)).rejects.toThrow(text);
+			expect(spy.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+				true,
+			);
+		}
+	},
+);
+const street = {
+	street1: '9 Bay St',
+	street2: null,
+	city: 'Tampa',
+	state: 'FL',
+	zip: '33602',
+	country: 'US',
+};
+it('replaces an address as a whole', async () => {
+	const old = {
+		...tenant,
+		primaryAddress: {
+			street1: '1 Main St',
+			street2: 'apt 4',
+			zip: '33101',
+			lat: 25.7,
+		},
+	};
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json(old))
+		.mockResolvedValueOnce(Response.json(tenant));
+	await endpoints.tenants.update(ctx, {
+		tenant_id: 't1',
+		body: { primaryAddress: street },
+	});
+	const { street2: _, ...sent } = street;
+	expect(body(spy).primaryAddress).toEqual(sent);
+	const part = { primaryAddress: { city: 'Tampa' } } as unknown as {
+		primaryAddress: typeof street;
+	};
+	await expect(
+		endpoints.owners.update(ctx, { owner_id: 'o1', body: part }),
+	).rejects.toThrow('input at body.primaryAddress.street1.');
+});
+it('leaves the listing of an active unit to DoorLoop, and asks whose address it is', async () => {
+	const unit = {
+		id: 'u1',
+		name: '2B',
+		property: 'p1',
+		active: true,
+		listing: { activeListing: true },
+		rentalApplicationListing: { activeListing: true },
+	};
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json(unit))
+		.mockResolvedValueOnce(Response.json(unit))
+		.mockResolvedValueOnce(
+			Response.json({ ...unit, address: { street1: '1 Main St' } }),
+		);
+	const change = () =>
+		endpoints.units.update(ctx, {
+			unit_id: 'u1',
+			body: { description: 'Corner' },
+		});
+	await change();
+	expect(body(spy)).toEqual({
+		id: 'u1',
+		name: '2B',
+		property: 'p1',
+		active: true,
+		description: 'Corner',
+	});
+	await expect(change()).rejects.toThrow(
+		'whether it is its own. Nothing was changed',
+	);
+});
+it('says so when another amount was saved', async () => {
+	const args = {
+		body: {
+			lease: 'l1',
+			date: '2027-01-05',
+			lines: [
+				{ amount: 70.1, account: 'a1' },
+				{ amount: 5, account: 'a2' },
+			],
+		},
+	};
+	const lines = [{ amount: 5 }, { amount: 70.1 }];
+	mock()
+		.mockResolvedValueOnce(Response.json({ lease: 'l1', lines }))
+		.mockResolvedValueOnce(
+			Response.json({ lease: 'l1', lines: lines.slice(1) }),
+		);
+	await expect(endpoints.leaseCharges.create(ctx, args)).resolves.toBeTruthy();
+	await expect(endpoints.leaseCharges.create(ctx, args)).rejects.toThrow(
+		'add up to 70.1 and not to 75.1',
+	);
+});
+it('explains a key that stopped working', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({ message: 'Unauthorized' }, { status: 401 }),
+	);
+	await expect(endpoints.accounts.list(ctx, {})).rejects.toThrow(
+		'DoorLoop keys last 90 days',
+	);
+});
 it('writes a list in a filter the way DoorLoop reads it', async () => {
 	const spy = mock().mockResolvedValueOnce(
 		Response.json({ total: 0, data: [] }),

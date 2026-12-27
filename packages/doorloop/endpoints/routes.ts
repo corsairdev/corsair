@@ -33,13 +33,25 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -49,7 +61,14 @@ export type Route = {
 	};
 	/** DoorLoop replaces the whole record. This operation reads it first, and the record
 	 * has to come with these fields. */
-	merge?: { from: string; needs: readonly string[] };
+	merge?: {
+		from: string;
+		needs: readonly string[];
+		/** Objects that a change replaces as a whole. */
+		whole?: readonly string[];
+		/** What DoorLoop keeps by itself, so it is not sent back. */
+		leaves?: readonly string[];
+	};
 	/** The reply is a file. It comes back as base64 with its type and size. */
 	binary?: true;
 };
@@ -107,7 +126,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add an account to the chart of accounts.',
-		tells: ['id', 'name', 'active', 'type', 'description'],
+		tells: ['id'],
 	},
 	'accounts.update': {
 		method: 'PUT',
@@ -117,7 +136,7 @@ export const routes = {
 		description:
 			'Change an account of the books. A new type moves what is booked on it to another part of the reports. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: { from: 'accounts.get', needs: ['id', 'name', 'type'] },
-		tells: ['id', 'name', 'active', 'type', 'description'],
+		tells: ['id'],
 	},
 	'accounts.delete': {
 		method: 'DELETE',
@@ -172,7 +191,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put the listing pictures of a property in another order. The first picture is the cover photo, also on listing sites. The others follow in their old order.',
-		tells: ['id', 'name', 'type', 'address', 'description'],
+		tells: ['id'],
 	},
 	'properties.removePicture': {
 		method: 'DELETE',
@@ -181,7 +200,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take a listing picture off a property and delete the file. It cannot be undone.',
-		tells: ['id', 'name', 'type', 'address', 'description'],
+		tells: ['id'],
 	},
 	'units.list': {
 		method: 'GET',
@@ -213,9 +232,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, size, market rent, description, amenities or address of a unit. The market rent is for reports. The advertised rent is changed with units.setListing. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
-		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
+			'Change the name, size, market rent, description, amenities or address of a unit. The market rent is for reports. The advertised rent is changed with units.setListing. An address is replaced as a whole. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+		repeats: { marketRent: 'marketRent' },
+		merge: {
+			from: 'units.get',
+			needs: ['id', 'name', 'property', 'active'],
+			whole: ['address'],
+			leaves: ['listing', 'rentalApplicationListing'],
+		},
+		tells: ['id'],
 	},
 	'units.setListing': {
 		method: 'PUT',
@@ -224,8 +249,12 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Publish the listing of a unit, change it, or take it off the market. listing.activeListing publishes on partner sites, listing.companySiteListingOnly only on the site of the company, both with the contact details of the user in listing.contact. A published unit always takes applications. To take it off, send all three switches as false. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+		repeats: {
+			'listing.activeListing': 'listing.activeListing',
+			'listing.companySiteListingOnly': 'listing.companySiteListingOnly',
+		},
 		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
-		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
+		tells: ['id'],
 	},
 	'units.setActive': {
 		method: 'PUT',
@@ -234,8 +263,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a unit active or inactive. Inactive also ends its listing, and DoorLoop forgets the listing. It refuses this for a unit with an active lease. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+		repeats: { active: 'active' },
 		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
-		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
+		tells: ['id'],
 	},
 	'units.orderPictures': {
 		method: 'PUT',
@@ -244,7 +274,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put the listing pictures of a unit in another order. The first picture is the cover photo, also on listing sites. The others follow in their old order.',
-		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
+		tells: ['id'],
 	},
 	'units.removePicture': {
 		method: 'DELETE',
@@ -253,7 +283,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take a listing picture off a unit and delete the file. It cannot be undone.',
-		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
+		tells: ['id'],
 	},
 	'leases.list': {
 		method: 'GET',
@@ -317,13 +347,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a lease and move the tenants in, with rent, deposits and charges. They owe these amounts from then on. New tenants are created too, unless the email is known. If anything is wrong, DoorLoop saves nothing.',
-		tells: [
-			'lease',
-			'createdTenantIds',
-			'createdChargeIds',
-			'createdCreditIds',
-			'createdRecurringTransactionIds',
-		],
+		tells: ['lease'],
 	},
 	'leases.moveIn': {
 		method: 'POST',
@@ -332,16 +356,16 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move tenants into a lease, and choose whether they get into the tenant portal and a text message.',
-		tells: ['id', 'property', 'name', 'notes', 'reference'],
+		tells: ['id'],
 	},
 	'leases.moveOut': {
 		method: 'POST',
 		path: '/leases/move-out',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Move tenants out of a lease.',
+		description:
+			'Move tenants out of a lease. In the DoorLoop app this does not work for the only tenant of an active lease: there you end the lease, and the API has no call for that.',
 		open: true,
-		tells: ['id', 'property', 'name', 'notes', 'reference'],
 	},
 	'leaseCharges.list': {
 		method: 'GET',
@@ -380,8 +404,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Charge the tenants of a lease. This changes what the tenants owe.',
-		tells: ['lease', 'lines', 'memo', 'reference', 'date'],
+			'Charge the tenants of a lease. This changes what the tenants owe. Accounts can be set to email the tenants an invoice when rent is charged, and this can set it off.',
+		tells: ['lease'],
 	},
 	'leaseCharges.update': {
 		method: 'PUT',
@@ -391,7 +415,7 @@ export const routes = {
 		description:
 			'Change a charge on a lease. This changes what the tenants owe. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: { from: 'leaseCharges.get', needs: ['lines'] },
-		tells: ['lease', 'lines', 'memo', 'reference', 'date'],
+		tells: ['lease'],
 	},
 	'leaseCharges.delete': {
 		method: 'DELETE',
@@ -434,7 +458,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give the tenants of a lease a credit. This changes what the tenants owe.',
-		tells: ['lease', 'lines', 'memo', 'reference', 'date'],
+		tells: ['lease'],
 	},
 	'leaseCredits.update': {
 		method: 'PUT',
@@ -444,7 +468,7 @@ export const routes = {
 		description:
 			'Change a credit on a lease. This changes what the tenants owe. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: { from: 'leaseCredits.get', needs: ['lines'] },
-		tells: ['lease', 'lines', 'memo', 'reference', 'date'],
+		tells: ['lease'],
 	},
 	'leaseCredits.delete': {
 		method: 'DELETE',
@@ -488,7 +512,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record a payment that a tenant made outside of DoorLoop. It moves no money. This changes what the tenants owe.',
-		tells: ['id', 'reference', 'amountReceived', 'paymentMethod', 'lease'],
+		repeats: {
+			amountReceived: 'amountReceived',
+			paymentMethod: 'paymentMethod',
+		},
+		advice:
+			'The payment is recorded by now. Read it with leasePayments.get, and do not send it again.',
+		tells: ['id'],
 	},
 	'leasePayments.update': {
 		method: 'PUT',
@@ -496,9 +526,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a recorded payment. This changes what the tenants owe. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'leasePayments.get', needs: ['lease', 'amountReceived'] },
-		tells: ['id', 'reference', 'amountReceived', 'paymentMethod', 'lease'],
+			'Change a recorded payment. This changes what the tenants owe. A payment that is in a deposit has to be taken out of that deposit in DoorLoop first. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+		repeats: {
+			amountReceived: 'amountReceived',
+			paymentMethod: 'paymentMethod',
+		},
+		merge: {
+			from: 'leasePayments.get',
+			needs: ['lease', 'amountReceived', 'paymentMethod'],
+		},
+		tells: ['id'],
 	},
 	'leasePayments.delete': {
 		method: 'DELETE',
@@ -506,7 +543,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a payment. This changes what the tenants owe. It cannot be undone.',
+			'Delete a payment. This changes what the tenants owe. It stops for a payment that DoorLoop itself processed. A payment that is in a deposit has to be taken out of that deposit in DoorLoop first. No money goes back to the tenant: the API gives no refunds. It cannot be undone.',
 		open: true,
 	},
 	'returnedPayments.list': {
@@ -541,8 +578,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark a payment of a tenant as returned. The tenant owes the amount again.',
-		tells: ['lease', 'lines', 'memo', 'reference', 'date'],
+			'Mark a payment of a tenant as returned, such as a check that bounced. The tenant owes the amount again. Accounts can be set to email the tenant and the assigned users about it, and late fees are then charged for the time since. For a wrong amount use leasePayments.update instead. It stops for a payment that DoorLoop itself processed.',
+		tells: ['lease'],
 	},
 	'returnedPayments.delete': {
 		method: 'DELETE',
@@ -550,7 +587,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a returned payment. This changes what the tenants owe. It cannot be undone.',
+			'Delete a returned payment. This changes what the tenants owe. It stops for a payment that DoorLoop itself processed. The tenant is not told that the return was a mistake. It cannot be undone.',
 		open: true,
 	},
 	'expenses.list': {
@@ -587,13 +624,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record an expense that was paid outside of DoorLoop. It moves no money, and changes the books.',
-		tells: [
-			'id',
-			'payToResourceId',
-			'payFromAccount',
-			'paymentMethod',
-			'payToResourceType',
-		],
+		tells: ['id'],
 	},
 	'expenses.update': {
 		method: 'PUT',
@@ -602,14 +633,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a recorded expense. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'expenses.get', needs: ['lines'] },
-		tells: [
-			'id',
-			'payToResourceId',
-			'payFromAccount',
-			'paymentMethod',
-			'payToResourceType',
-		],
+		merge: { from: 'expenses.get', needs: ['lines', 'paymentMethod'] },
+		tells: ['id'],
 	},
 	'expenses.delete': {
 		method: 'DELETE',
@@ -617,7 +642,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete an expense. This changes the books. It cannot be undone.',
+			'Delete an expense. This changes the books. It stops for a payment that DoorLoop itself processed. It cannot be undone.',
 		open: true,
 	},
 	'vendorBills.list': {
@@ -654,7 +679,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record a bill of a vendor. It pays nothing. The company owes the amount from then on.',
-		tells: ['id', 'vendor', 'lines', 'date', 'dueDate'],
+		tells: ['id'],
 	},
 	'vendorBills.update': {
 		method: 'PUT',
@@ -664,7 +689,7 @@ export const routes = {
 		description:
 			'Change a bill of a vendor. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: { from: 'vendorBills.get', needs: ['lines'] },
-		tells: ['id', 'vendor', 'lines', 'date', 'dueDate'],
+		tells: ['id'],
 	},
 	'vendorBills.delete': {
 		method: 'DELETE',
@@ -709,7 +734,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record a credit from a vendor. The company owes the vendor less from then on.',
-		tells: ['id', 'vendor', 'lines', 'date', 'dueDate'],
+		tells: ['id'],
 	},
 	'vendorCredits.update': {
 		method: 'PUT',
@@ -719,7 +744,7 @@ export const routes = {
 		description:
 			'Change a credit of a vendor. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: { from: 'vendorCredits.get', needs: ['lines'] },
-		tells: ['id', 'vendor', 'lines', 'date', 'dueDate'],
+		tells: ['id'],
 	},
 	'vendorCredits.delete': {
 		method: 'DELETE',
@@ -762,8 +787,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a prospect, which is a tenant without a lease. leases.create or leases.moveIn makes it a tenant. The person hears nothing about it.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+			'Create a prospect, which is a tenant without a lease. leases.create or leases.moveIn makes it a tenant.',
+		tells: ['id'],
 	},
 	'tenants.update': {
 		method: 'PUT',
@@ -771,9 +796,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a tenant or prospect. tenants.setPortalAccess changes the access to the tenant portal. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'tenants.get', needs: ['id', 'name', 'type'] },
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+			'Change the details of a tenant or prospect. tenants.setPortalAccess changes the access to the tenant portal. An address is replaced as a whole. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+		merge: {
+			from: 'tenants.get',
+			needs: ['id', 'name', 'type'],
+			whole: ['primaryAddress'],
+		},
+		tells: ['id'],
 	},
 	'tenants.setPortalAccess': {
 		method: 'PUT',
@@ -782,8 +811,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let a tenant into the tenant portal, or shut them out. DoorLoop can write to the tenant about it. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+		repeats: { 'portalInfo.allowAccess': 'portalInfo.allowAccess' },
 		merge: { from: 'tenants.get', needs: ['id', 'name', 'type'] },
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		tells: ['id'],
 	},
 	'tenants.delete': {
 		method: 'DELETE',
@@ -826,7 +856,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an owner. owners.setTaxInfo adds the tax number.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		tells: ['id'],
 	},
 	'owners.update': {
 		method: 'PATCH',
@@ -834,8 +864,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of an owner. Fields that you leave out stay. A list is replaced as a whole.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+			'Change the details of an owner. Fields that you leave out stay. A list or an address is replaced as a whole.',
+		tells: ['id'],
 	},
 	'owners.setActive': {
 		method: 'PATCH',
@@ -843,7 +873,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Make an owner active or inactive.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		repeats: { active: 'active' },
+		tells: ['id'],
 	},
 	'owners.setTaxInfo': {
 		method: 'PATCH',
@@ -852,7 +883,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the tax number, name and address of an owner for the 1099 form.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		tells: ['id'],
 	},
 	'owners.delete': {
 		method: 'DELETE',
@@ -894,7 +925,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a vendor. vendors.setTaxInfo adds the tax number.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		tells: ['id'],
 	},
 	'vendors.update': {
 		method: 'PATCH',
@@ -902,8 +933,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a vendor. Fields that you leave out stay. A list is replaced as a whole.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+			'Change the details of a vendor. Fields that you leave out stay. A list or an address is replaced as a whole.',
+		tells: ['id'],
 	},
 	'vendors.setActive': {
 		method: 'PATCH',
@@ -911,7 +942,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Make a vendor active or inactive.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		repeats: { active: 'active' },
+		tells: ['id'],
 	},
 	'vendors.setTaxInfo': {
 		method: 'PATCH',
@@ -920,7 +952,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the tax number, name and address of a vendor for the 1099 form.',
-		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
+		tells: ['id'],
 	},
 	'vendors.delete': {
 		method: 'DELETE',
@@ -970,9 +1002,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a task or a request and tell nobody. tasks.createAndNotify makes work orders for vendors and can notify people.',
+			'Create a task or a request and tell nobody. tasks.createAndNotify makes work orders for vendors and can notify people. It sends both notification switches as false. DoorLoop does not say whether it saves them, so later notices about this task could stay off too.',
 		fixed: { notifyTenants: false, notifyAssignees: false },
-		tells: ['id', 'type', 'reference', 'subject', 'description'],
+		tells: ['id'],
 	},
 	'tasks.createAndNotify': {
 		method: 'POST',
@@ -981,7 +1013,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a task, request or work order and choose who is told. A work order goes to a vendor.',
-		tells: ['id', 'type', 'reference', 'subject', 'description'],
+		tells: ['id'],
 	},
 	'tasks.update': {
 		method: 'PATCH',
@@ -989,9 +1021,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a task and tell nobody. Fields that you leave out stay. A list is replaced as a whole.',
+			'Change a task and tell nobody. It sends both notification switches as false. DoorLoop does not say whether it saves them, so later notices about this task could stay off too. Fields that you leave out stay. A list is replaced as a whole.',
+		repeats: { status: 'status' },
 		fixed: { notifyTenants: false, notifyAssignees: false },
-		tells: ['id', 'type', 'reference', 'subject', 'description'],
+		tells: ['id'],
 	},
 	'tasks.updateAndNotify': {
 		method: 'PATCH',
@@ -1000,7 +1033,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a task, also its type, requester or work order, and choose who is told. workOrder is replaced as a whole. Fields that you leave out stay. A list is replaced as a whole.',
-		tells: ['id', 'type', 'reference', 'subject', 'description'],
+		repeats: { status: 'status' },
+		tells: ['id'],
 	},
 	'tasks.postUpdate': {
 		method: 'POST',
@@ -1010,7 +1044,7 @@ export const routes = {
 		description:
 			'Write an update on a task, with its new status, and notify nobody. DoorLoop does not say whether tenants can read it in their portal.',
 		fixed: { notifyTenants: false, notifyAssignees: false },
-		tells: ['id', 'type', 'reference', 'subject', 'description'],
+		tells: ['id'],
 	},
 	'tasks.postUpdateAndNotify': {
 		method: 'POST',
@@ -1019,7 +1053,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Write an update on a task, with its new status, and choose who is told.',
-		tells: ['id', 'type', 'reference', 'subject', 'description'],
+		tells: ['id'],
 	},
 	'tasks.delete': {
 		method: 'DELETE',
@@ -1062,7 +1096,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add a note to a property, unit, lease, tenant, owner, vendor or task.',
-		tells: ['id', 'title', 'body', 'tags', 'linkedResource'],
+		tells: ['id'],
 	},
 	'notes.update': {
 		method: 'PUT',
@@ -1072,7 +1106,7 @@ export const routes = {
 		description:
 			'Change a note. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: { from: 'notes.get', needs: ['id', 'title', 'linkedResource'] },
-		tells: ['id', 'title', 'body', 'tags', 'linkedResource'],
+		tells: ['id'],
 	},
 	'notes.delete': {
 		method: 'DELETE',
@@ -1159,7 +1193,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add an email, call or text that took place elsewhere to the communication log. DoorLoop describes it as a log entry and names no sending, so drafts and planned messages are refused here.',
-		tells: ['id', 'threadId', 'externalId', 'subject', 'bodyHtml'],
+		tells: ['id'],
 	},
 	'communications.update': {
 		method: 'PUT',
@@ -1172,7 +1206,7 @@ export const routes = {
 			from: 'communications.get',
 			needs: ['id', 'subject', 'from', 'type', 'status'],
 		},
-		tells: ['id', 'threadId', 'externalId', 'subject', 'bodyHtml'],
+		tells: ['id'],
 	},
 	'communications.delete': {
 		method: 'DELETE',

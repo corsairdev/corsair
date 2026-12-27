@@ -134,7 +134,7 @@ const propertyPictureUploadRoute = {
 	riskLevel: 'destructive',
 	description:
 		'Add a listing picture of up to 10 MB to a property, after the others. DoorLoop stores it at a public link and shows it in listings. Sending it twice adds it twice.',
-	tells: ['id', 'name'],
+	tells: ['id'],
 } as const satisfies Route;
 const propertyPictureUpload = upload(
 	'properties.addPicture',
@@ -151,7 +151,7 @@ const unitPictureUploadRoute = {
 	riskLevel: 'destructive',
 	description:
 		'Add a listing picture of up to 10 MB to a unit, after the others. DoorLoop stores it at a public link and shows it in listings. Sending it twice adds it twice.',
-	tells: ['id', 'name'],
+	tells: ['id'],
 } as const satisfies Route;
 const unitPictureUpload = upload(
 	'units.addPicture',

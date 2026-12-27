@@ -105,6 +105,50 @@ const people = z
 		}),
 	)
 	.min(1);
+const part = text.nullable();
+// DoorLoop takes an address as one value: what is missing would be empty afterwards, or
+// belong to the old address.
+const wholeAddress = z
+	.strictObject({
+		street1: part,
+		street2: part,
+		city: part,
+		state: part,
+		zip: part,
+		country: part,
+		timezone: text.optional().describe('Such as America/New_York.'),
+		lat: z.number().optional(),
+		lng: z.number().optional(),
+	})
+	.transform((v) =>
+		Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null)),
+	)
+	.describe('The whole address. null stands for a part that it does not have.');
+const linkedTask = z
+	.strictObject({
+		resourceId: identifier,
+		resourceType: z.enum([
+			'TENANT',
+			'OWNER',
+			'VENDOR',
+			'PROPERTY',
+			'UNIT',
+			'LEASE',
+			'LEASE_DRAFT',
+			'TASK',
+			'RENTAL_APPLICATION',
+			'BILL',
+			'BILL_PAYMENT',
+			'VENDOR_CREDIT',
+			'NOTE',
+			'INSURANCE_POLICY',
+			'COMMUNICATION',
+		]),
+	})
+	.optional()
+	.describe(
+		"What the task belongs to. DoorLoop's own example has it, its list of fields does not.",
+	);
 const named = (v: {
 	firstName?: string | null;
 	lastName?: string | null;
@@ -477,22 +521,7 @@ const unitsUpdateInput = z.strictObject({
 	body: some(
 		z
 			.strictObject({
-				address: z
-					.strictObject({
-						street1: z.string().optional(),
-						street2: z.string().optional(),
-						city: z.string().optional(),
-						zip: z.string().optional(),
-						country: z.string().optional(),
-						state: z.string().optional(),
-						timezone: z
-							.string()
-							.optional()
-							.describe('IANA time zone name, for example America/New_York'),
-						lat: z.number().optional(),
-						lng: z.number().optional(),
-					})
-					.optional(),
+				address: wholeAddress.optional().optional(),
 				addressSameAsProperty: z
 					.boolean()
 					.nullable()
@@ -1887,22 +1916,7 @@ const tenantsUpdateInput = z.strictObject({
 				.nullish()
 				.describe('null clears it.')
 				.optional(),
-			primaryAddress: z
-				.strictObject({
-					street1: z.string().optional(),
-					street2: z.string().optional(),
-					city: z.string().optional(),
-					zip: z.string().optional(),
-					country: z.string().optional(),
-					state: z.string().optional(),
-					timezone: z
-						.string()
-						.optional()
-						.describe('IANA time zone name, for example America/New_York'),
-					lat: z.number().optional(),
-					lng: z.number().optional(),
-				})
-				.optional(),
+			primaryAddress: wholeAddress.optional().optional(),
 			pictureUrl: z.string().nullable().optional().describe('null clears it.'),
 		}),
 	),
@@ -2072,22 +2086,7 @@ const ownersUpdateInput = z.strictObject({
 				.nullish()
 				.describe('null clears it.')
 				.optional(),
-			primaryAddress: z
-				.strictObject({
-					street1: z.string().optional(),
-					street2: z.string().optional(),
-					city: z.string().optional(),
-					zip: z.string().optional(),
-					country: z.string().optional(),
-					state: z.string().optional(),
-					timezone: z
-						.string()
-						.optional()
-						.describe('IANA time zone name, for example America/New_York'),
-					lat: z.number().optional(),
-					lng: z.number().optional(),
-				})
-				.optional(),
+			primaryAddress: wholeAddress.optional().optional(),
 			pictureUrl: z.string().nullable().optional().describe('null clears it.'),
 		}),
 	),
@@ -2286,22 +2285,7 @@ const vendorsUpdateInput = z.strictObject({
 				.nullish()
 				.describe('null clears it.')
 				.optional(),
-			primaryAddress: z
-				.strictObject({
-					street1: z.string().optional(),
-					street2: z.string().optional(),
-					city: z.string().optional(),
-					zip: z.string().optional(),
-					country: z.string().optional(),
-					state: z.string().optional(),
-					timezone: z
-						.string()
-						.optional()
-						.describe('IANA time zone name, for example America/New_York'),
-					lat: z.number().optional(),
-					lng: z.number().optional(),
-				})
-				.optional(),
+			primaryAddress: wholeAddress.optional().optional(),
 			pictureUrl: z.string().nullable().optional().describe('null clears it.'),
 		}),
 	),
@@ -2428,6 +2412,7 @@ const tasksCreateInput = z.strictObject({
 			unit: z.string().optional(),
 			entryNotes: z.string().max(10000).optional(),
 			entryPermission: z.enum(['NOT_APPLICABLE', 'YES', 'NO']).optional(),
+			linkedResource: linkedTask.optional(),
 		})
 		.refine(dated, {
 			path: ['dateType'],
@@ -2520,6 +2505,7 @@ const tasksCreateAndNotifyInput = z.strictObject({
 				.optional()
 				.describe('Required if type == WORK_ORDER'),
 			entryPermission: z.enum(['NOT_APPLICABLE', 'YES', 'NO']).optional(),
+			linkedResource: linkedTask.optional(),
 		})
 		.refine(dated, {
 			path: ['dateType'],

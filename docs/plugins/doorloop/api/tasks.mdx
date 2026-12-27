@@ -13,7 +13,7 @@ Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every o
 
 `tasks.create`
 
-Create a task or a request and tell nobody. tasks.createAndNotify makes work orders for vendors and can notify people.
+Create a task or a request and tell nobody. tasks.createAndNotify makes work orders for vendors and can notify people. It sends both notification switches as false. DoorLoop does not say whether it saves them, so later notices about this task could stay off too.
 
 **Risk:** `write`
 
@@ -49,7 +49,11 @@ await corsair.doorloop.api.tasks.create({
   property?: string,
   unit?: string,
   entryNotes?: string,
-  entryPermission?: NOT_APPLICABLE | YES | NO
+  entryPermission?: NOT_APPLICABLE | YES | NO,
+  linkedResource?: {
+    resourceId: number | string,
+    resourceType: TENANT | OWNER | VENDOR | PROPERTY | UNIT | LEASE | LEASE_DRAFT | TASK | RENTAL_APPLICATION | BILL | BILL_PAYMENT | VENDOR_CREDIT | NOTE | INSURANCE_POLICY | COMMUNICATION
+  }
 }
 ```
 </Accordion>
@@ -157,7 +161,11 @@ await corsair.doorloop.api.tasks.createAndNotify({
     approvedByOwner?: boolean,
     vendorBill?: string
   },
-  entryPermission?: NOT_APPLICABLE | YES | NO
+  entryPermission?: NOT_APPLICABLE | YES | NO,
+  linkedResource?: {
+    resourceId: number | string,
+    resourceType: TENANT | OWNER | VENDOR | PROPERTY | UNIT | LEASE | LEASE_DRAFT | TASK | RENTAL_APPLICATION | BILL | BILL_PAYMENT | VENDOR_CREDIT | NOTE | INSURANCE_POLICY | COMMUNICATION
+  }
 }
 ```
 </Accordion>
@@ -570,7 +578,7 @@ await corsair.doorloop.api.tasks.postUpdateAndNotify({
 
 `tasks.update`
 
-Change a task and tell nobody. Fields that you leave out stay. A list is replaced as a whole.
+Change a task and tell nobody. It sends both notification switches as false. DoorLoop does not say whether it saves them, so later notices about this task could stay off too. Fields that you leave out stay. A list is replaced as a whole.
 
 **Risk:** `write`
 
