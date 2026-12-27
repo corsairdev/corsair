@@ -491,10 +491,8 @@ it('reads a document again to see if it is private', async () => {
 				() => Promise.reject(new Error('not refused')),
 				(e) => e,
 			);
-			expect(error).toMatchObject({
-				status: 409,
-				body: { message: error.message },
-			});
+			// With a 4xx the core would take it for a call that never ran.
+			expect(error).not.toHaveProperty('status');
 			expect(error.message).toContain(
 				id + ' is done, but the document ' + did + ' ' + text,
 			);
@@ -775,7 +773,7 @@ it('says what went wrong when a 200 carries it', async () => {
 	const some = cases.filter((c) => byId[c.id]!.fault);
 	expect(some.length).toBeGreaterThan(0);
 	for (const c of some) {
-		const { field, is, status = 400 } = byId[c.id]!.fault!;
+		const { field, is } = byId[c.id]!.fault!;
 		const body = JSON.parse(JSON.stringify(c.response));
 		const parts = field.split('.');
 		const last = parts.pop()!;
@@ -783,7 +781,8 @@ it('says what went wrong when a 200 carries it', async () => {
 			is ?? 'private';
 		answer(c, Response.json(body));
 		const error = await refusal(c);
-		expect(error).toMatchObject({ status, body: { message: error.message } });
+		// With a 4xx the core would take it for a call that never ran.
+		expect(error).not.toHaveProperty('status');
 		expect(error.message).toContain(c.id + ': ');
 		expect(error.message).not.toMatch(/private|\{id\}/);
 	}

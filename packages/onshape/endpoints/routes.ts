@@ -40,12 +40,7 @@ export type Route = {
 	/** An empty list is an answer here: there was nothing to change. */
 	noneIsDone?: true;
 	/** A field of a 200 that says that it went wrong, when it is filled or has this value. */
-	fault?: Readonly<{
-		field: string;
-		is?: string | boolean;
-		say: string;
-		status?: number;
-	}>;
+	fault?: Readonly<{ field: string; is?: string | boolean; say: string }>;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -224,7 +219,6 @@ export const routes = {
 		fault: {
 			field: 'public',
 			is: true,
-			status: 409,
 			say: 'The document {id} was created, but it is public: everyone can open and copy it. Tell the user, or delete it',
 		},
 		fixed: { isPublic: false },
@@ -240,7 +234,6 @@ export const routes = {
 		fault: {
 			field: 'public',
 			is: true,
-			status: 409,
 			say: 'The document {id} was created, but it is public: everyone can open and copy it. Tell the user, or delete it',
 		},
 		fixed: { isPublic: false },

@@ -385,21 +385,8 @@ export async function send(
 						warning,
 		);
 	const fault = faultOf(value, route);
-	if (fault) {
-		const message = 'Onshape ' + id + ': ' + fault + '.';
-		const status = route.fault?.status ?? 400;
-		throw new ApiError(
-			{ method: route.method, url: id },
-			{
-				status,
-				ok: false,
-				statusText: 'Request failed',
-				url: id,
-				body: { message },
-			},
-			message,
-		);
-	}
+	// No status: a 4xx says that nothing ran, and an approval would be good once more.
+	if (fault) throw new Error('Onshape ' + id + ': ' + fault + '.');
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
 		throw new Error(
 			'Onshape answered ' + id + ' in a way it does not document.' + warning,
@@ -456,25 +443,16 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 	).catch(() => undefined);
 	const isPublic = at(found, 'public');
 	if (isPublic === false) return reply;
-	const message =
+	// No status: a 4xx says that nothing ran, and an approval would be good once more.
+	throw new Error(
 		'Onshape ' +
-		id +
-		' is done, but the document ' +
-		String(did)
-			.replace(/[^\w-]/g, '')
-			.slice(0, 64) +
-		(isPublic === true
-			? ' is public: everyone can open and copy it. Tell the user, or delete it.'
-			: ' could not be read afterwards. Look with documents.get if it is public.');
-	throw new ApiError(
-		{ method: 'GET', url: id },
-		{
-			status: 409,
-			ok: false,
-			statusText: 'Request failed',
-			url: id,
-			body: { message },
-		},
-		message,
+			id +
+			' is done, but the document ' +
+			String(did)
+				.replace(/[^\w-]/g, '')
+				.slice(0, 64) +
+			(isPublic === true
+				? ' is public: everyone can open and copy it. Tell the user, or delete it.'
+				: ' could not be read afterwards. Look with documents.get if it is public.'),
 	);
 }
