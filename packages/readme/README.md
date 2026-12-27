@@ -13,17 +13,17 @@ pnpm add @corsair-dev/readme
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.listOutboundIps` | `readme.api.account.listOutboundIps` | `read` | List the IP addresses that ReadMe calls your servers from, for a firewall. They stay valid for at least 7 days. |
-| `apiDefinitions.create` | `readme.api.apiDefinitions.create` | `destructive` | Upload an API definition. ReadMe makes the reference pages from it, one for each endpoint. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status. |
+| `apiDefinitions.create` | `readme.api.apiDefinitions.create` | `destructive` | Upload an API definition. ReadMe makes the reference pages from it, one for each endpoint. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status, which is that of the last upload to this file, whoever made it. |
 | `apiDefinitions.delete` | `readme.api.apiDefinitions.delete` | `destructive` | Delete an API definition from the reference. On stable or another public version, readers see it at once. It cannot be undone. |
 | `apiDefinitions.get` | `readme.api.apiDefinitions.get` | `read` | Read one API definition with its whole content. |
 | `apiDefinitions.list` | `readme.api.apiDefinitions.list` | `read` | List the API definitions (OpenAPI, Swagger, Postman) behind the API reference. upload.status tells whether the last upload worked. |
-| `apiDefinitions.update` | `readme.api.apiDefinitions.update` | `destructive` | Replace an API definition. The reference pages change with it, and endpoints that are gone from the file go too. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status. |
+| `apiDefinitions.update` | `readme.api.apiDefinitions.update` | `destructive` | Replace an API definition. The reference pages change with it, and endpoints that are gone from the file go too. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status, which is that of the last upload to this file, whoever made it. |
 | `apiDefinitions.validate` | `readme.api.apiDefinitions.validate` | `read` | Check an API definition before you upload it. Nothing is saved. A definition with a fault is refused. |
 | `apiKeys.delete` | `readme.api.apiKeys.delete` | `destructive` | Delete an API key. Everything that uses it stops at once, this connection too when it is its own key. It cannot be undone. |
 | `apiKeys.get` | `readme.api.apiKeys.get` | `read` | Read the label, scopes and last use of one API key. The key itself is left out. |
 | `apiKeys.list` | `readme.api.apiKeys.list` | `read` | List the API keys of the project with label, scopes and last use. The keys themselves are left out. |
 | `apiKeys.rename` | `readme.api.apiKeys.rename` | `destructive` | Give an API key another label. |
-| `askAi.ask` | `readme.api.askAi.ask` | `write` | Ask the AI of the docs a question and get an answer with its sources. It uses the AI credits of the project, and the question goes into the Ask AI log. |
+| `askAi.ask` | `readme.api.askAi.ask` | `destructive` | Ask the AI of the docs a question and get an answer with its sources. It uses the AI credits of the project, and the question goes into the Ask AI log. |
 | `askAi.getExport` | `readme.api.askAi.getExport` | `read` | Get the address of an export as a CSV file. null means that it is not ready yet. Everybody who has the address can open it. |
 | `askAi.startExport` | `readme.api.askAi.startExport` | `write` | Start an export of the questions readers asked the AI, with the answers. askAi.getExport gives the file. |
 | `branches.create` | `readme.api.branches.create` | `destructive` | Create a branch to work on, or a new version of the docs. A branch is not public: somebody merges it in ReadMe. |

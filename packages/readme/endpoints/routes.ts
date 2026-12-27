@@ -216,7 +216,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Upload an API definition. ReadMe makes the reference pages from it, one for each endpoint. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status.',
+			'Upload an API definition. ReadMe makes the reference pages from it, one for each endpoint. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status, which is that of the last upload to this file, whoever made it.',
 		says: { 'data.upload.status': 'pending|done|pending_update' },
 		files: ['schema'],
 	},
@@ -226,7 +226,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace an API definition. The reference pages change with it, and endpoints that are gone from the file go too. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status.',
+			'Replace an API definition. The reference pages change with it, and endpoints that are gone from the file go too. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status, which is that of the last upload to this file, whoever made it.',
 		says: { 'data.upload.status': 'pending|done|pending_update' },
 		files: ['schema'],
 	},
@@ -634,7 +634,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/owlbot/ask',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Ask the AI of the docs a question and get an answer with its sources. It uses the AI credits of the project, and the question goes into the Ask AI log.',
 		timeout: 180000,
@@ -648,7 +648,6 @@ export const routes = {
 		description:
 			'Start an export of the questions readers asked the AI, with the answers. askAi.getExport gives the file.',
 		headers: { 'X-Timezone': 'timezone' },
-		tells: ['data'],
 	},
 	'askAi.getExport': {
 		method: 'GET',

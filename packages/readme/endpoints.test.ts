@@ -359,10 +359,21 @@ it.each([
 	'project.update',
 	'apiKeys.rename',
 	'apiKeys.delete',
+	'askAi.ask',
 ] as const)('%s needs approval', (id) => {
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'pages.get',
+		{
+			branch:
+				'1-____________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________',
+			section: 'guides',
+			slug: 'a',
+		},
+		'branch',
+	],
 	[
 		'pages.create',
 		{ branch: 'stable', section: 'guides', body: { title: 'a' } },

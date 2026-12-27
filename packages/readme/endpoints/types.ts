@@ -53,8 +53,9 @@ const words = z
 	.refine((v) => !/^\.{1,2}$/.test(v), 'Cannot be only dots');
 const branchName = z
 	.string()
+	.max(200)
 	.regex(
-		/^v?(stable|main[\w.-]*|\d+(\.\d+){0,2}(-[^/]*)?)(_.*)?$/,
+		/^v?(stable|main[A-Za-z0-9.-]*|\d+(\.\d+){0,2}(-[^/_]*)?)(_.*)?$/,
 		'Use stable, a version such as 2.0, or a branch such as 2.0_new-guide',
 	);
 const sectionName = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,29}$/);
@@ -4541,20 +4542,22 @@ const apiDefinitionsGetOutput = z.looseObject({
 		.nullish(),
 });
 const apiDefinitionsCreateOutput = z.looseObject({
-	data: z
-		.looseObject({
-			upload: z.looseObject({ status: z.string().nullish() }).nullish(),
-			uri: z.string().nullish(),
-		})
-		.nullish(),
+	data: z.looseObject({
+		upload: z.looseObject({ status: z.string() }),
+		uri: z
+			.string()
+			.min(1)
+			.describe('Its last part is the file name for apiDefinitions.get.'),
+	}),
 });
 const apiDefinitionsUpdateOutput = z.looseObject({
-	data: z
-		.looseObject({
-			upload: z.looseObject({ status: z.string().nullish() }).nullish(),
-			uri: z.string().nullish(),
-		})
-		.nullish(),
+	data: z.looseObject({
+		upload: z.looseObject({ status: z.string() }),
+		uri: z
+			.string()
+			.min(1)
+			.describe('Its last part is the file name for apiDefinitions.get.'),
+	}),
 });
 const apiDefinitionsDeleteOutput = z.null();
 const apiDefinitionsValidateOutput = z.looseObject({
@@ -6008,7 +6011,7 @@ const askAiAskOutput = z.looseObject({
 		.nullish(),
 });
 const askAiStartExportOutput = z.looseObject({
-	data: z.looseObject({ id: reference.nullish() }).nullish(),
+	data: z.looseObject({ id: z.string().min(1) }),
 });
 const askAiGetExportOutput = z
 	.looseObject({ data: z.looseObject({ url: z.string() }) })
