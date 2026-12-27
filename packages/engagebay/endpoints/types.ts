@@ -71,6 +71,25 @@ const SUBTYPES: Record<string, string[]> = {
 		'youtube',
 	],
 };
+// These belong to the record itself and are no properties. Consent is one of them, and it
+// is not for a plain update to touch.
+const OF_THE_RECORD = [
+	'id',
+	'status',
+	'unsubscribelist',
+	'emailbouncestatus',
+	'emailproperties',
+	'sources',
+	'subscribed_on',
+	'listids',
+	'broadcastids',
+	'tags',
+	'score',
+	'owner',
+	'owner_id',
+	'companyids',
+	'contactids',
+];
 const isObject = (text: string) => {
 	try {
 		const value = JSON.parse(text);
@@ -133,6 +152,14 @@ const property = z
 		(v) =>
 			!v.subtype || !SUBTYPES[v.name] || SUBTYPES[v.name]?.includes(v.subtype),
 		{ path: ['subtype'], message: 'This field has no such subtype' },
+	)
+	.refine(
+		(v) => v.type === 'CUSTOM' || !OF_THE_RECORD.includes(v.name.toLowerCase()),
+		{
+			path: ['name'],
+			message:
+				'This belongs to the record itself and can not be set as a property',
+		},
 	)
 	.refine((v) => v.name !== 'address' || !v.value || isObject(v.value), {
 		path: ['value'],

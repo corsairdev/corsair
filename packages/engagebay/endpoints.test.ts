@@ -834,6 +834,21 @@ it.each<[string, Json, string]>([
 	],
 	[
 		'contacts.update',
+		{
+			body: {
+				id: 1,
+				properties: [{ name: 'unsubscribeList', value: '[]', type: 'SYSTEM' }],
+			},
+		},
+		'body.properties.0.name',
+	],
+	[
+		'contacts.update',
+		{ body: { id: 1, properties: [{ name: 'Status', value: 'CONFIRMED' }] } },
+		'body.properties.0.name',
+	],
+	[
+		'contacts.update',
 		{ body: { id: 1, properties: [{ name: 'email', value: '' }] } },
 		'body.properties.0.value',
 	],
