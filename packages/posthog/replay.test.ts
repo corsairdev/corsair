@@ -477,12 +477,14 @@ describe('sessionRecordings.timeline', () => {
 						line({ type: 3, timestamp: at(1), data: { source: 0, adds: 5 } }),
 						line({ type: 4, timestamp: at(1), data: { href: 42 } }),
 						line({ type: 2, timestamp: at(1), data: {} }),
+						line({ type: 4, timestamp: at(1) }),
+						line({ type: 2, timestamp: at(1), data: null }),
 						line({ type: 5, timestamp: at(2), data: { tag: 'window hidden' } }),
 					]),
 		);
 		const result = await sessionRecordingsTimeline(ctx, { id: 'r1' });
 		expect(result.steps.map((step) => step.type)).toEqual(['tab_hidden']);
-		expect(result.skipped_events).toBe(3);
+		expect(result.skipped_events).toBe(5);
 	});
 
 	describe("at PostHog's limit", () => {

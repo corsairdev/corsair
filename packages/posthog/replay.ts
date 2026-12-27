@@ -404,6 +404,11 @@ export class ReplayTimeline {
 		}
 		const { page } = tab;
 		const { data } = event;
+		// Without these two fields the event says nothing: the caller counts it.
+		if (event.type === META && typeof data?.href !== 'string')
+			throw new Error('page event without an address');
+		if (event.type === FULL_SNAPSHOT && typeof data?.node?.id !== 'number')
+			throw new Error('snapshot without a page');
 		if (!data) return;
 
 		const push = (
@@ -434,12 +439,6 @@ export class ReplayTimeline {
 			tab.shown.set(outside ?? '', text);
 			push('screen', { text, ...(outside ? { element: outside } : {}) });
 		};
-
-		// Without these two fields the event says nothing: the caller counts it.
-		if (event.type === META && typeof data.href !== 'string')
-			throw new Error('page event without an address');
-		if (event.type === FULL_SNAPSHOT && typeof data.node?.id !== 'number')
-			throw new Error('snapshot without a page');
 
 		if (event.type === META) return visit(data.href);
 
