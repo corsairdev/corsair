@@ -1,0 +1,2491 @@
+---
+title: "Trilium Notes API reference"
+sidebarTitle: "API"
+description: "API reference for the Trilium Notes plugin in Corsair: every `trilium.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attachments
+
+### create
+
+`attachments.create`
+
+Attach a file or picture to a note. The answer has the HTML that shows it in the text of the note. Trilium removes a picture some time after no text uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.attachments.create({
+	noteId: 'evnnmvHTCgIn',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note that gets it |
+| `file` | `string \| object` | Yes | The file or picture |
+| `title` | `string` | No | Name, the name of the file if left out |
+| `position` | `number` | No | Place among the attachments |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number` | Yes | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `html` | `string \| number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`attachments.delete`
+
+Delete an attached file or picture. A text that shows it then shows a gap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.attachments.delete({ attachmentId: 'Fm2gLz7CuVp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | Id of the attachment, from attachments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`attachments.download`
+
+Download an attached file or picture.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.attachments.download({ attachmentId: 'Fm2gLz7CuVp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | Id of the attachment, from attachments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`attachments.get`
+
+Read the name, kind and size of an attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.attachments.get({ attachmentId: 'Fm2gLz7CuVp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | Id of the attachment, from attachments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`attachments.list`
+
+List the files and pictures attached to a note.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.attachments.list({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachmentId?: string | number | null,
+  ownerId?: string | number | null,
+  role?: string | number | null,
+  mime?: string | number | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  dateModified?: string | number | null,
+  contentLength?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### replaceFile
+
+`attachments.replaceFile`
+
+Put another file in the place of an attached one. The old file is gone: attachments have no revisions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.attachments.replaceFile({
+	attachmentId: 'Fm2gLz7CuVp3',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | Id of the attachment, from attachments.list |
+| `file` | `string \| object` | Yes | The new file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`attachments.update`
+
+Rename an attachment or change its position.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.attachments.update({ attachmentId: 'Fm2gLz7CuVp3', position: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | Id of the attachment, from attachments.list |
+| `title` | `string` | No | New name |
+| `position` | `number` | No | New place among the attachments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number` | Yes | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `contentLength` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Attributes
+
+### create
+
+`attributes.create`
+
+Add a label such as #project=garden to a note, or a relation such as ~author to another note. A label named reminder or due makes Trilium remind its user. Names that make Trilium run a script are refused, and so is the password of a shared note.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.attributes.create({ noteId: 'evnnmvHTCgIn', type: 'label', name: 'project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note that gets it |
+| `type` | `label \| relation` | Yes | label holds a text, relation points to another note |
+| `name` | `string` | Yes | Name without # or ~, such as project, archived, inbox, reminder, due or author |
+| `value` | `string` | No | Text of a label, empty if left out, or the id of the note a relation points to. A reminder is written as 2027-03-16 14:30 notifyBeforeStart=30m \| Dentist |
+| `isInheritable` | `boolean` | No | true also gives it to every note below this one |
+| `position` | `number` | No | Place among the labels and relations of the note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string \| number` | Yes | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `isInheritable` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`attributes.delete`
+
+Take a label or relation off its note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.attributes.delete({ attributeId: 'At9dHb4JkWe6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string` | Yes | Id of the label or relation, from notes.get |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`attributes.get`
+
+Read one label or relation.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.attributes.get({ attributeId: 'At9dHb4JkWe6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string` | Yes | Id of the label or relation, from notes.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `isInheritable` | `boolean \| number \| string \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`attributes.update`
+
+Change the value of a label, or the position of a label or relation. To point a relation to another note, delete it and add a new one.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.attributes.update({ attributeId: 'At9dHb4JkWe6', value: 'orchard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string` | Yes | Id of the label or relation, from notes.get |
+| `value` | `string` | No | New text of a label |
+| `position` | `number` | No | New place among the labels and relations of the note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string \| number` | Yes | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `isInheritable` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Backups
+
+### create
+
+`backups.create`
+
+Save a copy of the whole database on the server, next to the automatic ones. The time is added to the name, so an older backup is never replaced. Only the server itself can restore it.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.backups.create({ backupName: 'before-cleanup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupName` | `string` | Yes | What to remember it by. The time is added to it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | — |
+
+
+
+---
+
+## Branches
+
+### create
+
+`branches.create`
+
+Show a note in a second place in the tree. It stays one note, so a change shows in both. A public or protected place is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.branches.create({ noteId: 'evnnmvHTCgIn', parentNoteId: 'Xb7qkK2mWcZ1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note to show in a second place |
+| `parentNoteId` | `string` | Yes | Note it goes under as well |
+| `prefix` | `string` | No | Text shown before the title in this place only |
+| `notePosition` | `number` | No | Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last |
+| `isExpanded` | `boolean` | No | true opens it in the tree, so that the notes below it show |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string \| number` | Yes | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `parentNoteId` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `notePosition` | `number \| string \| null` | No | — |
+| `isExpanded` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`branches.delete`
+
+Take a note out of one of its places. The last place is refused, because Trilium would delete the note: use notes.delete for that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.branches.delete({ branchId: 'Kq3vRt8LmZw2_evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string` | Yes | Id of the place in the tree, from parentBranchIds or childBranchIds of notes.get |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`branches.get`
+
+Read one place of a note in the tree: its parent, its prefix and its position.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.branches.get({ branchId: 'Kq3vRt8LmZw2_evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string` | Yes | Id of the place in the tree, from parentBranchIds or childBranchIds of notes.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `parentNoteId` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `notePosition` | `number \| string \| null` | No | — |
+| `isExpanded` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`branches.update`
+
+Change the prefix or the position of a note in one place, or open and close it in the tree.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.branches.update({ branchId: 'Kq3vRt8LmZw2_evnnmvHTCgIn', prefix: '2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string` | Yes | Id of the place in the tree, from parentBranchIds or childBranchIds of notes.get |
+| `prefix` | `string \| null` | No | Text shown before the title in this place only. null takes it away |
+| `notePosition` | `number` | No | Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last |
+| `isExpanded` | `boolean` | No | true opens it in the tree, false closes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string \| number` | Yes | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `parentNoteId` | `string \| number \| null` | No | — |
+| `notePosition` | `number \| string \| null` | No | — |
+| `isExpanded` | `boolean \| number \| string \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Calendar
+
+### openDay
+
+`calendar.openDay`
+
+Give the note of a day, for a journal or for what is planned. It is made if there is none yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.calendar.openDay({ date: '2027-01-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Day |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `JsonValue[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `JsonValue[] \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  position?: number | string | null,
+  isInheritable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### openInbox
+
+`calendar.openInbox`
+
+Give the note under which new notes belong: the one labelled inbox, or else the note of this day, which is made if there is none yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.calendar.openInbox({ date: '2027-01-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Day |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `JsonValue[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `JsonValue[] \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  position?: number | string | null,
+  isInheritable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### openMonth
+
+`calendar.openMonth`
+
+Give the note of a month. It is made if there is none yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.calendar.openMonth({ month: '2027-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month` | `string` | Yes | Month |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `(string \| number)[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `(string \| number)[] \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  position?: number | string | null,
+  isInheritable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### openWeek
+
+`calendar.openWeek`
+
+Give the note of a week. It is made if there is none yet. Week notes have to be switched on in Trilium.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.calendar.openWeek({ week: '2027-W01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `week` | `string` | Yes | Week, as the year, W and its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `JsonValue[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `JsonValue[] \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  position?: number | string | null,
+  isInheritable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### openYear
+
+`calendar.openYear`
+
+Give the note of a year. It is made if there is none yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.calendar.openYear({ year: '2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `string` | Yes | Year |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `(string \| number)[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `(string \| number)[] \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  position?: number | string | null,
+  isInheritable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notes
+
+### appendContent
+
+`notes.appendContent`
+
+Add text at the end or the start of a text, code or Mermaid note and leave the rest as it is. On a shared note it is public at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.appendContent({ noteId: 'evnnmvHTCgIn', content: '<p>Order the seeds.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `content` | `string` | Yes | What to add: HTML for a text note, source for a code note |
+| `position` | `end \| start` | No | Where it goes, end if left out |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`notes.create`
+
+Make a note under another one. The text of a text note is HTML. Notes that Trilium runs as scripts are refused, and so is a place that is public or protected.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.create({ parentNoteId: 'evnnmvHTCgIn', title: 'Plan for the garden', type: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentNoteId` | `string` | Yes | Note it goes under. root is the top of the tree, and calendar.openInbox gives the note for new ones |
+| `title` | `string` | Yes | Title |
+| `type` | `text \| code \| book \| mermaid \| canvas \| mindMap` | Yes | Kind of note: text is written text in HTML, code is source text or Markdown, book is a folder that shows what is in it, mermaid a diagram, canvas a drawing, mindMap a mind map |
+| `content` | `string` | No | HTML for text, source for code and mermaid, JSON for canvas and mindMap. Empty if left out |
+| `mime` | `string` | No | Language of a code note, such as text/x-python, text/x-markdown or application/json. Plain text if left out |
+| `notePosition` | `number` | No | Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last |
+| `prefix` | `string` | No | Text shown before the title in this place only |
+| `createdAt` | `string` | No | When the note counts as made, now if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  noteId?: string | number | null,
+  isProtected?: boolean | number | string | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  mime?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  parentNoteIds?: (string | number)[] | null,
+  childNoteIds?: JsonValue[] | null,
+  parentBranchIds?: (string | number)[] | null,
+  childBranchIds?: JsonValue[] | null,
+  attributes?: JsonValue[] | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  branchId?: string | number | null,
+  noteId?: string | number | null,
+  parentNoteId?: string | number | null,
+  notePosition?: number | string | null,
+  isExpanded?: boolean | number | string | null,
+  prefix?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createFile
+
+`notes.createFile`
+
+Upload a file or picture as a note of its own. To add one to an existing note, use attachments.create. Script and web page files are refused, because Trilium can run such notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.createFile({
+	parentNoteId: 'evnnmvHTCgIn',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentNoteId` | `string` | Yes | Note it goes under, such as root or one from notes.search |
+| `file` | `string \| object` | Yes | The file or picture |
+| `title` | `string` | No | Title, the name of the file if left out |
+| `notePosition` | `number` | No | Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  noteId?: string | number | null,
+  isProtected?: boolean | number | string | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  mime?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  parentNoteIds?: (string | number)[] | null,
+  childNoteIds?: JsonValue[] | null,
+  parentBranchIds?: (string | number)[] | null,
+  childBranchIds?: JsonValue[] | null,
+  attributes?: JsonValue[] | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  branchId?: string | number | null,
+  noteId?: string | number | null,
+  parentNoteId?: string | number | null,
+  notePosition?: number | string | null,
+  isExpanded?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete a note everywhere it appears, with everything below it that is nowhere else. notes.restore brings it back until Trilium erases it, after seven days unless that was changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.notes.delete({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`notes.download`
+
+Download a file or picture that is a note of its own.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notes.download({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### export
+
+`notes.export`
+
+Download a note and everything below it as a ZIP file. Protected notes are left out. At most 25 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notes.export({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `format` | `html \| markdown` | No | html is the default, and the one Trilium imports without losing anything |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Read one note: title, type, labels and relations, and where it is in the tree. Its text comes from notes.getContent.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notes.get({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number \| null` | No | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `(string \| number)[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `(string \| number)[] \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  position?: number | string | null,
+  isInheritable?: boolean | number | string | null,
+  hidden?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getContent
+
+`notes.getContent`
+
+Read the text of a note: HTML for a text note, the source for a code note, JSON for a canvas or a mind map. A long one comes in parts.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notes.getContent({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `from` | `number` | No | First character to give, 0 if left out. Add the characters read so far to go on |
+| `maxLength` | `number` | No | Most characters to give, 50000 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `more` | `boolean \| number \| string \| null` | No | — |
+| `content` | `string \| number` | Yes | — |
+
+
+
+---
+
+### listChanges
+
+`notes.listChanges`
+
+List the newest changes: notes that were made, edited or deleted, with the ones notes.restore can bring back. The server keeps to the last 500.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notes.listChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ancestorNoteId` | `string` | No | Only this note and everything below it |
+| `limit` | `number` | No | Most changes to give, 50 if left out |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  noteId?: string | number | null,
+  title?: string | number | null,
+  date?: string | number | null,
+  isDeleted?: boolean | number | string | null,
+  canBeRestored?: boolean | number | string | null,
+  titleThen?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### move
+
+`notes.move`
+
+Move a note, with everything below it, under another note. A note that is in several places moves out of one of them only.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.move({ noteId: 'evnnmvHTCgIn', parentNoteId: 'Xb7qkK2mWcZ1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note to move |
+| `parentNoteId` | `string` | Yes | Note it goes under |
+| `fromParentNoteId` | `string` | No | Note it leaves. Needed when it is in several places |
+| `notePosition` | `number` | No | Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `JsonValue[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `JsonValue[] \| null` | No | — |
+| `attributes` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+### replaceFile
+
+`notes.replaceFile`
+
+Put another file in the place of the one in a file or picture note. The old file is saved as a revision first.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.replaceFile({
+	noteId: 'evnnmvHTCgIn',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `file` | `string \| object` | Yes | The new file. A picture note takes a picture only |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### restore
+
+`notes.restore`
+
+Bring back a deleted note with everything that was deleted with it, to where it was. A note that was shared is public again.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.restore({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `JsonValue[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `JsonValue[] \| null` | No | — |
+| `attributes` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+### search
+
+`notes.search`
+
+Find notes by words or by Trilium's search language, such as note.title *=* "budget", #project=garden or ~author.title="Tolkien". Give words first and conditions after them. A search Trilium could not fully read is refused here, because Trilium would leave that part out and find too much. Protected notes are never found.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notes.search({ search: 'note.title *=* "budget" AND #project=garden' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | Words, conditions or both, words first: budget #project=garden AND note.dateModified &gt;= MONTH-1. "in quotes" looks for the exact words. A comparison is = != *=* (contains) =* (starts with) *= (ends with) &gt; &gt;= &lt; &lt;= or %= (regular expression). #!done means without it. AND, OR and not(…) go between and before conditions only: a search that starts with not needs a # first, such as # not(#done). AND and OR need brackets when mixed |
+| `ancestorNoteId` | `string` | No | Only below this note |
+| `ancestorDepth` | `string` | No | How far below that note, or below the top of the tree: eq1 is directly below it, lt3 less than 3 steps, gt2 more than 2 |
+| `fastSearch` | `boolean` | No | true looks for the words in titles and labels only, not in the texts |
+| `includeArchivedNotes` | `boolean` | No | true also finds archived notes, and shared notes that are nowhere else |
+| `orderBy` | `string` | No | Order of the notes: a property such as title, dateModified or contentSize, or a label such as #priority. Left out, the best match comes first |
+| `orderDirection` | `asc \| desc` | No | asc is the default |
+| `limit` | `number` | No | Most notes to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `more` | `boolean \| number \| string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  noteId?: string | number | null,
+  isProtected?: boolean | number | string | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  mime?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  parentNoteIds?: (string | number)[] | null,
+  childNoteIds?: (string | number)[] | null,
+  parentBranchIds?: (string | number)[] | null,
+  childBranchIds?: (string | number)[] | null,
+  attributes?: {
+    attributeId?: string | number | null,
+    noteId?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    position?: number | string | null,
+    isInheritable?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setContent
+
+`notes.setContent`
+
+Replace the whole text of a note. The old text is saved as a revision first, so revisions.restore brings it back. On a shared note the new text is public at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.setContent({ noteId: 'evnnmvHTCgIn', content: '<p>Sow the beans in June.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `content` | `string` | Yes | The whole new text: HTML for a text note, source for a code note, JSON for a canvas or a mind map. An empty one clears the note |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`notes.update`
+
+Change the title of a note, the language of a code note, or the day it counts as made.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notes.update({ noteId: 'evnnmvHTCgIn', mime: 'text/x-markdown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `title` | `string` | No | New title |
+| `mime` | `string` | No | Language of a code note, such as text/x-python |
+| `createdAt` | `string` | No | When the note counts as made |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `parentNoteIds` | `(string \| number)[] \| null` | No | — |
+| `childNoteIds` | `JsonValue[] \| null` | No | — |
+| `parentBranchIds` | `(string \| number)[] \| null` | No | — |
+| `childBranchIds` | `JsonValue[] \| null` | No | — |
+| `attributes` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## Notifications
+
+### create
+
+`notifications.create`
+
+Show a notification in Trilium. A high one is also passed on to the phone or mailbox the user set up. One with the same id takes the place of the old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notifications.create({ title: 'The backup is done', tag: 'exports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Your own id for it, to change or remove it later. One that is there already is replaced. Made by Trilium if left out |
+| `title` | `string` | No | One line of plain text. Without it the title of the note is shown |
+| `description` | `string` | No | Plain text under the title |
+| `icon` | `string` | No | Icon of the Boxicons set |
+| `progress` | `number` | No | How far something is, from 0 to 1. A negative number shows a moving bar |
+| `progressLabel` | `string` | No | Text next to the progress |
+| `noteId` | `string` | No | Note it is about. A click opens it |
+| `tag` | `string` | No | Name shared by a group of notifications |
+| `category` | `general \| reminder \| security` | No | Kind, general if left out |
+| `type` | `standard \| persistent` | No | persistent stays until it is removed by its id. standard is the default |
+| `attentionLevel` | `low \| medium \| high` | No | low only counts on the bell, medium also shows and sounds, high stays on the screen and goes to the phone or mailbox the user set up. medium is the default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `raisedAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `attentionLevel` | `string \| number \| null` | No | — |
+| `producer` | `string \| number \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `progressLabel` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`notifications.delete`
+
+Remove a notification for good. Trilium's own ones and reminders can't be removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.notifications.delete({ id: 'nightly-export' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the notification, from notifications.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### deleteMany
+
+`notifications.deleteMany`
+
+Remove all notifications of a tag, category or state for good. Persistent ones and Trilium's own ones stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.notifications.deleteMany({ tag: 'exports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Only those with this tag |
+| `category` | `general \| reminder \| security` | No | Only this kind |
+| `state` | `pending \| seen \| read` | No | Only those in this state |
+| `all` | `true` | No | true takes every notification. Needed when no tag, category or state is given |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dismissed` | `number \| string` | Yes | — |
+| `kept` | `number \| string` | Yes | — |
+
+
+
+---
+
+### dismissReminder
+
+`notifications.dismissReminder`
+
+Dismiss a reminder, or move it to a new day. It is refused if the reminder was answered or changed since it was read.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notifications.dismissReminder({ id: 'trilium:reminders:Xb7qkK2mWcZ1aP0yT4sE', raisedAt: '2026-12-14 07:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the notification, from notifications.list |
+| `raisedAt` | `string` | Yes | raisedAt of the notification, as notifications.getReminder gives it. It makes sure that this very reminder is answered |
+| `start` | `string` | No | New day or time, in the time zone of the server. Only for a reminder with asksForReschedule true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| number` | Yes | — |
+| `occurrence` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`notifications.get`
+
+Read one notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notifications.get({ id: 'nightly-export' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the notification, from notifications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `raisedAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `attentionLevel` | `string \| number \| null` | No | — |
+| `producer` | `string \| number \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `progressLabel` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getReminder
+
+`notifications.getReminder`
+
+Read what a reminder in the bell is about and whether it still waits for an answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notifications.getReminder({ id: 'trilium:reminders:Xb7qkK2mWcZ1aP0yT4sE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the notification, from notifications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `raisedAt` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `occurrence` | `string \| number \| null` | No | — |
+| `isWaiting` | `boolean \| number \| string \| null` | No | — |
+| `isHeld` | `boolean \| number \| string \| null` | No | — |
+| `class` | `string \| number \| null` | No | — |
+| `snooze` | `string \| number \| null` | No | — |
+| `asksForReschedule` | `boolean \| number \| string \| null` | No | — |
+| `isEntryDate` | `boolean \| number \| string \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `notifyBefore` | `string \| number \| null` | No | — |
+| `zone` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`notifications.list`
+
+List what the bell in Trilium shows, newest first. A reminder that waits for an answer has a handler that starts with trilium:reminders.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Only those with this tag |
+| `category` | `general \| reminder \| security` | No | Only this kind |
+| `state` | `pending \| seen \| read` | No | Only those in this state |
+| `limit` | `number` | No | Most notifications to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  id?: string | number | null,
+  raisedAt?: string | number | null,
+  updatedAt?: string | number | null,
+  state?: string | number | null,
+  type?: string | number | null,
+  category?: string | number | null,
+  attentionLevel?: string | number | null,
+  producer?: string | number | null,
+  noteId?: string | number | null,
+  tag?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  progress?: number | string | null,
+  progressLabel?: string | number | null,
+  actions?: {
+    id?: string | number | null,
+    caption?: string | number | null,
+    icon?: string | number | null
+  }[] | null,
+  handler?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markMany
+
+`notifications.markMany`
+
+Mark all notifications of a tag, category or state as seen or read. Reminders and Trilium's own ones are left alone.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notifications.markMany({ markAs: 'seen', tag: 'exports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Only those with this tag |
+| `category` | `general \| reminder \| security` | No | Only this kind |
+| `state` | `pending \| seen \| read` | No | Only those in this state |
+| `all` | `true` | No | true takes every notification. Needed when no tag, category or state is given |
+| `markAs` | `seen \| read` | Yes | The mark they all get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marked` | `number \| string` | Yes | — |
+
+
+
+---
+
+### snoozeReminder
+
+`notifications.snoozeReminder`
+
+Let a reminder come back later. It is refused if the reminder was answered or changed since it was read.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notifications.snoozeReminder({ id: 'trilium:reminders:Xb7qkK2mWcZ1aP0yT4sE', raisedAt: '2026-12-14 07:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the notification, from notifications.list |
+| `raisedAt` | `string` | Yes | raisedAt of the notification, as notifications.getReminder gives it. It makes sure that this very reminder is answered |
+| `duration` | `string` | No | How long, up to 366d. Left out, it is the time of the reminder itself, or 10 minutes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| number` | Yes | — |
+| `occurrence` | `string \| number \| null` | No | — |
+| `until` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`notifications.update`
+
+Mark a notification as seen or read, or change the text or progress of one this token raised. A mark can't be taken back.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.notifications.update({ id: 'nightly-export', description: '412 notes, 38 MB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the notification, from notifications.list |
+| `state` | `seen \| read` | No | Mark it as seen or read |
+| `title` | `string` | No | One line of plain text. An empty text clears it |
+| `description` | `string` | No | Plain text under the title |
+| `icon` | `string` | No | Icon of the Boxicons set |
+| `progress` | `number` | No | How far something is, from 0 to 1. A negative number shows a moving bar |
+| `progressLabel` | `string` | No | Text next to the progress |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `raisedAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `attentionLevel` | `string \| number \| null` | No | — |
+| `producer` | `string \| number \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `progressLabel` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Reminders
+
+### list
+
+`reminders.list`
+
+List the reminders and due dates that fall in a range of days.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.reminders.list({ range: 'TODAY -> TODAY+6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string` | Yes | Days to look at: 2027-03-16, 2027-03, TODAY, TODAY+6 or two of these with an arrow between them, in the time of the server |
+| `class` | `due \| reminder` | No | due gives only due dates, reminder only the others |
+| `includeDismissed` | `boolean` | No | true also gives the ones that were dismissed |
+| `includeAdvanceNotification` | `boolean` | No | true also finds a reminder on the day its notification comes, when that is earlier |
+| `startsAfter` | `string` | No | Only what starts after this, such as NOW |
+| `ancestorNoteId` | `string` | No | Only below this note |
+| `ancestorDepth` | `string` | No | How far below that note: eq1 is directly below it |
+| `limit` | `number` | No | Most reminders to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  noteId?: string | number | null,
+  definition?: string | number | null,
+  notifyBefore?: string | number | null,
+  startDate?: string | number | null,
+  occurrence?: {
+    date?: string | number | null,
+    notifyDate?: string | number | null,
+    notifyTime?: string | number | null,
+    isDismissed?: boolean | number | string | null,
+    time?: string | number | null
+  } | null,
+  startTime?: string | number | null,
+  description?: string | number | null,
+  askForReschedule?: boolean | number | string | null,
+  class?: string | number | null,
+  notifyBeforeStartMinutes?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Revisions
+
+### create
+
+`revisions.create`
+
+Save the note as it is now as a revision, to be able to come back to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.revisions.create({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+| `description` | `string` | No | What to remember it by |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`revisions.get`
+
+Read when an older version was saved, and of which note.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.revisions.get({ revisionId: 'Rv5sPq1NxYc8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisionId` | `string` | Yes | Id of the revision, from revisions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisionId` | `string \| number \| null` | No | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `isProtected` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `dateLastEdited` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getContent
+
+`revisions.getContent`
+
+Read the text of an older version of a note. A long one comes in parts.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.revisions.getContent({ revisionId: 'Rv5sPq1NxYc8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisionId` | `string` | Yes | Id of the revision, from revisions.list |
+| `from` | `number` | No | First character to give, 0 if left out. Add the characters read so far to go on |
+| `maxLength` | `number` | No | Most characters to give, 50000 if left out |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### list
+
+`revisions.list`
+
+List the saved older versions of a note, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.revisions.list({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  revisionId?: string | number | null,
+  noteId?: string | number | null,
+  type?: string | number | null,
+  mime?: string | number | null,
+  isProtected?: boolean | number | string | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  source?: string | number | null,
+  dateLastEdited?: string | number | null,
+  dateCreated?: string | number | null,
+  contentLength?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### restore
+
+`revisions.restore`
+
+Put the content of an older version back into its note. The present content is saved as a revision first. The title stays as it is now.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.revisions.restore({ revisionId: 'Rv5sPq1NxYc8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisionId` | `string` | Yes | Id of the revision, from revisions.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Server
+
+### getInfo
+
+`server.getInfo`
+
+Read which version of Trilium the server runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.server.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appVersion` | `string \| number \| null` | No | — |
+| `dbVersion` | `number \| string \| null` | No | — |
+| `syncVersion` | `number \| string \| null` | No | — |
+| `buildDate` | `string \| number \| null` | No | — |
+| `buildRevision` | `string \| number \| null` | No | — |
+| `clipperProtocolVersion` | `string \| number \| null` | No | — |
+| `nodeVersion` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getMetrics
+
+`server.getMetrics`
+
+Count the notes, attachments, revisions and note types on the server, with the size of the database.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.server.getMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object \| null` | No | — |
+| `database` | `object \| null` | No | — |
+| `noteTypes` | `Record<string, JsonValue> \| null` | No | — |
+| `attachmentTypes` | `Record<string, JsonValue> \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `timestamp` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  app?: string | number | null,
+  db?: number | string | null,
+  node?: string | number | null,
+  sync?: number | string | null,
+  buildDate?: string | number | null,
+  buildRevision?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="database full type">
+
+```text
+{
+  totalNotes?: number | string | null,
+  deletedNotes?: number | string | null,
+  activeNotes?: number | string | null,
+  protectedNotes?: number | string | null,
+  totalAttachments?: number | string | null,
+  deletedAttachments?: number | string | null,
+  activeAttachments?: number | string | null,
+  totalRevisions?: number | string | null,
+  totalBranches?: number | string | null,
+  totalAttributes?: number | string | null,
+  totalBlobs?: number | string | null,
+  totalEtapiTokens?: number | string | null,
+  totalRecentNotes?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  oldestNote?: string | number | null,
+  newestNote?: string | number | null,
+  lastModified?: string | number | null,
+  databaseSizeBytes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sharing
+
+### list
+
+`sharing.list`
+
+List the notes that are shared directly. Everything below them is public too.
+
+**Risk:** `read`
+
+```ts
+await corsair.trilium.api.sharing.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Most notes to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  noteId?: string | number | null,
+  isProtected?: boolean | number | string | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  mime?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  parentNoteIds?: (string | number)[] | null,
+  childNoteIds?: (string | number)[] | null,
+  parentBranchIds?: (string | number)[] | null,
+  childBranchIds?: (string | number)[] | null,
+  attributes?: JsonValue[] | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`sharing.publish`
+
+Make a note public: everyone with the address can read it and everything below it, also what is added there later, without signing in. It stays public until sharing.unpublish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trilium.api.sharing.publish({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note to make public, with everything below it |
+| `parentNoteId` | `string` | No | Note that is shared already, to show this one under it. Left out, the note is shared by itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchId` | `string \| number` | Yes | — |
+| `noteId` | `string \| number \| null` | No | — |
+| `parentNoteId` | `string \| number \| null` | No | — |
+| `notePosition` | `number \| string \| null` | No | — |
+| `isExpanded` | `boolean \| number \| string \| null` | No | — |
+| `url` | `string \| number` | Yes | — |
+
+
+
+---
+
+### unpublish
+
+`sharing.unpublish`
+
+Stop sharing a note. The answer says whether it is still public because of another place it is in.
+
+**Risk:** `write`
+
+```ts
+await corsair.trilium.api.sharing.unpublish({ noteId: 'evnnmvHTCgIn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Id of the note. root is the top of the tree |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | — |
+| `isPublic` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
