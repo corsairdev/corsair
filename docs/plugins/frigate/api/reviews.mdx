@@ -1,0 +1,366 @@
+---
+title: "Frigate API: Reviews"
+sidebarTitle: "Reviews"
+description: "Frigate API reference for Reviews: 8 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`reviews.delete`
+
+Deletes items of the Review page AND ALL RECORDINGS of their cameras from that time. The detections stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.reviews.delete({
+	review_ids: ['1798411763.989165-kwakaj'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_ids` | `string[]` | Yes | Ids of the items |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`reviews.get`
+
+Reads one item of the Review page.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.reviews.get({ review_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `string` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `severity` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `sub_labels` | `JsonValue[] \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `sounds` | `JsonValue[] \| null` | No | — |
+| `event_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## getByEvent
+
+`reviews.getByEvent`
+
+Finds the item of the Review page that a detection belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.reviews.getByEvent({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `severity` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `sub_labels` | `JsonValue[] \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `sounds` | `JsonValue[] \| null` | No | — |
+| `event_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## getClip
+
+`reviews.getClip`
+
+Gives the video of an item of the Review page, up to 25 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.reviews.getClip({ review_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `string` | Yes | Id of the item |
+| `padding_seconds` | `number` | No | How many seconds to add before and after |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+Lists alerts and detections as the Review page shows them: each one groups what happened at a camera at one time. The last 24 hours if you give no time.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.reviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameras` | `string[]` | No | Only these cameras |
+| `labels` | `string[]` | No | Only those with one of these kinds |
+| `zones` | `string[]` | No | Only those in one of these zones |
+| `severity` | `alert \| detection` | No | Only alerts or only detections |
+| `reviewed` | `boolean` | No | false gives only what the connected user has not looked at, true only what it has |
+| `after` | `string` | No | Only those that ended after that. 24 hours ago if left out |
+| `before` | `string` | No | Only those that began before that. Now if left out |
+| `limit` | `number` | No | Most items to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  review_id?: string | number | null,
+  camera?: string | number | null,
+  severity?: string | number | null,
+  start_time?: string | number | null,
+  in_progress?: boolean | number | string | null,
+  reviewed?: boolean | number | string | null,
+  labels?: (string | number)[] | null,
+  sub_labels?: (string | number)[] | null,
+  zones?: (string | number)[] | null,
+  sounds?: JsonValue[] | null,
+  event_ids?: (string | number)[] | null,
+  end_time?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setReviewed
+
+`reviews.setReviewed`
+
+Marks items of the Review page as looked at or as new, for the connected user alone.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.reviews.setReviewed({
+	review_ids: ['1798411763.989165-kwakaj'],
+	reviewed: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_ids` | `string[]` | Yes | Ids of the items |
+| `reviewed` | `boolean` | Yes | true marks them as looked at, false as new |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  review_id?: string | number | null,
+  camera?: string | number | null,
+  severity?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  in_progress?: boolean | number | string | null,
+  reviewed?: boolean | number | string | null,
+  labels?: (string | number)[] | null,
+  sub_labels?: (string | number)[] | null,
+  zones?: (string | number)[] | null,
+  sounds?: JsonValue[] | null,
+  event_ids?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summarize
+
+`reviews.summarize`
+
+Has the AI model of the server sum up what happened in a time. What was noted goes to the AI provider that is set up in Frigate, which can cost money.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.reviews.summarize({ start_time: '2027-01-15T10:00:00Z', end_time: '2027-01-15T10:02:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start of the time, such as 2027-01-15T10:00:00Z |
+| `end_time` | `string` | Yes | End of the time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `string \| number` | Yes | — |
+
+
+
+---
+
+## summary
+
+`reviews.summary`
+
+Counts alerts and detections of the last 24 hours and of each day, and how many of them you have looked at.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.reviews.summary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameras` | `string[]` | No | Only these cameras |
+| `labels` | `string[]` | No | Only those with one of these kinds |
+| `zones` | `string[]` | No | Only those in one of these zones |
+| `time_zone` | `string` | No | Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `last_24_hours` | `object \| null` | No | — |
+| `days` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_24_hours full type">
+
+```text
+{
+  alerts?: number | string | null,
+  alerts_reviewed?: number | string | null,
+  detections?: number | string | null,
+  detections_reviewed?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="days full type">
+
+```text
+{
+  day?: string | number | null,
+  alerts?: number | string | null,
+  alerts_reviewed?: number | string | null,
+  detections?: number | string | null,
+  detections_reviewed?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,175 @@
+---
+title: "Frigate API reference"
+sidebarTitle: "API"
+description: "API reference for the Frigate plugin in Corsair: every `frigate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Frigate has 73 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/frigate/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/frigate/api/account#get) | `read` | Reads which user is connected, what role it has and which cameras it may see. |
+
+## Cameras
+
+Reference: [Cameras](/plugins/frigate/api/cameras)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`cameras.delete`](/plugins/frigate/api/cameras#delete) | `destructive` · irreversible | Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. |
+| [`cameras.get`](/plugins/frigate/api/cameras#get) | `read` | Reads one camera: how it runs, all its switches, its zones and masks, what it looks for and how long recordings are kept. |
+| [`cameras.getLatestImage`](/plugins/frigate/api/cameras#getlatestimage) | `read` | Gives the picture that a camera shows now, if you want with boxes around what is detected. |
+| [`cameras.list`](/plugins/frigate/api/cameras#list) | `read` | Lists the cameras, with whether each gives pictures now and whether it detects, records and takes snapshots. |
+| [`cameras.setAreaEnabled`](/plugins/frigate/api/cameras#setareaenabled) | `destructive` | Switches a zone, a motion mask or an object mask of a camera on or off, until the next restart. |
+| [`cameras.updateSettings`](/plugins/frigate/api/cameras#updatesettings) | `destructive` | Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. |
+
+## Cases
+
+Reference: [Cases](/plugins/frigate/api/cases)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`cases.create`](/plugins/frigate/api/cases#create) | `write` | Makes a case. |
+| [`cases.delete`](/plugins/frigate/api/cases#delete) | `destructive` · irreversible | Deletes a case. |
+| [`cases.list`](/plugins/frigate/api/cases#list) | `read` | Lists cases, which are folders for exports that belong together. |
+| [`cases.update`](/plugins/frigate/api/cases#update) | `destructive` | Changes the name or the description of a case. |
+
+## Events
+
+Reference: [Events](/plugins/frigate/api/events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`events.create`](/plugins/frigate/api/events#create) | `write` | Makes a detection by hand, such as when a doorbell rings, and records it. |
+| [`events.delete`](/plugins/frigate/api/events#delete) | `destructive` · irreversible | Deletes detections with their snapshots and history. |
+| [`events.end`](/plugins/frigate/api/events#end) | `write` | Ends a detection that events.create made without a duration. |
+| [`events.get`](/plugins/frigate/api/events#get) | `read` | Reads one detection. |
+| [`events.getClip`](/plugins/frigate/api/events#getclip) | `read` | Gives the video of a detection with sound, as long as the recording is still there. |
+| [`events.getSnapshot`](/plugins/frigate/api/events#getsnapshot) | `read` | Gives the best picture of a detection, if you want cut to the object or with a box around it. |
+| [`events.getThumbnail`](/plugins/frigate/api/events#getthumbnail) | `read` | Gives the small picture of a detection. |
+| [`events.getTimeline`](/plugins/frigate/api/events#gettimeline) | `read` | Tells step by step what happened in detections: appeared, entered a zone, stood still, left. |
+| [`events.keep`](/plugins/frigate/api/events#keep) | `write` | Keeps a detection and its snapshot for good. |
+| [`events.list`](/plugins/frigate/api/events#list) | `read` | Lists detections, newest first: what was seen, by which camera, when and for how long. |
+| [`events.listLatest`](/plugins/frigate/api/events#listlatest) | `read` | Gives the newest detections of each kind, with how many there are of each. |
+| [`events.search`](/plugins/frigate/api/events#search) | `read` | Searches detections by meaning, with words such as red car at the gate, or for those that look like a given one. |
+| [`events.setAttributes`](/plugins/frigate/api/events#setattributes) | `destructive` | Corrects what custom classification models said about a detection. |
+| [`events.setDescription`](/plugins/frigate/api/events#setdescription) | `destructive` | Writes the description of a detection in the place of the present one, or takes it away. |
+| [`events.setPlate`](/plugins/frigate/api/events#setplate) | `destructive` | Corrects the license plate of a detection, or takes it away. |
+| [`events.setSubLabel`](/plugins/frigate/api/events#setsublabel) | `destructive` | Gives a detection a name, such as the name of the person, in the place of the present one, or takes it away. |
+| [`events.summary`](/plugins/frigate/api/events#summary) | `read` | Counts detections for each day, camera, kind and name. |
+| [`events.unkeep`](/plugins/frigate/api/events#unkeep) | `destructive` | Lets a kept detection be deleted again after its usual time. |
+| [`events.writeDescription`](/plugins/frigate/api/events#writedescription) | `destructive` | Has the AI model of the server look at a detection and write its description anew. |
+
+## Exports
+
+Reference: [Exports](/plugins/frigate/api/exports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`exports.create`](/plugins/frigate/api/exports#create) | `write` | Saves the recording of a camera between two times as a video that stays. |
+| [`exports.delete`](/plugins/frigate/api/exports#delete) | `destructive` · irreversible | Deletes exports with their videos. |
+| [`exports.get`](/plugins/frigate/api/exports#get) | `read` | Reads one export, and how far it is while it is being made. |
+| [`exports.getVideo`](/plugins/frigate/api/exports#getvideo) | `read` | Gives the video of an export, up to 25 MB. |
+| [`exports.list`](/plugins/frigate/api/exports#list) | `read` | Lists exports, which are videos that were saved from recordings and stay until someone deletes them. |
+| [`exports.move`](/plugins/frigate/api/exports#move) | `destructive` | Puts exports into a case, or takes them out of theirs. |
+| [`exports.rename`](/plugins/frigate/api/exports#rename) | `destructive` | Renames an export. |
+
+## Faces
+
+Reference: [Faces](/plugins/frigate/api/faces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`faces.addImage`](/plugins/frigate/api/faces#addimage) | `write` | Teaches Frigate the face of a person with a picture. |
+| [`faces.deleteImages`](/plugins/frigate/api/faces#deleteimages) | `destructive` · irreversible | Deletes pictures of a known person. |
+| [`faces.list`](/plugins/frigate/api/faces#list) | `read` | Lists the people whose faces Frigate knows, with the pictures of each. |
+| [`faces.recognize`](/plugins/frigate/api/faces#recognize) | `read` | Tells which known person is in a picture. |
+| [`faces.rename`](/plugins/frigate/api/faces#rename) | `destructive` | Renames a known person. |
+
+## Labels
+
+Reference: [Labels](/plugins/frigate/api/labels)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`labels.list`](/plugins/frigate/api/labels#list) | `read` | Lists the kinds of object that were seen so far, such as person or car. |
+| [`labels.listAttributes`](/plugins/frigate/api/labels#listattributes) | `read` | Lists the custom classification models that sort objects by an attribute, and the values each of them knows. |
+| [`labels.listPlates`](/plugins/frigate/api/labels#listplates) | `read` | Lists the license plates that were read so far. |
+| [`labels.listSubLabels`](/plugins/frigate/api/labels#listsublabels) | `read` | Lists the names that detections carry beside their kind, such as the name of a person or of a delivery company. |
+
+## Motion Search
+
+Reference: [Motion Search](/plugins/frigate/api/motion-search)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`motionSearch.cancel`](/plugins/frigate/api/motion-search#cancel) | `destructive` | Stops a search for movement. |
+| [`motionSearch.get`](/plugins/frigate/api/motion-search#get) | `read` | Reads how far a search for movement is, and the times it has found. |
+| [`motionSearch.start`](/plugins/frigate/api/motion-search#start) | `write` | Starts a search for movement in one part of the picture, through the recordings between two times, such as for who moved a bicycle. |
+
+## Profiles
+
+Reference: [Profiles](/plugins/frigate/api/profiles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`profiles.activate`](/plugins/frigate/api/profiles#activate) | `destructive` | Switches all cameras to a profile, or to none. |
+| [`profiles.list`](/plugins/frigate/api/profiles#list) | `read` | Lists the profiles, which are sets of camera settings such as Home and Away, and which one is active. |
+
+## Recordings
+
+Reference: [Recordings](/plugins/frigate/api/recordings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`recordings.delete`](/plugins/frigate/api/recordings#delete) | `destructive` · irreversible | Deletes the recordings of cameras between two times. |
+| [`recordings.getClip`](/plugins/frigate/api/recordings#getclip) | `read` | Gives the recording of a camera between two times as a video, up to 25 MB. |
+| [`recordings.getImage`](/plugins/frigate/api/recordings#getimage) | `read` | Gives a picture from the recording of a camera at a given time. |
+| [`recordings.getStorage`](/plugins/frigate/api/recordings#getstorage) | `read` | Reads how much disk space the recordings of each camera take. |
+| [`recordings.list`](/plugins/frigate/api/recordings#list) | `read` | Lists the pieces of a recording between two times, with how much moved in each. |
+| [`recordings.listDays`](/plugins/frigate/api/recordings#listdays) | `read` | Lists the days that have recordings. |
+| [`recordings.listGaps`](/plugins/frigate/api/recordings#listgaps) | `read` | Lists the times without any recording between two times. |
+| [`recordings.listHours`](/plugins/frigate/api/recordings#listhours) | `read` | Lists the hours of each day that a camera has recordings of, with how much moved and was detected in each. |
+
+## Reviews
+
+Reference: [Reviews](/plugins/frigate/api/reviews)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reviews.delete`](/plugins/frigate/api/reviews#delete) | `destructive` · irreversible | Deletes items of the Review page AND ALL RECORDINGS of their cameras from that time. |
+| [`reviews.get`](/plugins/frigate/api/reviews#get) | `read` | Reads one item of the Review page. |
+| [`reviews.getByEvent`](/plugins/frigate/api/reviews#getbyevent) | `read` | Finds the item of the Review page that a detection belongs to. |
+| [`reviews.getClip`](/plugins/frigate/api/reviews#getclip) | `read` | Gives the video of an item of the Review page, up to 25 MB. |
+| [`reviews.list`](/plugins/frigate/api/reviews#list) | `read` | Lists alerts and detections as the Review page shows them: each one groups what happened at a camera at one time. |
+| [`reviews.setReviewed`](/plugins/frigate/api/reviews#setreviewed) | `write` | Marks items of the Review page as looked at or as new, for the connected user alone. |
+| [`reviews.summarize`](/plugins/frigate/api/reviews#summarize) | `write` | Has the AI model of the server sum up what happened in a time. |
+| [`reviews.summary`](/plugins/frigate/api/reviews#summary) | `read` | Counts alerts and detections of the last 24 hours and of each day, and how many of them you have looked at. |
+
+## Server
+
+Reference: [Server](/plugins/frigate/api/server)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`server.getLogs`](/plugins/frigate/api/server#getlogs) | `read` | Reads the last lines of a log. |
+| [`server.getStats`](/plugins/frigate/api/server#getstats) | `read` | Reads how the server is doing: version, uptime, load, disk space, speed of the detectors, and how each camera runs. |
+| [`server.restart`](/plugins/frigate/api/server#restart) | `destructive` | Stops Frigate, and Docker starts it again. |
+
+## Users
+
+Reference: [Users](/plugins/frigate/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.delete`](/plugins/frigate/api/users#delete) | `destructive` · irreversible | Deletes a user, who cannot sign in again. |
+| [`users.list`](/plugins/frigate/api/users#list) | `read` | Lists the users of Frigate with their roles. |
+| [`users.setRole`](/plugins/frigate/api/users#setrole) | `destructive` | Gives a user another role, which counts from their next sign-in. |

@@ -1,0 +1,219 @@
+import {
+	allAreas,
+	attributes,
+	cameraDetails,
+	fixedOff,
+	iso,
+	logLine,
+	review,
+	reviewCounts,
+	stats,
+	switches,
+	tidy,
+} from './shapes';
+
+describe('lines of a log', () => {
+	it.each([
+		['*** Password: 0a1b2c ***', '*** Password: [hidden]'],
+		['User: admin', 'User: admin'],
+		[
+			'\u001b[32mrtsp://robin:pw@10.0.0.2/live\u001b[0m',
+			'rtsp://[hidden]@10.0.0.2/live',
+		],
+		[
+			'rtsp://robin:p@ss:w/rd@10.0.0.2:554/a?user=x&password=y',
+			'rtsp://[hidden]@10.0.0.2:554/a?[hidden] [hidden]',
+		],
+		[
+			'open rtsp://10.0.0.2/live?token=abc failed',
+			'open rtsp://10.0.0.2/live?[hidden] [hidden]',
+		],
+		['robin:pw@10.0.0.2', '[hidden]@10.0.0.2'],
+		['mqtt_password=abc def', 'mqtt_password= [hidden]'],
+		['"api_key": "abc"', '"api_key": [hidden]'],
+		['Authorization: Bearer abc', 'Authorization: [hidden]'],
+		['got bearer abc', 'got bearer [hidden]'],
+		['Value     : my-secret', 'Value     : [hidden]'],
+		['frigate_token=eyJhbGci.eyJz.abc', 'frigate_token= [hidden]'],
+		['token eyJhbGci.eyJz.abc x', 'token [hidden] x'],
+		[
+			'mail kim@example.org about front_door?',
+			'mail kim@example.org about front_door?',
+		],
+		[
+			'frigate.app INFO : Capture process started for front_door: 412',
+			'frigate.app INFO : Capture process started for front_door: 412',
+		],
+	])('%s', (line, wanted) => {
+		expect(logLine(line).replace(/\s+\[hidden\]$/, ' [hidden]')).toBe(wanted);
+	});
+	it('cuts a long one, and is quick with an odd one', () => {
+		expect(logLine('x'.repeat(5000))).toHaveLength(2003);
+		const start = performance.now();
+		for (const odd of [
+			'password'.repeat(20_000),
+			'\u001b['.repeat(50_000),
+			`Value${' '.repeat(100_000)}`,
+			'a:@'.repeat(50_000),
+		])
+			logLine(odd);
+		expect(performance.now() - start).toBeLessThan(1500);
+	});
+});
+
+it('leaves out what has no value, but keeps false, 0 and empty lists', () => {
+	expect(
+		tidy({
+			a: null,
+			b: undefined,
+			c: '',
+			d: false,
+			e: 0,
+			f: [],
+			g: { h: null },
+		}),
+	).toEqual({ d: false, e: 0, f: [], g: {} });
+	expect([iso(0), iso(null), iso(1_800_000_000.5)]).toEqual([
+		undefined,
+		undefined,
+		'2027-01-15T08:00:00.500Z',
+	]);
+});
+
+it('takes only what a model said for an attribute', () => {
+	expect(
+		attributes({
+			clothing: 'red',
+			clothing_score: 0.9,
+			sub_label: 'Kim',
+			sub_label_score: 1,
+			recognized_license_plate: 'B',
+			recognized_license_plate_score: 1,
+			top_score: 0.8,
+			helmet: null,
+			helmet_score: 0,
+			score: 0.8,
+		}),
+	).toEqual({ clothing: 'red' });
+});
+
+describe('zones and masks', () => {
+	const both = (enabled: boolean, enabled_in_config = enabled) => ({
+		enabled,
+		enabled_in_config,
+	});
+	it('names a mask for all kinds once, and one for two kinds with both', () => {
+		const { object_mask } = allAreas({
+			objects: {
+				mask: { tree: both(true) },
+				filters: {
+					person: { mask: { global_tree: both(true), street: both(true) } },
+					car: { mask: { global_tree: both(true), street: both(false, true) } },
+				},
+			},
+		});
+		expect(object_mask).toEqual([
+			{
+				name: 'tree',
+				friendly_name: undefined,
+				enabled: true,
+				fixed: false,
+				labels: undefined,
+			},
+			{
+				name: 'street',
+				friendly_name: undefined,
+				enabled: false,
+				fixed: false,
+				labels: ['person', 'car'],
+			},
+		]);
+	});
+	it('knows what the configuration file keeps off', () => {
+		expect(
+			fixedOff({
+				enabled_in_config: true,
+				record: both(false, true),
+				audio: both(false),
+			}),
+		).not.toContain('recordings');
+		expect(
+			fixedOff({
+				enabled_in_config: true,
+				record: both(false, true),
+				audio: both(false),
+			}),
+		).toContain('audio');
+		expect(switches({ motion: { threshold: 30 } })).toMatchObject({
+			motion_threshold: 30,
+			detect: undefined,
+		});
+	});
+	it('can read a camera with hardly any settings', () => {
+		expect(tidy(cameraDetails('shed', {}, undefined))).toMatchObject({
+			name: 'shed',
+			health: { online: false },
+			zones: [],
+			labels: [],
+		});
+	});
+});
+
+it('gives what the AI model said about an item only when it did', () => {
+	expect(
+		review({ id: 'x', data: { metadata: null } }).description,
+	).toBeUndefined();
+	expect(
+		tidy(
+			review({
+				id: 'x',
+				data: { metadata: { title: 'A parcel', potential_threat_level: 0 } },
+			}),
+		),
+	).toMatchObject({
+		in_progress: true,
+		description: { title: 'A parcel', threat_level: 0 },
+	});
+});
+
+it('puts the newest day first', () => {
+	expect(
+		reviewCounts({
+			last24Hours: { total_alert: 2 },
+			'2027-01-01': {},
+			'2027-01-02': { total_detection: 5, reviewed_detection: 1 },
+		}),
+	).toEqual({
+		last_24_hours: {
+			alerts: 2,
+			alerts_reviewed: 0,
+			detections: 0,
+			detections_reviewed: 0,
+		},
+		days: [
+			{
+				day: '2027-01-02',
+				alerts: 0,
+				alerts_reviewed: 0,
+				detections: 5,
+				detections_reviewed: 1,
+			},
+			{
+				day: '2027-01-01',
+				alerts: 0,
+				alerts_reviewed: 0,
+				detections: 0,
+				detections_reviewed: 0,
+			},
+		],
+	});
+});
+
+it('reads the state of a server that has only just started', () => {
+	expect(tidy(stats({}))).toEqual({
+		detectors: [],
+		gpus: [],
+		storage: [],
+		cameras: [],
+	});
+});

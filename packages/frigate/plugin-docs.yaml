@@ -1,0 +1,321 @@
+displayName: Frigate
+domain: frigate.video
+description: 'Look after your own cameras with Frigate: see what was detected and when, search it in plain words,
+  get pictures and videos, go through alerts, save recordings, teach it faces, switch detection, recording or alerts
+  of a camera on and off, and check that everything runs.'
+category: home
+readmeAuthLine: 'Use the address, the username and the password that you open Frigate with in a browser, such as
+  https://frigate.example.org. It has to be the address that asks for a login, which is port 8971 of Frigate behind
+  HTTPS. Port 5000 has no login: never open it to the internet. Corsair has to reach your own server over HTTPS,
+  with a certificate it can check. For Corsair Cloud, that means from the internet, so a Frigate at home needs an
+  address there, for example through a tunnel or an HTTPS proxy. A proxy that signs people in by itself, in the
+  place of Frigate, does not work.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://frigate.example.org
+    username:
+      required: true
+      label: Username
+      placeholder: The one you sign in with
+    api_key:
+      required: true
+      label: Password
+      placeholder: The password of this user
+  check:
+    op: account.get
+overviewNote: 'Use the address, the username and the password that you open Frigate with in a browser, such as https://frigate.example.org.
+  It has to be the address that asks for a login, which is port 8971 of Frigate behind HTTPS. Port 5000 has no login:
+  never open it to the internet. Corsair has to reach your own server over HTTPS, with a certificate it can check.
+  For Corsair Cloud, that means from the internet, so a Frigate at home needs an address there, for example through
+  a tunnel or an HTTPS proxy. A proxy that signs people in by itself, in the place of Frigate, does not work.
+
+
+  Made for Frigate 0.18, tested on 0.18.4. What the login may do depends on its role: a viewer can look at everything,
+  a role of your own only at some cameras, and most changes need the role admin. For looking only, make a user of
+  its own with the role viewer. Pictures, videos, names and plates show who came and went: treat them as personal
+  data. Times are given with an offset, such as 2027-01-15T10:00:00Z. Files are up to 25 MB, and what is sent in
+  up to 20 MB. Frigate answers many changes with a yes even when it did nothing, so each change is checked first
+  and read again, and the reply shows the values as they are now, with changed false when they were so already.
+  Fields without a value are left out of a reply. The addresses of the cameras are never shown, because they hold
+  passwords. The configuration file itself is left to Frigate, except that cameras.delete takes the camera out of
+  it.
+
+
+  [Frigate API reference](https://docs.frigate.video/integrations/api/frigate-http-api)'
+examples:
+  read:
+    path: events.list
+    title: See who was at the door
+    args:
+      cameras:
+      - front_door
+      labels:
+      - person
+      limit: 10
+  write:
+    path: exports.create
+    title: Save a recording
+    args:
+      camera: front_door
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T10:02:00Z'
+      name: Parcel at the door
+apiExamples:
+  account.get:
+    args: {}
+  users.list:
+    args: {}
+  users.delete:
+    args:
+      username: example_user
+  users.setRole:
+    args:
+      username: example_user
+      role: viewer
+  cameras.delete:
+    args:
+      camera: example_front_door
+      delete_exports: false
+  faces.list:
+    args: {}
+  faces.addImage:
+    args:
+      name: Example Person
+      image:
+        url: https://example.org/photos/person.jpg
+  faces.recognize:
+    args:
+      image:
+        url: https://example.org/photos/person.jpg
+  faces.deleteImages:
+    args:
+      name: Example Person
+      images:
+      - Kim_1798412076.62457.webp
+  labels.listAttributes:
+    args: {}
+  reviews.list:
+    args: {}
+  reviews.summary:
+    args: {}
+  reviews.setReviewed:
+    args:
+      review_ids:
+      - 1798411763.989165-kwakaj
+      reviewed: true
+  reviews.delete:
+    args:
+      review_ids:
+      - 1798411763.989165-kwakaj
+  reviews.getByEvent:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  reviews.get:
+    args:
+      review_id: 1798411763.989165-kwakaj
+  reviews.summarize:
+    args:
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T10:02:00Z'
+  server.getStats:
+    args: {}
+  cameras.list:
+    args: {}
+  cameras.get:
+    args:
+      camera: front_door
+  profiles.list:
+    args: {}
+  server.getLogs:
+    args:
+      service: frigate
+  server.restart:
+    args: {}
+  labels.list:
+    args: {}
+  labels.listSubLabels:
+    args: {}
+  labels.listPlates:
+    args: {}
+  events.getTimeline:
+    args:
+      event_ids:
+      - 1798411763.989165-kwakaj
+  exports.list:
+    args: {}
+  cases.list:
+    args: {}
+  cases.create:
+    args:
+      name: Stolen bicycle
+  cases.update:
+    args:
+      case_id: nftqukvj0zau
+      description: Night of 15 January
+  cases.delete:
+    args:
+      case_id: nftqukvj0zau
+      delete_exports: false
+  exports.create:
+    args:
+      camera: example_front_door
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T10:02:00Z'
+  exports.get:
+    args:
+      export_id: front_door_7krb02
+  exports.delete:
+    args:
+      export_ids:
+      - front_door_7krb02
+  exports.move:
+    args:
+      export_ids:
+      - front_door_7krb02
+      case_id: nftqukvj0zau
+  events.list:
+    args: {}
+  events.delete:
+    args:
+      event_ids:
+      - 1798411763.989165-kwakaj
+  events.listLatest:
+    args: {}
+  events.search:
+    args:
+      query: person with a red jacket
+  events.summary:
+    args: {}
+  events.get:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  events.keep:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  events.unkeep:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  events.setSubLabel:
+    args:
+      event_id: 1798411763.989165-kwakaj
+      sub_label: Kim
+  events.setPlate:
+    args:
+      event_id: 1798411763.989165-kwakaj
+      license_plate: B-AB 123
+  events.setAttributes:
+    args:
+      event_id: 1798411763.989165-kwakaj
+      attributes:
+        clothing: red
+  events.setDescription:
+    args:
+      event_id: 1798411763.989165-kwakaj
+      description: Kim brings the bicycle back
+  events.writeDescription:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  events.create:
+    args:
+      camera: example_front_door
+      label: doorbell
+      duration_seconds: 30
+  events.end:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  recordings.getClip:
+    args:
+      camera: front_door
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T10:02:00Z'
+  events.getSnapshot:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  events.getClip:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  reviews.getClip:
+    args:
+      review_id: 1798411763.989165-kwakaj
+  motionSearch.start:
+    args:
+      camera: front_door
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T12:00:00Z'
+      area:
+      - - 0.1
+        - 0.5
+      - - 0.4
+        - 0.5
+      - - 0.4
+        - 0.9
+      - - 0.1
+        - 0.9
+  motionSearch.get:
+    args:
+      camera: front_door
+      job_id: 676a4d56-2c0
+  motionSearch.cancel:
+    args:
+      camera: front_door
+      job_id: 676a4d56-2c0
+  recordings.getStorage:
+    args: {}
+  recordings.listDays:
+    args: {}
+  recordings.listHours:
+    args:
+      camera: front_door
+  recordings.list:
+    args:
+      camera: front_door
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T10:02:00Z'
+  recordings.listGaps:
+    args:
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-16T10:00:00Z'
+  profiles.activate:
+    args:
+      profile: example_profile
+  cameras.getLatestImage:
+    args:
+      camera: front_door
+  cameras.updateSettings:
+    args:
+      camera: example_front_door
+      detect: true
+  cameras.setAreaEnabled:
+    args:
+      camera: example_front_door
+      kind: zone
+      area: example_driveway
+      enabled: true
+  events.getThumbnail:
+    args:
+      event_id: 1798411763.989165-kwakaj
+  recordings.getImage:
+    args:
+      camera: front_door
+      time: '2027-01-15T10:00:00Z'
+  recordings.delete:
+    args:
+      start_time: '2027-01-15T10:00:00Z'
+      end_time: '2027-01-15T10:02:00Z'
+      cameras:
+      - example_front_door
+  exports.getVideo:
+    args:
+      export_id: front_door_7krb02
+  exports.rename:
+    args:
+      export_id: front_door_7krb02
+      name: Parcel at the door
+  faces.rename:
+    args:
+      name: Example Person
+      new_name: Another Person

@@ -1,0 +1,81 @@
+---
+title: "Frigate API: Profiles"
+sidebarTitle: "Profiles"
+description: "Frigate API reference for Profiles: 2 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`profiles.activate`
+
+Switches all cameras to a profile, or to none. That can switch cameras, recording or alerts off, and it undoes what cameras.updateSettings changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.profiles.activate({ profile: 'example_profile' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `string \| null` | Yes | Name of the profile, as profiles.list shows it. null goes back to the settings without a profile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+Lists the profiles, which are sets of camera settings such as Home and Away, and which one is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | Yes | — |
+| `active` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  name?: string | number | null,
+  friendly_name?: string | number | null,
+  last_activated?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

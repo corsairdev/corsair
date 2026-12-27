@@ -1,0 +1,106 @@
+---
+title: "Frigate API: Users"
+sidebarTitle: "Users"
+description: "Frigate API reference for Users: 3 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`users.delete`
+
+Deletes a user, who cannot sign in again. Where they are signed in already, THEY STILL GET IN until that session ends, a day later if auth has no other time. Not for the connected user and not for admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.users.delete({ username: 'example_user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Username, as users.list shows it |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the users of Frigate with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  username?: string | number | null,
+  role?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRole
+
+`users.setRole`
+
+Gives a user another role, which counts from their next sign-in. Where they are signed in already, THEY KEEP THE OLD RIGHTS until they sign out. Not for the connected user and not for admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.users.setRole({ username: 'example_user', role: 'viewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Username, as users.list shows it |
+| `role` | `string` | Yes | admin, viewer or a role of your own from the configuration file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

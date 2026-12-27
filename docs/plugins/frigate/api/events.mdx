@@ -1,0 +1,963 @@
+---
+title: "Frigate API: Events"
+sidebarTitle: "Events"
+description: "Frigate API reference for Events: 19 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Makes a detection by hand, such as when a doorbell rings, and records it. It counts as an alert, so people can get a notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.events.create({ camera: 'example_front_door', label: 'doorbell', duration_seconds: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `label` | `string` | Yes | What it is, in a word such as doorbell |
+| `duration_seconds` | `number \| null` | Yes | How long it lasts. null lets it go on, and record, until events.end |
+| `sub_label` | `string` | No | Name for it |
+| `score` | `number` | No | Score from 0 to 1, 0 if left out |
+| `include_recording` | `boolean` | No | Whether the recording of that time is kept with it, true if left out |
+| `pre_capture_seconds` | `number` | No | How many seconds before now it begins. The setting of the camera if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `JsonValue[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `sub_label` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Deletes detections with their snapshots and history. The recordings stay. All ids have to exist, and none may still be going on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.events.delete({
+	event_ids: ['1798411763.989165-kwakaj'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_ids` | `string[]` | Yes | Ids of the detections |
+
+
+
+**Output:** `null`
+
+
+---
+
+## end
+
+`events.end`
+
+Ends a detection that events.create made without a duration.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.events.end({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `sub_label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `JsonValue[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Reads one detection.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.get({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getClip
+
+`events.getClip`
+
+Gives the video of a detection with sound, as long as the recording is still there. Up to 25 MB, so ask for a long one in pieces with recordings.getClip.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.getClip({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `padding_seconds` | `number` | No | How many seconds to add before and after |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getSnapshot
+
+`events.getSnapshot`
+
+Gives the best picture of a detection, if you want cut to the object or with a box around it.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.getSnapshot({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `box` | `boolean` | No | Draws a box around the object |
+| `crop` | `boolean` | No | Cuts it to the object |
+| `timestamp` | `boolean` | No | Writes the time into it |
+| `height` | `number` | No | Height in pixels. The width follows |
+| `quality` | `number` | No | JPEG quality from 1 to 100, 70 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getThumbnail
+
+`events.getThumbnail`
+
+Gives the small picture of a detection. There is one even where no snapshot was kept.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.getThumbnail({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getTimeline
+
+`events.getTimeline`
+
+Tells step by step what happened in detections: appeared, entered a zone, stood still, left.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.getTimeline({
+	event_ids: ['1798411763.989165-kwakaj'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_ids` | `string[]` | Yes | Ids of the detections |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  time?: string | number | null,
+  event_id?: string | number | null,
+  camera?: string | number | null,
+  what?: string | number | null,
+  label?: string | number | null,
+  score?: number | string | null,
+  box?: (number | string)[] | null,
+  zones?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keep
+
+`events.keep`
+
+Keeps a detection and its snapshot for good. The recording itself still goes after its usual time, so save it with exports.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.events.keep({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`events.list`
+
+Lists detections, newest first: what was seen, by which camera, when and for how long. Filter by camera, kind, name, zone, plate, time, score and more. It shows who came and went, so treat it as personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameras` | `string[]` | No | Only these cameras |
+| `labels` | `string[]` | No | Only these kinds, such as person or car. labels.list shows them |
+| `sub_labels` | `string[]` | No | Only those with these names, letter by letter as labels.listSubLabels shows them. None finds those without a name |
+| `attributes` | `string[]` | No | Only those with these values of custom classification models |
+| `zones` | `string[]` | No | Only those that were in one of these zones. None finds those that were in no zone |
+| `license_plates` | `string[]` | No | Only these plates. A regular expression is taken too, such as ^B-., and None finds those without a plate |
+| `after` | `string` | No | Only those that began after that |
+| `before` | `string` | No | Only those that began before that |
+| `daily_from` | `string` | No | Only those that began from this time of the day on, together with daily_to and time_zone |
+| `daily_to` | `string` | No | Only those that began up to this time of the day. An earlier one than daily_from goes over midnight |
+| `time_zone` | `string` | No | Time zone of daily_from and daily_to, such as Europe/Berlin. UTC if left out |
+| `has_clip` | `boolean` | No | Only those with or without a recording |
+| `has_snapshot` | `boolean` | No | Only those with or without a snapshot |
+| `min_score` | `number` | No | Lowest score, from 0 to 1. It tells how sure the detector was |
+| `max_score` | `number` | No | Highest score, from 0 to 1 |
+| `min_speed` | `number` | No | Lowest average speed, in the unit of the zone |
+| `max_speed` | `number` | No | Highest average speed, in the unit of the zone |
+| `in_progress` | `boolean` | No | Only those still going on, or only those that are over |
+| `kept` | `boolean` | No | Only those that events.keep keeps for good, or only the others |
+| `min_length` | `number` | No | Shortest length in seconds |
+| `max_length` | `number` | No | Longest length in seconds |
+| `sort` | `date_desc \| date_asc \| score_desc \| score_asc \| speed_desc \| speed_asc` | No | date_desc if left out: newest first |
+| `limit` | `number` | No | Most detections to give, 50 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id?: string | number | null,
+  camera?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  in_progress?: boolean | number | string | null,
+  zones?: (string | number)[] | null,
+  type?: string | number | null,
+  score?: number | string | null,
+  top_score?: number | string | null,
+  attributes?: Record<string, JsonValue> | null,
+  parts?: JsonValue[] | null,
+  box?: (number | string)[] | null,
+  has_clip?: boolean | number | string | null,
+  has_snapshot?: boolean | number | string | null,
+  kept?: boolean | number | string | null,
+  sub_label?: string | number | null,
+  sub_label_score?: number | string | null,
+  license_plate?: string | number | null,
+  license_plate_score?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatest
+
+`events.listLatest`
+
+Gives the newest detections of each kind, with how many there are of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.listLatest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_label` | `number` | No | How many of each kind, 5 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  label?: string | number | null,
+  total?: number | string | null,
+  events?: {
+    event_id?: string | number | null,
+    camera?: string | number | null,
+    label?: string | number | null,
+    start_time?: string | number | null,
+    in_progress?: boolean | number | string | null,
+    zones?: (string | number)[] | null,
+    type?: string | number | null,
+    score?: number | string | null,
+    top_score?: number | string | null,
+    attributes?: Record<string, JsonValue> | null,
+    parts?: JsonValue[] | null,
+    has_clip?: boolean | number | string | null,
+    has_snapshot?: boolean | number | string | null,
+    kept?: boolean | number | string | null,
+    end_time?: string | number | null,
+    description?: string | number | null,
+    sub_label?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`events.search`
+
+Searches detections by meaning, with words such as red car at the gate, or for those that look like a given one. Semantic search has to be on in Frigate.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.search({ query: 'person with a red jacket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | What to look for, in plain words |
+| `similar_to` | `string` | No | Finds those that look like this detection, in the place of query |
+| `search_in` | `(thumbnail \| description)[]` | No | Whether to compare with the picture or with the description. Both if left out |
+| `cameras` | `string[]` | No | Only these cameras |
+| `labels` | `string[]` | No | Only these kinds, such as person or car. labels.list shows them |
+| `sub_labels` | `string[]` | No | Only those with these names, letter by letter as labels.listSubLabels shows them. None finds those without a name |
+| `attributes` | `string[]` | No | Only those with these values of custom classification models |
+| `zones` | `string[]` | No | Only those that were in one of these zones. None finds those that were in no zone |
+| `license_plates` | `string[]` | No | Only these plates. A regular expression is taken too, such as ^B-., and None finds those without a plate |
+| `after` | `string` | No | Only those that began after that |
+| `before` | `string` | No | Only those that began before that |
+| `daily_from` | `string` | No | Only those that began from this time of the day on, together with daily_to and time_zone |
+| `daily_to` | `string` | No | Only those that began up to this time of the day. An earlier one than daily_from goes over midnight |
+| `time_zone` | `string` | No | Time zone of daily_from and daily_to, such as Europe/Berlin. UTC if left out |
+| `has_clip` | `boolean` | No | Only those with or without a recording |
+| `has_snapshot` | `boolean` | No | Only those with or without a snapshot |
+| `min_score` | `number` | No | Lowest score, from 0 to 1. It tells how sure the detector was |
+| `max_score` | `number` | No | Highest score, from 0 to 1 |
+| `min_speed` | `number` | No | Lowest average speed, in the unit of the zone |
+| `max_speed` | `number` | No | Highest average speed, in the unit of the zone |
+| `limit` | `number` | No | Most detections to give, 20 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id?: string | number | null,
+  camera?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  in_progress?: boolean | number | string | null,
+  zones?: (string | number)[] | null,
+  type?: string | number | null,
+  score?: number | string | null,
+  top_score?: number | string | null,
+  attributes?: Record<string, JsonValue> | null,
+  parts?: JsonValue[] | null,
+  has_clip?: boolean | number | string | null,
+  has_snapshot?: boolean | number | string | null,
+  found_by?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAttributes
+
+`events.setAttributes`
+
+Corrects what custom classification models said about a detection. Models left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.events.setAttributes({
+	event_id: '1798411763.989165-kwakaj',
+	attributes: { clothing: 'red' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `attributes` | `Record<string, string \| null>` | Yes | For each model the value it should have, as labels.listAttributes shows them. null takes the value away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setDescription
+
+`events.setDescription`
+
+Writes the description of a detection in the place of the present one, or takes it away. events.search finds it by this text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.events.setDescription({ event_id: '1798411763.989165-kwakaj', description: 'Kim brings the bicycle back' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `description` | `string \| null` | Yes | The text. null takes the present one away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## setPlate
+
+`events.setPlate`
+
+Corrects the license plate of a detection, or takes it away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.events.setPlate({ event_id: '1798411763.989165-kwakaj', license_plate: 'B-AB 123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `license_plate` | `string \| null` | Yes | The plate. null takes the present one away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `license_plate` | `string \| number \| null` | No | — |
+| `license_plate_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setSubLabel
+
+`events.setSubLabel`
+
+Gives a detection a name, such as the name of the person, in the place of the present one, or takes it away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.events.setSubLabel({ event_id: '1798411763.989165-kwakaj', sub_label: 'Kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `sub_label` | `string \| null` | Yes | The name. null takes the present one away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `sub_label` | `string \| number \| null` | No | — |
+| `sub_label_score` | `number \| string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## summary
+
+`events.summary`
+
+Counts detections for each day, camera, kind and name.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.events.summary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | How many days back, with today. 30 if left out |
+| `cameras` | `string[]` | No | Only these cameras |
+| `labels` | `string[]` | No | Only these kinds |
+| `time_zone` | `string` | No | Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `counts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  day?: string | number | null,
+  camera?: string | number | null,
+  label?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unkeep
+
+`events.unkeep`
+
+Lets a kept detection be deleted again after its usual time. If that has passed, it goes with the next cleanup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.events.unkeep({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## writeDescription
+
+`events.writeDescription`
+
+Has the AI model of the server look at a detection and write its description anew. The pictures go to the AI provider that is set up in Frigate, which can cost money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.events.writeDescription({ event_id: '1798411763.989165-kwakaj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Id of the detection |
+| `source` | `thumbnails \| snapshot` | No | thumbnails sends the small pictures of the whole time, snapshot the one best picture. thumbnails if left out |
+| `even_if_off` | `boolean` | No | true does it even when descriptions are off for this camera |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `zones` | `(string \| number)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `top_score` | `number \| string \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `parts` | `JsonValue[] \| null` | No | — |
+| `box` | `(number \| string)[] \| null` | No | — |
+| `has_clip` | `boolean \| number \| string \| null` | No | — |
+| `has_snapshot` | `boolean \| number \| string \| null` | No | — |
+| `kept` | `boolean \| number \| string \| null` | No | — |
+| `written` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

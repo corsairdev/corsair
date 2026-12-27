@@ -655,6 +655,7 @@ export const BaseProviders = [
 	'freshsales',
 	'freshservice',
 	'frigade',
+	'frigate',
 	'front',
 	'fullenrich',
 	'fullstory',
@@ -2619,6 +2620,7 @@ export const ProviderDisplayNames = {
 	freshsales: 'Freshsales',
 	freshservice: 'Freshservice',
 	frigade: 'Frigade',
+	frigate: 'Frigate',
 	front: 'Front',
 	fullenrich: 'FullEnrich',
 	fullstory: 'Fullstory',
@@ -4590,6 +4592,7 @@ export type AllProviders =
 	| 'freshsales'
 	| 'freshservice'
 	| 'frigade'
+	| 'frigate'
 	| 'front'
 	| 'fullenrich'
 	| 'fullstory'
