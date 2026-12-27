@@ -101,6 +101,8 @@ export const downloadFile: CorsairEndpoint<
 	z.output<typeof FileOutputSchema>
 > = async (ctx, args) => {
 	const input = check('files.download', downloadInput, args);
+	// Counted from before the call, so the link never ends sooner than this says.
+	const sourceUrlExpiresAt = new Date(Date.now() + 20 * 60_000).toISOString();
 	const url = z
 		.url({ protocol: /^https$/ })
 		.safeParse(await sendAuthorized(ctx, 'files.getUrl', input)).data;
@@ -117,6 +119,7 @@ export const downloadFile: CorsairEndpoint<
 		toFileOutput(new Uint8Array(await file.arrayBuffer()), contentType, {
 			filename,
 			sourceUrl: url,
+			sourceUrlExpiresAt,
 		}),
 	);
 };

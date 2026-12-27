@@ -21,7 +21,7 @@ const table = z
 	.describe('Name of the table, from tables.list.');
 // A record write that takes any table must not hand out access to the account.
 const RIGHTS =
-	/^((users?|roles?|permissions?|api_?keys?)$|user_?(role|permission|right))/i;
+	/^(users?|roles?|permissions?|api_?keys?|user_?(roles?|permissions?|rights?)(_?(links?|maps?|assignments?))?)$/i;
 export const dataTable = table.refine(
 	(v) => !RIGHTS.test(v),
 	'Users and their rights are managed in Method itself',
@@ -29,14 +29,14 @@ export const dataTable = table.refine(
 // Lines of a table that belongs to the record, such as __InvoiceLine.
 const linesOf = (v: Record<string, unknown>) =>
 	Object.entries(v).filter(([name]) => name.startsWith('__'));
-// Every field name in a record, also the ones inside its lines and values.
-const namesIn = (value: unknown): string[] =>
-	typeof value === 'object' && value !== null
-		? Object.entries(value).flatMap(([name, item]) => [
-				...(Array.isArray(value) ? [] : [name]),
-				...namesIn(item),
-			])
-		: [];
+/** Looks at every field name in a record, also inside its lines and values. */
+const hasName = (value: unknown, wrong: (name: string) => boolean): boolean => {
+	if (typeof value !== 'object' || value === null) return false;
+	if (Array.isArray(value)) return value.some((item) => hasName(item, wrong));
+	return Object.entries(value).some(
+		([name, item]) => wrong(name) || hasName(item, wrong),
+	);
+};
 const isRow = (row: unknown) =>
 	typeof row === 'object' && row !== null && !Array.isArray(row);
 export const recordId = z
@@ -74,14 +74,15 @@ const fields = z
 	)
 	.refine(
 		(v) =>
-			!namesIn(v).some(
+			!hasName(
+				v,
 				(name) => name.startsWith('__') && RIGHTS.test(name.slice(2)),
 			),
 		'Users and their rights are managed in Method itself',
 	)
 	.refine(
 		// It would stay readable in the record of the approval.
-		(v) => !namesIn(v).some((name) => /password/i.test(name)),
+		(v) => !hasName(v, (name) => /password/i.test(name)),
 		'Set a portal password in Method itself',
 	)
 	.describe(
@@ -97,7 +98,7 @@ const plainFields = fields
 	.refine(
 		// IsOptOutOfMarketing: false would write to someone again who said no.
 		(v) =>
-			!namesIn(v).some((name) =>
+			!hasName(v, (name) =>
 				/opt_?out|opt_?in(?![a-z])|unsubscri|consent/i.test(name),
 			),
 		'Consent to marketing and billing emails is changed with records.update',

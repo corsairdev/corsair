@@ -28,6 +28,8 @@ type Case = {
 	body?: Value;
 	/** What the operation looks up before its change. */
 	before?: { method: string; url: string; response: Value }[];
+	/** What it reads again after its change. */
+	after?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -55,10 +57,14 @@ const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
 // Lets every look-up before a change succeed, then answers the change itself.
 function answer(c: Case, response: Response) {
-	const spy = mock();
+	// A refused change reads nothing afterwards. Its answers would stay in the queue.
+	const spy = mock().mockReset();
 	for (const look of c.before ?? [])
 		spy.mockResolvedValueOnce(reply(look.response));
-	return spy.mockResolvedValueOnce(response);
+	spy.mockResolvedValueOnce(response);
+	for (const look of c.after ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy;
 }
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
@@ -84,12 +90,18 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(
-		spy.mock.calls
-			.slice(0, -1)
-			.map(([url, init]) => [init?.method, String(url)]),
-	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
-	const [url, init] = spy.mock.calls.at(-1)!;
+	const calls = spy.mock.calls.map(([url, init]) => [
+		init?.method,
+		String(url),
+	]);
+	const own = c.before?.length ?? 0;
+	expect(calls.slice(0, own)).toEqual(
+		(c.before ?? []).map((look) => [look.method, look.url]),
+	);
+	expect(calls.slice(own + 1)).toEqual(
+		(c.after ?? []).map((look) => [look.method, look.url]),
+	);
+	const [url, init] = spy.mock.calls[own]!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -293,6 +305,48 @@ it('changes consent and the company of a contact only where approval is asked', 
 	expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toEqual(body);
 	expect(endpointMeta['records.update'].riskLevel).toBe('destructive');
 });
+it('refuses tables of rights and no table that only sounds like one', () => {
+	const { input } = endpointSchemas['records.create'];
+	const takes = (table: string, body: Json = { Name: 'a' }) =>
+		input.safeParse({ table, body }).success;
+	for (const table of [
+		'Users',
+		'UserRole',
+		'UserRoleLink',
+		'user_permissions',
+		'UserRights',
+		'ApiKeys',
+	]) {
+		expect([table, takes(table)]).toEqual([table, false]);
+		expect([
+			table,
+			takes('Customer', { Name: 'a', ['__' + table]: [{ Name: 'b' }] }),
+		]).toEqual([table, false]);
+	}
+	for (const table of [
+		'UserRoleplayEvents',
+		'UserRoleRequests',
+		'UserRightsReport',
+		'Roleplay',
+	]) {
+		expect([table, takes(table)]).toEqual([table, true]);
+		expect([
+			table,
+			takes('Customer', { Name: 'a', ['__' + table]: [{ Name: 'b' }] }),
+		]).toEqual([table, true]);
+	}
+});
+it('looks through a deep record in no time', () => {
+	let body: Json = Object.fromEntries(
+		Array.from({ length: 30_000 }, (_, i) => ['f' + i, 1]),
+	);
+	for (let i = 0; i < 300; i++) body = { Name: body };
+	const start = performance.now();
+	expect(
+		endpointSchemas['contacts.create'].input.safeParse({ body }).success,
+	).toBe(true);
+	expect(performance.now() - start).toBeLessThan(1_000);
+});
 it('wants the RecordID of a new record before it calls it made', async () => {
 	const creates = cases.filter((c) => c.id.endsWith('.create'));
 	expect(creates.length).toBe(4);
@@ -382,6 +436,8 @@ it('reports the status, code and wait of a throttled read', async () => {
 	);
 	const error = await refusal(c);
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	// Our own sentence, never the words of the vendor.
+	expect(error.body).toEqual({ message: error.message });
 	expect(error.message).toContain('quota_exceeded');
 	expect(error.message).not.toContain('private');
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
@@ -652,8 +708,12 @@ it.each<[string, Json, string]>([
 		{ table: 'Contacts', skip: 10, skiptoken: 'a' },
 		'skiptoken',
 	],
-	['leads.create', { body: { IsOptOutOfMarketing: false } }, 'body'],
-	['leads.create', { body: { IsOptOutOfBilling: true } }, 'body'],
+	[
+		'leads.create',
+		{ body: { Name: 'Jane', IsOptOutOfMarketing: false } },
+		'body',
+	],
+	['leads.create', { body: { Name: 'Jane', IsOptOutOfBilling: true } }, 'body'],
 	['contacts.create', { body: { IsOptOutOfMarketing: false } }, 'body'],
 	['contacts.create', { body: { IsOptOutOfBilling: true } }, 'body'],
 	[

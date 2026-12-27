@@ -65,6 +65,7 @@ it('says to check first when an upload answers something else', async () => {
 	).rejects.toThrow('Check the outcome before retrying');
 });
 it('downloads a file through its own link and keeps the key at Method', async () => {
+	jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000);
 	const link = 'https://files.example.org/report.pdf?sig=1';
 	const spy = mock().mockResolvedValueOnce(Response.json(link));
 	const resolve = jest.mocked(http.resolveFileInput);
@@ -75,6 +76,8 @@ it('downloads a file through its own link and keeps the key at Method', async ()
 		filename: 'report.pdf',
 		contentBase64: file.base64,
 		sourceUrl: link,
+		// The link works for 20 minutes.
+		sourceUrlExpiresAt: '2027-01-15T08:20:00.000Z',
 	});
 	expect(String(spy.mock.calls[0]![0])).toBe(
 		'https://rest.method.me/api/v1/files/f1/url',

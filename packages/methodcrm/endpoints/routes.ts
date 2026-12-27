@@ -37,6 +37,15 @@ export type Route = {
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
+	/** An empty list is an answer here: there was nothing to change. */
+	noneIsDone?: true;
+	/** A field of a 200 that says that it went wrong, when it is filled or has this value. */
+	fault?: Readonly<{
+		field: string;
+		is?: string | boolean;
+		say: string;
+		status?: number;
+	}>;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -163,7 +172,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a record from a table. It cannot be brought back. Invoices of a deleted customer and activities of a deleted contact stay, without their link. An invoice is probably deleted in QuickBooks too. QuickBooks Desktop can refuse a customer who has transactions. To keep a customer, set IsActive to false with records.update. Tables of users, roles, permissions and API keys are refused.',
+			'Delete a record from a table. It cannot be brought back. For customers Method says: with QuickBooks Online a delete only makes the customer inactive and adds "Deleted" to the name, and with QuickBooks Desktop one with transactions cannot be deleted. Invoices of a deleted customer and activities of a deleted contact stay, without their link. An invoice is probably deleted in QuickBooks too. Tables of users, roles, permissions and API keys are refused.',
 		empty: true,
 	},
 	'records.sync': {
