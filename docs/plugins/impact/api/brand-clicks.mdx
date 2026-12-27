@@ -1,0 +1,143 @@
+---
+title: "impact.com API: Brand Clicks"
+sidebarTitle: "Brand Clicks"
+description: "impact.com API reference for Brand Clicks: 2 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`brandClicks.export`
+
+Export the clicks of one day as a file. It starts a job: take the ID at the end of QueuedUri to jobs.get, and to jobs.download when it is COMPLETED. An account has 10 click exports a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandClicks.export({ ProgramId: '1017', Date: '2027-01-04', ResultFormat: 'CSV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | The ID of the program (campaign) to export clicks from. |
+| `AdId` | `(number \| string)[]` | No | ID of the ad that was clicked. Can be repeated for multiple ads. |
+| `Date` | `string` | Yes | The date for the clicks to be exported, in 'yyyy-MM-dd' format. Defaults to today. Only dates after April 9, 2024 are supported. |
+| `MediaId` | `(number \| string)[]` | No | The unique ID of the partner. Can be repeated for multiple partners. |
+| `UniqueClick` | `boolean` | No | Filter for clicks that follow IAB standards for a unique click. |
+| `ResultFormat` | `CSV \| XML \| JSON` | No | The desired file format for the export. The default is CSV. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `QueuedUri` | `string \| null` | No | — |
+| `ResultUri` | `string \| null` | No | — |
+| `ReplayUri` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandClicks.get`
+
+Read what is known about a click, such as time, device and partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandClicks.get({ CampaignId: '1017', ClickId: 'abcDEF123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | The ID of the campaign (program) the click belongs to. |
+| `ClickId` | `number \| string` | Yes | The generated click ID (`im_ref`) representing the consumer journey. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `CampaignName` | `string \| null` | No | — |
+| `ProfileId` | `number \| string \| null` | No | — |
+| `IpAddress` | `string \| null` | No | — |
+| `EventDate` | `string \| null` | No | — |
+| `MediaId` | `number \| string \| null` | No | — |
+| `MediaName` | `string \| null` | No | — |
+| `AdId` | `number \| string \| null` | No | — |
+| `AdName` | `string \| null` | No | — |
+| `AdType` | `string \| null` | No | — |
+| `ProductSku` | `string \| null` | No | — |
+| `BrandRelated` | `object \| null` | No | — |
+| `CustomerArea` | `string \| null` | No | — |
+| `CustomerCity` | `string \| null` | No | — |
+| `CustomerRegion` | `string \| null` | No | — |
+| `CustomerCountry` | `string \| null` | No | — |
+| `DeviceType` | `string \| null` | No | — |
+| `DeviceFamily` | `string \| null` | No | — |
+| `Browser` | `string \| null` | No | — |
+| `Os` | `string \| null` | No | — |
+| `ReferringUrl` | `string \| null` | No | — |
+| `ReferringDomain` | `string \| null` | No | — |
+| `LandingPageUrl` | `string \| null` | No | — |
+| `SharedId` | `number \| string \| null` | No | — |
+| `UniqueClick` | `boolean \| null` | No | — |
+| `CpcBid` | `string \| null` | No | — |
+| `DealName` | `string \| null` | No | — |
+| `DealType` | `string \| null` | No | — |
+| `DealScope` | `string \| null` | No | — |
+| `PartnerRelated` | `object \| null` | No | — |
+| `Payout` | `number \| string \| null` | No | — |
+| `TrafficCategory` | `string \| null` | No | — |
+| `TrafficSource` | `string \| null` | No | — |
+| `BidKeyword` | `string \| null` | No | — |
+| `SearchText` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BrandRelated full type">
+
+```text
+{
+  AdCampaign?: string | null,
+  AdGroup?: string | null,
+  Keyword?: string | null,
+  MatchType?: string | null,
+  Channel?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PartnerRelated full type">
+
+```text
+{
+  SubId1?: string | null,
+  SubId2?: string | null,
+  SubId3?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

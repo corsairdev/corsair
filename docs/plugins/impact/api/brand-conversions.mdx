@@ -1,0 +1,137 @@
+---
+title: "impact.com API: Brand Conversions"
+sidebarTitle: "Brand Conversions"
+description: "impact.com API reference for Brand Conversions: 1 `impact.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submit
+
+`brandConversions.submit`
+
+Report a sale, lead or install, so that the partner behind it is paid. Name the event with EventTypeId, EventTypeCode or ActionTrackerId, and the partner with ClickId, OrderPromoCode, CustomerId or another trace. MediaPartnerId credits a partner no matter what the traces say, so only use it on purpose. Amounts are in whole currency units. impact.com works on it in the background: brandSubmissions.get shows the outcome.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandConversions.submit({
+	body: {
+		CampaignId: 999999999,
+		EventTypeId: 999999999,
+		EventDate: '2027-01-04T12:00:00Z',
+		OrderId: 'example-order-id',
+		ClickId: 'example-click-id',
+		CurrencyCode: 'USD',
+		Items: [{ Sku: 'CUP-01', Quantity: 2, SubTotal: 39.98 }, { Sku: 'CUP-02', Price: 9.5 }],
+		Custom: { Text1: 'spring' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CampaignId: number | string,
+  EventDate: string,
+  OrderId: number | string,
+  CreatorCampaignId?: number | string,
+  EventTypeId?: number | string,
+  EventTypeCode?: string,
+  ClickId?: number | string,
+  CustomerId?: number | string,
+  CustomProfileId?: number | string,
+  OrderPromoCode?: string,
+  UniqueUrl?: string,
+  GoogAId?: number | string,
+  AppleIfa?: string,
+  AppleIfv?: string,
+  MediaPartnerId?: number | string,
+  SubId1?: string,
+  SubId2?: string,
+  SubId3?: string,
+  SharedId?: number | string,
+  PhoneNumber?: string,
+  CallerId?: string,
+  CountryCode?: string,
+  IpAddress?: string,
+  CustomerEmail?: string,
+  CustomerStatus?: string,
+  CustomerCity?: string,
+  CustomerPostCode?: string,
+  CustomerCountry?: string,
+  CustomerRegion?: string,
+  OrderDiscount?: number,
+  OrderSubTotalPostDiscount?: number,
+  OrderShipping?: number,
+  OrderTax?: number,
+  OrderMargin?: number,
+  OrderDiscountRate?: number,
+  PaymentType?: string,
+  GiftPurchase?: boolean,
+  CurrencyCode?: string,
+  Amount?: number,
+  UserAgent?: string,
+  DeviceMfr?: string,
+  DeviceModel?: string,
+  PropertyId?: number | string,
+  AppPackage?: string,
+  AppInstallRef?: string,
+  AppVer?: string,
+  LocationId?: number | string,
+  LocationName?: string,
+  LocationType?: string,
+  TrackingConsent?: boolean,
+  Note?: string,
+  DispositionCode?: string,
+  ActionTrackerId?: number,
+  PromoCode?: string,
+  Items?: {
+    Sku: string,
+    Name?: string,
+    Category?: string,
+    SubCategory?: string,
+    Quantity?: number,
+    Price?: number,
+    SubTotal?: number,
+    Discount?: number,
+    DiscountRate?: number,
+    TotalDiscount?: number,
+    PromoCode?: string,
+    Brand?: string,
+    Mpn?: string,
+    DeliveryType?: string,
+    OnSale?: boolean,
+    Commissionable?: boolean
+  }[],
+  Custom?: Record<string, string | number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `QueuedUri` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,164 @@
+---
+title: "impact.com API: Partner Marketplace"
+sidebarTitle: "Partner Marketplace"
+description: "impact.com API reference for Partner Marketplace: 1 `impact.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`partnerMarketplace.search`
+
+Search products of all brands in the marketplace, with their offers and commissions. Terms takes words or the address of a product page.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerMarketplace.search({ Terms: 'blue cup', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Terms` | `string` | No | Keywords or a product page URL to search for. Keyword searches match against the product's SKU, name, description, manufacturer, and category, and results are ranked by relevance. To search by product URL, provide a single `http` or `https` product page URL with no other words and no leading or trailing spaces. |
+| `ProgramRelationship` | `(MY_BRANDS \| OTHER_BRANDS \| PRE_QUALIFIED)[]` | No | Filters results by your relationship with the brand. Repeat the parameter to include more than one value. - `MY_BRANDS` returns products from brands you're partnered with. - `OTHER_BRANDS` returns products from brands you aren't partnered with yet. - `PRE_QUALIFIED` returns products from brands you're pre-qualified to work with. |
+| `Category` | `string` | No | Filters results to a product category. Use the full category path, as returned in a product's `Category.Path`. |
+| `Manufacturer` | `string` | No | Filters results to products from a specific manufacturer. |
+| `Program` | `string` | No | Filters results to offers from a specific brand program, using the program's ID. |
+| `InStockOnly` | `boolean` | No | When `true`, returns only items reported as `InStock`. Set to `false` to include items with any stock status, such as `LimitedAvailability`, `PreOrder`, `BackOrder`, or `OutOfStock`. The default is true. |
+| `PriceMin` | `number` | No | Returns only products with at least one offer priced at or above this amount. |
+| `PriceMax` | `number` | No | Returns only products with at least one offer priced below this amount. |
+| `IncludeFacets` | `boolean` | No | Set to `false` to leave `Facets` out of the response. This speeds up the response when you don't need facet data. The default is true. |
+| `GenerateTrackingLink` | `boolean` | No | Set to `false` to skip tracking link generation. Each offer's `Url` then contains the brand's original product URL instead of a tracking link. The default is true. |
+| `Query` | `string` | No | Advanced filter expression that targets specific product attributes, such as `CurrentPrice`, `Manufacturer`, `Labels`, `ProgramId`, or `Gender`. Supports comparison operators combined with `AND`, `OR`, `IN`, and `NOT IN`. Facet totals are calculated over the filtered results. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `object[]` | Yes | — |
+| `Facets` | `object[] \| null` | No | — |
+| `Total` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `QueryTime` | `string \| null` | No | — |
+| `FacetActive` | `boolean \| null` | No | — |
+| `MaximumScrollableTotal` | `string \| null` | No | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  Id?: number | string | null,
+  GlobalIdentifiers?: string[] | null,
+  Name?: string | null,
+  ImageUrl?: string | null,
+  Category?: {
+    Path?: string | null,
+    Name?: string | null,
+    SearchUri?: string | null
+  } | null,
+  Labels?: string[] | null,
+  Manufacturer?: {
+    Name?: string | null,
+    SearchUri?: string | null
+  } | null,
+  ContainsOfferInStock?: boolean | null,
+  ContainsOfferOnSale?: boolean | null,
+  ContainsOfferOnPromotion?: boolean | null,
+  ContainsOfferPreQualified?: boolean | null,
+  BestPrice?: string | null,
+  Currency?: string | null,
+  BestCommissionPercentage?: string | null,
+  BestEarningsPerClick?: string | null,
+  TotalCommission?: string | null,
+  TotalSales?: string | null,
+  TotalSalesVolume?: string | null,
+  Offers?: {
+    RelationshipIndicator?: string | null,
+    Program?: {
+      Id?: number | string | null,
+      Name?: string | null,
+      LogoUri?: string | null,
+      SearchUri?: string | null,
+      AdvertiserId?: number | string | null
+    } | null,
+    CatalogId?: number | string | null,
+    CatalogName?: string | null,
+    CatalogItemId?: number | string | null,
+    Sku?: string | null,
+    LastUpdated?: string | null,
+    Url?: string | null,
+    OriginalUrl?: string | null,
+    RelationshipStatusUri?: string | null,
+    ContractApplyUri?: string | null,
+    AcceptContractUri?: string | null,
+    GenerateShortUrlUri?: string | null,
+    Name?: string | null,
+    Description?: string | null,
+    Labels?: string[] | null,
+    ImageUrl?: string | null,
+    AdditionalImageUrls?: string[] | null,
+    CurrentPrice?: string | null,
+    OriginalPrice?: string | null,
+    Currency?: string | null,
+    MinCommissionPercentage?: string | null,
+    MaxCommissionPercentage?: string | null,
+    ProgramConversionRatePercentage?: string | null,
+    ProgramEarningsPerClick?: string | null,
+    TotalCommission?: string | null,
+    TotalSales?: string | null,
+    TotalSalesVolume?: string | null,
+    StockAvailability?: string | null,
+    Promotions?: {
+      Id?: number | string | null,
+      Title?: string | null,
+      StartDate?: string | null,
+      EndDate?: string | null,
+      RedemptionCode?: string | null
+    }[] | null,
+    Condition?: string | null
+  }[] | null,
+  Uri?: string | null,
+  Score?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="Facets full type">
+
+```text
+{
+  Label?: string | null,
+  Type?: string | null,
+  Results?: {
+    Label?: string | null,
+    Active?: boolean | null,
+    Uri?: string | null,
+    Children?: Record<string, JsonValue>[] | null
+  }[] | null,
+  DeselectUri?: string | null,
+  ShowingAll?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

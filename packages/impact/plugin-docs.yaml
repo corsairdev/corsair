@@ -1,0 +1,882 @@
+displayName: impact.com
+domain: impact.com
+description: 'Run affiliate and partner programs in impact.com: partners, contracts, actions, payouts, deals, promo codes, tracking links, catalogs and reports.'
+category: marketing
+docsUrl: https://integrations.impact.com
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://app.impact.com/
+    label: Open impact.com
+    steps: Choose your profile, then Settings, then API under Technical. Create an access token with the scopes your agent needs, and copy its Account SID and Auth Token.
+    guide:
+      url: https://integrations.impact.com/rest-apis/api-quick-start/create-an-api-key
+      label: How to create an API key
+  fields:
+    account_type:
+      required: true
+      label: 'Type of account: brand, partner or agency'
+      placeholder: brand
+      example: brand
+    account_sid:
+      required: true
+      label: Account SID
+    api_key:
+      required: true
+      label: Auth Token
+  check:
+    op: jobs.list
+overviewNote: '**Three kinds of account.** impact.com has an API for brands, one for partners (publishers, creators) and one for agencies. Say which one yours is when you connect:
+  `brand`, `partner` or `agency`. The names of the operations start with it, such as `brandActions.list` and `partnerActions.list`. `jobs.*` and `reports.*` work for all three.
+
+
+  **Agencies** can use every brand operation for the brands they work for. Give `BrandId`, from `agencyBrands.list`.
+
+
+  **Create an access token** in impact.com: your profile, then Settings, then API under Technical. Give it only the scopes your agent needs. A call outside them answers 403.
+  Tokens from before April 2025 have no scopes, only read or read and write.
+
+
+  **Names of IDs.** A program is called `CampaignId` in some calls and `ProgramId` in others, and a partner `MediaPartnerId`, `MediaId` or `PartnerId`. They are the same numbers.
+  After a change, the ID of the record is the last part of `Uri`. When the answer has `QueuedUri` instead, impact.com still works on it: `brandSubmissions.get` with the last
+  part shows whether it worked.
+
+
+  **Actions** without dates cover the last 7 days only. A search spans 45 days at most.
+
+
+  **Large reports.** `reports.describe` lists the filters of a report. `reports.export` starts a job, `jobs.get` shows when it is `COMPLETED`, and `jobs.download` returns the
+  file. An account has 100 report exports and 10 click exports a day.
+
+
+  **This is real money.** Conversions, corrections, reversals and answers to inquiries change what partners are paid. Amounts are whole currency units such as `19.99`, and
+  percentages are numbers such as `15`.
+
+
+  Tax IDs and bank account numbers show their last 4 characters. Where payouts go can only be changed in impact.com itself.'
+examples:
+  write:
+    path: brandTrackingLinks.create
+    title: Make a tracking link for a partner of the brand
+    args:
+      ProgramId: example-program-id
+      MediaPartnerId: 999999999
+      body:
+        DeepLink: https://example.org/cups
+  read:
+    path: jobs.list
+    title: List the export jobs with their state
+    args:
+      CreatedAfter: '2027-01-01'
+      Page: 1
+apiExamples:
+  jobs.list:
+    args:
+      CreatedAfter: '2027-01-01'
+      Page: 1
+  brandTrackingLinks.create:
+    args:
+      ProgramId: example-program-id
+      MediaPartnerId: 999999999
+      body:
+        DeepLink: https://example.org/cups
+  brandAccount.update:
+    args:
+      body:
+        PrimaryPhoneNumber: '8055550100'
+        PrimaryPhoneNumberCountry: US
+  brandAccount.listLegalEntities:
+    args:
+      Page: 1
+  brandAccount.getLegalEntity:
+    args:
+      LegalEntityId: '11'
+  brandPrograms.list:
+    args:
+      Page: 1
+  brandPrograms.get:
+    args:
+      CampaignId: '1017'
+  brandPrograms.listUnsubscribed:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandPrograms.unsubscribeContact:
+    args:
+      CampaignId: example-campaign-id
+      body:
+        PartnerId: 999999999
+        UserEmail: sam@example.org
+  brandPrograms.listRoutingRules:
+    args:
+      ProgramId: '1017'
+      Page: 1
+  brandPrograms.getRoutingRule:
+    args:
+      ProgramId: '1017'
+      RuleId: '701'
+  brandPartners.list:
+    args:
+      Page: 1
+  brandPartners.get:
+    args:
+      PartnerId: '12345'
+  brandPartners.create:
+    args:
+      body:
+        AccountName: Cup Review
+        Website: https://example.org
+        AddressLine1: 1 Main Street
+        City: Austin
+        PostalCode: '78701'
+        Country: US
+        PhoneCountry: US
+        PhoneNumber: '5125550100'
+        PrimaryPromotionalMethod: CONTENT
+        Username: cupreview
+        FirstName: Sam
+        LastName: Rivera
+        Password: First-password-1
+        EmailAddress: sam@example.org
+        TemplateTermsId: 999999999
+        Currency: USD
+  brandPartners.updateValues:
+    args:
+      PartnerId: example-partner-id
+      body:
+        MPValue1: gold
+  brandGroups.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandGroups.get:
+    args:
+      CampaignId: '1017'
+      PartnerGroupId: '501'
+  brandGroups.create:
+    args:
+      CampaignId: example-campaign-id
+      body:
+        Name: Name
+  brandGroups.update:
+    args:
+      CampaignId: example-campaign-id
+      PartnerGroupId: example-partner-group-id
+      body:
+        MediaPartnersAdd: '12345'
+  brandGroups.delete:
+    args:
+      CampaignId: example-campaign-id
+      PartnerGroupId: example-partner-group-id
+  brandContracts.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandContracts.get:
+    args:
+      CampaignId: '1017'
+      ContractId: '18899'
+  brandContracts.accept:
+    args:
+      ProgramId: example-program-id
+      body:
+        contractId: example-contract-id
+  brandContracts.decline:
+    args:
+      ProgramId: example-program-id
+      body:
+        contractId: example-contract-id
+        reason: The site has no content yet
+  brandContacts.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandContacts.get:
+    args:
+      CampaignId: '1017'
+      ContactId: '301'
+  brandContacts.create:
+    args:
+      CampaignId: example-campaign-id
+      body:
+        FirstName: Sam
+        LastName: Rivera
+        EmailAddress: sam@example.org
+        Accounts: '12345'
+  brandContacts.update:
+    args:
+      CampaignId: example-campaign-id
+      ContactId: example-contact-id
+      body:
+        Title: Head of partnerships
+  brandContacts.delete:
+    args:
+      CampaignId: example-campaign-id
+      ContactId: example-contact-id
+  brandNotes.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandNotes.get:
+    args:
+      CampaignId: '1017'
+      NoteId: '401'
+  brandNotes.create:
+    args:
+      CampaignId: example-campaign-id
+      body:
+        MediaId: 999999999
+        Content: Call before the sale
+        Type: PHONE
+  brandNotes.update:
+    args:
+      CampaignId: example-campaign-id
+      NoteId: example-note-id
+      body:
+        Content: Call after the sale
+  brandNotes.delete:
+    args:
+      CampaignId: example-campaign-id
+      NoteId: example-note-id
+  brandActions.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandActions.get:
+    args:
+      ActionId: '1017.4321.123456'
+  brandActions.listItems:
+    args:
+      ActionId: '1017.4321.123456'
+  brandActions.getItem:
+    args:
+      ActionId: '1017.4321.123456'
+      Sku: CUP-01
+  brandActions.listUpdates:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandActions.getUpdate:
+    args:
+      ActionUpdateId: '1017.4321.123456.1'
+  brandActions.update:
+    args:
+      body:
+        ActionId: example-action-id
+        Reason: ITEM_RETURNED
+        Sku: CUP-01
+        Quantity: 1
+        Amount: 19.99
+  brandActions.reverse:
+    args:
+      body:
+        ActionId: example-action-id
+        DispositionCode: ITEM_RETURNED
+  brandConversions.submit:
+    args:
+      body:
+        CampaignId: 999999999
+        EventTypeId: 999999999
+        EventDate: '2027-01-04T12:00:00Z'
+        OrderId: example-order-id
+        ClickId: example-click-id
+        CurrencyCode: USD
+        Items:
+        - Sku: CUP-01
+          Quantity: 2
+          SubTotal: 39.98
+        - Sku: CUP-02
+          Price: 9.5
+        Custom:
+          Text1: spring
+  brandInquiries.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  brandInquiries.get:
+    args:
+      InquiryId: '5001'
+  brandInquiries.resolve:
+    args:
+      body:
+        Id: 999999999
+        ResolutionStatus: VALID
+        ActionTrackerId: 999999999
+        FinalPayout: 2.5
+  brandSubmissions.list:
+    args:
+      Page: 1
+  brandSubmissions.get:
+    args:
+      BatchId: A-1234bcd5
+  brandSubmissions.listFiles:
+    args:
+      Page: 1
+  brandSubmissions.getFile:
+    args:
+      BatchId: A-1234bcd5
+  brandSubmissions.listFileErrors:
+    args:
+      BatchId: A-1234bcd5
+      Page: 1
+  brandAds.list:
+    args:
+      Page: 1
+  brandAds.get:
+    args:
+      AdId: '656565'
+  brandAds.create:
+    args:
+      body:
+        Name: Summer cup
+        CampaignId: example-campaign-id
+        AdType: TEXT_LINK
+        Language: ENGLISH
+        LinkText: Handmade cups
+        LandingPage: https://example.org/cups
+  brandAds.update:
+    args:
+      AdId: example-ad-id
+      body:
+        Name: Summer cup
+        CampaignId: example-campaign-id
+        AdType: TEXT_LINK
+        Language: ENGLISH
+        LinkText: Handmade blue cups
+  brandDeals.list:
+    args:
+      Page: 1
+  brandDeals.get:
+    args:
+      DealId: '7001'
+  brandDeals.create:
+    args:
+      body:
+        CampaignId: 999999999
+        Name: Name
+        Scope: PRODUCT
+        Type: BOGO
+  brandDeals.update:
+    args:
+      DealId: example-deal-id
+      body:
+        EndDate: '2027-06-30T23:59:59Z'
+  brandDeals.delete:
+    args:
+      DealId: example-deal-id
+  brandPromoCodes.list:
+    args:
+      Page: 1
+  brandPromoCodes.get:
+    args:
+      PromoCodeId: '601'
+  brandPromoCodes.create:
+    args:
+      body:
+        AssignedPartnerId: 999999999
+        CampaignId: 999999999
+        CreditPolicy: ALWAYS
+        Code: SUMMER
+        Type: LI
+  brandPromoCodes.expire:
+    args:
+      PromoCodeId: example-promo-code-id
+  brandCodeRequests.list:
+    args:
+      Page: 1
+  brandCodeRequests.get:
+    args:
+      RequestId: '91'
+  brandCodeRequests.approve:
+    args:
+      RequestId: example-request-id
+      body:
+        PromoCode: SUMMER
+        CreditPolicy: WINNER
+  brandCodeRequests.reject:
+    args:
+      RequestId: example-request-id
+  brandClicks.get:
+    args:
+      CampaignId: '1017'
+      ClickId: abcDEF123
+  brandClicks.export:
+    args:
+      ProgramId: '1017'
+      Date: '2027-01-04'
+      ResultFormat: CSV
+  brandInvoices.list:
+    args:
+      Page: 1
+  brandInvoices.get:
+    args:
+      InvoiceId: '9001'
+  brandInvoices.download:
+    args:
+      InvoiceId: '9001'
+  brandCatalogs.list:
+    args:
+      Page: 1
+  brandCatalogs.get:
+    args:
+      CatalogId: '2001'
+  brandCatalogs.upload:
+    args:
+      CatalogId: example-catalog-id
+      body:
+        data:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  brandCatalogs.setPull:
+    args:
+      CatalogId: example-catalog-id
+      body:
+        uploadType: CLIENT_PULL
+        pullFromUrlSettings:
+          address: Address
+          fileName: File name
+          pullFrequency: H2
+  brandCatalogItems.list:
+    args:
+      CatalogId: '2001'
+      Page: 1
+  brandCatalogItems.get:
+    args:
+      CatalogId: '2001'
+      CatalogItemId: CUP-01
+  brandCatalogItems.create:
+    args:
+      CatalogId: example-catalog-id
+      body:
+        CatalogItemId: example-catalog-item-id
+        Name: Blue cup
+        Url: https://example.org/cups/blue
+        CurrentPrice: 19.99
+        Currency: USD
+        StockAvailability: InStock
+  brandCatalogItems.update:
+    args:
+      CatalogId: example-catalog-id
+      CatalogItemId: example-catalog-item-id
+      body:
+        CurrentPrice: 17.99
+  brandCatalogItems.updateMany:
+    args:
+      CatalogId: example-catalog-id
+      body:
+      - CatalogItemId: example-catalog-item-id
+        CurrentPrice: 17.99
+  brandCatalogItems.delete:
+    args:
+      CatalogId: example-catalog-id
+      CatalogItemId: example-catalog-item-id
+  brandExceptionLists.list:
+    args:
+      Page: 1
+  brandExceptionLists.get:
+    args:
+      ExceptionListId: '8001'
+  brandExceptionLists.create:
+    args:
+      body:
+        ActionTrackerId: example-action-tracker-id
+        CampaignId: 999999999
+        Name: Name
+        Type: CATEGORY
+  brandExceptionLists.update:
+    args:
+      ExceptionListId: example-exception-list-id
+      body:
+        Name: Spring sale
+  brandExceptionLists.listItems:
+    args:
+      ExceptionListId: '8001'
+      Page: 1
+  brandExceptionLists.getItem:
+    args:
+      ExceptionListId: '8001'
+      ItemId: '8101'
+  brandExceptionLists.addItem:
+    args:
+      ExceptionListId: example-exception-list-id
+      body:
+        Value: Value
+  brandExceptionLists.deleteItem:
+    args:
+      ExceptionListId: example-exception-list-id
+      ItemId: example-item-id
+  brandExceptionLists.deleteAllItems:
+    args:
+      ExceptionListId: example-exception-list-id
+  brandExceptionLists.replaceItems:
+    args:
+      ExceptionListId: example-exception-list-id
+      body:
+        File:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  brandGeneralLists.list:
+    args:
+      Page: 1
+  brandGeneralLists.get:
+    args:
+      ListId: '8001'
+  brandGeneralLists.create:
+    args:
+      body:
+        Name: Name
+        CampaignId: 999999999
+        ActionTrackerId: example-action-tracker-id
+  brandGeneralLists.update:
+    args:
+      ListId: example-list-id
+      body:
+        Name: Spring sale
+  brandGeneralLists.listItems:
+    args:
+      ListId: '8001'
+      Page: 1
+  brandGeneralLists.getItem:
+    args:
+      ListId: '8001'
+      ItemId: '8101'
+  brandGeneralLists.addItem:
+    args:
+      ListId: example-list-id
+      body:
+        Value: Value
+  brandGeneralLists.deleteItem:
+    args:
+      ListId: example-list-id
+      ItemId: example-item-id
+  brandGeneralLists.deleteAllItems:
+    args:
+      ListId: example-list-id
+  brandGeneralLists.replaceItems:
+    args:
+      ListId: example-list-id
+      body:
+        File:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  brandCodeLists.get:
+    args:
+      ListId: '8001'
+  brandCodeLists.create:
+    args:
+      body:
+        ActionTrackerId: example-action-tracker-id
+        CampaignId: example-campaign-id
+        Name: Name
+  brandCodeLists.update:
+    args:
+      ListId: example-list-id
+      body:
+        Name: Spring sale
+  brandCodeLists.listItems:
+    args:
+      ListId: '8001'
+      Page: 1
+  brandCodeLists.getItem:
+    args:
+      ListId: '8001'
+      ItemId: '8101'
+  brandCodeLists.addItem:
+    args:
+      ListId: example-list-id
+      body:
+        Value: Value
+  brandCodeLists.deleteItem:
+    args:
+      ListId: example-list-id
+      ItemId: example-item-id
+  brandCodeLists.deleteAllItems:
+    args:
+      ListId: example-list-id
+  brandSurveys.list:
+    args:
+      ProgramId: '1017'
+      Page: 1
+  brandSurveys.get:
+    args:
+      ProgramId: '1017'
+      SurveyId: '81'
+  brandSurveys.create:
+    args:
+      ProgramId: example-program-id
+      body:
+        Name: Name
+        Questions:
+        - Question: Question
+          CustomFieldId: 999999999
+  brandSurveys.update:
+    args:
+      ProgramId: example-program-id
+      SurveyId: example-survey-id
+      body:
+        Name: About your site
+  brandSurveys.delete:
+    args:
+      ProgramId: example-program-id
+      SurveyId: example-survey-id
+  brandSurveys.listResponses:
+    args:
+      ProgramId: '1017'
+      SurveyId: '81'
+      Page: 1
+  brandSurveys.setCover:
+    args:
+      ProgramId: example-program-id
+      SurveyId: example-survey-id
+      body:
+        CoverImageFile:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  brandCustomFields.list:
+    args:
+      ProgramId: '1017'
+      Page: 1
+  brandCustomFields.get:
+    args:
+      ProgramId: '1017'
+      CustomFieldId: '71'
+  brandCustomFields.create:
+    args:
+      ProgramId: example-program-id
+      body:
+        Name: Name
+        DisplayType: Paragraph
+  brandCustomFields.update:
+    args:
+      ProgramId: example-program-id
+      CustomFieldId: example-custom-field-id
+      body:
+        Name: Audience size
+  brandCustomFields.delete:
+    args:
+      ProgramId: example-program-id
+      CustomFieldId: example-custom-field-id
+  partnerPrograms.list:
+    args:
+      Page: 1
+  partnerPrograms.get:
+    args:
+      CampaignId: '1017'
+  partnerPrograms.getLogo:
+    args:
+      CampaignId: '1017'
+  partnerPrograms.listStores:
+    args:
+      Page: 1
+  partnerPrograms.getStore:
+    args:
+      Id: '1001'
+  partnerPrograms.listStoreItems:
+    args:
+      Id: '1001'
+      GroupId: '21'
+      Page: 1
+  partnerContracts.list:
+    args:
+      Page: 1
+  partnerContracts.get:
+    args:
+      Id: '1001'
+  partnerActions.list:
+    args:
+      Page: 1
+  partnerActions.get:
+    args:
+      id: '1017.4321.123456'
+  partnerActions.listItems:
+    args:
+      id: '1017.4321.123456'
+  partnerActions.getItem:
+    args:
+      actionId: '1017.4321.123456'
+      sku: CUP-01
+  partnerActions.listUpdates:
+    args:
+      Page: 1
+  partnerActions.getUpdate:
+    args:
+      id: '1017.4321.123456'
+  partnerInquiries.list:
+    args:
+      Page: 1
+  partnerInquiries.get:
+    args:
+      InquiryId: '5001'
+  partnerInquiries.create:
+    args:
+      body:
+        CampaignId: 999999999
+        OrderId: example-order-id
+        TransactionDate: '2026-01-15T09:00:00Z'
+        TransactionAmount: 1
+        InquiryType: UNTRACKED
+  partnerConversions.submit:
+    args:
+      body:
+        CampaignId: 999999999
+        ActionTrackerId: 999999999
+        MediaPartnerId: 999999999
+        EventDate: '2027-01-04T12:00:00Z'
+        OrderId: example-order-id
+        Amount: 49.5
+        CurrencyCode: USD
+  partnerDeals.list:
+    args:
+      CampaignId: '1017'
+      Page: 1
+  partnerDeals.get:
+    args:
+      CampaignId: '1017'
+      Id: '1001'
+  partnerPromoCodes.list:
+    args:
+      Page: 1
+  partnerPromoCodes.get:
+    args:
+      Id: '1001'
+  partnerPromotions.list:
+    args:
+      Page: 1
+  partnerPromotions.get:
+    args:
+      Id: '1001'
+  partnerTrackingLinks.create:
+    args:
+      ProgramId: example-program-id
+      DeepLink: https://example.org/cups
+      subId1: newsletter
+  partnerCatalogs.list:
+    args:
+      Page: 1
+  partnerCatalogs.get:
+    args:
+      Id: '1001'
+  partnerCatalogs.listItems:
+    args:
+      CatalogId: '2001'
+      Page: 1
+  partnerCatalogs.getItem:
+    args:
+      CatalogId: '2001'
+      Id: '1001'
+  partnerCatalogs.searchItems:
+    args:
+      Page: 1
+  partnerMarketplace.search:
+    args:
+      Terms: blue cup
+      Page: 1
+  partnerClicks.get:
+    args:
+      Id: '1001'
+  partnerClicks.export:
+    args:
+      Date: '2027-01-04'
+      ResultFormat: CSV
+  partnerExceptionLists.get:
+    args:
+      ExceptionListId: '8001'
+  partnerExceptionLists.listItems:
+    args:
+      ExceptionListId: '8001'
+      Page: 1
+  partnerExceptionLists.getCodeList:
+    args:
+      PromoCodeExceptionListId: '8001'
+  partnerExceptionLists.listCodeItems:
+    args:
+      PromoCodeExceptionListId: '8001'
+      Page: 1
+  partnerInvoices.list:
+    args:
+      Page: 1
+  partnerInvoices.get:
+    args:
+      Id: '1001'
+  partnerInvoices.download:
+    args:
+      Id: '1001'
+  partnerTasks.list:
+    args:
+      Page: 1
+  partnerTasks.get:
+    args:
+      TaskId: '31'
+  partnerPayouts.getRequiredFields:
+    args:
+      bankCountry: Bank country
+  partnerPayouts.setSchedule:
+    args:
+      body:
+        PaymentSchedulingType: BALANCE_THRESHOLD
+        PaymentThreshold: 100
+  partnerTaxDocuments.list:
+    args:
+      Page: 1
+  partnerTaxDocuments.get:
+    args:
+      Id: '1001'
+  agencyAccount.update:
+    args:
+      body:
+        PrimaryPhoneNumber: '8055550100'
+        PrimaryPhoneNumberCountry: US
+  agencyBrands.list:
+    args:
+      Page: 1
+  agencyBrands.get:
+    args:
+      AdvertiserId: '2747168'
+  agencyCompliance.submit:
+    args:
+      body:
+        Context:
+          Type: PAGE
+          Source: CONTENT_API
+        Contents:
+        - AdvertiserId: 999999999
+          CampaignId: 999999999
+          Url: https://example.org/page
+          Type: PAGE
+          Reason: Reason
+          Source: CONTENT_API
+  agencyCompliance.getStatus:
+    args:
+      Id: '1001'
+  agencyCompliance.getResults:
+    args:
+      Id: '1001'
+  jobs.get:
+    args:
+      JobId: 3f9a1c2e
+  jobs.download:
+    args:
+      JobId: 3f9a1c2e
+  jobs.rerun:
+    args:
+      JobId: example-job-id
+  reports.describe:
+    args:
+      ReportId: adv_performance_by_day
+  reports.run:
+    args:
+      ReportId: adv_performance_by_day
+      filters:
+        START_DATE: '2027-01-01'
+        END_DATE: '2027-01-31'
+  reports.export:
+    args:
+      ReportId: adv_performance_by_day
+      filters:
+        START_DATE: '2027-01-01'
+        END_DATE: '2027-01-31'
+      ResultFormat: CSV

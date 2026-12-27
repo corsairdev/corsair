@@ -1,0 +1,280 @@
+---
+title: "impact.com API: Brand Submissions"
+sidebarTitle: "Brand Submissions"
+description: "impact.com API reference for Brand Submissions: 5 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`brandSubmissions.get`
+
+Read what became of a conversion or a correction, with its errors. The ID is the last part of QueuedUri.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSubmissions.get({ BatchId: 'A-1234bcd5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BatchId` | `number \| string` | Yes | The unique batch ID of the API submission. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BatchId` | `number \| string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `SubmissionDate` | `string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `ActionTrackerId` | `number \| string \| null` | No | — |
+| `MediaPartnerId` | `number \| string \| null` | No | — |
+| `EventCode` | `string \| null` | No | — |
+| `OrderId` | `number \| string \| null` | No | — |
+| `Payload` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `ErrorType` | `string \| null` | No | — |
+| `ErrorReason` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## getFile
+
+`brandSubmissions.getFile`
+
+Read how a file that came in by FTP was processed.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSubmissions.getFile({ BatchId: 'A-1234bcd5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BatchId` | `number \| string` | Yes | The unique batch ID of the FTP submission. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BatchId` | `number \| string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `SubmissionDate` | `string \| null` | No | — |
+| `FileName` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `TotalRecords` | `number \| string \| null` | No | — |
+| `TotalErrors` | `number \| string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `ErrorsUri` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`brandSubmissions.list`
+
+List what was sent through the API and whether it worked. The list can be long and slow: brandSubmissions.get is better when you have the ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSubmissions.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `APISubmission` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="APISubmission full type">
+
+```text
+{
+  BatchId?: number | string | null,
+  AccountId?: number | string | null,
+  SubmissionDate?: string | null,
+  CampaignId?: number | string | null,
+  ActionTrackerId?: number | string | null,
+  MediaPartnerId?: number | string | null,
+  EventCode?: string | null,
+  OrderId?: number | string | null,
+  Payload?: string | null,
+  Type?: string | null,
+  Status?: string | null,
+  CompletionDate?: string | null,
+  ErrorType?: string | null,
+  ErrorReason?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFileErrors
+
+`brandSubmissions.listFileErrors`
+
+List the rows of a file that failed, and why.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSubmissions.listFileErrors({ BatchId: 'A-1234bcd5', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BatchId` | `number \| string` | Yes | The unique batch ID of the FTP submission. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ErrorDetail` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ErrorDetail full type">
+
+```text
+{
+  Line?: number | string | null,
+  CampaignId?: number | string | null,
+  ActionTrackerId?: number | string | null,
+  MediaPartnerId?: number | string | null,
+  EventCode?: string | null,
+  OrderId?: number | string | null,
+  Category?: string | null,
+  Sku?: string | null,
+  Status?: string | null,
+  Reason?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`brandSubmissions.listFiles`
+
+List the conversion files that came in by FTP.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSubmissions.listFiles({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubmissionDateStart` | `string` | No | Return submissions submitted after this date (ISO 8601). |
+| `SubmissionDateEnd` | `string` | No | Return submissions submitted before this date (ISO 8601). |
+| `CompletedDateStart` | `string` | No | Return submissions completed after this date (ISO 8601). |
+| `CompletedDateEnd` | `string` | No | Return submissions completed before this date (ISO 8601). |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FTPFileSubmissions` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="FTPFileSubmissions full type">
+
+```text
+{
+  BatchId?: number | string | null,
+  AccountId?: number | string | null,
+  SubmissionDate?: string | null,
+  FileName?: string | null,
+  Type?: string | null,
+  Status?: string | null,
+  TotalRecords?: number | string | null,
+  TotalErrors?: number | string | null,
+  CompletionDate?: string | null,
+  ErrorsUri?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

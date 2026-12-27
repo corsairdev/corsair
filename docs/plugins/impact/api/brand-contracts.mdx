@@ -1,0 +1,799 @@
+---
+title: "impact.com API: Brand Contracts"
+sidebarTitle: "Brand Contracts"
+description: "impact.com API reference for Brand Contracts: 4 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`brandContracts.accept`
+
+Accept a partner who applied. The contract starts and the partner can earn payouts. The decision is final. additionalProgramIds accepts them into other programs of the account too, under the public terms of each: a wrong ID there is ignored without a word.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandContracts.accept({
+	ProgramId: 'example-program-id',
+	body: { contractId: 'example-contract-id' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | The unique identifier of the program the contract belongs to. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contractId: number | string,
+  additionalProgramIds?: number[],
+  groupId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## decline
+
+`brandContracts.decline`
+
+Decline a partner who applied. The decision is final.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandContracts.decline({
+	ProgramId: 'example-program-id',
+	body: { contractId: 'example-contract-id', reason: 'The site has no content yet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | The unique identifier of the program the contract belongs to. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contractId: number | string,
+  reason?: string,
+  groupId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandContracts.get`
+
+Read one contract with its terms and payouts.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandContracts.get({ CampaignId: '1017', ContractId: '18899' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `ContractId` | `number \| string` | Yes | The unique identifier for the contract. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `PartnerId` | `number \| string \| null` | No | — |
+| `PartnerValue1` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `BrandSignatory` | `string \| null` | No | — |
+| `BrandSignatoryDate` | `string \| null` | No | — |
+| `PartnerSignatory` | `string \| null` | No | — |
+| `PartnerSignatoryDate` | `string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `DateLastUpdated` | `string \| null` | No | — |
+| `TemplateTerms` | `object \| null` | No | — |
+| `ScheduledTerms` | `object[] \| null` | No | — |
+| `CampaignTerms` | `object[] \| null` | No | — |
+| `HasCampaignTerms` | `boolean \| null` | No | — |
+| `PdfUri` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TemplateTerms full type">
+
+```text
+{
+  TemplateId?: number | string | null,
+  VersionId?: number | string | null,
+  Name?: string | null,
+  Labels?: string[] | null,
+  Currency?: string | null,
+  EventPayouts?: {
+    EventTypeId?: number | string | null,
+    EventTypeName?: string | null,
+    EventCategory?: string | null,
+    DefaultPayout?: number | string | null,
+    DefaultPayoutRate?: number | string | null,
+    PayoutLevel?: string | null,
+    PayoutGroups?: {
+      Id?: number | string | null,
+      Rank?: number | string | null,
+      Rules?: {
+        Variable?: JsonValue | null,
+        Operator?: JsonValue | null,
+        Values?: JsonValue | null
+      }[] | null,
+      Payout?: number | string | null,
+      PayoutRate?: number | string | null,
+      Limits?: {
+        Type?: JsonValue | null,
+        SubType?: JsonValue | null,
+        SubTypeValue?: JsonValue | null,
+        Value?: JsonValue | null,
+        LimitBy?: JsonValue | null,
+        Period?: JsonValue | null,
+        WeekendOverrideValue?: JsonValue | null
+      }[] | null,
+      Tiers?: {
+        RevenueThreshold?: JsonValue | null,
+        ActionThreshold?: JsonValue | null,
+        ParentTier?: JsonValue | null,
+        Payout?: JsonValue | null,
+        PayoutRate?: JsonValue | null,
+        Amount?: JsonValue | null,
+        Rate?: JsonValue | null
+      }[] | null
+    }[] | null,
+    ActionCap?: number | string | null,
+    ActionCapPeriod?: string | null,
+    WeekendDayActionCap?: number | string | null,
+    PublisherBudget?: number | string | null,
+    PublisherBudgetPeriod?: string | null,
+    PayoutAdjustments?: {
+      Id?: number | string | null,
+      Rules?: {
+        Variable?: JsonValue | null,
+        Operator?: JsonValue | null,
+        Values?: JsonValue | null
+      }[] | null,
+      Tiers?: {
+        RevenueThreshold?: JsonValue | null,
+        ActionThreshold?: JsonValue | null,
+        ParentTier?: JsonValue | null,
+        Payout?: JsonValue | null,
+        PayoutRate?: JsonValue | null,
+        Amount?: JsonValue | null,
+        Rate?: JsonValue | null
+      }[] | null,
+      Direction?: string | null,
+      Amount?: number | string | null,
+      Rate?: number | string | null
+    }[] | null,
+    PerformanceBonus?: {
+      Type?: string | null,
+      Basis?: string | null,
+      Period?: string | null,
+      Tiers?: {
+        RevenueThreshold?: number | string | null,
+        ActionThreshold?: number | string | null,
+        ParentTier?: number | string | null,
+        Payout?: number | string | null,
+        PayoutRate?: number | string | null,
+        Amount?: number | string | null,
+        Rate?: number | string | null
+      }[] | null
+    } | null,
+    PayoutRestrictions?: {
+      Id?: number | string | null,
+      Rules?: {
+        Variable?: JsonValue | null,
+        Operator?: JsonValue | null,
+        Values?: JsonValue | null
+      }[] | null
+    }[] | null,
+    Limits?: {
+      Type?: string | null,
+      SubType?: string | null,
+      SubTypeValue?: string | null,
+      Value?: number | string | null,
+      LimitBy?: string | null,
+      Period?: string | null,
+      WeekendOverrideValue?: number | string | null
+    }[] | null,
+    ZeroPayoutHideReport?: boolean | null,
+    HideOverLimit?: boolean | null,
+    Locking?: {
+      Basis?: string | null,
+      Period?: string | null,
+      MonthOffset?: number | string | null,
+      DayOffset?: number | string | null,
+      OpenEndedAutoLockingMode?: string | null,
+      MaxMonthsOpenEndedPeriod?: number | string | null
+    } | null,
+    PayoutScheduling?: {
+      Basis?: string | null,
+      Period?: string | null,
+      MonthOffset?: number | string | null,
+      DayOffset?: number | string | null,
+      DayOfMonth?: number | string | null
+    } | null,
+    LocationRequirementType?: string | null,
+    LocationRequirementCountries?: string | null,
+    CreditPolicy?: string | null,
+    ValidReferrals?: {
+      Type?: string | null,
+      Window?: number | string | null,
+      WindowUnit?: string | null
+    }[] | null
+  }[] | null,
+  PromotionalTerms?: {
+    TermsName?: string | null,
+    TermsType?: string | null,
+    TermsContent?: string | null,
+    TermsPdfUri?: string | null
+  }[] | null,
+  NotificationPeriodDays?: number | string | null,
+  ReturnPolicy?: string | null,
+  MaxReturnPercentage?: number | string | null,
+  ActionLimit?: number | string | null,
+  ActionLimitPeriod?: string | null,
+  ResetActionLimit?: boolean | null,
+  WeekendDayActionCap?: number | string | null,
+  SpendLimit?: number | string | null,
+  SpendLimitPeriod?: string | null,
+  ResetSpendLimit?: boolean | null,
+  PayoutDataCenterClicks?: boolean | null,
+  MinEarningPerClick?: number | string | null,
+  ContractStartSlottingFee?: number | string | null,
+  FirstActionSlottingFee?: number | string | null,
+  MonthlySlottingFee?: number | string | null,
+  LaunchSlottingFee?: number | string | null,
+  CustomCreativePayer?: string | null,
+  CreditGroup?: string | null,
+  PartnerPixelTracking?: boolean | null,
+  DateCreated?: string | null,
+  DateLastUpdated?: string | null,
+  Uri?: string | null,
+  PdfUri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ScheduledTerms full type">
+
+```text
+{
+  Status?: string | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  Repeat?: {
+    Days?: string[] | null,
+    StartTime?: string | null,
+    EndTime?: string | null
+  } | null,
+  EventPayouts?: {
+    EventTypeId?: number | string | null,
+    EventTypeName?: string | null,
+    EventCategory?: string | null,
+    DefaultPayout?: number | string | null,
+    DefaultPayoutRate?: number | string | null,
+    PayoutLevel?: string | null,
+    PayoutGroups?: {
+      Id?: number | string | null,
+      Rank?: number | string | null,
+      Rules?: JsonValue[] | null,
+      Payout?: number | string | null,
+      PayoutRate?: number | string | null,
+      Limits?: JsonValue[] | null,
+      Tiers?: JsonValue[] | null
+    }[] | null,
+    ActionCap?: number | string | null,
+    ActionCapPeriod?: string | null,
+    WeekendDayActionCap?: number | string | null,
+    PublisherBudget?: number | string | null,
+    PublisherBudgetPeriod?: string | null,
+    PayoutAdjustments?: {
+      Id?: number | string | null,
+      Rules?: JsonValue[] | null,
+      Tiers?: JsonValue[] | null,
+      Direction?: string | null,
+      Amount?: number | string | null,
+      Rate?: number | string | null
+    }[] | null,
+    PerformanceBonus?: {
+      Type?: string | null,
+      Basis?: string | null,
+      Period?: string | null,
+      Tiers?: {
+        RevenueThreshold?: JsonValue | null,
+        ActionThreshold?: JsonValue | null,
+        ParentTier?: JsonValue | null,
+        Payout?: JsonValue | null,
+        PayoutRate?: JsonValue | null,
+        Amount?: JsonValue | null,
+        Rate?: JsonValue | null
+      }[] | null
+    } | null,
+    PayoutRestrictions?: {
+      Id?: number | string | null,
+      Rules?: JsonValue[] | null
+    }[] | null,
+    Limits?: {
+      Type?: string | null,
+      SubType?: string | null,
+      SubTypeValue?: string | null,
+      Value?: number | string | null,
+      LimitBy?: string | null,
+      Period?: string | null,
+      WeekendOverrideValue?: number | string | null
+    }[] | null,
+    ZeroPayoutHideReport?: boolean | null,
+    HideOverLimit?: boolean | null,
+    Locking?: {
+      Basis?: string | null,
+      Period?: string | null,
+      MonthOffset?: number | string | null,
+      DayOffset?: number | string | null,
+      OpenEndedAutoLockingMode?: string | null,
+      MaxMonthsOpenEndedPeriod?: number | string | null
+    } | null,
+    PayoutScheduling?: {
+      Basis?: string | null,
+      Period?: string | null,
+      MonthOffset?: number | string | null,
+      DayOffset?: number | string | null,
+      DayOfMonth?: number | string | null
+    } | null,
+    LocationRequirementType?: string | null,
+    LocationRequirementCountries?: string | null,
+    CreditPolicy?: string | null,
+    ValidReferrals?: {
+      Type?: string | null,
+      Window?: number | string | null,
+      WindowUnit?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CampaignTerms full type">
+
+```text
+{
+  Name?: string | null,
+  Id?: number | string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  EventPayouts?: {
+    EventTypeId?: number | string | null,
+    EventTypeName?: string | null,
+    EventCategory?: string | null,
+    DefaultPayout?: number | string | null,
+    DefaultPayoutRate?: number | string | null,
+    PayoutLevel?: string | null,
+    PayoutGroups?: {
+      Id?: number | string | null,
+      Rank?: number | string | null,
+      Rules?: JsonValue[] | null,
+      Payout?: number | string | null,
+      PayoutRate?: number | string | null,
+      Limits?: JsonValue[] | null,
+      Tiers?: JsonValue[] | null
+    }[] | null,
+    ActionCap?: number | string | null,
+    ActionCapPeriod?: string | null,
+    WeekendDayActionCap?: number | string | null,
+    PublisherBudget?: number | string | null,
+    PublisherBudgetPeriod?: string | null,
+    PayoutAdjustments?: {
+      Id?: number | string | null,
+      Rules?: JsonValue[] | null,
+      Tiers?: JsonValue[] | null,
+      Direction?: string | null,
+      Amount?: number | string | null,
+      Rate?: number | string | null
+    }[] | null,
+    PerformanceBonus?: {
+      Type?: string | null,
+      Basis?: string | null,
+      Period?: string | null,
+      Tiers?: {
+        RevenueThreshold?: JsonValue | null,
+        ActionThreshold?: JsonValue | null,
+        ParentTier?: JsonValue | null,
+        Payout?: JsonValue | null,
+        PayoutRate?: JsonValue | null,
+        Amount?: JsonValue | null,
+        Rate?: JsonValue | null
+      }[] | null
+    } | null,
+    PayoutRestrictions?: {
+      Id?: number | string | null,
+      Rules?: JsonValue[] | null
+    }[] | null,
+    Limits?: {
+      Type?: string | null,
+      SubType?: string | null,
+      SubTypeValue?: string | null,
+      Value?: number | string | null,
+      LimitBy?: string | null,
+      Period?: string | null,
+      WeekendOverrideValue?: number | string | null
+    }[] | null,
+    ZeroPayoutHideReport?: boolean | null,
+    HideOverLimit?: boolean | null,
+    Locking?: {
+      Basis?: string | null,
+      Period?: string | null,
+      MonthOffset?: number | string | null,
+      DayOffset?: number | string | null,
+      OpenEndedAutoLockingMode?: string | null,
+      MaxMonthsOpenEndedPeriod?: number | string | null
+    } | null,
+    PayoutScheduling?: {
+      Basis?: string | null,
+      Period?: string | null,
+      MonthOffset?: number | string | null,
+      DayOffset?: number | string | null,
+      DayOfMonth?: number | string | null
+    } | null,
+    LocationRequirementType?: string | null,
+    LocationRequirementCountries?: string | null,
+    CreditPolicy?: string | null,
+    ValidReferrals?: {
+      Type?: string | null,
+      Window?: number | string | null,
+      WindowUnit?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandContracts.list`
+
+List the contracts of a program. Without Status only the active ones come back. Status PENDING lists the partners who applied.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandContracts.list({ CampaignId: '1017', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `DateLastUpdatedBefore` | `string` | No | Return contracts updated before a specific date and time (ISO-8601). |
+| `DateLastUpdatedAfter` | `string` | No | Return contracts updated after a specific date and time (ISO-8601). |
+| `StartDateBefore` | `string` | No | Return contracts that start before a specific date and time (ISO-8601). |
+| `StartDateAfter` | `string` | No | Return contracts that start after a specific date and time (ISO-8601). |
+| `EndDateBefore` | `string` | No | Return contracts that end before a specific date and time (ISO-8601). |
+| `EndDateAfter` | `string` | No | Return contracts that end after a specific date and time (ISO-8601). |
+| `PartnerId` | `number \| string` | No | Return contracts for a specific partner. |
+| `Signatory` | `string` | No | Return contracts with a particular brand or partner signatory. |
+| `Status` | `ACTIVE \| DECLINED \| EXPIRED \| PENDING \| UPCOMING` | No | Return contracts with a specific status. Defaults to ACTIVE if not specified. |
+| `TemplateId` | `number \| string` | No | Return contracts sourced from a specific Template Terms ID. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Contracts` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Contracts full type">
+
+```text
+{
+  Id?: number | string | null,
+  PartnerId?: number | string | null,
+  PartnerValue1?: string | null,
+  Status?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  BrandSignatory?: string | null,
+  BrandSignatoryDate?: string | null,
+  PartnerSignatory?: string | null,
+  PartnerSignatoryDate?: string | null,
+  DateCreated?: string | null,
+  DateLastUpdated?: string | null,
+  TemplateTerms?: {
+    TemplateId?: number | string | null,
+    VersionId?: number | string | null,
+    Name?: string | null,
+    Labels?: string[] | null,
+    Currency?: string | null,
+    EventPayouts?: {
+      EventTypeId?: number | string | null,
+      EventTypeName?: string | null,
+      EventCategory?: string | null,
+      DefaultPayout?: number | string | null,
+      DefaultPayoutRate?: number | string | null,
+      PayoutLevel?: string | null,
+      PayoutGroups?: {
+        Id?: JsonValue | null,
+        Rank?: JsonValue | null,
+        Rules?: JsonValue | null,
+        Payout?: JsonValue | null,
+        PayoutRate?: JsonValue | null,
+        Limits?: JsonValue | null,
+        Tiers?: JsonValue | null
+      }[] | null,
+      ActionCap?: number | string | null,
+      ActionCapPeriod?: string | null,
+      WeekendDayActionCap?: number | string | null,
+      PublisherBudget?: number | string | null,
+      PublisherBudgetPeriod?: string | null,
+      PayoutAdjustments?: {
+        Id?: JsonValue | null,
+        Rules?: JsonValue | null,
+        Tiers?: JsonValue | null,
+        Direction?: JsonValue | null,
+        Amount?: JsonValue | null,
+        Rate?: JsonValue | null
+      }[] | null,
+      PerformanceBonus?: {
+        Type?: string | null,
+        Basis?: string | null,
+        Period?: string | null,
+        Tiers?: JsonValue[] | null
+      } | null,
+      PayoutRestrictions?: {
+        Id?: JsonValue | null,
+        Rules?: JsonValue | null
+      }[] | null,
+      Limits?: {
+        Type?: JsonValue | null,
+        SubType?: JsonValue | null,
+        SubTypeValue?: JsonValue | null,
+        Value?: JsonValue | null,
+        LimitBy?: JsonValue | null,
+        Period?: JsonValue | null,
+        WeekendOverrideValue?: JsonValue | null
+      }[] | null,
+      ZeroPayoutHideReport?: boolean | null,
+      HideOverLimit?: boolean | null,
+      Locking?: {
+        Basis?: string | null,
+        Period?: string | null,
+        MonthOffset?: number | string | null,
+        DayOffset?: number | string | null,
+        OpenEndedAutoLockingMode?: string | null,
+        MaxMonthsOpenEndedPeriod?: number | string | null
+      } | null,
+      PayoutScheduling?: {
+        Basis?: string | null,
+        Period?: string | null,
+        MonthOffset?: number | string | null,
+        DayOffset?: number | string | null,
+        DayOfMonth?: number | string | null
+      } | null,
+      LocationRequirementType?: string | null,
+      LocationRequirementCountries?: string | null,
+      CreditPolicy?: string | null,
+      ValidReferrals?: {
+        Type?: JsonValue | null,
+        Window?: JsonValue | null,
+        WindowUnit?: JsonValue | null
+      }[] | null
+    }[] | null,
+    PromotionalTerms?: {
+      TermsName?: string | null,
+      TermsType?: string | null,
+      TermsContent?: string | null,
+      TermsPdfUri?: string | null
+    }[] | null,
+    NotificationPeriodDays?: number | string | null,
+    ReturnPolicy?: string | null,
+    MaxReturnPercentage?: number | string | null,
+    ActionLimit?: number | string | null,
+    ActionLimitPeriod?: string | null,
+    ResetActionLimit?: boolean | null,
+    WeekendDayActionCap?: number | string | null,
+    SpendLimit?: number | string | null,
+    SpendLimitPeriod?: string | null,
+    ResetSpendLimit?: boolean | null,
+    PayoutDataCenterClicks?: boolean | null,
+    MinEarningPerClick?: number | string | null,
+    ContractStartSlottingFee?: number | string | null,
+    FirstActionSlottingFee?: number | string | null,
+    MonthlySlottingFee?: number | string | null,
+    LaunchSlottingFee?: number | string | null,
+    CustomCreativePayer?: string | null,
+    CreditGroup?: string | null,
+    PartnerPixelTracking?: boolean | null,
+    DateCreated?: string | null,
+    DateLastUpdated?: string | null,
+    Uri?: string | null,
+    PdfUri?: string | null
+  } | null,
+  ScheduledTerms?: {
+    Status?: string | null,
+    Name?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    Repeat?: {
+      Days?: string[] | null,
+      StartTime?: string | null,
+      EndTime?: string | null
+    } | null,
+    EventPayouts?: {
+      EventTypeId?: number | string | null,
+      EventTypeName?: string | null,
+      EventCategory?: string | null,
+      DefaultPayout?: number | string | null,
+      DefaultPayoutRate?: number | string | null,
+      PayoutLevel?: string | null,
+      PayoutGroups?: JsonValue[] | null,
+      ActionCap?: number | string | null,
+      ActionCapPeriod?: string | null,
+      WeekendDayActionCap?: number | string | null,
+      PublisherBudget?: number | string | null,
+      PublisherBudgetPeriod?: string | null,
+      PayoutAdjustments?: JsonValue[] | null,
+      PerformanceBonus?: {
+        Type?: JsonValue | null,
+        Basis?: JsonValue | null,
+        Period?: JsonValue | null,
+        Tiers?: JsonValue | null
+      } | null,
+      PayoutRestrictions?: JsonValue[] | null,
+      Limits?: JsonValue[] | null,
+      ZeroPayoutHideReport?: boolean | null,
+      HideOverLimit?: boolean | null,
+      Locking?: {
+        Basis?: JsonValue | null,
+        Period?: JsonValue | null,
+        MonthOffset?: JsonValue | null,
+        DayOffset?: JsonValue | null,
+        OpenEndedAutoLockingMode?: JsonValue | null,
+        MaxMonthsOpenEndedPeriod?: JsonValue | null
+      } | null,
+      PayoutScheduling?: {
+        Basis?: JsonValue | null,
+        Period?: JsonValue | null,
+        MonthOffset?: JsonValue | null,
+        DayOffset?: JsonValue | null,
+        DayOfMonth?: JsonValue | null
+      } | null,
+      LocationRequirementType?: string | null,
+      LocationRequirementCountries?: string | null,
+      CreditPolicy?: string | null,
+      ValidReferrals?: JsonValue[] | null
+    }[] | null
+  }[] | null,
+  CampaignTerms?: {
+    Name?: string | null,
+    Id?: number | string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    EventPayouts?: {
+      EventTypeId?: number | string | null,
+      EventTypeName?: string | null,
+      EventCategory?: string | null,
+      DefaultPayout?: number | string | null,
+      DefaultPayoutRate?: number | string | null,
+      PayoutLevel?: string | null,
+      PayoutGroups?: JsonValue[] | null,
+      ActionCap?: number | string | null,
+      ActionCapPeriod?: string | null,
+      WeekendDayActionCap?: number | string | null,
+      PublisherBudget?: number | string | null,
+      PublisherBudgetPeriod?: string | null,
+      PayoutAdjustments?: JsonValue[] | null,
+      PerformanceBonus?: {
+        Type?: JsonValue | null,
+        Basis?: JsonValue | null,
+        Period?: JsonValue | null,
+        Tiers?: JsonValue | null
+      } | null,
+      PayoutRestrictions?: JsonValue[] | null,
+      Limits?: JsonValue[] | null,
+      ZeroPayoutHideReport?: boolean | null,
+      HideOverLimit?: boolean | null,
+      Locking?: {
+        Basis?: JsonValue | null,
+        Period?: JsonValue | null,
+        MonthOffset?: JsonValue | null,
+        DayOffset?: JsonValue | null,
+        OpenEndedAutoLockingMode?: JsonValue | null,
+        MaxMonthsOpenEndedPeriod?: JsonValue | null
+      } | null,
+      PayoutScheduling?: {
+        Basis?: JsonValue | null,
+        Period?: JsonValue | null,
+        MonthOffset?: JsonValue | null,
+        DayOffset?: JsonValue | null,
+        DayOfMonth?: JsonValue | null
+      } | null,
+      LocationRequirementType?: string | null,
+      LocationRequirementCountries?: string | null,
+      CreditPolicy?: string | null,
+      ValidReferrals?: JsonValue[] | null
+    }[] | null
+  }[] | null,
+  HasCampaignTerms?: boolean | null,
+  PdfUri?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,229 @@
+---
+title: "impact.com API: Brand Inquiries"
+sidebarTitle: "Brand Inquiries"
+description: "impact.com API reference for Brand Inquiries: 3 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`brandInquiries.get`
+
+Read one inquiry of a partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandInquiries.get({ InquiryId: '5001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InquiryId` | `number \| string` | Yes | The unique identifier for the action inquiry. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `CampaignName` | `string \| null` | No | — |
+| `MediaPartnerId` | `number \| string \| null` | No | — |
+| `MediaPartnerName` | `string \| null` | No | — |
+| `OrderId` | `number \| string \| null` | No | — |
+| `TransactionDate` | `string \| null` | No | — |
+| `TransactionAmount` | `number \| string \| null` | No | — |
+| `InquiryType` | `string \| null` | No | — |
+| `ExpectedPayout` | `number \| string \| null` | No | — |
+| `ResolutionDeadlineDate` | `string \| null` | No | — |
+| `Comments` | `object[] \| null` | No | — |
+| `TrackingLink` | `string \| null` | No | — |
+| `ActionId` | `number \| string \| null` | No | — |
+| `ActionUri` | `string \| null` | No | — |
+| `AutoApprovalDate` | `string \| null` | No | — |
+| `ResolutionStatus` | `string \| null` | No | — |
+| `RejectReason` | `string \| null` | No | — |
+| `FinalPayout` | `number \| string \| null` | No | — |
+| `ResolutionDate` | `string \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Comments full type">
+
+```text
+{
+  User?: string | null,
+  Comment?: string | null,
+  Date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandInquiries.list`
+
+List the inquiries of partners about missing or wrong actions in a program, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandInquiries.list({ CampaignId: '1017', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | The ID of the campaign (program) to view action inquiries for. |
+| `StartDate` | `string` | No | Filters for inquiries created on or after this date (ISO 8601). |
+| `EndDate` | `string` | No | Filters for inquiries created on or before this date (ISO 8601). |
+| `TransactionDateStart` | `string` | No | Filters for inquiries with a transaction date on or after this value. |
+| `TransactionDateEnd` | `string` | No | Filters for inquiries with a transaction date on or before this value. |
+| `MediaPartnerId` | `number \| string` | No | Filters inquiries to a specific partner by their ID. |
+| `OrderId` | `number \| string` | No | Filters for inquiries associated with a specific order ID. |
+| `ResolutionStatus` | `UNRESOLVED \| VALID \| DECLINED \| INCOMPLETE` | No | Filters inquiries by their resolution status. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@page` | `string \| null` | No | — |
+| `ActionInquiries` | `object[]` | Yes | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ActionInquiries full type">
+
+```text
+{
+  Id?: number | string | null,
+  CampaignId?: number | string | null,
+  CampaignName?: string | null,
+  MediaPartnerId?: number | string | null,
+  MediaPartnerName?: string | null,
+  OrderId?: number | string | null,
+  TransactionDate?: string | null,
+  TransactionAmount?: number | string | null,
+  InquiryType?: string | null,
+  ExpectedPayout?: number | string | null,
+  ResolutionDeadlineDate?: string | null,
+  Comments?: {
+    User?: string | null,
+    Comment?: string | null,
+    Date?: string | null
+  }[] | null,
+  TrackingLink?: string | null,
+  ActionId?: number | string | null,
+  ActionUri?: string | null,
+  AutoApprovalDate?: string | null,
+  ResolutionStatus?: string | null,
+  RejectReason?: string | null,
+  FinalPayout?: number | string | null,
+  ResolutionDate?: string | null,
+  CreationDate?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`brandInquiries.resolve`
+
+Answer an inquiry of a partner. VALID creates the action and its payout, and needs ActionTrackerId. DECLINED needs RejectReason. The partner sees the answer and ResolutionNotes. TransactionAmount and FinalPayout replace what was worked out, in whole currency units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandInquiries.resolve({
+	body: {
+		Id: 999999999,
+		ResolutionStatus: 'VALID',
+		ActionTrackerId: 999999999,
+		FinalPayout: 2.5,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Id: number | string,
+  ResolutionStatus: VALID | DECLINED | INCOMPLETE,
+  RejectReason?: This transaction has been tracked successfully | Another marketing channel was credited with the sale | Another marketing channel was credited with the sale,
+  due to a voucher/discount code used | Did not meet terms and conditions set by merchant | Transaction not completed - Order cancelled,
+  changed,
+  or returned | Transaction cannot be traced | Transaction not fully completed online | Enquiry does not provide complete information required for evaluation | Other,
+  ActionTrackerId?: number | string,
+  ResolutionNotes?: string,
+  TransactionAmount?: number,
+  FinalPayout?: number,
+  TransactionDate?: string,
+  PromoCode?: string,
+  CustomerId?: number | string,
+  Items?: {
+    Sku?: string,
+    Name?: string,
+    Category?: string,
+    SubCategory?: string,
+    MPN?: string,
+    TotalRebate?: number,
+    Qty?: number,
+    Subtotal?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+

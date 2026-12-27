@@ -1,0 +1,150 @@
+---
+title: "impact.com API: Partner Payouts"
+sidebarTitle: "Partner Payouts"
+description: "impact.com API reference for Partner Payouts: 3 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRequiredFields
+
+`partnerPayouts.getRequiredFields`
+
+List what impact.com needs to pay the partner in a country and by a method.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPayouts.getRequiredFields({ bankCountry: 'Bank country' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankCountry` | `string` | Yes | ISO 3166-1 alpha-2 or alpha-3 country code where the bank account is held. |
+| `paymentMethod` | `BANK_TRANSFER \| PAYPAL` | No | Filter the response to a single payment method. If omitted, requirements for all supported methods are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BankCountry` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `PaymentMethods` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PaymentMethods full type">
+
+```text
+Record<string, {
+  RequiredFields?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`partnerPayouts.getSettings`
+
+Read how and when the partner is paid. Bank account and tax numbers show their last 4 characters only.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPayouts.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaymentMethod` | `string \| null` | No | — |
+| `PaypalEmailAddress` | `string \| null` | No | — |
+| `BankCountry` | `string \| null` | No | — |
+| `BeneficiaryAccountName` | `string \| null` | No | — |
+| `BeneficiaryClassification` | `string \| null` | No | — |
+| `ClassificationCode` | `string \| null` | No | — |
+| `BeneficiaryAlternativeName` | `string \| null` | No | — |
+| `BeneficiaryTaxPayerId` | `number \| string \| null` | No | — |
+| `BankAccountType` | `string \| null` | No | — |
+| `BankAccountNumber` | `string \| null` | No | — |
+| `SwiftCode` | `string \| null` | No | — |
+| `RoutingCode` | `string \| null` | No | — |
+| `VoCode` | `string \| null` | No | — |
+| `AgencyCode` | `string \| null` | No | — |
+| `BankAddress` | `string \| null` | No | — |
+| `BankPostalCode` | `string \| null` | No | — |
+| `BankCity` | `string \| null` | No | — |
+| `BankState` | `string \| null` | No | — |
+| `BranchCode` | `string \| null` | No | — |
+| `BankName` | `string \| null` | No | — |
+| `BranchName` | `string \| null` | No | — |
+| `PaymentSchedulingType` | `string \| null` | No | — |
+| `PaymentThreshold` | `string \| null` | No | — |
+| `PaymentDay` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## setSchedule
+
+`partnerPayouts.setSchedule`
+
+Change when the partner is paid: at a balance of 20 to 10,000 US dollars (BALANCE_THRESHOLD with PaymentThreshold), or on day 1 or 15 of the month (FIXED_DAY with PaymentDay). Where the money goes can only be changed in impact.com.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.partnerPayouts.setSchedule({
+	body: { PaymentSchedulingType: 'BALANCE_THRESHOLD', PaymentThreshold: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  PaymentSchedulingType: BALANCE_THRESHOLD | FIXED_DAY,
+  PaymentThreshold?: number,
+  PaymentDay?: 1 | 15
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+

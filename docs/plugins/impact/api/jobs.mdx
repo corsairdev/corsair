@@ -1,0 +1,225 @@
+---
+title: "impact.com API: Jobs"
+sidebarTitle: "Jobs"
+description: "impact.com API reference for Jobs: 4 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`jobs.download`
+
+Download the file of an export job that is COMPLETED.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.jobs.download({ JobId: '3f9a1c2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Read the state of an export job. When it is COMPLETED, take it to jobs.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.jobs.get({ JobId: '3f9a1c2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | — |
+| `Status` | `string` | Yes | QUEUED, RUNNING, COMPLETED, CANCELLED, ERROR or FAILED. |
+| `Type` | `string \| null` | No | — |
+| `ProgramId` | `number \| string \| null` | No | — |
+| `CreatedBy` | `string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `StartedDate` | `string \| null` | No | — |
+| `CompletedDate` | `string \| null` | No | — |
+| `AbandonedDate` | `string \| null` | No | — |
+| `CancelledDate` | `string \| null` | No | — |
+| `FailedDate` | `string \| null` | No | — |
+| `LastProgressUpdateDate` | `string \| null` | No | — |
+| `StatusMessage` | `string \| null` | No | — |
+| `RecordsProcessed` | `number \| string \| null` | No | — |
+| `PercentageComplete` | `number \| string \| null` | No | — |
+| `Replayable` | `boolean \| string \| null` | No | — |
+| `ResultUri` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List the export jobs with their state.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.jobs.list({ CreatedAfter: '2027-01-01', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CreatedAfter` | `string` | No | — |
+| `CreatedBefore` | `string` | No | — |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Jobs: {
+    Id: string,
+    Status: string,
+    Type?: string | null,
+    ProgramId?: number | string | null,
+    CreatedBy?: string | null,
+    CreatedDate?: string | null,
+    StartedDate?: string | null,
+    CompletedDate?: string | null,
+    AbandonedDate?: string | null,
+    CancelledDate?: string | null,
+    FailedDate?: string | null,
+    LastProgressUpdateDate?: string | null,
+    StatusMessage?: string | null,
+    RecordsProcessed?: number | string | null,
+    PercentageComplete?: number | string | null,
+    Replayable?: boolean | string | null,
+    ResultUri?: string | null
+  }[],
+  @page?: number | string | null,
+  @numpages?: number | string | null,
+  @pagesize?: number | string | null,
+  @total?: number | string | null,
+  @nextpageuri?: number | string | null
+} | {
+  Id: string,
+  Status: string,
+  Type?: string | null,
+  ProgramId?: number | string | null,
+  CreatedBy?: string | null,
+  CreatedDate?: string | null,
+  StartedDate?: string | null,
+  CompletedDate?: string | null,
+  AbandonedDate?: string | null,
+  CancelledDate?: string | null,
+  FailedDate?: string | null,
+  LastProgressUpdateDate?: string | null,
+  StatusMessage?: string | null,
+  RecordsProcessed?: number | string | null,
+  PercentageComplete?: number | string | null,
+  Replayable?: boolean | string | null,
+  ResultUri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rerun
+
+`jobs.rerun`
+
+Run an export job again to get newer data. A finished job can run again after 60 minutes, a failed one after 15.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.jobs.rerun({ JobId: 'example-job-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | — |
+| `Status` | `string` | Yes | QUEUED, RUNNING, COMPLETED, CANCELLED, ERROR or FAILED. |
+| `Type` | `string \| null` | No | — |
+| `ProgramId` | `number \| string \| null` | No | — |
+| `CreatedBy` | `string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `StartedDate` | `string \| null` | No | — |
+| `CompletedDate` | `string \| null` | No | — |
+| `AbandonedDate` | `string \| null` | No | — |
+| `CancelledDate` | `string \| null` | No | — |
+| `FailedDate` | `string \| null` | No | — |
+| `LastProgressUpdateDate` | `string \| null` | No | — |
+| `StatusMessage` | `string \| null` | No | — |
+| `RecordsProcessed` | `number \| string \| null` | No | — |
+| `PercentageComplete` | `number \| string \| null` | No | — |
+| `Replayable` | `boolean \| string \| null` | No | — |
+| `ResultUri` | `string \| null` | No | — |
+
+
+
+---
+
