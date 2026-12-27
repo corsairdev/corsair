@@ -698,6 +698,20 @@ it('shows the host of a webhook address only, and does not save a hidden one', a
 	]);
 	expect(shown).toContain('https://hooks.example.org/***');
 	expect(shown).not.toMatch(/bob|pw123|abc/);
+	// A parser would make https://hooks.example.org/ of the first two.
+	for (const [saved, seen] of [
+		['https://hooks.example.org/abc/..', 'https://hooks.example.org/***'],
+		['https://hooks.example.org/abc/%2e%2e/', 'https://hooks.example.org/***'],
+		['https://abc@hooks.example.org', 'https://hooks.example.org/***'],
+		['https://hooks.example.org/', 'https://hooks.example.org'],
+	]) {
+		mock().mockResolvedValueOnce(
+			Response.json({ webhook_target: { yotpo_id: 1, url: saved } }),
+		);
+		expect(
+			await call('webhookTargets.get', { yotpo_target_id: 1 }),
+		).toMatchObject({ webhook_target: { url: seen } });
+	}
 	const spy = mock();
 	for (const bad of [
 		'https://hooks.example.org/***',
@@ -707,7 +721,7 @@ it('shows the host of a webhook address only, and does not save a hidden one', a
 		await expect(
 			call('webhookTargets.create', { body: { webhook_target: { url: bad } } }),
 		).rejects.toThrow('body.webhook_target.url');
-	expect(spy).toHaveBeenCalledTimes(2);
+	expect(spy).toHaveBeenCalledTimes(6);
 });
 it('leaves the end of a tier out only when it is null on purpose', async () => {
 	const c = cases.find((x) => x.id === 'loyaltyTiers.assign')!;
