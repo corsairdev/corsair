@@ -356,6 +356,7 @@ export const BaseProviders = [
 	'coinranking',
 	'collegefootballdata',
 	'cometapi',
+	'commas',
 	'commcare',
 	'commercelayer',
 	'commercetools',
@@ -2323,6 +2324,7 @@ export const ProviderDisplayNames = {
 	coinranking: 'Coinranking',
 	collegefootballdata: 'College Football Data',
 	cometapi: 'CometAPI',
+	commas: 'Commas',
 	commcare: 'CommCare',
 	commercelayer: 'Commerce Layer',
 	commercetools: 'Commercetools',
@@ -4297,6 +4299,7 @@ export type AllProviders =
 	| 'coinranking'
 	| 'collegefootballdata'
 	| 'cometapi'
+	| 'commas'
 	| 'commcare'
 	| 'commercelayer'
 	| 'commercetools'
