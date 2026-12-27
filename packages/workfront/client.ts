@@ -29,7 +29,7 @@ function shortCode(value: Unchecked, key: string) {
 		: '';
 }
 const lacksScope = (text: string, headers: Headers) =>
-	/insufficient[ _]?scope/i.test(
+	/insufficient[ _]?(scope|permission|privilege)/i.test(
 		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
 	);
 const reasons: Record<number, string> = {
