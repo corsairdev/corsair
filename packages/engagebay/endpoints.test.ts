@@ -266,6 +266,14 @@ it('sends the ID of a product twice and leaves out an empty booking', async () =
 	};
 	const product = cases.find((x) => x.id === 'products.replace')!;
 	expect((await body(product)).id).toBe(product.args.id);
+	const none = {
+		...product,
+		args: {
+			...product.args,
+			body: { ...(product.args.body as Json), quantity: null },
+		},
+	};
+	expect('quantity' in (await body(none))).toBe(false);
 	const event = cases.find((x) => x.id === 'events.update')!;
 	expect(event.args.body).toMatchObject({ subscriber_id: null });
 	expect('subscriber_id' in (await body(event))).toBe(false);
@@ -341,6 +349,12 @@ it('takes a change without a documented reply for done, but not other words', as
 		}
 	mock().mockResolvedValueOnce(Response.json({ id: 5 }));
 	expect(await call(plain.id, plain.args)).toBeNull();
+	for (const c of [record, plain]) {
+		mock().mockResolvedValueOnce(
+			Response.json({ status: 'success', failed: 3 }),
+		);
+		expect((await refusal(c)).message).toContain('Check the outcome');
+	}
 });
 it('keeps passwords out of every reply, also inside other records', async () => {
 	const custom = { name: 'password', value: 'the word people chose' };

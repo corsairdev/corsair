@@ -123,8 +123,10 @@ function saysNo(value: Unchecked, empty = false) {
 }
 const fieldOf = (row: Unchecked, name: string): Unchecked =>
 	row && typeof row === 'object' ? Reflect.get(row, name) : undefined;
+// Alone, as the reference shows it. Beside {"failed":3} it is only half the truth.
 const saysSuccess = (value: Unchecked) =>
-	/^success$/i.test(String(fieldOf(value, 'status')));
+	/^success$/i.test(String(fieldOf(value, 'status'))) &&
+	Object.keys(Object(value)).every((name) => REFUSAL.includes(name));
 const REFUSED = /^(error|fail\w*|denied|rejected|refused|invalid)$/i;
 const DENIES =
 	/\b(not|nothing|never|cannot|unable|unsuccess\w*|fail\w*|errors?|denied|rejected|refused|invalid)\b|n['\u2019]t\b/i;
@@ -582,9 +584,11 @@ export async function sendAuthorized(
 	if (route.saved) body = await whole(ctx.key, id, args, route);
 	// The reference wants the ID in the address and in the body.
 	if (id === 'products.replace') body = { id: args.id, ...(body as Fields) };
-	// EngageBay takes no null. An event that nobody booked goes without it.
-	if (id === 'events.update' && fieldOf(body, 'subscriber_id') === null)
-		body = { ...(body as Fields), subscriber_id: undefined };
+	// Here null stands for none, and EngageBay takes no null: the field stays out.
+	if (id === 'events.update' || id === 'products.replace')
+		body = Object.fromEntries(
+			Object.entries(body as Fields).filter(([, value]) => value !== null),
+		);
 	// Only what was asked for has to show in the reply. EngageBay works out other fields of
 	// the record again, such as name_sort. Those that must stay are in route.keeps.
 	const result = await send(
