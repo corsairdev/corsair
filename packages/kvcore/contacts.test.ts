@@ -9,6 +9,14 @@ const saved = {
 	email_optin: 1,
 	phone_on: '1',
 	tcpa_optin_date: null,
+	assigned_agent_id: 7,
+};
+const after = {
+	id: 123,
+	text_on: 0,
+	email_optin: 1,
+	phone_on: 1,
+	assigned_agent_id: 7,
 };
 const body = (spy: ReturnType<typeof mock>) =>
 	JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
@@ -16,7 +24,7 @@ const body = (spy: ReturnType<typeof mock>) =>
 it('sends the saved permissions along with a changed contact', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json(saved))
-		.mockResolvedValueOnce(Response.json({ first_name: 'Sam' }));
+		.mockResolvedValueOnce(Response.json({ ...after, first_name: 'Sam' }));
 	await endpoints.contacts.update(ctx, {
 		contact_id: 123,
 		body: { first_name: 'Sam' },
@@ -36,7 +44,9 @@ it('keeps the day of the agreement, but not an empty one', async () => {
 	]) {
 		const spy = mock()
 			.mockResolvedValueOnce(Response.json({ ...saved, tcpa_optin_date: date }))
-			.mockResolvedValueOnce(Response.json({ status: 4, first_name: 'Sam' }));
+			.mockResolvedValueOnce(
+				Response.json({ ...after, status: 4, email_optin: 0 }),
+			);
 		await endpoints.contacts.updateSettings(ctx, {
 			contact_id: 123,
 			body: { status: 4, email_optin: 0, skip_new_notification: true },
@@ -61,7 +71,7 @@ it.each([{}, { text_on: 1 }, [], { ...saved, text_on: 'yes' }])(
 it('works in the child account for the read and for the change', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json(saved))
-		.mockResolvedValueOnce(Response.json({ first_name: 'Sam' }));
+		.mockResolvedValueOnce(Response.json({ ...after, first_name: 'Sam' }));
 	await endpoints.contacts.update(ctx, {
 		contact_id: 123,
 		child_account_id: 77,
@@ -73,13 +83,40 @@ it('works in the child account for the read and for the change', async () => {
 		),
 	).toEqual(['77', '77']);
 });
-it('creates a quiet contact with every message switched off', async () => {
-	const spy = mock().mockResolvedValueOnce(
-		Response.json({ first_name: 'Sam' }),
-	);
-	await endpoints.contacts.create(ctx, {
-		body: { first_name: 'Sam', last_name: 'Rivera', email: 'sam@example.org' },
+it('keeps a saved permission when the change passes undefined for it', async () => {
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json(saved))
+		.mockResolvedValueOnce(Response.json({ ...after, status: 4 }));
+	await endpoints.contacts.updateSettings(ctx, {
+		contact_id: 123,
+		body: { status: 4, text_on: undefined, skip_new_notification: true },
 	});
+	expect(body(spy)).toMatchObject({ status: 4, text_on: 0 });
+});
+it.each([null, 0, '0', undefined])(
+	'leaves a contact alone whose agent is %j, or lead routing would choose one',
+	async (assigned_agent_id) => {
+		const spy = mock().mockResolvedValueOnce(
+			Response.json({ ...saved, assigned_agent_id }),
+		);
+		await expect(
+			endpoints.contacts.update(ctx, {
+				contact_id: 123,
+				body: { first_name: 'Sam' },
+			}),
+		).rejects.toThrow('has no agent');
+		expect(spy).toHaveBeenCalledTimes(1);
+	},
+);
+const quiet = {
+	first_name: 'Sam',
+	last_name: 'Rivera',
+	email: 'sam@example.org',
+};
+const off = { id: 5, text_on: 0, email_optin: 0, phone_on: 0 };
+it('creates a quiet contact with every message switched off', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json(off));
+	await endpoints.contacts.create(ctx, { body: quiet });
 	expect(body(spy)).toMatchObject({
 		text_on: 0,
 		email_optin: 0,
@@ -89,30 +126,78 @@ it('creates a quiet contact with every message switched off', async () => {
 	await expect(
 		endpoints.contacts.create(ctx, {
 			body: {
-				first_name: 'Sam',
-				last_name: 'Rivera',
-				email: 'sam@example.org',
+				...quiet,
 				// @ts-expect-error the quiet version has no field for it
 				text_on: 1,
 			},
 		}),
 	).rejects.toThrow('It does not take text_on.');
 });
-it('says when a tag is still on the contact', async () => {
+it('says so when texts are on after all, or when the reply hides it', async () => {
+	mock()
+		.mockResolvedValueOnce(Response.json({ ...off, text_on: 1 }))
+		.mockResolvedValueOnce(Response.json({ id: 5 }));
+	await expect(endpoints.contacts.create(ctx, { body: quiet })).rejects.toThrow(
+		'text_on is 1 and not 0. The contact was added, so do not add it again.',
+	);
+	await expect(endpoints.contacts.create(ctx, { body: quiet })).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
+it('refuses a #word in a note, because it becomes a tag', async () => {
+	const spy = mock();
+	for (const text of ['#zillow call back', 'Call back #drip', 'a(#1)'])
+		for (const note of [
+			{ details: text },
+			{ title: text, details: 'Call back' },
+		])
+			await expect(
+				endpoints.notes.create(ctx, { contact_id: 123, body: note }),
+			).rejects.toThrow('contacts.addTags');
+	expect(spy).not.toHaveBeenCalled();
+	mock().mockResolvedValueOnce(
+		Response.json({ action_id: 1, details: 'Unit # 4' }),
+	);
+	await endpoints.notes.create(ctx, {
+		contact_id: 123,
+		body: { details: 'Unit # 4' },
+	});
+});
+const hot = { contact_id: 123, tags: [{ name: 'HotLead', locked: 0 }] };
+it('says when a tag was not added', async () => {
+	const add = () =>
+		endpoints.contacts.addTags(ctx, {
+			contact_id: 123,
+			body: { tags: [{ name: 'hotlead' }] },
+		});
+	mock()
+		.mockResolvedValueOnce(Response.json(hot))
+		.mockResolvedValueOnce(Response.json({ ...hot, tags: [] }));
+	await expect(add()).resolves.toEqual(hot);
+	await expect(add()).rejects.toThrow('is not in its reply');
+});
+it('looks again before it says that a tag is still on the contact', async () => {
+	const none = { contact_id: 123, tags: [] };
 	const remove = () =>
 		endpoints.contacts.removeTags(ctx, { contact_id: 123, body: ['#HotLead'] });
-	mock()
-		.mockResolvedValueOnce(Response.json({ contact_id: 123, tags: [] }))
-		.mockResolvedValueOnce(
-			Response.json({
-				contact_id: 123,
-				tags: [{ name: 'hotlead', locked: 1 }],
-			}),
-		)
-		.mockResolvedValueOnce(Response.json({ contact_id: 123 }));
-	await expect(remove()).resolves.toMatchObject({ tags: [] });
+	const replies = (...all: object[]) => {
+		const spy = mock().mockClear();
+		for (const reply of all) spy.mockResolvedValueOnce(Response.json(reply));
+		return spy;
+	};
+	expect(replies(none)).toHaveBeenCalledTimes(0);
+	await expect(remove()).resolves.toEqual(none);
+	// The reply lists what came off, and the look-up shows what is left.
+	const spy = replies(hot, none);
+	await expect(remove()).resolves.toEqual(none);
+	expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'DELETE',
+		'GET',
+	]);
+	replies(hot, hot);
 	await expect(remove()).rejects.toThrow('A locked tag needs an admin');
-	await expect(remove()).rejects.toThrow("doesn't list the tags");
+	replies({ contact_id: 123 }, { contact_id: 123 });
+	await expect(remove()).rejects.toThrow('could not be read');
 });
 it('checks that every user is on the list for deletion', async () => {
 	const user = (user_id: number) => ({
@@ -135,10 +220,17 @@ it('checks that every user is on the list for deletion', async () => {
 it('keeps what the plain operations leave out', () => {
 	expect(routes['contacts.create'].riskLevel).toBe('write');
 	for (const id of [
-		'contacts.createLead',
-		'contacts.updateSettings',
-		'users.update',
-		'users.setSender',
-	] as const)
+		...([
+			'contacts.createLead',
+			'contacts.updateSettings',
+			'users.update',
+		] as const),
+		...([
+			'contacts.addTags',
+			'contacts.removeTags',
+			'contacts.recordListingView',
+		] as const),
+		...(['calls.log', 'calls.update', 'users.setSender'] as const),
+	])
 		expect(routes[id].riskLevel).toBe('destructive');
 });

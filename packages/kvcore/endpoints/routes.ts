@@ -33,13 +33,25 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -114,24 +126,29 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			"Add a contact quietly: nobody is notified, and automated texts, emails and calls to them are switched off. Without assigned_agent_id the lead routing rules choose an agent. BoldTrail allows duplicates, so look with contacts.list first. It can take 30 seconds before notes can be added. The account's own campaigns may then message the contact. Use contacts.createLead when the contact agreed to messages or the agent should hear about it.",
+			'Add a contact quietly: nobody is notified, and the permissions for texts, emails and calls are switched off. With all three switched off, BoldTrail sends them nothing. Without assigned_agent_id the lead routing rules choose an agent. BoldTrail allows duplicates, so look with contacts.list first. It can take 30 seconds before notes can be added. Use contacts.createLead when the contact agreed to messages or the agent should hear about it.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
+		repeats: {
+			text_on: 'text_on',
+			email_optin: 'email_optin',
+			phone_on: 'phone_on',
+			status: 'status',
+			assigned_agent_id: 'assigned_agent_id',
+			is_private: 'is_private',
+		},
+		shows: ['text_on', 'email_optin', 'phone_on'],
+		advice:
+			'The contact was added, so do not add it again. Read the contact with contacts.get and correct it with contacts.updateSettings, because BoldTrail can message people whose permissions are on.',
 		fixed: {
 			text_on: 0,
 			email_optin: 0,
 			phone_on: 0,
 			skip_new_notification: true,
 		},
-		tells: [
-			'active_mls_id',
-			'assigned_agent_id',
-			'id',
-			'first_name',
-			'last_name',
-		],
+		tells: ['id'],
 	},
 	'contacts.createLead': {
 		method: 'POST',
@@ -144,13 +161,18 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: [
-			'active_mls_id',
-			'assigned_agent_id',
-			'id',
-			'first_name',
-			'last_name',
-		],
+		repeats: {
+			text_on: 'text_on',
+			email_optin: 'email_optin',
+			phone_on: 'phone_on',
+			status: 'status',
+			assigned_agent_id: 'assigned_agent_id',
+			is_private: 'is_private',
+		},
+		shows: ['text_on', 'email_optin', 'phone_on'],
+		advice:
+			'The contact was added, so do not add it again. Read the contact with contacts.get and correct it with contacts.updateSettings, because BoldTrail can message people whose permissions are on.',
+		tells: ['id'],
 	},
 	'contacts.update': {
 		method: 'PUT',
@@ -158,19 +180,21 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
+			'Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. It stops when the contact has no agent, because BoldTrail then gives the contact to one by its lead routing rules: name the agent with contacts.updateSettings first. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
+		repeats: {
+			text_on: 'text_on',
+			email_optin: 'email_optin',
+			phone_on: 'phone_on',
+		},
+		shows: ['text_on', 'email_optin', 'phone_on'],
+		advice:
+			'Read the contact with contacts.get and correct it with contacts.updateSettings, because BoldTrail can message people whose permissions are on.',
 		fixed: { skip_new_notification: true },
-		tells: [
-			'active_mls_id',
-			'assigned_agent_id',
-			'id',
-			'first_name',
-			'last_name',
-		],
+		tells: ['id'],
 	},
 	'contacts.updateSettings': {
 		method: 'PUT',
@@ -178,18 +202,23 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the status, agent, privacy or message permissions of a contact. A new status can start or stop campaigns that message them, and a permission set to 1 lets BoldTrail send them automated messages. Status 6 archives the contact. An agent can only be set while there is none. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
+			'Change the status, agent, privacy or message permissions of a contact. A new status can start or stop campaigns that message them, and a permission set to 1 lets BoldTrail send them automated messages. Status 6 archives the contact. An agent can only be set while there is none. A contact without an agent gets one by the lead routing rules of the account unless you name one here. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: [
-			'active_mls_id',
-			'assigned_agent_id',
-			'id',
-			'first_name',
-			'last_name',
-		],
+		repeats: {
+			text_on: 'text_on',
+			email_optin: 'email_optin',
+			phone_on: 'phone_on',
+			status: 'status',
+			assigned_agent_id: 'assigned_agent_id',
+			is_private: 'is_private',
+		},
+		shows: ['text_on', 'email_optin', 'phone_on'],
+		advice:
+			'Read the contact with contacts.get. BoldTrail can message people whose permissions are on, and it only sets an agent while there is none.',
+		tells: ['id'],
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -220,14 +249,15 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/public/views',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Record that a contact looked at a listing, or saved it. The account's own campaigns may then message the contact.",
+			'Record that a contact looked at a listing, or saved it. BoldTrail texts or emails contacts by itself when they save a listing or look at one several times, and does not say whether a view added through the API counts.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['lead_id', 'mls_id', 'mobile', 'comments', 'save'],
+		repeats: { lead_id: 'lead_id' },
+		tells: ['lead_id', 'mls_id'],
 	},
 	'contacts.listMarketReports': {
 		method: 'GET',
@@ -256,27 +286,27 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/public/contact/{contact_id}/tags',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Add tags to a contact. The other tags stay, and a tag that is new to BoldTrail is created. The account's own campaigns may then message the contact.",
+			'Add tags to a contact. This can start a campaign that sends them texts and emails. A tag can also start listing alerts by email. The other tags stay, and a tag that is new to BoldTrail is created.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['contact_id', 'tags'],
+		tells: ['contact_id'],
 	},
 	'contacts.removeTags': {
 		method: 'DELETE',
 		path: '/v2/public/contact/{contact_id}/tags',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Take tags off a contact. The tags themselves stay in BoldTrail, and a locked tag needs an admin. An error says so when a tag is still there afterwards. The account's own campaigns may then message the contact.",
+			'Take tags off a contact. This can start a campaign that sends them texts and emails. Campaigns can wait for a tag to be gone. The tags themselves stay in BoldTrail, and a locked tag needs an admin. An error says so when a tag is still there afterwards.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['contact_id', 'tags'],
+		tells: ['contact_id'],
 	},
 	'contacts.sendEmail': {
 		method: 'PUT',
@@ -314,13 +344,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: [
-			'leadId',
-			'note',
-			'reminderDate',
-			'reminderTime',
-			'repeatTimeframe',
-		],
+		tells: ['leadId'],
 	},
 	'contacts.askQuestion': {
 		method: 'POST',
@@ -333,7 +357,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['website_id', 'mls_id', 'question'],
+		tells: ['website_id', 'mls_id'],
 	},
 	'contacts.requestShowing': {
 		method: 'POST',
@@ -346,7 +370,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['mls_id', 'question', 'date'],
+		tells: ['mls_id'],
 	},
 	'notes.list': {
 		method: 'GET',
@@ -376,12 +400,12 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			"Add a note to a contact. Hashtags in the text are added to the contact as tags. The account's own campaigns may then message the contact.",
+			'Add a note to a contact. BoldTrail makes a tag of every #word in a note, and a tag can start a campaign, so a # before a word is refused. contacts.addTags adds tags.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['action_id', 'action_owner_user_id', 'date', 'title', 'details'],
+		tells: ['action_id', 'action_owner_user_id'],
 	},
 	'notes.update': {
 		method: 'PUT',
@@ -389,12 +413,12 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a note on a contact. Send the title, text and date it should have: BoldTrail puts the current time in when the date is left out. Hashtags in the text are added to the contact as tags.',
+			'Change a note on a contact. Send the title, text and date it should have: BoldTrail puts the current time in when the date is left out. BoldTrail makes a tag of every #word in a note, and a tag can start a campaign, so a # before a word is refused. contacts.addTags adds tags.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['action_id', 'action_owner_user_id', 'date', 'title', 'details'],
+		tells: ['action_id', 'action_owner_user_id'],
 	},
 	'calls.list': {
 		method: 'GET',
@@ -422,27 +446,44 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/public/contact/{contact_id}/action/call',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Record a call that took place with a contact. It does not call anybody. The account's own campaigns may then message the contact.",
+			'Record a call that took place with a contact. It does not call anybody. An inbound call, or an outbound one with result 3, can move a new contact to the status Active, and a new status can start a campaign that texts or emails them. calls.logUnanswered records a call that nobody took.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['action_id', 'action_owner_user_id', 'date', 'direction', 'result'],
+		repeats: { result: 'result', direction: 'direction' },
+		tells: ['action_id', 'action_owner_user_id'],
+	},
+	'calls.logUnanswered': {
+		method: 'PUT',
+		path: '/v2/public/contact/{contact_id}/action/call',
+		query: [],
+		riskLevel: 'write',
+		description:
+			'Record an outbound call that did not reach the contact. It does not call anybody. calls.log records all other calls.',
+		headers: {
+			'X-Account-ID': 'child_account_id',
+			'X-External-ID-2': 'child_user_external_id',
+		},
+		fixed: { direction: 'outbound' },
+		repeats: { result: 'result', direction: 'direction' },
+		tells: ['action_id', 'action_owner_user_id'],
 	},
 	'calls.update': {
 		method: 'PUT',
 		path: '/v2/public/contact/{contact_id}/action/call/{action_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change a recorded call. Send its date, direction and result too: BoldTrail puts the current time, outbound and contacted in when they are left out.',
+			'Change a recorded call. Send its date, direction and result too: BoldTrail puts the current time, outbound and contacted in when they are left out. An inbound call, or an outbound one with result 3, can move a new contact to the status Active, and a new status can start a campaign that texts or emails them.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['action_id', 'action_owner_user_id', 'date', 'direction', 'result'],
+		repeats: { result: 'result', direction: 'direction' },
+		tells: ['action_id', 'action_owner_user_id'],
 	},
 	'searchAlerts.list': {
 		method: 'GET',
@@ -540,7 +581,8 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['id', 'mls_id', 'user_id', 'manualType', 'type'],
+		repeats: { status: 'status', price: 'price' },
+		tells: ['id'],
 	},
 	'listings.update': {
 		method: 'PUT',
@@ -553,7 +595,8 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['id', 'manualType', 'address', 'city', 'state'],
+		repeats: { status: 'status', price: 'price' },
+		tells: ['id'],
 	},
 	'listings.delete': {
 		method: 'DELETE',
@@ -615,7 +658,8 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['id', 'mls_id', 'external_vendor_id', 'docusign_office_id', 'name'],
+		repeats: { visibility: 'visibility', status: 'status' },
+		tells: ['id'],
 	},
 	'offices.update': {
 		method: 'PUT',
@@ -627,7 +671,8 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['id', 'mls_id', 'external_vendor_id', 'docusign_office_id', 'name'],
+		repeats: { visibility: 'visibility', status: 'status' },
+		tells: ['id'],
 	},
 	'offices.delete': {
 		method: 'DELETE',
@@ -713,7 +758,8 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['id', 'mls_id', 'external_vendor_id', 'docusign_office_id', 'type'],
+		repeats: { visibility: 'visibility', status: 'status' },
+		tells: ['id'],
 	},
 	'teams.update': {
 		method: 'PUT',
@@ -725,7 +771,8 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['id', 'mls_id', 'external_vendor_id', 'docusign_office_id', 'type'],
+		repeats: { visibility: 'visibility', status: 'status' },
+		tells: ['id'],
 	},
 	'teams.delete': {
 		method: 'DELETE',
@@ -805,18 +852,22 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a user in the company, with a website of their own. BoldTrail makes them active and visible unless you say otherwise, and does not say if it emails them.',
+			'Create a user in the company, with a website of their own. The welcome email with the link to set a password is a step of its own: an admin sends it in BoldTrail.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: [
-			'id',
-			'user_id',
-			'mls_id',
-			'external_vendor_id',
-			'chargify_customer_id',
-		],
+		repeats: {
+			role: 'role',
+			company_admin: 'company_admin',
+			status: 'status',
+			visibility: 'visibility',
+			show_cell_phone: 'show_cell_phone',
+			show_work_phone: 'show_work_phone',
+			show_direct_phone: 'show_direct_phone',
+		},
+		advice: 'Read the user with users.get and correct it with users.update.',
+		tells: ['id'],
 	},
 	'users.updateProfile': {
 		method: 'PUT',
@@ -829,13 +880,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: [
-			'id',
-			'user_id',
-			'mls_id',
-			'external_vendor_id',
-			'chargify_customer_id',
-		],
+		tells: ['id'],
 	},
 	'users.update': {
 		method: 'PUT',
@@ -848,13 +893,17 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: [
-			'id',
-			'user_id',
-			'mls_id',
-			'external_vendor_id',
-			'chargify_customer_id',
-		],
+		repeats: {
+			role: 'role',
+			company_admin: 'company_admin',
+			status: 'status',
+			visibility: 'visibility',
+			show_cell_phone: 'show_cell_phone',
+			show_work_phone: 'show_work_phone',
+			show_direct_phone: 'show_direct_phone',
+		},
+		advice: 'Read the user with users.get before you change anything again.',
+		tells: ['id'],
 	},
 	'users.delete': {
 		method: 'DELETE',
@@ -862,11 +911,12 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Remove a user from BoldTrail for good. Their contacts go to the agent, or through the routing rules of the office, team or company you name, and get a tag with the name of the old agent.',
+			'Remove a user from BoldTrail for good. Their contacts go to the agent, or through the routing rules of the office, team or company you name, and get a tag with the name of the old agent, which can start a campaign that texts or emails them.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
+		tells: ['message'],
 		open: true,
 	},
 	'users.listScheduledDeletions': {
@@ -883,7 +933,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the day on which users are deleted. The API has no way to take it back, so check the IDs with users.get. BoldTrail does not say who gets their contacts.',
+			'Set the day on which users are deleted. The API has no way to take it back, so check the IDs with users.get. On that day their contacts go to the company admin account and get the tag from{DeletedUsersName}, which can start a campaign that texts or emails them.',
 		tells: ['user_id', 'deletion_date'],
 	},
 	'users.getVacation': {
@@ -908,6 +958,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
+		repeats: { vacation: 'vacation' },
 		tells: ['vacation', 'vacation_start_date', 'vacation_end_date'],
 	},
 	'users.getDetails': {
@@ -933,7 +984,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['first_name', 'last_name', 'signature', 'email'],
+		tells: ['first_name', 'last_name', 'email'],
 	},
 	'users.setSender': {
 		method: 'PUT',
@@ -946,7 +997,7 @@ export const routes = {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		tells: ['first_name', 'last_name', 'signature', 'email'],
+		tells: ['first_name', 'last_name', 'email'],
 	},
 	'users.listEntities': {
 		method: 'GET',
@@ -1121,7 +1172,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Record a transaction for a property that is being bought or sold. It is a record in BoldTrail and moves no money.',
+			'Record a transaction for a property that is being bought or sold. It is a record in BoldTrail and moves no money. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.',
 		open: true,
 	},
 	'transactions.update': {
@@ -1130,7 +1181,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a transaction. BoldTrail does not say what happens to fields you leave out, so read it first and send back what it should keep.',
+			'Change a transaction. BoldTrail does not say what happens to fields you leave out, so read it first and send back what it should keep. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.',
 		open: true,
 	},
 	'transactions.delete': {
@@ -1155,14 +1206,14 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read one link between a agent or other user and a transaction.',
+			'Read one link between a user, such as the agent, and a transaction.',
 	},
 	'transactions.addUser': {
 		method: 'POST',
 		path: '/v2/public/transaction/user',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a agent or other user to a transaction with a role.',
+		description: 'Add a user, such as the agent, to a transaction with a role.',
 		open: true,
 	},
 	'transactions.updateUser': {
@@ -1171,7 +1222,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Put another agent or other user in the place of the one in this link.',
+			'Put another user, such as the agent, in the place of the one in this link.',
 		open: true,
 	},
 	'transactions.removeUser': {
@@ -1180,7 +1231,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Take a agent or other user off a transaction. The user stays in BoldTrail.',
+			'Take a user, such as the agent, off a transaction. The user stays in BoldTrail.',
 		open: true,
 	},
 	'transactions.listContacts': {
@@ -1203,15 +1254,18 @@ export const routes = {
 		path: '/v2/public/transaction/contact',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a contact to a transaction with a role.',
-		tells: ['contact_id', 'transaction_id', 'role'],
+		description:
+			'Add a contact to a transaction with a role. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.',
+		repeats: { role: 'role', contact_id: 'contact_id' },
+		tells: ['contact_id', 'transaction_id'],
 	},
 	'transactions.updateContact': {
 		method: 'PUT',
 		path: '/v2/public/transaction/contact/{transaction_contact_id}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Put another contact in the place of the one in this link.',
+		description:
+			'Put another contact in the place of the one in this link. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.',
 		open: true,
 	},
 	'transactions.removeContact': {
@@ -1260,7 +1314,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move a contact from an agent in one child account to an agent in another. It leaves the old account with its alerts, actions, tasks, valuations and questions, and campaigns of the new agent can start. Without to_lender_id it loses its lender. It needs a super account token.',
-		tells: ['account_id', 'contact_id', 'transfered'],
+		repeats: { contact_id: 'contact_id' },
+		tells: ['account_id', 'contact_id'],
 	},
 	'superAccount.archiveContacts': {
 		method: 'POST',
@@ -1307,6 +1362,7 @@ export const routes = {
 		description:
 			'Copy a scheduled email to every child account, which then sends it to its own contacts. The email has to be at least 6 hours away and filtered by hashtag. It needs a super account token.',
 		open: true,
+		tells: ['message'],
 	},
 	'superAccount.syncScheduledEmailToUsers': {
 		method: 'POST',
@@ -1325,5 +1381,6 @@ export const routes = {
 		description:
 			'Remove a scheduled email from every child account again. The email has to be at least 6 hours away. Its templates go too when nothing else uses them. It needs a super account token.',
 		open: true,
+		tells: ['message'],
 	},
 } as const satisfies Record<string, Route>;

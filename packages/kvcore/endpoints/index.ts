@@ -60,8 +60,9 @@ function operation<K extends Id>(
 		const raw = await sendAuthorized(
 			ctx,
 			id,
-			// Every input schema is an object. The client reads the fields its route names.
-			input.data as Record<string, unknown>,
+			// A field that is undefined was not given, so it can't take the place of a saved or
+			// a safe value. Every input schema is an object of JSON values.
+			JSON.parse(JSON.stringify(input.data)) as Record<string, unknown>,
 		);
 		const route: Route = routes[id];
 		const output = outputs[id].safeParse(raw);
@@ -135,6 +136,7 @@ const calls = {
 	list: operation('calls.list'),
 	get: operation('calls.get'),
 	log: operation('calls.log'),
+	logUnanswered: operation('calls.logUnanswered'),
 	update: operation('calls.update'),
 };
 const searchAlerts = {

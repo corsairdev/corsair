@@ -10,9 +10,11 @@ Make the token in BoldTrail: open Lead Engine, then Lead Dropbox, and find My AP
 
 Start with `contacts.list`, which can search by email, name, tag, status or agent. People in offices, teams and listings come from `users.list`, `offices.list` and `teams.list`.
 
-**Consent.** BoldTrail switches automated texts on for a contact when a request says nothing about them. `contacts.create` therefore switches texts, emails and calls off, and `contacts.createLead` asks you to say what the contact agreed to. When a contact is changed, the plugin reads it first and sends the saved permissions along.
+**Consent.** BoldTrail switches automated texts on for a contact when a request says nothing about them. `contacts.create` therefore switches texts, emails and calls off, and `contacts.createLead` asks you to say what the contact agreed to. When a contact is changed, the plugin reads it first and sends the saved permissions along. After each of these it compares the permissions in the reply with what was asked for, and gives an error when they differ.
 
-Campaigns that you set up in BoldTrail can message a contact when a contact, tag, note or status is added. Operations that send something themselves, change who has access or change what the website shows are marked as destructive.
+**Campaigns.** The account's own campaigns can text or email a contact when a tag is added or removed, or when the status changes, and a logged call can change the status. BoldTrail also messages people who save a listing. The operations that can set this off are marked as destructive, like those that send something themselves, change who has access or change what the website shows. `notes.create` refuses a `#word`, because BoldTrail makes a tag of it.
+
+**Agents.** BoldTrail gives a contact without an agent to one by the lead routing rules of the account, also when only a phone number changes. `contacts.update` therefore stops for such a contact: name the agent with `contacts.updateSettings` first.
 
 BoldTrail writes times in UTC. Phone numbers are numbers without spaces or signs.
 
@@ -22,7 +24,7 @@ BoldTrail has webhooks, but its own team sets them up by hand and the requests c
 
 **What you get:**
 
-- 111 typed API operations
+- 112 typed API operations
 
 ## Setup
 
@@ -122,7 +124,7 @@ await tenant.kvcore.api.contacts.list({
 ```
 
 
-**Add a contact quietly: nobody is notified, and automated texts, emails and calls to them are switched off**
+**Add a contact quietly: nobody is notified, and the permissions for texts, emails and calls are switched off**
 
 ```ts
 const tenant = corsair.withTenant('acme');
@@ -130,7 +132,7 @@ await tenant.kvcore.api.contacts.create({
 	body: {
 		first_name: 'John',
 		last_name: 'Lead',
-		email: 'jlead@kvcore.com',
+		email: 'john@example.org',
 		cell_phone_1: 5555550100,
 		source: 'Open House',
 		assigned_agent_id: '12432',

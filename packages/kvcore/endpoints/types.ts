@@ -876,12 +876,23 @@ const notesCreateInput = z.strictObject({
 			.describe(
 				'Date to specify with the note. Default is the current date/time.',
 			),
-		title: z.string().optional().describe('The title of the note.'),
+		title: z
+			.string()
+			.min(1)
+			.refine(
+				(v) => !/#\S/.test(v),
+				'BoldTrail turns a #word in a note into a tag, which can start a campaign. Leave the # out, and add tags with contacts.addTags',
+			)
+			.describe('Title of the note. A # before a word is refused.')
+			.optional(),
 		details: z
 			.string()
-			.describe(
-				'The content/body of the note. The note body supports include hashtags that will automatically be parsed and added as a hashtag on the contact as well.',
-			),
+			.min(1)
+			.refine(
+				(v) => !/#\S/.test(v),
+				'BoldTrail turns a #word in a note into a tag, which can start a campaign. Leave the # out, and add tags with contacts.addTags',
+			)
+			.describe('The note itself. A # before a word is refused.'),
 		action_owner_user_id: identifier
 			.transform(String)
 			.describe(
@@ -899,12 +910,22 @@ const notesUpdateInput = z.strictObject({
 		date: stamp.describe(
 			'Date to specify with the note. Default is the current date/time.',
 		),
-		title: z.string().describe('The title of the note.'),
+		title: z
+			.string()
+			.min(1)
+			.refine(
+				(v) => !/#\S/.test(v),
+				'BoldTrail turns a #word in a note into a tag, which can start a campaign. Leave the # out, and add tags with contacts.addTags',
+			)
+			.describe('Title of the note. A # before a word is refused.'),
 		details: z
 			.string()
-			.describe(
-				'The content/body of the note. The note body supports include hashtags that will automatically be parsed and added as a hashtag on the contact as well.',
-			),
+			.min(1)
+			.refine(
+				(v) => !/#\S/.test(v),
+				'BoldTrail turns a #word in a note into a tag, which can start a campaign. Leave the # out, and add tags with contacts.addTags',
+			)
+			.describe('The note itself. A # before a word is refused.'),
 		action_owner_user_id: identifier
 			.transform(String)
 			.describe(
@@ -931,7 +952,7 @@ const callsLogInput = z.strictObject({
 	body: z.strictObject({
 		date: stamp
 			.optional()
-			.describe('Date the call occcured. Default is the current date/time.'),
+			.describe('Date the call took place. Default is the current date/time.'),
 		direction: z
 			.enum(['outbound', 'inbound'])
 			.describe(
@@ -963,12 +984,39 @@ const callsLogInput = z.strictObject({
 	child_account_id: childAccount,
 	child_user_external_id: childUser,
 });
+const callsLogUnansweredInput = z.strictObject({
+	contact_id: segment.describe('ID of the contact.'),
+	body: z.strictObject({
+		date: stamp
+			.optional()
+			.describe('Date the call took place. Default is the current date/time.'),
+		result: z
+			.union([z.literal(1), z.literal(2)])
+			.describe('1 bad number, 2 not home.'),
+		recording_url: z
+			.string()
+			.optional()
+			.describe('The URL to the call recording audio file.'),
+		action_owner_user_id: identifier
+			.transform(String)
+			.describe(
+				'Whose action it is. Only company admins can set it: for others BoldTrail uses the owner of the token.',
+			)
+			.optional(),
+		notes: z
+			.string()
+			.optional()
+			.describe('Notes about the call that was made.'),
+	}),
+	child_account_id: childAccount,
+	child_user_external_id: childUser,
+});
 const callsUpdateInput = z.strictObject({
 	contact_id: segment.describe('ID of the contact.'),
 	action_id: segment.describe('ID of the action to update.'),
 	body: z.strictObject({
 		date: stamp.describe(
-			'Date the call occcured. Default is the current date/time.',
+			'Date the call took place. Default is the current date/time.',
 		),
 		direction: z
 			.enum(['outbound', 'inbound'])
@@ -2818,6 +2866,7 @@ export const kvcoreEndpointInputSchemas: {
 	'calls.list': typeof callsListInput;
 	'calls.get': typeof callsGetInput;
 	'calls.log': typeof callsLogInput;
+	'calls.logUnanswered': typeof callsLogUnansweredInput;
 	'calls.update': typeof callsUpdateInput;
 	'searchAlerts.list': typeof searchAlertsListInput;
 	'searchAlerts.listResults': typeof searchAlertsListResultsInput;
@@ -2930,6 +2979,7 @@ export const kvcoreEndpointInputSchemas: {
 	'calls.list': callsListInput,
 	'calls.get': callsGetInput,
 	'calls.log': callsLogInput,
+	'calls.logUnanswered': callsLogUnansweredInput,
 	'calls.update': callsUpdateInput,
 	'searchAlerts.list': searchAlertsListInput,
 	'searchAlerts.listResults': searchAlertsListResultsInput,
@@ -3412,7 +3462,7 @@ const callsListOutput = z.array(
 		date: z.string().nullish(),
 		action_owner_user_id: reference.nullish(),
 		direction: z.string().nullish(),
-		result: z.string().nullish(),
+		result: numeric.nullish(),
 		recording_url: z.string().nullish(),
 		notes: z.string().nullish(),
 	}),
@@ -3422,7 +3472,7 @@ const callsGetOutput = z.looseObject({
 	date: z.string().nullish(),
 	action_owner_user_id: reference.nullish(),
 	direction: z.string().nullish(),
-	result: z.string().nullish(),
+	result: numeric.nullish(),
 	recording_url: z.string().nullish(),
 	notes: z.string().nullish(),
 });
@@ -3431,7 +3481,16 @@ const callsLogOutput = z.looseObject({
 	date: z.string().nullish(),
 	action_owner_user_id: reference.nullish(),
 	direction: z.string().nullish(),
-	result: z.string().nullish(),
+	result: numeric.nullish(),
+	recording_url: z.string().nullish(),
+	notes: z.string().nullish(),
+});
+const callsLogUnansweredOutput = z.looseObject({
+	action_id: reference.nullish(),
+	date: z.string().nullish(),
+	action_owner_user_id: reference.nullish(),
+	direction: z.string().nullish(),
+	result: numeric.nullish(),
 	recording_url: z.string().nullish(),
 	notes: z.string().nullish(),
 });
@@ -3440,7 +3499,7 @@ const callsUpdateOutput = z.looseObject({
 	date: z.string().nullish(),
 	action_owner_user_id: reference.nullish(),
 	direction: z.string().nullish(),
-	result: z.string().nullish(),
+	result: numeric.nullish(),
 	recording_url: z.string().nullish(),
 	notes: z.string().nullish(),
 });
@@ -3496,7 +3555,7 @@ const listingsListOutput = z.looseObject({
 			address: z.string().nullish(),
 			city: z.string().nullish(),
 			state: z.string().nullish(),
-			zip: z.string().nullish(),
+			zip: numeric.nullish(),
 			county: z.json().nullish(),
 			area: z.json().nullish(),
 			neighborhood: z.json().nullish(),
@@ -3579,7 +3638,7 @@ const listingsGetOutput = z.looseObject({
 	address: z.string().nullish(),
 	city: z.string().nullish(),
 	state: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	county: z.json().nullish(),
 	area: z.json().nullish(),
 	neighborhood: z.json().nullish(),
@@ -3653,16 +3712,16 @@ const listingsCreateOutput = z.looseObject({
 	address: z.string().nullish(),
 	city: z.string().nullish(),
 	state: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	county: z.json().nullish(),
 	area: z.json().nullish(),
 	neighborhood: z.json().nullish(),
 	acerage: z.json().nullish(),
 	footage: z.json().nullish(),
-	price: z.string().nullish(),
+	price: numeric.nullish(),
 	taxes: z.json().nullish(),
 	yearbuilt: z.json().nullish(),
-	listingdate: z.string().nullish(),
+	listingdate: numeric.nullish(),
 	lat: z.json().nullish(),
 	long: z.json().nullish(),
 	walkscore: z.json().nullish(),
@@ -3723,8 +3782,8 @@ const listingsUpdateOutput = z.looseObject({
 	address: z.string().nullish(),
 	city: z.string().nullish(),
 	state: z.string().nullish(),
-	zip: z.string().nullish(),
-	listingdate: z.string().nullish(),
+	zip: numeric.nullish(),
+	listingdate: numeric.nullish(),
 	photos: z
 		.array(
 			z.looseObject({
@@ -3802,7 +3861,7 @@ const officesGetOutput = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	phone: numeric.nullish(),
-	status: z.string().nullish(),
+	status: numeric.nullish(),
 	tagline: z.string().nullish(),
 	fax: numeric.nullish(),
 	lat: numeric.nullish(),
@@ -3813,7 +3872,7 @@ const officesGetOutput = z.looseObject({
 	city: z.string().nullish(),
 	state: z.string().nullish(),
 	address: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	location: z.json().nullish(),
 	mls_id: reference.nullish(),
 	about: z.string().nullish(),
@@ -3821,7 +3880,7 @@ const officesGetOutput = z.looseObject({
 	division: z.json().nullish(),
 	external_vendor_id: reference.nullish(),
 	organization_name: z.json().nullish(),
-	show_user_on_site: z.string().nullish(),
+	show_user_on_site: numeric.nullish(),
 	docusign_office_id: reference.nullish(),
 	about_alt_french: z.json().nullish(),
 });
@@ -3830,7 +3889,7 @@ const officesCreateOutput = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	phone: numeric.nullish(),
-	status: z.string().nullish(),
+	status: numeric.nullish(),
 	tagline: z.string().nullish(),
 	fax: numeric.nullish(),
 	lat: numeric.nullish(),
@@ -3841,7 +3900,7 @@ const officesCreateOutput = z.looseObject({
 	city: z.string().nullish(),
 	state: z.string().nullish(),
 	address: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	location: z.json().nullish(),
 	mls_id: reference.nullish(),
 	about: z.string().nullish(),
@@ -3849,7 +3908,7 @@ const officesCreateOutput = z.looseObject({
 	division: z.json().nullish(),
 	external_vendor_id: reference.nullish(),
 	organization_name: z.json().nullish(),
-	show_user_on_site: z.string().nullish(),
+	show_user_on_site: numeric.nullish(),
 	docusign_office_id: reference.nullish(),
 	about_alt_french: z.json().nullish(),
 });
@@ -3858,7 +3917,7 @@ const officesUpdateOutput = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	phone: numeric.nullish(),
-	status: z.string().nullish(),
+	status: numeric.nullish(),
 	tagline: z.string().nullish(),
 	fax: numeric.nullish(),
 	lat: numeric.nullish(),
@@ -3869,7 +3928,7 @@ const officesUpdateOutput = z.looseObject({
 	city: z.string().nullish(),
 	state: z.string().nullish(),
 	address: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	location: z.json().nullish(),
 	mls_id: reference.nullish(),
 	about: z.string().nullish(),
@@ -3877,7 +3936,7 @@ const officesUpdateOutput = z.looseObject({
 	division: z.json().nullish(),
 	external_vendor_id: reference.nullish(),
 	organization_name: z.json().nullish(),
-	show_user_on_site: z.string().nullish(),
+	show_user_on_site: numeric.nullish(),
 	docusign_office_id: reference.nullish(),
 	about_alt_french: z.json().nullish(),
 });
@@ -3898,7 +3957,7 @@ const teamsGetOutput = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	phone: numeric.nullish(),
-	status: z.string().nullish(),
+	status: numeric.nullish(),
 	tagline: z.string().nullish(),
 	fax: numeric.nullish(),
 	lat: numeric.nullish(),
@@ -3909,7 +3968,7 @@ const teamsGetOutput = z.looseObject({
 	city: z.string().nullish(),
 	state: z.string().nullish(),
 	address: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	location: z.json().nullish(),
 	mls_id: reference.nullish(),
 	about: z.string().nullish(),
@@ -3938,7 +3997,7 @@ const teamsCreateOutput = z.looseObject({
 	city: z.string().nullish(),
 	state: z.string().nullish(),
 	address: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	location: z.json().nullish(),
 	mls_id: reference.nullish(),
 	about: z.string().nullish(),
@@ -3956,7 +4015,7 @@ const teamsUpdateOutput = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	phone: numeric.nullish(),
-	status: z.string().nullish(),
+	status: numeric.nullish(),
 	tagline: z.string().nullish(),
 	fax: numeric.nullish(),
 	lat: numeric.nullish(),
@@ -3967,7 +4026,7 @@ const teamsUpdateOutput = z.looseObject({
 	city: z.string().nullish(),
 	state: z.string().nullish(),
 	address: z.string().nullish(),
-	zip: z.string().nullish(),
+	zip: numeric.nullish(),
 	location: z.json().nullish(),
 	mls_id: reference.nullish(),
 	about: z.string().nullish(),
@@ -4355,7 +4414,7 @@ const transactionsListOutput = z.array(
 		side: z.string().nullish(),
 		status: z.string().nullish(),
 		agent_id: reference.nullish(),
-		listing_price: z.string().nullish(),
+		listing_price: numeric.nullish(),
 		closing_date: z.string().nullish(),
 	}),
 );
@@ -4365,7 +4424,7 @@ const transactionsGetOutput = z.looseObject({
 	side: z.string().nullish(),
 	status: z.string().nullish(),
 	agent_id: reference.nullish(),
-	listing_price: z.string().nullish(),
+	listing_price: numeric.nullish(),
 	closing_date: z.string().nullish(),
 });
 const transactionsCreateOutput = openReply;
@@ -4452,7 +4511,7 @@ const superAccountListUsersOutput = z.looseObject({
 	data: z.array(
 		z.looseObject({
 			external_id: reference.nullish(),
-			external_id_2: z.string().nullish(),
+			external_id_2: numeric.nullish(),
 			id: reference.nullish(),
 			account_id: reference.nullish(),
 			email: z.string().nullish(),
@@ -4525,6 +4584,7 @@ export const kvcoreEndpointOutputSchemas: {
 	'calls.list': typeof callsListOutput;
 	'calls.get': typeof callsGetOutput;
 	'calls.log': typeof callsLogOutput;
+	'calls.logUnanswered': typeof callsLogUnansweredOutput;
 	'calls.update': typeof callsUpdateOutput;
 	'searchAlerts.list': typeof searchAlertsListOutput;
 	'searchAlerts.listResults': typeof searchAlertsListResultsOutput;
@@ -4637,6 +4697,7 @@ export const kvcoreEndpointOutputSchemas: {
 	'calls.list': callsListOutput,
 	'calls.get': callsGetOutput,
 	'calls.log': callsLogOutput,
+	'calls.logUnanswered': callsLogUnansweredOutput,
 	'calls.update': callsUpdateOutput,
 	'searchAlerts.list': searchAlertsListOutput,
 	'searchAlerts.listResults': searchAlertsListResultsOutput,

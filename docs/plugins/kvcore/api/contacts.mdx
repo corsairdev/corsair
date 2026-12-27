@@ -13,9 +13,9 @@ Part of the [BoldTrail (kvCORE) API reference](/plugins/kvcore/api), which lists
 
 `contacts.addTags`
 
-Add tags to a contact. The other tags stay, and a tag that is new to BoldTrail is created. The account's own campaigns may then message the contact.
+Add tags to a contact. This can start a campaign that sends them texts and emails. A tag can also start listing alerts by email. The other tags stay, and a tag that is new to BoldTrail is created.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.kvcore.api.contacts.addTags({
@@ -129,7 +129,7 @@ await corsair.kvcore.api.contacts.askQuestion({
 
 `contacts.create`
 
-Add a contact quietly: nobody is notified, and automated texts, emails and calls to them are switched off. Without assigned_agent_id the lead routing rules choose an agent. BoldTrail allows duplicates, so look with contacts.list first. It can take 30 seconds before notes can be added. The account's own campaigns may then message the contact. Use contacts.createLead when the contact agreed to messages or the agent should hear about it.
+Add a contact quietly: nobody is notified, and the permissions for texts, emails and calls are switched off. With all three switched off, BoldTrail sends them nothing. Without assigned_agent_id the lead routing rules choose an agent. BoldTrail allows duplicates, so look with contacts.list first. It can take 30 seconds before notes can be added. Use contacts.createLead when the contact agreed to messages or the agent should hear about it.
 
 **Risk:** `write`
 
@@ -138,7 +138,7 @@ await corsair.kvcore.api.contacts.create({
 	body: {
 		first_name: 'John',
 		last_name: 'Lead',
-		email: 'jlead@kvcore.com',
+		email: 'john@example.org',
 		cell_phone_1: 5555550100,
 		source: 'Open House',
 		assigned_agent_id: '12432',
@@ -268,7 +268,7 @@ await corsair.kvcore.api.contacts.createLead({
 	body: {
 		first_name: 'John',
 		last_name: 'Lead',
-		email: 'jlead@kvcore.com',
+		email: 'john@example.org',
 		entity_owner_id: 129,
 		text_on: 0,
 		email_optin: 1,
@@ -754,9 +754,9 @@ await corsair.kvcore.api.contacts.listTags({ contact_id: '123' });
 
 `contacts.recordListingView`
 
-Record that a contact looked at a listing, or saved it. The account's own campaigns may then message the contact.
+Record that a contact looked at a listing, or saved it. BoldTrail texts or emails contacts by itself when they save a listing or look at one several times, and does not say whether a view added through the API counts.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.kvcore.api.contacts.recordListingView({
@@ -807,9 +807,9 @@ await corsair.kvcore.api.contacts.recordListingView({
 
 `contacts.removeTags`
 
-Take tags off a contact. The tags themselves stay in BoldTrail, and a locked tag needs an admin. An error says so when a tag is still there afterwards. The account's own campaigns may then message the contact.
+Take tags off a contact. This can start a campaign that sends them texts and emails. Campaigns can wait for a tag to be gone. The tags themselves stay in BoldTrail, and a locked tag needs an admin. An error says so when a tag is still there afterwards.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.kvcore.api.contacts.removeTags({
@@ -1065,7 +1065,7 @@ await corsair.kvcore.api.contacts.sendText({
 
 `contacts.update`
 
-Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.
+Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. It stops when the contact has no agent, because BoldTrail then gives the contact to one by its lead routing rules: name the agent with contacts.updateSettings first. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.
 
 **Risk:** `write`
 
@@ -1183,7 +1183,7 @@ await corsair.kvcore.api.contacts.update({
 
 `contacts.updateSettings`
 
-Change the status, agent, privacy or message permissions of a contact. A new status can start or stop campaigns that message them, and a permission set to 1 lets BoldTrail send them automated messages. Status 6 archives the contact. An agent can only be set while there is none. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.
+Change the status, agent, privacy or message permissions of a contact. A new status can start or stop campaigns that message them, and a permission set to 1 lets BoldTrail send them automated messages. Status 6 archives the contact. An agent can only be set while there is none. A contact without an agent gets one by the lead routing rules of the account unless you name one here. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.
 
 **Risk:** `destructive`
 

@@ -23,11 +23,17 @@ overviewNote: 'Make the token in BoldTrail: open Lead Engine, then Lead Dropbox,
 
 
   **Consent.** BoldTrail switches automated texts on for a contact when a request says nothing about them. `contacts.create` therefore switches texts, emails and calls off,
-  and `contacts.createLead` asks you to say what the contact agreed to. When a contact is changed, the plugin reads it first and sends the saved permissions along.
+  and `contacts.createLead` asks you to say what the contact agreed to. When a contact is changed, the plugin reads it first and sends the saved permissions along. After each
+  of these it compares the permissions in the reply with what was asked for, and gives an error when they differ.
 
 
-  Campaigns that you set up in BoldTrail can message a contact when a contact, tag, note or status is added. Operations that send something themselves, change who has access
-  or change what the website shows are marked as destructive.
+  **Campaigns.** The account''s own campaigns can text or email a contact when a tag is added or removed, or when the status changes, and a logged call can change the status.
+  BoldTrail also messages people who save a listing. The operations that can set this off are marked as destructive, like those that send something themselves, change who has
+  access or change what the website shows. `notes.create` refuses a `#word`, because BoldTrail makes a tag of it.
+
+
+  **Agents.** BoldTrail gives a contact without an agent to one by the lead routing rules of the account, also when only a phone number changes. `contacts.update` therefore
+  stops for such a contact: name the agent with `contacts.updateSettings` first.
 
 
   BoldTrail writes times in UTC. Phone numbers are numbers without spaces or signs.
@@ -53,12 +59,12 @@ examples:
       page: 1
   write:
     path: contacts.create
-    title: 'Add a contact quietly: nobody is notified, and automated texts, emails and calls to them are switched off'
+    title: 'Add a contact quietly: nobody is notified, and the permissions for texts, emails and calls are switched off'
     args:
       body:
         first_name: John
         last_name: Lead
-        email: jlead@kvcore.com
+        email: john@example.org
         cell_phone_1: 5555550100
         source: Open House
         assigned_agent_id: '12432'
@@ -82,7 +88,7 @@ apiExamples:
       body:
         first_name: John
         last_name: Lead
-        email: jlead@kvcore.com
+        email: john@example.org
         cell_phone_1: 5555550100
         source: Open House
         assigned_agent_id: '12432'
@@ -91,7 +97,7 @@ apiExamples:
       body:
         first_name: John
         last_name: Lead
-        email: jlead@kvcore.com
+        email: john@example.org
         entity_owner_id: 129
         text_on: 0
         email_optin: 1
@@ -200,6 +206,12 @@ apiExamples:
       body:
         direction: outbound
         result: 3
+  calls.logUnanswered:
+    args:
+      contact_id: '123'
+      body:
+        result: 2
+        notes: No answer, try again on Friday
   calls.update:
     args:
       contact_id: '123'
@@ -375,7 +387,7 @@ apiExamples:
         status: 1
         company_admin: 0
         visibility: 1
-        email: newuser@kvcore.com
+        email: new.agent@example.org
         first_name: John
         last_name: Doe
   users.updateProfile:
@@ -387,7 +399,7 @@ apiExamples:
     args:
       user_id: '456'
       body:
-        email: updated@email.com
+        email: agent@example.org
   users.delete:
     args:
       user_id: '456'
