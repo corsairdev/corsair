@@ -37,6 +37,7 @@ const REASONS: [RegExp, string][] = [
 	[/instance id is required/i, 'Ortto does not know this address'],
 ];
 
+// A failed reply has passed no schema, so its body can be anything.
 function problem(status: number, body: unknown): Problem {
 	const { error } = Object(body);
 	const words = typeof error === 'string' ? error : '';
@@ -48,24 +49,46 @@ function problem(status: number, body: unknown): Problem {
 	};
 }
 
-/** Ortto takes a file as base64 with its name and type, at most 1 MB once encoded. */
-async function attached(asset: Loose | undefined) {
-	if (!asset?.attachments) return asset;
-	const attachments = await Promise.all(
+const KB = 1024;
+/** Ortto takes 1 MB for a file and 6 MB for a request, both as base64, which is a third longer than the file. */
+const ONE_FILE = 750 * KB;
+const ALL_FILES = 4 * KB * KB;
+
+/** Turns the attachments of an email, and of the people who get another one, into what Ortto takes. */
+async function attached({
+	asset,
+	emails,
+	...args
+}: Loose & { asset: Loose; emails: { asset?: Loose }[] }) {
+	let left = ALL_FILES;
+	const ready = async (one: Loose) => {
+		if (!one.attachments) return one;
+		const attachments: Loose[] = [];
+		// One after the other, so no more than one file too many is ever held.
 		// The input schema of an attachment is FileInputSchema.
-		(asset.attachments as FileInput[]).map(async (input) => {
+		for (const input of one.attachments as FileInput[]) {
 			const { bytes, contentType, file } = await resolveFileInput(input, {
-				maxBytes: 750 * 1024,
+				maxBytes: ONE_FILE,
 				httpsOnly: true,
 			});
-			return {
+			left -= bytes.length;
+			if (left < 0)
+				throw new Error(
+					'Ortto messages.sendEmail: the attachments are more than 4 MB together. Nothing was sent.',
+				);
+			attachments.push({
 				filename: file.name,
 				content_type: contentType,
 				content: Buffer.from(bytes).toString('base64'),
-			};
-		}),
-	);
-	return { ...asset, attachments };
+			});
+		}
+		return { ...one, attachments };
+	};
+	const first = await ready(asset);
+	const people: Loose[] = [];
+	for (const one of emails)
+		people.push(one.asset ? { ...one, asset: await ready(one.asset) } : one);
+	return { ...args, asset: first, emails: people };
 }
 
 /** Sends one operation with an API key. */
@@ -81,22 +104,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		headers: { 'X-Api-Key': key },
 		secrets: [key],
 	};
-	let sent = args;
-	if (id === 'messages.sendEmail') {
-		// The input schema makes both of these objects.
-		const { asset, emails } = args as {
-			asset: Loose;
-			emails: { asset?: Loose }[];
-		};
-		sent = {
-			...args,
-			asset: await attached(asset),
-			emails: await Promise.all(
-				emails.map(async (one) =>
-					one.asset ? { ...one, asset: await attached(one.asset) } : one,
-				),
-			),
-		};
-	}
+	// The input schema makes both of these objects.
+	const sent =
+		id === 'messages.sendEmail'
+			? await attached(args as Parameters<typeof attached>[0])
+			: args;
 	return run(id, routes[id], target, sent, problem);
 }

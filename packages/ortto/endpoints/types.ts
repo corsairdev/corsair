@@ -47,6 +47,7 @@ const place = z
 	})
 	.nullable();
 const names = z.array(z.string().min(1)).min(1);
+// What a field holds depends on its type, and only whether it is there counts here.
 type Row = {
 	fields: Record<string, unknown>;
 	tags?: string[];
@@ -56,7 +57,10 @@ type Row = {
 const found = (rows: readonly Row[], by: readonly string[]) =>
 	rows.every((row) => by.some((name) => (row.fields[name] ?? '') !== ''));
 const tidy = (rows: readonly Row[]) =>
-	rows.every((row) => !row.tags?.some((tag) => row.unset_tags?.includes(tag)));
+	rows.every((row) => {
+		const off = new Set(row.unset_tags);
+		return !row.tags?.some((tag) => off.has(tag));
+	});
 
 const contact = z.looseObject({
 	id: text,
@@ -1257,7 +1261,9 @@ export const orttoEndpointInputSchemas = {
 						.min(1)
 						.max(5)
 						.optional()
-						.describe('Up to 5 files, each at most 750 KB.'),
+						.describe(
+							'Up to 5 files, each at most 750 KB, and 4 MB for the whole call.',
+						),
 				})
 				.describe(
 					'The email: campaign_id, asset_id, or from_email, subject and html_body.',
@@ -1339,7 +1345,9 @@ export const orttoEndpointInputSchemas = {
 									.min(1)
 									.max(5)
 									.optional()
-									.describe('Up to 5 files, each at most 750 KB.'),
+									.describe(
+										'Up to 5 files, each at most 750 KB, and 4 MB for the whole call.',
+									),
 							})
 							.optional()
 							.describe('What is different for this person.'),

@@ -241,6 +241,20 @@ test('attachments go out in the form Ortto takes', async () => {
 			asset: { campaign_id: 'c1', attachments: [large] },
 		}),
 	).rejects.toThrow();
+	// Six files of 700 KB are more than a request can hold, wherever they stand.
+	const big = { ...file, base64: Buffer.alloc(700 * 1024).toString('base64') };
+	const two = { campaign_id: 'c1', attachments: [big, big] };
+	const many = {
+		...email,
+		asset: two,
+		emails: [
+			{ ...ana, asset: two },
+			{ ...ana, asset: two },
+		],
+	};
+	expect(await words(api.messages.sendEmail(many))).toContain(
+		'more than 4 MB together. Nothing was sent.',
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
