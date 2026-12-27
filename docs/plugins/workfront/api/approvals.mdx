@@ -1,0 +1,114 @@
+---
+title: "Adobe Workfront API: Approvals"
+sidebarTitle: "Approvals"
+description: "Adobe Workfront API reference for Approvals: 2 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`approvals.list`
+
+List approvals that wait, for everybody. &#123;"approverID":"..."&#125; narrows it down to a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.approvals.list({
+	fields: ['projectID', 'taskID', 'opTaskID', 'approverID', 'entryDate'],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`approvals.listMine`
+
+List what waits for your approval. objectType narrows it down.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.approvals.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectType` | `PROJ \| TASK \| OPTASK \| DOCU \| TSHET \| ACSREQ` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

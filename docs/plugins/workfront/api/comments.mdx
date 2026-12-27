@@ -1,0 +1,355 @@
+---
+title: "Adobe Workfront API: Comments"
+sidebarTitle: "Comments"
+description: "Adobe Workfront API reference for Comments: 7 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create a comment. People who follow the record see it, and Workfront can email them.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.comments.create({
+	body: { noteText: 'The brief is ready.', noteObjCode: 'TASK', objID: '4c78821c0000d6fa8d5e52f07a1d54d0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  noteText: string,
+  noteObjCode: PROJ | TASK | OPTASK | PORT | PRGM | TMPL | DOCU | USER | TSHET | ITRN,
+  objID: string,
+  parentNoteID?: string | null,
+  isPrivate?: boolean,
+  subject?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.comments.delete({ comment_id: 'example-comment-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Delete it although other records hang on it, and those too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Read one comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.comments.get({
+	comment_id: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## like
+
+`comments.like`
+
+Like a comment, in your name.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.comments.like({ comment_id: 'example-comment-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Find comments and updates on projects, tasks, issues and other records. For one record: &#123;"objID":"...","noteObjCode":"TASK"&#125;, with fields noteText, owner:name and entryDate.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.comments.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlike
+
+`comments.unlike`
+
+Take back your like of a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.comments.unlike({ comment_id: 'example-comment-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Change a comment. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.comments.update({
+	comment_id: 'example-comment-id',
+	body: { noteText: 'The brief is ready for review.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  noteText?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

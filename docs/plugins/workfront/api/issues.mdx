@@ -1,0 +1,919 @@
+---
+title: "Adobe Workfront API: Issues"
+sidebarTitle: "Issues"
+description: "Adobe Workfront API reference for Issues: 21 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptWork
+
+`issues.acceptWork`
+
+Say that you work on an issue, in your name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.acceptWork({ issue_id: 'example-issue-id', status: 'INP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `status` | `string` | No | The status it gets, such as INP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## approve
+
+`issues.approve`
+
+Approve the step of an issue that waits for you, in your name. The next people are asked, or its status changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.approve({ issue_id: 'example-issue-id', auditNote: 'Looks good' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `auditNote` | `string` | No | A comment for the others. |
+| `sendNoteAsEmail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## assign
+
+`issues.assign`
+
+Assign an issue to people, job roles or a team. It can replace the assignments it has, and Workfront tells the people. assignments.create adds one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.assign({
+	issue_id: 'example-issue-id',
+	userIDs: ['4c78821c0000d6fa8d5e52f07a1d54d1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `userIDs` | `string[]` | No | — |
+| `roleIDs` | `string[]` | No | — |
+| `teamID` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## convertToProject
+
+`issues.convertToProject`
+
+Turn an issue into a project, with a template if you name one. The issue itself can be deleted by this, and an approval on it is removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.convertToProject({
+	issue_id: 'example-issue-id',
+	project: { name: 'New logo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `project` | `object` | Yes | — |
+| `copyCategories` | `boolean` | No | Take the custom forms along. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  name: string,
+  templateID?: string,
+  ownerID?: string,
+  groupID?: string,
+  portfolioID?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## convertToTask
+
+`issues.convertToTask`
+
+Turn an issue into a task. The issue itself can be deleted by this, and an approval on it is removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.convertToTask({
+	issue_id: 'example-issue-id',
+	task: { name: 'Sharpen the logo', projectID: '4c78821c0000d6fa8d5e52f07a1d54d1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `task` | `object` | Yes | — |
+| `copyCategories` | `boolean` | No | Take the custom forms along. |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  name: string,
+  projectID: string,
+  parentID?: string,
+  assignedToID?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## copy
+
+`issues.copy`
+
+Copy an issue, to another project if you name one.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.issues.copy({ opTaskID: '4c78821c0000d6fa8d5e52f07a1d54d0', name: 'Logo is blurred on tablets', options: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opTaskID` | `string` | Yes | The issue to copy. |
+| `name` | `string` | No | — |
+| `projectID` | `string` | No | — |
+| `options` | `number` | No | What to leave out, added up: 2 assignments, 4 progress, 128 documents, 65536 comments, 524288 permissions, 1048576 custom fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## count
+
+`issues.count`
+
+Count issues and requests that match, without reading them.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.issues.count({
+	filters: { status: 'CUR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`issues.create`
+
+Create an issue. In a request queue it is a request: queueTopicID then sends it to the right people.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.issues.create({
+	body: { name: 'Logo is blurred on phones', projectID: '4c78821c0000d6fa8d5e52f07a1d54d0', priority: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  status?: string,
+  priority?: number,
+  severity?: number,
+  condition?: number,
+  opTaskType?: string,
+  projectID: string,
+  queueTopicID?: string | null,
+  plannedStartDate?: string | null,
+  plannedCompletionDate?: string | null,
+  assignedToID?: string | null,
+  teamID?: string | null,
+  roleID?: string | null,
+  ownerID?: string | null,
+  sourceTaskID?: string | null,
+  categoryID?: string | null,
+  approvalProcessID?: string | null,
+  workRequired?: number | null,
+  storyPoints?: number | null,
+  iterationID?: string | null,
+  commitDate?: string | null,
+  extRefID?: string | null,
+  custom?: Record<string, string | number | boolean | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`issues.delete`
+
+Delete an issue. With hours logged on it, a setting of your admin has to allow it. An admin can restore it from the recycle bin for 30 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.delete({ issue_id: 'example-issue-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Delete it although other records hang on it, and those too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`issues.get`
+
+Read one issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.issues.get({
+	issue_id: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`issues.list`
+
+Find issues and requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.issues.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markDone
+
+`issues.markDone`
+
+Mark your part of an issue as done, in your name. When everybody is done its status becomes complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.markDone({ issue_id: 'example-issue-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `status` | `string` | No | The status it gets, such as CPL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## markNotDone
+
+`issues.markNotDone`
+
+Take back that a part of an issue is done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.markNotDone({ issue_id: 'example-issue-id', assignmentID: '4c78821c0000d6fa8d5e52f07a1d54d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `assignmentID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## move
+
+`issues.move`
+
+Move an issue to another project. Its queue and status can change there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.move({ issue_id: 'example-issue-id', projectID: '4c78821c0000d6fa8d5e52f07a1d54d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `projectID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## recallApproval
+
+`issues.recallApproval`
+
+Take back a request for approval of an issue. Its status goes back to the one before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.recallApproval({ issue_id: 'example-issue-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## reject
+
+`issues.reject`
+
+Reject an issue that waits for you, in your name. Its status goes back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.reject({ issue_id: 'example-issue-id', auditNote: 'The budget is missing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `auditNote` | `string` | No | A comment for the others. |
+| `sendNoteAsEmail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## replyToAssignment
+
+`issues.replyToAssignment`
+
+Answer an assignment with a note and the day you can finish, in your name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.replyToAssignment({ issue_id: 'example-issue-id', noteText: 'I can start on Monday', commitDate: '2027-02-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `noteText` | `string` | Yes | — |
+| `commitDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## share
+
+`issues.share`
+
+Give somebody access to an issue. Everybody else keeps theirs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.share({
+	issue_id: 'example-issue-id',
+	accessorID: '4c78821c0000d6fa8d5e52f07a1d54d1',
+	accessorObjCode: 'USER',
+	coreAction: 'VIEW',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `accessorID` | `string` | Yes | The person, team, group, role or company. |
+| `accessorObjCode` | `USER \| TEAMOB \| GROUP \| ROLE \| CMPY` | Yes | What accessorID is: USER, TEAMOB for a team, GROUP, ROLE for a job role, CMPY for a company. |
+| `coreAction` | `VIEW \| LIMITED_EDIT \| EDIT \| DELETE` | Yes | VIEW to look, LIMITED_EDIT to contribute, EDIT to manage, DELETE to manage and delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassign
+
+`issues.unassign`
+
+Take a person off an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.unassign({ issue_id: 'example-issue-id', userID: '4c78821c0000d6fa8d5e52f07a1d54d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `userID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## unshare
+
+`issues.unshare`
+
+Take the access to an issue from somebody. Access they have through a record above it stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.unshare({ issue_id: 'example-issue-id', accessorID: '4c78821c0000d6fa8d5e52f07a1d54d1', accessorObjCode: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `accessorID` | `string` | Yes | The person, team, group, role or company. |
+| `accessorObjCode` | `USER \| TEAMOB \| GROUP \| ROLE \| CMPY` | Yes | What accessorID is: USER, TEAMOB for a team, GROUP, ROLE for a job role, CMPY for a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`issues.update`
+
+Change an issue. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.issues.update({
+	issue_id: 'example-issue-id',
+	body: { status: 'INP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  status?: string,
+  priority?: number,
+  severity?: number,
+  condition?: number,
+  opTaskType?: string,
+  queueTopicID?: string | null,
+  plannedStartDate?: string | null,
+  plannedCompletionDate?: string | null,
+  assignedToID?: string | null,
+  teamID?: string | null,
+  roleID?: string | null,
+  ownerID?: string | null,
+  categoryID?: string | null,
+  approvalProcessID?: string | null,
+  workRequired?: number | null,
+  storyPoints?: number | null,
+  iterationID?: string | null,
+  commitDate?: string | null,
+  extRefID?: string | null,
+  statusUpdate?: string | null,
+  custom?: Record<string, string | number | boolean | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

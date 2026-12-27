@@ -1,0 +1,410 @@
+---
+title: "Adobe Workfront API: Expenses"
+sidebarTitle: "Expenses"
+description: "Adobe Workfront API reference for Expenses: 7 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenses.create`
+
+Create an expense. It counts for the costs of the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.expenses.create({
+	body: {
+		expenseTypeID: '4c78821c0000d6fa8d5e52f07a1d54d1',
+		projectID: '4c78821c0000d6fa8d5e52f07a1d54d0',
+		description: 'Posters',
+		plannedAmount: 250,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  expenseTypeID: string,
+  projectID?: string | null,
+  taskID?: string | null,
+  plannedAmount?: number | null,
+  actualAmount?: number | null,
+  plannedDate?: string | null,
+  effectiveDate?: string | null,
+  isBillable?: boolean,
+  isReimbursable?: boolean,
+  categoryID?: string | null,
+  custom?: Record<string, string | number | boolean | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete an expense. The costs of the project change. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.expenses.delete({ expense_id: 'example-expense-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Delete it although other records hang on it, and those too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`expenses.get`
+
+Read one expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.expenses.get({
+	expense_id: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+Find expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.expenses.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`expenses.listTypes`
+
+List the types of expense with their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.expenses.listTypes({ limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summarize
+
+`expenses.summarize`
+
+Add up expenses in groups, without reading each one.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.expenses.summarize({
+	group_by: ['expenseType:name'],
+	sum: ['actualAmount'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `group_by` | `string[]` | Yes | Fields to group by, from the outside in, such as expenseType:name. |
+| `sum` | `string[]` | Yes | Number fields to add up, such as actualAmount. |
+| `rollup` | `boolean` | No | Also give a total for each level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+Change an expense. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.expenses.update({
+	expense_id: 'example-expense-id',
+	body: { actualAmount: 240 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  expenseTypeID?: string | null,
+  plannedAmount?: number | null,
+  actualAmount?: number | null,
+  plannedDate?: string | null,
+  effectiveDate?: string | null,
+  isBillable?: boolean,
+  isReimbursable?: boolean,
+  categoryID?: string | null,
+  custom?: Record<string, string | number | boolean | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

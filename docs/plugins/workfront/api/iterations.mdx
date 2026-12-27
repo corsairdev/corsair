@@ -1,0 +1,380 @@
+---
+title: "Adobe Workfront API: Iterations"
+sidebarTitle: "Iterations"
+description: "Adobe Workfront API reference for Iterations: 7 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addIssues
+
+`iterations.addIssues`
+
+Move issues into an iteration of a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.iterations.addIssues({
+	iterationID: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	teamID: '4c78821c0000d6fa8d5e52f07a1d54d1',
+	issueIDs: ['4c78821c0000d6fa8d5e52f07a1d54d1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iterationID` | `string` | Yes | — |
+| `teamID` | `string` | Yes | — |
+| `issueIDs` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## addStories
+
+`iterations.addStories`
+
+Move tasks into an iteration of a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.iterations.addStories({
+	iterationID: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	teamID: '4c78821c0000d6fa8d5e52f07a1d54d1',
+	storyIDs: ['4c78821c0000d6fa8d5e52f07a1d54d1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iterationID` | `string` | Yes | — |
+| `teamID` | `string` | Yes | — |
+| `storyIDs` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## create
+
+`iterations.create`
+
+Create an iteration.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.iterations.create({
+	body: {
+		name: 'Sprint 4',
+		teamID: '4c78821c0000d6fa8d5e52f07a1d54d0',
+		startDate: '2027-02-01',
+		endDate: '2027-02-12',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  goal?: string | null,
+  teamID: string,
+  startDate: string,
+  endDate: string,
+  capacity?: number | null,
+  focusFactor?: number | null,
+  status?: NEW | INP | CPL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`iterations.delete`
+
+Delete an iteration. Its stories go back to the backlog. The tasks and issues stay on their projects. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.iterations.delete({ iteration_id: 'example-iteration-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iteration_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Delete it although other records hang on it, and those too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`iterations.get`
+
+Read one iteration.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.iterations.get({
+	iteration_id: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iteration_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`iterations.list`
+
+Find iterations (sprints) of agile teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.iterations.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`iterations.update`
+
+Change an iteration. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.iterations.update({
+	iteration_id: 'example-iteration-id',
+	body: { goal: 'Ship the new page' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iteration_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  goal?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  capacity?: number | null,
+  focusFactor?: number | null,
+  status?: NEW | INP | CPL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
