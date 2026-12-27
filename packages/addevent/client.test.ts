@@ -12,7 +12,7 @@ afterAll(() => {
 const { api } = createCorsair({
 	plugins: [addevent({ key: 'fixture-key', permissions: { mode: 'open' } })],
 }).addevent;
-const words = (promise: Promise<unknown>) =>
+const words = <T>(promise: Promise<T>) =>
 	promise.then(
 		() => 'no failure',
 		(error: Error) => error.message,
@@ -204,6 +204,25 @@ test('refuses halves of pairs and an empty change', () => {
 	expect(inputs['calendars.update'].safeParse({ calendar_id: 1 }).success).toBe(
 		false,
 	);
+	// An empty object could clear every value that is saved.
+	expect(
+		inputs['events.update'].safeParse({ event_id: 'evt-1', custom_data: {} })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['calendars.update'].safeParse({ calendar_id: 1, custom_data: {} })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['rsvps.update'].safeParse({ attendee_id: 'a1', rsvp_form_data: {} })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['events.update'].safeParse({
+			event_id: 'evt-1',
+			custom_data: { room: 'B2' },
+		}).success,
+	).toBe(true);
 	// An update can take the organizer away.
 	expect(
 		inputs['events.update'].safeParse({

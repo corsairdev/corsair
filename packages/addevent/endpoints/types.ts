@@ -554,6 +554,12 @@ export const addeventEndpointInputSchemas = {
 		.refine(
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.custom_data === undefined ||
+				Object.keys(value.custom_data).length > 0,
+			'custom_data has no names, and AddEvent does not say whether that clears what is saved',
 		),
 	'calendars.delete': z.strictObject({
 		calendar_id: segment.describe('Unique identifier for the calendar.'),
@@ -688,6 +694,12 @@ export const addeventEndpointInputSchemas = {
 		.refine(
 			(value) => endsAfterStart(value),
 			'datetime_end is before datetime_start',
+		)
+		.refine(
+			(value) =>
+				value.custom_data === undefined ||
+				Object.keys(value.custom_data).length > 0,
+			'custom_data has no names, and AddEvent does not say whether that clears what is saved',
 		),
 	'events.disableRsvp': z.strictObject({
 		event_id: segment.describe('Unique identifier for the event.'),
@@ -720,6 +732,12 @@ export const addeventEndpointInputSchemas = {
 		.refine(
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.rsvp_form_data === undefined ||
+				Object.keys(value.rsvp_form_data).length > 0,
+			'rsvp_form_data has no names, and AddEvent does not say whether that clears what is saved',
 		),
 	'rsvps.delete': z.strictObject({
 		attendee_id: segment.describe('Unique identifier for the RSVP attendee.'),
