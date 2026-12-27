@@ -1,0 +1,673 @@
+---
+title: "WPForms API reference"
+sidebarTitle: "API"
+description: "API reference for the WPForms plugin in Corsair: every `wpforms.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Entries
+
+### get
+
+`entries.get`
+
+Gives one entry with its answers and the IP address it came from. Needs WPForms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.entries.get({ entry_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `number \| string` | Yes | Id of the entry, from entries.list or entries.search |
+| `include_fields` | `boolean` | No | false leaves the answers out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `viewed` | `boolean \| number \| string \| null` | No | — |
+| `starred` | `boolean \| number \| string \| null` | No | — |
+| `ip_address` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: JsonValue | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`entries.list`
+
+Lists the entries of a form, the completed ones unless status says otherwise. Needs WPForms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.entries.list({ form_id: 4812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `status` | `partial \| abandoned \| spam \| trash` | No | Entries that are unfinished, spam or in the trash. Left out, only completed ones |
+| `type` | `read \| unread \| starred` | No | Only these |
+| `include_fields` | `boolean` | No | true gives the answers as well |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id?: string | number | null,
+  form_id?: string | number | null,
+  date?: string | number | null,
+  modified?: string | number | null,
+  status?: string | number | null,
+  viewed?: boolean | number | string | null,
+  starred?: boolean | number | string | null,
+  ip_address?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: JsonValue | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`entries.search`
+
+Finds entries in one form or in all of them, by words, by the answer to one field or by date. Needs WPForms Pro.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.entries.search({ search: 'rye', date_from: '2026-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | Only entries of this form, from forms.list |
+| `search` | `string` | No | Words to look for in all answers |
+| `field_id` | `number \| string` | No | Only look at the answer to this field, with field_value |
+| `field_value` | `string` | No | The exact answer |
+| `date_from` | `string` | No | First day |
+| `date_to` | `string` | No | Last day |
+| `status` | `partial \| abandoned \| spam \| trash` | No | Entries that are unfinished, spam or in the trash. Left out, only completed ones |
+| `type` | `read \| unread \| starred` | No | Only these |
+| `include_fields` | `boolean` | No | false leaves the answers out |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `page` | `number` | No | Number of the page |
+| `orderby` | `entry_id \| date \| status` | No | Left out, date |
+| `order` | `ASC \| DESC` | No | Left out, DESC: the newest first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id?: string | number | null,
+  form_id?: string | number | null,
+  date?: string | number | null,
+  modified?: string | number | null,
+  status?: string | number | null,
+  viewed?: boolean | number | string | null,
+  starred?: boolean | number | string | null,
+  ip_address?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: JsonValue | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### add
+
+`fields.add`
+
+Adds a field at the end of a form. If the form is on a page, visitors see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wpforms.api.fields.add({
+	form_id: 904812,
+	type: 'text',
+	label: 'Which bread?',
+	placeholder: 'Rye',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `type` | `string` | Yes | Type of the field, from fields.listTypes |
+| `label` | `string` | No | Name above the field. HTML is taken out |
+| `description` | `string` | No | Text below the field |
+| `required` | `boolean` | No | Whether it has to be filled in |
+| `size` | `small \| medium \| large` | No | Width |
+| `label_hide` | `boolean` | No | true hides the label |
+| `placeholder` | `string` | No | Text shown while a text, textarea, email, number or phone field is empty |
+| `default_value` | `string` | No | What a text, textarea, email, number or phone field starts with |
+| `choices` | `object[]` | No | The choices of a select, radio or checkbox field, in order. Left out, WPForms puts in three samples such as First Choice. They cannot be read back here |
+| `input_columns` | `2 \| 3 \| "" \| inline` | No | Layout of radio and checkbox choices: 2 or 3 columns, inline for one line, or empty for one below the other |
+| `style` | `classic \| modern` | No | Look of a select or file-upload field |
+| `extensions` | `string` | No | File types a file-upload field takes, separated by commas |
+| `max_size` | `number` | No | Largest file of a file-upload field, in MB |
+| `min_size` | `number` | No | Smallest file of a file-upload field, in MB. Needs a recent WPForms |
+| `max_file_number` | `number` | No | How many files a file-upload field takes |
+| `media_library` | `boolean` | No | true puts the files of a file-upload field into the media library, where anyone with the address of a file can open it |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  label: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number` | Yes | — |
+| `field_id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### listTypes
+
+`fields.listTypes`
+
+Lists the types of field this site can add, with the properties of each, and the form settings that can be changed. WPForms Pro has more types.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.fields.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_types` | `object[]` | Yes | — |
+| `form_settings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field_types full type">
+
+```text
+{
+  type?: string | number | null,
+  label?: string | number | null,
+  properties?: {
+    key?: string | number | null,
+    schema?: JsonValue | null
+  }[] | null,
+  required_props?: (string | number)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="form_settings full type">
+
+```text
+{
+  key?: string | number | null,
+  schema?: JsonValue | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`fields.update`
+
+Changes a field. What you leave out stays. Properties this type of field does not have come back in ignored. If the form is on a page, visitors see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wpforms.api.fields.update({ form_id: 904812, field_id: 900003, description: 'We bake it on Fridays.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `field_id` | `number \| string` | Yes | Id of the field, from forms.get |
+| `label` | `string` | No | Name above the field. HTML is taken out |
+| `description` | `string` | No | Text below the field |
+| `required` | `boolean` | No | Whether it has to be filled in |
+| `size` | `small \| medium \| large` | No | Width |
+| `label_hide` | `boolean` | No | true hides the label |
+| `placeholder` | `string` | No | Text shown while a text, textarea, email, number or phone field is empty |
+| `default_value` | `string` | No | What a text, textarea, email, number or phone field starts with |
+| `choices` | `object[]` | No | The whole new list of choices, in order. WPForms goes by place in the list: a choice keeps the picture, the preselection and the rules of the one that was at its place, a value left out becomes empty, and choices beyond the end of the list are gone |
+| `input_columns` | `2 \| 3 \| "" \| inline` | No | Layout of radio and checkbox choices: 2 or 3 columns, inline for one line, or empty for one below the other |
+| `style` | `classic \| modern` | No | Look of a select or file-upload field |
+| `extensions` | `string` | No | File types a file-upload field takes, separated by commas |
+| `max_size` | `number` | No | Largest file of a file-upload field, in MB |
+| `min_size` | `number` | No | Smallest file of a file-upload field, in MB. Needs a recent WPForms |
+| `max_file_number` | `number` | No | How many files a file-upload field takes |
+| `media_library` | `boolean` | No | true puts the files of a file-upload field into the media library, where anyone with the address of a file can open it |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  label: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number` | Yes | — |
+| `field_id` | `string \| number` | Yes | — |
+| `updated` | `(string \| number)[]` | Yes | — |
+| `ignored` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### create
+
+`forms.create`
+
+Creates a form with its fields. Nobody sees it until someone puts it on a page. From then on WPForms emails each entry to the administrator of the site. Its spam protection is off, and notifications are set in WordPress.
+
+**Risk:** `write`
+
+```ts
+await corsair.wpforms.api.forms.create({
+	title: 'Bread order',
+	fields: [{ type: 'name', label: 'Your name', required: true }, {
+		type: 'select',
+		label: 'Which bread?',
+		choices: [{ label: 'Rye' }, { label: 'Wheat' }],
+	}],
+	settings: { submit_text: 'Send order' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the form. HTML is taken out |
+| `fields` | `object[]` | No | The fields, in order |
+| `settings` | `object` | No | Texts of the form. A form_title here wins over title |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  type: string,
+  label?: string,
+  description?: string,
+  required?: boolean,
+  size?: small | medium | large,
+  label_hide?: boolean,
+  placeholder?: string,
+  default_value?: string,
+  choices?: {
+    label: string,
+    value?: string
+  }[],
+  input_columns?: 2 | 3 | "" | inline,
+  style?: classic | modern,
+  extensions?: string,
+  max_size?: number,
+  min_size?: number,
+  max_file_number?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  form_title?: string,
+  form_desc?: string,
+  submit_text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`forms.get`
+
+Gives one form with its fields and its main settings. Choices, placeholders, default values and notifications are not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.forms.get({ form_id: 4812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `include_fields` | `boolean` | No | false leaves the fields out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `author` | `number \| string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  form_title?: string | number | null,
+  form_desc?: string | number | null,
+  submit_text?: string | number | null,
+  ajax_submit?: boolean | number | string | null,
+  honeypot?: boolean | number | string | null,
+  antispam?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  required?: boolean | number | string | null,
+  size?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStats
+
+`forms.getStats`
+
+Counts the entries of a form, all, unread and starred. Without WPForms Pro entries_available is false and there are no numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.forms.getStats({ form_id: 4812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number` | Yes | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `unread_entries` | `number \| string \| null` | No | — |
+| `starred_entries` | `number \| string \| null` | No | — |
+| `entries_available` | `boolean \| number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`forms.list`
+
+Lists the forms you can see, with their titles and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.wpforms.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `publish \| draft \| trash` | No | Left out, publish: the forms that are in use |
+| `limit` | `number` | No | Records on one page, up to 100. Left out, 20 |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forms` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  status?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  author?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSettings
+
+`forms.updateSettings`
+
+Changes the title, the description or the button text of a form. What you leave out stays. If the form is on a page, visitors see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wpforms.api.forms.updateSettings({
+	form_id: 904812,
+	settings: { form_desc: 'Order by Thursday.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
+| `settings` | `object` | Yes | What to change |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  form_title?: string,
+  form_desc?: string,
+  submit_text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number` | Yes | — |
+| `updated` | `(string \| number)[]` | Yes | — |
+| `ignored` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+

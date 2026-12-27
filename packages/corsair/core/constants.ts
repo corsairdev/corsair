@@ -1913,6 +1913,7 @@ export const BaseProviders = [
 	'worksnaps',
 	'worldbank',
 	'worldnewsapi',
+	'wpforms',
 	'wrike',
 	'writer',
 	'wufoo',
@@ -3877,6 +3878,7 @@ export const ProviderDisplayNames = {
 	worksnaps: 'Worksnaps',
 	worldbank: 'World Bank',
 	worldnewsapi: 'World News API',
+	wpforms: 'WPForms',
 	wrike: 'Wrike',
 	writer: 'Writer',
 	wufoo: 'Wufoo',
@@ -5848,6 +5850,7 @@ export type AllProviders =
 	| 'worksnaps'
 	| 'worldbank'
 	| 'worldnewsapi'
+	| 'wpforms'
 	| 'wrike'
 	| 'writer'
 	| 'wufoo'
