@@ -62,6 +62,14 @@ test('refuses a hidden address and what stands in the examples', async () => {
 			why,
 		);
 	expect(mock).not.toHaveBeenCalled();
+	// A secret can look like a host. It is neither refused for that nor repeated.
+	mock.mockResolvedValueOnce(Response.json({ success: true, data: { id: 1 } }));
+	await expect(
+		api.webhooks.create({
+			...good,
+			signing_secret: 'my-signing-secret.example.com',
+		}),
+	).resolves.toBeDefined();
 });
 
 test('a list of forms leaves out the questions, one form has them', async () => {
