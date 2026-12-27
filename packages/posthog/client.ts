@@ -319,6 +319,7 @@ async function resolveProjectId(
 	credentials: PostHogCredentials,
 	use: ProjectUse,
 	override?: string | number,
+	noWait?: boolean,
 ): Promise<string> {
 	if (override !== undefined) {
 		const projectId = String(override);
@@ -327,7 +328,7 @@ async function resolveProjectId(
 	}
 	if (credentials.projectId) return credentials.projectId;
 	if (isOAuthAccessToken(credentials.key)) {
-		if (use === 'read') return currentProjectFor(credentials);
+		if (use === 'read') return currentProjectFor(credentials, noWait);
 		throw new PostHogAPIError(
 			use === 'capture'
 				? CAPTURE_PROJECT_ID_REQUIRED_MESSAGE
@@ -340,18 +341,19 @@ async function resolveProjectId(
 
 /**
  * The person's current project (`team.id` from `/api/users/@me/`), looked up
- * once per OAuth token. A 401 is passed on so the token can be refreshed;
- * any other failure gives the usual "need the project id" error.
+ * once per OAuth token. A 401 is passed on so the token can be refreshed, and
+ * a 429 because it says how long to wait; any other failure gives the usual "need the project id" error.
  */
 async function currentProjectFor(
 	credentials: PostHogCredentials,
+	noWait?: boolean,
 ): Promise<string> {
 	const known = currentProjects.get(credentials.key);
 	if (known) return known;
 
 	let lookup = currentProjectLookups.get(credentials.key);
 	if (!lookup) {
-		lookup = lookUpCurrentProject(credentials).finally(() => {
+		lookup = lookUpCurrentProject(credentials, noWait).finally(() => {
 			currentProjectLookups.delete(credentials.key);
 		});
 		currentProjectLookups.set(credentials.key, lookup);
@@ -363,15 +365,21 @@ type PostHogMe = { team?: { id?: number | string | null } | null };
 
 async function lookUpCurrentProject(
 	credentials: PostHogCredentials,
+	noWait?: boolean,
 ): Promise<string> {
 	let me: PostHogMe;
 	try {
 		me = await makePostHogApiRequest<PostHogMe>(
 			{ key: credentials.key, host: credentials.host },
 			'/api/users/@me/',
+			{ noWait },
 		);
 	} catch (error) {
-		if (error instanceof PostHogAPIError && error.status === 401) throw error;
+		if (
+			error instanceof PostHogAPIError &&
+			(error.status === 401 || error.status === 429)
+		)
+			throw error;
 		throw new PostHogAPIError(PROJECT_ID_REQUIRED_MESSAGE, 'project_id', {
 			cause: error instanceof Error ? error : undefined,
 		});
@@ -407,7 +415,12 @@ export async function makePostHogApiRequest<T>(
 		? path.replace(
 				'{project_id}',
 				encodeURIComponent(
-					await resolveProjectId(credentials, use, projectOverride),
+					await resolveProjectId(
+						credentials,
+						use,
+						projectOverride,
+						requestOptions.noWait,
+					),
 				),
 			)
 		: path;

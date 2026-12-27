@@ -72,9 +72,17 @@ type Budget = { left: number };
 /** PostHog stores gzipped bytes as a string with one character per byte. */
 function unpack(value: string, budget: Budget): unknown {
 	if (budget.left < 1) throw new Error('recording range is too large');
-	const bytes = gunzipSync(Buffer.from(value, 'latin1'), {
-		maxOutputLength: budget.left,
-	});
+	let bytes: Buffer;
+	try {
+		bytes = gunzipSync(Buffer.from(value, 'latin1'), {
+			maxOutputLength: budget.left,
+		});
+	} catch (error) {
+		// Too big for what is left: don't unpack that much again for each event after it.
+		if ((error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE')
+			budget.left = 0;
+		throw error;
+	}
 	budget.left -= bytes.length;
 	return JSON.parse(bytes.toString('utf8'));
 }
@@ -519,10 +527,9 @@ export class ReplayTimeline {
 			const texts = new Map<string | undefined, string[]>();
 			for (const id of changed) {
 				const outside = page.outside(id);
-				texts.set(outside, [
-					...(texts.get(outside) ?? []),
-					page.textIn(id, CHANGE_TEXT),
-				]);
+				const parts = texts.get(outside) ?? [];
+				parts.push(page.textIn(id, CHANGE_TEXT));
+				texts.set(outside, parts);
 			}
 			for (const [outside, parts] of texts)
 				show(cut(clean(parts.join(' ')), CHANGE_TEXT), outside);
@@ -533,7 +540,7 @@ export class ReplayTimeline {
 			tab.input = undefined;
 			push('click', {
 				...page.name(page.control(data.id)),
-				...(typeof data.x === 'number'
+				...(Number.isFinite(data.x) && Number.isFinite(data.y)
 					? { x: Math.round(data.x), y: Math.round(data.y) }
 					: {}),
 			});
@@ -549,13 +556,12 @@ export class ReplayTimeline {
 			}
 			if (!typed && !data.isChecked) return;
 			const { text, element } = page.name(data.id);
-			tab.input = {
-				id: data.id,
-				step: push('input', {
-					text: typed,
-					element: text ? `${element}: ${text}` : element,
-				}),
-			};
+			const step = push('input', {
+				text: typed,
+				element: text ? `${element}: ${text}` : element,
+			});
+			// A quiet step is never returned, so typing after it starts its own.
+			if (!quiet) tab.input = { id: data.id, step };
 		}
 	}
 }

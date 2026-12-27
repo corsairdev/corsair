@@ -145,14 +145,17 @@ export const sessionRecordingsTimeline =
 
 			// A later piece can start in the middle of a page. PostHog takes a new
 			// snapshot every few minutes, so the page is usually one request back.
+			const searched = new Set<string>();
 			const restorePages = async (events: TabEvent[]) => {
 				const waiting = new Map<string, TabEvent[]>();
 				for (const tab of tabsWithoutPage(events))
-					if (!timeline.knows(tab)) waiting.set(tab, []);
+					if (!timeline.knows(tab) && !searched.has(tab)) waiting.set(tab, []);
 				let end = first - 1;
 				while (waiting.size && end >= oldest && end >= first - PARTS_PER_CALL) {
 					const begin = Math.max(oldest, end - PARTS_PER_REQUEST + 1);
 					const earlier = await readRange(send, id, begin, end);
+					// The page may miss what these events changed.
+					skipped += earlier.skipped;
 					for (const [tab, later] of waiting) {
 						const own = [
 							...earlier.events.filter(({ window_id }) => window_id === tab),
@@ -166,6 +169,8 @@ export const sessionRecordingsTimeline =
 					}
 					end = begin - 1;
 				}
+				// Not found: the same parts would give the same answer next time.
+				for (const tab of waiting.keys()) searched.add(tab);
 			};
 
 			let next = first;

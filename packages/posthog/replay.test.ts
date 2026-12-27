@@ -274,6 +274,53 @@ describe('ReplayTimeline', () => {
 		]);
 	});
 
+	it('leaves out a click position that is not complete', () => {
+		const go = el('button', {}, text('Go'));
+		const page = el('html', {}, el('body', {}, go));
+		const { steps } = timelineOf([
+			{ type: 2, timestamp: at(0), data: { node: page } },
+			{
+				type: 3,
+				timestamp: at(1),
+				data: { source: 2, type: 2, id: go.id, x: 10 },
+			},
+		]);
+		expect(steps.at(-1)).toEqual({
+			at: '2026-12-26T23:32:01.000Z',
+			seconds: 1,
+			tab: 1,
+			type: 'click',
+			text: 'Go',
+			element: 'button',
+		});
+	});
+
+	it('keeps typing that goes on after the part before was read quietly', () => {
+		const field = el('input', { name: 'email' });
+		const timeline = new ReplayTimeline(START);
+		const type = (seconds: number, value: string) =>
+			({
+				type: 3,
+				timestamp: at(seconds),
+				data: { source: 5, id: field.id, text: value },
+			}) as never;
+		timeline.add(
+			TAB,
+			{
+				type: 2,
+				timestamp: at(0),
+				data: { node: el('html', {}, el('body', {}, field)) },
+			} as never,
+			true,
+		);
+		timeline.add(TAB, type(1, '*'), true);
+		timeline.add(TAB, type(2, '**'));
+		timeline.add(TAB, type(3, '***'));
+		expect(timeline.steps).toEqual([
+			expect.objectContaining({ type: 'input', seconds: 2, text: '***' }),
+		]);
+	});
+
 	it('reports failed and slow requests, console errors and tab switches', () => {
 		const request = (name: string, status: number, duration: number) => ({
 			name,
@@ -441,6 +488,29 @@ describe('sessionRecordings.timeline', () => {
 		).toEqual(['12', '4', '0']);
 	});
 
+	it('looks back for a page once, not again for every range', async () => {
+		const change = (key: number) =>
+			line({
+				type: 3,
+				timestamp: at(key),
+				data: { source: 0, texts: [{ id: 5, value: `v${key}` }] },
+			});
+		const urls = mockPostHog((url) =>
+			url.searchParams.has('blob_v2')
+				? json({ sources: sources(32) })
+				: jsonl([change(Number(url.searchParams.get('start_blob_key')))]),
+		);
+		const result = await sessionRecordingsTimeline(ctx, {
+			id: 'r1',
+			start_blob_key: 16,
+		});
+		expect(
+			urls.slice(1).map((url) => url.searchParams.get('start_blob_key')),
+		).toEqual(['16', '8', '0', '24']);
+		expect(result.steps).toEqual([]);
+		expect(result.skipped_events).toBe(2);
+	});
+
 	it('orders steps by their exact time', async () => {
 		mockPostHog((url) =>
 			url.searchParams.has('blob_v2')
@@ -506,6 +576,20 @@ describe('sessionRecordings.timeline', () => {
 				message: expect.stringContaining('available in 427 seconds'),
 			});
 			expect(urls).toHaveLength(1);
+		});
+
+		it('does not wait to look up the project of a sign-in either', async () => {
+			const urls = mockPostHog(limited);
+			const signedIn = {
+				key: packPostHogCredentials({
+					key: 'pha_test',
+					host: 'https://us.posthog.com',
+				}),
+			} as never;
+			await expect(
+				sessionRecordingsTimeline(signedIn, { id: 'r1' }),
+			).rejects.toMatchObject({ status: 429 });
+			expect(urls.map((url) => url.pathname)).toEqual(['/api/users/@me/']);
 		});
 
 		it('returns what it has read, and where to go on', async () => {
