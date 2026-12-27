@@ -313,8 +313,9 @@ it('takes only the documented answer to a change for done', async () => {
 		if (empty) words.push('false', '0', '["x"]');
 		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
 		// The same inside the frame that the documented reply comes in.
+		// What stands under errors is a refusal of its own kind.
 		for (const [frame, inside] of Object.entries(c.response ?? {}))
-			if (inside && typeof inside === 'object')
+			if (frame !== 'errors' && inside && typeof inside === 'object')
 				for (const word of [
 					...(mayBeEmpty ? [] : [{}]),
 					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],

@@ -439,17 +439,18 @@ function refusal(route: Route, id: string, status: number, message: string) {
 		'OneLogin ' + id + ' failed with ' + status + '. ' + message,
 	);
 }
-/** Whether the token itself is still good. Every credential may ask for its limits. */
+/** Whether the token itself is still good. Every credential may ask for its limits.
+ * Undefined when the answer says nothing about the token, such as a 429. */
 async function tokenWorks(credentials: Credentials, token: string) {
 	try {
-		const { ok } = await fetch(base(credentials) + '/auth/rate_limit', {
+		const { ok, status } = await fetch(base(credentials) + '/auth/rate_limit', {
 			headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
 			redirect: 'manual',
 			signal: AbortSignal.timeout(15_000),
 		});
-		return ok;
+		return ok ? true : status === 401 ? false : undefined;
 	} catch {
-		return false;
+		return;
 	}
 }
 const refused = (error: Unchecked) =>
@@ -478,18 +479,23 @@ export async function sendAuthorized(
 			);
 		// The newer routes answer a missing scope like a bad token. With a token that
 		// still works, sending the same again would change nothing.
-		if (await tokenWorks(credentials, token))
-			throw refusal(route, id, 403, scopeText(route) + '.');
+		const works = await tokenWorks(credentials, token);
+		if (works) throw refusal(route, id, 403, scopeText(route) + '.');
+		if (works === undefined)
+			throw refusal(
+				route,
+				id,
+				403,
+				'OneLogin refused this and did not say whether the token or its scope is the reason. Nothing was changed or sent again. Try later. It takes ' +
+					route.scopes +
+					'.',
+			);
 		forget(credentials, token);
 	}
+	// Outside the try: a refused sign-in is about the credential, not its scope.
+	const fresh = await accessToken(credentials);
 	try {
-		return await send(
-			credentials,
-			await accessToken(credentials),
-			id,
-			args,
-			route,
-		);
+		return await send(credentials, fresh, id, args, route);
 	} catch (error) {
 		// This token is new.
 		throw refused(error)

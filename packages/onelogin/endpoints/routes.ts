@@ -593,7 +593,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete an app rule. What it did to people before stays. It cannot be undone.',
+			'Delete an app rule. People can lose what it gave them: the reference does not say. It cannot be undone.',
 		empty: true,
 		scopes: 'Manage All',
 	},
@@ -670,7 +670,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. Nothing happens at once: a mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Save it with enabled false first, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
+			'Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. A new one does nothing at once. A mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Create it with enabled false, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
 		scopes: 'Manage All',
 		tells: ['id'],
 	},
@@ -680,7 +680,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. Nothing happens at once: a mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Save it with enabled false first, check some people with mappings.test, then switch it on. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
+			'Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. A mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Do not switch off one that is on to test a change: people can lose what it gave them, and OneLogin does not document when. Test a copy that is off with mappings.test, then update this one. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
 		scopes: 'Manage All',
 		tells: ['id'],
 	},
@@ -690,7 +690,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a user mapping. What it did to people before stays. It cannot be undone.',
+			'Delete a user mapping. People can lose what it gave them: the reference does not say. It cannot be undone.',
 		empty: true,
 		scopes: 'Manage All',
 	},

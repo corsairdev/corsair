@@ -192,6 +192,45 @@ it('takes a refusal for a missing scope when the token still works, and never se
 		/It takes .*Manage All/,
 	);
 });
+it('does not send again when nobody can tell whether the token works', async () => {
+	for (const [status, i] of [
+		[429, 1],
+		[503, 2],
+		[0, 3],
+	] as const) {
+		const spy = mock()
+			.mockReset()
+			.mockImplementation(async (url) => {
+				if (String(url) === TOKEN_URL) return token('e');
+				if (!String(url).endsWith('/auth/rate_limit'))
+					return Response.json({ statusCode: 401 }, { status: 401 });
+				if (!status) throw new TypeError('private');
+				return Response.json({}, { status });
+			});
+		const error = await client('client-unsure' + i, 'secret')
+			.users.update({ user_id: 1, body: { title: 'a' } })
+			.catch((e) => e);
+		expect(error).toMatchObject({ status: 403 });
+		expect(error.message).toContain('did not say whether');
+		expect(
+			spy.mock.calls.filter(([, init]) => init?.method === 'PUT'),
+		).toHaveLength(1);
+		expect(signIns(spy)).toHaveLength(1);
+	}
+});
+it('reports a refused new sign-in as that, not as a missing scope', async () => {
+	let made = 0;
+	mock().mockImplementation(async (url) =>
+		String(url) === TOKEN_URL && !made++
+			? token('f')
+			: Response.json({}, { status: 401 }),
+	);
+	const error = await client('client-gone', 'secret')
+		.users.delete({ user_id: 1 })
+		.catch((e) => e);
+	expect(error).toMatchObject({ status: 401 });
+	expect(error.message).toContain('Check the subdomain, the client ID');
+});
 it('does not send a code twice', async () => {
 	const spy = mock().mockImplementation(async (url) =>
 		String(url) === TOKEN_URL
