@@ -1,0 +1,795 @@
+displayName: OneLogin
+domain: onelogin.com
+description: Manage users, roles, groups, apps, policies and MFA in OneLogin, and look through its sign-in and audit events.
+category: security
+docsUrl: https://developers.onelogin.com/api-docs/2/getting-started/dev-overview
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://app.onelogin.com/login
+    label: Open OneLogin
+    steps: As an account owner or admin, open Developers, then API Credentials, and choose New Credential. Read All is enough to look, Manage All is needed to change roles,
+      apps and policies. Copy the client ID and the client secret.
+    guide:
+      url: https://developers.onelogin.com/api-docs/2/getting-started/working-with-api-credentials
+      label: How API credentials work
+  fields:
+    subdomain:
+      required: true
+      label: Subdomain
+      placeholder: acme
+      example: acme
+      host_of:
+      - .onelogin.com
+    client_id:
+      required: true
+      label: Client ID
+    api_key:
+      required: true
+      label: Client secret
+  check:
+    op: roles.list
+    args:
+      limit: 1
+overviewNote: '**Create an API credential** in OneLogin under Developers, then API Credentials. You have to be an account owner or admin. The scope decides what works: Read
+  Users and Read All only look, Manage Users changes people and groups, and Manage All is needed for roles, apps, policies and everything else. Any admin can delete or disable
+  the credential at any time.
+
+
+  **This decides who gets in where.** Roles give access to apps, groups decide the security policy, and mappings change both by themselves whenever a person changes. So even
+  a new department can give or take access. `mappings.test` shows whom a mapping fits before you change anything.
+
+
+  **A policy, a Smart Hook or an IP restriction can lock everybody out**, you included. Read the current one first and keep a second admin signed in.
+
+
+  **Replace or change?** `users.update`, `apps.update`, `groups.update` and `policies.update` keep the fields you leave out. `mappings.update`, `appRules.update`, `hooks.update`,
+  `privileges.update`, `authServers.update` and `roles.setApps` replace everything, so read first and send all of it back.
+
+
+  **Lists come in pages.** `items` holds the page, `total` says how many there are, and `next_cursor` leads to the next one. `events.list` has its own cursor, in `pagination.next_cursor`.
+
+
+  Passwords, temporary MFA codes and the secrets of hardware tokens are not handled here. `users.sendInvite` lets a person set their own password. The client secret of an app
+  is shown once, by `apps.create`.'
+examples:
+  write:
+    path: groups.create
+    title: Create a group without members
+    args:
+      body:
+        name: Contractors
+        policy_id: 999999999
+  read:
+    path: users.list
+    title: List people, or find them by email, name, status, app or your own ID
+    args:
+      email: '*@example.com'
+      limit: 20
+apiExamples:
+  users.list:
+    args:
+      email: '*@example.com'
+      limit: 20
+  groups.create:
+    args:
+      body:
+        name: Contractors
+        policy_id: 999999999
+  users.get:
+    args:
+      user_id: '87735981'
+  users.create:
+    args:
+      body:
+        username: sam.rivera
+        email: sam@example.org
+        firstname: Sam
+        lastname: Rivera
+  users.update:
+    args:
+      user_id: example-user-id
+      body:
+        title: Head of support
+  users.delete:
+    args:
+      user_id: example-user-id
+  users.unlock:
+    args:
+      user_id: example-user-id
+  users.lock:
+    args:
+      user_id: example-user-id
+      body:
+        locked_until: 15
+  users.logOut:
+    args:
+      user_id: example-user-id
+  users.logOutMany:
+    args:
+      body:
+        role_id: 999999999
+  users.setState:
+    args:
+      user_id: example-user-id
+      body:
+        state: 1
+  users.addRoles:
+    args:
+      user_id: example-user-id
+      body:
+        role_id_array:
+        - 123456
+  users.removeRoles:
+    args:
+      user_id: example-user-id
+      body:
+        role_id_array:
+        - 123456
+  users.sendInvite:
+    args:
+      body:
+        email: sam@example.org
+  users.listApps:
+    args:
+      user_id: '87735981'
+  users.listPrivileges:
+    args:
+      user_id: '87735981'
+  users.listEffectivePrivileges:
+    args:
+      user_id: '87735981'
+  users.getCustomAttribute:
+    args:
+      attribute_id: '183232'
+  users.createCustomAttribute:
+    args:
+      body:
+        user_field:
+          name: Employee number
+          shortname: employee_number
+  users.updateCustomAttribute:
+    args:
+      attribute_id: example-attribute-id
+      body:
+        user_field:
+          name: Employee number
+  users.deleteCustomAttribute:
+    args:
+      attribute_id: example-attribute-id
+  groups.list:
+    args:
+      limit: 20
+  groups.get:
+    args:
+      group_id: '461331'
+  groups.update:
+    args:
+      group_id: example-group-id
+      body:
+        policy_id: 999999999
+  groups.delete:
+    args:
+      group_id: example-group-id
+  roles.list:
+    args:
+      limit: 20
+  roles.get:
+    args:
+      role_id: '345678'
+  roles.create:
+    args:
+      body:
+        name: Support
+        apps:
+        - 928532
+  roles.rename:
+    args:
+      role_id: example-role-id
+      body:
+        name: Support EU
+  roles.delete:
+    args:
+      role_id: example-role-id
+  roles.listApps:
+    args:
+      role_id: '345678'
+      limit: 20
+  roles.setApps:
+    args:
+      role_id: example-role-id
+      body:
+      - 928532
+      - 760112
+  roles.listUsers:
+    args:
+      role_id: '345678'
+      limit: 20
+  roles.addUsers:
+    args:
+      role_id: example-role-id
+      body:
+      - 87735981
+  roles.removeUsers:
+    args:
+      role_id: example-role-id
+      body:
+      - 87735981
+  roles.listAdmins:
+    args:
+      role_id: '345678'
+      limit: 20
+  roles.addAdmins:
+    args:
+      role_id: example-role-id
+      body:
+      - 87735981
+  roles.removeAdmins:
+    args:
+      role_id: example-role-id
+      body:
+      - 87735981
+  apps.list:
+    args:
+      limit: 20
+  apps.get:
+    args:
+      app_id: '928532'
+  apps.create:
+    args:
+      body:
+        connector_id: 999999999
+        name: Sample app
+        configuration:
+          login_url: https://example.org/login
+          redirect_uri: https://example.org/callback
+  apps.update:
+    args:
+      app_id: example-app-id
+      body:
+        visible: true
+  apps.delete:
+    args:
+      app_id: example-app-id
+  apps.deleteParameter:
+    args:
+      app_id: example-app-id
+      param_id: example-param-id
+  apps.listUsers:
+    args:
+      app_id: '928532'
+      limit: 20
+  connectors.list:
+    args:
+      name: '*salesforce*'
+      limit: 20
+  appRules.list:
+    args:
+      app_id: '928532'
+  appRules.get:
+    args:
+      app_id: '928532'
+      rule_id: '196671'
+  appRules.create:
+    args:
+      app_id: example-app-id
+      body:
+        name: Give support a licence
+        match: all
+        enabled: true
+        position: null
+        conditions:
+        - source: last_login
+          operator: '>'
+          value: '90'
+        actions:
+        - action: set_role
+          value:
+          - '345678'
+  appRules.update:
+    args:
+      app_id: example-app-id
+      rule_id: example-rule-id
+      body:
+        name: Give support a licence
+        match: all
+        enabled: true
+        position: null
+        conditions:
+        - source: last_login
+          operator: '>'
+          value: '90'
+        actions:
+        - action: set_role
+          value:
+          - '345678'
+  appRules.delete:
+    args:
+      app_id: example-app-id
+      rule_id: example-rule-id
+  appRules.sort:
+    args:
+      app_id: example-app-id
+      body:
+      - 196671
+      - 196670
+  appRules.listConditions:
+    args:
+      app_id: '928532'
+  appRules.listOperators:
+    args:
+      app_id: '928532'
+      source: last_login
+  appRules.listConditionValues:
+    args:
+      app_id: '928532'
+      source: last_login
+  appRules.listActions:
+    args:
+      app_id: '928532'
+  appRules.listActionValues:
+    args:
+      app_id: '928532'
+      action: set_role
+  mappings.get:
+    args:
+      mapping_id: '196671'
+  mappings.create:
+    args:
+      body:
+        name: Give support a licence
+        match: all
+        enabled: true
+        position: null
+        conditions:
+        - source: last_login
+          operator: '>'
+          value: '90'
+        actions:
+        - action: set_role
+          value:
+          - '345678'
+  mappings.update:
+    args:
+      mapping_id: example-mapping-id
+      body:
+        name: Give support a licence
+        match: all
+        enabled: true
+        position: null
+        conditions:
+        - source: last_login
+          operator: '>'
+          value: '90'
+        actions:
+        - action: set_role
+          value:
+          - '345678'
+  mappings.delete:
+    args:
+      mapping_id: example-mapping-id
+  mappings.sort:
+    args:
+      body:
+      - 196671
+      - 196670
+  mappings.listOperators:
+    args:
+      source: last_login
+  mappings.listConditionValues:
+    args:
+      source: last_login
+  mappings.listActionValues:
+    args:
+      action: set_role
+  mappings.test:
+    args:
+      mapping_id: '196671'
+      body:
+      - 146532
+      - 390762
+  policies.list:
+    args:
+      kind: user
+  policies.get:
+    args:
+      policy_id: '3'
+  policies.create:
+    args:
+      body:
+        kind: user
+        name: Contractors
+        minimum_password_length: 12
+        mfa_registration_enabled: true
+  policies.update:
+    args:
+      policy_id: example-policy-id
+      body:
+        minimum_password_length: 12
+  policies.setDefault:
+    args:
+      policy_id: example-policy-id
+  policies.delete:
+    args:
+      policy_id: example-policy-id
+  mfa.listAvailable:
+    args:
+      user_id: '87735981'
+  mfa.listDevices:
+    args:
+      user_id: '87735981'
+  mfa.enroll:
+    args:
+      user_id: example-user-id
+      body:
+        factor_id: 999999999
+        display_name: Work phone
+  mfa.confirmEnrollment:
+    args:
+      user_id: example-user-id
+      registration_id: example-registration-id
+      body:
+        otp: 58959
+  mfa.getEnrollment:
+    args:
+      user_id: '87735981'
+      registration_id: a89ea78d-59fd-4ec2-8b62-b6796ff9e7b3
+  mfa.removeDevice:
+    args:
+      user_id: example-user-id
+      device_id: example-device-id
+  mfa.sendChallenge:
+    args:
+      user_id: example-user-id
+      body:
+        device_id: 999999999
+  mfa.checkCode:
+    args:
+      user_id: example-user-id
+      challenge_id: example-challenge-id
+      body:
+        otp: '123456'
+  mfa.getChallenge:
+    args:
+      user_id: '87735981'
+      challenge_id: afc1a96d-2006-452a-a484-b2d084b00d76
+  hardwareTokens.list:
+    args:
+      limit: 20
+  hardwareTokens.get:
+    args:
+      token_id: '55'
+  hardwareTokens.delete:
+    args:
+      token_id: example-token-id
+  events.list:
+    args:
+      limit: 50
+      event_type_id:
+      - 5
+      - 6
+      since: '2027-01-01T00:00:00Z'
+  events.get:
+    args:
+      event_id: '999999999'
+  reports.list:
+    args:
+      limit: 20
+  reports.run:
+    args:
+      report_id: '4711'
+  reports.emailResult:
+    args:
+      report_id: example-report-id
+      body:
+        email: sam@example.org
+  riskRules.get:
+    args:
+      risk_rule_id: '132456789'
+  riskRules.create:
+    args:
+      body:
+        name: Blocked office
+        type: blacklist
+        target: location.ip
+        filters:
+        - '192.0.2.10'
+  riskRules.update:
+    args:
+      risk_rule_id: example-risk-rule-id
+      body:
+        filters:
+        - '192.0.2.10'
+        - '192.0.2.11'
+  riskRules.delete:
+    args:
+      risk_rule_id: example-risk-rule-id
+  privileges.get:
+    args:
+      privilege_id: 2c963197-bee2-4607-abc0-4786f1bfa55a
+  privileges.create:
+    args:
+      body:
+        name: User support
+        description: Can unlock users
+        privilege:
+          Version: '2018-05-18'
+          Statement:
+          - Effect: Allow
+            Action:
+            - users:Get
+            - users:Unlock
+            Scope:
+            - '*'
+  privileges.update:
+    args:
+      privilege_id: example-privilege-id
+      body:
+        name: User support
+        description: Can unlock users
+        privilege:
+          Version: '2018-05-18'
+          Statement:
+          - Effect: Allow
+            Action:
+            - users:Get
+            - users:Unlock
+            Scope:
+            - '*'
+  privileges.delete:
+    args:
+      privilege_id: example-privilege-id
+  privileges.listRoles:
+    args:
+      privilege_id: 2c963197-bee2-4607-abc0-4786f1bfa55a
+  privileges.addRoles:
+    args:
+      privilege_id: example-privilege-id
+      body:
+        roles:
+        - 123
+  privileges.removeRole:
+    args:
+      privilege_id: example-privilege-id
+      role_id: example-role-id
+  privileges.listUsers:
+    args:
+      privilege_id: 2c963197-bee2-4607-abc0-4786f1bfa55a
+  privileges.addUsers:
+    args:
+      privilege_id: example-privilege-id
+      body:
+        users:
+        - 123
+  privileges.removeUser:
+    args:
+      privilege_id: example-privilege-id
+      user_id: example-user-id
+  hooks.list:
+    args:
+      limit: 20
+  hooks.get:
+    args:
+      hook_id: d360aded-6063-4c60-8add-45f32772ff71
+  hooks.create:
+    args:
+      body:
+        type: pre-authentication
+        function: ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=
+        disabled: true
+        runtime: nodejs18.x
+        timeout: 1
+        retries: 0
+        env_vars:
+        - API_KEY
+        packages:
+          axios: '1.7.2'
+  hooks.update:
+    args:
+      hook_id: example-hook-id
+      body:
+        type: pre-authentication
+        function: ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=
+        disabled: true
+        runtime: nodejs18.x
+        timeout: 1
+        retries: 0
+        env_vars:
+        - API_KEY
+        packages:
+          axios: '1.7.2'
+  hooks.delete:
+    args:
+      hook_id: example-hook-id
+  hooks.listLogs:
+    args:
+      hook_id: d360aded-6063-4c60-8add-45f32772ff71
+      limit: 20
+  hooks.createVariable:
+    args:
+      body:
+        name: SUPPORT_URL
+        value: https://example.org/support
+  hooks.setVariable:
+    args:
+      env_id: example-env-id
+      body:
+        value: https://example.org/help
+  hooks.deleteVariable:
+    args:
+      env_id: example-env-id
+  authServers.get:
+    args:
+      server_id: '1022743'
+  authServers.create:
+    args:
+      body:
+        name: Contacts API
+        description: For the CRM
+        configuration:
+          resource_identifier: https://example.org/contacts
+          audiences:
+          - https://example.org/contacts
+          access_token_expiration_minutes: 10
+          refresh_token_expiration_minutes: 30
+  authServers.update:
+    args:
+      server_id: example-server-id
+      body:
+        name: Contacts API
+        description: For the CRM
+        configuration:
+          resource_identifier: https://example.org/contacts
+          audiences:
+          - https://example.org/contacts
+          access_token_expiration_minutes: 10
+          refresh_token_expiration_minutes: 30
+  authServers.delete:
+    args:
+      server_id: example-server-id
+  authServers.listScopes:
+    args:
+      server_id: '1022743'
+  authServers.addScope:
+    args:
+      server_id: example-server-id
+      body:
+        value: contacts:read
+        description: Read contacts
+  authServers.updateScope:
+    args:
+      server_id: example-server-id
+      scope_id: example-scope-id
+      body:
+        value: contacts:read
+        description: Read contacts
+  authServers.deleteScope:
+    args:
+      server_id: example-server-id
+      scope_id: example-scope-id
+  authServers.listClaims:
+    args:
+      server_id: '1022743'
+  authServers.addClaim:
+    args:
+      server_id: example-server-id
+      body:
+        name: email_address
+        user_attribute_mappings: email
+  authServers.updateClaim:
+    args:
+      server_id: example-server-id
+      claim_id: example-claim-id
+      body:
+        name: email_address
+        user_attribute_mappings: email
+  authServers.deleteClaim:
+    args:
+      server_id: example-server-id
+      claim_id: example-claim-id
+  authServers.listClients:
+    args:
+      server_id: '1022743'
+  authServers.addClient:
+    args:
+      server_id: example-server-id
+      body:
+        app_id: 999999999
+        scopes:
+        - 123
+  authServers.updateClient:
+    args:
+      server_id: example-server-id
+      client_app_id: example-client-app-id
+      body:
+        scopes:
+        - 123
+        - 456
+  authServers.removeClient:
+    args:
+      server_id: example-server-id
+      client_app_id: example-client-app-id
+  brands.get:
+    args:
+      brand_id: '9'
+  brands.create:
+    args:
+      body:
+        name: Acme
+        enabled: false
+        custom_color: '#1298b4'
+  brands.update:
+    args:
+      brand_id: example-brand-id
+      body:
+        login_instruction_title: How to sign in
+  brands.delete:
+    args:
+      brand_id: example-brand-id
+  brands.listApps:
+    args:
+      brand_id: '9'
+  messageTemplates.list:
+    args:
+      brand_id: '9'
+  messageTemplates.get:
+    args:
+      brand_id: '9'
+      template_id: '544880'
+  messageTemplates.create:
+    args:
+      brand_id: example-brand-id
+      body:
+        locale: en
+        type: sms_login_verification
+        template:
+          message: Your code is {{otp_code}}
+  messageTemplates.update:
+    args:
+      brand_id: example-brand-id
+      template_id: example-template-id
+      body:
+        template:
+          message: Your code is {{otp_code}}
+  messageTemplates.delete:
+    args:
+      brand_id: example-brand-id
+      template_id: example-template-id
+  signUpForms.get:
+    args:
+      profile_id: '77'
+  signUpForms.create:
+    args:
+      body:
+        url: partners
+        name: Partners
+        enabled: false
+        moderated: true
+        domain_whitelist: example.org
+        domain_list_strategy: 1
+  signUpForms.update:
+    args:
+      profile_id: example-profile-id
+      body:
+        moderated: true
+  signUpForms.delete:
+    args:
+      profile_id: example-profile-id
+  signUpForms.addField:
+    args:
+      profile_id: example-profile-id
+      body:
+        custom_attribute_id: 999999999
+  signUpForms.removeField:
+    args:
+      profile_id: example-profile-id
+      field_id: example-field-id
+  childAccounts.get:
+    args:
+      account_id: '123456'
+  childAccounts.update:
+    args:
+      account_id: example-account-id
+      body:
+        account:
+          phone: '+15125550100'

@@ -1,0 +1,521 @@
+---
+title: "OneLogin API: Mappings"
+sidebarTitle: "Mappings"
+description: "OneLogin API reference for Mappings: 12 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mappings.create`
+
+Create a user mapping. mappings.listConditions and mappings.listActions show what it can look at and do. It can change role, group or status of everybody it fits, and with them their access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mappings.create({
+	body: {
+		name: 'Give support a licence',
+		match: 'all',
+		enabled: true,
+		position: null,
+		conditions: [{ source: 'last_login', operator: '>', value: '90' }],
+		actions: [{
+			action: 'set_role',
+			value: ['345678'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  match: all | any,
+  enabled: boolean,
+  position: number | null,
+  conditions: {
+    source: string,
+    operator: string,
+    value: string | number
+  }[],
+  actions: {
+    action: string,
+    value: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`mappings.delete`
+
+Delete a user mapping. What it did to people before stays. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mappings.delete({ mapping_id: 'example-mapping-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`mappings.get`
+
+Read a user mapping with its conditions and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.get({ mapping_id: '196671' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `match` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  source?: string | null,
+  operator?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action?: string | null,
+  value?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mappings.list`
+
+List the user mappings, which set role, group or status of people by their attributes. Only the ones that are on come back: enabled false lists the ones that are off.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  match?: string | null,
+  enabled?: boolean | null,
+  position?: JsonValue | null,
+  conditions?: {
+    source?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null,
+  id?: number | string | null,
+  actions?: {
+    action?: string | null,
+    value?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActions
+
+`mappings.listActions`
+
+List what an action can do.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.listActions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActionValues
+
+`mappings.listActionValues`
+
+List the values an action can set.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.listActionValues({ action: 'set_role' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConditions
+
+`mappings.listConditions`
+
+List what a condition can look at.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.listConditions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConditionValues
+
+`mappings.listConditionValues`
+
+List the values for something a condition can look at. Empty when any text will do.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.listConditionValues({ source: 'last_login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOperators
+
+`mappings.listOperators`
+
+List the operators for something a condition can look at.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.listOperators({ source: 'last_login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sort
+
+`mappings.sort`
+
+Set the order in which they run. Send the IDs of all of them, or OneLogin refuses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mappings.sort({
+	body: [196671, 196670],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `(number \| string)[]`
+
+
+---
+
+## test
+
+`mappings.test`
+
+Check for some people whether a mapping would apply to them. Nothing is changed.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mappings.test({
+	mapping_id: '196671',
+	body: [146532, 390762],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id?: number | string | null
+  } | null,
+  mapped?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`mappings.update`
+
+Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can change role, group or status of everybody it fits, and with them their access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mappings.update({
+	mapping_id: 'example-mapping-id',
+	body: {
+		name: 'Give support a licence',
+		match: 'all',
+		enabled: true,
+		position: null,
+		conditions: [{ source: 'last_login', operator: '>', value: '90' }],
+		actions: [{
+			action: 'set_role',
+			value: ['345678'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  match: all | any,
+  enabled: boolean,
+  position: number | null,
+  conditions: {
+    source: string,
+    operator: string,
+    value: string | number
+  }[],
+  actions: {
+    action: string,
+    value: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+

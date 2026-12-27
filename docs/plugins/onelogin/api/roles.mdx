@@ -1,0 +1,569 @@
+---
+title: "OneLogin API: Roles"
+sidebarTitle: "Roles"
+description: "OneLogin API reference for Roles: 13 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAdmins
+
+`roles.addAdmins`
+
+Let people manage a role: they can add and remove its members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.addAdmins({
+	role_id: 'example-role-id',
+	body: [87735981],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addUsers
+
+`roles.addUsers`
+
+Add people to a role. They get access to its apps at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.addUsers({
+	role_id: 'example-role-id',
+	body: [87735981],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`roles.create`
+
+Create a role. Its users get access to its apps at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.create({
+	body: {
+		name: 'Support',
+		apps: [928532],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  apps?: number[],
+  users?: number[],
+  admins?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role. Its members lose the access it gave them. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.delete({ role_id: 'example-role-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`roles.get`
+
+Read one role. Its apps, users and admins have calls of their own.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.roles.get({ role_id: '345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List the roles. A role gives its members access to its apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.roles.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `app_id` | `number \| string` | No | — |
+| `app_name` | `string` | No | — |
+| `fields` | `(apps \| users \| admins)[]` | No | Add these to each role. |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  apps?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdmins
+
+`roles.listAdmins`
+
+List the people who may manage a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.roles.listAdmins({ role_id: '345678', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `name` | `string` | No | Part of a name, username or email address. |
+| `include_unassigned` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  username?: string | null,
+  added_by?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  added_at?: string | null,
+  assigned?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApps
+
+`roles.listApps`
+
+List the apps of a role. assigned false lists the ones it does not have.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.roles.listApps({ role_id: '345678', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `assigned` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  icon_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`roles.listUsers`
+
+List the members of a role. include_unassigned true adds everybody else, with assigned false.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.roles.listUsers({ role_id: '345678', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `name` | `string` | No | Part of a name, username or email address. |
+| `include_unassigned` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  username?: string | null,
+  added_by?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  added_at?: string | null,
+  assigned?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAdmins
+
+`roles.removeAdmins`
+
+Take the right to manage a role from people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.removeAdmins({
+	role_id: 'example-role-id',
+	body: [87735981],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeUsers
+
+`roles.removeUsers`
+
+Take people out of a role, and with it the access to its apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.removeUsers({
+	role_id: 'example-role-id',
+	body: [87735981],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`roles.rename`
+
+Rename a role. Mappings of other tools that go by the name can stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.rename({
+	role_id: 'example-role-id',
+	body: { name: 'Support EU' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setApps
+
+`roles.setApps`
+
+Replace the apps of a role with this list. Apps that are not in it are taken from all members. Read roles.listApps first and send the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.roles.setApps({
+	role_id: 'example-role-id',
+	body: [928532, 760112],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

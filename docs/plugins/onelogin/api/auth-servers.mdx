@@ -1,0 +1,742 @@
+---
+title: "OneLogin API: Auth Servers"
+sidebarTitle: "Auth Servers"
+description: "OneLogin API reference for Auth Servers: 17 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addClaim
+
+`authServers.addClaim`
+
+Put a field of a person into every new token, where the receiving app can read it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.addClaim({
+	server_id: 'example-server-id',
+	body: { name: 'email_address', user_attribute_mappings: 'email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  user_attribute_mappings?: string,
+  user_attribute_macros?: string,
+  attributes_transformations?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## addClient
+
+`authServers.addClient`
+
+Let an OpenID Connect app get tokens for your API, with these scopes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.addClient({
+	server_id: 'example-server-id',
+	body: {
+		app_id: 999999999,
+		scopes: [123],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id: number,
+  scopes: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string \| null` | No | — |
+| `api_auth_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## addScope
+
+`authServers.addScope`
+
+Add a scope to an authorization server. No app has it yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.onelogin.api.authServers.addScope({
+	server_id: 'example-server-id',
+	body: { value: 'contacts:read', description: 'Read contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`authServers.create`
+
+Create an authorization server for one of your APIs. No app can get tokens from it before authServers.addClient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.create({
+	body: {
+		name: 'Contacts API',
+		description: 'For the CRM',
+		configuration: {
+			resource_identifier: 'https://example.org/contacts',
+			audiences: ['https://example.org/contacts'],
+			access_token_expiration_minutes: 10,
+			refresh_token_expiration_minutes: 30,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  configuration: {
+    resource_identifier: string,
+    audiences: string[],
+    access_token_expiration_minutes?: number,
+    refresh_token_expiration_minutes?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`authServers.delete`
+
+Delete an authorization server with its scopes, claims and clients. Apps can no longer get tokens from it. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.delete({ server_id: 'example-server-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteClaim
+
+`authServers.deleteClaim`
+
+Take a claim out of every new token. Apps that need it can fail. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.deleteClaim({ server_id: 'example-server-id', claim_id: 'example-claim-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `claim_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteScope
+
+`authServers.deleteScope`
+
+Delete a scope. Apps can no longer ask for it. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.deleteScope({ server_id: 'example-server-id', scope_id: 'example-scope-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `scope_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`authServers.get`
+
+Read one authorization server.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.authServers.get({ server_id: '1022743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  audiences?: string[] | null,
+  refresh_token_expiration_minutes?: number | string | null,
+  resource_identifier?: string | null,
+  access_token_expiration_minutes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`authServers.list`
+
+List the authorization servers that protect your own APIs.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.authServers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  configuration?: {
+    resource_identifier?: string | null,
+    audiences?: string[] | null
+  } | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClaims
+
+`authServers.listClaims`
+
+List the claims that go into the tokens of an authorization server.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.authServers.listClaims({ server_id: '1022743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes_transformations?: JsonValue | null,
+  skip_if_blank?: JsonValue | null,
+  user_attribute_mappings?: string | null,
+  provisioned_entitlements?: JsonValue | null,
+  default_values?: JsonValue | null,
+  safe_entitlements_enabled?: JsonValue | null,
+  label?: string | null,
+  name?: string | null,
+  user_attribute_macros?: JsonValue | null,
+  values?: JsonValue | null,
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClients
+
+`authServers.listClients`
+
+List the apps that can get tokens from an authorization server.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.authServers.listClients({ server_id: '1022743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scopes?: {
+    description?: string | null,
+    value?: string | null,
+    id?: number | string | null
+  }[] | null,
+  app_id?: number | string | null,
+  name?: string | null,
+  api_auth_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScopes
+
+`authServers.listScopes`
+
+List the scopes of an authorization server.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.authServers.listScopes({ server_id: '1022743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  value?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeClient
+
+`authServers.removeClient`
+
+Stop an app from getting tokens for your API. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.removeClient({ server_id: 'example-server-id', client_app_id: 'example-client-app-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `client_app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`authServers.update`
+
+Change an authorization server. Apps that use another audience or address than the new ones stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.update({
+	server_id: 'example-server-id',
+	body: {
+		name: 'Contacts API',
+		description: 'For the CRM',
+		configuration: {
+			resource_identifier: 'https://example.org/contacts',
+			audiences: ['https://example.org/contacts'],
+			access_token_expiration_minutes: 10,
+			refresh_token_expiration_minutes: 30,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  configuration: {
+    resource_identifier: string,
+    audiences: string[],
+    access_token_expiration_minutes?: number,
+    refresh_token_expiration_minutes?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateClaim
+
+`authServers.updateClaim`
+
+Change what a claim holds in every new token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.updateClaim({
+	server_id: 'example-server-id',
+	claim_id: 'example-claim-id',
+	body: { name: 'email_address', user_attribute_mappings: 'email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `claim_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  user_attribute_mappings?: string,
+  user_attribute_macros?: string,
+  attributes_transformations?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateClient
+
+`authServers.updateClient`
+
+Replace the scopes an app can ask for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.updateClient({
+	server_id: 'example-server-id',
+	client_app_id: 'example-client-app-id',
+	body: {
+		scopes: [123, 456],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `client_app_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scopes: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string \| null` | No | — |
+| `api_auth_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateScope
+
+`authServers.updateScope`
+
+Change a scope. Apps that ask for the old value are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.authServers.updateScope({
+	server_id: 'example-server-id',
+	scope_id: 'example-scope-id',
+	body: { value: 'contacts:read', description: 'Read contacts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_id` | `number \| string` | Yes | — |
+| `scope_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+

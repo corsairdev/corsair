@@ -1,0 +1,1159 @@
+---
+title: "OneLogin API: Users"
+sidebarTitle: "Users"
+description: "OneLogin API reference for Users: 21 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRoles
+
+`users.addRoles`
+
+Give a person roles. They get access to every app of these roles at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.addRoles({
+	user_id: 'example-user-id',
+	body: {
+		role_id_array: [123456],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_id_array: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type?: string | null,
+  code?: number | string | null,
+  message?: string | null,
+  error?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a person. OneLogin sends no invitation: users.sendInvite does that, and until they set a password they cannot sign in. Mappings can give them roles, and roles give access to apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.create({
+	body: {
+		username: 'sam.rivera',
+		email: 'sam@example.org',
+		firstname: 'Sam',
+		lastname: 'Rivera',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `async \| sync \| disabled` | No | When the user mappings run: async after the answer (the default), sync before it, disabled not at all. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  username: string,
+  email: string,
+  firstname?: string,
+  lastname?: string,
+  title?: string,
+  department?: string,
+  company?: string,
+  comment?: string,
+  phone?: string,
+  group_id?: number | null,
+  directory_id?: number | null,
+  trusted_idp_id?: number | null,
+  manager_user_id?: number | null,
+  manager_ad_id?: string | number | null,
+  samaccountname?: string,
+  member_of?: string,
+  userprincipalname?: string,
+  distinguished_name?: string,
+  external_id?: string,
+  preferred_locale_code?: string,
+  custom_attributes?: Record<string, string | number | boolean | null>,
+  role_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `department` | `JsonValue \| null` | No | — |
+| `email` | `JsonValue \| null` | No | — |
+| `last_login` | `JsonValue \| null` | No | — |
+| `password_changed_at` | `string \| null` | No | — |
+| `preferred_locale_code` | `JsonValue \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `userprincipalname` | `JsonValue \| null` | No | — |
+| `title` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `custom_attributes` | `object \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `member_of` | `JsonValue \| null` | No | — |
+| `phone` | `JsonValue \| null` | No | — |
+| `company` | `JsonValue \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `manager_ad_id` | `JsonValue \| null` | No | — |
+| `activated_at` | `JsonValue \| null` | No | — |
+| `samaccountname` | `JsonValue \| null` | No | — |
+| `directory_id` | `JsonValue \| null` | No | — |
+| `external_id` | `JsonValue \| null` | No | — |
+| `group_id` | `JsonValue \| null` | No | — |
+| `invalid_login_attempts` | `number \| string \| null` | No | — |
+| `invitation_sent_at` | `JsonValue \| null` | No | — |
+| `trusted_idp_id` | `JsonValue \| null` | No | — |
+| `comment` | `JsonValue \| null` | No | — |
+| `distinguished_name` | `JsonValue \| null` | No | — |
+| `locked_until` | `JsonValue \| null` | No | — |
+| `manager_user_id` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  food?: JsonValue | null,
+  employeenumber?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomAttribute
+
+`users.createCustomAttribute`
+
+Add a custom attribute, so that people can have a value for it.
+
+**Risk:** `write`
+
+```ts
+await corsair.onelogin.api.users.createCustomAttribute({
+	body: {
+		user_field: { name: 'Employee number', shortname: 'employee_number' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_field: {
+    name: string,
+    shortname: string,
+    position?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `position` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `shortname` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a person. They can no longer sign in to any app through OneLogin. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.delete({ user_id: 'example-user-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteCustomAttribute
+
+`users.deleteCustomAttribute`
+
+Delete a custom attribute with the values of everybody. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.deleteCustomAttribute({ attribute_id: 'example-attribute-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribute_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Read one person with status, group, roles and custom attributes. status 1 is active, 2 suspended, 3 locked, 7 waits for a password.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.get({ user_id: '87735981' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated_at` | `string \| null` | No | — |
+| `distinguished_name` | `JsonValue \| null` | No | — |
+| `external_id` | `JsonValue \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `last_login` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `directory_id` | `JsonValue \| null` | No | — |
+| `invitation_sent_at` | `JsonValue \| null` | No | — |
+| `member_of` | `JsonValue \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `preferred_locale_code` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `userprincipalname` | `JsonValue \| null` | No | — |
+| `trusted_idp_id` | `JsonValue \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `role_ids` | `(number \| string)[] \| null` | No | — |
+| `department` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `custom_attributes` | `object \| null` | No | — |
+| `invalid_login_attempts` | `number \| string \| null` | No | — |
+| `manager_user_id` | `JsonValue \| null` | No | — |
+| `locked_until` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `manager_ad_id` | `JsonValue \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `group_id` | `JsonValue \| null` | No | — |
+| `password_changed_at` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `samaccountname` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  employeenumber?: JsonValue | null,
+  food?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomAttribute
+
+`users.getCustomAttribute`
+
+Read one custom attribute definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.getCustomAttribute({ attribute_id: '183232' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribute_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortname` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List people, or find them by email, name, status, app or your own ID. A * stands for any text, such as *@example.com. updated_since gives only those who changed.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.list({ email: '*@example.com', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `username` | `string` | No | — |
+| `samaccountname` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `directory_id` | `string` | No | — |
+| `app_id` | `string` | No | — |
+| `user_ids` | `(number \| string)[]` | No | — |
+| `created_since` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `created_until` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `updated_since` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `updated_until` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `last_login_since` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `last_login_until` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `custom_attribute` | `Record<string, string>` | No | Filter by your own attributes, such as &#123;"employee_id":"42"&#125;. |
+| `fields` | `string[]` | No | Only these fields, such as id, email and last_login. |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  activated_at?: JsonValue | null,
+  distinguished_name?: JsonValue | null,
+  external_id?: JsonValue | null,
+  firstname?: string | null,
+  last_login?: string | null,
+  lastname?: string | null,
+  directory_id?: JsonValue | null,
+  invitation_sent_at?: JsonValue | null,
+  member_of?: JsonValue | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  id?: number | string | null,
+  invalid_login_attempts?: number | string | null,
+  locked_until?: JsonValue | null,
+  username?: JsonValue | null,
+  email?: string | null,
+  phone?: JsonValue | null,
+  state?: number | string | null,
+  group_id?: JsonValue | null,
+  password_changed_at?: string | null,
+  status?: number | string | null,
+  samaccountname?: JsonValue | null,
+  profile_picture_url?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApps
+
+`users.listApps`
+
+List the apps a person can open. ignore_visibility true adds the ones that are hidden in the portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.listApps({ user_id: '87735981' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `ignore_visibility` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  icon_url?: string | null,
+  extension?: boolean | null,
+  login_id?: number | string | null,
+  name?: string | null,
+  provisioning_status?: string | null,
+  provisioning_state?: string | null,
+  provisioning_enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomAttributes
+
+`users.listCustomAttributes`
+
+List the custom attributes a person can have. The values are in users.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.listCustomAttributes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: number | string | null,
+  position?: number | string | null,
+  shortname?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEffectivePrivileges
+
+`users.listEffectivePrivileges`
+
+List all admin privileges of a person, also the ones that come from roles. This needs the Delegated Administration feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.listEffectivePrivileges({ user_id: '87735981' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrivileges
+
+`users.listPrivileges`
+
+List the admin privileges given to a person directly. This needs the Delegated Administration feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.users.listPrivileges({ user_id: '87735981' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`users.lock`
+
+Lock a person out for some minutes. 0 locks them for as long as their policy says, or until someone unlocks them when they have no policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.lock({
+	user_id: 'example-user-id',
+	body: { locked_until: 15 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  locked_until: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type?: string | null,
+  code?: number | string | null,
+  message?: string | null,
+  error?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logOut
+
+`users.logOut`
+
+End the OneLogin session of a person. Apps they opened before stay open.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.logOut({ user_id: 'example-user-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  error?: boolean | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logOutMany
+
+`users.logOutMany`
+
+End the OneLogin sessions of many people at once. role_id, group_id and status narrow it down together. all true logs out everybody in the account and takes no filter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.logOutMany({
+	body: { role_id: 999999999 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  all: true
+} | {
+  role_id?: number,
+  group_id?: number,
+  status?: 0 | 1 | 2 | 3 | 4 | 5 | 7
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeRoles
+
+`users.removeRoles`
+
+Take roles from a person, and with them the access to their apps. Roles that came from a mapping or from provisioning stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.removeRoles({
+	user_id: 'example-user-id',
+	body: {
+		role_id_array: [123456],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_id_array: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type?: string | null,
+  code?: number | string | null,
+  message?: string | null,
+  error?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInvite
+
+`users.sendInvite`
+
+Email a person a link to set their password. The address has to be written with the same capital letters as in OneLogin. personal_email sends it somewhere else: whoever reads that mailbox can take over the account, so make sure that it is theirs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.sendInvite({
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  personal_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null,
+  error?: boolean | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setState
+
+`users.setState`
+
+Set the approval of a person: 0 unapproved, 1 approved, 2 rejected, 3 unlicensed. Only this call takes a person out of 3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.setState({
+	user_id: 'example-user-id',
+	body: { state: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: 0 | 1 | 2 | 3
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type?: string | null,
+  code?: number | string | null,
+  message?: string | null,
+  error?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`users.unlock`
+
+Unlock a person who was locked out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.unlock({ user_id: 'example-user-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change a person. Fields you leave out stay. Mappings run on every change, so even a new department can give or take roles and with them access to apps. status 2 suspends them. For roles use users.addRoles and users.removeRoles. Passwords are not taken here: users.sendInvite lets the person set one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.update({
+	user_id: 'example-user-id',
+	body: { title: 'Head of support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `mappings` | `async \| sync \| disabled` | No | When the user mappings run: async after the answer (the default), sync before it, disabled not at all. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  username?: string,
+  email?: string,
+  firstname?: string,
+  lastname?: string,
+  title?: string,
+  department?: string,
+  company?: string,
+  comment?: string,
+  phone?: string,
+  group_id?: number | null,
+  directory_id?: number | null,
+  trusted_idp_id?: number | null,
+  manager_user_id?: number | null,
+  manager_ad_id?: string | number | null,
+  samaccountname?: string,
+  member_of?: string,
+  userprincipalname?: string,
+  distinguished_name?: string,
+  external_id?: string,
+  preferred_locale_code?: string,
+  custom_attributes?: Record<string, string | number | boolean | null>,
+  state?: 0 | 1 | 2 | 3,
+  status?: 0 | 1 | 2 | 3 | 4 | 5 | 7 | 8
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `department` | `JsonValue \| null` | No | — |
+| `email` | `JsonValue \| null` | No | — |
+| `last_login` | `JsonValue \| null` | No | — |
+| `password_changed_at` | `string \| null` | No | — |
+| `preferred_locale_code` | `JsonValue \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `userprincipalname` | `JsonValue \| null` | No | — |
+| `title` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `custom_attributes` | `object \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `member_of` | `JsonValue \| null` | No | — |
+| `phone` | `JsonValue \| null` | No | — |
+| `company` | `JsonValue \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `manager_ad_id` | `JsonValue \| null` | No | — |
+| `activated_at` | `JsonValue \| null` | No | — |
+| `samaccountname` | `JsonValue \| null` | No | — |
+| `directory_id` | `JsonValue \| null` | No | — |
+| `external_id` | `JsonValue \| null` | No | — |
+| `group_id` | `JsonValue \| null` | No | — |
+| `invalid_login_attempts` | `number \| string \| null` | No | — |
+| `invitation_sent_at` | `JsonValue \| null` | No | — |
+| `trusted_idp_id` | `JsonValue \| null` | No | — |
+| `comment` | `JsonValue \| null` | No | — |
+| `distinguished_name` | `JsonValue \| null` | No | — |
+| `locked_until` | `JsonValue \| null` | No | — |
+| `manager_user_id` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  food?: JsonValue | null,
+  employeenumber?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomAttribute
+
+`users.updateCustomAttribute`
+
+Rename a custom attribute. Mappings and app parameters use the shortname, so changing that can break them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.users.updateCustomAttribute({
+	attribute_id: 'example-attribute-id',
+	body: {
+		user_field: { name: 'Employee number' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribute_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_field: {
+    name?: string,
+    shortname?: string,
+    position?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `position` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `shortname` | `string \| null` | No | — |
+
+
+
+---
+
