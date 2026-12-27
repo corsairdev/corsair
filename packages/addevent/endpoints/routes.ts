@@ -124,7 +124,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Turn RSVP off for an event. AddEvent: "you will lose all attendee information collected", and it "is not recoverable". Attendees also get no more emails about the event. Read rsvps.list first if the answers are still needed. To only stop new answers, use Last chance to RSVP in the RSVP settings in AddEvent.',
+			'Turn RSVP off for an event. AddEvent: "you will lose all attendee information collected", and it "is not recoverable". Attendees also get no more emails about the event. Read rsvps.list first if the answers are still needed. To only stop new answers and keep the attendees, use Pause RSVPs now in the RSVP settings in AddEvent.',
 	},
 	'events.delete': {
 		method: 'DELETE',
