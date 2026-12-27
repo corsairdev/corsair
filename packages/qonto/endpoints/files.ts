@@ -1,7 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import {
-	ApiError,
 	FileInputSchema,
 	FileOutputSchema,
 	resolveFileInput,
@@ -358,23 +357,13 @@ export const importSupplierInvoices: Endpoint<
 	const shown = reply.supplier_invoices.map((invoice) =>
 		at(invoice, 'file_name'),
 	);
-	if (names.length === found.length && !onlyThese(names, shown)) {
-		const message =
+	// No status: a 4xx says that nothing ran, and an approval would be good once more.
+	if (names.length === found.length && !onlyThese(names, shown))
+		throw new Error(
 			'Qonto supplierInvoices.importFiles: ' +
-			usedKey('the name of a file', 'supplierInvoices.list') +
-			'.';
-		throw new ApiError(
-			{ method: 'POST', url: 'supplierInvoices.importFiles' },
-			{
-				status: 409,
-				ok: false,
-				statusText: 'Request failed',
-				url: 'supplierInvoices.importFiles',
-				body: { message },
-			},
-			message,
+				usedKey('the name of a file', 'supplierInvoices.list') +
+				'.',
 		);
-	}
 	return reply;
 };
 
@@ -403,6 +392,8 @@ const pdf =
 			throw new Error('Qonto ' + name + ' did not return a PDF.');
 		return FileOutputSchema.parse(
 			toFileOutput(bytes, 'application/pdf', {
+				// Without a limit of its own, the core keeps files over 700,000 bytes back.
+				maxBytes: 32 * MB,
 				filename: prefix + fields.id + '.pdf',
 			}),
 		);

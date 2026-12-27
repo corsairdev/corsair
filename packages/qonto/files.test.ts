@@ -204,3 +204,17 @@ it.each(downloads)(
 		await expect(run()).rejects.toThrow('did not return a PDF');
 	},
 );
+it('returns the content of a PDF over the usual limit', async () => {
+	const pdf = Buffer.concat([
+		Buffer.from('%PDF-1.7'),
+		Buffer.alloc(800_000, 7),
+	]);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(pdf, { headers: { 'Content-Type': 'application/pdf' } }),
+		);
+	const found = await endpoints.creditNotes.download(ctx(), { id: 'n1' });
+	expect(found.contentOmitted).toBeUndefined();
+	expect(Buffer.from(found.contentBase64!, 'base64').equals(pdf)).toBe(true);
+});

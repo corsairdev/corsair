@@ -537,10 +537,7 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 		// An IBAN that is hidden or missing can't be compared.
 		unread = typeof iban !== 'string' || /[*•]|X{4}/.test(iban);
 		if (!unread && !sameIban(iban, payee.iban))
-			problem = {
-				status: 409,
-				text: usedKey('the IBAN of the payee', 'sepaTransfers.list'),
-			};
+			problem = usedKey('the IBAN of the payee', 'sepaTransfers.list');
 	}
 	if (!problem)
 		return unread
@@ -550,16 +547,7 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 						'The transfer was made, but the IBAN of its payee could not be read afterwards. Compare it with beneficiaries.get.',
 				}
 			: reply;
-	const message = 'Qonto ' + id + ': ' + problem.text + '.';
-	throw new ApiError(
-		{ method: routes[id].method, url: id },
-		{
-			status: problem.status,
-			ok: false,
-			statusText: 'Request failed',
-			url: id,
-			body: { message },
-		},
-		message,
-	);
+	// No status: the request has gone out, and a 4xx says that nothing ran. The core would
+	// give the approval back, and the same payment could go out on it once more.
+	throw new Error('Qonto ' + id + ': ' + problem + '.');
 }

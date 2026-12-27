@@ -13,8 +13,6 @@ export const at = (value: Unchecked, path: string): Unchecked =>
 
 type Id = keyof typeof routes;
 type Fields = Record<string, Unchecked>;
-/** What a caller gets to read, and the status that goes with it. */
-type Problem = { status: number; text: string };
 
 // The keys in our examples all start like this. Two payments that are copied with the
 // same key within half an hour would be one payment.
@@ -530,13 +528,8 @@ export function problemWith(
 	id: Id,
 	args: Fields,
 	reply: Unchecked,
-): Problem | undefined {
+): string | undefined {
 	const differs = difference(id, args, reply);
-	if (differs)
-		return {
-			status: 409,
-			text: usedKey(differs, LOOK[id] ?? 'requests.list'),
-		};
-	const text = notDone(id, reply);
-	return text ? { status: 422, text } : undefined;
+	if (differs) return usedKey(differs, LOOK[id] ?? 'requests.list');
+	return notDone(id, reply);
 }

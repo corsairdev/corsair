@@ -651,10 +651,8 @@ it.each(changed)(
 		const c = base(id);
 		put(c.response, path, value);
 		const error = await failed(run(id, c.args, [...looks(c), c.response]));
-		expect(error).toMatchObject({
-			status: 409,
-			body: { message: error.message },
-		});
+		// With a 4xx the core would take it for a call that never ran, and give the approval back.
+		expect(error).not.toHaveProperty('status');
 		expect(error.message).toContain('does not belong to this request');
 		expect(error.message).toContain('do not send this again before that');
 		expect(error.message).not.toMatch(/new (idempotency_)?key/);
@@ -872,10 +870,8 @@ it.each([
 	const c = find(id);
 	put(c.response, path, value);
 	const error = await failed(run(id, c.args, [...looks(c), c.response]));
-	expect(error).toMatchObject({
-		status: 422,
-		body: { message: error.message },
-	});
+	// With a 4xx the core would take it for a call that never ran, and give the approval back.
+	expect(error).not.toHaveProperty('status');
 	expect(error.message).toContain('Qonto ' + id + ': ' + text);
 });
 it('gives the reason of a declined transfer, and only when it is a fixed word', async () => {
@@ -914,6 +910,22 @@ it('takes no transfer without an ID for a payment', async () => {
 		expect(
 			(await failed(run(c.id, c.args, [...looks(c), body]))).message,
 		).toContain('Check the outcome before retrying');
+});
+it('keeps the status of what Qonto refused, because nothing ran then', async () => {
+	const c = find('sepaTransfers.create');
+	const spy = mock().mockReset();
+	for (const body of looks(c)) spy.mockResolvedValueOnce(Response.json(body));
+	spy.mockResolvedValueOnce(
+		Response.json({ errors: [{ code: 'invalid' }] }, { status: 422 }),
+	);
+	expect(
+		await failed(
+			endpoints.sepaTransfers.create(
+				{ key: 'mock-access' } as never,
+				c.args as never,
+			),
+		),
+	).toMatchObject({ status: 422 });
 });
 it('sends no money to a name that Qonto does not have for the beneficiary', async () => {
 	for (const id of [
@@ -1000,7 +1012,7 @@ it('compares a new payee by name before and by IBAN after the transfer', async (
 		const error = await failed(
 			run(id, args, [c.response, saved('DE89370400440532013000')]),
 		);
-		expect(error).toMatchObject({ status: 409 });
+		expect(error).not.toHaveProperty('status');
 		expect(error.message).toContain('the IBAN of the payee differs');
 		expect(error.message).not.toMatch(/DE89|FR76/);
 		// The money is on its way, so a payee that can't be read is a warning and no failure.
