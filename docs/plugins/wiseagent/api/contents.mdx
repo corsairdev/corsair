@@ -1,0 +1,242 @@
+---
+title: "Wise Agent API: Contents"
+sidebarTitle: "Contents"
+description: "Wise Agent API reference for Contents: 5 `wiseagent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wise Agent API reference](/plugins/wiseagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contents.create`
+
+Create an email template. Nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.wiseagent.api.contents.create({
+	body: {
+		Name: 'Buyer 01',
+		Category: 'Buyer',
+		Subject: '5 Musts When Buying a New Home',
+		Html: '<h1>5 Things You Should Do Today</h1>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Html: string,
+  Category?: string,
+  Subject?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+| `ContentId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contents.get`
+
+Read one email template with its HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.contents.get({ ContentId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Category?: string | null,
+  Subject?: string | null,
+  Html?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contents.list`
+
+List the email templates. The HTML comes with contents.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.contents.list({ Category: 'Buyer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Category` | `string` | No | From contents.listCategories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Category?: string | null,
+  Subject?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`contents.listCategories`
+
+List the categories of the email templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.contents.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Category?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`contents.replace`
+
+Replace an email template. Later emails that use it have the new text. Send all of it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.contents.replace({
+	body: {
+		ContentId: 12345,
+		Name: 'Buyer 01',
+		Category: 'Buyer',
+		Subject: '5 Musts When Buying a New Home',
+		Html: '<h1>5 Things You Should Do Today</h1>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ContentId: number | string,
+  Name: string,
+  Html: string,
+  Category: string,
+  Subject: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+| `ContentId` | `number \| string \| null` | No | — |
+
+
+
+---
+
