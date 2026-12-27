@@ -699,7 +699,7 @@ const PageIdSchema = z
 
 const MessagingAccountIdSchema = z
 	.string()
-	.min(1)
+	.regex(/^\d+$/)
 	.optional()
 	.describe(
 		'The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it).',
@@ -1437,7 +1437,7 @@ const ListAccountsInputSchema = z.object({
 		.max(100)
 		.optional()
 		.describe('How many to return per page.'),
-	after: z.string().optional().describe('Cursor for the next page of results.'),
+	after: z.string().optional().describe('The next_cursor of the page before.'),
 });
 
 export const InstagramEndpointInputSchemas = {
@@ -2356,7 +2356,10 @@ const ListAccountsOutputSchema = z.object({
 			page_name: z.string().optional(),
 		}),
 	),
-	paging: MetaPagination,
+	next_cursor: z
+		.string()
+		.optional()
+		.describe('Pass it as after for the next page. Absent on the last page.'),
 });
 
 export const InstagramEndpointOutputSchemas = {

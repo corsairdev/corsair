@@ -29,10 +29,16 @@ export function messagingAccess(
 	ctx: { key: string },
 	input: { page_id?: string; ig_id?: string },
 ): { node: string; owner: string; getToken?: GetToken } {
-	const owner = input.page_id ?? input.ig_id;
+	const owner = input.page_id || input.ig_id;
 	if (!owner || (input.page_id && input.ig_id)) {
 		throw new Error(
 			'Pass either page_id or ig_id. profile.listAccounts returns a page_id for an account linked to a Facebook Page: pass that. With no page_id, pass its ig_id.',
+		);
+	}
+	// It becomes part of the request path, where "1/media" would reach another edge.
+	if (!input.page_id && !/^\d+$/.test(owner)) {
+		throw new Error(
+			'ig_id must be the numeric Instagram account ID that profile.listAccounts returns.',
 		);
 	}
 	return {

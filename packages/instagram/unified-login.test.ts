@@ -113,6 +113,16 @@ describe('messaging an account with no Facebook Page', () => {
 		expect(api).not.toHaveBeenCalled();
 	});
 
+	it.each(['1/media', '../me', 'me', '1?x=2', ' 1'])(
+		'refuses %j as an ig_id: it would change which request is made',
+		async (ig_id) => {
+			await expect(Conversations.list(ctx, { ig_id })).rejects.toThrow(
+				/numeric Instagram account ID/,
+			);
+			expect(api).not.toHaveBeenCalled();
+		},
+	);
+
 	it('still takes a Page ID on every messaging input', () => {
 		for (const name of [
 			'GetInstagramConversations',
@@ -146,7 +156,6 @@ describe('profile.listAccounts', () => {
 		api.mockResolvedValueOnce({ data: [{ id: IG, username: 'shop' }] });
 		await expect(listAccounts(ctx, { limit: 5 })).resolves.toEqual({
 			data: [{ ig_id: IG, username: 'shop' }],
-			paging: undefined,
 		});
 		expect(api.mock.calls[0]?.[0]).toBe('/me/assigned_instagram_accounts');
 		expect(api.mock.calls[0]?.[2]?.query).toMatchObject({ limit: 5 });
@@ -165,6 +174,51 @@ describe('profile.listAccounts', () => {
 			.mockRejectedValueOnce(new client.InstagramAPIError('no field', 100))
 			.mockResolvedValueOnce(linked);
 		expect((await listAccounts(ctx, {})).data).toEqual(viaPage);
+	});
+
+	const more = (after: string) => ({
+		paging: { cursors: { after }, next: 'https://graph.facebook.com/next' },
+	});
+
+	it('keeps a shared list on its own edge, even when the next page is empty', async () => {
+		api.mockResolvedValueOnce({
+			data: [{ id: IG, username: 'shop' }],
+			...more('c1'),
+		});
+		const { next_cursor } = await listAccounts(ctx, { limit: 1 });
+		expect(next_cursor).toBe('c1');
+		api.mockResolvedValueOnce({ data: [] });
+		await expect(
+			listAccounts(ctx, { limit: 1, after: next_cursor }),
+		).resolves.toEqual({ data: [] });
+		expect(api.mock.calls.map(([path]) => path)).toEqual([
+			'/me/assigned_instagram_accounts',
+			'/me/assigned_instagram_accounts',
+		]);
+	});
+
+	it('pages through linked Pages without asking the other edge again', async () => {
+		api
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ ...linked, ...more('p9') });
+		const { next_cursor } = await listAccounts(ctx, {});
+		api.mockClear().mockResolvedValueOnce(linked as never);
+		await listAccounts(ctx, { after: next_cursor });
+		expect(api.mock.calls.map(([path]) => path)).toEqual(['/me/accounts']);
+		expect(api.mock.calls[0]?.[2]?.query).toMatchObject({ after: 'p9' });
+	});
+
+	it('gives no cursor on the last page, though Graph still sends one', async () => {
+		api.mockResolvedValueOnce({
+			data: [{ id: IG }],
+			paging: { cursors: { after: 'c1' } },
+		});
+		expect((await listAccounts(ctx, {})).next_cursor).toBeUndefined();
+	});
+
+	it('refuses an answer with no account ID instead of returning a broken account', async () => {
+		api.mockResolvedValueOnce({ data: [{}] });
+		await expect(listAccounts(ctx, {})).rejects.toThrow();
 	});
 
 	it('passes on an expired token instead of asking again', async () => {
