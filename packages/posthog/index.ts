@@ -703,6 +703,9 @@ export const POSTHOG_OAUTH_SCOPES = [
 	'early_access_feature:read',
 	'session_recording:read',
 	'session_recording_playlist:read',
+	// PostHog's AI summary of a recording: start one, and read it.
+	'replay_scanner:read',
+	'replay_scanner:write',
 	'batch_export:read',
 	'hog_function:read',
 	'warehouse_table:read',

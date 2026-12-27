@@ -102,8 +102,8 @@ describe('PostHog sign-in through Corsair: plugin shape', () => {
 			pkce: true,
 			scopes: POSTHOG_OAUTH_SCOPES,
 		});
-		expect(POSTHOG_OAUTH_SCOPES).toHaveLength(34);
-		expect(new Set(POSTHOG_OAUTH_SCOPES).size).toBe(34);
+		expect(POSTHOG_OAUTH_SCOPES).toHaveLength(36);
+		expect(new Set(POSTHOG_OAUTH_SCOPES).size).toBe(36);
 		// The current-project lookup and capture's project-token lookup.
 		expect(POSTHOG_OAUTH_SCOPES).toEqual(
 			expect.arrayContaining(['user:read', 'project:read', 'query:read']),
