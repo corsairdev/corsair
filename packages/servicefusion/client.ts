@@ -97,7 +97,7 @@ function saysNo(value: Unchecked, empty = false) {
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
-function saysDone(value: Unchecked, route: Route) {
+function saysDone(value: Unchecked, route: Route, asked: Unchecked) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
 	const names = Object.entries(value)
@@ -105,6 +105,12 @@ function saysDone(value: Unchecked, route: Route) {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	// With fields in the request only those come back, also when they are empty.
+	if (
+		Array.isArray(asked) &&
+		asked.some((name) => Object.hasOwn(value, String(name)))
+	)
+		return true;
 	return !route.tells || names.some((name) => route.tells?.includes(name));
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
@@ -286,7 +292,7 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.riskLevel !== 'read' && !saysDone(value, route))
+	if (route.riskLevel !== 'read' && !saysDone(value, route, args.fields))
 		throw new Error(
 			'Service Fusion answered ' +
 				id +

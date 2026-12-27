@@ -254,6 +254,36 @@ it('keeps links and payment tokens out of a job', async () => {
 		'/v1/jobs/13?expand=printable_work_order',
 	);
 });
+it('takes a reply with only the fields that were asked for', async () => {
+	const customer = { customer_name: 'Max Paltsev' };
+	const link = { invoice_id: 13 };
+	for (const [id, args, body] of [
+		[
+			'customers.create',
+			{ body: customer, fields: ['account_number'] },
+			{ account_number: null },
+		],
+		[
+			'jobs.create',
+			{ body: customer, fields: ['description'] },
+			{ description: 'Fix it' },
+		],
+		['estimates.create', { body: customer, fields: ['total'] }, { total: 0 }],
+		[
+			'invoices.revealPayUrl',
+			{ ...link, fields: ['pay_online_url'] },
+			{ pay_online_url: 'https://example.org/pay' },
+		],
+		['calendarTasks.get', { calendar_task_id: 1, fields: ['id'] }, { id: 1 }],
+	] as [string, Json, Json][]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect([id, await call(id, args)]).toEqual([id, body]);
+	}
+	mock().mockResolvedValueOnce(Response.json({ message: 'Not saved' }));
+	await expect(
+		call('customers.create', { body: customer, fields: ['account_number'] }),
+	).rejects.toThrow('Check the outcome before retrying');
+});
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
 	const c = byRisk('read');

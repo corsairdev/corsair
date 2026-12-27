@@ -2659,12 +2659,12 @@ const calendarTasksListInput = z.strictObject({
 	period_start_date: day
 		.optional()
 		.describe(
-			'Tasks that overlap or start on/after this date. Works with period_end_date to define a date range. If only `start_date` is provided, it filters for tasks on that specific date.',
+			'Tasks that overlap or start on/after this date. Works with period_end_date to define a date range. If only period_start_date is given, it filters for tasks on that specific date.',
 		),
 	period_end_date: day
 		.optional()
 		.describe(
-			'Tasks that overlap or start on/before this date. Works with period_start_date to define a date range. If only `end_date` is provided, it filters for tasks on that specific date.',
+			'Tasks that overlap or start on/before this date. Works with period_start_date to define a date range. If only period_end_date is given, it filters for tasks on that specific date.',
 		),
 	user_id: identifier
 		.optional()
@@ -6084,10 +6084,10 @@ const calendarTasksGetOutput = z.looseObject({
 	time_off_type: z.string().nullish(),
 	is_no_specific_start_time: z.boolean().nullish(),
 	repeat_id: reference.nullish(),
-	users_id: z.array(reference),
-	customers_id: z.array(reference),
-	jobs_id: z.array(reference),
-	estimates_id: z.array(reference),
+	users_id: z.array(reference).nullish(),
+	customers_id: z.array(reference).nullish(),
+	jobs_id: z.array(reference).nullish(),
+	estimates_id: z.array(reference).nullish(),
 	repeat: z
 		.looseObject({
 			id: reference.nullish(),
