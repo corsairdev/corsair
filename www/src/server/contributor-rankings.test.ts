@@ -25,7 +25,14 @@ test('only the latest visible claims for this contributor count, without another
 			assert.deepEqual(params, [true]);
 			return { rows: visible };
 		}
-		assert.match(sql, /^select distinct on/);
+		assert.match(
+			sql,
+			/^select distinct on \("integration_status"\."integration_id"\)/,
+		);
+		assert.match(
+			sql,
+			/order by "integration_status"\."integration_id", "integration_status"\."occurred_at" desc/,
+		);
 		assert.deepEqual(params, ['a', 'b', 'c', 'd']);
 		return {
 			rows: latest.map(([id, user, phase]) => [
