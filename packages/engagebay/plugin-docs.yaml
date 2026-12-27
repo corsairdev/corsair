@@ -1,0 +1,548 @@
+displayName: EngageBay
+domain: engagebay.com
+description: 'CRM, marketing and helpdesk of EngageBay: contacts, companies, deals, tasks, tickets, products, lists, sequences and broadcasts.'
+category: crm
+docsUrl: https://github.com/engagebay/restapi
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: REST API key
+  check:
+    op: users.getProfile
+overviewNote: 'To get the key, sign in to EngageBay as an admin and open Account Settings, then API & Tracking Code. Copy the **REST API Key**, not the JavaScript one.
+
+
+  **Automations.** Many changes can start an automation of the account, such as a new contact, a tag, a score, a deal in another milestone or a new task. An automation can
+  email or text the contact. Look at the automations in EngageBay before you change many records.
+
+
+  **Emails that go out by themselves.** `sequences.addContact` starts a series of emails, `forms.addContact` can send a confirmation and an automatic answer, and `broadcasts.send`
+  emails at once. The API has no call to take someone out of a sequence, form or list.
+
+
+  **Consent.** The API can''t unsubscribe a contact or subscribe one again. `contacts.get` shows a `status` and an `unsubscribeList`, which the reference does not explain.
+
+
+  **Times** are in seconds, except in the calendar: `events.list` takes and shows `start_time` and `end_time` in milliseconds, while `events.create` and `events.update` want
+  them in seconds. A number of the wrong size is refused. Dates in custom fields go in the date format of the user the key belongs to.
+
+
+  **Paging.** Lists return at most 100 records. The last record of a page holds the `cursor` for the next one, and searches have no second page.
+
+
+  **Deals.** `deals.list` shows one track. Without `track_id` that is the default track only.
+
+
+  Webhooks of EngageBay are not signed, so this plugin has no events.'
+examples:
+  read:
+    path: users.getProfile
+    title: Read whose key this connection uses
+    args: {}
+  write:
+    path: contacts.create
+    title: Create a contact
+    args:
+      body:
+        score: 10
+        properties:
+        - name: name
+          value: sample
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: email
+          value: samplecontact@example.org
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: phone
+          value: +91 9999999999
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: custom
+          value: cutom
+          field_type: TEXT
+          is_searchable: true
+          type: CUSTOM
+        tags:
+        - tag: sample
+apiExamples:
+  contacts.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  contacts.get:
+    args:
+      id: 4997280348241920
+  contacts.getByEmail:
+    args:
+      email: testcontact@example.org
+  contacts.search:
+    args:
+      q: test
+  contacts.create:
+    args:
+      body:
+        score: 10
+        properties:
+        - name: name
+          value: sample
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: email
+          value: samplecontact@example.org
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: phone
+          value: +91 9999999999
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: custom
+          value: cutom
+          field_type: TEXT
+          is_searchable: true
+          type: CUSTOM
+        tags:
+        - tag: sample
+  contacts.createBatch:
+    args:
+      body:
+        contacts:
+        - score: 1
+          properties:
+          - name: name
+            value: name1
+          - name: email
+            value: name1@example.org
+          tags:
+          - sample
+          - sample1
+        - score: 2
+          properties:
+          - name: name
+            value: name2
+          - name: email
+            value: name2@example.org
+          tags:
+          - sample
+          - sample1
+  contacts.update:
+    args:
+      body:
+        id: 6218728647688192
+        properties:
+        - name: name
+          value: test
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: last_name
+          value: testlast
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: email
+          value: sarah@example.org
+          subtype: primary
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: email
+          value: sample@example.org
+          subtype: secondary
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+  contacts.delete:
+    args:
+      id: 4997280348241920
+  contacts.setOwner:
+    args:
+      subscriberId: 5015780936646656
+      ownerEmail: test@example.org
+  contacts.addScore:
+    args:
+      email: samson@example.org
+      score: 100
+  contacts.listTags:
+    args:
+      contactId: 5134228568145920
+  contacts.listTagsByEmail:
+    args:
+      email: samson@example.org
+  contacts.addTags:
+    args:
+      contactId: 5134228568145920
+      body:
+      - tag: sample1
+      - tag: sample2
+  contacts.addTagsByEmail:
+    args:
+      email: samson@example.org
+      tags:
+      - testsample
+  contacts.removeTags:
+    args:
+      contactId: 5134228568145920
+      body:
+      - tag: sample1
+      - tag: sample2
+  contacts.removeTagsByEmail:
+    args:
+      email: sample@example.org
+      tags:
+      - sampletest
+  contacts.listNotes:
+    args:
+      contactId: 5106855652098048
+      page_size: 10
+  contacts.listCalls:
+    args:
+      contact_id: 5106855652098048
+      page_size: 10
+  companies.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  companies.get:
+    args:
+      id: 5141586283331584
+  companies.search:
+    args:
+      q: samplecompany
+  companies.create:
+    args:
+      body:
+        name: www.engagebay.com
+        url: www.engagebay.com
+        properties:
+        - name: url
+          value: www.engagebay.com
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: name
+          value: www.engagebay.com
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: email
+          value: ''
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        tags: []
+        contactIds: []
+        companyIds: []
+  companies.update:
+    args:
+      body:
+        id: 5141586283331584
+        properties:
+        - name: name
+          value: EngageBay
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: url
+          value: www.engagebay.com
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+        - name: email
+          value: ''
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+  companies.delete:
+    args:
+      id: 5141586283331584
+  companies.addContact:
+    args:
+      companyId: 567436789433
+      contactId: 65654657678
+  companies.addContactByEmail:
+    args:
+      companyId: 567436789433
+      contactEmail: samson@example.org
+  deals.list:
+    args:
+      page_size: 10
+      track_id: 5151135505580032
+  deals.get:
+    args:
+      id: 1234
+  deals.search:
+    args:
+      q: sampledeal
+  deals.create:
+    args:
+      body:
+        name: sample deal
+        amount: 100
+        track_name: Default
+        milestoneLabelName: New
+  deals.createForContact:
+    args:
+      email: test@example.org
+      body:
+        name: sample deal
+        amount: 100
+        track_name: Default
+        milestoneLabelName: New
+  deals.updateFields:
+    args:
+      body:
+        id: 6218728647688192
+        properties:
+        - name: custom field 1
+          value: test
+          field_type: TEXT
+          is_searchable: false
+          type: SYSTEM
+  deals.update:
+    args:
+      body:
+        id: 5883207295696896
+        amount: 60000
+  deals.moveToMilestone:
+    args:
+      body:
+        id: 5141586283331584
+        milestoneLabelName: New
+        track_id: '234412341234'
+  deals.delete:
+    args:
+      id: 1234
+  tracks.get:
+    args:
+      id: 5676424065187840
+  tracks.create:
+    args:
+      body:
+        name: sampletrack
+        milestones:
+        - labelName: New
+          labelActualName: New_Actual
+          probability: '0.1'
+          color: '#e2e0e0'
+  tracks.update:
+    args:
+      body:
+        id: '5729175541383168'
+        name: sample track update
+        milestones:
+        - labelName: New
+          labelActualName: New_Actual
+          probability: '0.1'
+          color: '#e2e0e0'
+  tracks.delete:
+    args:
+      id: 5676424065187840
+  events.list:
+    args:
+      start_time: 1542220200000
+      end_time: 1542824999999
+  events.listForContact:
+    args:
+      contactId: 5134228568145920
+  events.create:
+    args:
+      body:
+        name: sampleEvent
+        start_time: '1542868560'
+        end_time: '1542868560'
+        owner_id: '5676618345349120'
+  events.update:
+    args:
+      body:
+        id: '5270109991993344'
+        name: sampleEvent
+        start_time: '1542868560'
+        end_time: '1542868560'
+        source_type: API
+        owner_id: '5676618345349120'
+        created_time: '1542782746'
+  tasks.list:
+    args:
+      taskStatus: not_started
+      taskType: ALL
+      page_size: 10
+      sort_key: created_time
+  tasks.get:
+    args:
+      id: 1234
+  tasks.create:
+    args:
+      body:
+        is_due: true
+        name: sss4
+        description: sss
+        type: TODO
+        closed_date: 1535696880
+        task_milestone: not_started
+        contact_ids: []
+        company_ids: []
+        deal_ids: []
+  tasks.update:
+    args:
+      body:
+        id: 5740495045132288
+        is_due: true
+        name: sss4ssss
+        description: sssssss
+        type: TODO
+        closed_date: 1535696880
+        task_milestone: not_started
+        contact_ids: []
+        company_ids: []
+        deal_ids: []
+  tasks.delete:
+    args:
+      id: 5147920286351360
+  notes.create:
+    args:
+      body:
+        subject: Engagebay Note
+        content: Engagebay note
+        parentId: '5359259403419648'
+  forms.addContact:
+    args:
+      email: sample@example.org
+      formId: 5178895036841984
+  sequences.addContact:
+    args:
+      email: sample@example.org
+      sequenceId: 1234
+  lists.addContact:
+    args:
+      email: sample@example.org
+      listId: 12356
+  customFields.list:
+    args:
+      type: CONTACT
+  customFields.create:
+    args:
+      body:
+        field_label: Test field
+        scope: CONTACT
+        field_description: This is Test Field
+        field_type: TEXTAREA
+        is_required: 'true'
+        is_searchable: 'true'
+  customFields.update:
+    args:
+      body:
+        id: 5718248825815040
+        scope: CONTACT
+        field_label: Shirt colour
+  customFields.delete:
+    args:
+      scope: CONTACT
+      fieldId: 5718248825815040
+  tickets.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  tickets.get:
+    args:
+      id: 5
+  tickets.create:
+    args:
+      body:
+        requester_name: Sample Contact
+        requester_email: ross@example.org
+        subject: Test not working ??
+        group_id: '6467327394578432'
+        html_body: Hello I am testing your docs and find that Test is not working. Please help me
+        assignee_id: '5358693205934080'
+  tickets.delete:
+    args:
+      id: 1
+  tags.create:
+    args:
+      body:
+        tag: Google
+  products.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  products.get:
+    args:
+      id: 6372906833543168
+  products.getByName:
+    args:
+      productName: Product Name
+  products.create:
+    args:
+      body:
+        name: Product2 Name
+        description: Product2 Description
+        image_url: https://d2p078bqz5urf7.cloudfront.net/cloud/assets/img/CART.png
+        owner_id: 6192449487634432
+        price: 100
+        discount_type: AMOUNT
+        discount: 5
+        currency: USD-$
+  products.update:
+    args:
+      body:
+        id: 6218728647688192
+        price: '100'
+        quantity: 1
+        name: name
+        properties:
+        - name: expiry_date
+          value: time_in_millis
+          field_type: DATE
+          is_searchable: false
+          type: CUSTOM
+        - name: tax
+          value: '1.0'
+          field_type: TAX
+          is_searchable: false
+          type: CUSTOM
+  products.replace:
+    args:
+      id: 6372906833543168
+      body:
+        name: Product2 Name
+        description: Product2 Description
+        image_url: https://d2p078bqz5urf7.cloudfront.net/cloud/assets/img/CART.png
+        price: 150
+        discount_type: AMOUNT
+        discount: 10
+        currency: USD-$
+        owner_id: 6192449487634432
+        properties: []
+        quantity: 4
+  products.delete:
+    args:
+      id: 6372906833543168
+  products.addToContact:
+    args:
+      contactId: 5134228568145920
+      body:
+        productId: '12412123213'
+        isSubscribed: false
+        subscribedOn: '12123213213'
+        interval: Monthly
+  products.removeFromContact:
+    args:
+      contactId: 5134228568145920
+      productId: 6372906833543168
+  broadcasts.send:
+    args:
+      body:
+        emailIds:
+        - peter@example.org
+        - john@example.org
+        template_id: 12345678
+        from_email: from@example.org

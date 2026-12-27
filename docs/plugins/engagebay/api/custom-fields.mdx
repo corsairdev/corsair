@@ -1,0 +1,222 @@
+---
+title: "EngageBay API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "EngageBay API reference for Custom Fields: 4 `engagebay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Add a field to contacts, companies, deals or tickets. The reference does not show how to give the choices of a LIST or MULTICHECKBOX, so people add those in EngageBay.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.customFields.create({
+	body: {
+		field_label: 'Test field',
+		scope: 'CONTACT',
+		field_description: 'This is Test Field',
+		field_type: 'TEXTAREA',
+		is_required: 'true',
+		is_searchable: 'true',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scope: CONTACT | DEAL | COMPANY | TICKET,
+  field_label: string,
+  field_description: string,
+  field_type: TEXT | TEXTAREA | DATE | CHECKBOX | LIST | NUMBER | MULTICHECKBOX,
+  is_required?: boolean | true | false,
+  is_searchable?: boolean | true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `field_type` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `field_label` | `string \| null` | No | — |
+| `field_label_case_sensitive` | `string \| null` | No | — |
+| `saveSilent` | `boolean \| null` | No | — |
+| `field_description` | `string \| null` | No | — |
+| `field_data` | `string \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
+| `is_searchable` | `boolean \| null` | No | — |
+| `showInFilter` | `boolean \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `field_name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Delete a custom field. EngageBay does not say what happens to the values in it, so count on losing them for every record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.customFields.delete({ scope: 'CONTACT', fieldId: 5718248825815040 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `CONTACT \| DEAL \| COMPANY \| TICKET` | Yes | — |
+| `fieldId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`customFields.list`
+
+List the fields that people added to contacts, companies, deals or tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.customFields.list({ type: 'CONTACT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `CONTACT \| DEAL \| COMPANY \| TICKET` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  field_type?: string | null,
+  version?: string | null,
+  field_label?: string | null,
+  field_label_case_sensitive?: string | null,
+  saveSilent?: boolean | null,
+  field_description?: string | null,
+  field_data?: string | null,
+  is_required?: boolean | null,
+  is_searchable?: boolean | null,
+  showInFilter?: boolean | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  scope?: string | null,
+  position?: number | string | null,
+  field_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customFields.update`
+
+Change a custom field. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. EngageBay does not say what happens to the values that are saved, for example after a new type. The choices of a LIST or MULTICHECKBOX stay as they are: people change those in EngageBay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.customFields.update({
+	body: { id: 5718248825815040, scope: 'CONTACT', field_label: 'Shirt colour' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  scope: CONTACT | DEAL | COMPANY | TICKET,
+  field_label?: string,
+  field_description?: string,
+  field_type?: TEXT | TEXTAREA | DATE | CHECKBOX | LIST | NUMBER | MULTICHECKBOX,
+  is_required?: boolean | true | false,
+  is_searchable?: boolean | true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `field_type` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `field_label` | `string \| null` | No | — |
+| `field_label_case_sensitive` | `string \| null` | No | — |
+| `saveSilent` | `boolean \| null` | No | — |
+| `field_description` | `string \| null` | No | — |
+| `field_data` | `string \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
+| `is_searchable` | `boolean \| null` | No | — |
+| `showInFilter` | `boolean \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `field_name` | `string \| null` | No | — |
+
+
+
+---
+

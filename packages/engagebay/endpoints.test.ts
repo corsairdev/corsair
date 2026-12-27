@@ -1,0 +1,787 @@
+import { readFileSync } from 'node:fs';
+import type { ApiError } from 'corsair/http';
+import type { z } from 'zod';
+import {
+	endpointMeta,
+	endpointSchemas,
+	endpoints as endpointTree,
+} from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
+
+// Requests and replies differ by operation. Each one goes through its own schema.
+type Value = z.infer<ReturnType<typeof z.json>>;
+type Json = Record<string, Value>;
+type Case = {
+	id: string;
+	method: string;
+	url: string;
+	args: Json;
+	response: Value;
+	/** Set when the plugin leaves a credential out of the reply. */
+	result?: Value;
+	status?: number;
+	headers?: Record<string, string>;
+	body?: Value;
+	/** What the operation looks up before its change. */
+	before?: { method: string; url: string; response: Value }[];
+};
+const load = (file: string) =>
+	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
+const cases: Case[] = load('wire.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
+const key = 'mock-access';
+const reply = (body: Value, init?: ResponseInit) =>
+	body === null
+		? new Response(null, { status: 204, ...init })
+		: Response.json(body, init);
+
+function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
+	const [group, action] = id.split('.') as [string, string];
+	// The fixture names the operation, so its input type is only known at run time.
+	const tree = endpointTree as unknown as Record<
+		string,
+		Record<string, (ctx: object, args: Json) => Promise<Value>>
+	>;
+	return tree[group]![action]!(ctx, args);
+}
+const mock = () => jest.spyOn(globalThis, 'fetch');
+const byId: Record<string, Route> = routes;
+const byRisk = (risk: string) =>
+	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
+// Lets every look-up before a change succeed, then answers the change itself.
+function answer(c: Case, response: Response) {
+	const spy = mock();
+	for (const look of c.before ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy.mockResolvedValueOnce(response);
+}
+// Resolves with the refusal, so its fields can be checked.
+const refusal = (c: Case): Promise<ApiError> =>
+	call(c.id, c.args).then(
+		() => {
+			throw new Error(c.id + ' was not refused');
+		},
+		(error: ApiError) => error,
+	);
+
+it('has a request fixture for every route', () => {
+	expect(cases.map((c) => c.id).sort()).toEqual(Object.keys(routes).sort());
+	expect(Object.keys(endpointMeta).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	);
+});
+
+it.each(cases)('$id sends $method and reads the reply', async (c) => {
+	const spy = answer(
+		c,
+		reply(c.response, c.status ? { status: c.status } : undefined),
+	);
+	expect(await call(c.id, c.args)).toEqual(
+		byId[c.id]!.empty ? null : (c.result ?? c.response),
+	);
+	expect(
+		spy.mock.calls
+			.slice(0, -1)
+			.map(([url, init]) => [init?.method, String(url)]),
+	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	const [url, init] = spy.mock.calls.at(-1)!;
+	expect(String(url)).toBe(c.url);
+	expect(init?.method).toBe(c.method);
+	expect(init?.redirect).toBe('manual');
+	const headers = new Headers(init?.headers);
+	expect(headers.get('Authorization')).toBe(key);
+	expect(headers.get('Accept')).toBe(
+		byId[c.id]!.binary ? '*/*' : 'application/json',
+	);
+	expect(headers.get('Content-Type')).toBe(
+		byId[c.id]!.form
+			? 'application/x-www-form-urlencoded'
+			: c.method === 'GET'
+				? null
+				: 'application/json',
+	);
+	for (const [name, value] of Object.entries(c.headers ?? {}))
+		expect(headers.get(name)).toBe(value);
+	const text = String(init?.body ?? '');
+	const sent = byId[c.id]!.form
+		? Object.fromEntries(new URLSearchParams(text))
+		: text && JSON.parse(text);
+	expect(sent || undefined).toEqual(c.body);
+});
+
+it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
+});
+it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
+	for (const [id, body] of examples.replies) {
+		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
+	}
+});
+
+it('refuses a malformed token before a request and never repeats it', async () => {
+	const spy = mock();
+	const c = byRisk('read');
+	for (const bad of ['bad key', 'bad\nkey', 'clé', '']) {
+		const error = await call(c.id, c.args, { key: bad }).catch((e) => e);
+		expect(error).toBeInstanceOf(Error);
+		if (bad) expect(String(error)).not.toContain(bad);
+	}
+	expect(spy).not.toHaveBeenCalled();
+});
+it('keeps path values inside their segment', async () => {
+	const spy = mock();
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('sends forms and JSON the way each route wants them', async () => {
+	const spy = mock().mockImplementation(async () => new Response(''));
+	const form = 'application/x-www-form-urlencoded';
+	const last = () => {
+		const [url, init] = spy.mock.calls.at(-1)!;
+		return [
+			String(url).split('/dev/api')[1],
+			new Headers(init?.headers).get('Content-Type'),
+			init?.body,
+		];
+	};
+	await call('contacts.addTagsByEmail', {
+		email: 'samson@engagebay.com',
+		tags: ['one', 'two'],
+	});
+	expect(last()).toEqual([
+		'/panel/subscribers/email/tags/add',
+		form,
+		'email=samson%40engagebay.com&tags=%5B%22one%22%2C%22two%22%5D',
+	]);
+	// Both use one address. JSON would create a task where a list was asked for.
+	await call('tasks.list', { page_size: 5 }).catch(() => {});
+	expect(last()).toEqual(['/panel/tasks', form, 'page_size=5']);
+	await call('tasks.create', {
+		body: { name: 'Call', type: 'CALL', task_milestone: 'not_started' },
+	}).catch(() => {});
+	expect(last().slice(0, 2)).toEqual(['/panel/tasks', 'application/json']);
+	expect(JSON.parse(String(last()[2]))).toEqual({
+		entiy_group_name: 'task',
+		name: 'Call',
+		type: 'CALL',
+		task_milestone: 'not_started',
+	});
+});
+it('asks the second address of a read only when the first does not exist', async () => {
+	const twice = cases.filter((c) => byId[c.id]!.alternate);
+	expect(twice.map((c) => c.id)).toEqual(['forms.list', 'tickets.get']);
+	for (const c of twice)
+		for (const status of [404, 405]) {
+			const spy = mock();
+			spy.mockClear();
+			spy
+				.mockResolvedValueOnce(Response.json({}, { status }))
+				.mockResolvedValueOnce(Response.json(c.response));
+			await expect(call(c.id, c.args)).resolves.toEqual(c.response);
+			expect(spy.mock.calls.map(([url]) => String(url))).toEqual([
+				c.url,
+				'https://app.engagebay.com/dev/api' +
+					byId[c.id]!.alternate!.replace('{id}', String(c.args.id)),
+			]);
+			for (let i = 0; i < 2; i++)
+				spy.mockResolvedValueOnce(Response.json({}, { status: 404 }));
+			expect(await refusal(c)).toMatchObject({ status: 404 });
+		}
+});
+it('answers null for an email address that nobody has', async () => {
+	mock().mockResolvedValueOnce(Response.json([]));
+	const args = { email: 'nobody@example.org' };
+	expect(await call('contacts.getByEmail', args)).toBeNull();
+	mock().mockResolvedValueOnce(Response.json([]));
+	await expect(call('contacts.get', { id: 1 })).rejects.toThrow(
+		'Invalid or empty',
+	);
+});
+it.each<[string, Json, Json]>([
+	['deals.list', { track_id: 1 }, { id: 5, track_id: 2 }],
+	[
+		'tasks.list',
+		{ taskStatus: 'waiting' },
+		{ id: 5, task_milestone: 'completed' },
+	],
+	['tasks.list', { taskType: 'CALL' }, { id: 5, type: 'TODO' }],
+	['contacts.listCalls', { contact_id: 1 }, { id: 5, contact_id: 2 }],
+	['customFields.list', { type: 'DEAL' }, { id: 5, scope: 'CONTACT' }],
+])('%s does not pass on rows outside %j', async (id, args, row) => {
+	mock().mockResolvedValueOnce(Response.json([row]));
+	await expect(call(id, args)).rejects.toThrow(
+		'do not fit ' + Object.keys(args)[0],
+	);
+	// A row that does not name the field says nothing about the filter.
+	mock().mockResolvedValueOnce(Response.json([{ id: 5 }]));
+	expect(await call(id, args)).toEqual([{ id: 5 }]);
+});
+it('does not take another record for the one it changed', async () => {
+	const change = cases.find((c) => c.id === 'contacts.update')!;
+	mock().mockResolvedValueOnce(Response.json({ id: 1 }));
+	const { message } = await refusal(change);
+	expect(message).toContain('does not fit body.id. Check the outcome');
+});
+it('takes a change without a documented reply for done, but not other words', async () => {
+	const record = cases.find((c) => c.id === 'contacts.update')!;
+	const plain = cases.find((c) => c.id === 'contacts.addTags')!;
+	for (const c of [record, plain])
+		for (const body of ['', '{}', '{"status":"success"}']) {
+			mock().mockResolvedValueOnce(new Response(body));
+			expect(await call(c.id, c.args)).toBeNull();
+		}
+	mock().mockResolvedValueOnce(Response.json({ id: 5 }));
+	expect(await call(plain.id, plain.args)).toBeNull();
+});
+it('keeps passwords out of every reply, also inside other records', async () => {
+	const custom = { name: 'password', value: 'the word people chose' };
+	mock().mockResolvedValueOnce(
+		Response.json({
+			id: 5,
+			properties: [custom],
+			owner: { id: 1, password_decrypted: 'secret', password: 'secret' },
+		}),
+	);
+	expect(await call('companies.get', { id: 5 })).toEqual({
+		id: 5,
+		properties: [custom],
+		owner: { id: 1 },
+	});
+	mock().mockResolvedValueOnce(
+		Response.json([
+			{ id: 1, name: 'Sam', rest_api_key: 'secret', misc_info: '1.2.3.4' },
+		]),
+	);
+	expect(await call('users.list', {})).toEqual([{ id: 1, name: 'Sam' }]);
+});
+it('writes to nobody at a placeholder address', async () => {
+	const spy = mock();
+	spy.mockClear();
+	const mailers = cases.filter((c) => byId[c.id]!.mails);
+	expect(mailers).toHaveLength(4);
+	for (const c of mailers) {
+		const args = JSON.parse(
+			JSON.stringify(c.args).replace(/@[\w.]+/, '@mail.example.org'),
+		);
+		await expect(call(c.id, args)).rejects.toThrow('sent nothing');
+	}
+	expect(spy).not.toHaveBeenCalled();
+});
+it('does not make a new custom field for an ID that is not there', async () => {
+	const c = cases.find((x) => x.id === 'customFields.update')!;
+	const spy = mock();
+	spy.mockClear();
+	spy.mockResolvedValueOnce(Response.json([{ id: 1, scope: 'CONTACT' }]));
+	expect((await refusal(c)).message).toContain('changed nothing');
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+describe('a record that goes back whole', () => {
+	const change = cases.find((c) => c.id === 'deals.update')!;
+	const saved = change.before![0]!.response as Json;
+	it('changes nothing when the saved one does not show its links', async () => {
+		const { contact_ids: _, ...rest } = saved;
+		const spy = mock();
+		spy.mockClear();
+		spy.mockResolvedValueOnce(Response.json(rest));
+		const { message } = await refusal(change);
+		expect(message).toContain(
+			'changed nothing: deals.get does not show contact_ids',
+		);
+		expect(spy).toHaveBeenCalledTimes(1);
+		// With the links in the change it goes through.
+		spy
+			.mockResolvedValueOnce(Response.json(rest))
+			.mockResolvedValueOnce(Response.json(saved));
+		const body = {
+			id: saved.id!,
+			name: 'New',
+			contact_ids: saved.contact_ids!,
+		};
+		await call(change.id, { body });
+		expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toEqual({
+			...saved,
+			...body,
+		});
+	});
+	it('changes nothing when the saved one can not be read', async () => {
+		for (const body of [[], {}, { id: 77 }]) {
+			const spy = mock();
+			spy.mockClear();
+			spy.mockResolvedValueOnce(Response.json(body));
+			await refusal(change);
+			expect(spy).toHaveBeenCalledTimes(1);
+		}
+	});
+	it('says so when another value changed as well', async () => {
+		answer(
+			change,
+			Response.json({
+				...saved,
+				amount: 60000,
+				closed_date: 0,
+				contact_ids: [],
+			}),
+		);
+		const { message } = await refusal(change);
+		expect(message).toContain('made the change of deals.update');
+		expect(message).toContain('another closed_date, contact_ids');
+	});
+	it('keeps the owner that a record only shows by name', async () => {
+		const task = cases.find((c) => c.id === 'tasks.update')!;
+		const { owner_id: _, ...rest } = task.before![0]!.response as Json;
+		const spy = mock();
+		spy
+			.mockResolvedValueOnce(Response.json(rest))
+			.mockResolvedValueOnce(new Response(''));
+		expect(await call(task.id, task.args)).toBeNull();
+		const sent = JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+		expect(sent.owner_id).toBe(6192449487634432);
+		expect(sent.owner).toBeUndefined();
+	});
+});
+it('names an unknown field without sending it', async () => {
+	const spy = mock();
+	const c = byRisk('read');
+	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
+		'Invalid EngageBay',
+	);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('reports the status, code and wait of a throttled read', async () => {
+	const c = byRisk('read');
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: 'limit_reached', message: 'private' },
+			{
+				status: 429,
+				headers: { 'Retry-After': '4' },
+			},
+		),
+	);
+	const error = await refusal(c);
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).toContain('limit_reached');
+	expect(error.message).not.toContain('private');
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
+		maxRetries: 3,
+		headersRetryAfterMs: 4000,
+	});
+});
+it('keeps the status and the wait of an error whose text breaks off', async () => {
+	const broken = new ReadableStream({
+		start: (stream) => stream.error(new Error('private')),
+	});
+	mock().mockResolvedValueOnce(
+		new Response(broken, { status: 429, headers: { 'Retry-After': '4' } }),
+	);
+	const error = await refusal(byRisk('read'));
+	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	expect(error.message).not.toContain('private');
+});
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	const check = cases.find((c) => c.id === 'users.getProfile')!;
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Invalid Access', status: 401 },
+				{ status: 401 },
+			),
+		);
+	for (let i = 0; i < 2; i++)
+		await expect(call(check.id, check.args)).rejects.toThrow(
+			'Invalid or empty',
+		);
+	expect(await refusal(check)).toMatchObject({ status: 401 });
+});
+it('never reports a finished change as failed', async () => {
+	const change = cases.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
+	)!;
+	// One reply is not what the reference shows, the others can't be read at all.
+	const replies: [string, string][] = [
+		['"text"', 'but its reply was unexpected'],
+		['{"id":', "but its reply couldn't be read"],
+		['<html>', "but its reply couldn't be read"],
+	];
+	for (const [body, text] of replies) {
+		mock().mockResolvedValueOnce(new Response(body));
+		const { message } = await refusal(change);
+		expect(message).toContain('EngageBay accepted ' + change.id);
+		expect(message).toContain(text);
+		expect(message).toContain('Check the outcome before retrying');
+	}
+});
+it('does not return a refusal inside a 200 as a record', async () => {
+	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
+	const write = some.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
+	)!;
+	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
+	for (const c of [write, read])
+		for (const [body, status] of [
+			[{ status: 422, success: false, message: 'private' }, 422],
+			[{ success: false }, 400],
+			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+		] as const) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			const error = await refusal(c);
+			expect(error).toMatchObject({ status });
+			expect(error.message).toContain(c.id + ' failed with ' + status);
+			expect(error.message).not.toContain('private');
+		}
+});
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		else if (!mayBeEmpty) words.push('{}');
+		for (const body of words) {
+			answer(c, new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+
+// Each of these publishes, shares, or replaces or removes something saved.
+it.each([
+	'contacts.createBatch',
+	'contacts.delete',
+	'companies.delete',
+	'deals.moveToMilestone',
+	'deals.delete',
+	'tracks.update',
+	'tracks.delete',
+	'events.create',
+	'events.update',
+	'tasks.delete',
+	'forms.addContact',
+	'sequences.addContact',
+	'customFields.update',
+	'customFields.delete',
+	'tickets.create',
+	'tickets.delete',
+	'products.replace',
+	'products.delete',
+	'products.removeFromContact',
+	'broadcasts.send',
+] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it.each<[string, Json, string]>([
+	[
+		'contacts.create',
+		{
+			body: {
+				properties: [{ name: 'email', value: 'a@example.org', type: 'SYSTEM' }],
+				status: 'CONFIRMED',
+			},
+		},
+		'body',
+	],
+	[
+		'contacts.create',
+		{
+			body: {
+				properties: [{ name: 'email', value: 'a@example.org', type: 'SYSTEM' }],
+				tags: ['1st'],
+			},
+		},
+		'body.tags.0',
+	],
+	['contacts.create', { body: { properties: [] } }, 'body.properties'],
+	[
+		'contacts.create',
+		{ body: { properties: [{ name: 'Size', value: 'L', type: 'CUSTOM' }] } },
+		'body.properties.0.field_type',
+	],
+	[
+		'contacts.create',
+		{
+			body: {
+				properties: [
+					{
+						name: 'email',
+						value: 'a@example.org',
+						type: 'SYSTEM',
+						subtype: 'work',
+					},
+				],
+			},
+		},
+		'body.properties.0.subtype',
+	],
+	[
+		'contacts.create',
+		{ body: { properties: [{ name: 'address', value: 'Main Street 1' }] } },
+		'body.properties.0.value',
+	],
+	[
+		'contacts.createBatch',
+		{
+			body: {
+				contacts: [
+					{
+						properties: [
+							{ name: 'email', value: 'a@example.org', type: 'SYSTEM' },
+						],
+					},
+				],
+				callbackURL: 'https://example.org',
+			},
+		},
+		'body',
+	],
+	['contacts.update', { body: { id: 1, properties: [] } }, 'body.properties'],
+	[
+		'contacts.update',
+		{
+			body: {
+				id: 0,
+				properties: [{ name: 'email', value: 'a@example.org', type: 'SYSTEM' }],
+			},
+		},
+		'body.id',
+	],
+	[
+		'deals.create',
+		{ body: { name: 'Sample', amount: 1, milestoneLabelName: 'New' } },
+		'body.track_id',
+	],
+	[
+		'deals.create',
+		{
+			body: {
+				name: 'Sample',
+				amount: 1,
+				milestoneLabelName: 'New',
+				track_id: 1,
+				track_name: 'Default',
+			},
+		},
+		'body.track_id',
+	],
+	[
+		'deals.create',
+		{
+			body: {
+				name: 'Sample',
+				amount: 1,
+				milestoneLabelName: 'New',
+				track_id: 1,
+				id: 7,
+			},
+		},
+		'body',
+	],
+	['deals.update', { body: { id: 1 } }, 'body'],
+	['deals.update', { body: { id: 1, milestoneLabelName: 'Won' } }, 'body'],
+	[
+		'deals.update',
+		{ body: { id: 1, closed_date: 1542868560000 } },
+		'body.closed_date',
+	],
+	['tracks.update', { body: { id: 1, milestones: [] } }, 'body.milestones'],
+	[
+		'events.create',
+		{
+			body: {
+				name: 'Visit',
+				start_time: 1542868560000,
+				end_time: 1542868560,
+				owner_id: 5,
+			},
+		},
+		'body.start_time',
+	],
+	[
+		'events.create',
+		{
+			body: {
+				name: 'Visit',
+				start_time: 1542868560,
+				end_time: 1542868559,
+				owner_id: 5,
+			},
+		},
+		'body.end_time',
+	],
+	[
+		'events.list',
+		{ start_time: 1542220200, end_time: 1542824999 },
+		'start_time',
+	],
+	['tasks.update', { body: { id: 1 } }, 'body'],
+	[
+		'notes.create',
+		{
+			body: { parentId: 1, subject: 'Hi', content: '<p>@sam please call</p>' },
+		},
+		'body.content',
+	],
+	['notes.create', { body: { parentId: 1, subject: '@sam' } }, 'body.subject'],
+	[
+		'customFields.create',
+		{
+			body: {
+				field_label: 'Test field',
+				scope: 'CONTACT',
+				field_description: 'This is Test Field',
+				field_type: 'TEXTAREA',
+				is_required: 'true',
+				is_searchable: 'true',
+				id: 5,
+			},
+		},
+		'body',
+	],
+	['customFields.update', { body: { id: 5, scope: 'DEAL' } }, 'body'],
+	[
+		'customFields.update',
+		{ body: { id: 5, field_label: 'Size' } },
+		'body.scope',
+	],
+	[
+		'products.create',
+		{ body: { name: 'Cup', discount: 5 } },
+		'body.discount_type',
+	],
+	[
+		'products.create',
+		{ body: { name: 'Cup', discount: 150, discount_type: 'PERCENTAGE' } },
+		'body.discount',
+	],
+	['products.replace', { id: 1, body: { name: 'Cup' } }, 'body.price'],
+	[
+		'products.addToContact',
+		{ contactId: 1, body: { productId: 2 } },
+		'body.isSubscribed',
+	],
+	[
+		'broadcasts.send',
+		{ body: { emailIds: [], template_id: 1, from_email: 'a@example.org' } },
+		'body.emailIds',
+	],
+	[
+		'broadcasts.send',
+		{
+			body: {
+				emailIds: ['a@example.org', 'A@example.org'],
+				template_id: 1,
+				from_email: 'a@example.org',
+			},
+		},
+		'body.emailIds',
+	],
+])('%s refuses %j', async (id, args, place) => {
+	const spy = mock();
+	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
+	expect(spy).not.toHaveBeenCalled();
+});
+
+it('takes a blank answer where the reply says nothing', async () => {
+	const change = cases.find((c) => byId[c.id]!.empty && !c.before)!;
+	for (const body of ['', ' ', '{}', 'true', 'null']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect(await call(change.id, change.args)).toBeNull();
+	}
+	for (const body of ['false', '0', '"Failed"']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'in a way it does not document. Check the outcome before retrying',
+		);
+	}
+	for (const body of ['<html>', '{"id":']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ", but its reply couldn't be read",
+		);
+	}
+	mock().mockResolvedValueOnce(
+		Response.json({ error: { message: 'private' } }),
+	);
+	const { message } = await refusal(change);
+	expect(message).toContain(change.id + ' failed with 400');
+	expect(message).not.toContain('private');
+});
+
+it.each([
+	[
+		{ message: 'A Contact with this email address already exists' },
+		'There is one with this email address or name already',
+	],
+	[
+		{ error: 'Invalid input. Please provide all the required fields.' },
+		'A required field is missing',
+	],
+])('explains %j', async (body, text) => {
+	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain(text);
+});
+it('never retries a throttled write and warns after an uncertain one', async () => {
+	const c = byRisk('destructive');
+	mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 429 }))
+		.mockRejectedValueOnce(new Error('private'))
+		.mockResolvedValueOnce(Response.json({}, { status: 502 }));
+	const error = await refusal(c);
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+		maxRetries: 0,
+	});
+	for (let i = 0; i < 2; i++)
+		await expect(call(c.id, c.args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+});

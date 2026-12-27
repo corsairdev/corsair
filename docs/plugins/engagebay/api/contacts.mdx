@@ -1,0 +1,1280 @@
+---
+title: "EngageBay API: Contacts"
+sidebarTitle: "Contacts"
+description: "EngageBay API reference for Contacts: 18 `engagebay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addScore
+
+`contacts.addScore`
+
+Add to or change the lead score of a contact. EngageBay does not say if the number is added or replaces the score, so read the contact before and after, and do not send it twice. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.addScore({ email: 'samson@example.org', score: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `score` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## addTags
+
+`contacts.addTags`
+
+Put tags on a contact. The tags it has stay. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.addTags({
+	contactId: 5134228568145920,
+	body: [{ tag: 'sample1' }, { tag: 'sample2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## addTagsByEmail
+
+`contacts.addTagsByEmail`
+
+Put tags on the contact with an email address. The tags it has stay. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.addTagsByEmail({
+	email: 'samson@example.org',
+	tags: ['testsample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a contact. EngageBay tells contacts apart by their email address, so look with contacts.getByEmail first. The contact can then get broadcasts of the account. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.create({
+	body: {
+		score: 10,
+		properties: [{
+			name: 'name',
+			value: 'sample',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}, {
+			name: 'email',
+			value: 'samplecontact@example.org',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}, {
+			name: 'phone',
+			value: '+91 9999999999',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}, {
+			name: 'custom',
+			value: 'cutom',
+			field_type: 'TEXT',
+			is_searchable: true,
+			type: 'CUSTOM',
+		}],
+		tags: [{ tag: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  score?: number,
+  properties: {
+    name: string,
+    value: string,
+    type?: SYSTEM | CUSTOM,
+    field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX,
+    subtype?: string,
+    is_searchable?: boolean
+  }[],
+  tags?: (
+    {
+      tag: string
+    } | string
+  )[],
+  owner_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `companyIds` | `(number \| string)[] \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `listIds` | `(number \| string)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `emailBounceStatus` | `JsonValue[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `broadcastIds` | `JsonValue[] \| null` | No | — |
+| `openedLinks` | `JsonValue[] \| null` | No | — |
+| `emailProperties` | `JsonValue[] \| null` | No | — |
+| `unsubscribeList` | `JsonValue[] \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `forceUpdate` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: string | null,
+  assigned_time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  type?: string | null,
+  subscribed_on?: number | string | null,
+  status?: string | null,
+  custom?: number | string | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBatch
+
+`contacts.createBatch`
+
+Create up to 100 contacts in the background. Success means that EngageBay took the list, not that the contacts are there: look with contacts.getByEmail some minutes later. Only one batch can run at a time. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.contacts.createBatch({
+	body: {
+		contacts: [{
+			score: 1,
+			properties: [{ name: 'name', value: 'name1' }, { name: 'email', value: 'name1@example.org' }],
+			tags: ['sample', 'sample1'],
+		}, {
+			score: 2,
+			properties: [{ name: 'name', value: 'name2' }, { name: 'email', value: 'name2@example.org' }],
+			tags: ['sample', 'sample1'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts: {
+    score?: number,
+    properties: {
+      name: string,
+      value: string,
+      type?: SYSTEM | CUSTOM,
+      field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX,
+      subtype?: string,
+      is_searchable?: boolean
+    }[],
+    tags?: (
+      {
+        tag: string
+      } | string
+    )[],
+    owner_id?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.contacts.delete({ id: 4997280348241920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.get({ id: 4997280348241920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `companyIds` | `(number \| string)[] \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `listIds` | `(number \| string)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `emailBounceStatus` | `JsonValue[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `broadcastIds` | `JsonValue[] \| null` | No | — |
+| `openedLinks` | `JsonValue[] \| null` | No | — |
+| `emailProperties` | `JsonValue[] \| null` | No | — |
+| `unsubscribeList` | `JsonValue[] \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `forceUpdate` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: string | null,
+  assigned_time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  type?: string | null,
+  subscribed_on?: number | string | null,
+  status?: string | null,
+  custom?: number | string | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByEmail
+
+`contacts.getByEmail`
+
+Find the contact with an email address. Capital letters count. The answer is null when EngageBay returns nobody.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.getByEmail({ email: 'testcontact@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `companyIds` | `(number \| string)[] \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `listIds` | `(number \| string)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `emailBounceStatus` | `JsonValue[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `broadcastIds` | `JsonValue[] \| null` | No | — |
+| `openedLinks` | `JsonValue[] \| null` | No | — |
+| `emailProperties` | `JsonValue[] \| null` | No | — |
+| `unsubscribeList` | `JsonValue[] \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `forceUpdate` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: string | null,
+  assigned_time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  type?: string | null,
+  subscribed_on?: number | string | null,
+  status?: string | null,
+  custom?: number | string | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts. The last record of a page has the cursor of the next one.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.list({ page_size: 10, sort_key: '-created_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | How many to return, 100 at most. |
+| `sort_key` | `created_time \| -created_time \| updated_time \| -updated_time` | No | A minus in front puts the newest first. |
+| `cursor` | `string` | No | From the last record of the page before. A last record without one means there are no more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  owner_id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  score?: number | string | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  status?: string | null,
+  companyIds?: (number | string)[] | null,
+  properties?: {
+    name?: string | null,
+    value?: string | null,
+    field_type?: string | null,
+    is_searchable?: boolean | null,
+    type?: string | null
+  }[] | null,
+  listIds?: (number | string)[] | null,
+  tags?: {
+    tag?: string | null,
+    assigned_time?: number | string | null
+  }[] | null,
+  emailBounceStatus?: JsonValue[] | null,
+  cursor?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  fullname?: string | null,
+  name_sort?: string | null,
+  sources?: {
+    type?: string | null,
+    subscribed_on?: number | string | null,
+    status?: string | null,
+    custom?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  contactIds?: JsonValue[] | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  entiy_group_name?: string | null,
+  broadcastIds?: JsonValue[] | null,
+  openedLinks?: JsonValue[] | null,
+  emailProperties?: JsonValue[] | null,
+  unsubscribeList?: JsonValue[] | null,
+  importedEntity?: boolean | null,
+  forceCreate?: boolean | null,
+  forceUpdate?: boolean | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCalls
+
+`contacts.listCalls`
+
+List the calls with a contact, with the address of the recording where there is one. The last record of a page has the cursor of the next one.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.listCalls({ contact_id: 5106855652098048, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `page_size` | `number` | No | How many to return, 100 at most. |
+| `sort_key` | `created_time \| -created_time \| updated_time \| -updated_time` | No | A minus in front puts the newest first. |
+| `cursor` | `string` | No | From the last record of the page before. A last record without one means there are no more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  created_time?: number | string | null,
+  contact_id?: number | string | null,
+  call_id?: number | string | null,
+  duration?: number | string | null,
+  status?: string | null,
+  status_legacy?: string | null,
+  to_number?: string | null,
+  from_number?: string | null,
+  account_id?: number | string | null,
+  caller_type?: string | null,
+  started_at?: number | string | null,
+  recording_url?: string | null,
+  isManualEntry?: boolean | null,
+  owner_id?: number | string | null,
+  notes?: JsonValue[] | null,
+  note?: {
+    force?: boolean | null,
+    syncIds?: JsonValue[] | null,
+    type?: string | null,
+    createFollowUpTask?: boolean | null
+  } | null,
+  addNote?: boolean | null,
+  forceUpdate?: boolean | null,
+  sendNotificationsTo?: JsonValue[] | null,
+  isVoicemail?: boolean | null,
+  callType?: string | null,
+  reflectStatus?: boolean | null,
+  call_cost?: number | string | null,
+  inActive?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`contacts.listNotes`
+
+List the notes on a contact. The text of a note is HTML. The last record of a page has the cursor of the next one.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.listNotes({ contactId: 5106855652098048, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | — |
+| `page_size` | `number` | No | How many to return, 100 at most. |
+| `sort_key` | `created_time \| -created_time \| updated_time \| -updated_time` | No | A minus in front puts the newest first. |
+| `cursor` | `string` | No | From the last record of the page before. A last record without one means there are no more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  parentId?: number | string | null,
+  subject?: string | null,
+  content?: string | null,
+  force?: boolean | null,
+  syncIds?: JsonValue[] | null,
+  owner_id?: number | string | null,
+  type?: string | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  source?: string | null,
+  createFollowUpTask?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`contacts.listTags`
+
+List the tags of a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.listTags({ contactId: 5134228568145920 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag: string,
+  assigned_time?: number | string | null,
+  created_time?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTagsByEmail
+
+`contacts.listTagsByEmail`
+
+List the tags of the contact with an email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.listTagsByEmail({ email: 'samson@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag: string,
+  assigned_time?: number | string | null,
+  created_time?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTags
+
+`contacts.removeTags`
+
+Take tags off a contact. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.removeTags({
+	contactId: 5134228568145920,
+	body: [{ tag: 'sample1' }, { tag: 'sample2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTagsByEmail
+
+`contacts.removeTagsByEmail`
+
+Take tags off the contact with an email address. A tag it does not have is passed over. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.removeTagsByEmail({
+	email: 'sample@example.org',
+	tags: ['sampletest'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## search
+
+`contacts.search`
+
+Search contacts for a word in the fields EngageBay itself has, not in custom fields. At most 100 come back. There is no second page.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.contacts.search({ q: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `page_size` | `number` | No | How many to return, 100 at most. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  owner_id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  score?: number | string | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  status?: string | null,
+  companyIds?: (number | string)[] | null,
+  properties?: {
+    name?: string | null,
+    value?: string | null,
+    field_type?: string | null,
+    is_searchable?: boolean | null,
+    type?: string | null
+  }[] | null,
+  listIds?: (number | string)[] | null,
+  tags?: {
+    tag?: string | null,
+    assigned_time?: number | string | null
+  }[] | null,
+  emailBounceStatus?: JsonValue[] | null,
+  cursor?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  fullname?: string | null,
+  name_sort?: string | null,
+  sources?: {
+    type?: string | null,
+    subscribed_on?: number | string | null,
+    status?: string | null,
+    custom?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  contactIds?: JsonValue[] | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  entiy_group_name?: string | null,
+  broadcastIds?: JsonValue[] | null,
+  openedLinks?: JsonValue[] | null,
+  emailProperties?: JsonValue[] | null,
+  unsubscribeList?: JsonValue[] | null,
+  importedEntity?: boolean | null,
+  forceCreate?: boolean | null,
+  forceUpdate?: boolean | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setOwner
+
+`contacts.setOwner`
+
+Give a contact to another user of the account. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.setOwner({ subscriberId: 5015780936646656, ownerEmail: 'test@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `number \| string` | Yes | The ID of the contact. |
+| `ownerEmail` | `string` | Yes | The email address of the user, from users.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `companyIds` | `(number \| string)[] \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `listIds` | `(number \| string)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `emailBounceStatus` | `JsonValue[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `broadcastIds` | `JsonValue[] \| null` | No | — |
+| `openedLinks` | `JsonValue[] \| null` | No | — |
+| `emailProperties` | `JsonValue[] \| null` | No | — |
+| `unsubscribeList` | `JsonValue[] \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `forceUpdate` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: string | null,
+  assigned_time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  type?: string | null,
+  subscribed_on?: number | string | null,
+  status?: string | null,
+  custom?: number | string | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change or add fields of a contact. Fields you leave out stay. A phone, website or email of the same subtype is replaced. Nothing can be removed here, and the score and tags have calls of their own. After a new primary email address, emails go there. Automations of the account can start on this and message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.contacts.update({
+	body: {
+		id: 6218728647688192,
+		properties: [{
+			name: 'name',
+			value: 'test',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}, {
+			name: 'last_name',
+			value: 'testlast',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}, {
+			name: 'email',
+			value: 'sarah@example.org',
+			subtype: 'primary',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}, {
+			name: 'email',
+			value: 'sample@example.org',
+			subtype: 'secondary',
+			field_type: 'TEXT',
+			is_searchable: false,
+			type: 'SYSTEM',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  properties: {
+    name: string,
+    value: string,
+    type?: SYSTEM | CUSTOM,
+    field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX,
+    subtype?: string,
+    is_searchable?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `companyIds` | `(number \| string)[] \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `listIds` | `(number \| string)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `emailBounceStatus` | `JsonValue[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `broadcastIds` | `JsonValue[] \| null` | No | — |
+| `openedLinks` | `JsonValue[] \| null` | No | — |
+| `emailProperties` | `JsonValue[] \| null` | No | — |
+| `unsubscribeList` | `JsonValue[] \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `forceUpdate` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag?: string | null,
+  assigned_time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  type?: string | null,
+  subscribed_on?: number | string | null,
+  status?: string | null,
+  custom?: number | string | null,
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

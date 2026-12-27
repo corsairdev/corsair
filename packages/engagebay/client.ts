@@ -1,0 +1,454 @@
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
+
+// What a caller or the vendor sent, before a schema has checked it.
+export type Unchecked = unknown;
+type Id = keyof typeof routes;
+// Each operation has its own input, checked by its schema before it gets here.
+type Fields = Record<string, Unchecked>;
+const MAX_REPLY = 32 * 1024 * 1024;
+
+export function retryAfter(headers: Headers) {
+	const value = headers.get('retry-after');
+	if (!value) return;
+	const ms = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+}
+
+// Only a short fixed code goes into an error. Messages can repeat customer data.
+function shortCode(value: Unchecked, key: string) {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value)) &&
+		!String(value).includes(key)
+		? ' (' + value + ')'
+		: '';
+}
+const reasons: Record<number, string> = {
+	400: 'Check the request fields',
+	401: 'The key is not accepted, or its user may not do this',
+	402: 'The plan does not cover this',
+	403: 'The account or its granted access does not allow this',
+	404: 'Not found',
+	409: 'Conflicts with the current record',
+	422: 'Check the supplied values',
+	429: 'Rate limit reached',
+};
+
+// The error body is untrusted JSON, so every step is checked.
+function errorCode(value: Unchecked): Unchecked {
+	if (!value || typeof value !== 'object') return;
+	if ('error' in value) {
+		if (value.error && typeof value.error === 'object')
+			return 'code' in value.error ? value.error.code : undefined;
+		return value.error;
+	}
+	return 'code' in value ? value.code : undefined;
+}
+
+// Which fields were refused. Their names come from the reference. The messages
+// beside them can repeat customer data, so they stay out.
+function refusedFields(value: Unchecked) {
+	if (!value || typeof value !== 'object') return '';
+	const inner = 'error' in value ? value.error : undefined;
+	const all: Record<string, Unchecked> = {
+		...value,
+		...(inner && typeof inner === 'object' ? inner : {}),
+	};
+	const names = ['field_errors', 'fields', 'validation_result', 'errors']
+		.map((name) => all[name])
+		.filter(
+			(group) => group && typeof group === 'object' && !Array.isArray(group),
+		)
+		// The filter above leaves objects only, which TypeScript can't carry over.
+		.flatMap((group) => Object.keys(group as object))
+		.filter((name) => /^[\w.]{1,80}$/.test(name));
+	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
+}
+// The vendor's code or sentence picks one of these. It is never passed on itself.
+const hints: [RegExp, string][] = [
+	[/already exists/i, 'There is one with this email address or name already'],
+	[/provide all the required fields/i, 'A required field is missing'],
+];
+const hint = (value: Unchecked) =>
+	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
+
+const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
+// A 200 can still hold a refusal: success is false, or there is nothing but an
+// error in it. An error beside a record belongs to that record.
+function saysNo(value: Unchecked, empty = false) {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if ('success' in value && typeof value.success === 'boolean')
+		return !value.success;
+	const errors = 'errors' in value ? value.errors : undefined;
+	const failed =
+		('error' in value && Boolean(value.error)) ||
+		(Array.isArray(errors) ? errors.length > 0 : Boolean(errors));
+	return (
+		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
+	);
+}
+const saysSuccess = (value: Unchecked) =>
+	/^success$/i.test(String(fieldOf(value, 'status')));
+// A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route) {
+	// The batch call answers {"status":"success"}. Many other changes have no reply in
+	// the reference, so the same words or a record with an ID will do there.
+	if (route.accepted || route.empty || route.mayBeEmpty) {
+		if (saysSuccess(value)) return true;
+		if (route.accepted) return false;
+		if (route.empty && fieldOf(value, 'id')) return true;
+	}
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return !route.empty || value === null || value === true;
+	const names = Object.entries(value)
+		.filter(([, item]) => item !== null && item !== false && item !== '')
+		.map(([name]) => name);
+	if (route.empty || !Object.keys(value).length)
+		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	return !route.tells || names.some((name) => route.tells?.includes(name));
+}
+/** The status inside such a reply, such as {"status":422,"success":false}. */
+function innerStatus(value: Unchecked) {
+	const status =
+		value && typeof value === 'object' && 'status' in value
+			? Number(value.status)
+			: 400;
+	return status >= 400 && status < 600 ? status : 400;
+}
+
+// The reference shows a password_decrypted on users. Fields that people add come as a
+// name and a value, so none of their own data sits under such a key.
+function dropPasswords(value: Unchecked): void {
+	if (!value || typeof value !== 'object') return;
+	for (const [name, item] of Object.entries(value))
+		if (/^password/i.test(name)) Reflect.deleteProperty(value, name);
+		else dropPasswords(item);
+}
+const rowsOf = (value: Unchecked): Unchecked[] =>
+	Array.isArray(value) ? value : [value];
+const fieldOf = (row: Unchecked, name: string): Unchecked =>
+	row && typeof row === 'object' ? Reflect.get(row, name) : undefined;
+// A filter that the server does not know can return everything, and an update can
+// answer with another record. Returns the input that a row does not fit.
+function misfit(value: Unchecked, route: Route, args: Fields) {
+	return Object.entries(route.matches ?? {}).find(([input, field]) => {
+		const wanted = input.startsWith('body.')
+			? fieldOf(args.body, input.slice(5))
+			: args[input];
+		if (wanted === undefined || wanted === 'ALL') return false;
+		return rowsOf(value).some((row) => {
+			const got = fieldOf(row, field);
+			return (
+				got !== undefined && got !== null && String(got) !== String(wanted)
+			);
+		});
+	})?.[0];
+}
+
+// EngageBay reads a list in a form as one JSON text.
+function toForm(names: readonly string[], args: Fields) {
+	const form = new URLSearchParams();
+	for (const name of names) {
+		const value = args[name];
+		if (value !== undefined)
+			form.append(
+				name,
+				Array.isArray(value) ? JSON.stringify(value) : String(value),
+			);
+	}
+	return form.toString();
+}
+async function readBody(response: Response) {
+	const reader = response.body?.getReader();
+	if (!reader) return Buffer.alloc(0);
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	while (true) {
+		const { value, done } = await reader.read();
+		if (done) break;
+		size += value.length;
+		if (size > MAX_REPLY) {
+			await reader.cancel();
+			return;
+		}
+		chunks.push(value);
+	}
+	return Buffer.concat(chunks);
+}
+
+export async function send(
+	key: string,
+	id: string,
+	args: Fields,
+	route: Route,
+	// The reply's shape depends on the operation, which checks it.
+): Promise<Unchecked> {
+	if (!key || /[^!-~]/.test(key))
+		throw new AuthMissingError('engagebay', 'api_key');
+	const url = new URL(
+		(route.host ?? 'https://app.engagebay.com/dev/api') +
+			route.path.replace(/\{(\w+)\}/g, (_, n: string) =>
+				encodeURIComponent(String(args[n])),
+			),
+	);
+	for (const field of route.query) {
+		const value = args[field];
+		if (value === undefined) continue;
+		const name = route.rename?.[field] ?? field;
+		if (field === route.spread) {
+			for (const [key, item] of Object.entries(value as object))
+				url.searchParams.append(key, String(item));
+			continue;
+		}
+		if (route.quoted?.includes(field)) {
+			url.searchParams.set(name, '"' + String(value) + '"');
+			continue;
+		}
+		if (route.json?.includes(field))
+			url.searchParams.set(name, JSON.stringify(value));
+		else if (!Array.isArray(value)) url.searchParams.set(name, String(value));
+		else if (route.lists === 'csv' || route.csv?.includes(field))
+			url.searchParams.set(name, value.join(','));
+		else
+			for (const item of value)
+				url.searchParams.append(
+					route.lists === 'brackets' ? name + '[]' : name,
+					String(item),
+				);
+	}
+	const headers = new Headers({
+		Authorization: key,
+		Accept: route.binary ? '*/*' : (route.accept ?? 'application/json'),
+		'User-Agent': 'Corsair-Engagebay/0.1',
+	});
+	for (const [name, field] of Object.entries(route.headers ?? {}))
+		if (args[field] !== undefined) headers.set(name, String(args[field]));
+	let body: string | undefined;
+	// Listing tasks and creating one share an address. Only the content type differs.
+	if (route.form) {
+		body = toForm(route.form, args);
+		headers.set('Content-Type', 'application/x-www-form-urlencoded');
+	} else {
+		const content = route.fixed
+			? {
+					...route.fixed,
+					// Routes with fixed values have an object body, checked by its schema.
+					...(args.body as object | undefined),
+				}
+			: args.body;
+		if (content !== undefined) body = JSON.stringify(content);
+		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+	}
+	const warning =
+		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method: route.method,
+			headers,
+			body,
+			redirect: 'manual',
+			signal: AbortSignal.timeout(route.timeout ?? 60_000),
+		});
+	} catch {
+		throw new Error('EngageBay ' + id + ' connection failed.' + warning);
+	}
+	// The reference gives two addresses for a few reads.
+	if (route.alternate && [404, 405].includes(response.status)) {
+		await response.body?.cancel();
+		const { alternate, ...rest } = route;
+		return send(key, id, args, { ...rest, path: alternate });
+	}
+	let bytes: Buffer | undefined;
+	try {
+		bytes = await readBody(response);
+	} catch {
+		if (response.ok)
+			throw new Error('EngageBay ' + id + ' connection failed.' + warning);
+		// An error keeps its status and its wait, even when its text can't be read.
+		bytes = Buffer.alloc(0);
+	}
+	if (!bytes) {
+		if (response.ok)
+			throw new Error(
+				'EngageBay ' +
+					id +
+					' reply is over 32 MB, which is more than this can read.' +
+					warning,
+			);
+		bytes = Buffer.alloc(0);
+	}
+	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
+	let value: Unchecked = null;
+	let malformed = false;
+	try {
+		if (route.binary && response.ok) {
+			if (!bytes.length) throw new Error('empty');
+			value = {
+				contentType:
+					response.headers.get('content-type') ?? 'application/octet-stream',
+				size: bytes.length,
+				base64: bytes.toString('base64'),
+			};
+		} else if (route.accept && response.ok) value = text;
+		else if (text.trim()) value = JSON.parse(text);
+	} catch {
+		malformed = true;
+	}
+	// Some calls answer with a list that holds the one record.
+	if (route.single && Array.isArray(value)) value = value[0] ?? null;
+	const refused = response.ok && saysNo(value, route.empty);
+	if (!response.ok || refused) {
+		const status = refused ? innerStatus(value) : response.status;
+		throw new ApiError(
+			{ method: route.method, url: id },
+			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			'EngageBay ' +
+				id +
+				' failed with ' +
+				status +
+				'. ' +
+				(hint(value) ??
+					reasons[status] ??
+					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+				shortCode(errorCode(value), key) +
+				refusedFields(value) +
+				'.' +
+				(status >= 500 || status === 408 ? warning : ''),
+			{ retryAfter: retryAfter(response.headers) },
+		);
+	}
+	if (malformed)
+		throw new Error(
+			route.riskLevel === 'read'
+				? 'EngageBay ' + id + ' returned an unreadable reply.'
+				: 'EngageBay accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
+		);
+	if (route.riskLevel !== 'read' && !saysDone(value, route))
+		throw new Error(
+			'EngageBay answered ' + id + ' in a way it does not document.' + warning,
+		);
+	const noRecord = saysSuccess(value) || !Object.keys(Object(value)).length;
+	if (route.empty || (route.mayBeEmpty && noRecord)) return null;
+
+	const odd = misfit(value, route, args);
+	if (odd)
+		throw new Error(
+			route.riskLevel === 'read'
+				? 'EngageBay ' +
+						id +
+						' returned records that do not fit ' +
+						odd +
+						', so none are shown.'
+				: 'EngageBay answered ' +
+						id +
+						' with a record that does not fit ' +
+						odd +
+						'.' +
+						warning,
+		);
+	dropPasswords(value);
+	return value;
+}
+
+// The addresses in our examples belong to nobody. Mail to them bounces, and that harms
+// the sender's reputation.
+const placeholder = (value: Unchecked): boolean =>
+	Array.isArray(value)
+		? value.some(placeholder)
+		: /@(.+\.)?example\.(com|net|org)$/i.test(String(value));
+const savedRecord = z.looseObject({ id: z.union([z.number(), z.string()]) });
+const text = (value: Unchecked) =>
+	JSON.stringify(
+		Array.isArray(value) ? value.map(String).sort() : String(value),
+	);
+// EngageBay does not say what an update does to the fields it leaves out. So the saved
+// record is read first and goes back whole, with the change in it.
+async function sendWhole(key: string, id: Id, args: Fields, route: Route) {
+	const read = route.saved as Id;
+	const nothing = (why: string) =>
+		new Error('EngageBay ' + id + ' changed nothing: ' + why + '.');
+	// The body of these is an object with an ID, checked by its schema.
+	const change = Object.fromEntries(
+		Object.entries(args.body as Fields).filter(
+			([, value]) => value !== undefined,
+		),
+	);
+	const reply = await send(
+		key,
+		read,
+		{ id: change.id, type: change.scope },
+		routes[read],
+	);
+	// Custom fields can only be read as a list. EngageBay would make a new one for an ID
+	// it does not know.
+	const found = rowsOf(reply).find(
+		(row) => String(fieldOf(row, 'id')) === String(change.id),
+	);
+	const saved = savedRecord.safeParse(found);
+	if (!saved.success) throw nothing('the saved record was not found');
+	const { owner, ...rest } = saved.data;
+	const ownerId = fieldOf(owner, 'id');
+	const body: Fields = {
+		...(ownerId === undefined ? {} : { owner_id: ownerId }),
+		...rest,
+		...change,
+	};
+	// A record that comes back without its links could lose them.
+	const unknown = route.links?.filter((name) => body[name] === undefined);
+	if (unknown?.length)
+		throw nothing(
+			read +
+				' does not show ' +
+				unknown.join(', ') +
+				' of it. Give all of them with the change, [] for none',
+		);
+	const result = await send(key, id, { body }, route);
+	const lost = [
+		'amount',
+		'closed_date',
+		'owner_id',
+		'track_id',
+		...(route.links ?? []),
+	]
+		.filter(
+			(name) => fieldOf(result, name) !== undefined && body[name] !== undefined,
+		)
+		.filter((name) => text(fieldOf(result, name)) !== text(body[name]));
+	if (lost.length)
+		throw new Error(
+			'EngageBay made the change of ' +
+				id +
+				', but now shows another ' +
+				lost.join(', ') +
+				'. Look at the record before you change it again.',
+		);
+	return result;
+}
+
+export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) => {
+	const route: Route = routes[id];
+	if (
+		route.mails?.some((name) =>
+			placeholder(args[name] ?? fieldOf(args.body, name)),
+		)
+	)
+		throw new Error(
+			'EngageBay ' +
+				id +
+				' sent nothing: an address at example.org is a placeholder.',
+		);
+	return route.saved
+		? sendWhole(ctx.key, id, args, route)
+		: send(ctx.key, id, args, route);
+};
