@@ -493,6 +493,18 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+it('keeps a saved record whose own status is a failure', async () => {
+	const saved = cases.filter(
+		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+	);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		// Every reply here is an object, which the filter above can't tell TypeScript.
+		const { status: _, ...record } = c.response as Json;
+		answer(c, Response.json({ ...record, state: 'failed' }));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+	}
+});
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
