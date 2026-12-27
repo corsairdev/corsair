@@ -47,6 +47,9 @@ async function exchange({ secret, storeId }: Store): Promise<Token> {
 	if (!response.ok) {
 		// A store ID that Yotpo does not know gives a 404. That is a failed sign-in too.
 		const status = response.status === 404 ? 401 : response.status;
+		const message =
+			(status === 401 ? 'Check the store ID and the API secret. ' : '') +
+			'Nothing was changed.';
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{
@@ -54,9 +57,9 @@ async function exchange({ secret, storeId }: Store): Promise<Token> {
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				body: { message },
 			},
-			`Yotpo sign-in failed (${status}). ${status === 401 ? 'Check the store ID and the API secret. ' : ''}Nothing was changed.`,
+			`Yotpo sign-in failed (${status}). ${message}`,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

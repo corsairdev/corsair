@@ -30,7 +30,7 @@ function shortCode(value: Unchecked, secrets: string[]) {
 		: '';
 }
 const lacksScope = (text: string, headers: Headers) =>
-	/insufficient[ _]?scope/i.test(
+	/insufficient[ _]?(scope|permission|privilege)/i.test(
 		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
 	);
 const reasons: Record<number, string> = {
@@ -415,17 +415,18 @@ export async function send(
 						warning,
 		);
 	if (route.fails && says(value, route.fails.when)) {
-		const message = route.fails.say + '.';
-		throw new ApiError(
-			{ method: route.method, url: id },
-			{
-				status: 409,
-				ok: false,
-				statusText: 'Request failed',
-				url: id,
-				body: { message },
-			},
-			'Yotpo ' + id + ' failed. ' + message,
+		const made = at(value, route.tells?.[0] ?? 'id');
+		// No status on purpose. A 4xx would say that nothing ran, and the same approval
+		// could then be used again.
+		throw new Error(
+			'Yotpo ' +
+				id +
+				' did not work. ' +
+				route.fails.say +
+				'.' +
+				(/^[\w-]{1,64}$/.test(String(made ?? ''))
+					? ' Its ID is ' + made + '.'
+					: ''),
 		);
 	}
 	if (route.riskLevel !== 'read' && !saysDone(value, route))

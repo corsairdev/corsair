@@ -315,8 +315,9 @@ it('takes only the documented answer to a change for done', async () => {
 		if (empty) words.push('false', '0', '["x"]');
 		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
 		// The same inside the frame that the documented reply comes in.
+		// What stands under errors is a refusal of its own kind.
 		for (const [frame, inside] of Object.entries(c.response ?? {}))
-			if (inside && typeof inside === 'object')
+			if (frame !== 'errors' && inside && typeof inside === 'object')
 				for (const word of [
 					...(mayBeEmpty ? [] : [{}]),
 					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
@@ -798,7 +799,10 @@ it('does not take a redemption without a coupon for done', async () => {
 		mock().mockResolvedValueOnce(Response.json(body));
 		const error = await redeem({}).catch((e) => e);
 		expect(error.message).toContain('No coupon was issued');
-		expect(error.body.message).toContain('do not redeem again');
+		expect(error.message).toContain('do not redeem again');
+		if (body.id) expect(error.message).toContain('Its ID is 1.');
+		// With a 4xx the SDK would give the approval back for a second try.
+		expect(error.status).toBeUndefined();
 	}
 	mock().mockResolvedValueOnce(
 		Response.json({ id: 1, approved: true, code: 'A1B2', token: 'private' }),
