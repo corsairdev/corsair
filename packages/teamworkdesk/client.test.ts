@@ -1,0 +1,417 @@
+import { createCorsair } from 'corsair/core';
+import { endpointMeta } from './endpoints';
+import {
+	teamworkdeskEndpointInputSchemas as inputs,
+	teamworkdesk,
+} from './index';
+import { baseOf } from './site';
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const api = createCorsair({
+	plugins: [
+		teamworkdesk({
+			key: 'private-key',
+			site: 'acme',
+			permissions: { mode: 'open' },
+		}),
+	],
+}).teamworkdesk.api;
+const sent = () => {
+	const [address, init] = mock.mock.calls.at(-1)!;
+	return {
+		url: new URL(String(address)),
+		body: init?.body ? JSON.parse(String(init.body)) : null,
+	};
+};
+const answers = (body: object, status = 200) =>
+	mock.mockImplementation(async () => Response.json(body, { status }));
+const takes = (id: keyof typeof inputs, value: object) =>
+	inputs[id].safeParse(value).success;
+
+test('a ticket emails the customer only when that was asked for', async () => {
+	answers({ ticket: { id: 1 } });
+	const ticket = {
+		subject: 'Invoice',
+		message: 'Hello',
+		inboxId: 9760,
+		customerId: '550214',
+	};
+	await api.tickets.create(ticket);
+	expect(sent().body).toEqual({
+		ticket: {
+			subject: 'Invoice',
+			message: 'Hello',
+			inbox: { id: 9760, type: 'inboxes' },
+			customer: { id: 550214, type: 'customers' },
+			notifyCustomer: false,
+		},
+	});
+	await api.tickets.createAndEmail({
+		...ticket,
+		customerId: undefined,
+		customerEmail: 'joe@acme.test',
+	});
+	expect(sent().body.ticket).toMatchObject({
+		customer: { email: 'joe@acme.test' },
+		notifyCustomer: true,
+	});
+	for (const id of ['tickets.create', 'tickets.createAndEmail'] as const) {
+		expect(takes(id, { ...ticket, customerEmail: 'joe@acme.test' })).toBe(
+			false,
+		);
+		expect(takes(id, { ...ticket, customerId: undefined })).toBe(false);
+		expect(takes(id, { ...ticket, notifyCustomer: true })).toBe(false);
+	}
+	// A copy would be an email, so the quiet call has none.
+	expect(takes('tickets.create', { ...ticket, cc: ['joe@acme.test'] })).toBe(
+		false,
+	);
+});
+
+test('a note and a draft never go to the customer', async () => {
+	answers({ message: { id: 5 } }, 201);
+	await api.messages.addNote({
+		ticketId: 7,
+		message: 'Ask billing',
+		mentionIds: [238860],
+	});
+	expect(sent().body).toEqual({
+		message: 'Ask billing',
+		mentions: [{ id: 238860, type: 'users' }],
+		threadType: 'note',
+		isDraft: false,
+	});
+	await api.messages.saveDraft({ ticketId: 7, message: 'Hi Joe' });
+	expect(sent().body).toEqual({
+		message: 'Hi Joe',
+		threadType: 'message',
+		isDraft: true,
+	});
+	await api.messages.reply({ ticketId: 7, message: 'Hi Joe', statusId: 5 });
+	expect(sent().body).toEqual({
+		message: 'Hi Joe',
+		status: { id: 5, type: 'ticketstatuses' },
+		threadType: 'message',
+		isDraft: false,
+	});
+	for (const id of [
+		'messages.addNote',
+		'messages.saveDraft',
+		'messages.reply',
+	] as const)
+		for (const extra of [
+			{ threadType: 'message' },
+			{ isDraft: false },
+			{ to: 'joe@acme.test' },
+		])
+			expect(takes(id, { ticketId: 7, message: 'Hi', ...extra })).toBe(false);
+	expect(
+		takes('messages.addNote', {
+			ticketId: 7,
+			message: 'Hi',
+			cc: ['joe@acme.test'],
+		}),
+	).toBe(false);
+	expect(endpointMeta['messages.reply']).toMatchObject({
+		riskLevel: 'destructive',
+		irreversible: true,
+	});
+	expect(endpointMeta['messages.addNote'].riskLevel).toBe('write');
+});
+
+test('correcting a message sends nothing unless asked', async () => {
+	answers({ message: { id: 5 } });
+	await api.messages.update({ ticketId: 7, messageId: 5, message: 'Better' });
+	expect(sent().body).toEqual({ message: 'Better', resendNotification: false });
+	await api.messages.updateAndResend({
+		ticketId: 7,
+		messageId: 5,
+		message: 'Better',
+	});
+	expect(sent().body).toEqual({ message: 'Better', resendNotification: true });
+});
+
+test('an ordinary change of a ticket cannot solve, move or hand it to another customer', () => {
+	for (const extra of [
+		{ statusId: 5 },
+		{ inboxId: 1 },
+		{ customerId: 1 },
+		{ state: 'deleted' },
+		{ ticket: {} },
+	])
+		expect(
+			takes('tickets.update', { ticketId: 1, subject: 'New', ...extra }),
+		).toBe(false);
+	expect(takes('tickets.update', { ticketId: 1 })).toBe(false);
+	for (const id of [
+		'tickets.setStatus',
+		'tickets.moveToInbox',
+		'tickets.setCustomer',
+		'tickets.share',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+	expect(takes('tickets.setStatus', { ticketId: 1 })).toBe(false);
+});
+
+test('tags are added and taken off one by one, as the guide shows it', async () => {
+	answers({ ticket: { id: 83654453 } });
+	await api.tickets.update({
+		ticketId: 83654453,
+		addTagIds: [7],
+		removeTagIds: ['2'],
+	});
+	expect(sent().body).toEqual({
+		ticket: {
+			tags: [
+				{ id: 7, type: 'tags' },
+				{ id: 2, type: 'tags', delete: true },
+			],
+		},
+	});
+});
+
+test('who sees the tickets of a company is its own decision', async () => {
+	answers({ company: { id: 16 }, customer: { id: 1 } }, 201);
+	await api.companies.create({ name: 'Acme' });
+	expect(sent().body).toEqual({ company: { name: 'Acme', permission: 'own' } });
+	await api.customers.create({ email: 'joe@acme.test' });
+	expect(sent().body).toEqual({
+		customer: { email: 'joe@acme.test', sendWelcomeEmail: false },
+	});
+	for (const extra of [
+		{ permission: 'all' },
+		{ companyId: 1 },
+		{ email: 'eve@acme.test' },
+		{ password: 'x' },
+		{ trusted: true },
+	])
+		expect(
+			takes('customers.update', { customerId: 1, firstName: 'Joe', ...extra }),
+		).toBe(false);
+	expect(takes('companies.update', { companyId: 1, permission: 'all' })).toBe(
+		false,
+	);
+	expect(
+		takes('customers.create', { email: 'joe@acme.test', companyId: 1 }),
+	).toBe(false);
+	expect(takes('customers.setCompany', { customerId: 1 })).toBe(false);
+});
+
+test('an article is written as a draft', async () => {
+	answers({ helpdocarticle: { id: 3 } }, 201);
+	await api.helpDocs.createArticle({
+		siteId: 1,
+		title: 'Reset',
+		contents: '<p>Hi</p>',
+		categoryIds: ['4'],
+	});
+	expect(sent().body).toEqual({
+		helpdocarticle: {
+			title: 'Reset',
+			contents: '<p>Hi</p>',
+			categories: [4],
+			status: 'draft',
+		},
+	});
+	expect(
+		takes('helpDocs.updateArticle', {
+			siteId: 1,
+			articleId: 3,
+			status: 'published',
+		}),
+	).toBe(false);
+	expect(takes('helpDocs.updateArticle', { siteId: 1, articleId: 3 })).toBe(
+		false,
+	);
+	expect(
+		takes('helpDocs.updateArticle', {
+			siteId: 1,
+			articleId: 3,
+			isPrivate: false,
+		}),
+	).toBe(false);
+});
+
+test('a filter goes out as JSON and never asks for passwords', async () => {
+	answers({ customers: [] });
+	const filter: Record<string, never> = JSON.parse(
+		'{"$or":[{"firstName":"Joe"},{"updatedAt":{"$gte":"2026-04-01"}}]}',
+	);
+	await api.customers.list({
+		filter,
+		includes: ['companies', 'users'],
+		pageSize: 5,
+	});
+	expect(JSON.parse(sent().url.searchParams.get('filter')!)).toEqual(filter);
+	expect(sent().url.searchParams.get('includes')).toBe('companies,users');
+	for (const wrong of [
+		{},
+		{ password: { $contains: 'a' } },
+		{ $and: [{ password: 'a' }] },
+		{ token: 'a' },
+	])
+		expect(takes('customers.list', { filter: wrong })).toBe(false);
+	expect(
+		takes('customers.list', { orderBy: 'createdAt', orderMode: 'down' }),
+	).toBe(false);
+	expect(takes('inboxes.list', { includes: ['oauth2tokens'] })).toBe(false);
+	expect(takes('inboxes.list', { includes: ['all'] })).toBe(false);
+});
+
+test('a sender is somebody, not everybody', () => {
+	for (const term of [
+		'spammer@acme.test',
+		'acme.test',
+		'127.0.0.1',
+		' acme.test ',
+	])
+		expect(takes('spamRules.create', { term, type: 'blacklist' })).toBe(true);
+	for (const term of ['*', '**', '*@*', '@', ' ', '.', '*.test'])
+		expect(takes('spamRules.create', { term, type: 'blacklist' })).toBe(false);
+	expect(takes('customers.list', { orderBy: 'password' })).toBe(false);
+	expect(takes('customers.search', { orderBy: 'lastName,createdAt' })).toBe(
+		true,
+	);
+});
+
+test('a search names its lists the way Desk reads them', async () => {
+	answers({ tickets: [] });
+	await api.tickets.search({
+		search: 'invoice',
+		statusIds: [1, 3],
+		excludeTagIds: [9],
+	});
+	expect([...sent().url.searchParams]).toEqual([
+		['search', 'invoice'],
+		['statuses', '1'],
+		['statuses', '3'],
+		['excludeTags', '9'],
+	]);
+	answers({ customers: [] });
+	await api.customers.search({ companyIds: [16] });
+	expect([...sent().url.searchParams]).toEqual([['companies[]', '16']]);
+});
+
+test('leaves out passwords, keys and open file addresses, also in what comes along', async () => {
+	answers({
+		inbox: {
+			id: 1,
+			name: 'Support',
+			smtpPassword: 'hunter2',
+			oauth2token: { id: 4 },
+		},
+		included: {
+			oauth2tokens: [{ id: 4, tokenType: 'bearer' }],
+			files: [
+				{
+					id: 7,
+					filename: 'a.pdf',
+					downloadURL: 'https://files.example/a?proxyKey=1',
+					proxyKey: 'open',
+				},
+			],
+			users: [{ id: 2, ldKey: 'hidden', email: 'jane@acme.test' }],
+		},
+	});
+	expect(await api.inboxes.get({ inboxId: 1 })).toEqual({
+		inbox: { id: 1, name: 'Support' },
+		included: {
+			files: [{ id: 7, filename: 'a.pdf' }],
+			users: [{ id: 2, email: 'jane@acme.test' }],
+		},
+	});
+});
+
+test('a change is done only when the answer names the record', async () => {
+	for (const body of [
+		{},
+		{ ticket: {} },
+		{ errors: [{ code: 'E9' }] },
+		{ message: 'Failed' },
+	]) {
+		answers(body);
+		await expect(
+			api.tickets.assign({ ticketId: 1, agentId: 2 }),
+		).rejects.toThrow();
+		await expect(
+			api.messages.reply({ ticketId: 1, message: 'Hi' }),
+		).rejects.toThrow();
+	}
+});
+
+test('a file kept elsewhere is read without the key', async () => {
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { Location: 'https://files.example/a.pdf?sig=1' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('Hello', { headers: { 'Content-Type': 'application/pdf' } }),
+		);
+	await api.tickets.downloadFile({ ticketId: 1, fileId: 2 });
+	expect(String(mock.mock.calls[1]![0])).toBe(
+		'https://files.example/a.pdf?sig=1',
+	);
+	expect(
+		new Headers(mock.mock.calls[1]![1]?.headers).has('Authorization'),
+	).toBe(false);
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { Location: 'http://files.example/a.pdf' },
+		}),
+	);
+	await expect(
+		api.tickets.downloadFile({ ticketId: 1, fileId: 2 }),
+	).rejects.toThrow('without an address');
+});
+
+test('the key goes only to a site of Teamwork', () => {
+	for (const [given, base] of [
+		['acme', 'https://acme.teamwork.com'],
+		['acme.eu', 'https://acme.eu.teamwork.com'],
+		[' https://Acme.teamwork.com/desk/tickets/1 ', 'https://acme.teamwork.com'],
+		['acme.eu.teamwork.com', 'https://acme.eu.teamwork.com'],
+	] as const)
+		expect(baseOf(given)).toBe(base);
+	for (const wrong of [
+		'',
+		'support.example.com',
+		'acme.teamwork.com.evil.test',
+		'evil.test/acme.teamwork.com',
+		'acme@evil.test',
+		'a b',
+		'acme:8080',
+		'http://acme.teamwork.com',
+		'.eu',
+		'acme.us',
+	])
+		expect(() => baseOf(wrong)).toThrow('needs the name of your site');
+});
+
+test('says which fault it was without repeating the answer', async () => {
+	answers(
+		{
+			errors: [
+				{
+					id: '9034a034',
+					title: 'Unauthenticated',
+					code: 'E5',
+					detail: 'private words',
+				},
+			],
+		},
+		401,
+	);
+	await expect(api.users.getMe({})).rejects.toThrow(
+		/401 E5\): the API key was not accepted\. Check the key and the site\.$/,
+	);
+});
