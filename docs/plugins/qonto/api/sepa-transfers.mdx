@@ -1,0 +1,360 @@
+---
+title: "Qonto API: Sepa Transfers"
+sidebarTitle: "Sepa Transfers"
+description: "Qonto API reference for Sepa Transfers: 5 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sepaTransfers.cancel`
+
+Cancel a SEPA transfer that has not been processed yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.sepaTransfers.cancel({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the SEPA transfer |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`sepaTransfers.create`
+
+Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.sepaTransfers.create({
+	body: {
+		vop_proof_token: 'proof_1234567890abcdef',
+		transfer: {
+			beneficiary_id: '66b7e300-0126-4905-9688-27b445a48c4e',
+			bank_account_id: '420e13ac-9d3e-4c11-93a1-0c3c8304f2df',
+			reference: 'Lease payment',
+			amount: '1100.50',
+			note: 'Lease payment for offices in Paris',
+			attachment_ids: ['394f77f1-0d2c-46fb-8a7e-a959dbdeee63'],
+			scheduled_date: '2027-01-11',
+		},
+	},
+	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply. |
+| `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vop_proof_token: string,
+  transfer: {
+    beneficiary_id?: number | string,
+    beneficiary?: {
+      name: string,
+      iban: string,
+      bic?: string,
+      email?: string,
+      activity_tag?: string
+    },
+    bank_account_id: number | string,
+    reference: string,
+    amount: string,
+    scheduled_date?: string,
+    note?: string,
+    attachment_ids?: (number | string)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sca_required: true,
+  sca_session_token: string,
+  next: string
+} | {
+  transfer?: {
+    id?: number | string | null,
+    initiator_id?: number | string | null,
+    bank_account_id?: number | string | null,
+    amount?: number | string | null,
+    amount_cents?: number | string | null,
+    amount_currency?: string | null,
+    status?: string | null,
+    beneficiary_id?: number | string | null,
+    reference?: string | null,
+    note?: string | null,
+    declined_reason?: string | null,
+    scheduled_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    processed_at?: string | null,
+    completed_at?: string | null,
+    transaction_id?: number | string | null,
+    recurring_transfer_id?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadProof
+
+`sepaTransfers.downloadProof`
+
+Download the proof of a completed SEPA transfer as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.sepaTransfers.downloadProof({ id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`sepaTransfers.get`
+
+Read one SEPA transfer with its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.sepaTransfers.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the SEPA transfer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  amount?: number | string | null,
+  amount_cents?: number | string | null,
+  amount_currency?: string | null,
+  status?: string | null,
+  beneficiary_id?: number | string | null,
+  reference?: string | null,
+  note?: string | null,
+  declined_reason?: string | null,
+  scheduled_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  processed_at?: string | null,
+  completed_at?: string | null,
+  transaction_id?: number | string | null,
+  recurring_transfer_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sepaTransfers.list`
+
+List the SEPA transfers with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.sepaTransfers.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Returned page (cf. Pagination). Must be an integer of 1 or more. `page` × `per_page` can't exceed 10,000. Past that, the API returns a 422. To reach transfers beyond that, narrow your filters (e.g. `updated_at_from`/`updated_at_to`, `scheduled_date_from`/`scheduled_date_to`). |
+| `per_page` | `number` | No | Number of records per page. Must be between 1 and 100. The default is 100. |
+| `status` | `(pending \| processing \| canceled \| declined \| settled)[]` | No | Transfers can be filtered by their `status`. This filter accepts an array of statuses. |
+| `updated_at_from` | `string` | No | Transfers can be filtered by their `updated_at` property. This filter can be used in combination with the `updated_at_to` query parameter to get transfers updated within a specific timeframe. |
+| `updated_at_to` | `string` | No | Transfers can be filtered by their `updated_at` property. This filter can be used in combination with the `updated_at_from` query parameter to get external transfers updated within a specific timeframe. |
+| `scheduled_date_from` | `string` | No | Transfers can be filtered by their `scheduled_date` property. This filter can be used in combination with the `scheduled_date_to` query parameter to get transfers scheduled within a specific timeframe. |
+| `scheduled_date_to` | `string` | No | Transfers can be filtered by their `scheduled_date` property. This filter can be used in combination with the `scheduled_date_from` query parameter to get transfers scheduled within a specific timeframe. |
+| `beneficiary_ids` | `(number \| string)[]` | No | Transfers can be filtered by their `beneficiary_id`. You can provide a list of ids. |
+| `sort_by` | `updated_at:asc \| updated_at:desc \| scheduled_date:asc \| scheduled_date:desc` | No | Transfers can be sorted by their `scheduled_date` / `updated_at` property in 2 possible orders: `asc` (Ascending) / `desc` (Descending). The default is updated_at:desc. |
+| `ids` | `(number \| string)[]` | No | Transfers can be filtered by their `id`. You can provide a list of ids. |
+| `recurring_transfer_ids` | `(number \| string)[]` | No | Transfers can be filtered by the Recurring Transfer that created them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfers` | `object[]` | Yes | — |
+| `multi_transfers` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  amount?: number | string | null,
+  amount_cents?: number | string | null,
+  amount_currency?: string | null,
+  status?: string | null,
+  beneficiary_id?: number | string | null,
+  reference?: string | null,
+  note?: string | null,
+  declined_reason?: string | null,
+  scheduled_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  processed_at?: string | null,
+  completed_at?: string | null,
+  transaction_id?: number | string | null,
+  recurring_transfer_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="multi_transfers full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  amount?: number | string | null,
+  amount_cents?: number | string | null,
+  amount_currency?: string | null,
+  reference?: string | null,
+  is_aggregated?: boolean | null,
+  bank_account_id?: number | string | null,
+  transfers_count?: number | string | null,
+  failed_transfers_count?: number | string | null,
+  transaction_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  transfers?: {
+    id?: number | string | null,
+    initiator_id?: number | string | null,
+    bank_account_id?: number | string | null,
+    amount?: number | string | null,
+    amount_cents?: number | string | null,
+    amount_currency?: string | null,
+    status?: string | null,
+    beneficiary_id?: number | string | null,
+    reference?: string | null,
+    note?: string | null,
+    declined_reason?: string | null,
+    scheduled_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    processed_at?: string | null,
+    completed_at?: string | null,
+    transaction_id?: number | string | null,
+    recurring_transfer_id?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

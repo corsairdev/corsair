@@ -1,0 +1,1141 @@
+displayName: Qonto
+domain: qonto.com
+description: 'Business banking with Qonto: accounts, transactions, transfers, cards, invoices, quotes, clients, suppliers and cash flow.'
+category: finance
+docsUrl: https://docs.qonto.com
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: Sign up at developers.qonto.com with your Qonto account and create an app for the use case "Automate your business operations", which needs no review. In Settings,
+    switch to Production, add your Corsair redirect URL and choose the scopes listed in the overview. Copy the client ID and the client secret of Production from Authentication.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for qonto. Until both are enabled, use your own OAuth app.
+overviewNote: 'Qonto offers OAuth to outside products, so this plugin signs in with OAuth only and takes no API key.
+
+
+  Start with organization.get: it has the bank account IDs and IBANs that transactions and transfers need. The connection can do what the role of the signed-in person allows.
+
+
+  To send money, run payees.verify, look at its match_result, then pass the proof token to sepaTransfers.create. Qonto often asks the person to confirm the payment. The reply
+  then says `sca_required` and nothing has been sent: wait until scaSessions.get answers `allow` and repeat the same call with the token.
+
+
+  These scopes are not asked for at first, because they move money or change cards, accounts and members. Add the ones you need to your Qonto app and to the connection: `payment.write`,
+  `internal_transfer.write`, `international_transfer.write`, `beneficiary.trust`, `bank_account.write`, `card.write`, `membership.write`, `team.write`, `request_review.write`,
+  `sepa_direct_debit.write`, `terminal.write`.
+
+
+  Amounts are decimal texts in the currency of the account, except card limits, which are whole EUR. Lists return 100 records for most calls, up to 500 for invoices, and `meta.next_page`
+  says if there are more. The file links Qonto returns work for 30 minutes.
+
+
+  Webhooks need the `webhook` scope and the read scope of each kind of event. Qonto sends an event again when it gets no answer within a second, with the same ID.
+
+
+  Scopes for an OAuth application: `offline_access`, `organization.read`, `membership.read`, `user_organization.read`, `subscription.read`, `team.read`, `attachment.read`,
+  `attachment.write`, `client.read`, `client.write`, `client_invoices.read`, `client_invoice.write`, `einvoicing.read`, `product.read`, `product.write`, `supplier_invoice.read`,
+  `supplier_invoice.write`, `cash_flow_category.read`, `cash_flow_category.write`, `payment_link.read`, `payment_link.write`, `request_transfers.write`, `card.read`, `terminal.read`,
+  `sepa_direct_debit.read`, `webhook`.'
+examples:
+  read:
+    path: memberships.getMine
+    title: Read who is signed in and their role
+    args: {}
+  write:
+    path: teams.create
+    title: Create a team
+    args:
+      body:
+        name: Acme
+apiExamples:
+  memberships.list:
+    args:
+      page: 1
+      per_page: 20
+  memberships.invite:
+    args:
+      body:
+        membership:
+          email: client@qonto.com
+          first_name: Bruce Thomas Patrick
+          last_name: Wayne
+          role: employee
+  teams.list:
+    args:
+      page: 1
+      per_page: 20
+  teams.create:
+    args:
+      body:
+        name: Acme
+  teams.rename:
+    args:
+      id: a1b2c3
+      body:
+        name: super team
+  labels.list:
+    args:
+      page: 1
+      per_page: 20
+  labels.get:
+    args:
+      id: 2d9663fd-1748-4ed4-a590-48066ae9e1cb
+  bankAccounts.list:
+    args:
+      page: 1
+      per_page: 20
+  bankAccounts.get:
+    args:
+      id: a1b2c3
+  bankAccounts.create:
+    args:
+      body:
+        bank_account:
+          name: Secondary business account
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  bankAccounts.rename:
+    args:
+      id: a1b2c3
+      body:
+        bank_account:
+          name: Michael Scott
+  bankAccounts.close:
+    args:
+      id: a1b2c3
+  scaSessions.get:
+    args:
+      sca_session_token: a1b2c3
+  transactions.list:
+    args:
+      bank_account_id: 018f71db-c635-78b5-b90a-ea05de98c2bf
+      page: 1
+      per_page: 20
+  transactions.get:
+    args:
+      id: 7b7a5ed6-3903-4782-889d-b4f64bd7bef9
+  transactions.listChildren:
+    args:
+      id: 7b7a5ed6-3903-4782-889d-b4f64bd7bef9
+      page: 1
+      per_page: 20
+  transactions.listAttachments:
+    args:
+      id: aab86d8a-0d4c-4749-9a49-0ada88a9c423
+      page: 1
+      per_page: 20
+  transactions.removeAttachment:
+    args:
+      transaction_id: 644cf847-125e-4ec9-920d-0d09aaeb4bbc
+      attachment_id: 644cf847-125e-4ec9-920d-0d09aaeb4bbc
+  transactions.removeAllAttachments:
+    args:
+      id: 2750ad5e-6c04-4096-88d8-ab43363bdb57
+  attachments.get:
+    args:
+      id: e72f6e43-0f27-4415-8781-ad648a89b47f
+  statements.list:
+    args:
+      period_from: 01-2026
+      page: 1
+      per_page: 20
+  statements.get:
+    args:
+      id: 08544790-6305-4a85-8487-e035290bcee8
+  cashFlowCategories.create:
+    args:
+      body:
+        name: Suppliers
+        type: CATEGORY_TYPE_OUTFLOW
+  cashFlowCategories.createSubcategory:
+    args:
+      category_id: 3786f44c-a2e1-472e-870d-4cdb152b33fa
+      body:
+        name: Cloud hosting
+  cashFlowCategories.update:
+    args:
+      id: a1b2c3
+      body:
+        name: Cloud services
+        type: CATEGORY_TYPE_OUTFLOW
+  cashFlowCategories.delete:
+    args:
+      id: a1b2c3
+  cashFlowCategories.assign:
+    args:
+      body:
+        transaction_ids:
+        - 019259fb-8731-767a-b8fd-9206aa052e3d
+        category_id: 3786f44c-a2e1-472e-870d-4cdb152b33fa
+  cashFlowCategories.unassign:
+    args:
+      body:
+        transaction_ids:
+        - 019259fb-8731-767a-b8fd-9206aa052e3d
+  cashFlowScenarios.create:
+    args:
+      body:
+        name: Optimistic growth
+        color: SCENARIO_COLOR_ORANGE
+  cashFlowScenarios.update:
+    args:
+      id: 6c1e9a72-4d3b-4f8e-8a1c-2b6d7e9f0a3b
+      body:
+        name: Conservative growth
+  cashFlowScenarios.delete:
+    args:
+      id: 6c1e9a72-4d3b-4f8e-8a1c-2b6d7e9f0a3b
+  cashFlowTargets.list:
+    args:
+      page: 1
+      per_page: 20
+  cashFlowTargets.set:
+    args:
+      body:
+        targets:
+        - category_id: 3786f44c-a2e1-472e-870d-4cdb152b33fa
+          year: 2025
+          month: 6
+          amount:
+            value: '5000.00'
+            currency: EUR
+  cashFlowTargets.delete:
+    args:
+      category_id: 3786f44c-a2e1-472e-870d-4cdb152b33fa
+      year: 2025
+      month: 6
+  payees.verify:
+    args:
+      body:
+        iban: FR7616958000014849440866435
+        beneficiary_name: Default Match Person
+  payees.verifyMany:
+    args:
+      body:
+        requests:
+        - id: req_001
+          beneficiary_name: John Doe
+          iban: FR1420041010050500013M02606
+        - id: req_002
+          beneficiary_name: Jane Smith
+          iban: GB82WEST12345698765432
+        - id: req_003
+          beneficiary_name: ACME Corp
+          iban: DE89370400440532013000
+  sepaTransfers.list:
+    args:
+      page: 1
+      per_page: 20
+  sepaTransfers.get:
+    args:
+      id: a1b2c3
+  sepaTransfers.create:
+    args:
+      body:
+        vop_proof_token: proof_1234567890abcdef
+        transfer:
+          beneficiary_id: 66b7e300-0126-4905-9688-27b445a48c4e
+          bank_account_id: 420e13ac-9d3e-4c11-93a1-0c3c8304f2df
+          reference: Lease payment
+          amount: '1100.50'
+          note: Lease payment for offices in Paris
+          attachment_ids:
+          - 394f77f1-0d2c-46fb-8a7e-a959dbdeee63
+          scheduled_date: '2027-01-11'
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  sepaTransfers.cancel:
+    args:
+      id: a1b2c3
+  recurringTransfers.list:
+    args:
+      page: 1
+      per_page: 20
+  recurringTransfers.get:
+    args:
+      id: a1b2c3
+  recurringTransfers.create:
+    args:
+      body:
+        vop_proof_token: proof_1234567890abcdef
+        recurring_transfer:
+          beneficiary_id: 66b7e300-0126-4905-9688-27b445a48c4e
+          bank_account_id: 420e13ac-9d3e-4c11-93a1-0c3c8304f2df
+          reference: Lease payment
+          amount: '1100.50'
+          frequency: monthly
+          first_execution_date: '2025-04-22'
+          last_execution_date: '2026-08-21'
+          note: Lease payment for offices in Paris
+          attachment_ids:
+          - 394f77f1-0d2c-46fb-8a7e-a959dbdeee63
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  recurringTransfers.cancel:
+    args:
+      id: a1b2c3
+  bulkTransfers.list:
+    args:
+      page: 1
+      per_page: 20
+  bulkTransfers.get:
+    args:
+      id: a1b2c3
+  bulkTransfers.create:
+    args:
+      body:
+        vop_proof_token: proof_1234567890abcdef
+        bank_account_id: 420e13ac-9d3e-4c11-93a1-0c3c8304f2df
+        bulk_transfers:
+        - beneficiary_id: 66b7e300-0126-4905-9688-27b445a48c4e
+          reference: Inventory
+          amount: '100.50'
+          client_transfer_id: 5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  internalTransfers.create:
+    args:
+      body:
+        internal_transfer:
+          debit_iban: IT12M3609201600032486198434
+          credit_iban: IT13M3609201600032486198435
+          reference: Internal transfer
+          amount: '12345.67'
+          currency: EUR
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  beneficiaries.list:
+    args:
+      page: 1
+      per_page: 20
+  beneficiaries.get:
+    args:
+      id: a1b2c3
+  beneficiaries.create:
+    args:
+      body:
+        beneficiary:
+          name: Acme
+          iban: IT60X0542811101000000123456
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  beneficiaries.update:
+    args:
+      id: a1b2c3
+      body:
+        beneficiary:
+          name: Acme
+  beneficiaries.trust:
+    args:
+      body:
+        ids:
+        - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  beneficiaries.untrust:
+    args:
+      body:
+        ids:
+        - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  beneficiaries.delete:
+    args:
+      id: a1b2c3
+  international.listCurrencies:
+    args:
+      source: EUR
+  international.listBeneficiaries:
+    args:
+      currency: USD
+      page: 1
+      per_page: 20
+  international.listTransfers:
+    args:
+      page: 1
+      per_page: 20
+  international.getTransfer:
+    args:
+      id: 0d6273cf-e4d0-469a-a3c8-d2196143470c
+  international.createQuote:
+    args:
+      body:
+        source_currency: EUR
+        target_currency: USD
+        source_amount: '100.00'
+  international.getBeneficiaryRequirements:
+    args:
+      body:
+        quote_id: 0196edb0-9b6e-7554-9864-d111285a0a44
+        payload:
+          currency: EUR
+          details:
+            address:
+              city: Paris
+              country: FR
+              postCode: 75010
+              firstLine: 6 impasse Bonne Nouvelle
+            swiftCode: AAABBB00
+            accountNumber: 123456789
+            accountHolderName: John Doe
+          legal_type: LEGAL_TYPE_COMPANY
+  international.createBeneficiary:
+    args:
+      body:
+        quote_id: 0196edb0-9b6e-7554-9864-d111285a0a44
+        payload:
+          currency: EUR
+          type: aba
+          details:
+            address:
+              city: Paris
+              country: FR
+              postCode: 75010
+              firstLine: 6 impasse Bonne Nouvelle
+            swiftCode: AAABBB00
+            accountNumber: 123456789
+            accountHolderName: John Doe
+          legal_type: LEGAL_TYPE_COMPANY
+          owned_by_customer: false
+  international.updateBeneficiary:
+    args:
+      id: a1b2c3
+      body:
+        quote_id: 0196edb0-9b6e-7554-9864-d111285a0a44
+        payload:
+          currency: EUR
+          type: aba
+          details:
+            address:
+              city: Paris
+              country: FR
+              postCode: 75010
+              firstLine: 6 impasse Bonne Nouvelle
+            swiftCode: AAABBB00
+            accountNumber: 123456789
+            accountHolderName: John Doe
+  international.deleteBeneficiary:
+    args:
+      id: a1b2c3
+  international.getTransferRequirements:
+    args:
+      body:
+        quote_id: 0196edb0-9b6e-7554-9864-d111285a0a44
+        target_account_id: '123456'
+        details:
+          reference: 'Payment for invoice #123'
+          sourceOfFunds: verification.source.of.funds.other
+          sourceOfFundsOther: Trust funds
+  international.createTransfer:
+    args:
+      body:
+        beneficiary_id: 0196edb0-9b6e-7554-9864-d111285a0a44
+        bank_account_id: 0196edb0-9b6e-7554-9864-d111285a0a42
+        quote_id: 0196edb0-9b6e-7554-9864-d111285a0a43
+        target_account_id: '123456'
+        details:
+          reference: 'Payment for invoice #123'
+        source_amount:
+          currency: EUR
+          value: '100.00'
+        target_amount:
+          currency: EUR
+          value: '100.00'
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  requests.list:
+    args:
+      page: 1
+      per_page: 20
+  requests.approve:
+    args:
+      request_type: transfers
+      id: a1b2c3
+      body:
+        debit_iban: FR7616958000019475096658493
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  requests.decline:
+    args:
+      request_type: transfers
+      id: a1b2c3
+      body:
+        declined_note: Contact your manager please
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  requests.createTransfer:
+    args:
+      body:
+        request_transfer:
+          note: Q1 marketing invoice
+          credit_iban: FR7630001007941234567890183
+          credit_account_name: URSSAF
+          credit_account_currency: EUR
+          amount: '2000.50'
+          currency: EUR
+          reference: Invoice 2026-01
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  requests.createTransfers:
+    args:
+      body:
+        request_multi_transfer:
+          note: Salary of marketing departmenet. Please approve ASAP.
+          transfers:
+          - amount: '2000.50'
+            currency: EUR
+            credit_iban: FR7630001007941234567890183
+            credit_account_name: URSSAF
+            credit_account_currency: EUR
+            reference: Invoice 2023-01
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  requests.createFlashCard:
+    args:
+      body:
+        request_flash_card:
+          payment_lifespan_limit: '250.00'
+          pre_expires_at: '2022-03-15T22:59:59.999Z'
+  requests.createVirtualCard:
+    args:
+      body:
+        request_virtual_card:
+          payment_monthly_limit: '5.00'
+  cards.list:
+    args:
+      page: 1
+      per_page: 20
+  cards.create:
+    args:
+      body:
+        card:
+          ship_to_business: false
+          atm_option: true
+          nfc_option: true
+          foreign_option: true
+          online_option: true
+          atm_monthly_limit: 1000
+          atm_daily_limit_option: true
+          atm_daily_limit: 1000
+          payment_monthly_limit: 1000
+          holder_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+          initiator_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+          organization_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+          bank_account_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+          card_level: standard
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  cards.createMany:
+    args:
+      body:
+        cards:
+        - {}
+  cards.lock:
+    args:
+      id: a1b2c3
+  cards.unlock:
+    args:
+      id: a1b2c3
+  cards.discard:
+    args:
+      id: a1b2c3
+  cards.reportLost:
+    args:
+      id: a1b2c3
+  cards.reportStolen:
+    args:
+      id: a1b2c3
+  cards.rename:
+    args:
+      id: a1b2c3
+      body:
+        card:
+          nickname: 💳 for 🍗
+  cards.updateLimits:
+    args:
+      id: a1b2c3
+      body:
+        card: {}
+  cards.updateOptions:
+    args:
+      id: a1b2c3
+      body:
+        card:
+          atm_option: true
+          nfc_option: true
+          online_option: true
+          foreign_option: true
+  cards.updateRestrictions:
+    args:
+      id: a1b2c3
+      body:
+        card: {}
+  paymentLinks.list:
+    args:
+      page: 1
+      per_page: 20
+  paymentLinks.get:
+    args:
+      id: a1b2c3
+  paymentLinks.listPayments:
+    args:
+      id: a1b2c3
+      page: 1
+      per_page: 20
+  paymentLinks.create:
+    args:
+      body:
+        payment_link:
+          potential_payment_methods:
+          - credit_card
+          reusable: true
+          items:
+          - title: Item 1
+            quantity: 1
+            unit_price:
+              value: '10.99'
+              currency: EUR
+            vat_rate: '0.21'
+  paymentLinks.deactivate:
+    args:
+      id: a1b2c3
+  terminals.list:
+    args:
+      page: 1
+      per_page: 20
+  terminals.getPayment:
+    args:
+      id: 019dd925-c6cb-7cdd-9e8f-14104f887764
+  terminals.createPayment:
+    args:
+      id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+      body:
+        amount:
+          value: '13.30'
+          currency: EUR
+        metadata:
+          order_id: order-456
+          table: '12'
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  directDebitMandates.list:
+    args:
+      page: 1
+      per_page: 20
+  directDebitMandates.get:
+    args:
+      direct_debit_mandate_id: a1b2c3
+  directDebitMandates.revealSignUrl:
+    args:
+      direct_debit_mandate_id: a1b2c3
+  directDebitMandates.create:
+    args:
+      body:
+        direct_debit_mandate:
+          client_id: 497f6eca-6276-4993-bfeb-53cbbbba6f08
+          send_mandate_signature_email: true
+  directDebitMandates.cancel:
+    args:
+      direct_debit_mandate_id: a1b2c3
+  directDebitSubscriptions.list:
+    args:
+      page: 1
+      per_page: 20
+  directDebitSubscriptions.get:
+    args:
+      direct_debit_subscription_id: a1b2c3
+  directDebitSubscriptions.create:
+    args:
+      body:
+        direct_debit_subscription:
+          client_id: 497f6eca-6276-4993-bfeb-53cbbbba6f08
+          bank_account_id: 497f6eca-6276-4993-bfeb-53cbbbba6f09
+          initial_collection_date: '2026-11-15'
+          amount:
+            value: '250.00'
+            currency: EUR
+          reference: INV-2026-001
+          notify_client: true
+          schedule_type: one_off
+          schedule_total_collection_count: null
+          send_mandate_signature_email: true
+  directDebitSubscriptions.cancel:
+    args:
+      direct_debit_subscription_id: a1b2c3
+  directDebitCollections.list:
+    args:
+      page: 1
+      per_page: 20
+  directDebitCollections.get:
+    args:
+      direct_debit_collection_id: a1b2c3
+  clients.list:
+    args:
+      page: 1
+      per_page: 20
+      email: john.doe@qonto.eu
+  clients.get:
+    args:
+      id: a1b2c3
+  clients.create:
+    args:
+      body:
+        first_name: First name
+        last_name: Last name
+        kind: individual
+  clients.update:
+    args:
+      id: a1b2c3
+      body:
+        name: Acme
+        first_name: First name
+        last_name: Last name
+        kind: individual
+        email: john.doe@qonto.com
+        extra_emails:
+        - additional@email.com
+        - backup@email.com
+        phone:
+          country_code: '+33'
+          number: '123456789'
+        e_invoicing_address: '987654321'
+        vat_number: FR12345678901
+        tax_identification_number: '123456789'
+        billing_address:
+          street_address: 123 Main Street
+          city: Paris
+          zip_code: '75010'
+          province_code: RM
+          country_code: FR
+        delivery_address:
+          street_address: 123 Main Street
+          city: Paris
+          zip_code: '75010'
+          province_code: RM
+          country_code: FR
+        recipient_code: ABC1234
+        currency: EUR
+        locale: FR
+  clients.delete:
+    args:
+      id: a1b2c3
+  products.list:
+    args:
+      page: 1
+      per_page: 20
+  products.get:
+    args:
+      id: a1b2c3
+  products.create:
+    args:
+      body:
+        title: Web Development Service
+        type: service
+        unit_price:
+          value: '150.00'
+          currency: EUR
+        vat_rate: '0.2'
+  products.delete:
+    args:
+      id: a1b2c3
+  clientInvoices.list:
+    args:
+      page: 1
+      per_page: 20
+  clientInvoices.get:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+  clientInvoices.revealUrl:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+  clientInvoices.createDraft:
+    args:
+      body:
+        client_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        issue_date: '2022-03-01'
+        due_date: '2026-01-15'
+        payment_methods:
+          iban: IT60X0542811101000000123456
+        items:
+        - title: Summer update
+          quantity: '0.5'
+          unit_price:
+            value: Value
+            currency: USD
+          vat_rate: '0.1'
+  clientInvoices.issue:
+    args:
+      body:
+        client_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        issue_date: '2022-03-01'
+        due_date: '2026-01-15'
+        payment_methods:
+          iban: IT60X0542811101000000123456
+        items:
+        - title: Summer update
+          quantity: '0.5'
+          unit_price:
+            value: Value
+            currency: USD
+          vat_rate: '0.1'
+  clientInvoices.finalize:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+  clientInvoices.cancel:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+  clientInvoices.markAsPaid:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+      body:
+        paid_at: '2024-12-15'
+  clientInvoices.unmarkAsPaid:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+  clientInvoices.delete:
+    args:
+      id: e3d68a1a-b23f-496a-a9a2-815089337720
+  clientInvoices.send:
+    args:
+      id: a1b2c3
+      body:
+        send_to:
+        - sam@example.org
+        email_title: Invoice for inventory stock
+  clientInvoices.sendByEinvoice:
+    args:
+      id: a1b2c3
+  clientInvoices.getUpload:
+    args:
+      id: a1b2c3
+  invoicingSettings.update:
+    args:
+      body:
+        numbering_mode: automatic
+        expected_date_enabled: true
+  creditNotes.list:
+    args:
+      page: 1
+      per_page: 20
+  creditNotes.get:
+    args:
+      id: a1b2c3
+  creditNotes.create:
+    args:
+      body:
+        invoice_id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+        issue_date: '2024-01-15'
+        reason: Product returned
+        currency: EUR
+        items:
+        - title: Plastic tables
+          quantity: '-2'
+          unit_price:
+            value: '100.00'
+            currency: EUR
+          vat_rate: '0.2'
+  creditNotes.send:
+    args:
+      id: a1b2c3
+      body:
+        send_to:
+        - sam@example.org
+        email_title: Credit note for returned inventory
+  quotes.list:
+    args:
+      page: 1
+      per_page: 20
+  quotes.get:
+    args:
+      id: 7b7a5ed6-3903-4782-889d-b4f64bd7bef9
+  quotes.revealUrl:
+    args:
+      id: 7b7a5ed6-3903-4782-889d-b4f64bd7bef9
+  quotes.create:
+    args:
+      body:
+        client_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        issue_date: '2024-01-15'
+        expiry_date: '2024-02-15'
+        terms_and_conditions: Terms and conditions
+        items:
+        - title: Summer update
+          currency: EUR
+          quantity: '2.5'
+          unit_price:
+            value: '100.00'
+            currency: EUR
+          vat_rate: '0.2'
+  quotes.update:
+    args:
+      id: 7b7a5ed6-3903-4782-889d-b4f64bd7bef9
+      body:
+        upload_id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+        issue_date: '2024-01-15'
+        expiry_date: '2024-02-15'
+        number: Q-2024-001
+        terms_and_conditions: Terms and conditions
+        currency: EUR
+        header: Header
+        footer: Footer
+        settings:
+          vat_number: FR12345678901
+          district_court: District court
+          company_leadership: Company leadership
+          commercial_register_number: Commercial register number
+          tax_number: Tax number
+        discount:
+          type: percentage
+          value: '0.1'
+        items:
+        - title: Summer update
+          description: Made by hand in small runs
+          currency: EUR
+          quantity: '2.5'
+          unit: hour
+          unit_price:
+            value: '100.00'
+            currency: EUR
+          vat_rate: '0.2'
+          discount:
+            type: percentage
+            value: '0.1'
+          vat_exemption_reason: N1
+        welfare_fund:
+          type: TC22
+          rate: '0.1'
+        withholding_tax:
+          reason: RT01
+          rate: '0.1'
+          payment_reason: M1
+        stamp_duty_amount: '0.1'
+  quotes.delete:
+    args:
+      id: 7b7a5ed6-3903-4782-889d-b4f64bd7bef9
+  quotes.send:
+    args:
+      id: a1b2c3
+      body:
+        send_to:
+        - sam@example.org
+        email_title: Invoice for inventory stock
+  recurringInvoices.list:
+    args:
+      page: 1
+      per_page: 20
+  recurringInvoices.get:
+    args:
+      id: 0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01
+  recurringInvoices.create:
+    args:
+      body:
+        client_id: 5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11
+        start_date: '2030-01-01'
+        frequency:
+          value: 1
+          recurrence: monthly
+        payment_terms_days: 30
+        invoice_status: draft
+        bank_account:
+          iban: FR7630006000011234567890189
+        items:
+        - title: Consulting
+          quantity: '1'
+          unit_price:
+            value: '100.00'
+            currency: EUR
+          vat_rate: '0.2'
+  recurringInvoices.validate:
+    args:
+      body:
+        client_id: 5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11
+        start_date: '2030-01-01'
+        frequency:
+          value: 1
+          recurrence: monthly
+        payment_terms_days: 30
+        invoice_status: draft
+        bank_account:
+          iban: FR7630006000011234567890189
+        items:
+        - title: Consulting
+          quantity: '1'
+          unit_price:
+            value: '100.00'
+            currency: EUR
+          vat_rate: '0.2'
+  recurringInvoices.replace:
+    args:
+      id: 0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01
+      body:
+        client_id: 5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11
+        start_date: '2030-01-01'
+        frequency:
+          value: 1
+          recurrence: monthly
+        payment_terms_days: 30
+        invoice_status: draft
+        bank_account:
+          iban: FR7630006000011234567890189
+        items:
+        - title: Consulting
+          quantity: '1'
+          unit_price:
+            value: '100.00'
+            currency: EUR
+          vat_rate: '0.2'
+  recurringInvoices.suspend:
+    args:
+      id: 0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01
+  recurringInvoices.reactivate:
+    args:
+      id: 0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01
+  recurringInvoices.cancel:
+    args:
+      id: 0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01
+  reminders.list:
+    args:
+      page: 1
+      per_page: 20
+  reminders.get:
+    args:
+      id: a1b2c3
+  reminders.set:
+    args:
+      body:
+        client_id: 5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11
+        send_to:
+        - accounting@acme.com
+        rules:
+        - operator: 'on'
+          email_title: 'Reminder: invoice due in 7 days'
+  reminders.replace:
+    args:
+      id: a1b2c3
+      body:
+        send_to:
+        - accounting@acme.com
+        rules:
+        - operator: 'on'
+          email_title: 'Reminder: invoice due in 7 days'
+  reminders.delete:
+    args:
+      id: a1b2c3
+  supplierInvoices.list:
+    args:
+      page: 1
+      per_page: 20
+  supplierInvoices.get:
+    args:
+      id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+  supplierInvoices.markAsPaid:
+    args:
+      id: a1b2c3
+      body:
+        supplier_invoice: {}
+  supplierInvoices.unmarkAsPaid:
+    args:
+      id: a1b2c3
+  supplierInvoices.reject:
+    args:
+      id: a1b2c3
+      body:
+        supplier_invoice:
+          declined_note: This invoice is not valid
+  suppliers.search:
+    args:
+      body:
+        filter:
+          search: acme
+          statuses:
+          - unarchived
+          ids:
+          - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        sort:
+          field: name
+          direction: asc
+        pagination:
+          page: 1
+          per_page: 25
+  suppliers.get:
+    args:
+      id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+  suppliers.create:
+    args:
+      body:
+        supplier:
+          name: ACME SAS
+  suppliers.replace:
+    args:
+      id: a1b2c3
+      body:
+        supplier:
+          name: ACME SAS
+  webhookSubscriptions.list:
+    args:
+      per_page: 20
+      page: 1
+  webhookSubscriptions.get:
+    args:
+      id: a1b2c3
+  webhookSubscriptions.create:
+    args:
+      body:
+        callback_url: https://api.partner.com/webhooks/qonto
+        types:
+        - v1/transactions
+        - v1/accounts
+        - v1/organizations
+        - v1/memberships
+        - v1/consent-revocations
+        - v1/cards
+        - v1/payment-links
+        - v1/payment-links-connections
+        - v1/beneficiaries
+        - v1/client-invoices
+        - v1/sepa-direct-debit-mandates
+        - v1/sepa-direct-debit-collections
+        - v1/terminal-payments
+        - v1/clients
+        - v1/products
+        - v1/transfers
+        - v1/recurring-transfers
+  webhookSubscriptions.replace:
+    args:
+      id: a1b2c3
+      body:
+        callback_url: https://api.partner.com/webhooks/qonto
+        types:
+        - v1/transactions
+        - v1/accounts
+        - v1/organizations
+        - v1/memberships
+        - v1/consent-revocations
+        - v1/cards
+        - v1/payment-links
+        - v1/payment-links-connections
+        - v1/beneficiaries
+        - v1/client-invoices
+        - v1/sepa-direct-debit-mandates
+        - v1/sepa-direct-debit-collections
+        - v1/terminal-payments
+        - v1/clients
+        - v1/products
+        - v1/transfers
+        - v1/recurring-transfers
+  webhookSubscriptions.delete:
+    args:
+      id: a1b2c3
+  attachments.upload:
+    args:
+      file: https://example.org/invoice.pdf
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  transactions.uploadAttachment:
+    args:
+      id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+      file: https://example.org/invoice.pdf
+      idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  clientInvoices.uploadFile:
+    args:
+      file: https://example.org/invoice.pdf
+  clientInvoices.importFiles:
+    args:
+      files:
+      - https://example.org/invoice.pdf
+      import_clients: false
+  supplierInvoices.importFiles:
+    args:
+      supplier_invoices:
+      - file: https://example.org/invoice.pdf
+        idempotency_key: b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11
+  bankAccounts.downloadIbanCertificate:
+    args:
+      id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+      locale: en
+  creditNotes.download:
+    args:
+      id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
+  sepaTransfers.downloadProof:
+    args:
+      id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48

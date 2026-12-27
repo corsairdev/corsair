@@ -1,0 +1,430 @@
+---
+title: "Qonto API: Beneficiaries"
+sidebarTitle: "Beneficiaries"
+description: "Qonto API reference for Beneficiaries: 7 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`beneficiaries.create`
+
+Save someone who can receive SEPA transfers. They are not trusted yet, so a transfer to them has to be confirmed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.beneficiaries.create({
+	body: {
+		beneficiary: { name: 'Acme', iban: 'IT60X0542811101000000123456' },
+	},
+	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  beneficiary: {
+    name: string,
+    iban: string,
+    bic?: string,
+    email?: string,
+    activity_tag?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  email?: string | null,
+  activity_tag?: string | null,
+  status?: string | null,
+  trusted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`beneficiaries.delete`
+
+Delete a SEPA beneficiary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.beneficiaries.delete({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Beneficiary ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`beneficiaries.get`
+
+Read one SEPA beneficiary.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.beneficiaries.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Beneficiary ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  email?: string | null,
+  activity_tag?: string | null,
+  status?: string | null,
+  trusted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`beneficiaries.list`
+
+List the saved SEPA beneficiaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.beneficiaries.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iban` | `string[]` | No | Filter by IBAN |
+| `status` | `(pending \| validated \| declined)[]` | No | Filter by status |
+| `trusted` | `boolean` | No | Filter by trusted status |
+| `page` | `number` | No | Page number. The default is 1. |
+| `per_page` | `number` | No | Number of items per page. The default is 25. |
+| `sort_by` | `updated_at:desc \| updated_at:asc` | No | Sort by property and direction (format is `property:direction`). The default is updated_at:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiaries` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiaries full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  email?: string | null,
+  activity_tag?: string | null,
+  status?: string | null,
+  trusted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trust
+
+`beneficiaries.trust`
+
+Trust up to 400 beneficiaries. Transfers to them then go out without a confirmation in the Qonto app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.beneficiaries.trust({
+	body: {
+		ids: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiaries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="beneficiaries full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  email?: string | null,
+  activity_tag?: string | null,
+  status?: string | null,
+  trusted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## untrust
+
+`beneficiaries.untrust`
+
+Stop trusting up to 400 beneficiaries. Transfers to them have to be confirmed again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.beneficiaries.untrust({
+	body: {
+		ids: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiaries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="beneficiaries full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  email?: string | null,
+  activity_tag?: string | null,
+  status?: string | null,
+  trusted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`beneficiaries.update`
+
+Change the name, email or tag of a SEPA beneficiary. The IBAN stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.beneficiaries.update({
+	id: 'a1b2c3',
+	body: {
+		beneficiary: { name: 'Acme' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Beneficiary ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  beneficiary: {
+    name: string,
+    email?: string,
+    activity_tag?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  email?: string | null,
+  activity_tag?: string | null,
+  status?: string | null,
+  trusted?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

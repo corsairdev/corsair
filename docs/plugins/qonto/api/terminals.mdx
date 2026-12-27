@@ -1,0 +1,206 @@
+---
+title: "Qonto API: Terminals"
+sidebarTitle: "Terminals"
+description: "Qonto API reference for Terminals: 3 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPayment
+
+`terminals.createPayment`
+
+Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.terminals.createPayment({
+	id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	body: {
+		amount: { value: '13.30', currency: 'EUR' },
+		metadata: { order_id: 'order-456', table: '12' },
+	},
+	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Terminal UUID (from terminals.list). |
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: {
+    value: string,
+    currency: string
+  },
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminal_payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="terminal_payment full type">
+
+```text
+{
+  id?: number | string | null,
+  terminal_id?: number | string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayment
+
+`terminals.getPayment`
+
+Read a payment on a card terminal.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.terminals.getPayment({ id: '019dd925-c6cb-7cdd-9e8f-14104f887764' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Terminal payment UUID returned in the response body of terminals.createPayment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminal_payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="terminal_payment full type">
+
+```text
+{
+  id?: number | string | null,
+  terminal_id?: number | string | null,
+  poi_id?: number | string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  authorized_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tip_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  payment_method?: string | null,
+  card_summary?: string | null,
+  failure_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  authorized_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`terminals.list`
+
+List the card terminals.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.terminals.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Must be greater than 0. The default is 1. |
+| `per_page` | `number` | No | Number of records per page. Must be between 1 and 100. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminals` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="terminals full type">
+
+```text
+{
+  id?: number | string | null,
+  poi_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

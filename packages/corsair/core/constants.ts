@@ -1429,6 +1429,7 @@ export const BaseProviders = [
 	'pylon',
 	'pypi',
 	'qdrant',
+	'qonto',
 	'quaderno',
 	'qualtrics',
 	'quickbase',
@@ -3393,6 +3394,7 @@ export const ProviderDisplayNames = {
 	pylon: 'Pylon',
 	pypi: 'PyPI',
 	qdrant: 'Qdrant',
+	qonto: 'Qonto',
 	quaderno: 'Quaderno',
 	qualtrics: 'Qualtrics',
 	quickbase: 'Quickbase',
@@ -5364,6 +5366,7 @@ export type AllProviders =
 	| 'pylon'
 	| 'pypi'
 	| 'qdrant'
+	| 'qonto'
 	| 'quaderno'
 	| 'qualtrics'
 	| 'quickbase'
