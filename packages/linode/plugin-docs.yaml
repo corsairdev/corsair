@@ -5,14 +5,25 @@ displayName: Akamai Cloud Computing (Linode)
 domain: linode.com
 description: "Inspect Akamai Cloud instances, regions, plans, images and account events, and manage Block Storage volumes."
 category: cloud
-recommendedAuth: api_key
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Akamai Cloud (Linode) through Corsair Hub. There is no app to register, and Hub renews the token.
+  oauth_2: In Cloud Manager, open your profile, then OAuth Apps, and add an app with the redirect URL shown here as its callback URL. Copy its client ID and client secret.
 connect:
   check:
     op: tags.list
 overviewNote: |
-  The selected account’s stored token takes priority. The default tenant can use the factory token when no token is stored. Reauthorize existing OAuth connections to add the event read and account write scopes required for event reads and tag deletion.
+  Three ways to connect:
 
-  Create a personal access token in Cloud Manager with read permissions for discovery and the matching write scopes for changes. Cloud operations that allocate billable storage, interrupt service or delete resources require destructive approval.
+  - **`managed`**: people sign in with Akamai Cloud through Corsair Hub. There is no app to register.
+  - **`oauth_2`**: the same sign-in with your own OAuth app from Cloud Manager. With Hub, set its callback URL to `https://auth.corsair.dev/oauth/callback`.
+  - **`api_key`** (the default): a personal access token from Cloud Manager, for your own account only.
+
+  A sign-in asks for `linodes:read_write`, `volumes:read_write`, `images:read_only`, `account:read_write` (deleting a tag needs it) and `events:read_only`. Access tokens last two hours and are renewed with the refresh token.
+
+  With `api_key`, the selected account’s stored token takes priority. The default tenant can use the factory token when no token is stored. Reauthorize existing OAuth connections to add the event read and account write scopes required for event reads and tag deletion.
+
+  Give a personal access token read permissions for discovery and the matching write scopes for changes. Cloud operations that allocate billable storage, interrupt service or delete resources require destructive approval.
 examples:
   read:
     path: instances.list
