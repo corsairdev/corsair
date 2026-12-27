@@ -1,4 +1,5 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
+import { cache } from 'react';
 
 import { db } from '@/db';
 import {
@@ -45,10 +46,12 @@ export const getCachedRecentActivity = unstable_cache(
 	{ revalidate: 30, tags: [OSS_CACHE_TAGS.activity] },
 );
 
-export const getCachedListTags = unstable_cache(
-	async () => createPublicCaller().integrations.listTags(),
-	['oss-list-tags'],
-	{ revalidate: 60, tags: [OSS_CACHE_TAGS.tags] },
+export const getCachedListTags = cache(
+	unstable_cache(
+		async () => createPublicCaller().integrations.listTags(),
+		['oss-list-tags'],
+		{ revalidate: 60, tags: [OSS_CACHE_TAGS.tags] },
+	),
 );
 
 const getCachedIntegrationList = unstable_cache(
