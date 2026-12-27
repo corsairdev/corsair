@@ -336,15 +336,24 @@ export const webhookContract = {
 				made.map((id) => remove(ctx, id)),
 			);
 			const left = undone.filter(({ status }) => status === 'rejected').length;
-			if (left)
-				throw new Error(
+			if (left) {
+				const message =
 					'Qonto webhook setup failed, and ' +
-						left +
-						' new subscriptions could not be removed. Delete them with webhookSubscriptions.delete: their description is ' +
-						LABEL +
-						'. ' +
-						(error instanceof Error ? error.message : ''),
+					left +
+					' new subscriptions could not be removed. Delete them with webhookSubscriptions.delete: their description is ' +
+					LABEL +
+					'. ' +
+					(error instanceof Error ? error.message : '');
+				if (!(error instanceof ApiError)) throw new Error(message);
+				// The status and the wait of the first error still say what to do next.
+				const { request, url, status, statusText, retryAfter } = error;
+				throw new ApiError(
+					request,
+					{ url, status, statusText, ok: false, body: { message } },
+					message,
+					{ retryAfter },
 				);
+			}
 			if (error === denied)
 				throw new WebhookSubscribeError('missing_scope', 'webhook');
 			throw error;

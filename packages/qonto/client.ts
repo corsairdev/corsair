@@ -2,6 +2,16 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
+import {
+	at,
+	bodyFor,
+	checksPayees,
+	newPayeesOf,
+	payeesOf,
+	problemWith,
+	reasonToStop,
+	sameName,
+} from './guards';
 
 // What a caller or the vendor sent, before a schema has checked it.
 export type Unchecked = unknown;
@@ -92,16 +102,35 @@ const hints: [RegExp, string][] = [
 		'A second person has to approve this amount: use requests.createTransfer',
 	],
 	[
-		/insufficient scopes?/i,
-		'The connection lacks the permission for this: add the scope to the app and connect again',
-	],
-	[
 		/attachment_required/,
 		'Add attachment_ids: a transfer of EUR 30,000 or more needs one',
 	],
 ];
-const hint = (value: Unchecked) =>
-	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
+const hint = (
+	value: Unchecked,
+	id: string,
+	route: Route,
+	args: Fields,
+	status: number,
+) => {
+	const text = JSON.stringify(value) ?? '';
+	const known = hints.find(([pattern]) => pattern.test(text))?.[1];
+	if (
+		id === 'international.createTransfer' &&
+		/payment_policy_approv/.test(text)
+	)
+		return 'A second person has to approve this amount: send it again in the Qonto app';
+	if (known) return known;
+	if (status === 403 && (route.scope || /insufficient scopes?/i.test(text)))
+		return (
+			'The connection has to have the scope ' +
+			(route.scope ?? 'for this') +
+			'. Add it to your Qonto app and to extraScopes, and connect again. Corsair Cloud does not ask for scopes that move money or change cards, accounts and members at first'
+		);
+	if (status === 412 && args.sca_session_token !== undefined)
+		return 'The confirmation has run out or is not valid, so nothing was done. Start again: send the same request without sca_session_token';
+	return;
+};
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // A 200 can still hold a refusal: success is false, or there is nothing but an
@@ -118,19 +147,27 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// An empty record or list says as little as no field at all.
+const filled = (item: Unchecked) =>
+	item !== undefined &&
+	item !== null &&
+	item !== false &&
+	item !== '' &&
+	!(typeof item === 'object' && !Object.keys(item).length);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
 function saysDone(value: Unchecked, route: Route) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(([, item]) => item !== null && item !== false && item !== '')
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			!Object.values(value).some(filled) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return !route.tells || route.tells.some((path) => filled(at(value, path)));
 }
+
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -315,24 +352,50 @@ export async function send(
 				next: 'Nothing was done yet. Ask the person to confirm it in Qonto, wait until scaSessions.get answers allow, then send the same request again with this sca_session_token.',
 			};
 	}
+	// The bank of the payee did not answer. Qonto gives a token all the same, so that the
+	// person can go on without a check of the name.
+	if (!response.ok && id.startsWith('payees.')) {
+		const token = at(at(at(value, 'errors'), '0'), 'meta.proof_token.token');
+		const code = at(at(at(value, 'errors'), '0'), 'code');
+		if (
+			typeof token === 'string' &&
+			token &&
+			/RESPONDING_BANK/.test(String(code))
+		)
+			return {
+				match_result: 'NAME_NOT_CHECKED',
+				proof_token: { token },
+				warning:
+					'The bank of the payee did not answer, so the name was NOT checked. Try again in a moment. With this token a transfer goes out all the same, so ask the user first.',
+			};
+	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
+		const message =
+			'Qonto ' +
+			id +
+			' failed with ' +
+			status +
+			'. ' +
+			(hint(value, id, route, args, status) ??
+				reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Qonto ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(hint(value) ??
-					reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// The body is what reaches the caller, so it holds our own sentence.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -381,7 +444,91 @@ export async function withRenewal<T>(
 		return run(ctx.key);
 	}
 }
-export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withRenewal(ctx, routes[id].riskLevel, (key) =>
-		send(key, id, args, routes[id]),
+// The person who approves sees IDs. So a call names the payee too, and the name has to
+// be the one that Qonto has for this ID.
+async function checkPayees(ctx: Caller, id: Id, args: Fields) {
+	const nothing = (why: string) =>
+		new Error('Qonto ' + id + ' sent nothing: ' + why + '.');
+	for (const [given, said] of newPayeesOf(id, args))
+		if (!sameName(given, said))
+			throw nothing(
+				'payee_name is not the name of the new beneficiary in the request',
+			);
+	const payees = payeesOf(id, args);
+	if (!payees.length) return;
+	const known = new Map<string, Unchecked>();
+	const read = (name: Id, fields: Fields) =>
+		withRenewal(ctx, 'write', (key) => send(key, name, fields, routes[name]));
+	if (id === 'sepaTransfers.create' || id === 'recurringTransfers.create') {
+		const [payee] = payees;
+		const found = await read('beneficiaries.get', { id: payee?.id });
+		known.set(
+			String(at(found, 'beneficiary.id')),
+			at(found, 'beneficiary.name'),
+		);
+	} else {
+		const abroad = id === 'international.createTransfer';
+		// 100 on a page is the most, and one bulk transfer has up to 400 payees.
+		for (
+			let page = 1;
+			page && !payees.every((payee) => known.has(payee.id));
+		) {
+			const found = await read(
+				abroad ? 'international.listBeneficiaries' : 'beneficiaries.list',
+				{
+					page,
+					per_page: 100,
+					...(abroad && { currency: at(args, 'body.target_amount.currency') }),
+				},
+			);
+			const rows = at(found, 'beneficiaries');
+			for (const row of Array.isArray(rows) ? rows : [])
+				known.set(String(at(row, 'id')), at(row, 'name'));
+			const next = Number(at(found, 'meta.next_page') ?? 0);
+			page = next > page ? next : 0;
+		}
+	}
+	for (const payee of payees) {
+		const name = known.get(payee.id);
+		if (typeof name !== 'string' || !name)
+			throw nothing(
+				'the name of the beneficiary ' +
+					payee.id.replace(/[^\w-]/g, '').slice(0, 64) +
+					' could not be read',
+			);
+		if (!sameName(name, payee.name))
+			throw nothing(
+				'payee_name is not the name that Qonto has for beneficiary ' +
+					payee.id +
+					'. Read it with ' +
+					(id === 'international.createTransfer'
+						? 'international.listBeneficiaries'
+						: 'beneficiaries.get') +
+					' and show it to the user',
+			);
+	}
+}
+export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
+	const reason = reasonToStop(args);
+	if (reason) throw new Error('Qonto ' + id + ' sent nothing: ' + reason + '.');
+	if (checksPayees(id)) await checkPayees(ctx, id, args);
+	const reply = await withRenewal(ctx, routes[id].riskLevel, (key) =>
+		send(key, id, bodyFor(id, args), routes[id]),
 	);
+	// The person still has to confirm it, so there is nothing to compare.
+	if (at(reply, 'sca_required') === true) return reply;
+	const problem = problemWith(id, args, reply);
+	if (!problem) return reply;
+	const message = 'Qonto ' + id + ': ' + problem.text + '.';
+	throw new ApiError(
+		{ method: routes[id].method, url: id },
+		{
+			status: problem.status,
+			ok: false,
+			statusText: 'Request failed',
+			url: id,
+			body: { message },
+		},
+		message,
+	);
+}

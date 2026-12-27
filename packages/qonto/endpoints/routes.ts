@@ -37,8 +37,17 @@ export type Route = {
 	mayBeEmpty?: true;
 	/** Qonto may ask the person to confirm this first. The reply then says so. */
 	sca?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A scope this needs and the sign-in does not ask for by itself. */
+	scope?: string;
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
+	/** A field of a 200 that says that it went wrong, when it is filled or has this value. */
+	fault?: Readonly<{
+		field: string;
+		is?: string | boolean;
+		say: string;
+		status?: number;
+	}>;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -94,7 +103,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Invite someone to the company account. Qonto emails them, and they get access when they accept.',
-		tells: ['membership'],
+		scope: 'membership.write',
+		tells: ['membership.id'],
 	},
 	'teams.list': {
 		method: 'GET',
@@ -109,7 +119,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a team.',
-		tells: ['team'],
+		scope: 'team.write',
+		tells: ['team.id'],
 	},
 	'teams.rename': {
 		method: 'PATCH',
@@ -117,7 +128,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Rename a team.',
-		tells: ['team'],
+		scope: 'team.write',
+		tells: ['team.id'],
 	},
 	'labels.list': {
 		method: 'GET',
@@ -156,7 +168,8 @@ export const routes = {
 		description:
 			'Open another business account with its own IBAN. The price plan decides how many are possible.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
-		tells: ['bank_account'],
+		scope: 'bank_account.write',
+		tells: ['bank_account.id'],
 	},
 	'bankAccounts.rename': {
 		method: 'PATCH',
@@ -164,7 +177,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Rename a business account.',
-		tells: ['bank_account'],
+		scope: 'bank_account.write',
+		tells: ['bank_account.id'],
 	},
 	'bankAccounts.close': {
 		method: 'POST',
@@ -178,7 +192,8 @@ export const routes = {
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['bank_account'],
+		tells: ['bank_account.id'],
+		scope: 'bank_account.write',
 	},
 	'scaSessions.get': {
 		method: 'GET',
@@ -186,7 +201,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read whether the person has confirmed a payment or change in the Qonto app: waiting, allow or deny. Ask once a second at most. A token works for 15 minutes.',
+			'Read whether the person has confirmed a payment or change in the Qonto app: waiting, allow or deny. deny can also mean that the 15 minutes of the token are over. Ask once a second at most.',
 	},
 	'transactions.list': {
 		method: 'GET',
@@ -303,7 +318,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a cash flow category.',
-		tells: ['cash_flow_category'],
+		tells: ['cash_flow_category.id'],
 	},
 	'cashFlowCategories.createSubcategory': {
 		method: 'POST',
@@ -311,7 +326,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a subcategory.',
-		tells: ['cash_flow_subcategory'],
+		tells: ['cash_flow_subcategory.id'],
 	},
 	'cashFlowCategories.update': {
 		method: 'PATCH',
@@ -362,7 +377,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a cash flow scenario. It starts with a copy of the targets of its parent.',
-		tells: ['cash_flow_scenario'],
+		tells: ['cash_flow_scenario.id'],
 	},
 	'cashFlowScenarios.update': {
 		method: 'PATCH',
@@ -370,7 +385,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change the name or color of a cash flow scenario.',
-		tells: ['cash_flow_scenario'],
+		tells: ['cash_flow_scenario.id'],
 	},
 	'cashFlowScenarios.delete': {
 		method: 'DELETE',
@@ -420,7 +435,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Check whether a name belongs to an IBAN, before a transfer. The reply has the proof_token that sepaTransfers.create needs, valid for 23 hours, also when the name does not match. Qonto limits checks without a transfer after them.',
+			'Check whether a name belongs to an IBAN, before a transfer. The reply has the proof_token that sepaTransfers.create needs, valid for 23 hours, also when the name does not match. When the bank of the payee does not answer, the match_result is NAME_NOT_CHECKED: the token works, but nobody checked the name. Qonto limits checks without a transfer after them.',
+		scope: 'payment.write',
 	},
 	'payees.verifyMany': {
 		method: 'POST',
@@ -428,7 +444,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Check up to 400 names and IBANs before a bulk transfer. The proof_token works only for exactly these IBANs. Read the result of each one.',
+			'Check up to 400 names and IBANs before a bulk transfer. The proof_token works only for exactly these IBANs. Read the result of each one: with an error_code the name was not checked.',
+		scope: 'payment.write',
 	},
 	'sepaTransfers.list': {
 		method: 'GET',
@@ -463,14 +480,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.',
+			'Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. Above EUR 5,000, or 10,000 to a trusted payee, and above the limits of 24 hours it goes as a normal one. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid. Read it again with sepaTransfers.get.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['transfer'],
+		tells: ['transfer.id'],
+		scope: 'payment.write',
 	},
 	'sepaTransfers.cancel': {
 		method: 'POST',
@@ -479,6 +497,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Cancel a SEPA transfer that has not been processed yet.',
 		empty: true,
+		scope: 'payment.write',
 	},
 	'recurringTransfers.list': {
 		method: 'GET',
@@ -500,14 +519,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set up a SEPA transfer that repeats. Run payees.verify first. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.',
+			'Set up a SEPA transfer that repeats. Run payees.verify first. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each payment with sepaTransfers.list.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['recurring_transfer'],
+		tells: ['recurring_transfer.id'],
+		scope: 'payment.write',
 	},
 	'recurringTransfers.cancel': {
 		method: 'POST',
@@ -517,6 +537,7 @@ export const routes = {
 		description:
 			'Stop a SEPA transfer that repeats. No more payments are made.',
 		empty: true,
+		scope: 'payment.write',
 	},
 	'bulkTransfers.list': {
 		method: 'GET',
@@ -539,14 +560,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.',
+			'Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When all beneficiaries are trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each one with sepaTransfers.get.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['bulk_transfer'],
+		tells: ['bulk_transfer.id'],
+		scope: 'payment.write',
 	},
 	'internalTransfers.create': {
 		method: 'POST',
@@ -554,9 +576,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move money at once between two business accounts of the company.',
+			'Move money between two business accounts of the company. The reply always says pending. Only settled means paid: look for it with transactions.list.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
-		tells: ['internal_transfer'],
+		scope: 'internal_transfer.write',
+		tells: ['internal_transfer.id'],
 	},
 	'beneficiaries.list': {
 		method: 'GET',
@@ -579,9 +602,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save someone who can receive SEPA transfers. They are not trusted yet, so a transfer to them has to be confirmed.',
+			'Save someone who can receive SEPA transfers. They are not trusted, so a transfer to them has to be confirmed. Only a person can trust someone, in the Qonto app.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
-		tells: ['beneficiary'],
+		scope: 'payment.write',
+		tells: ['beneficiary.id'],
 	},
 	'beneficiaries.update': {
 		method: 'PATCH',
@@ -590,16 +614,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the name, email or tag of a SEPA beneficiary. The IBAN stays.',
-		tells: ['beneficiary'],
-	},
-	'beneficiaries.trust': {
-		method: 'PATCH',
-		path: '/v2/sepa/beneficiaries/trust',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Trust up to 400 beneficiaries. Transfers to them then go out without a confirmation in the Qonto app.',
-		tells: ['beneficiaries'],
+		scope: 'payment.write',
+		tells: ['beneficiary.id'],
 	},
 	'beneficiaries.untrust': {
 		method: 'PATCH',
@@ -608,6 +624,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Stop trusting up to 400 beneficiaries. Transfers to them have to be confirmed again.',
+		scope: 'payment.write',
 		tells: ['beneficiaries'],
 	},
 	'beneficiaries.delete': {
@@ -617,6 +634,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a SEPA beneficiary.',
 		empty: true,
+		scope: 'payment.write',
 	},
 	'international.getEligibility': {
 		method: 'GET',
@@ -667,7 +685,8 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Get the rate and the fees for a transfer outside SEPA. No money moves. Qonto calls this a beta.',
-		tells: ['quote'],
+		scope: 'international_transfer.write',
+		tells: ['quote.id'],
 	},
 	'international.getBeneficiaryRequirements': {
 		method: 'POST',
@@ -676,6 +695,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read which details a beneficiary outside SEPA needs for a quote. Call it again after you fill in some, since more can follow. Qonto calls this a beta.',
+		scope: 'international_transfer.write',
 	},
 	'international.createBeneficiary': {
 		method: 'POST',
@@ -683,7 +703,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save someone outside SEPA who can receive money. Get the fields from international.getBeneficiaryRequirements. Qonto calls this a beta.',
+			'Save someone outside SEPA who can receive money. Get the fields from international.getBeneficiaryRequirements. The reply can bring a new quote: use that one for the transfer. Qonto calls this a beta.',
+		scope: 'international_transfer.write',
 		tells: ['target_account_id', 'beneficiary', 'quote'],
 	},
 	'international.updateBeneficiary': {
@@ -692,7 +713,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the account details of a beneficiary outside SEPA. Send all of them. Qonto calls this a beta.',
+			'Replace the account details of a beneficiary outside SEPA. Send all of them. The reply can bring a new quote: use that one for the transfer. Qonto calls this a beta.',
+		scope: 'international_transfer.write',
 		tells: ['target_account_id', 'beneficiary', 'quote'],
 	},
 	'international.deleteBeneficiary': {
@@ -702,6 +724,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a beneficiary outside SEPA.',
 		empty: true,
+		scope: 'international_transfer.write',
 	},
 	'international.getTransferRequirements': {
 		method: 'POST',
@@ -710,6 +733,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read which details a transfer outside SEPA needs. Nothing is sent. Qonto calls this a beta.',
+		scope: 'international_transfer.write',
 	},
 	'international.createTransfer': {
 		method: 'POST',
@@ -717,14 +741,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send money outside SEPA with a quote. When the company needs a second person for this amount, it is refused and has to be sent in the Qonto app. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto calls this a beta.',
+			'Send money outside SEPA with a quote. When the quote has run out, Qonto takes a new one by itself, and the rate and the fees may differ. So look at expired_at in the reply of international.createQuote, and make a new quote when it is over or close: the confirmation can take 15 minutes. When the company needs a second person for this amount, it is refused and has to be sent in the Qonto app. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Only settled means paid. Read it again with international.getTransfer. Qonto calls this a beta.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['transfer'],
+		tells: ['transfer.id'],
+		scope: 'international_transfer.write',
 	},
 	'requests.list': {
 		method: 'GET',
@@ -740,23 +765,8 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the requests for transfers and cards that wait for an approval or had one.',
+			'List the requests for transfers and cards that wait for an approval or had one. A person approves them in the Qonto app.',
 		lists: 'brackets',
-	},
-	'requests.approve': {
-		method: 'POST',
-		path: '/v2/requests/{request_type}/{id}/approve',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Approve a request. A transfer then goes out and a card is made. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.',
-		headers: {
-			'X-Qonto-Idempotency-Key': 'idempotency_key',
-			'X-Qonto-Sca-Session-Token': 'sca_session_token',
-			'X-Qonto-2fa-Preference': 'sca_method',
-		},
-		sca: true,
-		tells: ['request_transfer'],
 	},
 	'requests.decline': {
 		method: 'POST',
@@ -765,6 +775,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Decline a request, with a note that says why.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
+		scope: 'request_review.write',
 		tells: ['request_virtual_card'],
 	},
 	'requests.createTransfer': {
@@ -773,9 +784,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask a colleague to approve a transfer. The money goes out once they do. This is also the way when sepaTransfers.create says a second person has to approve.',
+			'Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
-		tells: ['request_transfer'],
+		tells: ['request_transfer.id'],
 	},
 	'requests.createTransfers': {
 		method: 'POST',
@@ -783,9 +794,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids.',
+			'Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
-		tells: ['request_multi_transfer'],
+		tells: ['request_multi_transfer.id'],
 	},
 	'requests.createFlashCard': {
 		method: 'POST',
@@ -794,7 +805,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Ask a colleague for a flash card: a card with a budget in EUR and a last day. Qonto calls this a beta.',
-		tells: ['request_flash_card'],
+		scope: 'request_cards.write',
+		tells: ['request_flash_card.id'],
 	},
 	'requests.createVirtualCard': {
 		method: 'POST',
@@ -803,7 +815,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Ask a colleague for a virtual card with a monthly limit in EUR. Qonto calls this a beta.',
-		tells: ['request_virtual_card'],
+		scope: 'request_cards.write',
+		tells: ['request_virtual_card.id'],
 	},
 	'cards.list': {
 		method: 'GET',
@@ -844,7 +857,8 @@ export const routes = {
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['card'],
+		tells: ['card.id'],
+		scope: 'card.write',
 	},
 	'cards.createMany': {
 		method: 'POST',
@@ -852,13 +866,14 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Order up to 50 cards in one go. The reply has a card or an error for each, in the same order. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto calls this a beta.',
+			'Order up to 50 cards in one go. The reply has a card or an error for each, in the same order. There is no idempotency_key here: sending it again orders every card again, so look at cards.list first. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto calls this a beta.',
 		headers: {
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
 		tells: ['cards'],
+		scope: 'card.write',
 	},
 	'cards.lock': {
 		method: 'PUT',
@@ -866,7 +881,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Lock a card. It stops working until cards.unlock.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.unlock': {
 		method: 'PUT',
@@ -875,7 +891,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Unlock a card, so it works again. Only for owners and admins.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.discard': {
 		method: 'PUT',
@@ -883,7 +900,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Block a card for good.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.reportLost': {
 		method: 'PUT',
@@ -892,7 +910,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Report a plastic or metal card as lost. It is blocked for good.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.reportStolen': {
 		method: 'PUT',
@@ -901,7 +920,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Report a plastic or metal card as stolen. It is blocked for good.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.rename': {
 		method: 'PATCH',
@@ -909,7 +929,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change the nickname of a card. Only for owners and admins.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.updateLimits': {
 		method: 'PATCH',
@@ -923,7 +944,8 @@ export const routes = {
 			'X-Qonto-2fa-Preference': 'sca_method',
 		},
 		sca: true,
-		tells: ['card'],
+		tells: ['card.id'],
+		scope: 'card.write',
 	},
 	'cards.updateOptions': {
 		method: 'PATCH',
@@ -932,7 +954,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Say whether a card can take out cash, pay contactless, pay online and pay outside France. Send all four. The card changes at once.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'cards.updateRestrictions': {
 		method: 'PATCH',
@@ -941,7 +964,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Say on which days and in which kinds of shops a card works. An empty categories list allows every kind. The card changes at once.',
-		tells: ['card'],
+		scope: 'card.write',
+		tells: ['card.id'],
 	},
 	'paymentLinks.list': {
 		method: 'GET',
@@ -988,7 +1012,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a link that anyone can pay with, for items or for one invoice. Amounts are in EUR.',
-		tells: ['payment_link'],
+		tells: ['payment_link.id'],
 	},
 	'paymentLinks.deactivate': {
 		method: 'PATCH',
@@ -996,13 +1020,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Switch a payment link off. Nobody can pay with it any more.',
-		tells: [
-			'id',
-			'invoice_id',
-			'expiration_date',
-			'potential_payment_methods',
-			'amount',
-		],
+		tells: ['id'],
 	},
 	'terminals.list': {
 		method: 'GET',
@@ -1026,7 +1044,8 @@ export const routes = {
 		description:
 			'Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
-		tells: ['terminal_payment'],
+		scope: 'terminal.write',
+		tells: ['terminal_payment.id'],
 	},
 	'directDebitMandates.list': {
 		method: 'GET',
@@ -1053,7 +1072,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Read one mandate with the link to sign it. Whoever has the link can sign for the client.',
-		tells: ['direct_debit_mandate'],
+		tells: ['direct_debit_mandate.id'],
 	},
 	'directDebitMandates.create': {
 		method: 'POST',
@@ -1061,8 +1080,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask a client for permission to debit their account by SEPA. The reply has the link to sign it, and send_mandate_signature_email emails it to them. With payment_info it also plans the collections.',
-		tells: ['direct_debit_mandate'],
+			'Ask a client for permission to debit their account by SEPA. The reply has the link to sign it, and send_mandate_signature_email emails it to them. It debits nothing and plans nothing: payment_info is only shown to the client when they sign. Use directDebitSubscriptions.create to collect.',
+		scope: 'sepa_direct_debit.write',
+		tells: ['direct_debit_mandate.id'],
 	},
 	'directDebitMandates.cancel': {
 		method: 'POST',
@@ -1074,6 +1094,7 @@ export const routes = {
 		hide: ['sign_url', 'direct_debit_mandate.sign_url'],
 		tells: ['direct_debit_mandate', 'id'],
 		mayBeEmpty: true,
+		scope: 'sepa_direct_debit.write',
 	},
 	'directDebitSubscriptions.list': {
 		method: 'GET',
@@ -1101,7 +1122,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Debit a client once or again and again by SEPA. Without direct_debit_mandate_id Qonto makes a new mandate that the client has to sign first. schedule_total_collection_count is required: null collects without an end.',
-		tells: ['direct_debit_subscription'],
+		scope: 'sepa_direct_debit.write',
+		tells: ['direct_debit_subscription.id'],
 	},
 	'directDebitSubscriptions.cancel': {
 		method: 'POST',
@@ -1111,7 +1133,8 @@ export const routes = {
 		description:
 			'Stop a planned direct debit. Collections that are at the bank of the client already still go through.',
 		hide: ['direct_debit_subscription.sign_url'],
-		tells: ['direct_debit_subscription'],
+		scope: 'sepa_direct_debit.write',
+		tells: ['direct_debit_subscription.id'],
 	},
 	'directDebitCollections.list': {
 		method: 'GET',
@@ -1209,7 +1232,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a product or service to use on invoices.',
-		tells: ['product'],
+		tells: ['product.id'],
 	},
 	'products.delete': {
 		method: 'DELETE',
@@ -1268,7 +1291,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Read one client invoice with its public link. Anyone with the link can open the invoice for 180 days.',
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.createDraft': {
 		method: 'POST',
@@ -1279,7 +1302,7 @@ export const routes = {
 			'Create a client invoice as a draft. clientInvoices.finalize issues it. In manual numbering you also send the number.',
 		fixed: { status: 'draft' },
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.issue': {
 		method: 'POST',
@@ -1287,10 +1310,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Create a client invoice and issue it. An issued invoice can only be canceled or credited. To email it, use clientInvoices.send. Italy: it goes to the tax exchange (SdI) unless report_einvoicing is false. payment_methods.direct_debit makes Qonto debit the client's bank account shortly after. In manual numbering you also send the number.",
+			"Create a client invoice and issue it. An issued invoice can only be canceled or credited. To email it, use clientInvoices.send. Italy: it goes to the tax exchange (SdI) unless report_einvoicing is false. payment_methods.direct_debit makes Qonto debit the client's bank account shortly after. That also needs the scope sepa_direct_debit.write. In manual numbering you also send the number.",
 		fixed: { status: 'unpaid' },
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.updateDraft': {
 		method: 'PATCH',
@@ -1300,7 +1323,7 @@ export const routes = {
 		description:
 			'Change a draft invoice. Send only what changes. items is one list: send every item you want to keep.',
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.finalize': {
 		method: 'POST',
@@ -1308,9 +1331,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Issue a draft invoice. It can only be canceled or credited afterwards. Italy: it goes to the tax exchange (SdI) unless report_einvoicing is false. With a direct debit mandate Qonto debits the client shortly after.',
+			'Issue a draft invoice. It can only be canceled or credited afterwards. Italy: it goes to the tax exchange (SdI) unless report_einvoicing is false. With a direct debit mandate Qonto debits the client shortly after. That also needs the scope sepa_direct_debit.write.',
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.cancel': {
 		method: 'POST',
@@ -1320,7 +1343,7 @@ export const routes = {
 		description:
 			'Cancel an unpaid invoice that was made in Qonto. A direct debit goes on: stop it with directDebitSubscriptions.cancel.',
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.markAsPaid': {
 		method: 'POST',
@@ -1330,7 +1353,7 @@ export const routes = {
 		description:
 			'Mark an invoice as paid, today unless you give paid_at. clientInvoices.unmarkAsPaid undoes it. A direct debit goes on: stop it with directDebitSubscriptions.cancel.',
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.unmarkAsPaid': {
 		method: 'POST',
@@ -1339,7 +1362,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Set a paid invoice back to unpaid.',
 		hide: ['client_invoice.invoice_url'],
-		tells: ['client_invoice'],
+		tells: ['client_invoice.id'],
 	},
 	'clientInvoices.delete': {
 		method: 'DELETE',
@@ -1427,7 +1450,7 @@ export const routes = {
 		description:
 			'Issue a credit note for an invoice. Quantities are negative. When it covers the whole invoice, the invoice is canceled. In manual numbering you also send the number.',
 		hide: ['credit_note.credit_note_url'],
-		tells: ['credit_note'],
+		tells: ['credit_note.id'],
 	},
 	'creditNotes.send': {
 		method: 'POST',
@@ -1476,7 +1499,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Read one quote with its public link and the link to sign it. Whoever has the second one can sign for the client.',
-		tells: ['quote'],
+		tells: ['quote.id'],
 	},
 	'quotes.create': {
 		method: 'POST',
@@ -1486,7 +1509,7 @@ export const routes = {
 		description:
 			'Create a quote. To email it, use quotes.send. In manual numbering you also send the number.',
 		hide: ['quote.quote_url', 'quote.electronic_signature_url'],
-		tells: ['quote'],
+		tells: ['quote.id'],
 	},
 	'quotes.update': {
 		method: 'PATCH',
@@ -1496,7 +1519,7 @@ export const routes = {
 		description:
 			'Change a quote. Send only what changes. items is one list: send every item you want to keep.',
 		hide: ['quote.quote_url', 'quote.electronic_signature_url'],
-		tells: ['quote'],
+		tells: ['quote.id'],
 	},
 	'quotes.delete': {
 		method: 'DELETE',
@@ -1553,8 +1576,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Plan invoices that repeat. With invoice_status unpaid each one is issued and emailed to the client by itself. When start_date is today, the first invoice is made at once. Invoices have to be numbered automatically.',
-		tells: ['recurring_invoice'],
+			'Plan invoices that repeat. With invoice_status unpaid each one is issued and emailed to the client by itself. When start_date is today, the first invoice is made at once. An invoice with a direct debit also needs the scope sepa_direct_debit.write. Invoices have to be numbered automatically.',
+		tells: ['recurring_invoice.id'],
 	},
 	'recurringInvoices.validate': {
 		method: 'POST',
@@ -1572,8 +1595,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a recurring invoice. Read it first and send all of it: fields you leave out are cleared. A direct debit stays when you leave it out, and null ends it. When start_date is today, the first invoice is made at once.',
-		tells: ['recurring_invoice'],
+			'Replace a recurring invoice. Read it first and send all of it: fields you leave out are cleared. A direct debit stays when you leave it out, and null ends it. When start_date is today, the first invoice is made at once. An invoice with a direct debit also needs the scope sepa_direct_debit.write.',
+		tells: ['recurring_invoice.id'],
 	},
 	'recurringInvoices.suspend': {
 		method: 'POST',
@@ -1582,7 +1605,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Pause a recurring invoice. The invoices of that time are not made later.',
-		tells: ['recurring_invoice'],
+		tells: ['recurring_invoice.id'],
 	},
 	'recurringInvoices.reactivate': {
 		method: 'POST',
@@ -1591,7 +1614,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Start a paused recurring invoice again from its next date. With a mandate the direct debits start again too.',
-		tells: ['recurring_invoice'],
+		tells: ['recurring_invoice.id'],
 	},
 	'recurringInvoices.cancel': {
 		method: 'POST',
@@ -1600,7 +1623,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'End a recurring invoice for good. Invoices that were made stay.',
-		tells: ['recurring_invoice'],
+		tells: ['recurring_invoice.id'],
 	},
 	'reminders.list': {
 		method: 'GET',
@@ -1626,7 +1649,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let Qonto email a client before, on or after the due date of each unpaid invoice. It replaces the reminders the client has.',
-		tells: ['reminder'],
+		tells: ['reminder.id'],
 	},
 	'reminders.replace': {
 		method: 'PUT',
@@ -1635,7 +1658,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the reminders of a client. Rules you leave out are removed.',
-		tells: ['reminder'],
+		tells: ['reminder.id'],
 	},
 	'reminders.delete': {
 		method: 'DELETE',
@@ -1718,13 +1741,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Mark a supplier invoice as paid, today unless you give payment_date. No money moves. Undoing it sets it back to to_review, so approvals start again.',
-		tells: [
-			'id',
-			'organization_id',
-			'supplier_id',
-			'self_invoice_id',
-			'initiator_id',
-		],
+		tells: ['id'],
 	},
 	'supplierInvoices.unmarkAsPaid': {
 		method: 'POST',
@@ -1732,13 +1749,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Set a paid supplier invoice back to to_review.',
-		tells: [
-			'id',
-			'organization_id',
-			'supplier_id',
-			'self_invoice_id',
-			'initiator_id',
-		],
+		tells: ['id'],
 	},
 	'supplierInvoices.reject': {
 		method: 'POST',
@@ -1747,13 +1758,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Reject a supplier invoice. A French e-invoice needs declined_reason_code.',
-		tells: [
-			'id',
-			'organization_id',
-			'supplier_id',
-			'self_invoice_id',
-			'initiator_id',
-		],
+		tells: ['id'],
 	},
 	'suppliers.search': {
 		method: 'POST',
@@ -1775,10 +1780,10 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/suppliers',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a supplier. One with the same name and IBAN is returned instead of a second one.',
-		tells: ['supplier'],
+			'Create a supplier. One with the same name and IBAN is returned instead of a second one. An IBAN you give here is saved, and most likely filled in when somebody pays an invoice of this supplier, so check it with the user.',
+		tells: ['supplier.id'],
 	},
 	'suppliers.replace': {
 		method: 'PUT',
@@ -1787,7 +1792,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the details of a supplier, bank account included. Read it first and send all of it: fields you leave out are cleared, and a masked value is refused.',
-		tells: ['supplier'],
+		tells: ['supplier.id'],
 	},
 	'webhookSubscriptions.list': {
 		method: 'GET',
@@ -1813,7 +1818,7 @@ export const routes = {
 		description:
 			'Send events of the company to an address of yours. The reply shows the secret that signs them, this once.',
 		maskUrls: ['callback_url'],
-		tells: ['id', 'organization_id', 'membership_id', 'callback_url', 'types'],
+		tells: ['id'],
 	},
 	'webhookSubscriptions.replace': {
 		method: 'PUT',
@@ -1823,7 +1828,7 @@ export const routes = {
 		description:
 			'Replace the address and the events of a webhook. Events you leave out stop.',
 		maskUrls: ['callback_url'],
-		tells: ['id', 'organization_id', 'membership_id', 'callback_url', 'types'],
+		tells: ['id'],
 	},
 	'webhookSubscriptions.delete': {
 		method: 'DELETE',

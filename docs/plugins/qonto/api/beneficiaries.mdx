@@ -1,7 +1,7 @@
 ---
 title: "Qonto API: Beneficiaries"
 sidebarTitle: "Beneficiaries"
-description: "Qonto API reference for Beneficiaries: 7 `qonto.api.*` operations with input and output types."
+description: "Qonto API reference for Beneficiaries: 6 `qonto.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Qonto API reference](/plugins/qonto/api), which lists every operati
 
 `beneficiaries.create`
 
-Save someone who can receive SEPA transfers. They are not trusted yet, so a transfer to them has to be confirmed.
+Save someone who can receive SEPA transfers. They are not trusted, so a transfer to them has to be confirmed. Only a person can trust someone, in the Qonto app.
 
 **Risk:** `destructive`
 
@@ -22,7 +22,7 @@ await corsair.qonto.api.beneficiaries.create({
 	body: {
 		beneficiary: { name: 'Acme', iban: 'IT60X0542811101000000123456' },
 	},
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+	idempotency_key: 'example-beneficiaries-create-use-a-new-one',
 });
 ```
 
@@ -31,7 +31,7 @@ await corsair.qonto.api.beneficiaries.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -219,71 +219,6 @@ await corsair.qonto.api.beneficiaries.list({ page: 1, per_page: 20 });
   total_count?: number | string | null,
   per_page?: number | string | null
 } | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## trust
-
-`beneficiaries.trust`
-
-Trust up to 400 beneficiaries. Transfers to them then go out without a confirmation in the Qonto app.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.qonto.api.beneficiaries.trust({
-	body: {
-		ids: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  ids: (number | string)[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `beneficiaries` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="beneficiaries full type">
-
-```text
-{
-  id?: number | string | null,
-  name?: string | null,
-  iban?: string | null,
-  bic?: string | null,
-  email?: string | null,
-  activity_tag?: string | null,
-  status?: string | null,
-  trusted?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[]
 ```
 </Accordion>
 </AccordionGroup>

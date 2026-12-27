@@ -13,7 +13,7 @@ Part of the [Qonto API reference](/plugins/qonto/api), which lists every operati
 
 `bulkTransfers.create`
 
-Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.
+Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When all beneficiaries are trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each one with sepaTransfers.get.
 
 **Risk:** `destructive`
 
@@ -26,10 +26,12 @@ await corsair.qonto.api.bulkTransfers.create({
 			beneficiary_id: '66b7e300-0126-4905-9688-27b445a48c4e',
 			reference: 'Inventory',
 			amount: '100.50',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			client_transfer_id: '5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11',
 		}],
 	},
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+	idempotency_key: 'example-bulkTransfers-create-use-a-new-one',
 });
 ```
 
@@ -38,7 +40,7 @@ await corsair.qonto.api.bulkTransfers.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
 | `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply. |
 | `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
 
@@ -65,7 +67,9 @@ await corsair.qonto.api.bulkTransfers.create({
     scheduled_date?: string,
     note?: string,
     attachment_ids?: (number | string)[],
-    client_transfer_id: number | string
+    client_transfer_id: number | string,
+    payee_name: string,
+    match_result: MATCH_RESULT_MATCH | MATCH_RESULT_CLOSE_MATCH | MATCH_RESULT_NO_MATCH | MATCH_RESULT_NOT_POSSIBLE | MATCH_RESULT_UNSPECIFIED | NAME_NOT_CHECKED
   }[]
 }
 ```

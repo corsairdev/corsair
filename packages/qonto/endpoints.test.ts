@@ -21,11 +21,15 @@ type Case = {
 	response: Value;
 	/** Set when the plugin leaves a credential out of the reply. */
 	result?: Value;
+	/** The least that a finished change answers. */
+	plain?: Json;
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
 	/** What the operation looks up before its change. */
 	before?: { method: string; url: string; response: Value }[];
+	/** What it reads again after its change. */
+	after?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -53,10 +57,14 @@ const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
 // Lets every look-up before a change succeed, then answers the change itself.
 function answer(c: Case, response: Response) {
-	const spy = mock();
+	// A refused change reads nothing afterwards. Its answers would stay in the queue.
+	const spy = mock().mockReset();
 	for (const look of c.before ?? [])
 		spy.mockResolvedValueOnce(reply(look.response));
-	return spy.mockResolvedValueOnce(response);
+	spy.mockResolvedValueOnce(response);
+	for (const look of c.after ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy;
 }
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
@@ -82,12 +90,18 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(
-		spy.mock.calls
-			.slice(0, -1)
-			.map(([url, init]) => [init?.method, String(url)]),
-	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
-	const [url, init] = spy.mock.calls.at(-1)!;
+	const calls = spy.mock.calls.map(([url, init]) => [
+		init?.method,
+		String(url),
+	]);
+	const own = c.before?.length ?? 0;
+	expect(calls.slice(0, own)).toEqual(
+		(c.before ?? []).map((look) => [look.method, look.url]),
+	);
+	expect(calls.slice(own + 1)).toEqual(
+		(c.after ?? []).map((look) => [look.method, look.url]),
+	);
+	const [url, init] = spy.mock.calls[own]!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -187,7 +201,8 @@ it('keeps path values inside their segment', async () => {
 });
 const transfer = cases.find((c) => c.id === 'sepaTransfers.create')!;
 it('hands back the token when the person has to confirm a payment', async () => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = answer(
+		transfer,
 		Response.json(
 			{
 				message: 'SCA required',
@@ -202,11 +217,10 @@ it('hands back the token when the person has to confirm a payment', async () => 
 		sca_session_token: 'sca_1',
 		next: expect.stringContaining('Nothing was done yet'),
 	});
-	expect(
-		new Headers(spy.mock.calls[0]![1]?.headers).has(
-			'X-Qonto-Sca-Session-Token',
-		),
-	).toBe(false);
+	const first = spy.mock.calls.at(-1)![1]!;
+	expect(new Headers(first.headers).has('X-Qonto-Sca-Session-Token')).toBe(
+		false,
+	);
 	answer(transfer, reply(transfer.response));
 	const again = {
 		...transfer.args,
@@ -214,18 +228,19 @@ it('hands back the token when the person has to confirm a payment', async () => 
 		sca_method: 'passkey',
 	};
 	expect(await call(transfer.id, again)).toEqual(transfer.response);
-	const [first, second] = spy.mock.calls.map(([, init]) => init!);
-	const headers = new Headers(second!.headers);
+	const second = spy.mock.calls.at(-1)![1]!;
+	const headers = new Headers(second.headers);
 	expect(headers.get('X-Qonto-Sca-Session-Token')).toBe('sca_1');
 	expect(headers.get('X-Qonto-2fa-Preference')).toBe('passkey');
 	expect(headers.get('X-Qonto-Idempotency-Key')).toBe(
 		transfer.args.idempotency_key,
 	);
-	expect(second!.body).toBe(first!.body);
+	expect(second.body).toBe(first.body);
 });
 it('says that a phone has to be set up when there is no token', async () => {
 	for (const c of [transfer, cases.find((x) => x.id === 'cards.create')!]) {
-		mock().mockResolvedValueOnce(
+		answer(
+			c,
 			Response.json(
 				{ errors: [{ code: 'sca_not_enabled', detail: 'private' }] },
 				{ status: 428 },
@@ -239,7 +254,8 @@ it('says that a phone has to be set up when there is no token', async () => {
 	}
 });
 it('names the field Qonto points at', async () => {
-	mock().mockResolvedValueOnce(
+	answer(
+		transfer,
 		Response.json(
 			{
 				errors: [
@@ -280,14 +296,14 @@ it('leaves the end out when a transfer or a direct debit has none', async () => 
 	}
 	const c = cases.find((x) => x.id === 'requests.createTransfer')!;
 	const asked = (c.args.body as Record<string, Json>).request_transfer!;
-	for (const last_recurrence_date of [null, '2027-06-30']) {
+	for (const last_recurrence_date of [null, '2097-06-30']) {
 		answer(c, reply(c.response));
 		await call(c.id, {
 			...c.args,
 			body: {
 				request_transfer: {
 					...asked,
-					scheduled_date: '2027-01-31',
+					scheduled_date: '2097-01-31',
 					recurrence: 'monthly',
 					last_recurrence_date,
 				},
@@ -298,7 +314,7 @@ it('leaves the end out when a transfer or a direct debit has none', async () => 
 		);
 		expect(request_transfer).toEqual({
 			...asked,
-			scheduled_date: '2027-01-31',
+			scheduled_date: '2097-01-31',
 			recurrence: 'monthly',
 			...(last_recurrence_date && { last_recurrence_date }),
 		});
@@ -422,6 +438,79 @@ it('sends what a saved supplier reads as', async () => {
 	await call('suppliers.replace', { id: 's1', body: { supplier } });
 	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual({ supplier });
 });
+it('gives the token when the bank of the payee does not answer, and says so', async () => {
+	const verify = cases.find((c) => c.id === 'payees.verify')!;
+	const meta = { proof_token: { token: 'proof_1' } };
+	for (const [status, code] of [
+		[400, 'BAD_REQUEST_ERROR_RESPONDING_BANK_NOT_AVAILABLE'],
+		[503, 'GATEWAY_TIMEOUT_ERROR_RESPONDING_BANK'],
+	] as const) {
+		mock().mockResolvedValueOnce(
+			Response.json({ errors: [{ code, meta }] }, { status }),
+		);
+		expect(await call(verify.id, verify.args)).toMatchObject({
+			match_result: 'NAME_NOT_CHECKED',
+			proof_token: { token: 'proof_1' },
+			warning: expect.stringContaining('the name was NOT checked'),
+		});
+	}
+	// A mistake in the request is one, also with a token beside it.
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ errors: [{ code: 'BAD_REQUEST_ERROR_FORMAT', meta }] },
+			{ status: 400 },
+		),
+	);
+	expect(await refusal(verify)).toMatchObject({ status: 400 });
+});
+it('says which scope is missing, and when a confirmation ran out', async () => {
+	const forbidden = () =>
+		Response.json(
+			{ errors: [{ code: 'forbidden', detail: 'insufficient scopes' }] },
+			{ status: 403 },
+		);
+	answer(transfer, forbidden());
+	expect((await refusal(transfer)).message).toContain(
+		'has to have the scope payment.write. Add it to your Qonto app',
+	);
+	const late = Response.json({ message: 'private' }, { status: 412 });
+	answer(transfer, late);
+	const again = {
+		...transfer,
+		args: { ...transfer.args, sca_session_token: 'sca_1' },
+	};
+	const { message } = await refusal(again);
+	expect(message).toContain('run out or is not valid, so nothing was done');
+	expect(message).toContain('without sca_session_token');
+	answer(transfer, Response.json({ message: 'private' }, { status: 412 }));
+	expect((await refusal(transfer)).message).toContain(
+		'not in a state that allows this',
+	);
+});
+it('sends a second approval for abroad to the Qonto app', async () => {
+	const abroad = cases.find((c) => c.id === 'international.createTransfer')!;
+	for (const [c, text] of [
+		[abroad, 'send it again in the Qonto app'],
+		[transfer, 'use requests.createTransfer'],
+	] as const) {
+		answer(
+			c,
+			Response.json(
+				{ errors: [{ code: 'payment_policy_approval_required' }] },
+				{ status: 422 },
+			),
+		);
+		expect((await refusal(c)).message).toContain(text);
+	}
+});
+it('leaves trusting and approving to a person', () => {
+	const names = Object.keys(endpointMeta);
+	expect(names).not.toContain('beneficiaries.trust');
+	expect(names).not.toContain('requests.approve');
+	expect(
+		Object.values(byId).filter(({ path }) => /\/(trust|approve)$/.test(path)),
+	).toEqual([]);
+});
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
 	const c = byRisk('read');
@@ -446,6 +535,8 @@ it('reports the status, code and wait of a throttled read', async () => {
 	);
 	const error = await refusal(c);
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	// Our own sentence, never the words of the vendor.
+	expect(error.body).toEqual({ message: error.message });
 	expect(error.message).toContain('too_many_requests');
 	expect(error.message).not.toContain('private');
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
@@ -553,6 +644,30 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+it('takes a reply with only the ID or another proof for done, and no empty record', async () => {
+	const saved = cases.filter((c) => byId[c.id]!.tells);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		answer(c, Response.json(c.plain!));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+		const fields = byId[c.id]!.tells!.map((path) => path.split('.')[0]!);
+		for (const body of [
+			Object.fromEntries(fields.map((name) => [name, {}])),
+			{
+				errorMessage: 'private',
+				workflowError: 'private',
+				failureReason: 'private',
+			},
+		]) {
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			// A documented field for errors has a sentence of its own.
+			if (!byId[c.id]!.fault)
+				expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
 		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
@@ -599,10 +714,10 @@ it.each([
 	'internalTransfers.create',
 	'beneficiaries.create',
 	'beneficiaries.update',
-	'beneficiaries.trust',
+	'suppliers.create',
 	'international.createTransfer',
 	'international.createBeneficiary',
-	'requests.approve',
+	'requests.decline',
 	'requests.createTransfer',
 	'cards.create',
 	'cards.createMany',
@@ -633,6 +748,8 @@ it.each<[string, Json, string]>([
 	[
 		'sepaTransfers.create',
 		{
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: {
@@ -649,6 +766,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: { bank_account_id: 'b1', reference: 'a', amount: '10.00' },
@@ -660,6 +779,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: {
@@ -677,6 +798,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: {
@@ -693,6 +816,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: {
@@ -709,6 +834,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: {
@@ -725,6 +852,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				transfer: {
@@ -742,6 +871,8 @@ it.each<[string, Json, string]>([
 		'sepaTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				transfer: {
 					bank_account_id: 'b1',
@@ -754,9 +885,81 @@ it.each<[string, Json, string]>([
 		'body.vop_proof_token',
 	],
 	[
+		'sepaTransfers.create',
+		{
+			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			match_result: 'MATCH_RESULT_MATCH',
+			body: {
+				vop_proof_token: 'p',
+				transfer: {
+					bank_account_id: 'b1',
+					reference: 'a',
+					amount: '10.00',
+					beneficiary_id: 'x1',
+				},
+			},
+		},
+		'payee_name',
+	],
+	[
+		'sepaTransfers.create',
+		{
+			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			body: {
+				vop_proof_token: 'p',
+				transfer: {
+					bank_account_id: 'b1',
+					reference: 'a',
+					amount: '10.00',
+					beneficiary_id: 'x1',
+				},
+			},
+		},
+		'match_result',
+	],
+	[
+		'sepaTransfers.create',
+		{
+			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
+			body: {
+				vop_proof_token: 'p',
+				transfer: {
+					bank_account_id: 'b1',
+					reference: 'a',
+					amount: '10.00',
+					beneficiary: { name: 'a', iban: 'FR76XXXXXXXXXXXXXXXXXXXXXXX' },
+				},
+			},
+		},
+		'body.transfer.beneficiary.iban',
+	],
+	[
+		'sepaTransfers.create',
+		{
+			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
+			body: {
+				vop_proof_token: 'p',
+				transfer: {
+					bank_account_id: 'b1',
+					reference: 'a',
+					amount: '10.00',
+					beneficiary: { name: 'a', iban: 'FR7730006000011234567890189' },
+				},
+			},
+		},
+		'body.transfer.beneficiary.iban',
+	],
+	[
 		'recurringTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			payee_name: 'Acme',
+			match_result: 'MATCH_RESULT_MATCH',
 			body: {
 				vop_proof_token: 'p',
 				recurring_transfer: {
@@ -793,6 +996,8 @@ it.each<[string, Json, string]>([
 						reference: 'a',
 						amount: '1',
 						client_transfer_id: 't1',
+						payee_name: 'Acme',
+						match_result: 'MATCH_RESULT_MATCH',
 					},
 				],
 			},
@@ -800,13 +1005,32 @@ it.each<[string, Json, string]>([
 		'body.reference',
 	],
 	[
+		'bulkTransfers.create',
+		{
+			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			body: {
+				vop_proof_token: 'p',
+				bank_account_id: 'b1',
+				bulk_transfers: [
+					{
+						beneficiary_id: 'x1',
+						reference: 'a',
+						amount: '1',
+						client_transfer_id: 't1',
+					},
+				],
+			},
+		},
+		'body.bulk_transfers.0.payee_name',
+	],
+	[
 		'internalTransfers.create',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
 			body: {
 				internal_transfer: {
-					debit_iban: 'FR7630001007941234567890183',
-					credit_iban: 'FR7630001007941234567890183',
+					debit_iban: 'FR7630006000011234567890189',
+					credit_iban: 'FR7630006000011234567890189',
 					reference: 'a',
 					amount: '-5',
 					currency: 'EUR',
@@ -815,7 +1039,7 @@ it.each<[string, Json, string]>([
 		},
 		'body.internal_transfer.amount',
 	],
-	['beneficiaries.trust', { body: { ids: [] } }, 'body.ids'],
+	['beneficiaries.untrust', { body: { ids: [] } }, 'body.ids'],
 	[
 		'directDebitSubscriptions.create',
 		{
@@ -872,13 +1096,155 @@ it.each<[string, Json, string]>([
 		'body.direct_debit_subscription.schedule_custom_interval',
 	],
 	[
+		'directDebitSubscriptions.create',
+		{
+			body: {
+				direct_debit_subscription: {
+					client_id: 'c1',
+					bank_account_id: 'b1',
+					initial_collection_date: '2027-02-01',
+					amount: { value: '10.00', currency: 'EUR' },
+					reference: 'a',
+					notify_client: true,
+					schedule_type: 'one_off',
+					schedule_total_collection_count: 5,
+					send_mandate_signature_email: true,
+				},
+			},
+		},
+		'body.direct_debit_subscription.schedule_total_collection_count',
+	],
+	[
+		'directDebitSubscriptions.create',
+		{
+			body: {
+				direct_debit_subscription: {
+					client_id: 'c1',
+					bank_account_id: 'b1',
+					initial_collection_date: '2027-02-01',
+					amount: { value: '10.00', currency: 'EUR' },
+					reference: 'a',
+					notify_client: true,
+					schedule_type: 'monthly',
+					schedule_total_collection_count: null,
+					send_mandate_signature_email: true,
+					schedule_custom_interval: 2,
+				},
+			},
+		},
+		'body.direct_debit_subscription.schedule_custom_interval',
+	],
+	[
+		'cards.create',
+		{ idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11' },
+		'body',
+	],
+	['cards.createMany', { body: { cards: [{}] } }, 'body.cards.0'],
+	[
+		'cards.updateLimits',
+		{ id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48', body: { card: {} } },
+		'body.card',
+	],
+	[
+		'cards.updateLimits',
+		{
+			id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48',
+			body: { card: { payment_daily_limit: 50 } },
+		},
+		'body.card',
+	],
+	[
+		'cards.updateLimits',
+		{
+			id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48',
+			body: {
+				card: { payment_daily_limit: 50, payment_daily_limit_option: false },
+			},
+		},
+		'body.card',
+	],
+	[
+		'cards.updateLimits',
+		{
+			id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48',
+			body: {
+				card: {
+					payment_transaction_limit: -5,
+					payment_transaction_limit_option: true,
+				},
+			},
+		},
+		'body',
+	],
+	[
+		'terminals.createPayment',
+		{
+			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+			id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48',
+			body: { amount: { value: '5000000', currency: 'EUR' } },
+		},
+		'body.amount.value',
+	],
+	[
+		'paymentLinks.create',
+		{
+			body: {
+				payment_link: {
+					potential_payment_methods: ['credit_card'],
+					reusable: false,
+					items: [
+						{
+							title: 'a',
+							quantity: 1,
+							unit_price: { value: 'abc', currency: 'USD' },
+							vat_rate: '0.2',
+						},
+					],
+				},
+			},
+		},
+		'body',
+	],
+	[
+		'paymentLinks.create',
+		{
+			body: {
+				payment_link: {
+					potential_payment_methods: [],
+					reusable: false,
+					items: [
+						{
+							title: 'a',
+							quantity: 1,
+							unit_price: { value: '1.00', currency: 'EUR' },
+							vat_rate: '0.2',
+						},
+					],
+				},
+			},
+		},
+		'body',
+	],
+	[
+		'requests.createFlashCard',
+		{
+			body: {
+				request_flash_card: {
+					payment_lifespan_limit: '-5 pounds',
+					pre_expires_at: '2027-02-01T00:00:00Z',
+				},
+			},
+		},
+		'body.request_flash_card.payment_lifespan_limit',
+	],
+	[
 		'requests.createTransfer',
 		{
 			idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
 			body: {
 				request_transfer: {
 					note: 'a',
-					credit_iban: 'FR7630001007941234567890183',
+					credit_iban: 'FR7630006000011234567890189',
 					credit_account_name: 'a',
 					credit_account_currency: 'EUR',
 					amount: '10',
@@ -898,7 +1264,7 @@ it.each<[string, Json, string]>([
 			body: {
 				request_transfer: {
 					note: 'a',
-					credit_iban: 'FR7630001007941234567890183',
+					credit_iban: 'FR7630006000011234567890189',
 					credit_account_name: 'a',
 					credit_account_currency: 'EUR',
 					amount: '10',
@@ -931,7 +1297,7 @@ it.each<[string, Json, string]>([
 				client_id: 'c1',
 				issue_date: '2027-01-15',
 				due_date: '2027-02-15',
-				payment_methods: { iban: 'FR7630001007941234567890183' },
+				payment_methods: { iban: 'FR7630006000011234567890189' },
 				items: [
 					{
 						title: 'a',
@@ -952,7 +1318,7 @@ it.each<[string, Json, string]>([
 				client_id: 'c1',
 				issue_date: '2027-01-15',
 				due_date: '2027-02-15',
-				payment_methods: { iban: 'FR7630001007941234567890183' },
+				payment_methods: { iban: 'FR7630006000011234567890189' },
 				items: [
 					{
 						title: 'a',
@@ -1105,10 +1471,6 @@ it.each([
 	[
 		{ errors: [{ code: 'payment_policy_approval_required' }] },
 		'A second person has to approve this amount: use requests.createTransfer',
-	],
-	[
-		{ errors: [{ code: 'forbidden', detail: 'insufficient scopes' }] },
-		'The connection lacks the permission for this: add the scope to the app and connect again',
 	],
 	[
 		{ errors: [{ code: 'attachment_required' }] },

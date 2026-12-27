@@ -1783,7 +1783,11 @@ describe('setting itself up', () => {
 			}
 			if (init?.method === 'DELETE') {
 				const id = url.pathname.split('/')[3];
-				if (id === options.stuck) return Response.json({}, { status: 500 });
+				if (id === options.stuck)
+					return Response.json(
+						{},
+						{ status: 500, headers: { 'Retry-After': '7' } },
+					);
 				const at = hooks.findIndex((h) => h.id === id);
 				if (at < 0) return Response.json({}, { status: 404 });
 				hooks.splice(at, 1);
@@ -1796,7 +1800,10 @@ describe('setting itself up', () => {
 					{ status: 403 },
 				);
 			if (options.broken === body.types[0])
-				return Response.json({}, { status: 500 });
+				return Response.json(
+					{},
+					{ status: 500, headers: { 'Retry-After': '7' } },
+				);
 			const hook = { id: 'n' + hooks.length, ...body };
 			hooks.push(hook);
 			return Response.json(hook, { status: 201 });
@@ -1853,9 +1860,19 @@ describe('setting itself up', () => {
 	it('says what stays when it can not take back everything', async () => {
 		const hooks: Hook[] = [];
 		vendor(hooks, { broken: kinds.at(-1), stuck: 'n0' });
-		await expect(webhookContract.subscribe(ctx, ask)).rejects.toThrow(
+		const error = await webhookContract.subscribe(ctx, ask).then(
+			() => Promise.reject(new Error('not refused')),
+			(e) => e,
+		);
+		expect(error.message).toMatch(
 			/setup failed, and 1 new subscriptions could not be removed\. Delete them with webhookSubscriptions\.delete.*failed with 500/,
 		);
+		// What the first failure said about waiting is still there.
+		expect(error).toMatchObject({
+			status: 500,
+			retryAfter: 7000,
+			body: { message: error.message },
+		});
 		expect(hooks.map((h) => h.id)).toEqual(['n0']);
 	});
 	it('keeps the new ones when an old one can not be removed', async () => {

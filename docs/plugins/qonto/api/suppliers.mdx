@@ -13,9 +13,9 @@ Part of the [Qonto API reference](/plugins/qonto/api), which lists every operati
 
 `suppliers.create`
 
-Create a supplier. One with the same name and IBAN is returned instead of a second one.
+Create a supplier. One with the same name and IBAN is returned instead of a second one. An IBAN you give here is saved, and most likely filled in when somebody pays an invoice of this supplier, so check it with the user.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.qonto.api.suppliers.create({
@@ -240,7 +240,20 @@ Replace the details of a supplier, bank account included. Read it first and send
 await corsair.qonto.api.suppliers.replace({
 	id: 'a1b2c3',
 	body: {
-		supplier: { name: 'ACME SAS' },
+		supplier: {
+			name: 'Acme SAS',
+			currency: 'EUR',
+			default_vat_rate: 20,
+			tax_identifiers: { vat_number: 'FR12345678901', tin_number: '123456789' },
+			address: {
+				street_address: '1 rue de la Paix',
+				zip_code: '75002',
+				city: 'Paris',
+				country_code: 'FR',
+			},
+			contact_info: { email: 'billing@example.com' },
+			payment_details: { iban: 'FR7630006000011234567890189' },
+		},
 	},
 });
 ```

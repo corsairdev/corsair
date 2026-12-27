@@ -47,11 +47,59 @@ const some = <T extends z.ZodType>(schema: T) =>
 	);
 // A header can't carry spaces or line breaks.
 export const headerText = z.string().regex(/^[!-~]{1,255}$/);
-const iban = z
+const iban = z.string().refine((v) => {
+	const all = v.replace(/ /g, '').toUpperCase();
+	if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(all) || /X{4}/.test(all))
+		return false;
+	// The two digits after the country check the rest: divided by 97 it leaves 1.
+	let rest = 0;
+	for (const c of all.slice(4) + all.slice(0, 4))
+		for (const digit of String(Number.parseInt(c, 36)))
+			rest = (rest * 10 + Number(digit)) % 97;
+	return rest === 1;
+}, 'Give the whole IBAN, with the right check digits. Qonto hides one with X in place of its digits until the company is verified');
+const terminalAmount = z
 	.string()
 	.refine(
-		(v) => /^[A-Z]{2}\d{2}[A-Za-z0-9 ]{10,40}$/.test(v),
-		'Give the whole IBAN. Qonto hides one with X in place of its digits until the company is verified',
+		(v) =>
+			/^\d+(\.\d{1,2})?$/.test(v) && Number(v) >= 0.1 && Number(v) <= 100_000,
+		'Use an amount from 0.10 to 100000, such as "13.30"',
+	);
+// What the person who approves reads. Neither goes to Qonto.
+const payeeName = z
+	.string()
+	.min(1)
+	.describe(
+		'The name of who gets the money. For a saved beneficiary it has to be the saved name: the plugin reads it and sends nothing when it differs.',
+	);
+const matchResult = z
+	.enum([
+		'MATCH_RESULT_MATCH',
+		'MATCH_RESULT_CLOSE_MATCH',
+		'MATCH_RESULT_NO_MATCH',
+		'MATCH_RESULT_NOT_POSSIBLE',
+		'MATCH_RESULT_UNSPECIFIED',
+		'NAME_NOT_CHECKED',
+	])
+	.describe(
+		'What the check of this name answered, copied as it was. Anything but MATCH_RESULT_MATCH can mean that the money goes to someone else, so tell the user first.',
+	);
+// A limit counts only with its switch on.
+// Qonto lets these out only when the card can't take out cash.
+const cashFits = (card: object) =>
+	Reflect.get(card, 'atm_option') !== true ||
+	(Reflect.get(card, 'atm_monthly_limit') !== undefined &&
+		Reflect.get(card, 'atm_daily_limit_option') !== undefined);
+const LIMITS = [
+	'atm_daily_limit',
+	'payment_daily_limit',
+	'payment_transaction_limit',
+];
+const limitsFit = (card: object) =>
+	LIMITS.every(
+		(name) =>
+			(Reflect.get(card, name) !== undefined) ===
+			(Reflect.get(card, name + '_option') === true),
 	);
 const money = z
 	.string()
@@ -129,409 +177,6 @@ const inCardAddress = z.strictObject({
 	city: z.string().optional(),
 	country: z.string().optional(),
 });
-const inCreatePhysicalCard = z.strictObject({
-	card: z
-		.strictObject({
-			ship_to_business: z
-				.boolean()
-				.describe(
-					'Whether the card is shipped to the business location, which is the organisation address as registered in Qonto.',
-				),
-			atm_option: z.boolean().optional(),
-			nfc_option: z.boolean().optional(),
-			foreign_option: z.boolean().optional(),
-			online_option: z.boolean().optional(),
-			atm_monthly_limit: z.number().int().min(10).max(3000),
-			atm_daily_limit_option: z.boolean(),
-			atm_daily_limit: z.number().int().min(10).max(3000),
-			payment_monthly_limit_option: z
-				.boolean()
-				.optional()
-				.describe(
-					'Flag indicating whether the total amount per month limit should be applied to payments',
-				),
-			payment_monthly_limit: z
-				.number()
-				.int()
-				.min(0)
-				.max(200000)
-				.describe('Total of payment limit by month (unit: euro).'),
-			payment_daily_limit_option: z
-				.boolean()
-				.optional()
-				.describe(
-					'Flag indicating whether the total amount per day limit should be applied to payments',
-				),
-			payment_daily_limit: z
-				.number()
-				.int()
-				.min(0)
-				.max(60000)
-				.optional()
-				.describe('Total of payment limit per day.'),
-			payment_transaction_limit_option: z
-				.boolean()
-				.optional()
-				.describe(
-					'Flag indicating whether the total amount per transaction limit should be applied to payments',
-				),
-			payment_transaction_limit: z
-				.number()
-				.int()
-				.optional()
-				.describe('Total of payment limit per transaction.'),
-			active_days: z
-				.array(
-					z.union([
-						z.literal(1),
-						z.literal(2),
-						z.literal(3),
-						z.literal(4),
-						z.literal(5),
-						z.literal(6),
-						z.literal(7),
-					]),
-				)
-				.optional()
-				.describe(
-					'Days card is active i.e. [1-7]. ISO8601: starts on Monday with 1.',
-				),
-			holder_id: identifier.describe(
-				'The membership identifier of the card holder.',
-			),
-			initiator_id: identifier.describe(
-				'The membership identifier of the card holder.',
-			),
-			organization_id: identifier.describe(
-				'The ID of the organization the card belongs to.',
-			),
-			bank_account_id: identifier.describe(
-				'The id of the bank account to which the card is attached',
-			),
-			address: inCardAddress
-				.optional()
-				.describe(
-					'Address used for the delivery of the card if not shipping to the business address',
-				),
-			card_level: z.enum(['standard', 'plus', 'metal']),
-			categories: z
-				.array(z.string())
-				.optional()
-				.describe(
-					"By default it's empty array - []. If it's empty array - [] means that category restrictions are turned off and all the categories are allowed. Can be set to not empty only for organizations with price plan starting from Team.",
-				),
-			card_design: z
-				.enum([
-					'standard.recycled.plastic.2023',
-					'plus.recycled.plastic.silver.2023',
-					'plus.recycled.plastic.black.2023',
-					'plus.recycled.plastic.lilac.2023',
-					'metal.graphite.black.2019',
-					'metal.mineral.gray.2024',
-					'metal.sand.gold.2024',
-					'virtual.default.2017',
-					'virtual.blueberry.2025',
-					'virtual.sakura.2025',
-					'virtual.plum.2025',
-					'virtual.dawn.2025',
-					'virtual.together.or.nothing.2025',
-					'virtual.gus.gus.2025',
-					'virtual.forever.bound.2025',
-					'virtual.puzzle.2025',
-					'flash.default.2021',
-					'advertising.default.2023',
-				])
-				.optional()
-				.describe(
-					'The visuals for the card are specified according to the card level. For example, "standard.recycled.plastic.2023" is available only for the standard design level, while "plus.recycled.plastic.lilac.2023" is available only for the plus design level.',
-				),
-			type_of_print: z
-				.enum(['print', 'embossed'])
-				.nullable()
-				.optional()
-				.describe(
-					'Specifies how the card information is presented on the physical card. This property is exclusively available for `plus` cards; other card levels must omit the value.',
-				),
-		})
-		.optional(),
-});
-const inCreateVirtualCard = z.strictObject({
-	card: z
-		.strictObject({
-			payment_monthly_limit: z
-				.number()
-				.int()
-				.min(0)
-				.max(200000)
-				.describe('Total of payment limit by month (unit: euro).'),
-			payment_daily_limit: z
-				.number()
-				.int()
-				.min(0)
-				.max(60000)
-				.optional()
-				.describe('Total of payment limit per day.'),
-			payment_daily_limit_option: z
-				.boolean()
-				.optional()
-				.describe(
-					'Flag indicating whether the total amount per day limit should be applied to payments',
-				),
-			payment_transaction_limit: z
-				.number()
-				.int()
-				.optional()
-				.describe('Total of payment limit per transaction.'),
-			payment_transaction_limit_option: z
-				.boolean()
-				.optional()
-				.describe(
-					'Flag indicating whether the total amount per transaction limit should be applied to payments',
-				),
-			active_days: z
-				.array(
-					z.union([
-						z.literal(1),
-						z.literal(2),
-						z.literal(3),
-						z.literal(4),
-						z.literal(5),
-						z.literal(6),
-						z.literal(7),
-					]),
-				)
-				.optional()
-				.describe(
-					'Days card is active i.e. [1-7]. ISO8601: starts on Monday with 1.',
-				),
-			holder_id: identifier.describe(
-				'The membership identifier of the card holder.',
-			),
-			initiator_id: identifier.describe(
-				'The membership identifier for the initiator of the card order.',
-			),
-			organization_id: identifier.describe(
-				'The ID of the organization the card belongs to.',
-			),
-			bank_account_id: identifier.describe(
-				'The id of the bank account to which the card is attached',
-			),
-			card_level: z
-				.enum(['virtual', 'virtual_partner'])
-				.describe('The default is virtual.'),
-			categories: z
-				.array(z.string())
-				.optional()
-				.describe(
-					"By default it's empty array - []. If it's empty array - [] means that category restrictions are turned off and all the categories are allowed. Can be set to not empty only for organizations with price plan starting from Team.",
-				),
-		})
-		.optional(),
-});
-const inCreateFlashCard = z.strictObject({
-	card: z
-		.strictObject({
-			payment_lifespan_limit: z
-				.number()
-				.int()
-				.min(5)
-				.max(20000)
-				.describe(
-					'Total of payment limit until card expires (unit: euro). Applicable only for Flash cards. The default is 100.',
-				),
-			pre_expires_at: moment
-				.nullable()
-				.describe('Flash card will be valid until this date.'),
-			holder_id: identifier.describe(
-				'The membership identifier of the card holder.',
-			),
-			initiator_id: identifier.describe(
-				'The membership identifier for the initiator of the card order.',
-			),
-			organization_id: identifier.describe(
-				'The ID of the organization the card belongs to.',
-			),
-			bank_account_id: identifier.describe(
-				'The id of the bank account to which the card is attached',
-			),
-			card_level: z.string().min(1).describe('The default is flash.'),
-		})
-		.optional(),
-});
-const inCreateAdvertisingCard = z.strictObject({
-	card: z
-		.strictObject({
-			payment_monthly_limit: z
-				.number()
-				.int()
-				.min(0)
-				.max(200000)
-				.optional()
-				.describe('Total of payment limit by month (unit: euro).'),
-			payment_daily_limit: z
-				.number()
-				.int()
-				.min(0)
-				.max(60000)
-				.optional()
-				.describe('Total of payment limit per day.'),
-			payment_daily_limit_option: z
-				.boolean()
-				.optional()
-				.describe(
-					'Flag indicating whether the total amount per day limit should be applied to payments',
-				),
-			holder_id: identifier.describe(
-				'The membership identifier of the card holder.',
-			),
-			initiator_id: identifier
-				.optional()
-				.describe(
-					'The membership identifier for the initiator of the card order.',
-				),
-			organization_id: identifier.describe(
-				'The ID of the organization the card belongs to.',
-			),
-			bank_account_id: identifier.describe(
-				'The id of the bank account to which the card is attached',
-			),
-			card_level: z.string().min(1).describe('The default is advertising.'),
-		})
-		.optional(),
-});
-const inPhysicalCardWithLimits = z.strictObject({
-	card: z.strictObject({
-		atm_monthly_limit: z
-			.number()
-			.int()
-			.min(10)
-			.max(3000)
-			.optional()
-			.describe('Total of ATM limit per month (unit: euro).'),
-		atm_daily_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per day limit should be applied to atm withdrawals',
-			),
-		atm_daily_limit: z
-			.number()
-			.int()
-			.min(10)
-			.max(3000)
-			.optional()
-			.describe('Total of withdrawal limit per day. (unit: euro)'),
-		payment_monthly_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per month limit should be applied to payments',
-			),
-		payment_monthly_limit: z
-			.number()
-			.int()
-			.min(0)
-			.max(200000)
-			.optional()
-			.describe('Total of payment limit by month (unit: euro).'),
-		payment_daily_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per day limit should be applied to payments',
-			),
-		payment_daily_limit: z
-			.number()
-			.int()
-			.min(0)
-			.max(60000)
-			.optional()
-			.describe('Total of payment limit per day.'),
-		payment_transaction_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per transaction limit should be applied to payments',
-			),
-		payment_transaction_limit: z
-			.number()
-			.int()
-			.optional()
-			.describe('Total of payment limit per transaction.'),
-	}),
-});
-const inVirtualCardWithLimits = z.strictObject({
-	card: z.strictObject({
-		payment_monthly_limit: z
-			.number()
-			.int()
-			.min(0)
-			.max(200000)
-			.optional()
-			.describe('Total of payment limit by month (unit: euro).'),
-		payment_daily_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per day limit should be applied to payments',
-			),
-		payment_daily_limit: z
-			.number()
-			.int()
-			.min(0)
-			.max(60000)
-			.optional()
-			.describe('Total of payment limit per day.'),
-		payment_transaction_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per transaction limit should be applied to payments',
-			),
-		payment_transaction_limit: z
-			.number()
-			.int()
-			.optional()
-			.describe('Total of payment limit per transaction.'),
-	}),
-});
-const inFlashCardWithLimits = z.strictObject({
-	card: z.strictObject({
-		payment_monthly_limit: z
-			.number()
-			.int()
-			.min(0)
-			.max(200000)
-			.optional()
-			.describe('Total of payment limit by month (unit: euro).'),
-		payment_daily_limit_option: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag indicating whether the total amount per day limit should be applied to payments',
-			),
-		payment_daily_limit: z
-			.number()
-			.int()
-			.min(0)
-			.max(60000)
-			.optional()
-			.describe('Total of payment limit per day.'),
-	}),
-});
-const inAdvertisingCardWithLimits = z.strictObject({
-	card: z.strictObject({
-		payment_lifespan_limit: z
-			.number()
-			.int()
-			.min(5)
-			.max(20000)
-			.optional()
-			.describe(
-				'Total of payment limit until card expires (unit: euro). Applicable only for Flash cards. The default is 100.',
-			),
-	}),
-});
 const inPhysicalCardWithRestrictions = z.strictObject({
 	card: z.strictObject({
 		active_days: z
@@ -581,90 +226,6 @@ const inVirtualCardWithRestrictions = z.strictObject({
 			.optional()
 			.describe(
 				"By default it's empty array - []. If it's empty array - [] means that category restrictions are turned off and all the categories are allowed. Can be set to not empty only for organizations with price plan starting from Team.",
-			),
-	}),
-});
-const inCreateBasketPaymentLink = z.strictObject({
-	payment_link: z.strictObject({
-		potential_payment_methods: z
-			.array(z.enum(['credit_card', 'apple_pay']))
-			.describe(
-				'The payment methods that can be used to pay the payment link.',
-			),
-		reusable: z
-			.boolean()
-			.describe(
-				'Whether the payment link can be reused. The default is false.',
-			),
-		items: z
-			.array(
-				z.strictObject({
-					title: z.string().min(1).describe('The title of the item.'),
-					type: z
-						.enum(['good', 'service'])
-						.optional()
-						.describe('The type of the item.'),
-					description: z
-						.string()
-						.optional()
-						.describe('The description of the item.'),
-					quantity: z.number().describe('The quantity of the item.'),
-					measure_unit: z
-						.string()
-						.optional()
-						.describe('The unit of measure of the item.'),
-					unit_price: z.strictObject({
-						value: z
-							.string()
-							.min(1)
-							.describe(
-								'The amount of the item, formatted as a decimal string, with 2 decimal places at most.',
-							),
-						currency: z
-							.string()
-							.min(1)
-							.describe(
-								'The currency of the item, formatted as an ISO 4217 currency code. Only `EUR` is supported.',
-							),
-					}),
-					vat_rate: z
-						.string()
-						.min(1)
-						.describe(
-							'The VAT rate of the item, formatted as a decimal string.',
-						),
-				}),
-			)
-			.min(1)
-			.describe('Items that make up the payment link.'),
-	}),
-});
-const inCreateInvoicePaymentLink = z.strictObject({
-	payment_link: z.strictObject({
-		invoice_id: identifier.describe('The ID of the invoice.'),
-		invoice_number: z
-			.string()
-			.min(1)
-			.describe('The invoice number for reference.'),
-		debitor_name: z.string().min(1).describe('Name of the customer/debitor.'),
-		amount: z
-			.strictObject({
-				currency: z
-					.string()
-					.min(1)
-					.describe(
-						'Currency of the amount, formatted as an ISO 4217 currency code. Only `EUR` is supported.',
-					),
-				value: z
-					.string()
-					.min(1)
-					.describe('Value of the amount, formatted as a decimal string.'),
-			})
-			.describe('Total amount for the invoice payment link.'),
-		potential_payment_methods: z
-			.array(z.enum(['credit_card', 'apple_pay', 'bank_transfer']))
-			.describe(
-				'The payment methods that can be used to pay the payment link.',
 			),
 	}),
 });
@@ -942,15 +503,6 @@ const inRecurringInvoiceUpdatePaymentMethodsPayload = z.strictObject({
 			'Send an object to set or change the mandate, `null` to go back to bank transfer. Leave it out to keep the current payment method.',
 		),
 });
-const inSupplierTaxIdentifiers = z.strictObject({
-	vat_number: z.string().optional().describe('VAT number of the supplier.'),
-	tin_number: z
-		.string()
-		.optional()
-		.describe(
-			'Tax identification number of the supplier. For French suppliers this is a SIREN (9 digits) or a SIRET (14 digits).',
-		),
-});
 const inSupplierAddress = z.strictObject({
 	street_address: z.string().optional(),
 	zip_code: z.string().max(20).optional(),
@@ -1100,7 +652,7 @@ const bankAccountsCreateInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const bankAccountsRenameInput = z.strictObject({
@@ -1663,6 +1215,8 @@ const sepaTransfersGetInput = z.strictObject({
 	id: segment.describe('ID of the SEPA transfer'),
 });
 const sepaTransfersCreateInput = z.strictObject({
+	payee_name: payeeName,
+	match_result: matchResult,
 	body: z
 		.strictObject({
 			vop_proof_token: z
@@ -1716,7 +1270,7 @@ const sepaTransfersCreateInput = z.strictObject({
 			},
 		),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1756,6 +1310,8 @@ const recurringTransfersGetInput = z.strictObject({
 	id: segment.describe('ID of the SEPA recurring transfer'),
 });
 const recurringTransfersCreateInput = z.strictObject({
+	payee_name: payeeName,
+	match_result: matchResult,
 	body: z
 		.strictObject({
 			vop_proof_token: z
@@ -1815,7 +1371,7 @@ const recurringTransfersCreateInput = z.strictObject({
 			},
 		),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1913,6 +1469,8 @@ const bulkTransfersCreateInput = z.strictObject({
 						client_transfer_id: identifier.describe(
 							'A unique identifier provided by the client to track and distinguish individual transfers within a bulk transfer creation request.',
 						),
+						payee_name: payeeName,
+						match_result: matchResult,
 					}),
 				)
 				.min(1)
@@ -1935,7 +1493,7 @@ const bulkTransfersCreateInput = z.strictObject({
 			message: 'Give the reference that the one line on the account shows',
 		}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1968,7 +1526,7 @@ const internalTransfersCreateInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const beneficiariesListInput = z.strictObject({
@@ -2004,21 +1562,12 @@ const beneficiariesGetInput = z.strictObject({
 const beneficiariesCreateInput = z.strictObject({
 	body: z.strictObject({ beneficiary: inSepaBeneficiaryCreate }),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const beneficiariesUpdateInput = z.strictObject({
 	id: segment.describe('Beneficiary ID'),
 	body: z.strictObject({ beneficiary: inSepaBeneficiaryUpdate }),
-});
-const beneficiariesTrustInput = z.strictObject({
-	body: z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.max(400)
-			.describe('Array of beneficiary IDs to trust/untrust'),
-	}),
 });
 const beneficiariesUntrustInput = z.strictObject({
 	body: z.strictObject({
@@ -2225,6 +1774,7 @@ const internationalGetTransferRequirementsInput = z.strictObject({
 	}),
 });
 const internationalCreateTransferInput = z.strictObject({
+	payee_name: payeeName,
 	body: z.strictObject({
 		beneficiary_id: identifier.describe('The beneficiary unique identifier'),
 		bank_account_id: identifier.describe('The bank account unique identifier'),
@@ -2259,7 +1809,7 @@ const internationalCreateTransferInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -2321,27 +1871,6 @@ const requestsListInput = z.strictObject({
 		.optional()
 		.describe('Number of requests per page (cf. Pagination).'),
 });
-const requestsApproveInput = z.strictObject({
-	request_type: z
-		.enum(['flash_cards', 'virtual_cards', 'transfers', 'multi_transfers'])
-		.describe('Type of a request to be approved.'),
-	id: segment.describe('UUID of the request to be processed.'),
-	body: z.strictObject({ debit_iban: iban.optional() }),
-	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
-	),
-	sca_session_token: headerText
-		.optional()
-		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
-		),
-	sca_method: z
-		.enum(['paired-device', 'passkey'])
-		.optional()
-		.describe(
-			'How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times.',
-		),
-});
 const requestsDeclineInput = z.strictObject({
 	request_type: z
 		.enum(['flash_cards', 'virtual_cards', 'transfers', 'multi_transfers'])
@@ -2349,7 +1878,7 @@ const requestsDeclineInput = z.strictObject({
 	id: segment.describe('UUID of the request to be processed.'),
 	body: z.strictObject({ declined_note: z.string().min(1) }),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const requestsCreateTransferInput = z.strictObject({
@@ -2439,7 +1968,7 @@ const requestsCreateTransferInput = z.strictObject({
 			},
 		})),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const requestsCreateTransfersInput = z.strictObject({
@@ -2507,7 +2036,7 @@ const requestsCreateTransfersInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const requestsCreateFlashCardInput = z.strictObject({
@@ -2519,11 +2048,9 @@ const requestsCreateFlashCardInput = z.strictObject({
 				.describe(
 					'Description of a nature of request. Helps approver to understand the reason of this request.',
 				),
-			payment_lifespan_limit: z
-				.string()
-				.describe(
-					'Should be decimal with 2 digits after coma, ex: "1", "1.99", "1.1"',
-				),
+			payment_lifespan_limit: money.describe(
+				'Should be decimal with 2 digits after coma, ex: "1", "1.99", "1.1"',
+			),
 			pre_expires_at: moment.describe(
 				'Date time when the card will be expired. Must be in the future and not more than 1 year from now.',
 			),
@@ -2539,11 +2066,9 @@ const requestsCreateVirtualCardInput = z.strictObject({
 				.describe(
 					'Description of a nature of request. Helps approver to understand the reason of this request.',
 				),
-			payment_monthly_limit: z
-				.string()
-				.describe(
-					'Should be decimal with 2 digits after coma, ex: "1", "1.99", "1.1"',
-				),
+			payment_monthly_limit: money.describe(
+				'Should be decimal with 2 digits after coma, ex: "1", "1.99", "1.1"',
+			),
 			card_level: z
 				.enum(['virtual', 'virtual_partner'])
 				.optional()
@@ -2652,9 +2177,9 @@ const cardsCreateInput = z.strictObject({
 					nfc_option: z.boolean(),
 					foreign_option: z.boolean(),
 					online_option: z.boolean(),
-					atm_monthly_limit: z.number().int().min(10).max(3000),
-					atm_daily_limit_option: z.boolean(),
-					atm_daily_limit: z.number().int().min(10).max(3000),
+					atm_monthly_limit: z.number().int().min(10).max(3000).optional(),
+					atm_daily_limit_option: z.boolean().optional(),
+					atm_daily_limit: z.number().int().min(10).max(3000).optional(),
 					payment_monthly_limit_option: z
 						.boolean()
 						.optional()
@@ -2904,9 +2429,18 @@ const cardsCreateInput = z.strictObject({
 				}),
 			}),
 		])
-		.optional(),
+		.refine((v) => limitsFit(v.card), {
+			path: ['card'],
+			message:
+				'Give each daily or single limit together with its _option set to true, and no limit with false',
+		})
+		.refine((v) => cashFits(v.card), {
+			path: ['card'],
+			message:
+				'With cash switched on give atm_monthly_limit and atm_daily_limit_option too',
+		}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -2921,19 +2455,296 @@ const cardsCreateInput = z.strictObject({
 		),
 });
 const cardsCreateManyInput = z.strictObject({
-	body: z.strictObject({
-		cards: z
-			.array(
-				z.union([
-					inCreatePhysicalCard,
-					inCreateVirtualCard,
-					inCreateFlashCard,
-					inCreateAdvertisingCard,
-				]),
-			)
-			.min(1)
-			.max(50),
-	}),
+	body: z
+		.strictObject({
+			cards: z
+				.array(
+					z.union([
+						z.strictObject({
+							card: z.strictObject({
+								ship_to_business: z
+									.boolean()
+									.describe(
+										'Whether the card is shipped to the business location, which is the organisation address as registered in Qonto.',
+									),
+								atm_option: z.boolean(),
+								nfc_option: z.boolean(),
+								foreign_option: z.boolean(),
+								online_option: z.boolean(),
+								atm_monthly_limit: z
+									.number()
+									.int()
+									.min(10)
+									.max(3000)
+									.optional(),
+								atm_daily_limit_option: z.boolean().optional(),
+								atm_daily_limit: z.number().int().min(10).max(3000).optional(),
+								payment_monthly_limit_option: z
+									.boolean()
+									.optional()
+									.describe(
+										'Flag indicating whether the total amount per month limit should be applied to payments',
+									),
+								payment_monthly_limit: z
+									.number()
+									.int()
+									.min(0)
+									.max(200000)
+									.describe('Total of payment limit by month (unit: euro).'),
+								payment_daily_limit_option: z
+									.boolean()
+									.optional()
+									.describe(
+										'Flag indicating whether the total amount per day limit should be applied to payments',
+									),
+								payment_daily_limit: z
+									.number()
+									.int()
+									.min(0)
+									.max(60000)
+									.optional()
+									.describe('Total of payment limit per day.'),
+								payment_transaction_limit_option: z
+									.boolean()
+									.optional()
+									.describe(
+										'Flag indicating whether the total amount per transaction limit should be applied to payments',
+									),
+								payment_transaction_limit: z
+									.number()
+									.int()
+									.optional()
+									.describe('Total of payment limit per transaction.'),
+								active_days: z
+									.array(
+										z.union([
+											z.literal(1),
+											z.literal(2),
+											z.literal(3),
+											z.literal(4),
+											z.literal(5),
+											z.literal(6),
+											z.literal(7),
+										]),
+									)
+									.optional()
+									.describe(
+										'Days card is active i.e. [1-7]. ISO8601: starts on Monday with 1.',
+									),
+								holder_id: identifier.describe(
+									'The membership identifier of the card holder.',
+								),
+								initiator_id: identifier.describe(
+									'The membership identifier of the card holder.',
+								),
+								organization_id: identifier.describe(
+									'The ID of the organization the card belongs to.',
+								),
+								bank_account_id: identifier.describe(
+									'The id of the bank account to which the card is attached',
+								),
+								address: inCardAddress
+									.optional()
+									.describe(
+										'Address used for the delivery of the card if not shipping to the business address',
+									),
+								card_level: z.enum(['standard', 'plus', 'metal']),
+								categories: z
+									.array(z.string())
+									.optional()
+									.describe(
+										"By default it's empty array - []. If it's empty array - [] means that category restrictions are turned off and all the categories are allowed. Can be set to not empty only for organizations with price plan starting from Team.",
+									),
+								card_design: z
+									.enum([
+										'standard.recycled.plastic.2023',
+										'plus.recycled.plastic.silver.2023',
+										'plus.recycled.plastic.black.2023',
+										'plus.recycled.plastic.lilac.2023',
+										'metal.graphite.black.2019',
+										'metal.mineral.gray.2024',
+										'metal.sand.gold.2024',
+										'virtual.default.2017',
+										'virtual.blueberry.2025',
+										'virtual.sakura.2025',
+										'virtual.plum.2025',
+										'virtual.dawn.2025',
+										'virtual.together.or.nothing.2025',
+										'virtual.gus.gus.2025',
+										'virtual.forever.bound.2025',
+										'virtual.puzzle.2025',
+										'flash.default.2021',
+										'advertising.default.2023',
+									])
+									.optional()
+									.describe(
+										'The visuals for the card are specified according to the card level. For example, "standard.recycled.plastic.2023" is available only for the standard design level, while "plus.recycled.plastic.lilac.2023" is available only for the plus design level.',
+									),
+								type_of_print: z
+									.enum(['print', 'embossed'])
+									.nullable()
+									.optional()
+									.describe(
+										'Specifies how the card information is presented on the physical card. This property is exclusively available for `plus` cards; other card levels must omit the value.',
+									),
+							}),
+						}),
+						z.strictObject({
+							card: z.strictObject({
+								payment_monthly_limit: z
+									.number()
+									.int()
+									.min(0)
+									.max(200000)
+									.describe('Total of payment limit by month (unit: euro).'),
+								payment_daily_limit: z
+									.number()
+									.int()
+									.min(0)
+									.max(60000)
+									.optional()
+									.describe('Total of payment limit per day.'),
+								payment_daily_limit_option: z
+									.boolean()
+									.optional()
+									.describe(
+										'Flag indicating whether the total amount per day limit should be applied to payments',
+									),
+								payment_transaction_limit: z
+									.number()
+									.int()
+									.optional()
+									.describe('Total of payment limit per transaction.'),
+								payment_transaction_limit_option: z
+									.boolean()
+									.optional()
+									.describe(
+										'Flag indicating whether the total amount per transaction limit should be applied to payments',
+									),
+								active_days: z
+									.array(
+										z.union([
+											z.literal(1),
+											z.literal(2),
+											z.literal(3),
+											z.literal(4),
+											z.literal(5),
+											z.literal(6),
+											z.literal(7),
+										]),
+									)
+									.optional()
+									.describe(
+										'Days card is active i.e. [1-7]. ISO8601: starts on Monday with 1.',
+									),
+								holder_id: identifier.describe(
+									'The membership identifier of the card holder.',
+								),
+								initiator_id: identifier.describe(
+									'The membership identifier for the initiator of the card order.',
+								),
+								organization_id: identifier.describe(
+									'The ID of the organization the card belongs to.',
+								),
+								bank_account_id: identifier.describe(
+									'The id of the bank account to which the card is attached',
+								),
+								card_level: z
+									.enum(['virtual', 'virtual_partner'])
+									.describe('The default is virtual.'),
+								categories: z
+									.array(z.string())
+									.optional()
+									.describe(
+										"By default it's empty array - []. If it's empty array - [] means that category restrictions are turned off and all the categories are allowed. Can be set to not empty only for organizations with price plan starting from Team.",
+									),
+							}),
+						}),
+						z.strictObject({
+							card: z.strictObject({
+								payment_lifespan_limit: z
+									.number()
+									.int()
+									.min(5)
+									.max(20000)
+									.describe(
+										'Total of payment limit until card expires (unit: euro). Applicable only for Flash cards. The default is 100.',
+									),
+								pre_expires_at: moment
+									.nullable()
+									.describe('Flash card will be valid until this date.'),
+								holder_id: identifier.describe(
+									'The membership identifier of the card holder.',
+								),
+								initiator_id: identifier.describe(
+									'The membership identifier for the initiator of the card order.',
+								),
+								organization_id: identifier.describe(
+									'The ID of the organization the card belongs to.',
+								),
+								bank_account_id: identifier.describe(
+									'The id of the bank account to which the card is attached',
+								),
+								card_level: z.string().min(1).describe('The default is flash.'),
+							}),
+						}),
+						z.strictObject({
+							card: z.strictObject({
+								payment_monthly_limit: z
+									.number()
+									.int()
+									.min(0)
+									.max(200000)
+									.optional()
+									.describe('Total of payment limit by month (unit: euro).'),
+								payment_daily_limit: z
+									.number()
+									.int()
+									.min(0)
+									.max(60000)
+									.optional()
+									.describe('Total of payment limit per day.'),
+								payment_daily_limit_option: z
+									.boolean()
+									.optional()
+									.describe(
+										'Flag indicating whether the total amount per day limit should be applied to payments',
+									),
+								holder_id: identifier.describe(
+									'The membership identifier of the card holder.',
+								),
+								initiator_id: identifier
+									.optional()
+									.describe(
+										'The membership identifier for the initiator of the card order.',
+									),
+								organization_id: identifier.describe(
+									'The ID of the organization the card belongs to.',
+								),
+								bank_account_id: identifier.describe(
+									'The id of the bank account to which the card is attached',
+								),
+								card_level: z
+									.string()
+									.min(1)
+									.describe('The default is advertising.'),
+							}),
+						}),
+					]),
+				)
+				.min(1)
+				.max(50),
+		})
+		.refine((v) => v.cards.every((c) => limitsFit(c.card)), {
+			path: ['cards'],
+			message:
+				'Give each daily or single limit together with its _option set to true, and no limit with false',
+		})
+		.refine((v) => v.cards.every((c) => cashFits(c.card)), {
+			path: ['cards'],
+			message:
+				'With cash switched on give atm_monthly_limit and atm_daily_limit_option too',
+		}),
 	sca_session_token: headerText
 		.optional()
 		.describe(
@@ -2975,12 +2786,153 @@ const cardsRenameInput = z.strictObject({
 });
 const cardsUpdateLimitsInput = z.strictObject({
 	id: segment.describe('Unique card identifier'),
-	body: z.union([
-		inPhysicalCardWithLimits,
-		inVirtualCardWithLimits,
-		inFlashCardWithLimits,
-		inAdvertisingCardWithLimits,
-	]),
+	body: z
+		.union([
+			z.strictObject({
+				card: z.strictObject({
+					atm_monthly_limit: z
+						.number()
+						.int()
+						.min(10)
+						.max(3000)
+						.optional()
+						.describe('Total of ATM limit per month (unit: euro).'),
+					atm_daily_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per day limit should be applied to atm withdrawals',
+						),
+					atm_daily_limit: z
+						.number()
+						.int()
+						.min(10)
+						.max(3000)
+						.optional()
+						.describe('Total of withdrawal limit per day. (unit: euro)'),
+					payment_monthly_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per month limit should be applied to payments',
+						),
+					payment_monthly_limit: z
+						.number()
+						.int()
+						.min(0)
+						.max(200000)
+						.optional()
+						.describe('Total of payment limit by month (unit: euro).'),
+					payment_daily_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per day limit should be applied to payments',
+						),
+					payment_daily_limit: z
+						.number()
+						.int()
+						.min(0)
+						.max(60000)
+						.optional()
+						.describe('Total of payment limit per day.'),
+					payment_transaction_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per transaction limit should be applied to payments',
+						),
+					payment_transaction_limit: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe('Total of payment limit per transaction.'),
+				}),
+			}),
+			z.strictObject({
+				card: z.strictObject({
+					payment_monthly_limit: z
+						.number()
+						.int()
+						.min(0)
+						.max(200000)
+						.optional()
+						.describe('Total of payment limit by month (unit: euro).'),
+					payment_daily_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per day limit should be applied to payments',
+						),
+					payment_daily_limit: z
+						.number()
+						.int()
+						.min(0)
+						.max(60000)
+						.optional()
+						.describe('Total of payment limit per day.'),
+					payment_transaction_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per transaction limit should be applied to payments',
+						),
+					payment_transaction_limit: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe('Total of payment limit per transaction.'),
+				}),
+			}),
+			z.strictObject({
+				card: z.strictObject({
+					payment_monthly_limit: z
+						.number()
+						.int()
+						.min(0)
+						.max(200000)
+						.optional()
+						.describe('Total of payment limit by month (unit: euro).'),
+					payment_daily_limit_option: z
+						.boolean()
+						.optional()
+						.describe(
+							'Flag indicating whether the total amount per day limit should be applied to payments',
+						),
+					payment_daily_limit: z
+						.number()
+						.int()
+						.min(0)
+						.max(60000)
+						.optional()
+						.describe('Total of payment limit per day.'),
+				}),
+			}),
+			z.strictObject({
+				card: z.strictObject({
+					payment_lifespan_limit: z
+						.number()
+						.int()
+						.min(5)
+						.max(20000)
+						.optional()
+						.describe(
+							'Total of payment limit until card expires (unit: euro). Applicable only for Flash cards. The default is 100.',
+						),
+				}),
+			}),
+		])
+		.refine((v) => limitsFit(v.card), {
+			path: ['card'],
+			message:
+				'Give each daily or single limit together with its _option set to true, and no limit with false',
+		})
+		.refine((v) => Object.values(v.card).some((x) => x !== undefined), {
+			path: ['card'],
+			message: 'Send at least one limit',
+		}),
 	sca_session_token: headerText
 		.optional()
 		.describe(
@@ -3022,10 +2974,12 @@ const cardsUpdateOptionsInput = z.strictObject({
 });
 const cardsUpdateRestrictionsInput = z.strictObject({
 	id: segment.describe('Unique card identifier'),
-	body: z.union([
-		inPhysicalCardWithRestrictions,
-		inVirtualCardWithRestrictions,
-	]),
+	body: z
+		.union([inPhysicalCardWithRestrictions, inVirtualCardWithRestrictions])
+		.refine((v) => Object.values(v.card).some((x) => x !== undefined), {
+			path: ['card'],
+			message: 'Send the days or the kinds of shops',
+		}),
 });
 const paymentLinksListInput = z.strictObject({
 	page: z
@@ -3124,7 +3078,91 @@ const paymentLinksListMethodsInput = z.strictObject({
 });
 const paymentLinksGetStatusInput = z.strictObject({});
 const paymentLinksCreateInput = z.strictObject({
-	body: z.union([inCreateBasketPaymentLink, inCreateInvoicePaymentLink]),
+	body: z.union([
+		z.strictObject({
+			payment_link: z.strictObject({
+				potential_payment_methods: z
+					.array(z.enum(['credit_card', 'apple_pay']))
+					.min(1)
+					.describe(
+						'The payment methods that can be used to pay the payment link.',
+					),
+				reusable: z
+					.boolean()
+					.describe(
+						'Whether the payment link can be reused. The default is false.',
+					),
+				items: z
+					.array(
+						z.strictObject({
+							title: z.string().min(1).describe('The title of the item.'),
+							type: z
+								.enum(['good', 'service'])
+								.optional()
+								.describe('The type of the item.'),
+							description: z
+								.string()
+								.optional()
+								.describe('The description of the item.'),
+							quantity: z.number().describe('The quantity of the item.'),
+							measure_unit: z
+								.string()
+								.optional()
+								.describe('The unit of measure of the item.'),
+							unit_price: z.strictObject({
+								value: money.describe(
+									'The amount of the item, formatted as a decimal string, with 2 decimal places at most.',
+								),
+								currency: z
+									.literal('EUR')
+									.describe(
+										'The currency of the item, formatted as an ISO 4217 currency code. Only `EUR` is supported.',
+									),
+							}),
+							vat_rate: z
+								.string()
+								.min(1)
+								.describe(
+									'The VAT rate of the item, formatted as a decimal string.',
+								),
+						}),
+					)
+					.min(1)
+					.describe('Items that make up the payment link.'),
+			}),
+		}),
+		z.strictObject({
+			payment_link: z.strictObject({
+				invoice_id: identifier.describe('The ID of the invoice.'),
+				invoice_number: z
+					.string()
+					.min(1)
+					.describe('The invoice number for reference.'),
+				debitor_name: z
+					.string()
+					.min(1)
+					.describe('Name of the customer/debitor.'),
+				amount: z
+					.strictObject({
+						currency: z
+							.literal('EUR')
+							.describe(
+								'Currency of the amount, formatted as an ISO 4217 currency code. Only `EUR` is supported.',
+							),
+						value: money.describe(
+							'Value of the amount, formatted as a decimal string.',
+						),
+					})
+					.describe('Total amount for the invoice payment link.'),
+				potential_payment_methods: z
+					.array(z.enum(['credit_card', 'apple_pay', 'bank_transfer']))
+					.min(1)
+					.describe(
+						'The payment methods that can be used to pay the payment link.',
+					),
+			}),
+		}),
+	]),
 });
 const paymentLinksDeactivateInput = z.strictObject({
 	id: segment.describe('Payment link ID'),
@@ -3157,7 +3195,7 @@ const terminalsCreatePaymentInput = z.strictObject({
 	id: segment.describe('Terminal UUID (from terminals.list).'),
 	body: z.strictObject({
 		amount: z.strictObject({
-			value: money.describe(
+			value: terminalAmount.describe(
 				'Amount as a decimal string (min 0.10, max 100000.00).',
 			),
 			currency: z
@@ -3172,7 +3210,7 @@ const terminalsCreatePaymentInput = z.strictObject({
 			),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request.',
+		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
 	),
 });
 const directDebitMandatesListInput = z.strictObject({
@@ -3265,12 +3303,12 @@ const directDebitMandatesCreateInput = z.strictObject({
 		.refine(
 			(v) => {
 				const s = v.direct_debit_mandate.payment_info;
-				return (
-					!s ||
-					(s.schedule_type === 'custom') ===
-						(s.schedule_custom_interval !== undefined &&
-							s.schedule_custom_unit !== undefined)
-				);
+				if (!s) return true;
+				const given = [
+					s.schedule_custom_interval,
+					s.schedule_custom_unit,
+				].filter((x) => x !== undefined).length;
+				return given === (s.schedule_type === 'custom' ? 2 : 0);
 			},
 			{
 				path: [
@@ -3280,6 +3318,20 @@ const directDebitMandatesCreateInput = z.strictObject({
 				],
 				message:
 					'Send schedule_custom_interval and schedule_custom_unit with custom, and only then',
+			},
+		)
+		.refine(
+			(v) =>
+				v.direct_debit_mandate.payment_info?.schedule_type !== 'one_off' ||
+				v.direct_debit_mandate.payment_info.schedule_total_collection_count ===
+					undefined,
+			{
+				path: [
+					'direct_debit_mandate',
+					'payment_info',
+					'schedule_total_collection_count',
+				],
+				message: 'Send null with one_off',
 			},
 		),
 });
@@ -3386,17 +3438,27 @@ const directDebitSubscriptionsCreateInput = z.strictObject({
 		.refine(
 			(v) => {
 				const s = v.direct_debit_subscription;
-				return (
-					!s ||
-					(s.schedule_type === 'custom') ===
-						(s.schedule_custom_interval !== undefined &&
-							s.schedule_custom_unit !== undefined)
-				);
+				if (!s) return true;
+				const given = [
+					s.schedule_custom_interval,
+					s.schedule_custom_unit,
+				].filter((x) => x !== undefined).length;
+				return given === (s.schedule_type === 'custom' ? 2 : 0);
 			},
 			{
 				path: ['direct_debit_subscription', 'schedule_custom_interval'],
 				message:
 					'Send schedule_custom_interval and schedule_custom_unit with custom, and only then',
+			},
+		)
+		.refine(
+			(v) =>
+				v.direct_debit_subscription?.schedule_type !== 'one_off' ||
+				v.direct_debit_subscription.schedule_total_collection_count ===
+					undefined,
+			{
+				path: ['direct_debit_subscription', 'schedule_total_collection_count'],
+				message: 'Send null with one_off',
 			},
 		),
 });
@@ -6471,7 +6533,15 @@ const suppliersCreateInput = z.strictObject({
 				.describe(
 					"Default VAT rate applied to the supplier's invoices, in percent.",
 				),
-			tax_identifiers: inSupplierTaxIdentifiers
+			tax_identifiers: z
+				.strictObject({
+					vat_number: whole.optional().describe('VAT number of the supplier.'),
+					tin_number: whole
+						.optional()
+						.describe(
+							'Tax identification number of the supplier. For French suppliers this is a SIREN (9 digits) or a SIRET (14 digits).',
+						),
+				})
 				.optional()
 				.describe(
 					'Tax identifiers of the supplier. Omitted from responses when empty.',
@@ -6572,7 +6642,7 @@ const webhookSubscriptionsCreateInput = z.strictObject({
 	body: z.strictObject({
 		callback_url: z
 			.url({ protocol: /^https$/ })
-			.refine((v) => !v.includes('*'), 'Give the whole address')
+			.refine((v) => !v.includes('***'), 'Give the whole address')
 			.describe('An HTTPS address of yours.'),
 		types: z
 			.array(
@@ -6609,7 +6679,7 @@ const webhookSubscriptionsReplaceInput = z.strictObject({
 	body: z.strictObject({
 		callback_url: z
 			.url({ protocol: /^https$/ })
-			.refine((v) => !v.includes('*'), 'Give the whole address')
+			.refine((v) => !v.includes('***'), 'Give the whole address')
 			.describe('An HTTPS address of yours.'),
 		types: z
 			.array(
@@ -6702,7 +6772,6 @@ export const qontoEndpointInputSchemas: {
 	'beneficiaries.get': typeof beneficiariesGetInput;
 	'beneficiaries.create': typeof beneficiariesCreateInput;
 	'beneficiaries.update': typeof beneficiariesUpdateInput;
-	'beneficiaries.trust': typeof beneficiariesTrustInput;
 	'beneficiaries.untrust': typeof beneficiariesUntrustInput;
 	'beneficiaries.delete': typeof beneficiariesDeleteInput;
 	'international.getEligibility': typeof internationalGetEligibilityInput;
@@ -6718,7 +6787,6 @@ export const qontoEndpointInputSchemas: {
 	'international.getTransferRequirements': typeof internationalGetTransferRequirementsInput;
 	'international.createTransfer': typeof internationalCreateTransferInput;
 	'requests.list': typeof requestsListInput;
-	'requests.approve': typeof requestsApproveInput;
 	'requests.decline': typeof requestsDeclineInput;
 	'requests.createTransfer': typeof requestsCreateTransferInput;
 	'requests.createTransfers': typeof requestsCreateTransfersInput;
@@ -6882,7 +6950,6 @@ export const qontoEndpointInputSchemas: {
 	'beneficiaries.get': beneficiariesGetInput,
 	'beneficiaries.create': beneficiariesCreateInput,
 	'beneficiaries.update': beneficiariesUpdateInput,
-	'beneficiaries.trust': beneficiariesTrustInput,
 	'beneficiaries.untrust': beneficiariesUntrustInput,
 	'beneficiaries.delete': beneficiariesDeleteInput,
 	'international.getEligibility': internationalGetEligibilityInput,
@@ -6900,7 +6967,6 @@ export const qontoEndpointInputSchemas: {
 		internationalGetTransferRequirementsInput,
 	'international.createTransfer': internationalCreateTransferInput,
 	'requests.list': requestsListInput,
-	'requests.approve': requestsApproveInput,
 	'requests.decline': requestsDeclineInput,
 	'requests.createTransfer': requestsCreateTransferInput,
 	'requests.createTransfers': requestsCreateTransfersInput,
@@ -8642,22 +8708,6 @@ const beneficiariesUpdateOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const beneficiariesTrustOutput = z.looseObject({
-	beneficiaries: z.array(
-		z.looseObject({
-			id: reference.nullish(),
-			name: z.string().nullish(),
-			iban: z.string().nullish(),
-			bic: z.string().nullish(),
-			email: z.string().nullish(),
-			activity_tag: z.string().nullish(),
-			status: z.string().nullish(),
-			trusted: z.boolean().nullish(),
-			created_at: z.string().nullish(),
-			updated_at: z.string().nullish(),
-		}),
-	),
-});
 const beneficiariesUntrustOutput = z.looseObject({
 	beneficiaries: z.array(
 		z.looseObject({
@@ -9173,78 +9223,6 @@ const requestsListOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const requestsApproveOutput = z.union([
-	approvalNeeded,
-	z.looseObject({
-		request_transfer: z
-			.union([
-				z.looseObject({
-					id: reference.nullish(),
-					request_type: z.string().nullish(),
-					status: z.string().nullish(),
-					initiator_id: reference.nullish(),
-					attachment_ids: z.array(reference).nullish(),
-					approver_id: reference.nullish(),
-					note: z.string().nullish(),
-					declined_note: z.string().nullish(),
-					creditor_name: z.string().nullish(),
-					reference: z.string().nullish(),
-					amount: z.string().nullish(),
-					currency: z.string().nullish(),
-					scheduled_date: z.string().nullish(),
-					recurrence: z.string().nullish(),
-					last_recurrence_date: z.string().nullish(),
-					processed_at: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-				z.looseObject({
-					id: reference.nullish(),
-					request_type: z.string().nullish(),
-					status: z.string().nullish(),
-					initiator_id: reference.nullish(),
-					approver_id: reference.nullish(),
-					note: z.string().nullish(),
-					declined_note: z.string().nullish(),
-					total_transfers_amount: z.string().nullish(),
-					total_transfers_amount_currency: z.string().nullish(),
-					total_transfers_count: numeric.nullish(),
-					scheduled_date: z.string().nullish(),
-					processed_at: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-				z.looseObject({
-					id: reference.nullish(),
-					request_type: z.string().nullish(),
-					status: z.string().nullish(),
-					initiator_id: reference.nullish(),
-					approver_id: reference.nullish(),
-					note: z.string().nullish(),
-					declined_note: z.string().nullish(),
-					payment_lifespan_limit: z.string().nullish(),
-					pre_expires_at: z.string().nullish(),
-					currency: z.string().nullish(),
-					processed_at: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-				z.looseObject({
-					id: reference.nullish(),
-					request_type: z.string().nullish(),
-					status: z.string().nullish(),
-					initiator_id: reference.nullish(),
-					approver_id: reference.nullish(),
-					note: z.string().nullish(),
-					declined_note: z.string().nullish(),
-					payment_monthly_limit: z.string().nullish(),
-					currency: z.string().nullish(),
-					processed_at: z.string().nullish(),
-					created_at: z.string().nullish(),
-					card_level: z.string().nullish(),
-					card_design: z.string().nullish(),
-				}),
-			])
-			.nullish(),
-	}),
-]);
 const requestsDeclineOutput = z.looseObject({
 	request_virtual_card: z
 		.union([
@@ -17345,7 +17323,6 @@ export const qontoEndpointOutputSchemas: {
 	'beneficiaries.get': typeof beneficiariesGetOutput;
 	'beneficiaries.create': typeof beneficiariesCreateOutput;
 	'beneficiaries.update': typeof beneficiariesUpdateOutput;
-	'beneficiaries.trust': typeof beneficiariesTrustOutput;
 	'beneficiaries.untrust': typeof beneficiariesUntrustOutput;
 	'beneficiaries.delete': typeof beneficiariesDeleteOutput;
 	'international.getEligibility': typeof internationalGetEligibilityOutput;
@@ -17361,7 +17338,6 @@ export const qontoEndpointOutputSchemas: {
 	'international.getTransferRequirements': typeof internationalGetTransferRequirementsOutput;
 	'international.createTransfer': typeof internationalCreateTransferOutput;
 	'requests.list': typeof requestsListOutput;
-	'requests.approve': typeof requestsApproveOutput;
 	'requests.decline': typeof requestsDeclineOutput;
 	'requests.createTransfer': typeof requestsCreateTransferOutput;
 	'requests.createTransfers': typeof requestsCreateTransfersOutput;
@@ -17525,7 +17501,6 @@ export const qontoEndpointOutputSchemas: {
 	'beneficiaries.get': beneficiariesGetOutput,
 	'beneficiaries.create': beneficiariesCreateOutput,
 	'beneficiaries.update': beneficiariesUpdateOutput,
-	'beneficiaries.trust': beneficiariesTrustOutput,
 	'beneficiaries.untrust': beneficiariesUntrustOutput,
 	'beneficiaries.delete': beneficiariesDeleteOutput,
 	'international.getEligibility': internationalGetEligibilityOutput,
@@ -17543,7 +17518,6 @@ export const qontoEndpointOutputSchemas: {
 		internationalGetTransferRequirementsOutput,
 	'international.createTransfer': internationalCreateTransferOutput,
 	'requests.list': requestsListOutput,
-	'requests.approve': requestsApproveOutput,
 	'requests.decline': requestsDeclineOutput,
 	'requests.createTransfer': requestsCreateTransferOutput,
 	'requests.createTransfers': requestsCreateTransfersOutput,

@@ -8,6 +8,7 @@ import {
 } from 'corsair/http';
 import { z } from 'zod';
 import { send, withRenewal } from '../client';
+import { at, isExampleKey } from '../guards';
 import type { QontoContext } from '../index';
 import type { Route } from './routes';
 import { headerText, segment } from './types';
@@ -203,7 +204,19 @@ export const fileMeta = Object.fromEntries(
 
 function check<K extends Name>(name: K, args: Input<K>) {
 	const parsed = fileSchemas[name].input.safeParse(args);
-	if (parsed.success) return parsed.data;
+	if (parsed.success) {
+		const rows = at(parsed.data, 'supplier_invoices');
+		const keys = [parsed.data, ...(Array.isArray(rows) ? rows : [])].map(
+			(row) => at(row, 'idempotency_key'),
+		);
+		if (keys.some(isExampleKey))
+			throw new Error(
+				'Qonto ' +
+					name +
+					' sent nothing: the idempotency_key is the one of an example. Make a new one for each file.',
+			);
+		return parsed.data;
+	}
 	const issue = parsed.error.issues[0];
 	throw new Error(
 		'Invalid Qonto ' +

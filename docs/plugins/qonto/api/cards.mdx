@@ -24,20 +24,20 @@ await corsair.qonto.api.cards.create({
 			ship_to_business: false,
 			atm_option: true,
 			nfc_option: true,
-			foreign_option: true,
+			foreign_option: false,
 			online_option: true,
-			atm_monthly_limit: 1000,
-			atm_daily_limit_option: true,
-			atm_daily_limit: 1000,
-			payment_monthly_limit: 1000,
-			holder_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
-			initiator_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
-			organization_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
-			bank_account_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
+			payment_monthly_limit: 500,
+			holder_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+			initiator_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+			organization_id: '3f9a6d1b-2c4e-4d7f-8b5a-6e1c9d2f7a30',
+			bank_account_id: '420e13ac-9d3e-4c11-93a1-0c3c8304f2df',
 			card_level: 'standard',
+			atm_monthly_limit: 100,
+			atm_daily_limit_option: true,
+			atm_daily_limit: 50,
 		},
 	},
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+	idempotency_key: 'example-cards-create-use-a-new-one',
 });
 ```
 
@@ -45,8 +45,8 @@ await corsair.qonto.api.cards.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object` | No | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
 | `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply. |
 | `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
 
@@ -61,9 +61,9 @@ await corsair.qonto.api.cards.create({
     nfc_option: boolean,
     foreign_option: boolean,
     online_option: boolean,
-    atm_monthly_limit: number,
-    atm_daily_limit_option: boolean,
-    atm_daily_limit: number,
+    atm_monthly_limit?: number,
+    atm_daily_limit_option?: boolean,
+    atm_daily_limit?: number,
     payment_monthly_limit_option?: boolean,
     payment_monthly_limit: number,
     payment_daily_limit_option?: boolean,
@@ -222,14 +222,28 @@ await corsair.qonto.api.cards.create({
 
 `cards.createMany`
 
-Order up to 50 cards in one go. The reply has a card or an error for each, in the same order. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto calls this a beta.
+Order up to 50 cards in one go. The reply has a card or an error for each, in the same order. There is no idempotency_key here: sending it again orders every card again, so look at cards.list first. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto calls this a beta.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.qonto.api.cards.createMany({
 	body: {
-		cards: [{}],
+		cards: [{
+			card: {
+				ship_to_business: false,
+				atm_option: false,
+				nfc_option: true,
+				foreign_option: false,
+				online_option: true,
+				payment_monthly_limit: 500,
+				holder_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+				initiator_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+				organization_id: '3f9a6d1b-2c4e-4d7f-8b5a-6e1c9d2f7a30',
+				bank_account_id: '420e13ac-9d3e-4c11-93a1-0c3c8304f2df',
+				card_level: 'standard',
+			},
+		}],
 	},
 });
 ```
@@ -249,15 +263,15 @@ await corsair.qonto.api.cards.createMany({
 {
   cards: (
     {
-      card?: {
+      card: {
         ship_to_business: boolean,
-        atm_option?: boolean,
-        nfc_option?: boolean,
-        foreign_option?: boolean,
-        online_option?: boolean,
-        atm_monthly_limit: number,
-        atm_daily_limit_option: boolean,
-        atm_daily_limit: number,
+        atm_option: boolean,
+        nfc_option: boolean,
+        foreign_option: boolean,
+        online_option: boolean,
+        atm_monthly_limit?: number,
+        atm_daily_limit_option?: boolean,
+        atm_daily_limit?: number,
         payment_monthly_limit_option?: boolean,
         payment_monthly_limit: number,
         payment_daily_limit_option?: boolean,
@@ -284,7 +298,7 @@ await corsair.qonto.api.cards.createMany({
         type_of_print?: print | embossed | null
       }
     } | {
-      card?: {
+      card: {
         payment_monthly_limit: number,
         payment_daily_limit?: number,
         payment_daily_limit_option?: boolean,
@@ -299,7 +313,7 @@ await corsair.qonto.api.cards.createMany({
         categories?: string[]
       }
     } | {
-      card?: {
+      card: {
         payment_lifespan_limit: number,
         pre_expires_at: string | null,
         holder_id: number | string,
@@ -309,7 +323,7 @@ await corsair.qonto.api.cards.createMany({
         card_level: string
       }
     } | {
-      card?: {
+      card: {
         payment_monthly_limit?: number,
         payment_daily_limit?: number,
         payment_daily_limit_option?: boolean,
@@ -1286,7 +1300,7 @@ Change how much a card can spend, in whole EUR. The card changes at once. Qonto 
 await corsair.qonto.api.cards.updateLimits({
 	id: 'a1b2c3',
 	body: {
-		card: {},
+		card: { payment_monthly_limit: 500, payment_daily_limit_option: true, payment_daily_limit: 100 },
 	},
 });
 ```
@@ -1571,7 +1585,9 @@ Say on which days and in which kinds of shops a card works. An empty categories 
 await corsair.qonto.api.cards.updateRestrictions({
 	id: 'a1b2c3',
 	body: {
-		card: {},
+		card: {
+			active_days: [1, 2, 3, 4, 5],
+		},
 	},
 });
 ```

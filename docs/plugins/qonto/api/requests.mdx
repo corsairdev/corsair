@@ -1,133 +1,13 @@
 ---
 title: "Qonto API: Requests"
 sidebarTitle: "Requests"
-description: "Qonto API reference for Requests: 7 `qonto.api.*` operations with input and output types."
+description: "Qonto API reference for Requests: 6 `qonto.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## approve
-
-`requests.approve`
-
-Approve a request. A transfer then goes out and a card is made. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.qonto.api.requests.approve({
-	request_type: 'transfers',
-	id: 'a1b2c3',
-	body: { debit_iban: 'FR7616958000019475096658493' },
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_type` | `flash_cards \| virtual_cards \| transfers \| multi_transfers` | Yes | Type of a request to be approved. |
-| `id` | `number \| string` | Yes | UUID of the request to be processed. |
-| `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
-| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply. |
-| `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  debit_iban?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  sca_required: true,
-  sca_session_token: string,
-  next: string
-} | {
-  request_transfer?: {
-    id?: number | string | null,
-    request_type?: string | null,
-    status?: string | null,
-    initiator_id?: number | string | null,
-    attachment_ids?: (number | string)[] | null,
-    approver_id?: number | string | null,
-    note?: string | null,
-    declined_note?: string | null,
-    creditor_name?: string | null,
-    reference?: string | null,
-    amount?: string | null,
-    currency?: string | null,
-    scheduled_date?: string | null,
-    recurrence?: string | null,
-    last_recurrence_date?: string | null,
-    processed_at?: string | null,
-    created_at?: string | null
-  } | {
-    id?: number | string | null,
-    request_type?: string | null,
-    status?: string | null,
-    initiator_id?: number | string | null,
-    approver_id?: number | string | null,
-    note?: string | null,
-    declined_note?: string | null,
-    total_transfers_amount?: string | null,
-    total_transfers_amount_currency?: string | null,
-    total_transfers_count?: number | string | null,
-    scheduled_date?: string | null,
-    processed_at?: string | null,
-    created_at?: string | null
-  } | {
-    id?: number | string | null,
-    request_type?: string | null,
-    status?: string | null,
-    initiator_id?: number | string | null,
-    approver_id?: number | string | null,
-    note?: string | null,
-    declined_note?: string | null,
-    payment_lifespan_limit?: string | null,
-    pre_expires_at?: string | null,
-    currency?: string | null,
-    processed_at?: string | null,
-    created_at?: string | null
-  } | {
-    id?: number | string | null,
-    request_type?: string | null,
-    status?: string | null,
-    initiator_id?: number | string | null,
-    approver_id?: number | string | null,
-    note?: string | null,
-    declined_note?: string | null,
-    payment_monthly_limit?: string | null,
-    currency?: string | null,
-    processed_at?: string | null,
-    created_at?: string | null,
-    card_level?: string | null,
-    card_design?: string | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
 
 ## createFlashCard
 
@@ -204,7 +84,7 @@ await corsair.qonto.api.requests.createFlashCard({
 
 `requests.createTransfer`
 
-Ask a colleague to approve a transfer. The money goes out once they do. This is also the way when sepaTransfers.create says a second person has to approve.
+Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list.
 
 **Risk:** `destructive`
 
@@ -212,16 +92,16 @@ Ask a colleague to approve a transfer. The money goes out once they do. This is 
 await corsair.qonto.api.requests.createTransfer({
 	body: {
 		request_transfer: {
-			note: 'Q1 marketing invoice',
-			credit_iban: 'FR7630001007941234567890183',
-			credit_account_name: 'URSSAF',
+			note: 'Invoice of January',
+			credit_iban: 'FR7630006000011234567890189',
+			credit_account_name: 'Acme SAS',
 			credit_account_currency: 'EUR',
-			amount: '2000.50',
+			amount: '12.50',
 			currency: 'EUR',
 			reference: 'Invoice 2026-01',
 		},
 	},
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+	idempotency_key: 'example-requests-createTransfer-use-a-new-one',
 });
 ```
 
@@ -230,7 +110,7 @@ await corsair.qonto.api.requests.createTransfer({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -299,7 +179,7 @@ await corsair.qonto.api.requests.createTransfer({
 
 `requests.createTransfers`
 
-Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids.
+Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list.
 
 **Risk:** `destructive`
 
@@ -307,18 +187,18 @@ Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 3
 await corsair.qonto.api.requests.createTransfers({
 	body: {
 		request_multi_transfer: {
-			note: 'Salary of marketing departmenet. Please approve ASAP.',
+			note: 'Invoices of January',
 			transfers: [{
-				amount: '2000.50',
+				amount: '12.50',
 				currency: 'EUR',
-				credit_iban: 'FR7630001007941234567890183',
-				credit_account_name: 'URSSAF',
+				credit_iban: 'FR7630006000011234567890189',
+				credit_account_name: 'Acme SAS',
 				credit_account_currency: 'EUR',
-				reference: 'Invoice 2023-01',
+				reference: 'Invoice 2026-02',
 			}],
 		},
 	},
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+	idempotency_key: 'example-requests-createTransfers-use-a-new-one',
 });
 ```
 
@@ -327,7 +207,7 @@ await corsair.qonto.api.requests.createTransfers({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -481,7 +361,7 @@ await corsair.qonto.api.requests.decline({
 	request_type: 'transfers',
 	id: 'a1b2c3',
 	body: { declined_note: 'Contact your manager please' },
-	idempotency_key: 'b1e0c1a4-6f0e-4a53-9f3c-0d9a3a1f6c11',
+	idempotency_key: 'example-requests-decline-use-a-new-one',
 });
 ```
 
@@ -492,7 +372,7 @@ await corsair.qonto.api.requests.decline({
 | `request_type` | `flash_cards \| virtual_cards \| transfers \| multi_transfers` | Yes | Type of a request to be declined. |
 | `id` | `number \| string` | Yes | UUID of the request to be processed. |
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. The same text within 30 minutes returns the first answer, even if the request differs, so use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -589,7 +469,7 @@ await corsair.qonto.api.requests.decline({
 
 `requests.list`
 
-List the requests for transfers and cards that wait for an approval or had one.
+List the requests for transfers and cards that wait for an approval or had one. A person approves them in the Qonto app.
 
 **Risk:** `read`
 

@@ -208,7 +208,6 @@ const beneficiaries = {
 	get: operation('beneficiaries.get'),
 	create: operation('beneficiaries.create'),
 	update: operation('beneficiaries.update'),
-	trust: operation('beneficiaries.trust'),
 	untrust: operation('beneficiaries.untrust'),
 	delete: operation('beneficiaries.delete'),
 };
@@ -230,7 +229,6 @@ const international = {
 };
 const requests = {
 	list: operation('requests.list'),
-	approve: operation('requests.approve'),
 	decline: operation('requests.decline'),
 	createTransfer: operation('requests.createTransfer'),
 	createTransfers: operation('requests.createTransfers'),
