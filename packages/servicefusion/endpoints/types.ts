@@ -49,6 +49,7 @@ const mailKinds = z
 // A number or text in, and always text out, as the reference has it.
 const saved = z.union([z.number().int(), z.string().min(1)]).transform(String);
 const when = z.union([day, moment]);
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 const accountGetInput = z.strictObject({
 	fields: z
@@ -473,9 +474,7 @@ const customersCreateInput = z.strictObject({
 							z.strictObject({
 								email: z.string().min(1).max(255),
 								class: z.enum(['Personal', 'Business', 'Other']).optional(),
-								types_accepted: mailKinds
-									.optional()
-									.describe('Accepted value is comma-separated string.'),
+								types_accepted: mailKinds.optional(),
 							}),
 						)
 						.optional(),
@@ -1035,21 +1034,27 @@ const jobsCreateInput = z.strictObject({
 			.max(86400)
 			.optional()
 			.describe('In seconds. The default is 3600.'),
-		time_frame_promised_start: z
-			.string()
+		time_frame_promised_start: clock
 			.optional()
 			.describe('Start of the time promised to the customer, such as 14:10.'),
-		time_frame_promised_end: z
-			.string()
+		time_frame_promised_end: clock
 			.optional()
 			.describe('End of the time promised to the customer, such as 14:10.'),
-		start_date: when.optional(),
-		end_date: when.optional(),
-		customer_name: saved.describe('A saved customer: its ID or its name.'),
+		start_date: when
+			.optional()
+			.describe(
+				'The day it starts. Reminders to the customer count from it. Service Fusion does not say in which time zone it reads a time, so give the day, put the hours for the customer in time_frame_promised_start, and look at the job after you created it.',
+			),
+		end_date: when
+			.optional()
+			.describe('The day it ends. The time zone of a time is not documented.'),
+		customer_name: saved.describe(
+			'The saved customer. Use the ID from customers.list whenever you have it: two customers can have the same name, and Service Fusion does not say which one it takes then.',
+		),
 		status: saved
 			.optional()
 			.describe(
-				'A saved status: its ID or its name. The company can have made it required. Left out, it takes the default status for jobs.',
+				'A saved job status, by its ID or its name. A status can be set up to text, call or email the customer by itself, so take one that the user named. Left out, it is the default status for jobs, which can do the same. The company can have made it required.',
 			),
 		contact_first_name: z
 			.string()
@@ -1845,19 +1850,23 @@ const estimatesCreateInput = z.strictObject({
 			.max(86400)
 			.optional()
 			.describe('In seconds. The default is 3600.'),
-		time_frame_promised_start: z
-			.string()
+		time_frame_promised_start: clock
 			.optional()
 			.describe('Start of the time promised to the customer, such as 14:10.'),
-		time_frame_promised_end: z
-			.string()
+		time_frame_promised_end: clock
 			.optional()
 			.describe('End of the time promised to the customer, such as 14:10.'),
-		start_date: when.optional(),
+		start_date: when
+			.optional()
+			.describe(
+				'The day it starts. Reminders to the customer count from it. Service Fusion does not say in which time zone it reads a time, so give the day, put the hours for the customer in time_frame_promised_start, and look at the estimate after you created it.',
+			),
 		created_at: when
 			.optional()
 			.describe('Left out, it takes the value as current date and time.'),
-		customer_name: saved.describe('A saved customer: its ID or its name.'),
+		customer_name: saved.describe(
+			'The saved customer. Use the ID from customers.list whenever you have it: two customers can have the same name, and Service Fusion does not say which one it takes then.',
+		),
 		status: saved
 			.optional()
 			.describe(

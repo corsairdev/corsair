@@ -21,6 +21,8 @@ type Case = {
 	response: Value;
 	/** Set when the plugin leaves a credential out of the reply. */
 	result?: Value;
+	/** The least that a finished change answers. */
+	plain?: Json;
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
@@ -279,6 +281,12 @@ it('takes a reply with only the fields that were asked for', async () => {
 		mock().mockResolvedValueOnce(Response.json(body));
 		expect([id, await call(id, args)]).toEqual([id, body]);
 	}
+	mock().mockResolvedValueOnce(
+		Response.json({ description: 'Fix it', message: 'Not saved' }),
+	);
+	await expect(call('estimates.create', { body: customer })).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
 	mock().mockResolvedValueOnce(Response.json({ message: 'Not saved' }));
 	await expect(
 		call('customers.create', { body: customer, fields: ['account_number'] }),
@@ -413,6 +421,28 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+it('takes a reply with only the ID or another proof for done, and no empty record', async () => {
+	const saved = cases.filter((c) => byId[c.id]!.tells);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		answer(c, Response.json(c.plain!));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+		const fields = byId[c.id]!.tells!.map((path) => path.split('.')[0]!);
+		for (const body of [
+			Object.fromEntries(fields.map((name) => [name, {}])),
+			{
+				errorMessage: 'private',
+				workflowError: 'private',
+				failureReason: 'private',
+			},
+		]) {
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
 		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
@@ -427,12 +457,13 @@ it('keeps a saved record whose own status is a failure', async () => {
 });
 
 // Each of these publishes, shares, or replaces or removes something saved.
-it.each(['invoices.revealPayUrl', 'jobs.revealWorkOrderUrls'] as const)(
-	'%s needs approval',
-	(id) => {
-		expect(endpointMeta[id].riskLevel).toBe('destructive');
-	},
-);
+it.each([
+	'jobs.create',
+	'invoices.revealPayUrl',
+	'jobs.revealWorkOrderUrls',
+] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
 it.each<[string, Json, string]>([
 	['customers.create', { body: {} }, 'body.customer_name'],
 	[
@@ -444,6 +475,28 @@ it.each<[string, Json, string]>([
 		'jobs.create',
 		{ body: { customer_name: 'a', priority: 'Urgent' } },
 		'body.priority',
+	],
+	[
+		'jobs.create',
+		{ body: { customer_name: 'a', time_frame_promised_start: '99:99' } },
+		'body.time_frame_promised_start',
+	],
+	[
+		'estimates.create',
+		{ body: { customer_name: 'a', time_frame_promised_end: '24:00' } },
+		'body.time_frame_promised_end',
+	],
+	[
+		'customers.create',
+		{
+			body: {
+				customer_name: 'a',
+				contacts: [
+					{ emails: [{ email: 'jane@example.com', types_accepted: 'ALL' }] },
+				],
+			},
+		},
+		'body.contacts.0',
 	],
 	['customers.list', { per_page: 51 }, 'per_page'],
 	['jobs.list', { expand: [] }, 'expand'],

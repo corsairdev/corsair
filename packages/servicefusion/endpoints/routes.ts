@@ -35,7 +35,7 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -120,9 +120,9 @@ export const routes = {
 		query: ['fields', 'expand'],
 		riskLevel: 'write',
 		description:
-			"Create a customer with contacts and locations. Fields you leave out follow the company preferences or the parent customer. Service Fusion does not say that it looks for doubles, so search first. The account's automations may message the customer.",
+			'Create a customer with contacts and locations. Fields you leave out follow the company preferences or the parent customer. Service Fusion does not say that it looks for doubles, so search first. types_accepted names the emails that an address gets by itself later.',
 		csv: ['fields', 'expand'],
-		tells: ['id', 'qbo_id', 'qbd_id', 'customer_name', 'fully_qualified_name'],
+		tells: ['id'],
 	},
 	'equipment.list': {
 		method: 'GET',
@@ -240,15 +240,15 @@ export const routes = {
 			'payments.*.authorization_code',
 			'invoices.*.pay_online_url',
 		],
-		tells: ['id', 'customer_id', 'number', 'check_number', 'priority'],
+		tells: ['id'],
 	},
 	'jobs.create': {
 		method: 'POST',
 		path: '/jobs',
 		query: ['fields', 'expand'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a job for a customer. customer_name takes the ID or the name of a saved customer. A contact that is not saved yet is added to the customer. Other charges that are set to be added by themselves are added when you leave out other_charges. The company can have set Service Fusion to email the customer and the technicians for each new job.',
+			'Create a job for a customer. customer_name takes the ID or the name of a saved customer. A contact that is not saved yet is added to the customer. Other charges that are set to be added by themselves are added when you leave out other_charges. A new job can reach the customer in three ways that the company sets up itself: a confirmation email, which can go to the technicians too; a text, call or email that belongs to the status of the job; and default reminders, which count from the start date. The API cannot change or delete a job afterwards.',
 		hide: [
 			'payments.*.transaction_token',
 			'payments.*.authorization_code',
@@ -256,7 +256,7 @@ export const routes = {
 			'printable_work_order.*.url',
 		],
 		csv: ['fields', 'expand'],
-		tells: ['id', 'customer_id', 'number', 'check_number', 'priority'],
+		tells: ['id'],
 	},
 	'jobCategories.list': {
 		method: 'GET',
@@ -375,14 +375,14 @@ export const routes = {
 		query: ['fields', 'expand'],
 		riskLevel: 'write',
 		description:
-			"Create an estimate for a customer. customer_name takes the ID or the name of a saved customer. A contact that is not saved yet is added to the customer. Other charges that are set to be added by themselves are added when you leave out other_charges. The account's automations may message the customer.",
+			'Create an estimate for a customer. customer_name takes the ID or the name of a saved customer. A contact that is not saved yet is added to the customer. Other charges that are set to be added by themselves are added when you leave out other_charges. Default reminders that the company set up go to the customer by themselves, counted from the start date.',
 		hide: [
 			'payments.*.transaction_token',
 			'payments.*.authorization_code',
 			'printable_work_order.*.url',
 		],
 		csv: ['fields', 'expand'],
-		tells: ['id', 'customer_id', 'number', 'description', 'tech_notes'],
+		tells: ['id'],
 	},
 	'invoices.list': {
 		method: 'GET',
@@ -413,13 +413,7 @@ export const routes = {
 		description:
 			'Read one invoice with the link where the customer pays online. Anyone with the link can open it.',
 		csv: ['fields'],
-		tells: [
-			'id',
-			'qbo_id',
-			'qbd_id',
-			'bill_to_customer_id',
-			'bill_to_customer_location_id',
-		],
+		tells: ['id'],
 	},
 	'paymentTypes.list': {
 		method: 'GET',

@@ -33,7 +33,7 @@ const reasons: Record<number, string> = {
 	400: 'Check the request fields',
 	401: 'Reconnect the account',
 	402: 'The plan does not cover this',
-	403: 'The user may not do this, or the company is not on the Pro plan that has the API',
+	403: 'The user may not do this, the company is not on the Pro plan that has the API, or the client ID and secret are not from an app under Connected Apps',
 	404: 'Not found',
 	409: 'Conflicts with the current record',
 	422: 'Check the supplied values',
@@ -94,24 +94,40 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// An empty record or list says as little as no field at all.
+const filled = (item: Unchecked) =>
+	item !== undefined &&
+	item !== null &&
+	item !== false &&
+	item !== '' &&
+	!(typeof item === 'object' && !Object.keys(item).length);
+/** The value at a path such as transfer.id. */
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
 function saysDone(value: Unchecked, route: Route, asked: Unchecked) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(([, item]) => item !== null && item !== false && item !== '')
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+		return (
+			!Object.values(value).some(filled) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
 	// With fields in the request only those come back, also when they are empty.
 	if (
 		Array.isArray(asked) &&
 		asked.some((name) => Object.hasOwn(value, String(name)))
 	)
 		return true;
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+	return !route.tells || route.tells.some((path) => filled(at(value, path)));
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {

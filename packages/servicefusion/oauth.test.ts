@@ -133,7 +133,7 @@ it.each(['managed', 'oauth_2'] as const)(
 								id: 1472289,
 								first_name: 'Justin',
 								last_name: 'Wormell',
-								email: 'justin@servicefusion.com',
+								email: 'jane@example.com',
 							});
 				}
 				return Response.json({});
