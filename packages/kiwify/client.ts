@@ -38,12 +38,16 @@ export async function request(resolved: string, id: Id, args: Loose) {
 	let refused = false;
 	// A key without the permission is a good key, so nobody is asked for another secret.
 	let lacking = false;
+	// `unknown`, because a failed reply has passed no schema.
 	const problem = (status: number, body: unknown): Problem => {
 		const { error, message } = Object(body);
 		const said = `${error} ${message}`;
-		lacking =
-			status === 403 ||
-			/insufficient[\s_]*(scope|permission)|missing[\s_]*scope/i.test(said);
+		// A 403 that does not speak of permissions can come from something in front of Kiwify.
+		lacking = (
+			status === 403
+				? /scope|permiss/i
+				: /insufficient[\s_]*(scope|permission)|missing[\s_]*scope/i
+		).test(said);
 		refused =
 			!lacking &&
 			error === 'auth_error' &&
@@ -57,7 +61,9 @@ export async function request(resolved: string, id: Id, args: Loose) {
 					? 'trial and plan change events are only for your own products'
 					: lacking
 						? lacks(id)
-						: undefined,
+						: status === 403
+							? `Kiwify turned the request away. If that stays so, look whether the API key has the permission ${permission(id)}`
+							: undefined,
 		};
 	};
 	const once = (token: string) => {
@@ -152,8 +158,8 @@ async function paidOut(resolved: string, args: Loose) {
 		() => undefined,
 	);
 	const { amount, created_at } = Object(payout);
-	// An empty text would count as 0, so only digits are an amount.
-	if (!payout || !/^\d+(\.\d+)?$/.test(String(amount)))
+	// An empty text would count as 0 and a very long one as Infinity, so only a short row of digits is an amount.
+	if (!payout || !/^\d{1,15}(\.\d+)?$/.test(String(amount)))
 		return {
 			...Object(reply),
 			note: 'Requested. Its amount and status could not be read: look at payouts.get. Do not ask again with a new key.',

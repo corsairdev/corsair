@@ -31,9 +31,10 @@ async function asked<T>(call: Promise<T>) {
 	try {
 		return await call;
 	} catch (error) {
+		// Only the request itself can say this. A sign-in or a firewall that turns the plugin away is tried again later.
 		if (
 			error instanceof ApiError &&
-			(error.status === 403 || error.message.includes('lacks the permission'))
+			error.message.includes('lacks the permission')
 		)
 			throw new WebhookSubscribeError(
 				'missing_scope',
@@ -46,7 +47,7 @@ async function asked<T>(call: Promise<T>) {
 
 /** The webhooks at an address. Each connection has an address of its own, so these are ours. */
 async function at(ctx: Context, target: string) {
-	const seen = new Map<string, unknown>();
+	const seen = new Map<string, z.output<typeof row>['url']>();
 	// Kiwify does not say how many fit on a page, so only a page with nothing new is the end.
 	for (let number = 1; number <= 40; number++) {
 		const { data } = page.parse(

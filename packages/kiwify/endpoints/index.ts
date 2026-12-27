@@ -74,7 +74,8 @@ function operation<K extends Id>(
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const values = input.data as Record<string, unknown>;
+		const raw = await send(ctx.key, id, values);
 		const unclear = doubt(routes[id], raw);
 		if (unclear)
 			throw new Error(

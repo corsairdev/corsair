@@ -38,7 +38,7 @@ const serve = (reply: () => Response) =>
 			? Response.json({ access_token: 'granted', expires_in: '86400' })
 			: reply(),
 	);
-const words = (promise: Promise<unknown>) =>
+const words = <T>(promise: Promise<T>) =>
 	promise.then(
 		() => 'no failure',
 		(error: Error) => error.message,
@@ -221,7 +221,7 @@ test('a repeated key shows as the earlier payout, not as a new one', async () =>
 	for (const read of [
 		() => new Response(null, { status: 500 }),
 		() => Response.json({ id: key }),
-		...['unavailable', '', null, true, []].map(
+		...['unavailable', '', null, true, [], '9'.repeat(400)].map(
 			(amount) => () => Response.json({ id: key, amount, created_at: old }),
 		),
 	]) {
@@ -275,7 +275,7 @@ test('a boleto is refunded only with a Pix key', async () => {
 test('names the permission a key lacks, also when the answer is a 401', async () => {
 	// A 401 would read as a bad key, so it becomes a 403. The others keep the status Kiwify gave.
 	for (const [status, body, shown] of [
-		[403, { error: 'forbidden' }, 403],
+		[403, { error: 'forbidden', message: 'Missing permission' }, 403],
 		[
 			401,
 			{
@@ -299,7 +299,12 @@ test('names the permission a key lacks, also when the answer is a 401', async ()
 		// The token is good, so nobody signs in again.
 		expect(urls()).toHaveLength(2);
 	}
-	serve(() => Response.json({}, { status: 403 }));
+	// Without a word about permissions a 403 is only a hint.
+	serve(() => new Response('blocked', { status: 403 }));
+	await expect(connect().balances.list({})).rejects.toThrow(
+		'look whether the API key has the permission financial',
+	);
+	serve(() => Response.json({ error: 'insufficient_scope' }, { status: 403 }));
 	await expect(connect().sales.refund({ id, pixKey: 'k' })).rejects.toThrow(
 		'sales_refund',
 	);

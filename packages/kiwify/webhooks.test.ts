@@ -24,6 +24,7 @@ const signed = (body: object, by = secret) => {
 		headers: { 'content-type': 'application/json' },
 	};
 };
+// `unknown`, because each event has a body of its own and only its name is read here.
 type Sent = { webhook_event_type: string } & Record<string, unknown>;
 // Every example of the event pages.
 const examples: Record<string, Sent> = JSON.parse(
@@ -307,7 +308,7 @@ describe('setup', () => {
 
 	test('says when the key lacks the permission', async () => {
 		for (const answer of [
-			[403, { error: 'forbidden' }],
+			[403, { error: 'forbidden', message: 'Missing permission: webhooks' }],
 			[401, { error: 'auth_error', message: 'Insufficient scope' }],
 			[400, { error: 'insufficient_scope' }],
 		] as [number, object][]) {
@@ -318,6 +319,23 @@ describe('setup', () => {
 				message: expect.stringContaining('lacks the webhooks permission'),
 			});
 		}
+	});
+
+	test('does not call a firewall a missing permission', async () => {
+		// In front of the request itself.
+		refuse = [403, { blocked: true }];
+		await expect(subscribe()).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 403,
+		});
+		// In front of the sign-in.
+		mock
+			.mockReset()
+			.mockImplementation(async () => new Response('blocked', { status: 403 }));
+		await expect(subscribe()).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 403,
+		});
 	});
 
 	test('removes every webhook at our address and no other', async () => {
