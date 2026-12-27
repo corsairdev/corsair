@@ -1,7 +1,90 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedInstagramRequest } from '../client';
+import {
+	InstagramAPIError,
+	makeAuthenticatedInstagramRequest,
+} from '../client';
 import type { InstagramEndpoints } from '../index';
 import type { InstagramEndpointOutputs } from './types';
+
+type Paging = InstagramEndpointOutputs['ListAccounts']['paging'];
+type SharedAccounts = {
+	data: { id: string; username?: string }[];
+	paging?: Paging;
+};
+type LinkedPages = {
+	data: {
+		id: string;
+		name?: string;
+		instagram_business_account?: { id: string; username?: string };
+	}[];
+	paging?: Paging;
+};
+
+/** Graph's code for a field or edge this kind of token doesn't have. */
+const NO_SUCH_FIELD = 100;
+
+export const listAccounts: InstagramEndpoints['ListAccounts'] = async (
+	ctx,
+	input,
+) => {
+	const page = { limit: input.limit, after: input.after };
+	// Only a Unified Login's token has this edge; Facebook Login's names the
+	// accounts through the Pages they are linked to.
+	const shared = await makeAuthenticatedInstagramRequest<SharedAccounts>(
+		'/me/assigned_instagram_accounts',
+		ctx,
+		{ method: 'GET', query: { fields: 'id,username', ...page } },
+	).catch((error: unknown) => {
+		if (error instanceof InstagramAPIError && error.code === NO_SUCH_FIELD) {
+			return null;
+		}
+		throw error;
+	});
+
+	let result: InstagramEndpointOutputs['ListAccounts'];
+	if (shared?.data.length) {
+		result = {
+			data: shared.data.map(({ id, username }) => ({ ig_id: id, username })),
+			paging: shared.paging,
+		};
+	} else {
+		const pages = await makeAuthenticatedInstagramRequest<LinkedPages>(
+			'/me/accounts',
+			ctx,
+			{
+				method: 'GET',
+				query: {
+					fields: 'id,name,instagram_business_account{id,username}',
+					...page,
+				},
+			},
+		);
+		result = {
+			data: pages.data.flatMap(({ id, name, instagram_business_account }) =>
+				instagram_business_account
+					? [
+							{
+								ig_id: instagram_business_account.id,
+								username: instagram_business_account.username,
+								page_id: id,
+								page_name: name,
+							},
+						]
+					: [],
+			),
+			paging: pages.paging,
+		};
+	}
+
+	await logEventFromContext(
+		ctx,
+		'instagram.profile.listAccounts',
+		{ ...input },
+		'completed',
+	);
+
+	return result;
+};
 
 export const get: InstagramEndpoints['GetInstagramUser'] = async (
 	ctx,

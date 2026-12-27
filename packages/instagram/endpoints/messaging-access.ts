@@ -1,0 +1,43 @@
+import { GetFacebookPages } from './meta-data-endpoints';
+
+type GetToken = (userToken?: string) => Promise<string>;
+
+/**
+ * The linked Page's own token, which Facebook Login needs for messaging.
+ * Undefined with no Page: a Unified Login's token works as it is.
+ */
+export function pageToken(
+	ctx: { key: string },
+	pageId: string | undefined,
+): GetToken | undefined {
+	if (!pageId) return undefined;
+	return async (userToken) => {
+		const page = await GetFacebookPages(
+			userToken ?? ctx.key,
+			'access_token',
+			pageId,
+		);
+		if (!page.access_token) {
+			throw new Error(`No page access token found for page`);
+		}
+		return page.access_token;
+	};
+}
+
+/** The account a messaging call acts for: `me` is the Page its token belongs to. */
+export function messagingAccess(
+	ctx: { key: string },
+	input: { page_id?: string; ig_id?: string },
+): { node: string; owner: string; getToken?: GetToken } {
+	const owner = input.page_id ?? input.ig_id;
+	if (!owner || (input.page_id && input.ig_id)) {
+		throw new Error(
+			'Pass either page_id or ig_id. profile.listAccounts returns a page_id for an account linked to a Facebook Page: pass that. With no page_id, pass its ig_id.',
+		);
+	}
+	return {
+		node: input.page_id ? 'me' : owner,
+		owner,
+		getToken: pageToken(ctx, input.page_id),
+	};
+}

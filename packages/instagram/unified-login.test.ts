@@ -1,0 +1,218 @@
+import * as client from './client';
+import * as Conversations from './endpoints/conversations';
+import * as Messages from './endpoints/messages';
+import * as Messenger from './endpoints/messenger-profile';
+import { listAccounts } from './endpoints/profile';
+import { InstagramEndpointInputSchemas } from './endpoints/types';
+import { instagram } from './index';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn(),
+}));
+
+const ctx = { key: 'EAAsystem', db: {} } as never;
+const api = jest.spyOn(client, 'makeAuthenticatedInstagramRequest');
+const pages = jest.spyOn(globalThis, 'fetch');
+
+beforeEach(() => {
+	api.mockReset().mockResolvedValue({ data: [] } as never);
+	pages.mockReset();
+});
+afterAll(() => jest.restoreAllMocks());
+
+const IG = '17841400000000001';
+
+describe('messaging an account with no Facebook Page', () => {
+	const calls: [string, () => Promise<unknown>, string][] = [
+		[
+			'conversations.list',
+			() => Conversations.list(ctx, { ig_id: IG }),
+			`${IG}/conversations`,
+		],
+		[
+			'messages.send',
+			() =>
+				Messages.send(ctx, {
+					ig_id: IG,
+					recipient: '99',
+					message: { text: 'hi' },
+				}),
+			`/${IG}/messages`,
+		],
+		[
+			'messages.markSeen',
+			() => Messages.markSeen(ctx, { ig_id: IG, recipient_id: '99' }),
+			`/${IG}/messages`,
+		],
+		[
+			'messages.sendImage',
+			() =>
+				Messages.sendImage(ctx, {
+					ig_id: IG,
+					recipient_id: '99',
+					image_url: 'https://example.com/a.jpg',
+				}),
+			`/${IG}/messages`,
+		],
+		[
+			'messenger.getProfile',
+			() => Messenger.getProfile(ctx, { ig_id: IG }),
+			`/${IG}/messenger_profile`,
+		],
+		[
+			'messenger.updateProfile',
+			() => Messenger.updateProfile(ctx, { ig_id: IG }),
+			`/${IG}/messenger_profile`,
+		],
+		[
+			'messenger.deleteProfile',
+			() => Messenger.deleteProfile(ctx, { ig_id: IG }),
+			`/${IG}/messenger_profile`,
+		],
+		[
+			'conversations.get',
+			() => Conversations.get(ctx, { conversation_id: 'c1' }),
+			'/c1/messages',
+		],
+		[
+			'conversations.getConversation',
+			() => Conversations.getConversation(ctx, { conversation_id: 'c1' }),
+			'/c1',
+		],
+		[
+			'messages.get',
+			() => Messages.get(ctx, { message_id: 'm1', q: 'id' }),
+			'/m1',
+		],
+	];
+
+	it.each(calls)(
+		'%s names the account and asks for no Page token',
+		async (_name, run, path) => {
+			await run();
+			expect(api).toHaveBeenCalledTimes(1);
+			expect(api.mock.calls[0]?.[0]).toBe(path);
+			// No Page-token lookup: the connection's own token is used.
+			expect(api.mock.calls[0]?.[3]).toBeUndefined();
+			expect(pages).not.toHaveBeenCalled();
+		},
+	);
+
+	it('refuses a call that names no account, or both, before anything is sent', async () => {
+		const send = { recipient: '99', message: { text: 'hi' } };
+		await expect(Messages.send(ctx, send)).rejects.toThrow(
+			/either page_id or ig_id/,
+		);
+		await expect(
+			Messages.send(ctx, { ...send, page_id: 'p1', ig_id: IG }),
+		).rejects.toThrow(/either page_id or ig_id/);
+		await expect(Conversations.list(ctx, {})).rejects.toThrow(
+			/profile\.listAccounts/,
+		);
+		expect(api).not.toHaveBeenCalled();
+	});
+
+	it('still takes a Page ID on every messaging input', () => {
+		for (const name of [
+			'GetInstagramConversations',
+			'MarkSeen',
+			'SendImage',
+			'GetMessengerProfile',
+		] as const) {
+			const shape = InstagramEndpointInputSchemas[name].shape;
+			expect(shape.page_id.safeParse('p1').success).toBe(true);
+			expect(shape.ig_id.safeParse(IG).success).toBe(true);
+		}
+	});
+});
+
+describe('profile.listAccounts', () => {
+	const linked = {
+		data: [
+			{
+				id: 'p1',
+				name: 'Shop',
+				instagram_business_account: { id: IG, username: 'shop' },
+			},
+			{ id: 'p2', name: 'No Instagram' },
+		],
+	};
+	const viaPage = [
+		{ ig_id: IG, username: 'shop', page_id: 'p1', page_name: 'Shop' },
+	];
+
+	it('returns the accounts a Unified Login shared, with no page_id', async () => {
+		api.mockResolvedValueOnce({ data: [{ id: IG, username: 'shop' }] });
+		await expect(listAccounts(ctx, { limit: 5 })).resolves.toEqual({
+			data: [{ ig_id: IG, username: 'shop' }],
+			paging: undefined,
+		});
+		expect(api.mock.calls[0]?.[0]).toBe('/me/assigned_instagram_accounts');
+		expect(api.mock.calls[0]?.[2]?.query).toMatchObject({ limit: 5 });
+		expect(api).toHaveBeenCalledTimes(1);
+	});
+
+	// Meta's real answer to a Facebook Login token (checked 2026-12-27).
+	it('reads the linked Pages when that list is empty', async () => {
+		api.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce(linked);
+		expect((await listAccounts(ctx, {})).data).toEqual(viaPage);
+		expect(api.mock.calls[1]?.[0]).toBe('/me/accounts');
+	});
+
+	it('reads the linked Pages when Meta knows no such field', async () => {
+		api
+			.mockRejectedValueOnce(new client.InstagramAPIError('no field', 100))
+			.mockResolvedValueOnce(linked);
+		expect((await listAccounts(ctx, {})).data).toEqual(viaPage);
+	});
+
+	it('passes on an expired token instead of asking again', async () => {
+		api.mockRejectedValueOnce(new client.InstagramAPIError('expired', 190));
+		await expect(listAccounts(ctx, {})).rejects.toThrow('expired');
+		expect(api).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('configurationId, for a self-hosted Meta app', () => {
+	it('signs in with the configuration and asks for no scope', () => {
+		expect(instagram({ configurationId: '1234567' }).oauthConfig).toMatchObject(
+			{
+				authUrl: 'https://www.facebook.com/v25.0/dialog/oauth',
+				scopes: [],
+				authParams: {
+					config_id: '1234567',
+					override_default_response_type: 'true',
+					prompt: 'login',
+				},
+			},
+		);
+	});
+
+	it('keeps Facebook Login scopes without one', () => {
+		const { oauthConfig } = instagram();
+		expect(oauthConfig?.authParams).toBeUndefined();
+		expect(oauthConfig?.scopes).toContain('pages_show_list');
+	});
+
+	it('uses a token that never expires as it is', async () => {
+		const context = {
+			authType: 'oauth_2',
+			keys: {
+				get_access_token: async () => 'EAAnever',
+				get_expires_at: async () => null,
+				get_integration_credentials: async () => ({
+					client_id: 'app-id',
+					client_secret: 'secret',
+				}),
+			},
+		} as never;
+		await expect(
+			instagram({ configurationId: '1234567' }).keyBuilder?.(
+				context,
+				'endpoint',
+			),
+		).resolves.toBe('EAAnever');
+		expect(pages).not.toHaveBeenCalled();
+	});
+});
