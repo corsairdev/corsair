@@ -27,7 +27,7 @@ export const create: ResendEndpoints['contactsCreate'] = async (ctx, input) => {
 			// contact before upserting so the persisted row has email/etc.
 			const fetched = await makeResendRequest<
 				ResendEndpointOutputs['contactsGet']
-			>(`contacts/${response.id}`, ctx, { method: 'GET' });
+			>(`contacts/${response.id}`, ctx, { method: 'GET', readBack: true });
 			await ctx.db?.contacts.upsertByEntityId(response.id, {
 				id: fetched.id,
 				email: fetched.email,
@@ -131,7 +131,7 @@ export const update: ResendEndpoints['contactsUpdate'] = async (ctx, input) => {
 			// updated email/name fields.
 			const fetched = await makeResendRequest<
 				ResendEndpointOutputs['contactsGet']
-			>(`contacts/${response.id}`, ctx, { method: 'GET' });
+			>(`contacts/${response.id}`, ctx, { method: 'GET', readBack: true });
 			await ctx.db?.contacts.upsertByEntityId(response.id, {
 				id: fetched.id,
 				email: fetched.email,

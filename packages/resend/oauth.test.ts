@@ -240,6 +240,21 @@ describe.each(MODES)('%s', (authType) => {
 		]);
 	});
 
+	it('renews for the read that follows a contact write, without repeating the write', async () => {
+		const { api } = await signIn(authType);
+		const calls = wire(renewals(), ({ method, token }) =>
+			method === 'POST' || token === 'Bearer access-1'
+				? Response.json({ object: 'contact', id: 'c1', email: 'a@example.com' })
+				: refused(),
+		);
+		await api.contacts.create({ email: 'a@example.com' });
+		expect(calls.map((call) => [call.method, call.token])).toEqual([
+			['POST', 'Bearer first'],
+			['GET', 'Bearer first'],
+			['GET', 'Bearer access-1'],
+		]);
+	});
+
 	it.each([
 		[401, 2],
 		[403, 1],

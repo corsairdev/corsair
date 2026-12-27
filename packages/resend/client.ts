@@ -90,12 +90,13 @@ export type ResendCaller = {
 /**
  * Sends a write, and once more with a renewed token when Resend refuses the
  * sign-in. Resend checks the token first, so a 401 means nothing ran. Core
- * renews and repeats reads. The new token stays on the caller for the requests
+ * renews and repeats an operation that reads, so a read is repeated here only
+ * when it follows a write in the same operation. The new token stays on the caller for the requests
  * that follow in the same operation.
  */
 async function sendAs<T>(
 	caller: ResendCaller,
-	method: ApiRequestOptions['method'],
+	renews: boolean,
 	send: (key: string) => Promise<T>,
 ): Promise<T> {
 	try {
@@ -104,7 +105,7 @@ async function sendAs<T>(
 		const refused =
 			(error instanceof ApiError || error instanceof ResendAPIError) &&
 			error.status === 401;
-		if (!refused || method === 'GET' || !caller._refreshAuth) throw error;
+		if (!refused || !renews || !caller._refreshAuth) throw error;
 		caller.key = await caller._refreshAuth();
 		return send(caller.key);
 	}
@@ -114,6 +115,8 @@ type ResendRequestInit = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 	body?: unknown;
 	query?: Record<string, string | number | boolean | undefined>;
+	/** A read that follows a write in the same operation. */
+	readBack?: boolean;
 };
 
 export function makeResendRequest<T>(
@@ -123,7 +126,7 @@ export function makeResendRequest<T>(
 ): Promise<T> {
 	return sendAs(
 		typeof caller === 'string' ? { key: caller } : caller,
-		options.method ?? 'GET',
+		(options.method ?? 'GET') !== 'GET' || options.readBack === true,
 		(key) => sendJson<T>(endpoint, key, options),
 	);
 }
@@ -191,7 +194,7 @@ export function sendResendRequest<T>(
 	caller: ResendCaller,
 	options: ApiRequestOptions,
 ): Promise<T> {
-	return sendAs(caller, options.method, (key) => {
+	return sendAs(caller, options.method !== 'GET', (key) => {
 		const config: OpenAPIConfig = {
 			BASE: RESEND_API_BASE,
 			VERSION: '1.0.0',
