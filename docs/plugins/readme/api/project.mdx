@@ -1,0 +1,161 @@
+---
+title: "ReadMe API: Project"
+sidebarTitle: "Project"
+description: "ReadMe API reference for Project: 2 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`project.get`
+
+Read the settings of the project: name, address, look, privacy, AI, redirects. Keys and secrets of connected services are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.project.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `access` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  subdomain?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`project.update`
+
+Change settings of the whole project, for all versions at once. Settings you leave out stay. Send redirects as a whole list, from project.get. privacy.view admin closes the docs to everybody outside the project, public opens them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.project.update({
+	body: { description: 'How to use Acme' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_crawlers?: enabled | disabled,
+  appearance?: {
+    brand?: {
+      primary_color?: string,
+      primary_color_dark?: string,
+      link_color?: string,
+      link_color_dark?: string,
+      theme?: system | light | dark
+    },
+    table_of_contents?: enabled | disabled,
+    print_button?: enabled | disabled
+  },
+  canonical_url?: string | null,
+  default_version?: {
+    name: string
+  },
+  description?: string | null,
+  health_check?: {
+    provider?: manual | statuspage | none,
+    settings?: {
+      manual?: {
+        status?: up | down,
+        url?: string | null
+      },
+      statuspage?: {
+        id?: number | string | null
+      }
+    }
+  },
+  hide_unchanged_branches?: boolean,
+  homepage_url?: string | null,
+  name?: string,
+  pages?: {
+    not_found?: string | null,
+    not_found_suggestions?: {
+      show_logo?: boolean,
+      suggested_links?: boolean
+    },
+    default_visibility?: public | anyone_with_link
+  },
+  privacy?: {
+    branches?: disabled | enabled,
+    openapi?: public | admin,
+    view?: public | admin
+  },
+  redirects?: {
+    from: string,
+    to: string
+  }[],
+  seo?: {
+    overwrite_title_tag?: enabled | disabled
+  },
+  sitemap?: enabled | disabled,
+  llms_txt?: enabled | disabled,
+  suggested_edits?: enabled | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `access` | `JsonValue` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  subdomain?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

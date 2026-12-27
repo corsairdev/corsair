@@ -1,0 +1,478 @@
+---
+title: "ReadMe API: Changelogs"
+sidebarTitle: "Changelogs"
+description: "ReadMe API reference for Changelogs: 5 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`changelogs.create`
+
+Write a changelog entry. It has no branches: with privacy.view public, readers see it at once. Without it only people with the link do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.changelogs.create({
+	body: {
+		title: 'Faster search',
+		type: 'improved',
+		content: { body: 'Search is twice as fast.' },
+		privacy: { view: 'anyone_with_link' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_crawlers?: enabled | disabled,
+  author?: {
+    id?: number | string | null
+  },
+  content?: {
+    body?: string | null
+  },
+  created_at?: string,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri: string | null
+    },
+    keywords?: string | null,
+    title?: string | null
+  },
+  privacy?: {
+    view?: public | anyone_with_link
+  },
+  slug?: string,
+  title: string,
+  i18n?: {
+    lang?: en | ar | cs | de | es | fr | id | it | ja | ko | nl | pl | pt | ru | sw | tr | vi | zh | zh-Hant
+  },
+  type?: none | added | fixed | improved | deprecated | removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_crawlers?: string | null,
+  author?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  content?: {
+    body?: string | null,
+    html?: string | null
+  } | null,
+  created_at?: string | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  i18n?: {
+    lang?: string | null
+  } | null,
+  type?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`changelogs.delete`
+
+Delete a changelog entry. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.changelogs.delete({ identifier: '65b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `number \| string` | Yes | The ID or the slug. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`changelogs.get`
+
+Read one changelog entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.changelogs.get({ identifier: '65b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `number \| string` | Yes | The ID or the slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_crawlers?: string | null,
+  author?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  content?: {
+    body?: string | null,
+    html?: string | null
+  } | null,
+  created_at?: string | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  i18n?: {
+    lang?: string | null
+  } | null,
+  type?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changelogs.list`
+
+List the changelog entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.changelogs.list({ page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Used to specify further pages (starts at 1). The default is 1. |
+| `per_page` | `number` | No | Number of items to include in pagination (up to 100, defaults to 10). |
+| `visibility` | `public \| anyone_with_link \| all` | No | The visibility setting (`privacy.view`) for the changelog entries you wish to retrieve. Defaults to `all`. |
+| `include_custom_blocks` | `boolean` | No | Return `custom_blocks` alongside the entries: every custom block this page of entries references. Off by default so callers that only want the entries pay nothing for it. Has no effect on projects whose changelogs are not in git. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `custom_blocks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  allow_crawlers?: string | null,
+  author?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  content?: {
+    body?: string | null,
+    html?: string | null
+  } | null,
+  created_at?: string | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  i18n?: {
+    lang?: string | null
+  } | null,
+  type?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_blocks full type">
+
+```text
+{
+  name?: string | null,
+  source?: string | null,
+  type?: string | null,
+  project?: string | null,
+  links?: {
+    project?: string | null
+  } | null,
+  tag?: string | null,
+  updated_at?: string | null,
+  usage?: {
+    page_count?: number | string | null,
+    project_count?: number | string | null
+  } | null,
+  processing_status?: {
+    operation?: string | null,
+    source?: string | null,
+    status?: string | null,
+    has_older_translation?: boolean | null
+  } | null,
+  renderable?: {
+    status?: boolean | null,
+    error?: string | null,
+    message?: string | null
+  } | null,
+  uri?: string | null,
+  branch?: {
+    uri?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`changelogs.update`
+
+Change a changelog entry. It has no branches, so readers see a change to a public entry at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.changelogs.update({
+	identifier: '65b0c1d2e3f4a5b6c7d8e9f0',
+	body: { title: 'Much faster search' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `number \| string` | Yes | The ID or the slug. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_crawlers?: enabled | disabled,
+  author?: {
+    id?: number | string | null
+  },
+  content?: {
+    body?: string | null
+  },
+  created_at?: string,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri: string | null
+    },
+    keywords?: string | null,
+    title?: string | null
+  },
+  privacy?: {
+    view?: public | anyone_with_link
+  },
+  slug?: string,
+  title?: string,
+  i18n?: {
+    lang?: en | ar | cs | de | es | fr | id | it | ja | ko | nl | pl | pt | ru | sw | tr | vi | zh | zh-Hant
+  },
+  type?: none | added | fixed | improved | deprecated | removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_crawlers?: string | null,
+  author?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  content?: {
+    body?: string | null,
+    html?: string | null
+  } | null,
+  created_at?: string | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  i18n?: {
+    lang?: string | null
+  } | null,
+  type?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,466 @@
+displayName: ReadMe
+domain: readme.com
+description: 'Read, write and organize developer docs in ReadMe: guides, API reference, recipes, changelogs, branches, search and reader metrics.'
+category: docs
+docsUrl: https://docs.readme.com/main/reference/intro-to-the-readme-api
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://dash.readme.com/
+    label: Open ReadMe
+    steps: Open your project, then Settings and API Keys, and create a key. Choose the read-only scope if agents should only look, editor to write docs, and admin to change
+      project settings.
+    guide:
+      url: https://docs.readme.com/main/reference/authentication
+      label: How API keys work
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: rdme_...
+  check:
+    op: project.get
+    args: {}
+overviewNote: '**One key, one project.** A key belongs to the project where you made it, under Settings, then API Keys. Give it the scope that fits: read-only, editor or admin.
+
+
+  **Work on a branch.** `stable` is what your readers see. Create a branch such as `2.0_new-guide` with `branches.create`, write there, and let somebody review and merge it
+  in ReadMe. The API has no merge. Changelogs, the glossary, images, fonts and project settings have no branches, so they change for everybody at once.
+
+
+  **Find before you change.** `search.query` finds a page by its words. `categories.list` and `categories.listPages` show the whole sidebar. A page needs the `uri` of its category,
+  such as `/branches/2.0/categories/guides/Setup`.
+
+
+  **ReadMe Refactored.** Most operations need a project that has moved to ReadMe Refactored. Older projects answer them with an error.
+
+
+  **API definitions** upload as a file or from an address. ReadMe works on them in the background: look at `upload.status` with `apiDefinitions.get`.
+
+
+  The `metrics` operations are part of the Enterprise plan. They show who read what, with email addresses.
+
+
+  API keys, the login secret and the keys of connected services are never shown.'
+examples:
+  write:
+    path: pages.update
+    title: Change a page
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      slug: getting-started
+      body:
+        content:
+          body: '# Hello again'
+  read:
+    path: search.query
+    title: Search the docs for words
+    args:
+      query: rate limit
+      page: 1
+      per_page: 10
+apiExamples:
+  search.query:
+    args:
+      query: rate limit
+      page: 1
+      per_page: 10
+  pages.update:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      slug: getting-started
+      body:
+        content:
+          body: '# Hello again'
+  pages.get:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      slug: getting-started
+  pages.create:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      body:
+        title: Getting started
+        category:
+          uri: /branches/2.0_new-guide/categories/guides/Setup
+        content:
+          body: '# Hello'
+        privacy:
+          view: anyone_with_link
+  pages.delete:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      slug: getting-started
+  pages.listCustomBlocks:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      slug: getting-started
+  categories.list:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+  categories.get:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      title: Setup
+  categories.listPages:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      title: Setup
+  categories.create:
+    args:
+      branch: 2.0_new-guide
+      body:
+        title: Setup
+        section: guide
+  categories.update:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      title: Setup
+      body:
+        position: 0
+  categories.delete:
+    args:
+      branch: 2.0_new-guide
+      section: guides
+      title: Setup
+  branches.list:
+    args:
+      prefix: v2.0
+      page: 1
+      per_page: 20
+  branches.get:
+    args:
+      branch: 2.0_new-guide
+  branches.create:
+    args:
+      body:
+        name: 2.0_new-guide
+  branches.update:
+    args:
+      branch: 2.0_new-guide
+      body:
+        name: 2.0_newer-guide
+  branches.delete:
+    args:
+      branch: 2.0_new-guide
+  apiDefinitions.list:
+    args:
+      branch: 2.0_new-guide
+  apiDefinitions.get:
+    args:
+      branch: 2.0_new-guide
+      filename: petstore.json
+  apiDefinitions.create:
+    args:
+      branch: 2.0_new-guide
+      body:
+        schema:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  apiDefinitions.update:
+    args:
+      branch: 2.0_new-guide
+      filename: petstore.json
+      body:
+        schema:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  apiDefinitions.delete:
+    args:
+      branch: 2.0_new-guide
+      filename: petstore.json
+  apiDefinitions.validate:
+    args:
+      body:
+        schema:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  recipes.list:
+    args:
+      branch: 2.0_new-guide
+  recipes.get:
+    args:
+      branch: 2.0_new-guide
+      slug: getting-started
+  recipes.create:
+    args:
+      branch: 2.0_new-guide
+      body:
+        title: Send a message
+        description: The first call
+        content:
+          steps:
+          - title: Sign in
+            body: Use your key.
+            line_numbers:
+            - 1-2
+          snippet:
+            code_options:
+            - code: print(1)
+              language: python
+              name: main.py
+        privacy:
+          view: anyone_with_link
+  recipes.update:
+    args:
+      branch: 2.0_new-guide
+      slug: getting-started
+      body:
+        title: Send a first message
+  recipes.delete:
+    args:
+      branch: 2.0_new-guide
+      slug: getting-started
+  customPages.list:
+    args:
+      branch: 2.0_new-guide
+  customPages.get:
+    args:
+      branch: 2.0_new-guide
+      slug: getting-started
+  customPages.create:
+    args:
+      branch: 2.0_new-guide
+      body:
+        title: Changelog archive
+        content:
+          body: '# Archive'
+          type: markdown
+        privacy:
+          view: anyone_with_link
+  customPages.update:
+    args:
+      branch: 2.0_new-guide
+      slug: getting-started
+      body:
+        title: Older changes
+  customPages.delete:
+    args:
+      branch: 2.0_new-guide
+      slug: getting-started
+  customBlocks.list:
+    args:
+      branch: 2.0_new-guide
+      page: 1
+      per_page: 20
+  customBlocks.get:
+    args:
+      branch: 2.0_new-guide
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  customBlocks.create:
+    args:
+      branch: 2.0_new-guide
+      body:
+        name: SupportNote
+        source: Ask us in the forum.
+        type: content
+  customBlocks.update:
+    args:
+      branch: 2.0_new-guide
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+      body:
+        source: Ask us by email.
+  customBlocks.delete:
+    args:
+      branch: 2.0_new-guide
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  customBlocks.listPages:
+    args:
+      branch: 2.0_new-guide
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+      page: 1
+      per_page: 10
+  customBlocks.startScan:
+    args:
+      branch: 2.0_new-guide
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  customBlocks.getScan:
+    args:
+      branch: 2.0_new-guide
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+      page: 1
+      per_page: 10
+  changelogs.list:
+    args:
+      page: 1
+      per_page: 10
+  changelogs.get:
+    args:
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  changelogs.create:
+    args:
+      body:
+        title: Faster search
+        type: improved
+        content:
+          body: Search is twice as fast.
+        privacy:
+          view: anyone_with_link
+  changelogs.update:
+    args:
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+      body:
+        title: Much faster search
+  changelogs.delete:
+    args:
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  images.list:
+    args:
+      page: 1
+      per_page: 10
+  images.get:
+    args:
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  images.upload:
+    args:
+      body:
+        file:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  fonts.upload:
+    args:
+      slot: heading
+      body:
+        file:
+          base64: aGVsbG8=
+          filename: example.csv
+          contentType: text/csv
+  glossary.update:
+    args:
+      body:
+        terms:
+        - term: Webhook
+          definition: A call your server gets.
+  glossary.replace:
+    args:
+      body:
+        terms:
+        - term: Webhook
+          definition: A call your server gets.
+  project.update:
+    args:
+      body:
+        description: How to use Acme
+  apiKeys.list:
+    args:
+      subdomain: acme
+      page: 1
+      per_page: 10
+  apiKeys.get:
+    args:
+      subdomain: acme
+      api_key_id: 65b0c1d2e3f4a5b6c7d8e9f0
+  apiKeys.rename:
+    args:
+      subdomain: acme
+      api_key_id: example-api-key-id
+      body:
+        label: Build server
+  apiKeys.delete:
+    args:
+      subdomain: acme
+      api_key_id: example-api-key-id
+  discussions.get:
+    args:
+      identifier: 65b0c1d2e3f4a5b6c7d8e9f0
+  search.suggestPages:
+    args:
+      pathname: /docs/geting-started
+  askAi.ask:
+    args:
+      body:
+        question: How do I sign in?
+  askAi.startExport:
+    args:
+      body:
+        range_start: '2027-01-01'
+        range_end: '2027-01-31'
+  askAi.getExport:
+    args:
+      id: exp_123
+  metrics.getTotalPageViews:
+    args:
+      rangeLength: 30
+  metrics.getUniquePageViews:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+  metrics.getPageViewChange:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+  metrics.listPageViewsOverTime:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+  metrics.listTopPages:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.listTopReaders:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.getPageReaders:
+    args:
+      path: /docs/getting-started
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.listSearches:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.listTopSearches:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.getSearchTerm:
+    args:
+      searchTerm: rate limit
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.getPageQuality:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+  metrics.listBestPages:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.listWorstPages:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.listPageComments:
+    args:
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0
+  metrics.getPageVotes:
+    args:
+      path: /docs/getting-started
+      rangeStart: '2027-01-01'
+      rangeEnd: '2027-01-31'
+      page: 0

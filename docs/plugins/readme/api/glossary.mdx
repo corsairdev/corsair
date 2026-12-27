@@ -1,0 +1,193 @@
+---
+title: "ReadMe API: Glossary"
+sidebarTitle: "Glossary"
+description: "ReadMe API reference for Glossary: 3 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`glossary.get`
+
+Read the glossary. include_group true adds the terms of the Enterprise group.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.glossary.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_group` | `boolean` | No | Include glossary terms inherited from the project's Enterprise group in a separate `group_terms` list. Only applicable to projects within an Enterprise group. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  terms?: {
+    term?: string | null,
+    definition?: JsonValue | null
+  }[] | null,
+  group_terms?: {
+    term?: string | null,
+    definition?: JsonValue | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`glossary.replace`
+
+Replace the whole glossary. Terms you leave out are deleted, and an empty list deletes all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.glossary.replace({
+	body: {
+		terms: [{ term: 'Webhook', definition: 'A call your server gets.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  terms: {
+    term: string,
+    definition: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  terms?: {
+    term?: string | null,
+    definition?: JsonValue | null
+  }[] | null,
+  changes?: {
+    added?: number | string | null,
+    updated?: number | string | null,
+    removed?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`glossary.update`
+
+Add terms to the glossary or change them. Terms you leave out stay. Readers see it at once in all versions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.glossary.update({
+	body: {
+		terms: [{ term: 'Webhook', definition: 'A call your server gets.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  terms: {
+    term: string,
+    definition: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  terms?: {
+    term?: string | null,
+    definition?: JsonValue | null
+  }[] | null,
+  changes?: {
+    added?: number | string | null,
+    updated?: number | string | null,
+    removed?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

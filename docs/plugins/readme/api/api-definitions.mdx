@@ -1,0 +1,350 @@
+---
+title: "ReadMe API: Api Definitions"
+sidebarTitle: "Api Definitions"
+description: "ReadMe API reference for Api Definitions: 6 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiDefinitions.create`
+
+Upload an API definition. ReadMe makes the reference pages from it, one for each endpoint. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.apiDefinitions.create({
+	branch: '2.0_new-guide',
+	body: {
+		schema: { base64: 'aGVsbG8=', filename: 'example.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schema?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload?: {
+    status?: string | null
+  } | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiDefinitions.delete`
+
+Delete an API definition from the reference. On stable or another public version, readers see it at once. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.apiDefinitions.delete({ branch: '2.0_new-guide', filename: 'petstore.json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `filename` | `string` | Yes | The filename of the API definition to retrieve. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`apiDefinitions.get`
+
+Read one API definition with its whole content.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.apiDefinitions.get({ branch: '2.0_new-guide', filename: 'petstore.json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `filename` | `string` | Yes | The filename of the API definition to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  filename?: string | null,
+  legacy_id?: number | string | null,
+  source?: {
+    current?: string | null,
+    original?: string | null,
+    sync_url?: string | null
+  } | null,
+  status_url?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  upload?: {
+    status?: string | null,
+    reason?: string | null,
+    warnings?: string | null
+  } | null,
+  uri?: string | null,
+  schema?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiDefinitions.list`
+
+List the API definitions (OpenAPI, Swagger, Postman) behind the API reference. upload.status tells whether the last upload worked.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.apiDefinitions.list({ branch: '2.0_new-guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  filename?: string | null,
+  legacy_id?: number | string | null,
+  source?: {
+    current?: string | null,
+    original?: string | null,
+    sync_url?: string | null
+  } | null,
+  status_url?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  upload?: {
+    status?: string | null,
+    reason?: string | null,
+    warnings?: string | null
+  } | null,
+  uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiDefinitions.update`
+
+Replace an API definition. The reference pages change with it, and endpoints that are gone from the file go too. On stable or another public version, readers see it at once. It works in the background: apiDefinitions.get shows upload.status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.apiDefinitions.update({
+	branch: '2.0_new-guide',
+	filename: 'petstore.json',
+	body: {
+		schema: { base64: 'aGVsbG8=', filename: 'example.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `filename` | `string` | Yes | The filename of the API definition to retrieve. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schema?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload?: {
+    status?: string | null
+  } | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`apiDefinitions.validate`
+
+Check an API definition before you upload it. Nothing is saved. A definition with a fault is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.apiDefinitions.validate({
+	body: {
+		schema: { base64: 'aGVsbG8=', filename: 'example.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schema?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
