@@ -3690,7 +3690,7 @@ export const cventEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				"Filter, such as id eq 'd94aff58-175d-41a5-9612-64e71202f8c3' and 'type eq 'event.external' and name ne 'social.media' and created ge '2021-03-15T09:33:13.750Z' and lastModified le '2021-03-15T09:33:13.750Z'. Fields: id, name, type, created, lastModified.",
+				"Filter, such as id eq 'd94aff58-175d-41a5-9612-64e71202f8c3' and type eq 'event.external' and name ne 'social.media' and created ge '2021-03-15T09:33:13.750Z' and lastModified le '2021-03-15T09:33:13.750Z'. Fields: id, name, type, created, lastModified.",
 			),
 	}),
 	'attendees.get': z.strictObject({
@@ -8240,7 +8240,7 @@ export const cventEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request. Null if no match filter is provided.',
+				'Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request.',
 			),
 	}),
 	'sessions.listAttendance': z.strictObject({
@@ -8778,7 +8778,7 @@ export const cventEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request. Null if no match filter is provided.',
+				'Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request.',
 			),
 	}),
 	'speakers.update': z.strictObject({
@@ -8883,7 +8883,7 @@ export const cventEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request. Null if no match filter is provided.',
+				'Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request.',
 			),
 	}),
 	'speakers.delete': z.strictObject({ speakerId: segment }),
@@ -9753,8 +9753,8 @@ export const cventEndpointOutputSchemas = {
 		createdBy: text.nullish(),
 		lastModified: text.nullish(),
 		lastModifiedBy: text.nullish(),
-		requestId: text.nullish(),
-		status: text,
+		requestId: text,
+		status: text.nullish(),
 		description: text.nullish(),
 		event: eventJson1Reply.nullish(),
 		email: emailJsonReply.nullish(),

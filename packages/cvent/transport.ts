@@ -114,7 +114,8 @@ const isRecord = (data: unknown) =>
 function refused(route: Route, data: unknown) {
 	const { error, errors, success, ok, status } = Object(data);
 	return (
-		success === false ||
+		// Read on its own, a payment that failed says so beside its id. That is the answer.
+		(success === false && !(route.riskLevel === 'read' && isRecord(data))) ||
 		ok === false ||
 		// Beside an id, or in a read, the status is that of the record: a task can be saved as "Failed".
 		(route.riskLevel !== 'read' &&

@@ -4,6 +4,7 @@ import type { Credentials } from './signin';
 import { forget, host, tokenFor } from './signin';
 import type { Problem } from './transport';
 import { run } from './transport';
+import { USED_UP } from './used-up';
 
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
@@ -18,7 +19,7 @@ function problem(status: number, body: unknown): Problem {
 			status === 403
 				? 'the application lacks the scope for this, or the account does not have this part of Cvent'
 				: status === 429 && /limit exceeded/i.test(message)
-					? 'the calls of today are used up. They start again at midnight UTC'
+					? USED_UP
 					: undefined,
 	};
 }
@@ -78,14 +79,25 @@ const HIDDEN = new Set([
 	'webLinks',
 ]);
 
+/** The same fields by the names people read, as the history of a contact gives them. */
+const HIDDEN_LABEL =
+	/social\s*security|\bssn\b|passport|national\s*id|redress|web\s*links?/i;
+
 /** Leaves the fields above out, wherever a record stands in a reply. */
 // Replies have passed no schema yet, so anything can come in.
 function shown(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(shown);
 	if (typeof value !== 'object' || value === null) return value;
+	// A line of a history names the field and carries its values under names of their own.
+	const secret =
+		'updatedFieldName' in value &&
+		HIDDEN_LABEL.test(String(value.updatedFieldName));
 	return Object.fromEntries(
 		Object.entries(value).flatMap(([name, part]) =>
-			HIDDEN.has(name) ? [] : [[name, shown(part)]],
+			HIDDEN.has(name) ||
+			(secret && (name === 'oldValue' || name === 'newValue'))
+				? []
+				: [[name, shown(part)]],
 		),
 	);
 }

@@ -21,8 +21,9 @@ export function tokenStore(limit: number) {
 			const known = kept.get(key);
 			// A sign-in that is under way counts for every call that waits for it, however short its token lasts.
 			if (known) return (await known.token).value;
-			// The oldest makes room. Nothing waits between the look above and the new entry, so only one call signs in.
-			const [oldest] = kept.keys();
+			// The oldest token makes room. A sign-in under way stays, because other calls can be waiting for it.
+			// Nothing waits between the look above and the new entry, so only one call signs in.
+			const oldest = [...kept].find(([, { ready }]) => ready)?.[0];
 			if (oldest !== undefined && kept.size >= limit) kept.delete(oldest);
 			const next: SignIn = { token: signIn() };
 			kept.set(key, next);

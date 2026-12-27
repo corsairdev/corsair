@@ -373,3 +373,86 @@ test('gives back what happened to each one of many', async () => {
 		'Check the outcome before retrying.',
 	);
 });
+
+test('a used-up day is never tried again, however short the wait', async () => {
+	for (const [message, asked] of [
+		['Limit Exceeded', 1],
+		['Too Many Requests', 4],
+	] as const) {
+		serve(() =>
+			Response.json(
+				{ code: 429, message },
+				{ status: 429, headers: { 'Retry-After': '0' } },
+			),
+		);
+		mock.mockClear();
+		await expect(connect().events.get({ eventId: 'e1' })).rejects.toThrow(
+			'429',
+		);
+		expect(
+			mock.mock.calls.filter(([address]) =>
+				String(address).endsWith('/events/e1'),
+			),
+		).toHaveLength(asked);
+	}
+});
+
+test('a payment that failed is an answer, a bare refusal is not', async () => {
+	const payment = { id: 'payment-1', success: false };
+	serve(() => Response.json(payment));
+	await expect(
+		connect().transactions.get({ transactionId: 'payment-1' }),
+	).resolves.toEqual(payment);
+	serve(() => Response.json({ success: false }));
+	await expect(
+		connect().transactions.get({ transactionId: 'payment-1' }),
+	).rejects.toThrow('reports an error');
+});
+
+test('the history of a contact hides the values of hidden fields', async () => {
+	const line = (updatedFieldName: string) => ({
+		updatedFieldName,
+		oldValue: '111-22-3333',
+		newValue: '999',
+	});
+	serve(() =>
+		Response.json({
+			paging: { limit: 5 },
+			data: [
+				line('Last Name'),
+				line('Social Security Number'),
+				line('passportNumber'),
+				line('National ID Number'),
+			],
+		}),
+	);
+	await expect(
+		connect().contacts.getHistory({ contactId: 'c1' }),
+	).resolves.toMatchObject({
+		data: [
+			line('Last Name'),
+			{ updatedFieldName: 'Social Security Number' },
+			{ updatedFieldName: 'passportNumber' },
+			{ updatedFieldName: 'National ID Number' },
+		],
+	});
+	const found = await connect().contacts.getHistory({ contactId: 'c1' });
+	expect(JSON.stringify(found).match(/111-22-3333/g)).toHaveLength(1);
+});
+
+test('an email that was asked for has an id to follow it by', async () => {
+	serve(() => Response.json({ status: 'IN-PROGRESS' }));
+	await expect(
+		connect().emails.send({
+			event: { id: 'e1' },
+			email: { id: 'm1' },
+			attendees: ['a1'],
+			resendToPreviousRecipients: false,
+		}),
+	).rejects.toThrow('Check the outcome before retrying.');
+	expect(
+		mock.mock.calls.some(([address]) =>
+			String(address).endsWith('/ea/events/emails'),
+		),
+	).toBe(true);
+});

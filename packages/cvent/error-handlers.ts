@@ -1,6 +1,7 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { USED_UP } from './used-up';
 
 export const errorHandlers = {
 	RATE_LIMIT: {
@@ -12,6 +13,7 @@ export const errorHandlers = {
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(routes, error.request.url) ||
 				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
+				error.message.includes(USED_UP) ||
 				error.retryAfter === undefined ||
 				error.retryAfter > 60_000
 			)

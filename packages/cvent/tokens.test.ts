@@ -44,6 +44,21 @@ test('keeps no more tokens than its limit', async () => {
 	expect(again).toHaveBeenCalledTimes(1);
 });
 
+test('a sign-in under way is shared, however many others start', async () => {
+	const store = tokenStore(1);
+	let finish = (_: { value: string; until: number }) => {};
+	const slow = jest.fn(
+		() =>
+			new Promise<{ value: string; until: number }>((done) => (finish = done)),
+	);
+	const first = store.get('a', slow);
+	await store.get('b', lasts(5000));
+	const second = store.get('a', slow);
+	finish({ value: 'shared', until: Date.now() + 5000 });
+	expect(await Promise.all([first, second])).toEqual(['shared', 'shared']);
+	expect(slow).toHaveBeenCalledTimes(1);
+});
+
 test('forgets a refused token only while it is the current one', async () => {
 	const store = tokenStore(3);
 	const signIn = lasts(5000);
