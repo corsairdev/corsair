@@ -34,7 +34,7 @@ const HOW = [
 		body: 'Each page lists the apps it needs and the ones that add to it.',
 	},
 	{
-		title: 'Claim your URL and connect its apps',
+		title: 'Sign in and connect its apps',
 		body: 'Corsair starts you on those apps. Sign in to each one once.',
 	},
 	{

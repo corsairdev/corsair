@@ -1,8 +1,7 @@
 // The campaign tags a visitor arrived with (?utm_source=... on a video's or a
 // post's link), ported from lug.dev (hub apps/lug/src/lib/campaign.ts). Hub
 // records them at sign-up from its login URL, so the hand-off link carries
-// them, like ph_did. The /start flow rewrites its own query as it moves between
-// steps, so the tags are saved before any script can touch the URL
+// them, like ph_did. The tags are saved before any script can touch the URL
 // (CAMPAIGN_INIT runs inline, before hydration) and read back at the click.
 
 export const CAMPAIGN_KEYS = [
@@ -131,8 +130,7 @@ export function withCampaign(
 	return `${path}${url.search ? '&' : '?'}${tags.slice(1)}${rest}`;
 }
 
-// The tags this page opened with, read when the module loads: before the
-// /start steps rewrite the URL.
+// The tags this page opened with, read when the module loads.
 const LANDING: Campaign =
 	typeof window === 'undefined' ? {} : campaignFrom(window.location.search);
 
@@ -156,8 +154,7 @@ export const CAMPAIGN_INIT =
 
 /**
  * Adds the visit's tags to hub sign-in links as they are followed, opened in a
- * new tab or copied, so every Sign in and Connect button credits the campaign
- * the way /start's hand-off does.
+ * new tab or copied, so every Sign in and Connect button credits the campaign.
  */
 export function installCampaignLinks(hubs: readonly string[]): void {
 	const tag = (event: Event) => {
