@@ -247,3 +247,30 @@ test('says which fault it was without repeating the answer', async () => {
 	);
 	await expect(api.giftTypes.list({})).rejects.toMatchObject({ status: 401 });
 });
+
+test('a long search term is checked at once', () => {
+	const long = 'x'.repeat(200_000);
+	const start = performance.now();
+	expect(takes('constituents.search', { name: long })).toBe(true);
+	expect(takes('constituents.search', { name: `${long};` })).toBe(false);
+	expect(takes('constituents.search', { name: ' '.repeat(200_000) })).toBe(
+		false,
+	);
+	expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test('a value of a custom field goes by its id or its name', async () => {
+	mock.mockImplementation(async () =>
+		Response.json({ api_version: '1.0', id: 1 }),
+	);
+	const custom_fields = [{ id: 1056, values: [{ id: 12252 }, { name: 'v1' }] }];
+	await api.gifts.update({ id: 1, custom_fields });
+	expect(sent().body).toEqual({ custom_fields });
+	for (const value of [{}, { id: 1, name: 'v1' }, { name: '' }])
+		expect(
+			takes('gifts.update', {
+				id: 1,
+				custom_fields: [{ id: 1056, values: [value] }],
+			}),
+		).toBe(false);
+});

@@ -36,8 +36,8 @@ const moment = z.union([z.iso.date(), z.iso.datetime({ offset: true })], {
 /** Terms of a search are joined with a semicolon, so one inside a value would start another term. */
 const term = z
 	.string()
-	.min(1)
-	.regex(/^[^;]*[^;\s][^;]*$/, 'Leave out the semicolon');
+	.refine((value) => !value.includes(';'), 'Leave out the semicolon')
+	.refine((value) => value.trim() !== '', 'Give something to look for');
 const idList = z
 	.string()
 	.regex(/^\d+(,\d+)*$/, 'Give ids with commas between them, such as 12,15');
@@ -793,7 +793,14 @@ export const littlegreenlightEndpointInputSchemas = {
 						.describe('true takes away the values this field has now.'),
 					values: z
 						.array(
-							z.strictObject({ name: z.string().optional().describe('Name.') }),
+							z.union([
+								z.strictObject({
+									id: id.describe('Id of the value, from keywords.list.'),
+								}),
+								z.strictObject({
+									name: z.string().min(1).describe('Exact name of the value.'),
+								}),
+							]),
 						)
 						.min(1)
 						.describe(
@@ -861,9 +868,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
@@ -2914,9 +2929,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
@@ -3214,9 +3237,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
@@ -3445,9 +3476,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
@@ -3558,9 +3597,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
@@ -4234,9 +4281,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
@@ -4286,7 +4341,7 @@ export const littlegreenlightEndpointInputSchemas = {
 				.enum(['date', 'date!', 'constituent_id', 'constituent_id!'])
 				.optional()
 				.describe(
-					'Order of the results. An exclamation mark turns it around: name!.',
+					'Order of the results. An exclamation mark turns it around: date!.',
 				),
 			limit: z
 				.number()
@@ -4367,9 +4422,17 @@ export const littlegreenlightEndpointInputSchemas = {
 							.describe('true takes away the values this field has now.'),
 						values: z
 							.array(
-								z.strictObject({
-									name: z.string().optional().describe('Name.'),
-								}),
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
 							)
 							.min(1)
 							.describe(
