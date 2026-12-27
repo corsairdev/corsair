@@ -466,3 +466,46 @@ describe('sign-in', () => {
 		).rejects.toMatchObject({ name: 'AuthMissingError' });
 	});
 });
+
+describe('input made to exhaust the machine, or to leak', () => {
+	const withBody = (inside: string) => {
+		const parts = unzipSync(createDocument('one'));
+		parts['word/document.xml'] = strToU8(
+			strFromU8(parts['word/document.xml'] as Uint8Array).replace(
+				'<w:body>',
+				inside,
+			),
+		);
+		return given(zipSync(parts));
+	};
+
+	it('refuses Markdown that takes the reader forever', async () => {
+		await expect(
+			api().create({ markdown: '*a '.repeat(5000) }),
+		).rejects.toThrow('Markdown marks');
+		await expect(api().create({ markdown: '>'.repeat(9000) })).rejects.toThrow(
+			'nested too deep',
+		);
+		// Many marks over many paragraphs are fine.
+		await api().create({ markdown: '**a** and *b*\n\n'.repeat(1500) });
+	});
+
+	it('refuses endless nesting', async () => {
+		const deep = 20_000;
+		await expect(
+			api().read({
+				file: withBody(
+					`<w:body>${'<w:x>'.repeat(deep)}${'</w:x>'.repeat(deep)}`,
+				),
+			}),
+		).rejects.toThrow('nested deeper');
+	});
+
+	it('quotes nothing of the document when its XML is broken', async () => {
+		const read = api().read({
+			file: withBody('<w:body w:a="secret merger" w:a="secret merger">'),
+		});
+		await expect(read).rejects.toThrow('word/document.xml is not valid XML');
+		await expect(read).rejects.not.toThrow('secret');
+	});
+});

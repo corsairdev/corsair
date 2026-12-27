@@ -71,19 +71,8 @@ function graphError(body: unknown): { message?: unknown } {
 	return typeof error === 'object' && error !== null ? error : {};
 }
 
-/** The same error in plain words when the account has no OneDrive, and unchanged otherwise. */
-// unknown: it takes what a catch clause caught, which can be any value, and hands it back.
-function explained(error: unknown): unknown {
-	if (!(error instanceof ApiError)) return error;
-	const detail = graphError(error.body);
-	const { message } = detail;
-	const known = NO_ONEDRIVE.find(
-		({ status, says }) =>
-			error.status === status &&
-			typeof message === 'string' &&
-			says.test(message),
-	);
-	if (!known) return error;
+/** Graph's error with a message that says what to do. Its status, code and request id stay, for whoever has to trace it. */
+export function reworded(error: ApiError, message: string): ApiError {
 	const plain = new ApiError(
 		error.request,
 		{
@@ -91,13 +80,27 @@ function explained(error: unknown): unknown {
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			// Graph's code and request id stay, for whoever has to trace it.
-			body: { ...error.body, error: { ...detail, message: known.message } },
+			body: { ...error.body, error: { ...graphError(error.body), message } },
 		},
-		known.message,
+		message,
 	);
 	plain.cause = error;
 	return plain;
+}
+
+/** The same error in plain words when the account has no OneDrive, and unchanged otherwise. */
+// unknown: it takes what a catch clause caught, which can be any value, and hands it back.
+function explained(error: unknown): unknown {
+	if (!(error instanceof ApiError)) return error;
+	const { message } = graphError(error.body);
+	const known = NO_ONEDRIVE.find(
+		({ status, says }) =>
+			error.status === status &&
+			typeof message === 'string' &&
+			says.test(message),
+	);
+	if (!known) return error;
+	return reworded(error, known.message);
 }
 
 export async function makeWordRequest<T>(

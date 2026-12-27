@@ -1011,3 +1011,105 @@ describe('errors from Graph', () => {
 		});
 	});
 });
+
+describe('fixes shared with the PowerPoint plugin', () => {
+	it('keeps what OneDrive answered when it refuses a save or a name', async () => {
+		const item = add('Taken.docx', createDocument('one'));
+		await expect(
+			client().documents.create({ path: 'Taken', markdown: 'x' }),
+		).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('already exists'),
+			body: { error: { code: 'nameAlreadyExists' } },
+		});
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as typeof fetch;
+		realFetch.mockImplementation(async (...args: Parameters<typeof fetch>) => {
+			if (args[1]?.method === 'PUT') item.version += 1;
+			return inner(...args);
+		});
+		await expect(
+			client().documents.replaceText({
+				itemId: item.id,
+				find: 'one',
+				replace: 'two',
+			}),
+		).rejects.toMatchObject({
+			status: 412,
+			message: expect.stringContaining('changed by someone else'),
+			body: { error: { code: 'resourceModified' } },
+		});
+	});
+
+	it('refuses a path that names a folder', async () => {
+		await expect(
+			client().documents.create({ path: 'Reports/', markdown: 'x' }),
+		).rejects.toThrow('names a folder');
+		const { id } = add('T.docx', createDocument('{{a}}'));
+		await expect(
+			client().documents.fillTemplate({
+				itemId: id,
+				values: { a: 'b' },
+				saveAs: { path: 'Out/', conflictBehavior: 'replace' },
+			}),
+		).rejects.toThrow('names a folder');
+		expect(calls.filter((c) => c.method === 'PUT')).toEqual([]);
+	});
+
+	it.each(['$skiptoken', 'skipToken'])(
+		'gives the next page from a link that spells it %s',
+		async (name) => {
+			jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+				respond(200, {
+					value: [],
+					'@odata.nextLink': `https://graph.microsoft.com/v1.0/x?${name}=page2`,
+				}),
+			);
+			const list = await client().documents.list({ query: 'plan' });
+			expect(list.nextCursor).toBe('page2');
+		},
+	);
+
+	it('refuses an unknown field by name and place, and keeps values out', async () => {
+		const { id } = add('U.docx', createDocument('one\n\none'));
+		// A JavaScript caller can pass anything. "block" would have been left
+		// out, and the text replaced in the whole document.
+		const bad = (call: Promise<unknown>) =>
+			call.then(
+				() => 'did not fail',
+				(e: Error) => e.message,
+			);
+		const c = client();
+		expect(
+			await bad(
+				c.documents.replaceText({
+					itemId: id,
+					block: 1,
+					find: 'one',
+					replace: 'X',
+				} as never),
+			),
+		).toContain('Unrecognized key: "block"');
+		const file = { base64: 'eA==', filename: 'a.docx' };
+		expect(
+			await bad(
+				c.files.edit({
+					file,
+					edits: [
+						{ action: 'replaceText', find: 'a', replace: 'b' },
+						{ action: 'updateParagraph', block: 0 },
+					],
+				} as never),
+			),
+		).toContain('edits[1].text:');
+		expect(
+			await bad(
+				c.documents.fillTemplate({
+					itemId: id,
+					values: { secretName: 5 },
+				} as never),
+			),
+		).not.toContain('secretName');
+		expect(calls).toEqual([]);
+	});
+});

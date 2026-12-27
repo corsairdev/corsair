@@ -25,6 +25,27 @@ type Format = {
 	link?: string;
 };
 
+/** Most Markdown marks in one paragraph: the reader's time grows with the square of them. */
+const MAX_MARKS = 4000;
+
+/** Runs the Markdown reader, unless the text would take it forever or exhaust the stack. */
+function read<T>(markdown: string, lex: () => T): T {
+	const busy = markdown
+		.split(/\n\s*\n/)
+		.some((block) => (block.match(/[*_~`[]/g)?.length ?? 0) > MAX_MARKS);
+	if (busy) {
+		throw new DocxFormatError(
+			`One paragraph has more than ${MAX_MARKS} Markdown marks (* _ ~ \` [). Split it up.`,
+		);
+	}
+	try {
+		return lex();
+	} catch (error) {
+		if (!(error instanceof RangeError)) throw error;
+		throw new DocxFormatError('That Markdown is nested too deep to read.');
+	}
+}
+
 /**
  * Turns Markdown into WordprocessingML paragraphs and tables for one
  * document: headings use its own heading styles, lists get real Word
@@ -44,7 +65,7 @@ export class MarkdownWriter {
 
 	/** Block-level Markdown as paragraphs and tables. */
 	blocks(markdown: string): Element[] {
-		const tokens = new Lexer({ gfm: true }).lex(markdown);
+		const tokens = read(markdown, () => new Lexer({ gfm: true }).lex(markdown));
 		const out: Element[] = [];
 		for (const token of tokens) out.push(...this.block(token));
 		return out;
@@ -52,7 +73,9 @@ export class MarkdownWriter {
 
 	/** Inline Markdown (bold, italic, code, links) as runs, for one paragraph's text. */
 	inline(markdown: string): Node[] {
-		const tokens = new Lexer({ gfm: true }).inlineTokens(markdown);
+		const tokens = read(markdown, () =>
+			new Lexer({ gfm: true }).inlineTokens(markdown),
+		);
 		return this.runs(tokens, {});
 	}
 
