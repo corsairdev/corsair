@@ -1,0 +1,524 @@
+---
+title: "Practice Better API: Form Requests"
+sidebarTitle: "Form Requests"
+description: "Practice Better API reference for Form Requests: 4 `practicebetter.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Practice Better API reference](/plugins/practicebetter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`formRequests.download`
+
+Download a completed form as a PDF or spreadsheet, or the signature on it as an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.formRequests.download({ requestId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number` | Yes | The unique identifier of the form request. |
+| `format` | `pdf \| excel \| signature` | No | pdf, excel for a spreadsheet, or signature for the image of the signature. Defaults to "pdf". |
+| `notes` | `boolean` | No | true to print the review notes of the practitioner too. For a PDF only. Left out, Practice Better uses false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`formRequests.get`
+
+Get a completed form with the answers. A form the client has not finished cannot be read.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.formRequests.get({ requestId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number` | Yes | The unique identifier of the form request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientRecord` | `object \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedForm` | `object \| null` | No | — |
+| `consultant` | `object \| null` | No | — |
+| `dateCompleted` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `form` | `object \| null` | No | — |
+| `hasAnswers` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isRecurring` | `boolean \| number \| string \| null` | No | — |
+| `lastImportDate` | `string \| number \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `selfSubmit` | `boolean \| number \| string \| null` | No | — |
+| `started` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clientRecord full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="completedForm full type">
+
+```text
+{
+  aggregates?: {
+    id?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  answers?: {
+    id?: string | number | null
+  }[] | null,
+  attachments?: {
+    contentType?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    fileSize?: number | string | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  consent?: {
+    consentProvided?: boolean | number | string | null,
+    consentRequest?: {
+      acknowledgement?: string | number | null,
+      id?: string | number | null,
+      requestType?: string | number | null,
+      signeeOrder?: number | string | null,
+      signeeRole?: string | number | null
+    } | null,
+    dateConsented?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    signature?: {
+      contentType?: string | number | null,
+      dateCreated?: string | number | null,
+      dateModified?: string | number | null,
+      fileSize?: number | string | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  consents?: {
+    consentProvided?: boolean | number | string | null,
+    consentRequest?: {
+      acknowledgement?: string | number | null,
+      id?: string | number | null,
+      requestType?: string | number | null,
+      signeeOrder?: number | string | null,
+      signeeRole?: string | number | null
+    } | null,
+    dateConsented?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    signature?: {
+      contentType?: string | number | null,
+      dateCreated?: string | number | null,
+      dateModified?: string | number | null,
+      fileSize?: number | string | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  dateCreated?: string | number | null,
+  form?: {
+    aggregates?: {
+      calculationType?: string | number | null,
+      description?: string | number | null,
+      id?: string | number | null,
+      label?: string | number | null,
+      questions?: {
+        questionIndex?: number | string | null,
+        weight?: number | string | null
+      }[] | null,
+      visibleToClient?: boolean | number | string | null
+    }[] | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  id?: string | number | null,
+  quizResults?: {
+    correctAnswerCount?: number | string | null,
+    formId?: string | number | null,
+    questionCount?: number | string | null,
+    score?: number | string | null
+  } | null,
+  timeZone?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="consultant full type">
+
+```text
+{
+  company?: {
+    businessNumber?: string | number | null,
+    businessNumberType?: string | number | null,
+    dateCreated?: string | number | null,
+    id?: string | number | null,
+    managedBillingEnabled?: boolean | number | string | null,
+    name?: string | number | null,
+    theme?: {
+      palette?: {
+        accent?: number | string | null,
+        primary?: number | string | null,
+        textPrimary?: number | string | null
+      } | null
+    } | null
+  } | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  isPractitioner?: boolean | number | string | null,
+  profile?: {
+    defaultCurrency?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    timeZone?: string | number | null,
+    title?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  aggregates?: {
+    calculationType?: string | number | null,
+    description?: string | number | null,
+    id?: string | number | null,
+    label?: string | number | null,
+    questions?: {
+      questionIndex?: number | string | null,
+      weight?: number | string | null
+    }[] | null,
+    visibleToClient?: boolean | number | string | null
+  }[] | null,
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  dateModified?: string | number | null,
+  publishStatus?: string | number | null,
+  questionNotes?: {
+    notes?: string | number | null,
+    pinned?: boolean | number | string | null,
+    questionId?: string | number | null
+  }[] | null,
+  revision?: number | string | null,
+  summary?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`formRequests.list`
+
+List the forms that were sent to clients, the newest first, with whether they were filled in.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.formRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `string \| number` | No | Give what comes after this id. |
+| `before_id` | `string \| number` | No | Give what comes before this id. In a list with the newest first, this is the next page: give the last id you have. |
+| `completed` | `boolean` | No | If true, return requests completed by the client. If false, return only incomplete requests. If omitted, return both. |
+| `consultants` | `string[]` | No | Only these consultants: ids from consultants.list. |
+| `created_eq` | `string` | No | Only on exactly this moment it was made. |
+| `created_gte` | `string` | No | Only from this moment it was made on. |
+| `created_lte` | `string` | No | Only up to this moment it was made. |
+| `limit` | `number` | No | How many to give, 100 at most. Left out, it is 100. |
+| `records` | `string[]` | No | Only these clients: their record ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientRecord?: {
+    id?: string | number | null
+  } | null,
+  completed?: boolean | number | string | null,
+  completedForm?: {
+    aggregates?: {
+      id?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    answers?: {
+      id?: string | number | null
+    }[] | null,
+    attachments?: {
+      contentType?: string | number | null,
+      dateCreated?: string | number | null,
+      dateModified?: string | number | null,
+      fileSize?: number | string | null,
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    consent?: {
+      consentProvided?: boolean | number | string | null,
+      consentRequest?: {
+        acknowledgement?: string | number | null,
+        id?: string | number | null,
+        requestType?: string | number | null,
+        signeeOrder?: number | string | null,
+        signeeRole?: string | number | null
+      } | null,
+      dateConsented?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      signature?: {
+        contentType?: string | number | null,
+        dateCreated?: string | number | null,
+        dateModified?: string | number | null,
+        fileSize?: number | string | null,
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    consents?: {
+      consentProvided?: boolean | number | string | null,
+      consentRequest?: {
+        acknowledgement?: string | number | null,
+        id?: string | number | null,
+        requestType?: string | number | null,
+        signeeOrder?: number | string | null,
+        signeeRole?: string | number | null
+      } | null,
+      dateConsented?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      signature?: {
+        contentType?: string | number | null,
+        dateCreated?: string | number | null,
+        dateModified?: string | number | null,
+        fileSize?: number | string | null,
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null,
+    dateCreated?: string | number | null,
+    form?: {
+      aggregates?: {
+        calculationType?: string | number | null,
+        description?: string | number | null,
+        id?: string | number | null,
+        label?: string | number | null,
+        questions?: {
+          questionIndex?: number | string | null,
+          weight?: number | string | null
+        }[] | null,
+        visibleToClient?: boolean | number | string | null
+      }[] | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    id?: string | number | null,
+    quizResults?: {
+      correctAnswerCount?: number | string | null,
+      formId?: string | number | null,
+      questionCount?: number | string | null,
+      score?: number | string | null
+    } | null,
+    timeZone?: string | number | null
+  } | null,
+  consultant?: {
+    company?: {
+      businessNumber?: string | number | null,
+      businessNumberType?: string | number | null,
+      dateCreated?: string | number | null,
+      id?: string | number | null,
+      managedBillingEnabled?: boolean | number | string | null,
+      name?: string | number | null,
+      theme?: {
+        palette?: {
+          accent?: number | string | null,
+          primary?: number | string | null,
+          textPrimary?: number | string | null
+        } | null
+      } | null
+    } | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    isOwner?: boolean | number | string | null,
+    isPractitioner?: boolean | number | string | null,
+    profile?: {
+      defaultCurrency?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      timeZone?: string | number | null,
+      title?: string | number | null
+    } | null
+  } | null,
+  dateCompleted?: string | number | null,
+  dateCreated?: string | number | null,
+  form?: {
+    aggregates?: {
+      calculationType?: string | number | null,
+      description?: string | number | null,
+      id?: string | number | null,
+      label?: string | number | null,
+      questions?: {
+        questionIndex?: number | string | null,
+        weight?: number | string | null
+      }[] | null,
+      visibleToClient?: boolean | number | string | null
+    }[] | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  hasAnswers?: boolean | number | string | null,
+  id?: string | number | null,
+  isRecurring?: boolean | number | string | null,
+  lastImportDate?: string | number | null,
+  review?: {
+    dateModified?: string | number | null,
+    publishStatus?: string | number | null,
+    questionNotes?: {
+      notes?: string | number | null,
+      pinned?: boolean | number | string | null,
+      questionId?: string | number | null
+    }[] | null,
+    revision?: number | string | null,
+    summary?: string | number | null
+  } | null,
+  selfSubmit?: boolean | number | string | null,
+  started?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`formRequests.send`
+
+Send forms to clients. Each gets one message with a link to all of them, also without access to the client portal. Name the clients in one way: clientRecordId, clientRecordIds or clientRecords. tagIds in clientRecords reaches everyone with one of the tags. Practice Better does not say when it fails for a single client, so check formRequests.list. An errorCode in the reply means that a form of a connected service was not sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.practicebetter.api.formRequests.send({
+	formIds: ['64f0c2a1e4b0a1b2c3d40007'],
+	clientRecordId: '64f0c2a1e4b0a1b2c3d4e5f6',
+	notes: 'Please fill this in before Tuesday.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asConsultantId` | `string \| number` | No | The ID of the consultant assigned to the form requests. |
+| `clientRecordId` | `string \| number` | No | Record id of one client. |
+| `clientRecordIds` | `(string \| number)[]` | No | Record ids of the clients. |
+| `clientRecords` | `object` | No | Clients by record id or by tag. |
+| `formIds` | `(string \| number)[]` | Yes | Forms to send: ids from forms.list. |
+| `notes` | `string` | No | An optional message to the client about completing the forms. |
+| `packageInstanceId` | `string \| number` | No | Link the forms to this package of the client. With clientRecordId only. |
+| `sendNutriQ` | `boolean` | No | True to send the NTA NAQ form to the client (via [Nutritional Therapy Association Integration])). False or null to skip. |
+| `sendNutriQv2` | `boolean` | No | True to send the NTA NAQ V2 form to the client (via [Nutritional Therapy Association Integration])). False or null to skip. |
+| `sendWellnessQuestionnaire` | `boolean` | No | True to send the Wellness Questionnaire form to the client (via Whole Practice Integration). False or null to skip. |
+| `sessionId` | `string \| number` | No | Link the forms to this session: a one-on-one session with clientRecordId, a group session with several clients. |
+
+<AccordionGroup>
+<Accordion title="clientRecords full type">
+
+```text
+{
+  ids?: (string | number)[],
+  tagIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorCode` | `string \| number \| null` | No | — |
+| `externalFormErrorMessage` | `string \| number \| null` | No | — |
+
+
+
+---
+

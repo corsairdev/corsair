@@ -1,0 +1,908 @@
+---
+title: "Practice Better API: Client Packages"
+sidebarTitle: "Client Packages"
+description: "Practice Better API reference for Client Packages: 5 `practicebetter.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Practice Better API reference](/plugins/practicebetter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`clientPackages.cancel`
+
+Cancel the package of a client. The client is always told, and there is no way to leave that out. The record stays as cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.practicebetter.api.clientPackages.cancel({ instanceId: '64f0c2a1e4b0a1b2c3d40011', cancelPendingBookings: true, cancelRecurringAutomations: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string \| number` | Yes | The unique identifier of the package. |
+| `cancelPendingBookings` | `boolean` | Yes | true to cancel the coming sessions of the package too. |
+| `cancelRecurringAutomations` | `boolean` | Yes | true to stop the recurring payment plans that belong to it. Left out, they may go on. |
+| `notes` | `string` | No | A note for the client, sent with the message. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`clientPackages.create`
+
+Give a client a package. It is confirmed at once and unpaid, and no invoice is made. The client is enrolled in the programs of the package. notify decides whether they are told. The automations of the account can send the client messages, forms or tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.practicebetter.api.clientPackages.create({
+	clientRecordId: '64f0c2a1e4b0a1b2c3d4e5f6',
+	name: 'Six sessions',
+	notify: false,
+	packageId: '64f0c2a1e4b0a1b2c3d40006',
+	services: [{ serviceId: '64f0c2a1e4b0a1b2c3d40005', sessionLimit: 6 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asConsultantId` | `string \| number` | No | The ID of the consultant assigned to the client's package. |
+| `clientRecordId` | `string \| number` | Yes | The unique identifier of the client record. |
+| `courses` | `object[]` | No | A list of programs that should be included in the client's package. |
+| `expiryDate` | `string` | No | The client will not be able to book sessions for this package after this date. |
+| `fee` | `object` | No | Price of the package, in cents. |
+| `maximumSessionsPerMonth` | `number` | No | The maximum number of sessions the client can book from the package per month. |
+| `maximumSessionsPerWeek` | `number` | No | The maximum number of sessions the client can book from the package per week. |
+| `name` | `string` | Yes | The name of the package. |
+| `notes` | `string` | No | The free-text notes about the client's package. |
+| `notificationOptions` | `object` | No | — |
+| `notify` | `boolean` | Yes | true to tell the client, false to keep quiet. |
+| `packageId` | `string \| number` | Yes | The unique identifier of the base package. |
+| `services` | `object[]` | No | A list of services that should be included in the client's package. |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  courseId: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="notificationOptions full type">
+
+```text
+{
+  ignoreClientInviteRestriction?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  isFirstBooking?: boolean,
+  isFirstBookingMandatory?: boolean,
+  serviceId: string | number,
+  sessionLimit?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancellable` | `boolean \| number \| string \| null` | No | — |
+| `cancelledSessionHistory` | `object[] \| null` | No | — |
+| `clientRecord` | `object \| null` | No | — |
+| `confirmationStatus` | `string \| number \| null` | No | — |
+| `confirmed` | `boolean \| number \| string \| null` | No | — |
+| `consultant` | `object \| null` | No | — |
+| `courseEnrollments` | `object[] \| null` | No | — |
+| `courses` | `object[] \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `expired` | `boolean \| number \| string \| null` | No | — |
+| `expiryDate` | `string \| number \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `formRequests` | `object[] \| null` | No | — |
+| `hasSessionHistory` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isOngoing` | `boolean \| number \| string \| null` | No | — |
+| `isSubscription` | `boolean \| number \| string \| null` | No | — |
+| `maximumSessionsPerMonth` | `number \| string \| null` | No | — |
+| `maximumSessionsPerWeek` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `package` | `object \| null` | No | — |
+| `paymentStatus` | `string \| number \| null` | No | — |
+| `services` | `object[] \| null` | No | — |
+| `sessionHistory` | `object[] \| null` | No | — |
+| `sessionLimit` | `number \| string \| null` | No | — |
+| `sessionRequestHistory` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cancelledSessionHistory full type">
+
+```text
+{
+  actualDuration?: number | string | null,
+  buffer?: Record<string, JsonValue> | null,
+  cancellable?: boolean | number | string | null,
+  cancelled?: boolean | number | string | null,
+  confirmationStatus?: string | number | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateConfirmed?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  duration?: number | string | null,
+  endDate?: string | number | null,
+  fee?: Record<string, JsonValue> | null,
+  hasRecording?: boolean | number | string | null,
+  id?: string | number | null,
+  insurancePoliciesChecked?: Record<string, JsonValue>[] | null,
+  internalNotesHistory?: Record<string, JsonValue>[] | null,
+  isRecurring?: boolean | number | string | null,
+  isSubscription?: boolean | number | string | null,
+  location?: Record<string, JsonValue> | null,
+  notes?: string | number | null,
+  notesHistory?: Record<string, JsonValue>[] | null,
+  paymentStatus?: string | number | null,
+  service?: Record<string, JsonValue> | null,
+  serviceType?: string | number | null,
+  sessionDate?: string | number | null,
+  sessionNotes?: Record<string, JsonValue> | null,
+  timeZone?: string | number | null,
+  upcoming?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clientRecord full type">
+
+```text
+{
+  client?: Record<string, JsonValue> | null,
+  dateActivated?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  invitationSent?: boolean | number | string | null,
+  isActive?: boolean | number | string | null,
+  isChildRecord?: boolean | number | string | null,
+  lastActivityDate?: string | number | null,
+  parentRecord?: Record<string, JsonValue> | null,
+  profile?: Record<string, JsonValue> | null,
+  relatedTags?: Record<string, JsonValue>[] | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="consultant full type">
+
+```text
+{
+  company?: Record<string, JsonValue> | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  isPractitioner?: boolean | number | string | null,
+  profile?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="courseEnrollments full type">
+
+```text
+{
+  availableModules?: number | string | null,
+  clientRecord?: Record<string, JsonValue> | null,
+  completedModules?: number | string | null,
+  dateArchived?: string | number | null,
+  dateCreated?: string | number | null,
+  dateEnrolled?: string | number | null,
+  dateModified?: string | number | null,
+  dispatchedNotificationModules?: number | string | null,
+  id?: string | number | null,
+  modules?: Record<string, JsonValue>[] | null,
+  paymentStatus?: string | number | null,
+  startDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="courses full type">
+
+```text
+{
+  course?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formRequests full type">
+
+```text
+{
+  clientRecord?: Record<string, JsonValue> | null,
+  completed?: boolean | number | string | null,
+  completedForm?: Record<string, JsonValue> | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateCompleted?: string | number | null,
+  dateCreated?: string | number | null,
+  form?: Record<string, JsonValue> | null,
+  hasAnswers?: boolean | number | string | null,
+  id?: string | number | null,
+  isRecurring?: boolean | number | string | null,
+  lastImportDate?: string | number | null,
+  review?: Record<string, JsonValue> | null,
+  selfSubmit?: boolean | number | string | null,
+  started?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="package full type">
+
+```text
+{
+  consultant?: Record<string, JsonValue> | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  isFirstBooking?: boolean | number | string | null,
+  isFirstBookingMandatory?: boolean | number | string | null,
+  requestCount?: number | string | null,
+  service?: Record<string, JsonValue> | null,
+  sessionCount?: number | string | null,
+  sessionLimit?: number | string | null,
+  teamBookingSettings?: Record<string, JsonValue> | null,
+  upcomingSessionCount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sessionHistory full type">
+
+```text
+{
+  actualDuration?: number | string | null,
+  buffer?: Record<string, JsonValue> | null,
+  cancellable?: boolean | number | string | null,
+  cancelled?: boolean | number | string | null,
+  confirmationStatus?: string | number | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateConfirmed?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  duration?: number | string | null,
+  endDate?: string | number | null,
+  fee?: Record<string, JsonValue> | null,
+  hasRecording?: boolean | number | string | null,
+  id?: string | number | null,
+  insurancePoliciesChecked?: Record<string, JsonValue>[] | null,
+  internalNotesHistory?: Record<string, JsonValue>[] | null,
+  isRecurring?: boolean | number | string | null,
+  isSubscription?: boolean | number | string | null,
+  location?: Record<string, JsonValue> | null,
+  notes?: string | number | null,
+  notesHistory?: Record<string, JsonValue>[] | null,
+  paymentStatus?: string | number | null,
+  service?: Record<string, JsonValue> | null,
+  serviceType?: string | number | null,
+  sessionDate?: string | number | null,
+  sessionNotes?: Record<string, JsonValue> | null,
+  timeZone?: string | number | null,
+  upcoming?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sessionRequestHistory full type">
+
+```text
+{
+  cancellable?: boolean | number | string | null,
+  clientRecord?: Record<string, JsonValue> | null,
+  confirmationStatus?: string | number | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  location?: Record<string, JsonValue> | null,
+  notes?: string | number | null,
+  packageDetails?: Record<string, JsonValue> | null,
+  paymentStatus?: string | number | null,
+  service?: Record<string, JsonValue> | null,
+  serviceType?: string | number | null,
+  sessionDate?: string | number | null,
+  timeZone?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clientPackages.delete`
+
+Delete the package of a client. Its sessions, invoices, program enrollments and recurring payments go on, so recurring payments are still charged. The account owner can bring it back in Practice Better for 60 days. Your regulator may require you to keep this record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.practicebetter.api.clientPackages.delete({ instanceId: '64f0c2a1e4b0a1b2c3d40011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string \| number` | Yes | The unique identifier of the package. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`clientPackages.get`
+
+Get one package of a client with its sessions, programs and payment status.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.clientPackages.get({ instanceId: '64f0c2a1e4b0a1b2c3d40011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string \| number` | Yes | The unique identifier of the client package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancellable` | `boolean \| number \| string \| null` | No | — |
+| `cancelledSessionHistory` | `object[] \| null` | No | — |
+| `clientRecord` | `object \| null` | No | — |
+| `confirmationStatus` | `string \| number \| null` | No | — |
+| `confirmed` | `boolean \| number \| string \| null` | No | — |
+| `consultant` | `object \| null` | No | — |
+| `courseEnrollments` | `object[] \| null` | No | — |
+| `courses` | `object[] \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `expired` | `boolean \| number \| string \| null` | No | — |
+| `expiryDate` | `string \| number \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `formRequests` | `object[] \| null` | No | — |
+| `hasSessionHistory` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isOngoing` | `boolean \| number \| string \| null` | No | — |
+| `isSubscription` | `boolean \| number \| string \| null` | No | — |
+| `maximumSessionsPerMonth` | `number \| string \| null` | No | — |
+| `maximumSessionsPerWeek` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `package` | `object \| null` | No | — |
+| `paymentStatus` | `string \| number \| null` | No | — |
+| `services` | `object[] \| null` | No | — |
+| `sessionHistory` | `object[] \| null` | No | — |
+| `sessionLimit` | `number \| string \| null` | No | — |
+| `sessionRequestHistory` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cancelledSessionHistory full type">
+
+```text
+{
+  actualDuration?: number | string | null,
+  buffer?: Record<string, JsonValue> | null,
+  cancellable?: boolean | number | string | null,
+  cancelled?: boolean | number | string | null,
+  confirmationStatus?: string | number | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateConfirmed?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  duration?: number | string | null,
+  endDate?: string | number | null,
+  fee?: Record<string, JsonValue> | null,
+  hasRecording?: boolean | number | string | null,
+  id?: string | number | null,
+  insurancePoliciesChecked?: Record<string, JsonValue>[] | null,
+  internalNotesHistory?: Record<string, JsonValue>[] | null,
+  isRecurring?: boolean | number | string | null,
+  isSubscription?: boolean | number | string | null,
+  location?: Record<string, JsonValue> | null,
+  notes?: string | number | null,
+  notesHistory?: Record<string, JsonValue>[] | null,
+  paymentStatus?: string | number | null,
+  service?: Record<string, JsonValue> | null,
+  serviceType?: string | number | null,
+  sessionDate?: string | number | null,
+  sessionNotes?: Record<string, JsonValue> | null,
+  timeZone?: string | number | null,
+  upcoming?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clientRecord full type">
+
+```text
+{
+  client?: Record<string, JsonValue> | null,
+  dateActivated?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  invitationSent?: boolean | number | string | null,
+  isActive?: boolean | number | string | null,
+  isChildRecord?: boolean | number | string | null,
+  lastActivityDate?: string | number | null,
+  parentRecord?: Record<string, JsonValue> | null,
+  profile?: Record<string, JsonValue> | null,
+  relatedTags?: Record<string, JsonValue>[] | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="consultant full type">
+
+```text
+{
+  company?: Record<string, JsonValue> | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  isPractitioner?: boolean | number | string | null,
+  profile?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="courseEnrollments full type">
+
+```text
+{
+  availableModules?: number | string | null,
+  clientRecord?: Record<string, JsonValue> | null,
+  completedModules?: number | string | null,
+  dateArchived?: string | number | null,
+  dateCreated?: string | number | null,
+  dateEnrolled?: string | number | null,
+  dateModified?: string | number | null,
+  dispatchedNotificationModules?: number | string | null,
+  id?: string | number | null,
+  modules?: Record<string, JsonValue>[] | null,
+  paymentStatus?: string | number | null,
+  startDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="courses full type">
+
+```text
+{
+  course?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formRequests full type">
+
+```text
+{
+  clientRecord?: Record<string, JsonValue> | null,
+  completed?: boolean | number | string | null,
+  completedForm?: Record<string, JsonValue> | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateCompleted?: string | number | null,
+  dateCreated?: string | number | null,
+  form?: Record<string, JsonValue> | null,
+  hasAnswers?: boolean | number | string | null,
+  id?: string | number | null,
+  isRecurring?: boolean | number | string | null,
+  lastImportDate?: string | number | null,
+  review?: Record<string, JsonValue> | null,
+  selfSubmit?: boolean | number | string | null,
+  started?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="package full type">
+
+```text
+{
+  consultant?: Record<string, JsonValue> | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  isFirstBooking?: boolean | number | string | null,
+  isFirstBookingMandatory?: boolean | number | string | null,
+  requestCount?: number | string | null,
+  service?: Record<string, JsonValue> | null,
+  sessionCount?: number | string | null,
+  sessionLimit?: number | string | null,
+  teamBookingSettings?: Record<string, JsonValue> | null,
+  upcomingSessionCount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sessionHistory full type">
+
+```text
+{
+  actualDuration?: number | string | null,
+  buffer?: Record<string, JsonValue> | null,
+  cancellable?: boolean | number | string | null,
+  cancelled?: boolean | number | string | null,
+  confirmationStatus?: string | number | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateConfirmed?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  duration?: number | string | null,
+  endDate?: string | number | null,
+  fee?: Record<string, JsonValue> | null,
+  hasRecording?: boolean | number | string | null,
+  id?: string | number | null,
+  insurancePoliciesChecked?: Record<string, JsonValue>[] | null,
+  internalNotesHistory?: Record<string, JsonValue>[] | null,
+  isRecurring?: boolean | number | string | null,
+  isSubscription?: boolean | number | string | null,
+  location?: Record<string, JsonValue> | null,
+  notes?: string | number | null,
+  notesHistory?: Record<string, JsonValue>[] | null,
+  paymentStatus?: string | number | null,
+  service?: Record<string, JsonValue> | null,
+  serviceType?: string | number | null,
+  sessionDate?: string | number | null,
+  sessionNotes?: Record<string, JsonValue> | null,
+  timeZone?: string | number | null,
+  upcoming?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sessionRequestHistory full type">
+
+```text
+{
+  cancellable?: boolean | number | string | null,
+  clientRecord?: Record<string, JsonValue> | null,
+  confirmationStatus?: string | number | null,
+  consultant?: Record<string, JsonValue> | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  id?: string | number | null,
+  location?: Record<string, JsonValue> | null,
+  notes?: string | number | null,
+  packageDetails?: Record<string, JsonValue> | null,
+  paymentStatus?: string | number | null,
+  service?: Record<string, JsonValue> | null,
+  serviceType?: string | number | null,
+  sessionDate?: string | number | null,
+  timeZone?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientPackages.list`
+
+List the packages clients have, the newest first, cancelled ones too.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.clientPackages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `string \| number` | No | Give what comes after this id. |
+| `before_id` | `string \| number` | No | Give what comes before this id. In a list with the newest first, this is the next page: give the last id you have. |
+| `consultants` | `string[]` | No | Only these consultants: ids from consultants.list. |
+| `expired` | `boolean` | No | If true, will return only expired packages. If false, will return active packages. If omitted, will return both. |
+| `limit` | `number` | No | How many to give, 100 at most. Left out, it is 100. |
+| `packages` | `string[]` | No | Filter for client packages associated with these base package IDs. |
+| `records` | `string[]` | No | Only these clients: their record ids. |
+| `status` | `(pending \| confirmed \| cancelled)[]` | No | The statuses of the client packages to retrieve. Possible values are pending confirmed cancelled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  cancellable?: boolean | number | string | null,
+  cancelledSessionHistory?: {
+    actualDuration?: number | string | null,
+    buffer?: Record<string, JsonValue> | null,
+    cancellable?: boolean | number | string | null,
+    cancelled?: boolean | number | string | null,
+    confirmationStatus?: string | number | null,
+    consultant?: Record<string, JsonValue> | null,
+    dateConfirmed?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    duration?: number | string | null,
+    endDate?: string | number | null,
+    fee?: Record<string, JsonValue> | null,
+    hasRecording?: boolean | number | string | null,
+    id?: string | number | null,
+    insurancePoliciesChecked?: Record<string, JsonValue>[] | null,
+    internalNotesHistory?: Record<string, JsonValue>[] | null,
+    isRecurring?: boolean | number | string | null,
+    isSubscription?: boolean | number | string | null,
+    location?: Record<string, JsonValue> | null,
+    notes?: string | number | null,
+    notesHistory?: Record<string, JsonValue>[] | null,
+    paymentStatus?: string | number | null,
+    service?: Record<string, JsonValue> | null,
+    serviceType?: string | number | null,
+    sessionDate?: string | number | null,
+    sessionNotes?: Record<string, JsonValue> | null,
+    timeZone?: string | number | null,
+    upcoming?: boolean | number | string | null
+  }[] | null,
+  clientRecord?: {
+    client?: Record<string, JsonValue> | null,
+    dateActivated?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    invitationSent?: boolean | number | string | null,
+    isActive?: boolean | number | string | null,
+    isChildRecord?: boolean | number | string | null,
+    lastActivityDate?: string | number | null,
+    parentRecord?: Record<string, JsonValue> | null,
+    profile?: Record<string, JsonValue> | null,
+    relatedTags?: Record<string, JsonValue>[] | null,
+    status?: string | number | null
+  } | null,
+  confirmationStatus?: string | number | null,
+  confirmed?: boolean | number | string | null,
+  consultant?: {
+    company?: Record<string, JsonValue> | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    isOwner?: boolean | number | string | null,
+    isPractitioner?: boolean | number | string | null,
+    profile?: Record<string, JsonValue> | null
+  } | null,
+  courseEnrollments?: {
+    availableModules?: number | string | null,
+    clientRecord?: Record<string, JsonValue> | null,
+    completedModules?: number | string | null,
+    dateArchived?: string | number | null,
+    dateCreated?: string | number | null,
+    dateEnrolled?: string | number | null,
+    dateModified?: string | number | null,
+    dispatchedNotificationModules?: number | string | null,
+    id?: string | number | null,
+    modules?: Record<string, JsonValue>[] | null,
+    paymentStatus?: string | number | null,
+    startDate?: string | number | null
+  }[] | null,
+  courses?: {
+    course?: Record<string, JsonValue> | null
+  }[] | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  expired?: boolean | number | string | null,
+  expiryDate?: string | number | null,
+  fee?: {
+    amount?: number | string | null,
+    currency?: string | number | null
+  } | null,
+  formRequests?: {
+    clientRecord?: Record<string, JsonValue> | null,
+    completed?: boolean | number | string | null,
+    completedForm?: Record<string, JsonValue> | null,
+    consultant?: Record<string, JsonValue> | null,
+    dateCompleted?: string | number | null,
+    dateCreated?: string | number | null,
+    form?: Record<string, JsonValue> | null,
+    hasAnswers?: boolean | number | string | null,
+    id?: string | number | null,
+    isRecurring?: boolean | number | string | null,
+    lastImportDate?: string | number | null,
+    review?: Record<string, JsonValue> | null,
+    selfSubmit?: boolean | number | string | null,
+    started?: boolean | number | string | null
+  }[] | null,
+  hasSessionHistory?: boolean | number | string | null,
+  id?: string | number | null,
+  isOngoing?: boolean | number | string | null,
+  isSubscription?: boolean | number | string | null,
+  maximumSessionsPerMonth?: number | string | null,
+  maximumSessionsPerWeek?: number | string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  package?: {
+    consultant?: Record<string, JsonValue> | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null
+  } | null,
+  paymentStatus?: string | number | null,
+  services?: {
+    isFirstBooking?: boolean | number | string | null,
+    isFirstBookingMandatory?: boolean | number | string | null,
+    requestCount?: number | string | null,
+    service?: Record<string, JsonValue> | null,
+    sessionCount?: number | string | null,
+    sessionLimit?: number | string | null,
+    teamBookingSettings?: Record<string, JsonValue> | null,
+    upcomingSessionCount?: number | string | null
+  }[] | null,
+  sessionHistory?: {
+    actualDuration?: number | string | null,
+    buffer?: Record<string, JsonValue> | null,
+    cancellable?: boolean | number | string | null,
+    cancelled?: boolean | number | string | null,
+    confirmationStatus?: string | number | null,
+    consultant?: Record<string, JsonValue> | null,
+    dateConfirmed?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    duration?: number | string | null,
+    endDate?: string | number | null,
+    fee?: Record<string, JsonValue> | null,
+    hasRecording?: boolean | number | string | null,
+    id?: string | number | null,
+    insurancePoliciesChecked?: Record<string, JsonValue>[] | null,
+    internalNotesHistory?: Record<string, JsonValue>[] | null,
+    isRecurring?: boolean | number | string | null,
+    isSubscription?: boolean | number | string | null,
+    location?: Record<string, JsonValue> | null,
+    notes?: string | number | null,
+    notesHistory?: Record<string, JsonValue>[] | null,
+    paymentStatus?: string | number | null,
+    service?: Record<string, JsonValue> | null,
+    serviceType?: string | number | null,
+    sessionDate?: string | number | null,
+    sessionNotes?: Record<string, JsonValue> | null,
+    timeZone?: string | number | null,
+    upcoming?: boolean | number | string | null
+  }[] | null,
+  sessionLimit?: number | string | null,
+  sessionRequestHistory?: {
+    cancellable?: boolean | number | string | null,
+    clientRecord?: Record<string, JsonValue> | null,
+    confirmationStatus?: string | number | null,
+    consultant?: Record<string, JsonValue> | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    location?: Record<string, JsonValue> | null,
+    notes?: string | number | null,
+    packageDetails?: Record<string, JsonValue> | null,
+    paymentStatus?: string | number | null,
+    service?: Record<string, JsonValue> | null,
+    serviceType?: string | number | null,
+    sessionDate?: string | number | null,
+    timeZone?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

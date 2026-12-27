@@ -1,0 +1,473 @@
+displayName: Practice Better
+domain: practicebetter.io
+description: 'Run a health and wellness practice in Practice Better: clients, sessions, session notes, measurements,
+  medical history, forms, programs, protocols, packages, invoices, superbills and insurance claims.'
+category: health
+readmeAuthLine: In Practice Better, add API Access (Beta) under My Subscription, View add-ons. Their team approves
+  the request by email. Then open Settings, API Access, choose Create key, and copy the client ID and the secret,
+  which is shown once. Leave the IP whitelist empty, or calls from other servers are refused.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+    client_secret:
+      required: true
+      label: Client secret
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: reference.listTimeZones
+overviewNote: 'In Practice Better, add API Access (Beta) under My Subscription, View add-ons. Their team approves
+  the request by email. Then open Settings, API Access, choose Create key, and copy the client ID and the secret,
+  which is shown once. Leave the IP whitelist empty, or calls from other servers are refused.
+
+
+  These are health records. Connect the account only where your privacy rules allow it, and give the key no more
+  access than you need.
+
+
+  An update keeps what you leave out. Practice Better itself clears every field that is missing from a save, so
+  the plugin reads the record first and sends it back whole. A list or a group of values you give takes the place
+  of the one there. null clears a value.
+
+
+  Money is in cents, and session lengths are in seconds. A time needs its zone, such as 2026-12-01T15:00:00Z. Body
+  measurements are in inches and pounds, or in centimeters and kilograms, by the setting of the account. Their names
+  always say inches and pounds.
+
+
+  Lists give 100 records unless you ask for fewer, mostly the newest first. While hasMore is true, call again with
+  before_id set to the last id.
+
+
+  Practice Better takes 5 requests a second and 10,000 a day.
+
+
+  Webhooks can be managed here. Their signature is described in the reference, and the body of an event is not,
+  so the plugin has no events of its own.
+
+
+  [Practice Better API reference](https://api-docs.practicebetter.io)'
+examples:
+  read:
+    path: sessions.list
+    title: List the sessions of a day
+    args:
+      date_gte: '2026-12-01T00:00:00Z'
+      date_lte: '2026-12-01T23:59:59Z'
+  write:
+    path: clients.update
+    title: Correct a phone number
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      profile:
+        mobilePhone: '+14155550100'
+apiExamples:
+  clientPackages.list:
+    args: {}
+  clientPackages.create:
+    args:
+      clientRecordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      name: Six sessions
+      notify: false
+      packageId: 64f0c2a1e4b0a1b2c3d40006
+      services:
+      - serviceId: 64f0c2a1e4b0a1b2c3d40005
+        sessionLimit: 6
+  clientPackages.get:
+    args:
+      instanceId: 64f0c2a1e4b0a1b2c3d40011
+  clientPackages.delete:
+    args:
+      instanceId: 64f0c2a1e4b0a1b2c3d40011
+  clientPackages.cancel:
+    args:
+      instanceId: 64f0c2a1e4b0a1b2c3d40011
+      cancelPendingBookings: true
+      cancelRecurringAutomations: true
+  clients.updateTags:
+    args:
+      actions:
+      - actionType: add
+        tagIds:
+        - 64f0c2a1e4b0a1b2c3d40001
+      id: 64f0c2a1e4b0a1b2c3d4e5f6
+  clients.list:
+    args: {}
+  clients.create:
+    args:
+      isActive: true
+      profile:
+        firstName: Ana
+        lastName: Lopez
+        emailAddress: ana.lopez@example.org
+        mobilePhone: '+14155550100'
+  clients.createAndInvite:
+    args:
+      isActive: true
+      profile:
+        firstName: Ana
+        lastName: Lopez
+        emailAddress: ana.lopez@example.org
+        mobilePhone: '+14155550100'
+      sendInvitation: true
+  clients.get:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  clients.update:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      profile:
+        mobilePhone: '+14155550100'
+        notes: null
+  clients.updateContacts:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      profile:
+        emailAddress: ana.new@example.org
+  clients.setPortalAccess:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      isActive: false
+  clients.delete:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  sessions.listSlots:
+    args:
+      as_consultant: example
+      day: '2026-12-01T00:00:00Z'
+      serviceId: abc123
+  consultants.getProfile:
+    args: {}
+  consultants.updateProfile:
+    args:
+      shortBio: Registered dietitian in Toronto.
+  consultants.updateSocialLinks:
+    args:
+      socialNetworkSettings:
+        instagramUserName: greenclinic
+  consultants.updateAvailability:
+    args:
+      availabilitySettings:
+        sessionRequestBuffer: 24
+  consultants.updateBookingSettings:
+    args:
+      bookingSettings:
+        cancellationMessage: Please cancel a day before.
+  consultants.updatePrintSettings:
+    args:
+      printSettings:
+        logoSize: large
+  consultants.updateProtocolSettings:
+    args:
+      protocolSettings:
+        autoAddSupplementsToFavorites: true
+  consultants.updateWebAnalytics:
+    args:
+      webAnalyticsSettings:
+        googleAnalyticsId: G-1234567890
+  dietLifestyle.get:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  dietLifestyle.create:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      dietaryRestrictions: No dairy
+      drinksCoffee: true
+  dietLifestyle.update:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      dietaryRestrictions: No dairy, no nuts
+      smoker: null
+  formRequests.list:
+    args: {}
+  formRequests.send:
+    args:
+      formIds:
+      - 64f0c2a1e4b0a1b2c3d40007
+      clientRecordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      notes: Please fill this in before Tuesday.
+  formRequests.get:
+    args:
+      requestId: abc123
+  formRequests.download:
+    args:
+      requestId: abc123
+  forms.list:
+    args: {}
+  insuranceClaims.list:
+    args: {}
+  insuranceClaims.get:
+    args:
+      formId: abc123
+  insuranceClaims.download:
+    args:
+      formId: abc123
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      invoiceId: abc123
+  invoices.download:
+    args:
+      invoiceId: abc123
+  journalEntries.list:
+    args:
+      records:
+      - example
+  labRequests.list:
+    args: {}
+  labRequests.get:
+    args:
+      labRequestId: abc123
+  labRequests.getAttachment:
+    args:
+      itemId: abc123
+      labRequestId: abc123
+  labRequests.downloadAttachment:
+    args:
+      itemId: abc123
+      labRequestId: abc123
+  bloodMeasurements.list:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  bloodMeasurements.create:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      entryDate: '2026-12-01'
+      glucose:
+        amount: 92
+        unit: mg/dL
+  bloodMeasurements.update:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      id: 64f0c2a1e4b0a1b2c3d40004
+      glucose:
+        amount: 95
+        unit: mg/dL
+  bloodMeasurements.delete:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      measurementsId: 64f0c2a1e4b0a1b2c3d40003
+  bloodMeasurements.get:
+    args:
+      measurementsId: 64f0c2a1e4b0a1b2c3d40003
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  bodyMeasurements.list:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  bodyMeasurements.create:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      entryDate: '2026-12-01'
+      weightInPounds: 152.4
+      heartRate: 64
+  bodyMeasurements.update:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      id: 64f0c2a1e4b0a1b2c3d40003
+      weightInPounds: 151.8
+      heartRate: null
+  bodyMeasurements.delete:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      measurementsId: 64f0c2a1e4b0a1b2c3d40003
+  bodyMeasurements.get:
+    args:
+      measurementsId: 64f0c2a1e4b0a1b2c3d40003
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  files.get:
+    args:
+      itemId: abc123
+  files.download:
+    args:
+      itemId: abc123
+  medicalHistory.get:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  medicalHistory.create:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      foodEnvironmentalAllergies: Peanuts
+  medicalHistory.update:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      foodEnvironmentalAllergies: Peanuts, birch pollen
+      notes: null
+  healthProducts.list:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  healthProducts.create:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      object: clientsupplement
+      frequency: once_a_day
+      productName: Magnesium glycinate 200 mg
+      startDate: '2026-12-01T00:00:00Z'
+  healthProducts.update:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      object: clientsupplement
+      frequency: once_a_day
+      id: 64f0c2a1e4b0a1b2c3d40002
+      productName: Magnesium glycinate 200 mg
+      startDate: '2026-12-01T00:00:00Z'
+  healthProducts.delete:
+    args:
+      productId: abc123
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  programs.list:
+    args: {}
+  programs.get:
+    args:
+      courseId: abc123
+  programs.listForClient:
+    args:
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  programs.listEnrollments:
+    args:
+      courseId: abc123
+  programs.enroll:
+    args:
+      courseId: abc123
+      clientRecordIds:
+      - 64f0c2a1e4b0a1b2c3d4e5f6
+  programs.unenroll:
+    args:
+      courseId: abc123
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  programs.getEnrollment:
+    args:
+      courseId: abc123
+      recordId: 64f0c2a1e4b0a1b2c3d4e5f6
+  protocols.list:
+    args: {}
+  protocols.get:
+    args:
+      protocolId: abc123
+  protocols.download:
+    args:
+      protocolId: abc123
+  protocols.getAttachment:
+    args:
+      itemId: abc123
+      protocolId: abc123
+  protocols.downloadAttachment:
+    args:
+      itemId: abc123
+      protocolId: abc123
+  reference.listProvinces:
+    args: {}
+  reports.getInsuranceClaims:
+    args:
+      period:
+        startDate: '2026-11-01'
+        endDate: '2026-11-30'
+  reports.getPaymentHistory:
+    args:
+      currency: usd
+      period:
+        startDate: '2026-11-01T00:00:00Z'
+        endDate: '2026-11-30T23:59:59Z'
+  reports.getStatement:
+    args:
+      currency: usd
+      period:
+        startDate: '2026-11-01T00:00:00Z'
+        endDate: '2026-11-30T23:59:59Z'
+  reports.getSalesTax:
+    args:
+      currency: usd
+      period:
+        startDate: '2026-11-01T00:00:00Z'
+        endDate: '2026-11-30T23:59:59Z'
+  services.list:
+    args: {}
+  packages.list:
+    args: {}
+  sessionNotes.list:
+    args: {}
+  sessionNotes.get:
+    args:
+      notesId: abc123
+  sessionNotes.download:
+    args:
+      notesId: abc123
+  sessions.list:
+    args: {}
+  sessions.book:
+    args:
+      clientRecordId: 64f0c2a1e4b0a1b2c3d4e5f6
+      notify: false
+      serviceId: 64f0c2a1e4b0a1b2c3d40005
+      serviceType: phone
+      sessionDate: '2026-12-01T15:00:00Z'
+      fee:
+        amount: 12000
+        currency: usd
+  sessions.get:
+    args:
+      sessionId: 64f0c2a1e4b0a1b2c3d40010
+  sessions.delete:
+    args:
+      sessionId: 64f0c2a1e4b0a1b2c3d40010
+  sessions.cancel:
+    args:
+      sessionId: 64f0c2a1e4b0a1b2c3d40010
+      cancelRecurringAutomations: false
+      notify: true
+      notes: The practice is closed that day.
+  sessions.reschedule:
+    args:
+      sessionId: 64f0c2a1e4b0a1b2c3d40010
+      sessionDate: '2026-12-02T15:00:00Z'
+      duration: 3600
+  superbills.list:
+    args: {}
+  superbills.get:
+    args:
+      billId: abc123
+  superbills.download:
+    args:
+      billId: abc123
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      name: Spring program
+  tags.get:
+    args:
+      tagId: abc123
+  tags.delete:
+    args:
+      tagId: abc123
+  tasks.get:
+    args:
+      reminderId: abc123
+  tasks.list:
+    args: {}
+  consultants.list:
+    args: {}
+  reference.listTimeZones:
+    args: {}
+  webhooks.listDeliveries:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      endpointUrl: https://example.org/hooks/practicebetter
+      eventTypes:
+      - client.record.created
+      verificationToken: use-a-long-random-text
+  webhooks.listEventTypes:
+    args: {}
+  webhooks.get:
+    args:
+      subscriptionId: abc123
+  webhooks.delete:
+    args:
+      subscriptionId: abc123

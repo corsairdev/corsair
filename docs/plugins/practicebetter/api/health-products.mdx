@@ -1,0 +1,964 @@
+---
+title: "Practice Better API: Health Products"
+sidebarTitle: "Health Products"
+description: "Practice Better API reference for Health Products: 4 `practicebetter.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Practice Better API reference](/plugins/practicebetter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`healthProducts.create`
+
+Add a medication or supplement to the record of a client. It is a note about what they take, not a prescription. The reply is its id.
+
+**Risk:** `write`
+
+```ts
+await corsair.practicebetter.api.healthProducts.create({
+	recordId: '64f0c2a1e4b0a1b2c3d4e5f6',
+	object: 'clientsupplement',
+	frequency: 'once_a_day',
+	productName: 'Magnesium glycinate 200 mg',
+	startDate: '2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| number` | Yes | The unique identifier of the client record. |
+| `object` | `clientmedication \| clientsupplement` | Yes | clientmedication for a medication, clientsupplement for a supplement. |
+| `endDate` | `string` | No | The date the client stopped taking this medication or supplement. When null, the item is ongoing. |
+| `frequency` | `string` | Yes | How often the client takes this medication or supplement. |
+| `notes` | `string` | No | The free-text notes about this medication or supplement. |
+| `productName` | `string` | Yes | The name of the medication or supplement. |
+| `startDate` | `string` | Yes | The date the client began taking this medication or supplement. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`healthProducts.delete`
+
+Delete a medication or supplement from the record of a client. To say that they stopped taking it, set endDate with healthProducts.update. Your regulator may require you to keep this record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.practicebetter.api.healthProducts.delete({ productId: 'abc123', recordId: '64f0c2a1e4b0a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | The unique identifier of the health product. |
+| `recordId` | `string \| number` | Yes | The unique identifier of the client record. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`healthProducts.list`
+
+List the medications and supplements of a client, in medicationProducts and supplementProducts.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.healthProducts.list({ recordId: '64f0c2a1e4b0a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| number` | Yes | The unique identifier of the client record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentHealthConditions` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `diagnosisCodes` | `object[] \| null` | No | — |
+| `drFirstMedicationProducts` | `object[] \| null` | No | — |
+| `drugAllergiesFromExternal` | `object[] \| null` | No | — |
+| `foodEnvironmentalAllergies` | `string \| number \| null` | No | — |
+| `hospitilizations` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `maternalIllnesses` | `string \| number \| null` | No | — |
+| `medicationProducts` | `object[] \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `paternalIllnesses` | `string \| number \| null` | No | — |
+| `personalIllnesses` | `string \| number \| null` | No | — |
+| `prescriptionMedications` | `string \| number \| null` | No | — |
+| `prescriptionsFromExternal` | `object[] \| null` | No | — |
+| `supplementProducts` | `object[] \| null` | No | — |
+| `supplements` | `string \| number \| null` | No | — |
+| `vaccinations` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="diagnosisCodes full type">
+
+```text
+{
+  code?: string | number | null,
+  codeType?: string | number | null,
+  description?: string | number | null,
+  id?: string | number | null,
+  modifier?: string | number | null,
+  unitCharge?: {
+    amount?: number | string | null,
+    currency?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drFirstMedicationProducts full type">
+
+```text
+{
+  brandName?: string | number | null,
+  clientRecord?: {
+    client?: {
+      dateCreated?: string | number | null,
+      emailAddress?: string | number | null,
+      id?: string | number | null,
+      profile?: {
+        timeZone?: string | number | null
+      } | null
+    } | null,
+    dateActivated?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    invitationSent?: boolean | number | string | null,
+    isActive?: boolean | number | string | null,
+    isChildRecord?: boolean | number | string | null,
+    lastActivityDate?: string | number | null,
+    parentRecord?: JsonValue | null,
+    profile?: {
+      address?: {
+        country?: string | number | null,
+        floor?: string | number | null,
+        locality?: string | number | null,
+        postalCode?: string | number | null,
+        region?: string | number | null,
+        street?: string | number | null,
+        unit?: string | number | null
+      } | null,
+      dateOfBirth?: string | number | null,
+      dayOfBirth?: string | number | null,
+      emailAddress?: string | number | null,
+      emergencyContacts?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        dayOfBirth?: string | number | null,
+        emailAddress?: string | number | null,
+        firstName?: string | number | null,
+        genderIdentity?: string | number | null,
+        homePhone?: string | number | null,
+        id?: string | number | null,
+        lastName?: string | number | null,
+        maritalStatus?: string | number | null,
+        mobilePhone?: string | number | null,
+        occupation?: string | number | null,
+        relationship?: string | number | null,
+        title?: string | number | null,
+        workHoursPerWeek?: number | string | null
+      }[] | null,
+      firstName?: string | number | null,
+      gender?: string | number | null,
+      genderIdentity?: string | number | null,
+      healthcareProviders?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        emailAddress?: string | number | null,
+        faxNumber?: string | number | null,
+        firstName?: string | number | null,
+        id?: string | number | null,
+        lastName?: string | number | null,
+        licenseNumber?: string | number | null,
+        licenseType?: string | number | null,
+        mobilePhone?: string | number | null,
+        npiNumber?: string | number | null,
+        occupation?: string | number | null,
+        referringProviderType?: string | number | null,
+        title?: string | number | null,
+        workPhone?: string | number | null
+      }[] | null,
+      healthInsuranceProfile?: {
+        id?: string | number | null,
+        policies?: {
+          address?: {
+            country?: string | number | null,
+            floor?: string | number | null,
+            locality?: string | number | null,
+            postalCode?: string | number | null,
+            region?: string | number | null,
+            street?: string | number | null,
+            unit?: string | number | null
+          } | null,
+          coPayment?: number | string | null,
+          coverageType?: string | number | null,
+          dayOfBirth?: string | number | null,
+          deductible?: number | string | null,
+          externalInsurancePlan?: {
+            groupNumber?: string | number | null,
+            insuranceCoverages?: {
+              benefitCode?: string | number | null,
+              coverageDetails?: {
+                coverageOptions?: {
+                  note?: string | number | null,
+                  type?: string | number | null,
+                  value?: string | number | null
+                }[] | null,
+                level?: string | number | null
+              }[] | null,
+              coverageInfo?: {
+                coverageName?: string | number | null,
+                entity?: {
+                  address?: {
+                    country?: string | number | null,
+                    floor?: string | number | null,
+                    locality?: string | number | null,
+                    postalCode?: string | number | null,
+                    region?: string | number | null,
+                    street?: string | number | null,
+                    unit?: string | number | null
+                  } | null,
+                  dateOfLastUpdate?: string | number | null,
+                  description?: string | number | null,
+                  name?: string | number | null,
+                  note?: string | number | null,
+                  website?: string | number | null
+                } | null,
+                type?: string | number | null
+              } | null,
+              serviceType?: string | number | null
+            }[] | null,
+            insuranceNumber?: string | number | null,
+            insuredAddress?: {
+              country?: string | number | null,
+              floor?: string | number | null,
+              locality?: string | number | null,
+              postalCode?: string | number | null,
+              region?: string | number | null,
+              street?: string | number | null,
+              unit?: string | number | null
+            } | null,
+            insuredDateOfBirth?: string | number | null,
+            insuredFirstName?: string | number | null,
+            insuredGender?: string | number | null,
+            insuredLastName?: string | number | null,
+            planBeginDate?: string | number | null,
+            planEndDate?: string | number | null,
+            planNumber?: string | number | null,
+            resultDate?: string | number | null
+          } | null,
+          firstName?: string | number | null,
+          genderIdentity?: string | number | null,
+          groupId?: string | number | null,
+          holderType?: string | number | null,
+          id?: string | number | null,
+          lastName?: string | number | null,
+          memberId?: string | number | null,
+          payer?: {
+            address?: {
+              country?: string | number | null,
+              floor?: string | number | null,
+              locality?: string | number | null,
+              postalCode?: string | number | null,
+              region?: string | number | null,
+              street?: string | number | null,
+              unit?: string | number | null
+            } | null,
+            claimsUrl?: string | number | null,
+            externalId?: string | number | null,
+            faxNumber?: string | number | null,
+            id?: string | number | null,
+            name?: string | number | null,
+            phoneNumber?: string | number | null
+          } | null,
+          phoneNumber?: string | number | null,
+          planId?: string | number | null,
+          region?: string | number | null
+        }[] | null
+      } | null,
+      homePhone?: string | number | null,
+      lastName?: string | number | null,
+      maritalStatus?: string | number | null,
+      middleName?: string | number | null,
+      mobilePhone?: string | number | null,
+      notes?: string | number | null,
+      occupation?: string | number | null,
+      patientAccountNumber?: string | number | null,
+      preferredName?: string | number | null,
+      pronouns?: string | number | null,
+      referredBy?: string | number | null,
+      secondaryContacts?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        emailAddress?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        phoneNumber?: string | number | null,
+        preferredName?: string | number | null
+      }[] | null,
+      timeZone?: string | number | null,
+      title?: string | number | null,
+      workHoursPerWeek?: number | string | null,
+      workPhone?: string | number | null
+    } | null,
+    relatedTags?: {
+      dateAdded?: string | number | null,
+      id?: string | number | null
+    }[] | null,
+    status?: string | number | null
+  } | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  dosageText?: string | number | null,
+  drugCodingLevel?: string | number | null,
+  endDate?: string | number | null,
+  form?: string | number | null,
+  frequency?: string | number | null,
+  id?: string | number | null,
+  isActive?: boolean | number | string | null,
+  notes?: string | number | null,
+  productName?: string | number | null,
+  route?: string | number | null,
+  source?: string | number | null,
+  startDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drugAllergiesFromExternal full type">
+
+```text
+{
+  allergenName?: string | number | null,
+  isActive?: boolean | number | string | null,
+  notes?: string | number | null,
+  onsetDate?: string | number | null,
+  reactions?: (string | number)[] | null,
+  severity?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="medicationProducts full type">
+
+```text
+{
+  clientRecord?: {
+    client?: {
+      dateCreated?: string | number | null,
+      emailAddress?: string | number | null,
+      id?: string | number | null,
+      profile?: {
+        timeZone?: string | number | null
+      } | null
+    } | null,
+    dateActivated?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    invitationSent?: boolean | number | string | null,
+    isActive?: boolean | number | string | null,
+    isChildRecord?: boolean | number | string | null,
+    lastActivityDate?: string | number | null,
+    parentRecord?: JsonValue | null,
+    profile?: {
+      address?: {
+        country?: string | number | null,
+        floor?: string | number | null,
+        locality?: string | number | null,
+        postalCode?: string | number | null,
+        region?: string | number | null,
+        street?: string | number | null,
+        unit?: string | number | null
+      } | null,
+      dateOfBirth?: string | number | null,
+      dayOfBirth?: string | number | null,
+      emailAddress?: string | number | null,
+      emergencyContacts?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        dayOfBirth?: string | number | null,
+        emailAddress?: string | number | null,
+        firstName?: string | number | null,
+        genderIdentity?: string | number | null,
+        homePhone?: string | number | null,
+        id?: string | number | null,
+        lastName?: string | number | null,
+        maritalStatus?: string | number | null,
+        mobilePhone?: string | number | null,
+        occupation?: string | number | null,
+        relationship?: string | number | null,
+        title?: string | number | null,
+        workHoursPerWeek?: number | string | null
+      }[] | null,
+      firstName?: string | number | null,
+      gender?: string | number | null,
+      genderIdentity?: string | number | null,
+      healthcareProviders?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        emailAddress?: string | number | null,
+        faxNumber?: string | number | null,
+        firstName?: string | number | null,
+        id?: string | number | null,
+        lastName?: string | number | null,
+        licenseNumber?: string | number | null,
+        licenseType?: string | number | null,
+        mobilePhone?: string | number | null,
+        npiNumber?: string | number | null,
+        occupation?: string | number | null,
+        referringProviderType?: string | number | null,
+        title?: string | number | null,
+        workPhone?: string | number | null
+      }[] | null,
+      healthInsuranceProfile?: {
+        id?: string | number | null,
+        policies?: {
+          address?: {
+            country?: string | number | null,
+            floor?: string | number | null,
+            locality?: string | number | null,
+            postalCode?: string | number | null,
+            region?: string | number | null,
+            street?: string | number | null,
+            unit?: string | number | null
+          } | null,
+          coPayment?: number | string | null,
+          coverageType?: string | number | null,
+          dayOfBirth?: string | number | null,
+          deductible?: number | string | null,
+          externalInsurancePlan?: {
+            groupNumber?: string | number | null,
+            insuranceCoverages?: {
+              benefitCode?: string | number | null,
+              coverageDetails?: {
+                coverageOptions?: {
+                  note?: string | number | null,
+                  type?: string | number | null,
+                  value?: string | number | null
+                }[] | null,
+                level?: string | number | null
+              }[] | null,
+              coverageInfo?: {
+                coverageName?: string | number | null,
+                entity?: {
+                  address?: {
+                    country?: string | number | null,
+                    floor?: string | number | null,
+                    locality?: string | number | null,
+                    postalCode?: string | number | null,
+                    region?: string | number | null,
+                    street?: string | number | null,
+                    unit?: string | number | null
+                  } | null,
+                  dateOfLastUpdate?: string | number | null,
+                  description?: string | number | null,
+                  name?: string | number | null,
+                  note?: string | number | null,
+                  website?: string | number | null
+                } | null,
+                type?: string | number | null
+              } | null,
+              serviceType?: string | number | null
+            }[] | null,
+            insuranceNumber?: string | number | null,
+            insuredAddress?: {
+              country?: string | number | null,
+              floor?: string | number | null,
+              locality?: string | number | null,
+              postalCode?: string | number | null,
+              region?: string | number | null,
+              street?: string | number | null,
+              unit?: string | number | null
+            } | null,
+            insuredDateOfBirth?: string | number | null,
+            insuredFirstName?: string | number | null,
+            insuredGender?: string | number | null,
+            insuredLastName?: string | number | null,
+            planBeginDate?: string | number | null,
+            planEndDate?: string | number | null,
+            planNumber?: string | number | null,
+            resultDate?: string | number | null
+          } | null,
+          firstName?: string | number | null,
+          genderIdentity?: string | number | null,
+          groupId?: string | number | null,
+          holderType?: string | number | null,
+          id?: string | number | null,
+          lastName?: string | number | null,
+          memberId?: string | number | null,
+          payer?: {
+            address?: {
+              country?: string | number | null,
+              floor?: string | number | null,
+              locality?: string | number | null,
+              postalCode?: string | number | null,
+              region?: string | number | null,
+              street?: string | number | null,
+              unit?: string | number | null
+            } | null,
+            claimsUrl?: string | number | null,
+            externalId?: string | number | null,
+            faxNumber?: string | number | null,
+            id?: string | number | null,
+            name?: string | number | null,
+            phoneNumber?: string | number | null
+          } | null,
+          phoneNumber?: string | number | null,
+          planId?: string | number | null,
+          region?: string | number | null
+        }[] | null
+      } | null,
+      homePhone?: string | number | null,
+      lastName?: string | number | null,
+      maritalStatus?: string | number | null,
+      middleName?: string | number | null,
+      mobilePhone?: string | number | null,
+      notes?: string | number | null,
+      occupation?: string | number | null,
+      patientAccountNumber?: string | number | null,
+      preferredName?: string | number | null,
+      pronouns?: string | number | null,
+      referredBy?: string | number | null,
+      secondaryContacts?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        emailAddress?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        phoneNumber?: string | number | null,
+        preferredName?: string | number | null
+      }[] | null,
+      timeZone?: string | number | null,
+      title?: string | number | null,
+      workHoursPerWeek?: number | string | null,
+      workPhone?: string | number | null
+    } | null,
+    relatedTags?: {
+      dateAdded?: string | number | null,
+      id?: string | number | null
+    }[] | null,
+    status?: string | number | null
+  } | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  dosage?: number | string | null,
+  endDate?: string | number | null,
+  externalCountryCode?: string | number | null,
+  externalId?: string | number | null,
+  form?: string | number | null,
+  frequency?: string | number | null,
+  id?: string | number | null,
+  isActive?: boolean | number | string | null,
+  notes?: string | number | null,
+  productName?: string | number | null,
+  route?: string | number | null,
+  source?: string | number | null,
+  startDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prescriptionsFromExternal full type">
+
+```text
+{
+  completedDate?: string | number | null,
+  dateCreated?: string | number | null,
+  dosageText?: string | number | null,
+  drugDescription?: string | number | null,
+  duration?: string | number | null,
+  isCompleted?: boolean | number | string | null,
+  isDenied?: boolean | number | string | null,
+  isVoided?: boolean | number | string | null,
+  pharmacyName?: string | number | null,
+  quantity?: string | number | null,
+  quantityUnit?: string | number | null,
+  refills?: string | number | null,
+  signedDate?: string | number | null,
+  stopDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="supplementProducts full type">
+
+```text
+{
+  clientRecord?: {
+    client?: {
+      dateCreated?: string | number | null,
+      emailAddress?: string | number | null,
+      id?: string | number | null,
+      profile?: {
+        timeZone?: string | number | null
+      } | null
+    } | null,
+    dateActivated?: string | number | null,
+    dateCreated?: string | number | null,
+    dateModified?: string | number | null,
+    id?: string | number | null,
+    invitationSent?: boolean | number | string | null,
+    isActive?: boolean | number | string | null,
+    isChildRecord?: boolean | number | string | null,
+    lastActivityDate?: string | number | null,
+    parentRecord?: JsonValue | null,
+    profile?: {
+      address?: {
+        country?: string | number | null,
+        floor?: string | number | null,
+        locality?: string | number | null,
+        postalCode?: string | number | null,
+        region?: string | number | null,
+        street?: string | number | null,
+        unit?: string | number | null
+      } | null,
+      dateOfBirth?: string | number | null,
+      dayOfBirth?: string | number | null,
+      emailAddress?: string | number | null,
+      emergencyContacts?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        dayOfBirth?: string | number | null,
+        emailAddress?: string | number | null,
+        firstName?: string | number | null,
+        genderIdentity?: string | number | null,
+        homePhone?: string | number | null,
+        id?: string | number | null,
+        lastName?: string | number | null,
+        maritalStatus?: string | number | null,
+        mobilePhone?: string | number | null,
+        occupation?: string | number | null,
+        relationship?: string | number | null,
+        title?: string | number | null,
+        workHoursPerWeek?: number | string | null
+      }[] | null,
+      firstName?: string | number | null,
+      gender?: string | number | null,
+      genderIdentity?: string | number | null,
+      healthcareProviders?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        emailAddress?: string | number | null,
+        faxNumber?: string | number | null,
+        firstName?: string | number | null,
+        id?: string | number | null,
+        lastName?: string | number | null,
+        licenseNumber?: string | number | null,
+        licenseType?: string | number | null,
+        mobilePhone?: string | number | null,
+        npiNumber?: string | number | null,
+        occupation?: string | number | null,
+        referringProviderType?: string | number | null,
+        title?: string | number | null,
+        workPhone?: string | number | null
+      }[] | null,
+      healthInsuranceProfile?: {
+        id?: string | number | null,
+        policies?: {
+          address?: {
+            country?: string | number | null,
+            floor?: string | number | null,
+            locality?: string | number | null,
+            postalCode?: string | number | null,
+            region?: string | number | null,
+            street?: string | number | null,
+            unit?: string | number | null
+          } | null,
+          coPayment?: number | string | null,
+          coverageType?: string | number | null,
+          dayOfBirth?: string | number | null,
+          deductible?: number | string | null,
+          externalInsurancePlan?: {
+            groupNumber?: string | number | null,
+            insuranceCoverages?: {
+              benefitCode?: string | number | null,
+              coverageDetails?: {
+                coverageOptions?: {
+                  note?: string | number | null,
+                  type?: string | number | null,
+                  value?: string | number | null
+                }[] | null,
+                level?: string | number | null
+              }[] | null,
+              coverageInfo?: {
+                coverageName?: string | number | null,
+                entity?: {
+                  address?: {
+                    country?: string | number | null,
+                    floor?: string | number | null,
+                    locality?: string | number | null,
+                    postalCode?: string | number | null,
+                    region?: string | number | null,
+                    street?: string | number | null,
+                    unit?: string | number | null
+                  } | null,
+                  dateOfLastUpdate?: string | number | null,
+                  description?: string | number | null,
+                  name?: string | number | null,
+                  note?: string | number | null,
+                  website?: string | number | null
+                } | null,
+                type?: string | number | null
+              } | null,
+              serviceType?: string | number | null
+            }[] | null,
+            insuranceNumber?: string | number | null,
+            insuredAddress?: {
+              country?: string | number | null,
+              floor?: string | number | null,
+              locality?: string | number | null,
+              postalCode?: string | number | null,
+              region?: string | number | null,
+              street?: string | number | null,
+              unit?: string | number | null
+            } | null,
+            insuredDateOfBirth?: string | number | null,
+            insuredFirstName?: string | number | null,
+            insuredGender?: string | number | null,
+            insuredLastName?: string | number | null,
+            planBeginDate?: string | number | null,
+            planEndDate?: string | number | null,
+            planNumber?: string | number | null,
+            resultDate?: string | number | null
+          } | null,
+          firstName?: string | number | null,
+          genderIdentity?: string | number | null,
+          groupId?: string | number | null,
+          holderType?: string | number | null,
+          id?: string | number | null,
+          lastName?: string | number | null,
+          memberId?: string | number | null,
+          payer?: {
+            address?: {
+              country?: string | number | null,
+              floor?: string | number | null,
+              locality?: string | number | null,
+              postalCode?: string | number | null,
+              region?: string | number | null,
+              street?: string | number | null,
+              unit?: string | number | null
+            } | null,
+            claimsUrl?: string | number | null,
+            externalId?: string | number | null,
+            faxNumber?: string | number | null,
+            id?: string | number | null,
+            name?: string | number | null,
+            phoneNumber?: string | number | null
+          } | null,
+          phoneNumber?: string | number | null,
+          planId?: string | number | null,
+          region?: string | number | null
+        }[] | null
+      } | null,
+      homePhone?: string | number | null,
+      lastName?: string | number | null,
+      maritalStatus?: string | number | null,
+      middleName?: string | number | null,
+      mobilePhone?: string | number | null,
+      notes?: string | number | null,
+      occupation?: string | number | null,
+      patientAccountNumber?: string | number | null,
+      preferredName?: string | number | null,
+      pronouns?: string | number | null,
+      referredBy?: string | number | null,
+      secondaryContacts?: {
+        address?: {
+          country?: string | number | null,
+          floor?: string | number | null,
+          locality?: string | number | null,
+          postalCode?: string | number | null,
+          region?: string | number | null,
+          street?: string | number | null,
+          unit?: string | number | null
+        } | null,
+        emailAddress?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        phoneNumber?: string | number | null,
+        preferredName?: string | number | null
+      }[] | null,
+      timeZone?: string | number | null,
+      title?: string | number | null,
+      workHoursPerWeek?: number | string | null,
+      workPhone?: string | number | null
+    } | null,
+    relatedTags?: {
+      dateAdded?: string | number | null,
+      id?: string | number | null
+    }[] | null,
+    status?: string | number | null
+  } | null,
+  conditionsTreated?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    notes?: string | number | null
+  }[] | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  dose?: Record<string, JsonValue> | null,
+  endDate?: string | number | null,
+  frequency?: string | number | null,
+  id?: string | number | null,
+  isActive?: boolean | number | string | null,
+  notes?: string | number | null,
+  productName?: string | number | null,
+  source?: string | number | null,
+  sourceSupplement?: {
+    brandId?: string | number | null,
+    brandName?: string | number | null,
+    externalId?: string | number | null,
+    name?: string | number | null,
+    object?: string | number | null
+  } | null,
+  startDate?: string | number | null,
+  timeOfDay?: {
+    afterDinner?: boolean | number | string | null,
+    beforeBed?: boolean | number | string | null,
+    beforeBedQuantity?: number | string | null,
+    daily?: boolean | number | string | null,
+    dailyQuantity?: number | string | null,
+    duringAm?: boolean | number | string | null,
+    duringAmQuantity?: number | string | null,
+    duringPm?: boolean | number | string | null,
+    duringPmQuantity?: number | string | null,
+    midAfternoon?: boolean | number | string | null,
+    midMorning?: boolean | number | string | null,
+    uponRising?: boolean | number | string | null,
+    withBreakfast?: boolean | number | string | null,
+    withDinner?: boolean | number | string | null,
+    withLunch?: boolean | number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`healthProducts.update`
+
+Replace a medication or supplement on the record of a client. Everything you leave out is cleared. The reference has no fields for dosage, form and route here, so they can be cleared too. Look at healthProducts.list first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.practicebetter.api.healthProducts.update({
+	recordId: '64f0c2a1e4b0a1b2c3d4e5f6',
+	object: 'clientsupplement',
+	frequency: 'once_a_day',
+	id: '64f0c2a1e4b0a1b2c3d40002',
+	productName: 'Magnesium glycinate 200 mg',
+	startDate: '2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| number` | Yes | The unique identifier of the client record. |
+| `object` | `clientmedication \| clientsupplement` | Yes | clientmedication for a medication, clientsupplement for a supplement. |
+| `endDate` | `string` | No | Day the client stopped taking it. Left out, it is taken as ongoing. |
+| `frequency` | `string` | Yes | How often the client takes this medication or supplement. |
+| `id` | `string \| number` | Yes | Id of the medication or supplement, from healthProducts.list. |
+| `notes` | `string` | No | Notes about it. Left out, they are cleared. |
+| `productName` | `string` | Yes | The name of the medication or supplement. |
+| `startDate` | `string` | Yes | The date the client began taking this medication or supplement. |
+
+
+
+**Output:** `null`
+
+
+---
+
