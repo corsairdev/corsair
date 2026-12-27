@@ -13,7 +13,7 @@ Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every op
 
 `schedules.create`
 
-Plan a job on the production calendar and tell nobody. schedules.createWithCrew adds subcontractors or notifies the reps.
+Plan a job on the production calendar and tell nobody: no notification, no reminder and no event in Google Calendar. schedules.createWithCrew has those, and adds subcontractors.
 
 **Risk:** `write`
 
@@ -51,12 +51,6 @@ await corsair.leapcrm.api.schedules.create({
   trade_ids?: (number | string)[],
   work_type_ids?: (number | string)[],
   work_crew_note_ids?: (number | string)[],
-  reminders?: {
-    type: string,
-    minutes: number,
-    time_type?: minutes | hours | days
-  }[],
-  suppress_calendar_sync?: boolean,
   job_id: number | string
 }
 ```
@@ -110,7 +104,7 @@ await corsair.leapcrm.api.schedules.create({
 
 `schedules.createWithCrew`
 
-Plan a job on the production calendar with its crew, and choose whether the reps are notified. The crew sees the job on its own list and may have to confirm.
+Plan a job on the production calendar with its crew, and choose whether the reps are notified. The crew sees the job on its own list and may have to confirm. Reminders go out before the start, and each rep with a connected Google Calendar gets an event there.
 
 **Risk:** `destructive`
 
@@ -150,13 +144,13 @@ await corsair.leapcrm.api.schedules.createWithCrew({
   trade_ids?: (number | string)[],
   work_type_ids?: (number | string)[],
   work_crew_note_ids?: (number | string)[],
+  job_id: number | string,
   reminders?: {
     type: string,
     minutes: number,
     time_type?: minutes | hours | days
   }[],
   suppress_calendar_sync?: boolean,
-  job_id: number | string,
   sub_contractor_ids?: (number | string)[],
   suppress_notifications: 0 | 1
 }
@@ -402,7 +396,7 @@ await corsair.leapcrm.api.schedules.list({ limit: 20, page: 1 });
 
 `schedules.update`
 
-Replace an entry of the production calendar. Everything that you leave out is reset, and the crew, reps, trades and work types that you leave out are taken off. Read it first and send all of it. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply.
+Replace an entry of the production calendar. Leap resets what is missing, and takes the crew, trades, work types and notes off that you do not name. So read it first with sub_contractors, reps, trades, work_types, work_crew_notes and reminders in includes, and send all of it back. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply.
 
 **Risk:** `destructive`
 
@@ -413,6 +407,12 @@ await corsair.leapcrm.api.schedules.update({
 		title: 'Tear off and dry in',
 		start_date_time: '2027-02-01 08:00:00',
 		end_date_time: '2027-02-01 16:30:00',
+		description: null,
+		rep_ids: [640],
+		trade_ids: [8],
+		work_type_ids: [],
+		work_crew_note_ids: [],
+		reminders: [],
 		sub_contractor_ids: [8821],
 		suppress_notifications: 0,
 	},
@@ -434,23 +434,23 @@ await corsair.leapcrm.api.schedules.update({
   title: string,
   start_date_time?: string,
   end_date_time?: string,
-  full_day?: boolean,
+  full_day?: boolean | 0 | 1,
   date?: string,
-  description?: string,
-  repeat?: daily | weekly | monthly | yearly,
-  occurence?: number,
-  rep_ids?: (number | string)[],
-  trade_ids?: (number | string)[],
-  work_type_ids?: (number | string)[],
-  work_crew_note_ids?: (number | string)[],
-  reminders?: {
+  description: string | null,
+  repeat: daily | weekly | monthly | yearly | null | 0 | false,
+  occurence: number | null | 0 | false,
+  rep_ids: (number | string)[],
+  trade_ids: (number | string)[],
+  work_type_ids: (number | string)[],
+  work_crew_note_ids: (number | string)[],
+  sub_contractor_ids: (number | string)[],
+  reminders: {
     type: string,
-    minutes: number,
+    minutes: number | string,
     time_type?: minutes | hours | days
   }[],
-  suppress_calendar_sync?: boolean,
-  sub_contractor_ids?: (number | string)[],
   suppress_notifications: 0 | 1,
+  suppress_calendar_sync?: boolean,
   apply_to_series?: boolean
 }
 ```

@@ -13,7 +13,7 @@ Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every op
 
 `appointments.create`
 
-Create an appointment that nobody else is invited to. appointments.createWithGuests adds people and reminders. Leap does not say in which time zone it reads the times, so check the reply.
+Create an appointment that nobody else is invited to. appointments.createWithGuests adds people and reminders. Accounts can be set to move the job to a later stage when this happens. Leap does not say in which time zone it reads the times, so check the reply.
 
 **Risk:** `write`
 
@@ -120,7 +120,7 @@ await corsair.leapcrm.api.appointments.create({
 
 `appointments.createWithGuests`
 
-Create an appointment with other users, people from outside or reminders. They can get emails about it. Leap does not say in which time zone it reads the times, so check the reply.
+Create an appointment with other users, people from outside or reminders. They can get emails about it. Accounts can be set to move the job to a later stage when this happens. Leap does not say in which time zone it reads the times, so check the reply.
 
 **Risk:** `destructive`
 
@@ -440,7 +440,7 @@ await corsair.leapcrm.api.appointments.listResultOptions({ appointment_id: 25809
 
 `appointments.setResult`
 
-Set the result of an appointment, such as a sale. The account can have automations that start with it.
+Set the result of an appointment, such as a sale. The account can have automations that start with it. Accounts can be set to move the job to a later stage when this happens.
 
 **Risk:** `write`
 
@@ -488,7 +488,7 @@ await corsair.leapcrm.api.appointments.setResult({
 
 `appointments.update`
 
-Save an appointment again. Leap does not say what happens to fields that you leave out, so send all of them. People on it can get emails. Leap does not say in which time zone it reads the times, so check the reply.
+Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. Leap does not say in which time zone it reads the times, so check the reply.
 
 **Risk:** `destructive`
 
@@ -521,25 +521,25 @@ await corsair.leapcrm.api.appointments.update({
   title: string,
   start_date_time?: string,
   end_date_time?: string,
-  full_day?: boolean,
+  full_day?: boolean | 0 | 1,
   date?: string,
-  location?: string,
+  location?: string | null,
   location_type?: job | customer | other | company,
-  customer_id?: number | string,
+  customer_id?: number | string | null,
   job_ids?: (number | string)[],
   user_id?: number | string,
-  is_recurring?: true,
-  occurence?: never_end | never_repeat | until_date,
-  until_date?: string,
-  repeat?: daily | weekly | monthly | yearly,
-  interval?: number,
+  is_recurring: true | true | null | 0 | false,
+  occurence: never_end | never_repeat | until_date | null | 0 | false,
+  until_date: string | null | 0 | false,
+  repeat: daily | weekly | monthly | yearly | null | 0 | false,
+  interval: number | null | 0 | false,
   by_day?: (MO | TU | WE | TH | FR | SA | SU)[],
-  description?: string,
+  description?: string | null,
   attendees?: (number | string)[],
   invites?: string[],
   reminders?: {
     type: string,
-    minutes: number,
+    minutes: number | string,
     time_type?: minutes | hours | days
   }[],
   impact_type?: all | only_this | this_and_following_event

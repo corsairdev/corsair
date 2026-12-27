@@ -54,7 +54,7 @@ function uploader<
 		query: [],
 		riskLevel: 'write',
 		description: description + ' It can have up to 25 MB.',
-		tells: ['file', 'data'],
+		tells: ['file.id', 'data.id'],
 	};
 	const run: CorsairEndpoint<LeapcrmContext, z.input<I>, z.output<O>> = async (
 		ctx,
@@ -121,21 +121,21 @@ const uploadMeasurement = uploader(
 const uploadEstimate = uploader(
 	'jobFiles.uploadEstimate',
 	'/jobs/{job_id}/estimates/upload',
-	'Add a file to the estimates of a job.',
+	'Add a file to the estimates of a job. Accounts can be set to move the job to a later stage when this happens.',
 	named,
 	inData,
 );
 const uploadContract = uploader(
 	'jobFiles.uploadContract',
 	'/jobs/{job_id}/contracts/upload',
-	'Add a file to the contracts of a job.',
+	'Add a file to the contracts of a job. Accounts can be set to move the job to a later stage when this happens.',
 	named,
 	inData,
 );
 const uploadProposal = uploader(
 	'jobFiles.uploadProposal',
 	'/jobs/{job_id}/proposals/upload',
-	'Add a file to the proposals of a job.',
+	'Add a file to the proposals of a job. Accounts can be set to move the job to a later stage when this happens.',
 	named,
 	inData,
 );

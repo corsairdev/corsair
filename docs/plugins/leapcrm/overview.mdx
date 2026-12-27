@@ -6,15 +6,15 @@ description: "Work with customers, jobs, appointments, production schedules, tas
 
 Use **Leap CRM** through Corsair: one client, typed API calls.
 
-An admin of the Leap account makes the access token in Leap CRM under Settings, Developer. It works with the rights of that person: some people only see their own jobs, tasks and appointments, and some may not see financials. There are also tokens that can only read.
+An admin of the Leap account makes the access token in Leap CRM under Settings, Developers, with the button Generate Token. It works with the rights of that person: some people only see their own jobs, tasks and appointments, and some may not see financials. There are also tokens that can only read.
 
 Start with `customers.list` or `jobs.list`. Most lists give only the main fields. Name what else you need in `includes`, such as `phones` and `address` for customers. A page holds 10 records unless you ask for more, up to 100.
 
-**An update can empty fields.** Leap wants the whole customer, job, appointment, schedule or price list item back, and only says for some fields what happens when they are missing. Read the record first and send all of it. These operations are destructive for that reason.
+**An update can empty fields.** Leap wants the whole customer, job, appointment, schedule or price list item back, and only says for some fields what happens when they are missing. Read the record first and send all of it: the text of each update names the `includes` that the read needs, and what no read shows. These operations are destructive for that reason. `schedules.update` asks for the crew, reps, trades and notes every time, because Leap takes everybody off who is missing.
 
-**Some changes reach other people.** `jobs.moveToStage` can start automations that write to the customer. Guests, crews and notifications have their own operations: `appointments.createWithGuests`, `schedules.createWithCrew` and `tasks.createAndNotify`. The plain ones refuse those fields, and plain tasks and schedules ask Leap to tell nobody. `tasks.complete` tells the users who are set to hear of it.
+**Some changes reach other people.** `jobs.moveToStage` can start automations that write to the customer. Guests, crews and notifications have their own operations: `appointments.createWithGuests`, `schedules.createWithCrew` and `tasks.createAndNotify`. The plain ones refuse those fields, and plain tasks and schedules ask Leap to tell nobody. Accounts can also be set to move a job to a later stage by themselves, for example when it gets an appointment, an estimate or a contract. The texts of those operations say so. `tasks.complete` tells the users who are set to hear of it.
 
-`payments.record` writes down that a customer paid. It moves no money, and the API can't take it back.
+`payments.record` writes down that a customer paid. It moves no money, and the API can't take it back. When the account is connected to QuickBooks, Leap may pass customers, prices and payments on to it.
 
 Files go to a job with the `jobFiles.upload...` operations, up to 25 MB each. The links to files in replies open without a sign-in, so treat them like the files themselves.
 
@@ -124,7 +124,7 @@ await tenant.leapcrm.api.customers.create({
 	body: {
 		first_name: 'Roger',
 		last_name: 'Binny',
-		phones: [{ label: 'cell', number: '7656565757' }],
+		phones: [{ label: 'cell', number: '2125550123' }],
 		email: 'roger@example.org',
 	},
 });

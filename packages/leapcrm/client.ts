@@ -108,45 +108,92 @@ function saysNo(value: Unchecked, empty = false) {
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
-// Where the reference shows no reply, a bare sentence has to say that it worked.
+// Where the reference shows no reply, a sentence has to say that it worked.
 const WORKED =
 	/\b(ok|success\w*|created|added|updated|saved|deleted|removed|archived|sent|scheduled|refreshed|completed?|dispatched)\b/i;
+// "wasn't deleted", "nothing deleted" and "rejected" name the same change and deny it.
 const FAILED =
-	/\b(not|no|un\w*able|fail\w*|error\w*|invalid|denied|cannot|can't)\b/i;
+	/\b(not|no|none|nothing|nobody|never|neither|nor|zero|0|without|unable|un(success|chang|sav|sent|deliver)\w*|fail\w*|error\w*|invalid|denied|reject\w*|refus\w*|declined|forbidden|cannot|skipped|ignored|partial\w*|except|but|however)\b|\b(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t\b/i;
+// Nothing in it: {}, [], {"id":0} or {"data":{}}.
+const blank = (value: Unchecked): boolean =>
+	value && typeof value === 'object'
+		? Object.values(value).every(blank)
+		: !value || value === '0';
 function saysItWorked(value: Unchecked): boolean {
-	if (value === null) return true;
+	if (value === null || value === true) return true;
+	if (typeof value === 'string')
+		return WORKED.test(value) && !FAILED.test(value);
+	if (typeof value !== 'object') return false;
 	if (Array.isArray(value))
-		return value.every((item) =>
-			item && typeof item === 'object'
-				? !saysNo(item) && saysItWorked(item)
-				: typeof item !== 'string' || !FAILED.test(item),
-		);
-	if (typeof value !== 'object')
+		return value.every((item) => !blank(item) && saysItWorked(item));
+	// Untrusted JSON: any of these can be missing or of any type.
+	const { status, code, success, message, error, errors, data, ...record } =
+		value as Partial<Record<string, Unchecked>>;
+	if (
+		!blank(error) ||
+		!blank(errors) ||
+		success === false ||
+		[status, code].some((n) => Number(n) >= 400)
+	)
+		return false;
+	if (typeof message === 'string' && FAILED.test(message)) return false;
+	// A frame promises a record. An empty one is only fine beside a clear yes.
+	if (!blank(data)) return saysItWorked(data);
+	if (
+		success === true ||
+		status === true ||
+		/^(ok|success\w*|20\d)$/i.test(String(status))
+	)
+		return true;
+	if (data !== undefined) return false;
+	// {"result":"error"} holds a word and no record.
+	if (Object.keys(record).length)
 		return (
-			value === true ||
-			(typeof value === 'string' && WORKED.test(value) && !FAILED.test(value))
+			!blank(record) &&
+			!Object.values(record).some(
+				(item) =>
+					typeof item === 'string' &&
+					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			)
 		);
-	const items = Object.entries(value).filter(
-		([, item]) => item !== null && item !== '',
-	);
-	if (items.some(([name]) => !REFUSAL.includes(name))) return true;
-	const words = items
-		.filter(([, item]) => typeof item === 'string')
-		.map(([, item]) => item)
+	const words = [status, message]
+		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
 	return (
-		!items.length ||
-		(WORKED.test(words) && !FAILED.test(words)) ||
-		items.every(([, item]) => item === true)
+		!Object.keys(value).length || (WORKED.test(words) && !FAILED.test(words))
+	);
+}
+// A value on a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
+// An ID of 0 stands for no record. A switch that is off, or an amount of 0, is an answer.
+function proves(value: Unchecked, path: string) {
+	const found = at(value, path);
+	if (found === undefined || found === null || found === '') return false;
+	return (
+		!/(^|[._])(id|ID|uuid)$|[a-z]I[dD]$/.test(path) ||
+		!['0', 'false'].includes(String(found))
 	);
 }
 function saysDone(value: Unchecked, route: Route): boolean {
-	if (route.open) return saysItWorked(value);
-	if (Array.isArray(value) && route.tells)
+	if (route.open) {
+		const all = Array.isArray(value) ? value : [value];
+		const { tells } = route;
 		return (
-			value.length > 0 &&
-			value.every((item) => typeof item !== 'object' || saysDone(item, route))
+			saysItWorked(value) &&
+			(!tells ||
+				(all.length > 0 &&
+					all.every((item) => tells.some((path) => proves(item, path)))))
 		);
+	}
+	if (Array.isArray(value) && route.tells)
+		return value.length > 0 && value.every((item) => saysDone(item, route));
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
 	const names = Object.entries(value)
@@ -154,13 +201,42 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	// A switch that is off now, or an amount of 0, is an answer too.
 	return (
-		!route.tells ||
-		route.tells.some(
-			(name) => name in value && !['', null].includes(Reflect.get(value, name)),
-		)
+		(!route.tells || route.tells.some((path) => proves(value, path))) &&
+		(!route.shows || route.shows.every((path) => proves(value, path)))
 	);
+}
+// 1, "1" and true are the same answer, and so are 1000 and "1000.00".
+function plain(value: Unchecked) {
+	const text = String(typeof value === 'boolean' ? Number(value) : value)
+		.trim()
+		.toLowerCase();
+	return /^-?\d{1,15}(\.\d+)?$/.test(text) ? Number(text) : text;
+}
+// Numbers and short codes only. An address or a name stays out of the error.
+const short = (value: Unchecked) => /^[\w.:+-]{1,40}$/.test(String(value));
+/** What was saved, when it isn't what the request asked for. */
+function saved(asked: Unchecked, value: Unchecked, route: Route) {
+	const wanted = Object.entries(route.repeats ?? {}).map(
+		([name, path]) => [path, [at(asked, name)]] as const,
+	);
+	for (const [path, right] of [
+		...wanted,
+		...Object.entries(route.becomes ?? {}),
+	]) {
+		const found = at(value, path);
+		if (
+			found === undefined ||
+			found === null ||
+			right[0] === undefined ||
+			right[0] === null
+		)
+			continue;
+		if (!right.some((item) => plain(item) === plain(found)))
+			return short(found) && short(right[0])
+				? path + ' is ' + found + ' and not ' + right[0]
+				: path + ' is not what was asked for';
+	}
 }
 /** The status inside such a reply, such as {"error":{"status_code":412}}. */
 function innerStatus(value: Unchecked) {
@@ -189,7 +265,7 @@ function drop(node: object, [head, ...rest]: string[]): void {
 }
 
 // Leap reads 1 and 0 where its reference says boolean.
-const plain = (value: Unchecked) =>
+const wire = (value: Unchecked) =>
 	typeof value === 'boolean' ? String(Number(value)) : String(value ?? '');
 // phones[0][label]=cell, the way the reference writes nested fields. null empties one.
 function toForm<T extends FormData | URLSearchParams>(
@@ -201,7 +277,7 @@ function toForm<T extends FormData | URLSearchParams>(
 	if (value && typeof value === 'object')
 		for (const [key, item] of Object.entries(value))
 			toForm(item, name ? name + '[' + key + ']' : key, form);
-	else form.append(name, plain(value));
+	else form.append(name, wire(value));
 	return form;
 }
 async function readBody(response: Response) {
@@ -252,7 +328,7 @@ export async function send(
 		}
 		if (route.json?.includes(field))
 			url.searchParams.set(name, JSON.stringify(value));
-		else if (!Array.isArray(value)) url.searchParams.set(name, plain(value));
+		else if (!Array.isArray(value)) url.searchParams.set(name, wire(value));
 		else if (route.lists === 'csv' || route.csv?.includes(field))
 			url.searchParams.set(name, value.join(','));
 		else
@@ -269,28 +345,27 @@ export async function send(
 	});
 	for (const [name, field] of Object.entries(route.headers ?? {}))
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
+	const content = route.fixed
+		? {
+				...route.fixed,
+				// Routes with fixed values have an object body, checked by its schema.
+				...(args.body as object | undefined),
+			}
+		: args.body;
 	let body: string | FormData | URLSearchParams | undefined;
-	if (args.body instanceof FormData) body = args.body;
+	if (content instanceof FormData) body = content;
+	// fetch sets the type of a form itself.
+	else if (route.form)
+		body = toForm(
+			content,
+			'',
+			route.form === 'multipart' ? new FormData() : new URLSearchParams(),
+		);
 	else {
-		const content = route.fixed
-			? {
-					...route.fixed,
-					// Routes with fixed values have an object body, checked by its schema.
-					...(args.body as object | undefined),
-				}
-			: args.body;
-		// fetch sets the type of a form itself.
-		if (route.form)
-			body = toForm(
-				content,
-				'',
-				route.form === 'multipart' ? new FormData() : new URLSearchParams(),
-			);
-		else {
-			if (content !== undefined) body = JSON.stringify(content);
-			if (route.method !== 'GET')
-				headers.set('Content-Type', 'application/json');
-		}
+		// A look-up before a change gets the input of that change, and a GET has no body.
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
+		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -348,21 +423,30 @@ export async function send(
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
+		const message =
+			'Leap CRM ' +
+			id +
+			' failed with ' +
+			status +
+			'. ' +
+			(hint(value) ??
+				reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Leap CRM ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(hint(value) ??
-					reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that show the body get this sentence, never the vendor's own text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -378,6 +462,16 @@ export async function send(
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
 		throw new Error(
 			'Leap CRM answered ' + id + ' in a way it does not document.' + warning,
+		);
+	const other = saved(content, value, route);
+	if (other)
+		throw new Error(
+			'Leap CRM answered ' +
+				id +
+				', but in its reply ' +
+				other +
+				'. ' +
+				(route.advice ?? 'Read the record first, and do not send this again.'),
 		);
 	if (route.empty) return null;
 

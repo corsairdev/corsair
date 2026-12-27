@@ -13,7 +13,7 @@ Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every op
 
 `customers.create`
 
-Create a customer. Leap does not say what happens when one with the same phone or email exists, so look with customers.list first. A company with is_commercial true needs company_name instead of a first and last name.
+Create a customer. Leap does not say what happens when one with the same phone or email exists, so look with customers.list first. A company with is_commercial true needs company_name instead of a first and last name. Leap may pass this on to QuickBooks when the account is connected to it.
 
 **Risk:** `write`
 
@@ -22,7 +22,7 @@ await corsair.leapcrm.api.customers.create({
 	body: {
 		first_name: 'Roger',
 		last_name: 'Binny',
-		phones: [{ label: 'cell', number: '7656565757' }],
+		phones: [{ label: 'cell', number: '2125550123' }],
 		email: 'roger@example.org',
 	},
 });
@@ -378,7 +378,7 @@ await corsair.leapcrm.api.customers.list({ limit: 20, page: 1 });
 
 `customers.update`
 
-Save a customer again. Leap wants the name and all phone numbers with every change, and does not say what happens to other fields that you leave out, so read the customer first and send all of it back. custom_fields replaces every saved value. Without custom_fields those stay.
+Save a customer again. Leap wants the name and all phone numbers with every change, and does not say what happens to other fields that you leave out. So read it first with phones, address, billing, rep, contacts, canvasser, call_center_rep, referred_by, flags and custom_fields.options.sub_options in includes, and send all of it back. The extension of a phone number and the second line of an address can get lost, because the API has no field to send them. custom_fields replaces every saved value. Without custom_fields those stay. Leap may pass this on to QuickBooks when the account is connected to it.
 
 **Risk:** `destructive`
 
@@ -388,7 +388,7 @@ await corsair.leapcrm.api.customers.update({
 	body: {
 		first_name: 'Roger',
 		last_name: 'Binny',
-		phones: [{ label: 'cell', number: '7656565757' }],
+		phones: [{ label: 'cell', number: '2125550123' }],
 		email: 'roger@example.org',
 		note: 'Call first',
 	},
@@ -410,19 +410,20 @@ await corsair.leapcrm.api.customers.update({
 {
   first_name?: string,
   last_name?: string,
-  company_name?: string,
-  is_commercial?: boolean,
+  company_name?: string | null,
+  is_commercial?: boolean | 0 | 1,
   phones: {
     label: home | cell | phone | office | fax | other,
-    number: string
+    number: string,
+    ext: null | ""
   }[],
-  email?: string,
-  call_required?: boolean,
-  appointment_required?: boolean,
+  email?: string | "" | null,
+  call_required?: boolean | 0 | 1,
+  appointment_required?: boolean | 0 | 1,
   rep_id?: number | string,
-  referred_by_type?: referral | customer | other | website,
-  referred_by_id?: number | string,
-  referred_by_customer_id?: string,
+  referred_by_type?: referral | customer | other | website | "" | null,
+  referred_by_id?: number | string | null,
+  referred_by_customer_id?: string | null,
   customer_contacts?: {
     first_name: string,
     last_name?: string
@@ -433,8 +434,8 @@ await corsair.leapcrm.api.customers.update({
     state_id: number | string,
     country_id: number | string,
     zip: string,
-    lat?: number,
-    long?: number,
+    lat?: number | null,
+    long?: number | null,
     place_id?: string,
     company_name?: string,
     country?: string,
@@ -446,8 +447,8 @@ await corsair.leapcrm.api.customers.update({
     state_id?: number | string,
     country_id?: number | string,
     zip?: string,
-    lat?: number,
-    long?: number,
+    lat?: number | null,
+    long?: number | null,
     place_id?: string,
     company_name?: string,
     country?: string,
@@ -476,16 +477,16 @@ await corsair.leapcrm.api.customers.update({
     }
   )[],
   additional_emails?: string[],
-  note?: string,
-  management_company?: string,
-  property_name?: string,
+  note?: string | null,
+  management_company?: string | null,
+  property_name?: string | null,
   canvasser_type?: user | other,
   canvasser_id?: number | string,
   canvasser?: string,
   call_center_rep_type?: user | other,
   call_center_rep_id?: number | string,
   call_center_rep?: string,
-  referred_by_note?: string,
+  referred_by_note?: string | null,
   flag_ids?: (number | string)[]
 }
 ```

@@ -24,6 +24,7 @@ it('tells nobody about a plain task or schedule', async () => {
 	});
 	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toMatchObject({
 		suppress_notifications: 1,
+		suppress_calendar_sync: true,
 	});
 });
 it('keeps other people out of the plain operations', async () => {
@@ -62,6 +63,18 @@ it('keeps other people out of the plain operations', async () => {
 			schedules.create,
 			{ body: { title: 'a', job_id: 1, ...times, suppress_notifications: 0 } },
 			'suppress_notifications',
+		],
+		[
+			schedules.create,
+			{
+				body: {
+					title: 'a',
+					job_id: 1,
+					...times,
+					reminders: [{ type: 'email', minutes: 30 }],
+				},
+			},
+			'reminders',
 		],
 		[
 			jobs.create,

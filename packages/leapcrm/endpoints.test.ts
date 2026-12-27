@@ -90,6 +90,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 			.slice(0, -1)
 			.map(([url, init]) => [init?.method, String(url)]),
 	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	// fetch refuses what a mock takes, such as a GET with a body.
+	for (const [sentTo, options] of spy.mock.calls)
+		expect(() => new Request(sentTo, options)).not.toThrow();
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
@@ -256,6 +259,7 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('failed with 429');
 	expect(error.message).not.toContain('private');
+	expect(error.body).toEqual({ message: error.message });
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
@@ -347,10 +351,17 @@ it('takes only the documented answer to a change for done', async () => {
 	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
-		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
+		const { empty, mayBeEmpty, open, tells } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"id":0}',
+			'{"data":{}}',
+			'{"data":{"id":0}}',
+			'{"data":{"message":"Not saved"}}',
+		];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
-		else if (!mayBeEmpty && !open) words.push('{}');
+		else if (!mayBeEmpty && (!open || tells)) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
@@ -360,9 +371,50 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+// Puts a value on a path such as data.id. Every step on it is an object here.
+function put(node: Value, path: string, value: Value) {
+	const names = path.split('.');
+	const last = names.pop()!;
+	const parent = names.reduce(
+		(item, name) => (item as Json)[name]!,
+		node,
+	) as Json;
+	parent[last] = value;
+}
+it('says so when the reply shows something else than was asked for', async () => {
+	let checked = 0;
+	for (const c of cases) {
+		const { repeats = {}, becomes = {}, fixed } = byId[c.id]!;
+		// The body of these changes is an object.
+		const asked: Json = { ...fixed, ...(c.args.body as Json | undefined) };
+		const paths = [
+			...Object.entries(repeats).flatMap(([name, path]) =>
+				name
+					.split('.')
+					.reduce<Value | undefined>(
+						(item, key) => (item as Json | undefined)?.[key],
+						asked,
+					) == null
+					? []
+					: [path],
+			),
+			...Object.keys(becomes),
+		];
+		for (const path of paths) {
+			checked++;
+			const body = structuredClone(c.response);
+			put(body, path, 'other');
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			expect(message).toContain('in its reply ' + path + ' is ');
+		}
+	}
+	expect(checked).toBeGreaterThan(0);
+});
+
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
-		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+		(c) => byId[c.id]!.tells && !byId[c.id]!.open && !Array.isArray(c.response),
 	);
 	expect(saved.length).toBeGreaterThan(0);
 	for (const c of saved) {
@@ -401,7 +453,7 @@ it.each<[string, Json, string]>([
 		{
 			body: {
 				first_name: 'a',
-				phones: [{ label: 'cell', number: '7656565757' }],
+				phones: [{ label: 'cell', number: '2125550123' }],
 			},
 		},
 		'body',
@@ -424,7 +476,7 @@ it.each<[string, Json, string]>([
 				is_commercial: true,
 				first_name: 'a',
 				last_name: 'b',
-				phones: [{ label: 'cell', number: '7656565757' }],
+				phones: [{ label: 'cell', number: '2125550123' }],
 			},
 		},
 		'body',
@@ -435,7 +487,7 @@ it.each<[string, Json, string]>([
 			body: {
 				first_name: 'a',
 				last_name: 'b',
-				phones: [{ label: 'cell', number: '7656565757' }],
+				phones: [{ label: 'cell', number: '2125550123' }],
 				referred_by_type: 'customer',
 			},
 		},
@@ -447,7 +499,7 @@ it.each<[string, Json, string]>([
 			body: {
 				first_name: 'a',
 				last_name: 'b',
-				phones: [{ label: 'cell', number: '7656565757' }],
+				phones: [{ label: 'cell', number: '2125550123' }],
 				canvasser_type: 'user',
 			},
 		},
@@ -567,13 +619,38 @@ it.each<[string, Json, string]>([
 			schedule_id: 1,
 			body: {
 				title: 'a',
-				job_id: 1,
 				full_day: true,
 				date: '2027-02-01',
 				suppress_notifications: 1,
 			},
 		},
-		'body',
+		'body.description',
+	],
+	[
+		'schedules.update',
+		{
+			schedule_id: 1,
+			body: {
+				title: 'a',
+				full_day: true,
+				date: '2027-02-01',
+				description: null,
+				suppress_notifications: 1,
+			},
+		},
+		'body.rep_ids',
+	],
+	[
+		'customers.update',
+		{
+			customer_id: 1,
+			body: {
+				first_name: 'a',
+				last_name: 'b',
+				phones: [{ label: 'cell', number: '2125550123', ext: '12' }],
+			},
+		},
+		'body.phones.0.ext',
 	],
 	['tasks.create', { body: { title: 'a', origin: 'b' } }, 'body.users'],
 	[
@@ -651,44 +728,38 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('reads a reply the reference does not show', async () => {
-	const change = cases.find((c) => byId[c.id]!.open && !c.before)!;
-	const good = [
-		'',
-		'{}',
-		'[]',
-		'true',
-		'{"id":7}',
-		'{"message":"Successfully updated"}',
-		'{"success":true}',
-	];
-	for (const body of good) {
-		mock().mockResolvedValueOnce(new Response(body));
-		await expect(call(change.id, change.args)).resolves.toBeDefined();
-	}
-	for (const body of [
-		'false',
-		'0',
-		'"Failed"',
-		'["Failed"]',
-		'[{"success":false,"id":1}]',
-		'{"message":"Could not be updated"}',
-		'{"status":"pending"}',
-	]) {
-		mock().mockResolvedValueOnce(new Response(body));
-		expect((await refusal(change)).message).toContain(
-			'in a way it does not document. Check the outcome before retrying',
-		);
-	}
-	mock().mockResolvedValueOnce(new Response('Successfully created'));
-	expect(await call(change.id, change.args)).toEqual({
-		message: 'Successfully created',
-	});
-	for (const body of ['Could not be created', '<p>Successfully created</p>']) {
-		mock().mockResolvedValueOnce(new Response(body));
-		expect((await refusal(change)).message).toContain(
-			"but its reply couldn't be read",
-		);
+// Sentences that name the change and deny it.
+const no = [
+	...[
+		"wasn't deleted",
+		'wasn’t deleted',
+		"couldn't be updated",
+		'could not be updated',
+	],
+	...[
+		'nothing deleted',
+		'request rejected: zero alerts deleted',
+		'unsuccessfully created',
+	],
+];
+it('takes only the documented yes for done', async () => {
+	const some = cases.filter(
+		(c) => byId[c.id]!.open && byId[c.id]!.tells && !c.before,
+	);
+	expect(some.length).toBeGreaterThan(0);
+	for (const c of some) {
+		const yes = [c.response].flat()[0] as Json;
+		for (const body of [
+			'',
+			'[]',
+			...no,
+			...no.map((message) => JSON.stringify({ ...yes, message })),
+		]) {
+			mock().mockResolvedValueOnce(new Response(body));
+			expect((await refusal(c)).message).toContain(
+				'Check the outcome before retrying',
+			);
+		}
 	}
 });
 

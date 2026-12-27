@@ -40,6 +40,13 @@ const scalar = z.union([z.string(), z.number(), z.boolean()]);
 const stamp = z.union([z.string(), z.looseObject({ date: z.string() })]);
 const include = z.string().regex(/^[a-z_]+(\.[a-z_]+)*$/);
 const switched = z.union([z.literal(0), z.literal(1)]);
+// An update sends back what a read returned: 1 and 0 for a switch, an empty text, an
+// empty list, or null where nothing is set.
+const toggle = z.union([z.boolean(), switched]).optional();
+const emptiable = z
+	.string()
+	.nullish()
+	.describe('An empty text or null leaves it empty.');
 const clock = z
 	.string()
 	.regex(/^\d{4}-\d\d-\d\d( ([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?)?$/)
@@ -155,10 +162,10 @@ const customerFields = {
 	custom_fields: customFields.optional(),
 };
 type Named = {
-	is_commercial?: boolean;
-	first_name?: string;
-	last_name?: string;
-	company_name?: string;
+	is_commercial?: boolean | 0 | 1;
+	first_name?: string | null;
+	last_name?: string | null;
+	company_name?: string | null;
 };
 const named = (v: Named) =>
 	v.is_commercial
@@ -166,49 +173,113 @@ const named = (v: Named) =>
 		: Boolean(v.first_name && v.last_name);
 const NAMED =
 	'Give first_name and last_name, or company_name with is_commercial true';
+const customerExtras = {
+	additional_emails: z.array(email).min(1).optional(),
+	note: text.optional(),
+	management_company: text.optional(),
+	property_name: text.optional(),
+	canvasser_type: z.enum(['user', 'other']).optional(),
+	canvasser_id: identifier.optional().describe('Needed for the type user.'),
+	canvasser: text.optional().describe('Name, for the type other.'),
+	call_center_rep_type: z.enum(['user', 'other']).optional(),
+	call_center_rep_id: identifier
+		.optional()
+		.describe('Needed for the type user.'),
+	call_center_rep: text.optional().describe('Name, for the type other.'),
+	referred_by_note: text.optional().describe('Needed for the type other.'),
+	flag_ids: ids.optional().describe('Flags, from flags.list.'),
+};
+type Referred = {
+	referred_by_type?: string | null;
+	referred_by_note?: string | null;
+	referred_by_id?: string | number | null;
+};
+const referred = (v: Referred) =>
+	v.referred_by_type === 'other'
+		? Boolean(v.referred_by_note)
+		: !v.referred_by_type ||
+			v.referred_by_type === 'website' ||
+			Boolean(v.referred_by_id);
+const REFERRED = {
+	path: ['referred_by_type'],
+	message: 'Send referred_by_id, or referred_by_note for the type other',
+};
+type Staffed = Partial<
+	Record<
+		| 'canvasser_type'
+		| 'canvasser_id'
+		| 'call_center_rep_type'
+		| 'call_center_rep_id',
+		string | number
+	>
+>;
+const canvassed = (v: Staffed) =>
+	v.canvasser_type !== 'user' || v.canvasser_id !== undefined;
+const called = (v: Staffed) =>
+	v.call_center_rep_type !== 'user' || v.call_center_rep_id !== undefined;
+const CANVASSED = { path: ['canvasser_id'], message: 'Send the user' };
+const CALLED = { path: ['call_center_rep_id'], message: 'Send the user' };
 const customer = z
+	.strictObject({ ...customerFields, ...customerExtras })
+	.refine(named, NAMED)
+	.refine(referred, REFERRED)
+	.refine(canvassed, CANVASSED)
+	.refine(called, CALLED);
+const savedPhones = z
+	.array(
+		z.strictObject({
+			label: z.enum(['home', 'cell', 'phone', 'office', 'fax', 'other']),
+			number: z
+				.string()
+				.regex(/^\d{8,12}$/)
+				.describe('8 to 12 digits and nothing else.'),
+			ext: z
+				.union([z.null(), z.literal('')])
+				.optional()
+				.transform(() => undefined)
+				.describe(
+					'Only null. Leap has no field to send an extension, so it can get lost.',
+				),
+		}),
+	)
+	.min(1);
+const savedAddress = z.strictObject({
+	...addressFields,
+	address: z.string().describe('Street and number.'),
+	city: z.string(),
+	zip: z.string(),
+	lat: latitude.nullish(),
+	long: longitude.nullish(),
+});
+const savedCustomer = z
 	.strictObject({
 		...customerFields,
-		additional_emails: z.array(email).min(1).optional(),
-		note: text.optional(),
-		management_company: text.optional(),
-		property_name: text.optional(),
-		canvasser_type: z.enum(['user', 'other']).optional(),
-		canvasser_id: identifier.optional().describe('Needed for the type user.'),
-		canvasser: text.optional().describe('Name, for the type other.'),
-		call_center_rep_type: z.enum(['user', 'other']).optional(),
-		call_center_rep_id: identifier
-			.optional()
-			.describe('Needed for the type user.'),
-		call_center_rep: text.optional().describe('Name, for the type other.'),
-		referred_by_note: text.optional().describe('Needed for the type other.'),
-		flag_ids: ids.optional().describe('Flags, from flags.list.'),
+		...customerExtras,
+		phones: savedPhones,
+		is_commercial: toggle.describe(
+			'true for a company, which needs no first and last name.',
+		),
+		company_name: emptiable,
+		email: z.union([email, z.literal('')]).nullish(),
+		additional_emails: z.array(email).optional(),
+		call_required: toggle,
+		appointment_required: toggle,
+		referred_by_type: z
+			.enum(['referral', 'customer', 'other', 'website', ''])
+			.nullish(),
+		referred_by_id: identifier.nullish(),
+		referred_by_note: emptiable,
+		referred_by_customer_id: emptiable,
+		note: emptiable,
+		management_company: emptiable,
+		property_name: emptiable,
+		address: savedAddress.optional(),
+		billing: savedAddress.partial().optional().describe('The billing address.'),
 	})
 	.refine(named, NAMED)
-	.refine(
-		(v) =>
-			v.referred_by_type === 'other'
-				? v.referred_by_note !== undefined
-				: !v.referred_by_type ||
-					v.referred_by_type === 'website' ||
-					v.referred_by_id !== undefined,
-		{
-			path: ['referred_by_type'],
-			message: 'Send referred_by_id, or referred_by_note for the type other',
-		},
-	)
-	.refine((v) => v.canvasser_type !== 'user' || v.canvasser_id !== undefined, {
-		path: ['canvasser_id'],
-		message: 'Send the user',
-	})
-	.refine(
-		(v) =>
-			v.call_center_rep_type !== 'user' || v.call_center_rep_id !== undefined,
-		{
-			path: ['call_center_rep_id'],
-			message: 'Send the user',
-		},
-	);
+	.refine(referred, REFERRED)
+	.refine(canvassed, CANVASSED)
+	.refine(called, CALLED);
 const jobFields = {
 	name: text.optional(),
 	description: text,
@@ -271,6 +342,38 @@ const fullJob = {
 	lead_number: text.optional(),
 	division_id: identifier.optional().describe('Division, from divisions.list.'),
 };
+// The fields of a saved job that its own read can return empty.
+const savedJob = {
+	description: z.string(),
+	name: emptiable,
+	alt_id: emptiable,
+	lead_number: emptiable,
+	address_line_1: emptiable,
+	duration: z
+		.string()
+		.regex(/^\d+:\d+:\d+$/)
+		.nullish()
+		.describe('Expected time for the job, written as 0:0:0.'),
+	call_required: toggle,
+	appointment_required: toggle,
+	insurance: toggle,
+	same_as_customer_address: toggle.describe(
+		'true uses the address of the customer.',
+	),
+	address: z
+		.strictObject({
+			...jobPlace,
+			address: emptiable,
+			city: emptiable,
+			zip: emptiable,
+		})
+		.optional(),
+	contract_signed_date: day.nullish().describe('null clears it.'),
+	completion_date: clock.nullish().describe('null clears it.'),
+	sub_contractor_ids: ids
+		.optional()
+		.describe('Subcontractors on the job, from subcontractors.list.'),
+};
 const reminders = z
 	.array(
 		z.strictObject({
@@ -285,6 +388,19 @@ const reminders = z
 	)
 	.min(1)
 	.max(5);
+const minutesBefore = z.number().int().min(1);
+// A saved reminder has an ID, and a schedule gives its minutes as text.
+const savedReminder = z.object({
+	type: text.describe('Such as email.'),
+	minutes: z.union([
+		minutesBefore,
+		z
+			.string()
+			.regex(/^[1-9]\d*$/)
+			.transform(Number),
+	]),
+	time_type: z.enum(['minutes', 'hours', 'days']).optional(),
+});
 const appointmentFields = {
 	title: text,
 	start_date_time: dateTime.optional(),
@@ -331,7 +447,7 @@ const guests = {
 	reminders: reminders.optional(),
 };
 type Timed = {
-	full_day?: boolean;
+	full_day?: boolean | 0 | 1;
 	date?: string;
 	start_date_time?: string;
 	end_date_time?: string;
@@ -346,17 +462,62 @@ const timed = (v: Timed) =>
 const TIMED =
 	'Give start_date_time and a later end_date_time, or full_day true and date';
 type Repeated = {
-	job_ids?: unknown;
+	job_ids?: unknown[];
 	customer_id?: unknown;
 	occurence?: string;
 	until_date?: string;
 };
 const complete = (v: Repeated) =>
-	(!v.job_ids || v.customer_id !== undefined) &&
+	(!v.job_ids?.length || v.customer_id !== undefined) &&
 	(v.occurence !== 'until_date' || v.until_date !== undefined);
 const COMPLETE =
 	'job_ids needs customer_id, and occurence until_date needs until_date';
-const scheduleFields = {
+// What a read returns as null, false or 0 is not set, so it is not sent.
+const unset = <T extends z.ZodType>(schema: T) =>
+	z
+		.union([schema, z.null(), z.literal(0), z.literal(false)])
+		.optional()
+		.transform((v) => v || undefined);
+const savedAppointment = {
+	full_day: toggle.describe('true needs date instead of the two times.'),
+	location: emptiable,
+	description: emptiable,
+	customer_id: identifier.nullish(),
+	job_ids: z.array(identifier).optional(),
+	is_recurring: unset(
+		z.union([
+			z.literal('true'),
+			z.literal(true).transform(() => 'true' as const),
+		]),
+	).describe('true for one that repeats.'),
+	occurence: unset(
+		z.enum(['never_end', 'never_repeat', 'until_date']),
+	).describe('How it ends. Leap spells it this way.'),
+	until_date: unset(day).describe('Needed when occurence is until_date.'),
+	repeat: unset(z.enum(['daily', 'weekly', 'monthly', 'yearly'])),
+	interval: unset(z.number().int().min(1)).describe(
+		'2 with weekly means every second week.',
+	),
+	by_day: z
+		.array(z.enum(['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']))
+		.optional(),
+	attendees: z
+		.array(identifier)
+		.optional()
+		.describe('Users who take part. Reads call them attendees_ids.'),
+	invites: z
+		.array(email)
+		.optional()
+		.describe('People outside of Leap to invite.'),
+	reminders: z.array(savedReminder).max(5).optional(),
+	impact_type: z
+		.enum(['all', 'only_this', 'this_and_following_event'])
+		.optional()
+		.describe(
+			'Which ones of a repeating appointment change. Send it for one that repeats: Leap names no default.',
+		),
+};
+const planFields = {
 	title: text,
 	start_date_time: dateTime
 		.optional()
@@ -378,17 +539,20 @@ const scheduleFields = {
 		.max(60)
 		.optional()
 		.describe('How many times, with repeat. Leap spells it this way.'),
-	rep_ids: ids
-		.optional()
-		.describe(
-			'Users on the job. Each one with a connected Google Calendar gets an event there.',
-		),
+	rep_ids: ids.optional().describe('Users on the job, from users.list.'),
 	trade_ids: ids.optional(),
 	work_type_ids: ids.optional(),
 	work_crew_note_ids: ids
 		.optional()
 		.describe('Notes for the crew that belong to this job.'),
-	reminders: reminders.optional(),
+};
+const reach = {
+	rep_ids: ids
+		.optional()
+		.describe(
+			'Users on the job. Each one with a connected Google Calendar gets an event there.',
+		),
+	reminders: reminders.optional().describe('Leap sends them before the start.'),
 	suppress_calendar_sync: z
 		.boolean()
 		.optional()
@@ -401,8 +565,40 @@ const crew = {
 			'The crew, from subcontractors.list. They get the job on their own list.',
 		),
 	suppress_notifications: switched.describe(
-		'0 tells the reps of the job and the customer. 1 tells nobody.',
+		'0 tells the reps of the job and the rep of the customer, who are users of Leap. 1 tells nobody.',
 	),
+};
+// Leap takes everybody and everything off that is missing, so an update has to name it.
+const none = (what: string) => what + ' [] takes all of them off.';
+const savedSchedule = {
+	full_day: toggle.describe('true needs date instead of the two times.'),
+	description: z.string().nullable(),
+	repeat: unset(z.enum(['daily', 'weekly', 'monthly', 'yearly'])),
+	occurence: unset(z.number().int().min(1).max(60)).describe(
+		'How many times, with repeat. Leap spells it this way. With apply_to_series the saved value stays when you leave it out.',
+	),
+	sub_contractor_ids: z
+		.array(identifier)
+		.describe(none('The crew, from sub_contractors.')),
+	rep_ids: z
+		.array(identifier)
+		.describe(
+			none(
+				'Users on the job, from reps. Each one with a connected Google Calendar gets an event there.',
+			),
+		),
+	trade_ids: z.array(identifier).describe(none('From trades.')),
+	work_type_ids: z.array(identifier).describe(none('From work_types.')),
+	work_crew_note_ids: z
+		.array(identifier)
+		.describe(none('Notes for the crew, from work_crew_notes.')),
+	reminders: z.array(savedReminder).max(5).describe(none('From reminders.')),
+	suppress_notifications: crew.suppress_notifications,
+	suppress_calendar_sync: reach.suppress_calendar_sync,
+	apply_to_series: z
+		.boolean()
+		.optional()
+		.describe('true changes every entry of the series.'),
 };
 const itemFields = {
 	category_id: identifier.describe('Category, from itemCategories.list.'),
@@ -791,7 +987,7 @@ const customersUpdateInput = z.strictObject({
 		.describe(
 			'Related data to add to the reply, with the names from customers.get.',
 		),
-	body: customer,
+	body: savedCustomer,
 });
 const prospectsCreateInput = z.strictObject({
 	body: z
@@ -1185,15 +1381,7 @@ const jobsUpdateInput = z.strictObject({
 		.describe(
 			'Related data to add to the reply, with the names from jobs.get.',
 		),
-	body: z.strictObject({
-		...fullJob,
-		address: z.strictObject(jobPlace).optional(),
-		sub_contractor_ids: ids
-			.optional()
-			.describe('Subcontractors on the job, from subcontractors.list.'),
-		contract_signed_date: day.nullish().describe('null clears it.'),
-		completion_date: clock.nullish().describe('null clears it.'),
-	}),
+	body: z.strictObject({ ...fullJob, ...savedJob }),
 });
 const jobsMoveToStageInput = z.strictObject({
 	body: z.strictObject({
@@ -2308,14 +2496,7 @@ const appointmentsCreateWithGuestsInput = z.strictObject({
 const appointmentsUpdateInput = z.strictObject({
 	appointment_id: segment.describe('The ID of the appointment to update'),
 	body: z
-		.strictObject({
-			...appointmentFields,
-			...guests,
-			impact_type: z
-				.enum(['all', 'only_this', 'this_and_following_event'])
-				.optional()
-				.describe('Which ones of a repeating appointment change.'),
-		})
+		.strictObject({ ...appointmentFields, ...savedAppointment })
 		.refine(timed, TIMED)
 		.refine(complete, COMPLETE),
 });
@@ -2437,7 +2618,7 @@ const schedulesGetInput = z.strictObject({
 });
 const schedulesCreateInput = z.strictObject({
 	body: z
-		.strictObject({ ...scheduleFields, job_id: identifier })
+		.strictObject({ ...planFields, job_id: identifier })
 		.refine(timed, TIMED)
 		.refine((v) => !v.occurence || v.repeat !== undefined, {
 			path: ['repeat'],
@@ -2446,7 +2627,7 @@ const schedulesCreateInput = z.strictObject({
 });
 const schedulesCreateWithCrewInput = z.strictObject({
 	body: z
-		.strictObject({ ...scheduleFields, job_id: identifier, ...crew })
+		.strictObject({ ...planFields, job_id: identifier, ...reach, ...crew })
 		.refine(timed, TIMED)
 		.refine((v) => !v.occurence || v.repeat !== undefined, {
 			path: ['repeat'],
@@ -2458,14 +2639,7 @@ const schedulesUpdateInput = z.strictObject({
 		'The id from the listing — the occurrence id, not the underlying schedule id.',
 	),
 	body: z
-		.strictObject({
-			...scheduleFields,
-			...crew,
-			apply_to_series: z
-				.boolean()
-				.optional()
-				.describe('true changes every entry of the series.'),
-		})
+		.strictObject({ ...planFields, ...savedSchedule })
 		.refine(timed, TIMED)
 		.refine((v) => !v.occurence || v.repeat !== undefined, {
 			path: ['repeat'],

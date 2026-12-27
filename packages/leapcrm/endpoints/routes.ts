@@ -33,13 +33,25 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
-	/** The reference gives no shape for the reply. A record, a list, a blank body or a
-	 * sentence that says it worked is a finished change. */
+	/** The reference gives no shape for the reply, or only a sentence. A record, a list, a
+	 * blank body or a sentence that says it worked is a finished change. With tells, the
+	 * sentence has to be there. */
 	open?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
+	/** A finished change answers with all of these fields. */
+	shows?: readonly string[];
+	/** Fields of the request, and where the reply repeats them. Another value there means
+	 * that something else was saved. */
+	repeats?: Readonly<Record<string, string>>;
+	/** What a finished change leaves in these fields of the reply. */
+	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply shows something else than was asked for. */
+	advice?: string;
+	/** The field that holds the record in some replies. */
+	frame?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -136,8 +148,8 @@ export const routes = {
 		query: ['includes'],
 		riskLevel: 'write',
 		description:
-			'Create a customer. Leap does not say what happens when one with the same phone or email exists, so look with customers.list first. A company with is_commercial true needs company_name instead of a first and last name.',
-		tells: ['customer'],
+			'Create a customer. Leap does not say what happens when one with the same phone or email exists, so look with customers.list first. A company with is_commercial true needs company_name instead of a first and last name. Leap may pass this on to QuickBooks when the account is connected to it.',
+		tells: ['customer.id'],
 		form: 'urlencoded',
 		lists: 'brackets',
 	},
@@ -147,8 +159,8 @@ export const routes = {
 		query: ['includes'],
 		riskLevel: 'destructive',
 		description:
-			'Save a customer again. Leap wants the name and all phone numbers with every change, and does not say what happens to other fields that you leave out, so read the customer first and send all of it back. custom_fields replaces every saved value. Without custom_fields those stay.',
-		tells: ['customer'],
+			'Save a customer again. Leap wants the name and all phone numbers with every change, and does not say what happens to other fields that you leave out. So read it first with phones, address, billing, rep, contacts, canvasser, call_center_rep, referred_by, flags and custom_fields.options.sub_options in includes, and send all of it back. The extension of a phone number and the second line of an address can get lost, because the API has no field to send them. custom_fields replaces every saved value. Without custom_fields those stay. Leap may pass this on to QuickBooks when the account is connected to it.',
+		tells: ['customer.id'],
 		form: 'urlencoded',
 		lists: 'brackets',
 	},
@@ -158,8 +170,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a customer together with a first job in one call. If anything in it is wrong, Leap saves neither.',
-		tells: ['customer', 'job_ids', 'first_stage_code'],
+			'Create a customer together with a first job in one call. If anything in it is wrong, Leap saves neither. Leap may pass this on to QuickBooks when the account is connected to it.',
+		tells: ['customer.id'],
 		form: 'urlencoded',
 	},
 	'contacts.list': {
@@ -280,7 +292,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a job for a customer. It starts in the first stage of the workflow. Subcontractors are added with jobs.update, because they can then see the job.',
-		tells: ['job'],
+		tells: ['job.id'],
 		form: 'urlencoded',
 		lists: 'brackets',
 	},
@@ -290,8 +302,9 @@ export const routes = {
 		query: ['includes'],
 		riskLevel: 'destructive',
 		description:
-			'Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out, so read the job first and send all of it back. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. The stage stays: jobs.moveToStage changes it.',
-		tells: ['data'],
+			'Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out. So read it first with address, trades, work_types, reps, estimators, sub_contractors, division and custom_fields.options.sub_options in includes, and send all of it back. No read shows the job_types and contacts of a job, so look at them in Leap. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. The stage stays: jobs.moveToStage changes it.',
+		repeats: { customer_id: 'data.customer_id' },
+		tells: ['data.id'],
 		form: 'urlencoded',
 		lists: 'brackets',
 	},
@@ -302,7 +315,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move a job to another stage of the workflow. The account can have automations that start there and write to the customer.',
-		tells: ['job_workflow'],
+		repeats: { stage: 'job_workflow.stage_code' },
+		tells: ['job_workflow.id'],
 		form: 'multipart',
 	},
 	'jobs.listStageHistory': {
@@ -326,8 +340,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request. Leap refuses it when the person behind the token may not see financials.',
-		tells: ['job_price', 'job_price_request'],
+			'Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
+		repeats: {
+			amount: 'job_price.amount',
+			taxable: 'job_price.taxable',
+			tax_rate: 'job_price.tax_rate',
+		},
+		tells: ['job_price.id', 'job_price_request.id'],
 		form: 'urlencoded',
 	},
 	'jobNotes.list': {
@@ -344,7 +363,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add a note to a job.',
-		tells: ['data'],
+		tells: ['data.id'],
 		form: 'multipart',
 	},
 	'jobNotes.update': {
@@ -353,7 +372,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Replace the text of a job note.',
-		tells: ['data'],
+		tells: ['data.id'],
 		form: 'urlencoded',
 	},
 	'jobFiles.list': {
@@ -371,7 +390,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Find a folder of a job by its name or path, and create it when there is none.',
-		tells: ['folder'],
+		tells: ['folder.id'],
 		form: 'urlencoded',
 	},
 	'measurements.create': {
@@ -380,7 +399,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add a measurement to a job. Leap makes a PDF of it.',
-		tells: ['data'],
+		tells: ['data.id'],
 		form: 'multipart',
 	},
 	'vendorBills.list': {
@@ -461,8 +480,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Record that a customer paid for a job. It changes what the customer owes and moves no money. The API cannot take it back. Leap refuses it when the person behind the token may not see financials.',
-		tells: ['data'],
+			'Record that a customer paid for a job. It changes what the customer owes and moves no money. The API cannot take it back. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
+		repeats: { payment: 'data.payment' },
+		advice:
+			'The payment is recorded by now. Look at payments.list, and do not send it again.',
+		tells: ['data.id'],
 		form: 'multipart',
 	},
 	'customFields.list': {
@@ -729,8 +751,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an appointment that nobody else is invited to. appointments.createWithGuests adds people and reminders. Leap does not say in which time zone it reads the times, so check the reply.',
-		tells: ['appointment'],
+			'Create an appointment that nobody else is invited to. appointments.createWithGuests adds people and reminders. Accounts can be set to move the job to a later stage when this happens. Leap does not say in which time zone it reads the times, so check the reply.',
+		tells: ['appointment.id'],
 		form: 'multipart',
 	},
 	'appointments.createWithGuests': {
@@ -739,8 +761,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an appointment with other users, people from outside or reminders. They can get emails about it. Leap does not say in which time zone it reads the times, so check the reply.',
-		tells: ['appointment'],
+			'Create an appointment with other users, people from outside or reminders. They can get emails about it. Accounts can be set to move the job to a later stage when this happens. Leap does not say in which time zone it reads the times, so check the reply.',
+		tells: ['appointment.id'],
 		form: 'multipart',
 	},
 	'appointments.update': {
@@ -749,8 +771,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save an appointment again. Leap does not say what happens to fields that you leave out, so send all of them. People on it can get emails. Leap does not say in which time zone it reads the times, so check the reply.',
-		tells: ['appointment'],
+			'Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. Leap does not say in which time zone it reads the times, so check the reply.',
+		tells: ['appointment.id'],
 		form: 'urlencoded',
 	},
 	'appointments.getResult': {
@@ -774,7 +796,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Set the result of an appointment, such as a sale. The account can have automations that start with it.',
+			'Set the result of an appointment, such as a sale. The account can have automations that start with it. Accounts can be set to move the job to a later stage when this happens.',
+		tells: ['message'],
 		open: true,
 		form: 'urlencoded',
 	},
@@ -822,9 +845,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Plan a job on the production calendar and tell nobody. schedules.createWithCrew adds subcontractors or notifies the reps.',
-		fixed: { suppress_notifications: 1 },
-		tells: ['data'],
+			'Plan a job on the production calendar and tell nobody: no notification, no reminder and no event in Google Calendar. schedules.createWithCrew has those, and adds subcontractors.',
+		fixed: { suppress_notifications: 1, suppress_calendar_sync: true },
+		tells: ['data.id'],
 	},
 	'schedules.createWithCrew': {
 		method: 'POST',
@@ -832,8 +855,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Plan a job on the production calendar with its crew, and choose whether the reps are notified. The crew sees the job on its own list and may have to confirm.',
-		tells: ['data'],
+			'Plan a job on the production calendar with its crew, and choose whether the reps are notified. The crew sees the job on its own list and may have to confirm. Reminders go out before the start, and each rep with a connected Google Calendar gets an event there.',
+		tells: ['data.id'],
 	},
 	'schedules.update': {
 		method: 'PUT',
@@ -841,8 +864,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace an entry of the production calendar. Everything that you leave out is reset, and the crew, reps, trades and work types that you leave out are taken off. Read it first and send all of it. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply.',
-		tells: ['data'],
+			'Replace an entry of the production calendar. Leap resets what is missing, and takes the crew, trades, work types and notes off that you do not name. So read it first with sub_contractors, reps, trades, work_types, work_crew_notes and reminders in includes, and send all of it back. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply.',
+		tells: ['data.id'],
 	},
 	'schedules.delete': {
 		method: 'DELETE',
@@ -851,6 +874,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete an entry of the production calendar. Nobody is told.',
 		open: true,
+		tells: ['message'],
 	},
 	'tasks.list': {
 		method: 'GET',
@@ -888,7 +912,7 @@ export const routes = {
 		description:
 			'Create a task for users of the account, without an email or message about it.',
 		fixed: { email_notification: 0, message_notification: 0 },
-		tells: ['data'],
+		tells: ['data.id'],
 		form: 'multipart',
 	},
 	'tasks.createAndNotify': {
@@ -898,7 +922,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a task and choose who hears of it: an email or message now, and users who are told when it is done. It can also go to roles on the job, and subs are people from outside.',
-		tells: ['data'],
+		tells: ['data.id'],
 		form: 'multipart',
 	},
 	'tasks.update': {
@@ -908,7 +932,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a task. Fields that you leave out stay. Who does the task cannot change.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'tasks.setNotifiedUsers': {
 		method: 'PUT',
@@ -917,7 +941,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the list of users who are told when a task is done. An empty list clears it.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'tasks.complete': {
 		method: 'PUT',
@@ -925,8 +949,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark a task as done. Leap tells the users who are set to hear of it. The API cannot open it again.',
-		tells: ['data'],
+			'Mark a task as done. Leap tells the users who are set to hear of it. A stage change that waits for this task can then go on. The API cannot open it again.',
+		shows: ['data.completed'],
+		tells: ['data.id'],
 	},
 	'tasks.delete': {
 		method: 'DELETE',
@@ -935,6 +960,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a task for good.',
 		open: true,
+		tells: ['message'],
 	},
 	'proposals.list': {
 		method: 'GET',
@@ -1000,8 +1026,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an estimate for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody.',
-		tells: ['data'],
+			'Create an estimate for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody. Accounts can be set to move the job to a later stage when this happens.',
+		tells: ['data.id'],
 	},
 	'worksheets.createContract': {
 		method: 'POST',
@@ -1009,8 +1035,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a contract for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody.',
-		tells: ['data'],
+			'Create a contract for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody. Accounts can be set to move the job to a later stage when this happens.',
+		tells: ['data.id'],
 	},
 	'worksheets.createProposal': {
 		method: 'POST',
@@ -1018,8 +1044,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a proposal for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody.',
-		tells: ['data'],
+			'Create a proposal for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody. Accounts can be set to move the job to a later stage when this happens.',
+		tells: ['data.id'],
 	},
 	'worksheets.createMaterialList': {
 		method: 'POST',
@@ -1028,7 +1054,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a material list for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'worksheets.createWorkOrder': {
 		method: 'POST',
@@ -1037,7 +1063,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a work order for a job from a list of items. Leap makes a worksheet and a PDF of it and sends it to nobody.',
-		tells: ['data'],
+		tells: ['data.id'],
 	},
 	'itemCategories.list': {
 		method: 'GET',
@@ -1078,7 +1104,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add a material, labor or other item to the price list.',
-		tells: ['data'],
+		tells: ['data.id'],
 		form: 'multipart',
 	},
 	'items.update': {
@@ -1088,7 +1114,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Save an item of the price list again, with its cost and price. Leap wants the category, unit and cost every time and does not say what happens to other fields that you leave out, so send all of them.',
-		tells: ['data'],
+		repeats: {
+			unit_cost: 'data.unit_cost',
+			selling_price: 'data.selling_price',
+		},
+		tells: ['data.id'],
 		form: 'urlencoded',
 	},
 	'items.delete': {
@@ -1098,5 +1128,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete an item from the price list.',
 		open: true,
+		tells: ['message'],
 	},
 } as const satisfies Record<string, Route>;
