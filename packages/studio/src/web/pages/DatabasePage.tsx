@@ -64,11 +64,11 @@ export function DatabasePage() {
 
 	useEffect(() => {
 		const activeEntity = selectedEntity;
+		setError(null);
 		if (!selectedTenant || !selectedIntegration || !activeEntity) return;
 		let ignore = false;
 		setLoading(true);
 		setRows([]);
-		setError(null);
 		api
 			.dbEntityRows({
 				tenant: selectedTenant,
