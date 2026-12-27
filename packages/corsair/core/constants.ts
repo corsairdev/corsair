@@ -829,6 +829,7 @@ export const BaseProviders = [
 	'memberpress',
 	'memos',
 	'meraki',
+	'methodcrm',
 	'metricool',
 	'mindee',
 	'nifty',
@@ -2800,6 +2801,7 @@ export const ProviderDisplayNames = {
 	memberpress: 'MemberPress',
 	memos: 'Memos',
 	meraki: 'Cisco Meraki',
+	methodcrm: 'Method CRM',
 	metricool: 'Metricool',
 	mindee: 'Mindee',
 	nifty: 'Nifty',
@@ -4778,6 +4780,7 @@ export type AllProviders =
 	| 'memberpress'
 	| 'memos'
 	| 'meraki'
+	| 'methodcrm'
 	| 'metricool'
 	| 'mindee'
 	| 'nifty'
