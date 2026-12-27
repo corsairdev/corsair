@@ -1,0 +1,242 @@
+displayName: Formidable Forms
+domain: formidableforms.com
+description: Build Formidable Forms forms on your WordPress site, set up their emails, read the entries people send
+  in and manage their payments.
+category: forms
+readmeAuthLine: In WordPress, open Users > Profile, find Application Passwords, add one and copy it. Spaces in it
+  are fine. A password made inside Formidable does not work here. Give the username of that user and the address
+  of the site, exactly as the site opens, with or without www. Then turn on "Enable AI access" under Formidable
+  > Global Settings > MCP.
+recommendedAuth: api_key
+connect:
+  fields:
+    site_url:
+      required: true
+      label: Site address
+      placeholder: https://bakery.example.org
+    username:
+      required: true
+      label: WordPress username
+      placeholder: robin
+    api_key:
+      required: true
+      label: Application password
+      placeholder: From Users > Profile > Application Passwords
+  check:
+    op: forms.list
+    args:
+      page_size: 1
+overviewNote: 'In WordPress, open Users > Profile, find Application Passwords, add one and copy it. Spaces in it
+  are fine. A password made inside Formidable does not work here. Give the username of that user and the address
+  of the site, exactly as the site opens, with or without www. Then turn on "Enable AI access" under Formidable
+  > Global Settings > MCP.
+
+
+  Needs WordPress 6.9 and Formidable Forms 7.0 or later, with "Enable AI access" turned on under Formidable > Global
+  Settings > MCP. The free plugin is enough for forms, fields, entries, emails, styles, payments and subscriptions.
+  Statistics and applications need Formidable Forms Pro, views need the Formidable Views add-on. When the site does
+  not have what an operation needs, the error says so.
+
+
+  Corsair may do what the WordPress user may. Administrators can do everything. For other users, set the rights
+  under Formidable > Global Settings > Permissions.
+
+
+  Forms, fields and entries go by their id or by their key. Answers in an entry stand under the key of each field.
+
+
+  Sending a form runs its emails and other actions. Entries cannot be created or changed here.
+
+
+  Two changes at the same moment can undo each other in Formidable. Corsair sends its own changes one after another.
+  Leave the form builder closed meanwhile.
+
+
+  Dates are in UTC.
+
+
+  Formidable Forms has no signed webhooks, so this plugin has no events.
+
+
+  [Formidable Forms API reference](https://formidableforms.com/knowledgebase/formidable-abilities-api/)'
+examples:
+  read:
+    path: entries.list
+    title: Read the newest entries of a form
+    args:
+      form_id: bread-order
+      page_size: 20
+  write:
+    path: forms.create
+    title: Create a contact form
+    args:
+      name: Contact
+      status: draft
+      fields:
+      - type: name
+        name: Your name
+        required: true
+      - type: email
+        name: Email
+        required: true
+      - type: textarea
+        name: Message
+        required: true
+apiExamples:
+  site.getAiAccess:
+    args: {}
+  forms.list:
+    args: {}
+  forms.get:
+    args:
+      id: bread-order
+  forms.getHtml:
+    args:
+      id: bread-order
+  forms.create:
+    args:
+      name: Bread order
+      status: draft
+      options:
+        submit_value: Send order
+      fields:
+      - type: name
+        name: Your name
+        required: true
+      - type: radio
+        name: Which bread?
+        field_key: loaf
+        options:
+        - label: Rye
+          value: rye
+        - label: Wheat
+          value: wheat
+  forms.update:
+    args:
+      id: bread-order
+      description: Order by Thursday.
+      options:
+        submit_value: Send order
+  forms.trash:
+    args:
+      id: bread-order
+  forms.delete:
+    args:
+      id: bread-order
+  fields.list:
+    args:
+      form_id: bread-order
+  fields.create:
+    args:
+      form_id: bread-order
+      type: textarea
+      name: Notes
+      placeholder: Sliced, please
+  fields.update:
+    args:
+      id: abc123
+      description: We bake it on Fridays.
+  fields.delete:
+    args:
+      id: abc123
+  entries.list:
+    args:
+      form_id: bread-order
+      page_size: 20
+  entries.get:
+    args:
+      id: '481'
+  entries.markSpam:
+    args:
+      id: abc123
+  entries.delete:
+    args:
+      id: abc123
+  formActions.list:
+    args:
+      form_id: bread-order
+  formActions.get:
+    args:
+      id: 62
+  formActions.create:
+    args:
+      form_id: bread-order
+      type: email
+      post_title: Email to the bakery
+      post_status: draft
+      email_to: '[default-email]'
+      email_subject: New bread order
+  formActions.update:
+    args:
+      id: 900062
+      post_title: Email to the bakery
+  formActions.delete:
+    args:
+      id: 900062
+  styles.list:
+    args: {}
+  styles.get:
+    args:
+      id: default
+  styles.update:
+    args:
+      id: default
+      post_content:
+        submit_bg_color: B5651D
+  payments.list:
+    args: {}
+  payments.get:
+    args:
+      id: 7
+  payments.refund:
+    args:
+      id: 900007
+  payments.delete:
+    args:
+      id: 900007
+  subscriptions.list:
+    args: {}
+  subscriptions.get:
+    args:
+      id: 3
+  subscriptions.cancel:
+    args:
+      id: 900003
+  subscriptions.delete:
+    args:
+      id: 900003
+  stats.get:
+    args:
+      type: total
+      field_ids:
+      - 12753
+      - 12754
+  applications.list:
+    args: {}
+  applications.get:
+    args:
+      application_id: 48
+  applications.listItems:
+    args:
+      application_id: 48
+  applications.create:
+    args:
+      name: High Scores
+  views.list:
+    args: {}
+  views.get:
+    args:
+      id: 42
+  views.create:
+    args:
+      form_id: bread-order
+      name: Orders of the week
+      type: table
+      table_options:
+      - 12
+      - 13
+  views.update:
+    args:
+      id: 900042
+      post_status: private
+      limit: 25

@@ -1,0 +1,153 @@
+---
+title: "Formidable Forms plugin"
+sidebarTitle: "Overview"
+description: "Build Formidable Forms forms on your WordPress site, set up their emails, read the entries people send in and manage their payments."
+---
+
+Use **Formidable Forms** through Corsair: one client, typed API calls.
+
+In WordPress, open Users &gt; Profile, find Application Passwords, add one and copy it. Spaces in it are fine. A password made inside Formidable does not work here. Give the username of that user and the address of the site, exactly as the site opens, with or without www. Then turn on "Enable AI access" under Formidable &gt; Global Settings &gt; MCP.
+
+Needs WordPress 6.9 and Formidable Forms 7.0 or later, with "Enable AI access" turned on under Formidable &gt; Global Settings &gt; MCP. The free plugin is enough for forms, fields, entries, emails, styles, payments and subscriptions. Statistics and applications need Formidable Forms Pro, views need the Formidable Views add-on. When the site does not have what an operation needs, the error says so.
+
+Corsair may do what the WordPress user may. Administrators can do everything. For other users, set the rights under Formidable &gt; Global Settings &gt; Permissions.
+
+Forms, fields and entries go by their id or by their key. Answers in an entry stand under the key of each field.
+
+Sending a form runs its emails and other actions. Entries cannot be created or changed here.
+
+Two changes at the same moment can undo each other in Formidable. Corsair sends its own changes one after another. Leave the form builder closed meanwhile.
+
+Dates are in UTC.
+
+Formidable Forms has no signed webhooks, so this plugin has no events.
+
+[Formidable Forms API reference](https://formidableforms.com/knowledgebase/formidable-abilities-api/)
+
+**What you get:**
+
+- 41 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/formidableforms better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/formidableforms better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/formidableforms better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/formidableforms better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { formidableforms } from '@corsair-dev/formidableforms';
+
+export const corsair = createCorsair({
+	plugins: [
+		formidableforms({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Formidable Forms credentials for the selected tenant and account. Supply `api_key`, `site_url`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+formidableforms({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'formidableforms',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the newest entries of a form**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.formidableforms.api.entries.list({ form_id: 'bread-order', page_size: 20 });
+```
+
+
+**Create a contact form**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.formidableforms.api.forms.create({
+	name: 'Contact',
+	status: 'draft',
+	fields: [{ type: 'name', name: 'Your name', required: true }, { type: 'email', name: 'Email', required: true }, { type: 'textarea', name: 'Message', required: true }],
+});
+```
+
+
+See the full list on the [API](/plugins/formidableforms/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/formidableforms/api">
+    Every `formidableforms.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
