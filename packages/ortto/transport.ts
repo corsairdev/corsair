@@ -21,6 +21,10 @@ export type Route = {
 	empty?: boolean;
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
+	/** The list that has one line in the reply for each record in the request. */
+	lines?: string;
+	/** The argument that only queues the change, so the reply need not have its lines yet. */
+	queue?: string;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
 	description: string;
@@ -109,17 +113,23 @@ const isRecord = (data: unknown) =>
 			Boolean(value),
 	);
 
+const NO =
+	/^(error|fail(ed|ure)?|reject(ed)?|refused|denied|declined|invalid)$/i;
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok, status } = Object(data);
+	const { error, errors, success, ok, status, code, statusCode } = Object(data);
 	return (
 		success === false ||
 		ok === false ||
-		// Beside an id, or in a read, the status is that of the record: a task can be saved as "Failed".
+		// Beside an id, or in a read, these are the values of the record: a task can be saved as "Failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
-			!isRecord(data)) ||
+			!isRecord(data) &&
+			(NO.test(String(status)) ||
+				[status, code, statusCode].some((value) =>
+					/^[45]\d\d$/.test(String(value)),
+				))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }

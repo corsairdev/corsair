@@ -3,8 +3,9 @@ domain: ortto.com
 description: Manage people, accounts, tags, audiences and activities in Ortto, send emails and SMS, and read campaigns,
   reports and knowledge base articles.
 category: marketing
-readmeAuthLine: In Ortto, add a data source of the kind Custom API, finish its setup and copy the private API key.
-  If your account is kept in Europe or Australia, set the region to eu or au. A key works only in its own region.
+readmeAuthLine: 'In Ortto, add a data source of the kind Custom API, finish its setup and copy the private API key.
+  If your account is kept in Europe or Australia, set the region to eu or au: Settings, Privacy, Security & GDPR,
+  Data Hosting shows it. A key works only in its own region.'
 recommendedAuth: api_key
 connect:
   fields:
@@ -22,7 +23,8 @@ connect:
     args:
       limit: 1
 overviewNote: 'In Ortto, add a data source of the kind Custom API, finish its setup and copy the private API key.
-  If your account is kept in Europe or Australia, set the region to eu or au. A key works only in its own region.
+  If your account is kept in Europe or Australia, set the region to eu or au: Settings, Privacy, Security & GDPR,
+  Data Hosting shows it. A key works only in its own region.
 
 
   Ortto names each field by type and source: str::email, phn::phone, str:cm:job-title for a custom one. personFields.list
@@ -30,19 +32,33 @@ overviewNote: 'In Ortto, add a data source of the kind Custom API, finish its se
   A plain number field takes the number itself, such as 60 employees.
 
 
-  New people count as subscribed to email, unless you say "bol::p": false. people.update never creates anyone and
-  leaves permissions alone. people.merge can do both.
+  Ortto subscribes new people to email by itself. The field bol::p sets that permission, also for people who exist:
+  "bol::p": false unsubscribes them, and true subscribes someone again who opted out. To add new people as not subscribed,
+  send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. people.update
+  never creates anyone and refuses the permission fields.
+
+
+  Transactional messages also go to people who unsubscribed. Ortto deletes archived people for good after 29 days.
+
+
+  A multi_select field keeps its old choices beside the new ones. To replace them, send null for it first, then
+  the new choices.
 
 
   Ortto sends journeys and playbooks by itself when someone changes, gets a tag or does something. A change here
-  can start one.
+  can start one. An account journey messages everyone in the account.
 
 
   Replies about several people have one line for each, in your order. Read its status: invalid and suppressed mean
   that this person was not saved.
 
 
-  Lists go on with next_offset or cursor_id while has_more is true.
+  People count towards the contact limit of the plan. With auto-upgrade on, Ortto moves an account that is over
+  it for 7 days to the next plan and bills it.
+
+
+  Lists go on with next_offset or cursor_id while has_more is true. No call lists archived accounts, so keep the
+  ids of the ones you archive.
 
 
   [Ortto API reference](https://help.ortto.com/a-250-api-reference)'
@@ -112,6 +128,7 @@ apiExamples:
           bol::p: false
       merge_by:
       - str::email
+      merge_strategy: 3
   people.archive:
     args:
       inclusion_ids:
@@ -228,25 +245,22 @@ apiExamples:
       name: apiCreateTextField
   accountFields.addOptions:
     args:
-      field_id: str:cm:brand
+      field_id: str:oc:brand
       add_values:
       - Nike
       - Adidas
-      track_changes: false
   accountFields.removeOptions:
     args:
-      field_id: str:cm:brand
+      field_id: str:oc:brand
       remove_values:
       - Nike
       - Adidas
-      track_changes: false
   accountFields.replaceOptions:
     args:
-      field_id: str:cm:brand
+      field_id: str:oc:brand
       replace_values:
       - Nike
       - Adidas
-      track_changes: false
   tags.list:
     args:
       q: vip
@@ -279,6 +293,7 @@ apiExamples:
           str:cm:destination: London
       merge_by:
       - str::email
+      merge_strategy: 3
   activityDefinitions.create:
     args:
       name: act1
@@ -371,6 +386,7 @@ apiExamples:
       merge_by:
       - str::email
       non_transactional: false
+      skip_non_existing: true
   messages.sendSms:
     args:
       asset:
@@ -383,3 +399,4 @@ apiExamples:
       merge_by:
       - phn::phone
       non_transactional: false
+      skip_non_existing: true

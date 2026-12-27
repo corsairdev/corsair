@@ -148,7 +148,7 @@ it('accepts every example in the API reference', () => {
 	// The vendor's own requests are in the list, not only the ones from our docs.
 	expect(
 		examples.filter((e) => e.vendor && 'input' in e).length,
-	).toBeGreaterThanOrEqual(69);
+	).toBeGreaterThanOrEqual(74);
 	const refused: string[] = [];
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
@@ -212,22 +212,20 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	for (const c of quiet) {
 		for (const body of ['', ' \n', '{}', '[]', 'true', '{"success":true}']) {
 			mock.mockResolvedValueOnce(new Response(body));
-			await expect(call(c.id, c.args)).resolves.toBeDefined();
+			const route: Route = routes[c.id];
+			// Where each record has a line in the reply, silence can be an answer only to a queued change.
+			if (route.lines && route.queue && !c.args[route.queue])
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					'does not say what happened',
+				);
+			else await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
 		for (const [body, words] of [
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
 			['{"status":"error"}', 'the answer reports an error'],
-			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
-			// Where a reply is documented as an open object, a message is one.
-			const schema: z.ZodType = orttoEndpointSchemas[c.id].output;
-			if (
-				body.includes('message') &&
-				schema.safeParse(JSON.parse(body)).success
-			)
-				continue;
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
@@ -247,6 +245,53 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			await expect(call(c.id, c.args)).rejects.toThrow(
 				'Check the outcome before retrying.',
 			);
+		}
+	}
+});
+
+it('takes no message, refusal in words or error code for a finished change', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of [
+			{ message: 'Not saved' },
+			{ message: 'Not saved', request_id: 'r1' },
+			{ status: 'rejected' },
+			{ status: 'declined', message: 'Not saved' },
+			{ code: 400, message: 'Not saved' },
+			{ status: 422 },
+		]) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			expect(error.message).toContain('Check the outcome before retrying.');
+			expect(error.message).not.toContain('Not saved');
+		}
+});
+
+it('asks for a line in the reply for each record that was sent', async () => {
+	const listed = wire.filter((c) => (routes[c.id] as Route).lines);
+	expect(listed.length).toBeGreaterThan(0);
+	for (const c of listed) {
+		const name = (routes[c.id] as Route).lines!;
+		// The case for this route has a list in both.
+		const lines = (c.response as Record<string, unknown[]>)[name]!;
+		for (const [some, words] of [
+			[[], ' about 0 of '],
+			[[...lines, lines[0]], ' about '],
+			...((routes[c.id] as Route).queue
+				? [[undefined, 'does not say what happened'] as const]
+				: []),
+		] as const) {
+			mock.mockResolvedValueOnce(
+				Response.json({ ...(c.response as object), [name]: some }),
+			);
+			const { [(routes[c.id] as Route).queue ?? '']: _, ...args } = c.args;
+			await expect(call(c.id, args)).rejects.toThrow(words);
 		}
 	}
 });

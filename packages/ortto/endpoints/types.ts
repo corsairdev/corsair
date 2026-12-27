@@ -35,10 +35,18 @@ const CONSENT = [
 	'str::soo-ctx',
 	'str::at-ctx',
 ];
+const NO_CONSENT =
+	'Permissions (bol::p, bol::sp, bol::at, bol::gdpr) are changed with people.merge or audiences.setSubscriptions';
 const plainFields = fields.refine(
 	(value) => CONSENT.every((name) => !(name in value)),
-	'Permissions (bol::p, bol::sp, bol::at, bol::gdpr) are changed with people.merge or audiences.setSubscriptions',
+	NO_CONSENT,
 );
+const plainValues = z
+	.record(fieldId, open)
+	.refine((value) => CONSENT.every((name) => !(name in value)), NO_CONSENT);
+const mappedField = z
+	.string()
+	.refine((value) => !CONSENT.includes(value.trim()), NO_CONSENT);
 const place = z
 	.strictObject({
 		source_ip: z.string().nullish(),
@@ -130,8 +138,40 @@ const definition = z.looseObject({
 		edited_at: text.nullish(),
 	}),
 });
-/** Ortto answers 202 for "received and accepted" and does not show what is in the answer. */
-const accepted = z.record(z.string(), open).nullable();
+/** With async, Ortto only confirms that it queued the change. */
+const queued = z.looseObject({ status: z.literal('queued') });
+/** One line for each person who was written to. "queued" means accepted, not arrived. */
+const mailed = z.looseObject({
+	emails: z.array(
+		z.looseObject({
+			email_status: text,
+			contact_status: text.nullish(),
+			person_id: text.nullish(),
+			message_id: text.nullish(),
+			email_name: text.nullish(),
+		}),
+	),
+});
+/** Ortto shows no reply for an SMS. This is the one for an email, with the name of the list in the request. */
+const texted = z.looseObject({
+	smses: z.array(
+		z.looseObject({
+			person_id: text.nullish(),
+			contact_status: text.nullish(),
+			message_id: text.nullish(),
+		}),
+	),
+});
+const settled = z.looseObject({
+	audience_id: text.nullish(),
+	people: z.array(
+		z.looseObject({
+			status: text,
+			person_status: text.nullish(),
+			person_id: text.nullish(),
+		}),
+	),
+});
 const article = z.looseObject({
 	id: text,
 	title: text.nullish(),
@@ -367,7 +407,7 @@ export const orttoEndpointInputSchemas = {
 				.literal([1, 2, 3])
 				.optional()
 				.describe(
-					'What happens to a person who exists. 1 fills in empty fields only, 2 overwrites, 3 leaves them as they are. Left out, Ortto uses 2.',
+					'What happens to a person who exists. 1 fills in empty fields only, 2 overwrites, 3 leaves them as they are. A multi_select field keeps its old choices beside the new ones: to replace them, send null for it first, then the new choices in a second call. Left out, Ortto uses 2.',
 				),
 			find_strategy: z
 				.literal([0, 1, 2])
@@ -408,22 +448,46 @@ export const orttoEndpointInputSchemas = {
 			'A tag is in tags and unset_tags at once',
 		),
 	'people.archive': z.strictObject({
-		inclusion_ids: z.array(id).min(1).describe('Ids of the people.'),
+		inclusion_ids: z
+			.array(id)
+			.min(1)
+			.max(100)
+			.describe('Ids of the people, at most 100.'),
 	}),
 	'people.restore': z.strictObject({
-		inclusion_ids: z.array(id).min(1).describe('Ids of the people.'),
+		inclusion_ids: z
+			.array(id)
+			.min(1)
+			.max(100)
+			.describe('Ids of the people, at most 100.'),
 	}),
 	'people.delete': z.strictObject({
-		inclusion_ids: z.array(id).min(1).describe('Ids of the people.'),
+		inclusion_ids: z
+			.array(id)
+			.min(1)
+			.max(100)
+			.describe('Ids of the people, at most 100.'),
 	}),
 	'accounts.archive': z.strictObject({
-		inclusion_ids: z.array(id).min(1).describe('Ids of the accounts.'),
+		inclusion_ids: z
+			.array(id)
+			.min(1)
+			.max(100)
+			.describe('Ids of the accounts, at most 100.'),
 	}),
 	'accounts.restore': z.strictObject({
-		inclusion_ids: z.array(id).min(1).describe('Ids of the accounts.'),
+		inclusion_ids: z
+			.array(id)
+			.min(1)
+			.max(100)
+			.describe('Ids of the accounts, at most 100.'),
 	}),
 	'accounts.delete': z.strictObject({
-		inclusion_ids: z.array(id).min(1).describe('Ids of the accounts.'),
+		inclusion_ids: z
+			.array(id)
+			.min(1)
+			.max(100)
+			.describe('Ids of the accounts, at most 100.'),
 	}),
 	'accounts.list': z.strictObject({
 		limit: z
@@ -460,7 +524,7 @@ export const orttoEndpointInputSchemas = {
 		filter: map
 			.optional()
 			.describe(
-				'A filter of Ortto: one condition such as {"$str::is": {"field_id": "str::email", "value": "ana@example.com"}}, or several inside $and or $or. $has_any_value and $has_no_value take only a field_id.',
+				'A filter of Ortto: one condition such as {"$str::is": {"field_id": "str:o:name", "value": "Acme"}}, or several inside $and or $or. $has_any_value and $has_no_value take only a field_id.',
 			),
 		inclusion_ids: z
 			.array(id)
@@ -506,13 +570,13 @@ export const orttoEndpointInputSchemas = {
 				.literal([1, 2, 3])
 				.optional()
 				.describe(
-					'What happens to an account that exists. 1 fills in empty fields only, 2 overwrites, 3 leaves it as it is. Left out, Ortto uses 2.',
+					'What happens to an account that exists. 1 fills in empty fields only, 2 overwrites, 3 leaves it as it is. A multi_select field keeps its old choices beside the new ones: to replace them, send null for it first, then the new choices in a second call. Left out, Ortto uses 2.',
 				),
 			find_strategy: z
-				.literal([0, 1, 2])
+				.literal([0, 1])
 				.optional()
 				.describe(
-					'How several merge_by fields work together. 0: the first one that finds someone. 1: the next one only where the first is empty. 2: all have to fit. Left out, Ortto uses 0.',
+					'How two merge_by fields work together. 0: the first one that finds an account. 1: the second one only where the first is empty. Left out, Ortto uses 0.',
 				),
 			async: z
 				.boolean()
@@ -651,55 +715,36 @@ export const orttoEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Choices of a single_select or multi_select field.'),
-			track_changes: z
-				.boolean()
-				.optional()
-				.describe(
-					'Record each change of the field as an activity. Not for multi_select.',
-				),
 		})
 		.refine(
 			(value) =>
 				['single_select', 'multi_select'].includes(value.type) ===
 				(value.values !== undefined),
 			'values goes with single_select and multi_select',
-		)
-		.refine(
-			(value) => value.type !== 'multi_select' || !value.track_changes,
-			'Changes of a multi_select field cannot be recorded',
 		),
 	'accountFields.addOptions': z.strictObject({
-		field_id: id.describe('ID of the field, such as str:cm:brand.'),
+		field_id: id.describe(
+			'ID of the field, such as str:oc:industry, from accountFields.list.',
+		),
 		add_values: z.array(z.string().min(1)).min(1).describe('Choices to add.'),
-		track_changes: z
-			.boolean()
-			.describe(
-				'Whether changes of the field are recorded. Ortto does not say what it does without this, so give the present value.',
-			),
 	}),
 	'accountFields.removeOptions': z.strictObject({
-		field_id: id.describe('ID of the field, such as str:cm:brand.'),
+		field_id: id.describe(
+			'ID of the field, such as str:oc:industry, from accountFields.list.',
+		),
 		remove_values: z
 			.array(z.string().min(1))
 			.min(1)
 			.describe('Choices to take away.'),
-		track_changes: z
-			.boolean()
-			.describe(
-				'Whether changes of the field are recorded. Ortto does not say what it does without this, so give the present value.',
-			),
 	}),
 	'accountFields.replaceOptions': z.strictObject({
-		field_id: id.describe('ID of the field, such as str:cm:brand.'),
+		field_id: id.describe(
+			'ID of the field, such as str:oc:industry, from accountFields.list.',
+		),
 		replace_values: z
 			.array(z.string().min(1))
 			.min(1)
 			.describe('All choices of the field from now on.'),
-		track_changes: z
-			.boolean()
-			.describe(
-				'Whether changes of the field are recorded. Ortto does not say what it does without this, so give the present value.',
-			),
 	}),
 	'tags.list': z.strictObject({
 		q: z
@@ -743,7 +788,9 @@ export const orttoEndpointInputSchemas = {
 			people: z
 				.array(
 					z.strictObject({
-						email: z.email().describe('Email of a member.'),
+						person_id: id.optional().describe('Id of a member.'),
+						email: z.email().optional().describe('Email of a member.'),
+						external_id: id.optional().describe('Your own id for a member.'),
 						subscribed: z
 							.boolean()
 							.optional()
@@ -754,12 +801,15 @@ export const orttoEndpointInputSchemas = {
 							.boolean()
 							.optional()
 							.describe(
-								'SMS from this audience: true subscribes, false unsubscribes.',
+								'SMS from this audience: true subscribes, false unsubscribes. Ortto ignores it for someone whose SMS permission is off: see sms_permissions in people.getSubscriptions.',
 							),
 					}),
 				)
 				.min(1)
-				.describe('Members of the audience.'),
+				.max(1000)
+				.describe(
+					'1 to 1,000 members of the audience, each by person_id, email or external_id.',
+				),
 			async: z
 				.boolean()
 				.optional()
@@ -767,6 +817,15 @@ export const orttoEndpointInputSchemas = {
 					'true only queues the change. The reply then says queued, and not whether it worked.',
 				),
 		})
+		.refine(
+			(value) =>
+				value.people.every(
+					(person) =>
+						[person.person_id, person.email, person.external_id].filter(Boolean)
+							.length === 1,
+				),
+			'Name each person by one of person_id, email and external_id',
+		)
 		.refine(
 			(value) =>
 				value.people.every(
@@ -787,8 +846,7 @@ export const orttoEndpointInputSchemas = {
 						.string()
 						.min(1)
 						.describe('Id of the person, from people.list.'),
-					attributes: z
-						.record(fieldId, open)
+					attributes: plainValues
 						.optional()
 						.describe(
 							'Values by attribute ID. int::v is what the activity is worth, times 1000: 15300 is 15.30.',
@@ -828,8 +886,7 @@ export const orttoEndpointInputSchemas = {
 							'ID of the activity, such as act:cm:flight-booked.',
 						),
 						fields: fields.describe('The person, by field ID.'),
-						attributes: z
-							.record(fieldId, open)
+						attributes: plainValues
 							.optional()
 							.describe(
 								'Values by attribute ID. int::v is what the activity is worth, times 1000: 15300 is 15.30.',
@@ -950,11 +1007,10 @@ export const orttoEndpointInputSchemas = {
 							'object',
 						])
 						.describe('Kind of value.'),
-					field_id: z
-						.string()
+					field_id: mappedField
 						.optional()
 						.describe(
-							'Field of the person to fill it from, such as str::first. do-not-map or nothing keeps it apart.',
+							'Field of the person this value belongs to, such as str::first. Ortto describes both directions: each event writes its value into that field of the person, and the field can fill the value. do-not-map or nothing keeps them apart. Permission fields are refused.',
 						),
 				}),
 			)
@@ -1027,11 +1083,10 @@ export const orttoEndpointInputSchemas = {
 							'object',
 						])
 						.describe('Kind of value.'),
-					field_id: z
-						.string()
+					field_id: mappedField
 						.optional()
 						.describe(
-							'Field of the person to fill it from, such as str::first. do-not-map or nothing keeps it apart.',
+							'Field of the person this value belongs to, such as str::first. Ortto describes both directions: each event writes its value into that field of the person, and the field can fill the value. do-not-map or nothing keeps them apart. Permission fields are refused.',
 						),
 				}),
 			)
@@ -1268,12 +1323,22 @@ export const orttoEndpointInputSchemas = {
 				.describe(
 					'The email: campaign_id, asset_id, or from_email, subject and html_body.',
 				),
+			static_json_values: map
+				.optional()
+				.describe(
+					'Values that are the same for everyone, for {{ json.destination }} in the email.',
+				),
 			emails: z
 				.array(
 					z.strictObject({
-						fields: fields.describe(
-							'Values by field ID, such as {"str::email": "ana@example.com", "str:cm:job-title": "Engineer"}.',
+						fields: plainFields.describe(
+							'Values by field ID, such as {"str::email": "ana@example.com", "str:cm:job-title": "Engineer"}. Permission fields are refused.',
 						),
+						json_values: map
+							.optional()
+							.describe(
+								'Values for this person alone, for {{ json.plan }} in the email.',
+							),
 						location: place
 							.optional()
 							.describe(
@@ -1364,7 +1429,7 @@ export const orttoEndpointInputSchemas = {
 			non_transactional: z
 				.boolean()
 				.describe(
-					'false for a transactional message, which needs approval by Ortto and holds nothing promotional. true for marketing, which needs an unsubscribe link in an email.',
+					'false for a transactional message. Ortto sends it to people who unsubscribed as well, so it holds nothing promotional, and Ortto has to approve the use. true for marketing: only for people who are subscribed, with an unsubscribe link.',
 				),
 			merge_strategy: z
 				.literal([1, 2, 3])
@@ -1380,9 +1445,8 @@ export const orttoEndpointInputSchemas = {
 				),
 			skip_non_existing: z
 				.boolean()
-				.optional()
 				.describe(
-					'true sends only to people who are contacts already. Left out, Ortto creates a contact for the others.',
+					'true sends only to people who are contacts already. false also creates a contact for the others, subscribed to email.',
 				),
 		})
 		.refine(
@@ -1436,8 +1500,8 @@ export const orttoEndpointInputSchemas = {
 			smses: z
 				.array(
 					z.strictObject({
-						fields: fields.describe(
-							'Values by field ID, such as {"str::email": "ana@example.com", "str:cm:job-title": "Engineer"}.',
+						fields: plainFields.describe(
+							'Values by field ID, such as {"str::email": "ana@example.com", "str:cm:job-title": "Engineer"}. Permission fields are refused.',
 						),
 						location: place
 							.optional()
@@ -1457,7 +1521,7 @@ export const orttoEndpointInputSchemas = {
 			non_transactional: z
 				.boolean()
 				.describe(
-					'false for a transactional message, which needs approval by Ortto. true for marketing.',
+					'false for a transactional message, which holds nothing promotional and which Ortto has to approve. true for marketing. For both, text only people who agreed to SMS.',
 				),
 			merge_strategy: z
 				.literal([1, 2, 3])
@@ -1473,9 +1537,8 @@ export const orttoEndpointInputSchemas = {
 				),
 			skip_non_existing: z
 				.boolean()
-				.optional()
 				.describe(
-					'true sends only to people who are contacts already. Left out, Ortto creates a contact for the others.',
+					'true sends only to people who are contacts already. false also creates a contact for the others, subscribed to email.',
 				),
 		})
 		.refine(
@@ -1536,8 +1599,12 @@ export const orttoEndpointOutputSchemas = {
 		offset: count.nullish(),
 		next_offset: count.nullish(),
 	}),
-	'people.update': z.looseObject({ people: z.array(outcome) }),
-	'people.merge': z.looseObject({ people: z.array(outcome) }),
+	'people.update': z
+		.union([z.looseObject({ people: z.array(outcome) }), queued])
+		.nullable(),
+	'people.merge': z
+		.union([z.looseObject({ people: z.array(outcome) }), queued])
+		.nullable(),
 	'people.archive': z
 		.looseObject({
 			scheduled_contacts: count.nullish(),
@@ -1609,7 +1676,9 @@ export const orttoEndpointOutputSchemas = {
 		accounts: z.union([z.array(contact), z.record(z.string(), contact)]),
 		...paging,
 	}),
-	'accounts.merge': z.looseObject({ accounts: z.array(outcome) }),
+	'accounts.merge': z
+		.union([z.looseObject({ accounts: z.array(outcome) }), queued])
+		.nullable(),
 	'accounts.addPeople': z.strictObject({}).nullable(),
 	'accounts.removePeople': z.strictObject({}).nullable(),
 	'personFields.list': z.looseObject({
@@ -1656,9 +1725,9 @@ export const orttoEndpointOutputSchemas = {
 			edited_at: text.nullish(),
 		}),
 	),
-	'audiences.setSubscriptions': accepted.nullable(),
-	'activities.create': recorded,
-	'activities.createWithPerson': recorded,
+	'audiences.setSubscriptions': z.union([settled, queued]).nullable(),
+	'activities.create': z.union([recorded, queued]).nullable(),
+	'activities.createWithPerson': z.union([recorded, queued]).nullable(),
 	'activityDefinitions.create': definition,
 	'activityDefinitions.replace': definition,
 	'activityDefinitions.archive': z.looseObject({ archived_activity: text }),
@@ -1729,6 +1798,6 @@ export const orttoEndpointOutputSchemas = {
 		person_id: text.nullish(),
 		person_status: text.nullish(),
 	}),
-	'messages.sendEmail': accepted.nullable(),
-	'messages.sendSms': accepted.nullable(),
+	'messages.sendEmail': mailed.nullable(),
+	'messages.sendSms': texted.nullable(),
 };

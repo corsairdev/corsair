@@ -37,18 +37,24 @@ export const routes = {
 		method: 'POST',
 		path: '/person/merge',
 		body: 'json',
+		empty: true,
+		lines: 'people',
+		queue: 'async',
 		fixed: { skip_non_existing: true },
 		riskLevel: 'write',
 		description:
-			'Change people who exist: fields and tags, up to 100. Nobody new is created, and permissions cannot be changed here. Fields you leave out stay, and null empties one. This can start a journey that messages the person.',
+			'Change people who exist: fields and tags, up to 100. Nobody new is created, and the permission fields are refused here. Fields you leave out stay, and null empties one. This can start a journey that messages the person.',
 	},
 	'people.merge': {
 		method: 'POST',
 		path: '/person/merge',
 		body: 'json',
+		empty: true,
+		lines: 'people',
+		queue: 'async',
 		riskLevel: 'destructive',
 		description:
-			'Create people, or change the ones who exist, up to 100. New people are subscribed to email unless fields has "bol::p": false, so add only people who agreed. Read the status of each person in the reply: suppressed or invalid means not saved. This can start a journey that messages the person.',
+			'Create people, or change the ones who exist, up to 100. New people are subscribed to email, so add only people who agreed. On someone who exists, "bol::p": false unsubscribes them from email, and true subscribes them again after they opted out. To save new people as not subscribed, send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. Read the status of each person in the reply: suppressed or invalid means not saved. This can start a journey that messages the person. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.',
 	},
 	'people.archive': {
 		method: 'PUT',
@@ -56,7 +62,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Archive people. They leave the list of people until people.restore. Only archived people can be deleted.',
+			'Archive people, up to 100. Ortto deletes them for good after 29 days, unless people.restore brings them back before. If something an archived person does reaches Ortto in that time, it can add them again as someone new and subscribed, even if they had unsubscribed.',
 	},
 	'people.restore': {
 		method: 'PUT',
@@ -64,7 +70,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Bring archived people back. This can start a journey that messages the person.',
+			'Bring archived people back, up to 100. This can start a journey that messages the person. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.',
 	},
 	'people.delete': {
 		method: 'DELETE',
@@ -72,7 +78,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete archived people for good.',
+		description: 'Delete archived people for good, up to 100.',
 	},
 	'accounts.archive': {
 		method: 'PUT',
@@ -80,14 +86,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Archive accounts. They leave the list until accounts.restore. Only archived accounts can be deleted.',
+			'Archive accounts, up to 100. This takes all their people out of them, and Ortto does not say that accounts.restore puts them back. No call lists archived accounts, so keep the ids.',
 	},
 	'accounts.restore': {
 		method: 'PUT',
 		path: '/accounts/restore',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Bring archived accounts back.',
+		description:
+			'Bring archived accounts back, up to 100. Ortto does not say that their people are in them again. This can start an account journey, which messages everyone in the account.',
 	},
 	'accounts.delete': {
 		method: 'DELETE',
@@ -95,7 +102,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete archived accounts for good.',
+		description: 'Delete archived accounts for good, up to 100.',
 	},
 	'accounts.list': {
 		method: 'POST',
@@ -116,9 +123,12 @@ export const routes = {
 		method: 'POST',
 		path: '/accounts/merge',
 		body: 'json',
+		empty: true,
+		lines: 'accounts',
+		queue: 'async',
 		riskLevel: 'write',
 		description:
-			'Create accounts, or change the ones that exist, up to 100. Fields you leave out stay, and null empties one.',
+			'Create accounts, or change the ones that exist, up to 100. Fields you leave out stay, and null empties one. This can start an account journey, which messages everyone in the account.',
 	},
 	'accounts.addPeople': {
 		method: 'PUT',
@@ -127,7 +137,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Put people in an account, at most 3,000 in one. A person is in one account at a time, so they leave the one they were in.',
+			'Put people in an account, at most 3,000 in one. A person is in one account at a time, so they leave the one they were in. This can start an account journey, which messages everyone in the account.',
 	},
 	'accounts.removePeople': {
 		method: 'PUT',
@@ -135,7 +145,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'write',
-		description: 'Take people out of an account. The people stay in Ortto.',
+		description:
+			'Take people out of an account. The people stay in Ortto. This can start an account journey, which messages everyone in the account.',
 	},
 	'personFields.list': {
 		method: 'POST',
@@ -149,7 +160,8 @@ export const routes = {
 		path: '/person/custom-field/create',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a custom field for people. No call deletes one.',
+		description:
+			'Create a custom field for people. It can be deleted only in Ortto, under Settings, Customer data, Fields.',
 	},
 	'personFields.addOptions': {
 		method: 'PUT',
@@ -164,7 +176,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Take choices away from a select field. Ortto does not say what happens to people who have one.',
+			'Take choices away from a select field. People who have one keep showing it until someone changes them by hand.',
 	},
 	'personFields.replaceOptions': {
 		method: 'PUT',
@@ -172,7 +184,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace all choices of a select field. Choices you leave out are gone, and Ortto does not say what happens to people who have one.',
+			'Replace all choices of a select field. People who have a choice you leave out keep showing it until someone changes them by hand.',
 	},
 	'accountFields.list': {
 		method: 'POST',
@@ -186,12 +198,14 @@ export const routes = {
 		path: '/accounts/custom-field/create',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a custom field for accounts. No call deletes one.',
+		description:
+			'Create a custom field for accounts. It can be deleted only in Ortto, under Settings, Customer data, Fields.',
 	},
 	'accountFields.addOptions': {
 		method: 'PUT',
 		path: '/accounts/custom-field/update',
 		body: 'json',
+		fixed: { track_changes: false },
 		riskLevel: 'write',
 		description: 'Add choices to a select field.',
 	},
@@ -199,17 +213,19 @@ export const routes = {
 		method: 'PUT',
 		path: '/accounts/custom-field/update',
 		body: 'json',
+		fixed: { track_changes: false },
 		riskLevel: 'destructive',
 		description:
-			'Take choices away from a select field. Ortto does not say what happens to accounts that have one.',
+			'Take choices away from a select field. Accounts that have one keep showing it until someone changes them by hand.',
 	},
 	'accountFields.replaceOptions': {
 		method: 'PUT',
 		path: '/accounts/custom-field/update',
 		body: 'json',
+		fixed: { track_changes: false },
 		riskLevel: 'destructive',
 		description:
-			'Replace all choices of a select field. Choices you leave out are gone, and Ortto does not say what happens to accounts that have one.',
+			'Replace all choices of a select field. Accounts that have a choice you leave out keep showing it until someone changes them by hand.',
 	},
 	'tags.list': {
 		method: 'POST',
@@ -232,25 +248,33 @@ export const routes = {
 		path: '/audience/subscribe',
 		body: 'json',
 		empty: true,
+		lines: 'people',
+		queue: 'async',
 		riskLevel: 'destructive',
 		description:
-			'Subscribe or unsubscribe members of one audience for email or SMS. Record only what the person asked for. It skips people who are not in the audience, without saying so.',
+			'Subscribe or unsubscribe members of one audience for email or SMS. Record only what the person asked for. Someone who is not a member stays as they are, so read the status of each person in the reply.',
 	},
 	'activities.create': {
 		method: 'POST',
 		path: '/activities/create',
 		body: 'json',
+		empty: true,
+		lines: 'activities',
+		queue: 'async',
 		riskLevel: 'write',
 		description:
-			'Record what people did, for people you know by person_id. Up to 100 at once, and 50 of one activity for a person in 24 hours. This can start a journey that messages the person.',
+			'Record what people did, for people you know by person_id. Up to 100 at once, and 50 of one activity for a person in 24 hours. Read each line of the reply: person_status invalid means the person was not found and nothing was recorded. An attribute that belongs to a field of the person overwrites that field. This can start a journey that messages the person. Only events of the last 6 hours do.',
 	},
 	'activities.createWithPerson': {
 		method: 'POST',
 		path: '/activities/create',
 		body: 'json',
+		empty: true,
+		lines: 'activities',
+		queue: 'async',
 		riskLevel: 'destructive',
 		description:
-			'Record what people did and save the people along with it. Someone Ortto does not know is created and subscribed to email, unless fields has "bol::p": false. person_status invalid means nothing was recorded for that person. This can start a journey that messages the person.',
+			'Record what people did and save the people along with it. Someone Ortto does not know is created and subscribed to email. On someone who exists, "bol::p": false unsubscribes them from email, and true subscribes them again after they opted out. To save new people as not subscribed, send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. The event is still recorded for people who exist. person_status invalid means nothing was recorded for that person. This can start a journey that messages the person. Only events of the last 6 hours do. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.',
 	},
 	'activityDefinitions.create': {
 		method: 'POST',
@@ -258,7 +282,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Define a new kind of activity with its attributes. It shows as waiting until the first event.',
+			'Define a new kind of activity with its attributes. It shows as waiting until the first event. An attribute with a field_id is tied to that field of the person: each event can then overwrite it.',
 	},
 	'activityDefinitions.replace': {
 		method: 'PUT',
@@ -266,7 +290,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the definition of an activity. Send all its attributes: Ortto does not say that the ones you leave out stay.',
+			'Replace the definition of an activity. Send all its attributes: Ortto does not say that the ones you leave out stay. An attribute with a field_id is tied to that field of the person: each event can then overwrite it.',
 	},
 	'activityDefinitions.archive': {
 		method: 'DELETE',
@@ -298,7 +322,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Get the results of a sent campaign, or of one message in it: opens, clicks, bounces, revenue. 60 calls in 10 minutes.',
+			'Get the results of a sent campaign, or of one message in it: opens, clicks, bounces, revenue. Ortto does not say whether revenue is times 1000 here, as in fields. 60 calls in 10 minutes.',
 	},
 	'assets.getEmailHtml': {
 		method: 'POST',
@@ -335,26 +359,28 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Start a Talk conversation in the name of a person, as if they had written to you. Your team sees it, and your automatic answers can reply. Someone Ortto does not know is created and subscribed to email, unless fields has "bol::p": false.',
+			'Start a Talk conversation in the name of a person, as if they had written to you. Your team sees it, and your automatic answers can reply. Someone Ortto does not know is created and subscribed to email. On someone who exists, "bol::p": false unsubscribes them from email, and true subscribes them again after they opted out. There is no merge_strategy here: what happens to someone who exists is set on the API key in Ortto. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.',
 	},
 	'messages.sendEmail': {
 		method: 'POST',
 		path: '/transactional/send',
 		body: 'json',
 		empty: true,
+		lines: 'emails',
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send an email to up to 100 people now. An answer means that Ortto accepted it, not that it arrived. The fields of each person are saved with their contact.',
+			'Send an email to up to 100 people now. A transactional one (non_transactional false) also goes to people who unsubscribed. email_status queued means that Ortto accepted it, not that it arrived. The fields of each person are saved with their contact, and permission fields are refused. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.',
 	},
 	'messages.sendSms': {
 		method: 'POST',
 		path: '/transactional/send-sms',
 		body: 'json',
 		empty: true,
+		lines: 'smses',
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send an SMS to up to 100 people now. You pay for each part of each message. It reaches only people who are subscribed to SMS: for others Ortto accepts it and sends nothing.',
+			'Send an SMS to up to 100 people now. You pay for each part of each message. The pages of Ortto disagree about people who are not subscribed to SMS: one says that a transactional SMS goes to them as well, the other that it is accepted and not sent. So text only people who agreed. The fields of each person are saved with their contact, and permission fields are refused. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.',
 	},
 } as const satisfies Record<string, Route>;

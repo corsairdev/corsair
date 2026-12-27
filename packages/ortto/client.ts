@@ -28,7 +28,7 @@ const REGIONS: [RegExp, string][] = [
 const REASONS: [RegExp, string][] = [
 	[
 		/transactional \w+ feature not activated/i,
-		'transactional messages are not turned on for this account. Ortto has to approve them, or send with non_transactional true',
+		'transactional messages are not turned on for this account, and Ortto has to approve them. non_transactional true is no way around that: it makes the message marketing, which is only for subscribed people and needs an unsubscribe link',
 	],
 	[
 		/created date is/i,
@@ -53,6 +53,7 @@ const KB = 1024;
 /** Ortto takes 1 MB for a file and 6 MB for a request, both as base64, which is a third longer than the file. */
 const ONE_FILE = 750 * KB;
 const ALL_FILES = 4 * KB * KB;
+const REQUEST = 6_000_000;
 
 /** Turns the attachments of an email, and of the people who get another one, into what Ortto takes. */
 async function attached({
@@ -88,7 +89,13 @@ async function attached({
 	const people: Loose[] = [];
 	for (const one of emails)
 		people.push(one.asset ? { ...one, asset: await ready(one.asset) } : one);
-	return { ...args, asset: first, emails: people };
+	const all = { ...args, asset: first, emails: people };
+	// The HTML counts too, so the files can fit and the request still be too large.
+	if (Buffer.byteLength(JSON.stringify(all)) > REQUEST)
+		throw new Error(
+			'Ortto messages.sendEmail: text and attachments are more than 6 MB together. Nothing was sent.',
+		);
+	return all;
 }
 
 /** Sends one operation with an API key. */

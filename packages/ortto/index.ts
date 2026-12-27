@@ -103,7 +103,8 @@ export function ortto<const T extends OrttoPluginOptions>(
 			};
 			// Stored values and options are never mixed: options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
-			const { key, region } = inline ? options : stored;
+			const { key, region: given } = inline ? options : stored;
+			const region = given?.trim();
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('ortto', 'api_key');
 			if (region && /[^!-~]/.test(region))

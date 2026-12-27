@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { endpointMeta } from './endpoints';
 import { orttoEndpointInputSchemas as inputs, ortto } from './index';
@@ -31,7 +33,7 @@ const ana = {
 };
 const reply = { people: [{ person_id: 'p1', status: 'merged' }] };
 
-test('a plain change creates nobody and leaves permissions alone', async () => {
+test('a plain change creates nobody and refuses permission fields', async () => {
 	mock.mockResolvedValueOnce(Response.json(reply));
 	await api.people.update({ people: [ana], merge_by: by });
 	expect(sent()).toEqual({
@@ -73,6 +75,148 @@ test('a plain change creates nobody and leaves permissions alone', async () => {
 	).toBe(true);
 });
 
+test('says on every write what a permission does to someone who exists', () => {
+	for (const id of [
+		'people.merge',
+		'activities.createWithPerson',
+		'conversations.create',
+	] as const) {
+		expect(endpointMeta[id].description).toContain(
+			'unsubscribes them from email, and true subscribes them again',
+		);
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+	}
+	for (const id of ['people.merge', 'activities.createWithPerson'] as const)
+		expect(endpointMeta[id].description).toContain(
+			'together with merge_strategy 3',
+		);
+	const docs = readFileSync(join(__dirname, 'plugin-docs.yaml'), 'utf8');
+	const [, examples = ''] = docs.split('apiExamples:');
+	// Each example with the field also leaves people who exist as they are.
+	const blocks = examples
+		.split(/\n  (?=\S)/)
+		.filter((block) => block.includes('bol::p'));
+	expect(blocks.length).toBe(2);
+	for (const block of blocks) expect(block).toContain('merge_strategy: 3');
+});
+
+test('permissions stay out of sends, events and their definitions', () => {
+	const send = {
+		asset: { campaign_id: 'c1' },
+		merge_by: by,
+		non_transactional: false,
+		skip_non_existing: true,
+	};
+	const texts = {
+		asset: { asset_id: 'a1' },
+		merge_by: by,
+		non_transactional: false,
+		skip_non_existing: true,
+	};
+	for (const name of [
+		'bol::p',
+		'bol::sp',
+		'bol::at',
+		'bol::gdpr',
+		'str::soi-ctx',
+	]) {
+		const people = [{ fields: { ...ana.fields, [name]: true } }];
+		expect(
+			inputs['messages.sendEmail'].safeParse({ ...send, emails: people })
+				.success,
+		).toBe(false);
+		expect(
+			inputs['messages.sendSms'].safeParse({ ...texts, smses: people }).success,
+		).toBe(false);
+		const attributes = [
+			{ name: 'agreed', display_type: 'bool', field_id: name },
+		];
+		expect(
+			inputs['activityDefinitions.create'].safeParse({
+				name: 'Sign-up',
+				attributes,
+			}).success,
+		).toBe(false);
+		expect(
+			inputs['activities.create'].safeParse({
+				activities: [
+					{
+						activity_id: 'act:cm:a',
+						person_id: 'p1',
+						attributes: { [name]: true },
+					},
+				],
+			}).success,
+		).toBe(false);
+	}
+	expect(
+		inputs['messages.sendEmail'].safeParse({ ...send, emails: [ana] }).success,
+	).toBe(true);
+	expect(
+		inputs['activityDefinitions.create'].safeParse({
+			name: 'Sign-up',
+			attributes: [{ name: 'a', display_type: 'text', field_id: 'str::first' }],
+		}).success,
+	).toBe(true);
+	// Whether strangers become contacts is chosen each time.
+	const { skip_non_existing: _, ...unsaid } = send;
+	expect(
+		inputs['messages.sendEmail'].safeParse({ ...unsaid, emails: [ana] })
+			.success,
+	).toBe(false);
+});
+
+test('a subscription names each person once and reports on each', async () => {
+	const ok = (people: object[]) =>
+		inputs['audiences.setSubscriptions'].safeParse({
+			audience_id: 'a1',
+			people,
+		}).success;
+	for (const who of [
+		{ email: 'ana@example.com' },
+		{ person_id: 'p1' },
+		{ external_id: '7819' },
+	])
+		expect(ok([{ ...who, sms_opted_in: false }])).toBe(true);
+	for (const who of [{}, { email: 'ana@example.com', person_id: 'p1' }])
+		expect(ok([{ ...who, subscribed: false }])).toBe(false);
+	expect(ok([{ email: 'ana@example.com' }])).toBe(false);
+	expect([
+		ok(Array(1000).fill({ person_id: 'p1', subscribed: true })),
+		ok(Array(1001).fill({ person_id: 'p1', subscribed: true })),
+	]).toEqual([true, false]);
+	const people = [
+		{ person_id: 'p1', subscribed: true },
+		{ person_id: 'p2', subscribed: true },
+	];
+	const row = {
+		person_status: 'merged',
+		status: 'subscribed',
+		person_id: 'p1',
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ audience_id: 'a1', people: [row] }),
+	);
+	expect(
+		await words(api.audiences.setSubscriptions({ audience_id: 'a1', people })),
+	).toContain('about 1 of 2 people. Check the outcome');
+	mock.mockResolvedValueOnce(Response.json({}));
+	expect(
+		await words(api.audiences.setSubscriptions({ audience_id: 'a1', people })),
+	).toContain('does not say what happened');
+	// A queued change has nothing to report yet.
+	for (const reply of [{}, { status: 'queued' }]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		await expect(
+			api.audiences.setSubscriptions({
+				audience_id: 'a1',
+				people,
+				async: true,
+			}),
+		).resolves.toBeDefined();
+	}
+});
+
 test('each person can be found, and by an id alone', () => {
 	const update = (people: object[], merge_by: string[]) =>
 		inputs['people.update'].safeParse({ people, merge_by }).success;
@@ -111,6 +255,10 @@ test('archive, restore and delete take ids and never everything', () => {
 	] as const) {
 		const ok = (args: object) => inputs[id].safeParse(args).success;
 		expect(ok({ inclusion_ids: ['p1'] })).toBe(true);
+		expect([
+			ok({ inclusion_ids: Array(100).fill('p1') }),
+			ok({ inclusion_ids: Array(101).fill('p1') }),
+		]).toEqual([true, false]);
 		for (const args of [
 			{},
 			{ inclusion_ids: [] },
@@ -173,6 +321,7 @@ test('a send says whether it is marketing, and what to send', async () => {
 		emails: [ana],
 		merge_by: by,
 		non_transactional: false,
+		skip_non_existing: true,
 	};
 	const ok = (more: object) =>
 		inputs['messages.sendEmail'].safeParse({ ...email, ...more }).success;
@@ -184,18 +333,44 @@ test('a send says whether it is marketing, and what to send', async () => {
 	expect(ok({ emails: Array(101).fill(ana) })).toBe(false);
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	await expect(api.messages.sendEmail(email)).resolves.toBeNull();
-	mock.mockResolvedValueOnce(
-		Response.json({ emails: [{ status: 'queued' }] }, { status: 202 }),
-	);
-	await expect(api.messages.sendEmail(email)).resolves.toEqual({
-		emails: [{ status: 'queued' }],
-	});
+	// The reply on https://help.ortto.com/a-827-send-emails-via-api
+	const reply = {
+		emails: [
+			{
+				person_id: 'p1',
+				contact_status: 'merged',
+				email_status: 'queued',
+				message_id: 'm1',
+				email_name: 'confirm-booking',
+			},
+		],
+	};
+	mock.mockResolvedValueOnce(Response.json(reply, { status: 202 }));
+	await expect(api.messages.sendEmail(email)).resolves.toEqual(reply);
+	for (const odd of [{ emails: [] }, { emails: [{}] }, { people: [] }]) {
+		mock.mockResolvedValueOnce(Response.json(odd, { status: 202 }));
+		expect(await words(api.messages.sendEmail(email))).toContain(
+			'Check the outcome before retrying.',
+		);
+	}
+	expect(
+		ok({
+			static_json_values: { destination: 'Paris' },
+			emails: [
+				{
+					...ana,
+					json_values: { plan: 'Gold', company: { name: 'Rainy Day' } },
+				},
+			],
+		}),
+	).toBe(true);
 	const sms = (asset: object) =>
 		inputs['messages.sendSms'].safeParse({
 			asset,
 			smses: [{ fields: { 'phn::phone': { c: '1', n: '4155550100' } } }],
 			merge_by: ['phn::phone'],
 			non_transactional: true,
+			skip_non_existing: true,
 		}).success;
 	expect([
 		sms({ sms_body: 'Hi' }),
@@ -220,6 +395,7 @@ test('attachments go out in the form Ortto takes', async () => {
 		],
 		merge_by: by,
 		non_transactional: false,
+		skip_non_existing: true,
 	};
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	await api.messages.sendEmail(email);
@@ -255,6 +431,14 @@ test('attachments go out in the form Ortto takes', async () => {
 	expect(await words(api.messages.sendEmail(many))).toContain(
 		'more than 4 MB together. Nothing was sent.',
 	);
+	const long = {
+		...email,
+		asset: { ...two, html_body: 'x'.repeat(4_200_000) },
+		emails: [ana],
+	};
+	expect(await words(api.messages.sendEmail(long))).toContain(
+		'more than 6 MB together. Nothing was sent.',
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
@@ -267,6 +451,7 @@ test('goes to the region of the account and guesses none', async () => {
 		[undefined, 'https://api.ap3api.com'],
 		['US', 'https://api.ap3api.com'],
 		['eu', 'https://api.eu.ap3api.com'],
+		['eu ', 'https://api.eu.ap3api.com'],
 		['Europe', 'https://api.eu.ap3api.com'],
 		['https://api.eu.ap3api.com/', 'https://api.eu.ap3api.com'],
 		['api.au.ap3api.com/v1/person/get', 'https://api.au.ap3api.com'],
@@ -321,6 +506,20 @@ test('one way to change the choices of a field at a time', () => {
 			name: 'Plan',
 		}).success,
 	).toBe(false);
+	// Ortto keeps no record of changes for fields of an account.
+	expect(
+		inputs['accountFields.create'].safeParse({
+			type: 'text',
+			name: 'Plan',
+			track_changes: true,
+		}).success,
+	).toBe(false);
+	expect(
+		inputs['accountFields.addOptions'].safeParse({
+			field_id: 'str:oc:plan',
+			add_values: ['Puma'],
+		}).success,
+	).toBe(true);
 	expect(
 		inputs['personFields.create'].safeParse({
 			type: 'multi_select',
@@ -347,6 +546,7 @@ test('says what a refusal means in our words', async () => {
 		emails: [ana],
 		merge_by: by,
 		non_transactional: false,
+		skip_non_existing: true,
 	};
 	mock.mockResolvedValueOnce(
 		Response.json(
@@ -361,6 +561,7 @@ test('says what a refusal means in our words', async () => {
 	);
 	const text = await words(api.messages.sendEmail(email));
 	expect(text).toContain('Ortto has to approve them');
+	expect(text).toContain('no way around that');
 	expect(text).not.toContain('private');
 	mock.mockResolvedValueOnce(
 		Response.json(

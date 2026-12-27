@@ -36,6 +36,43 @@ const yes = (raw: unknown) =>
 				(name === 'status' && /^(ok|success)$/i.test(String(value))),
 		));
 
+/** A message on its own can be "Not saved", so it is no yes. A status beside it can make it one. */
+// The reply has passed no schema yet.
+const onlyWords = (raw: unknown) => {
+	const names = Object.keys(Object(raw));
+	return (
+		names.some((name) =>
+			/^(message|msg|details?|description|reason)$/i.test(name),
+		) &&
+		names.every((name) =>
+			/^(message|msg|details?|description|reason|title|type|code|status|timestamp|(request|trace|correlation)_?id)$/i.test(
+				name,
+			),
+		) &&
+		!/^(ok|success)$/i.test(String(Object(raw).status))
+	);
+};
+
+/** Why a change that was accepted cannot be called done. */
+// Arguments and replies differ per operation; here they are looked up by name.
+function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
+	if (route.riskLevel === 'read') return undefined;
+	if (onlyWords(raw))
+		return 'its reply is only a message, which does not say that it worked';
+	if (!route.lines) return undefined;
+	const sent = args[route.lines];
+	const back = Object(raw)[route.lines];
+	if (!Array.isArray(sent)) return undefined;
+	// Only a queued change, or one that needs no answer at all, may leave the lines out.
+	if (!Array.isArray(back))
+		return (route.queue ? args[route.queue] === true : route.empty)
+			? undefined
+			: `its reply does not say what happened to the ${route.lines}`;
+	return back.length === sent.length
+		? undefined
+		: `its reply is about ${back.length} of ${sent.length} ${route.lines}`;
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<OrttoContext, Input<K>, Output<K>> {
@@ -49,6 +86,15 @@ function operation<K extends Id>(
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const unclear = doubt(
+			routes[id],
+			input.data as Record<string, unknown>,
+			raw,
+		);
+		if (unclear)
+			throw new Error(
+				`Ortto accepted ${id}, but ${unclear}. Check the outcome before retrying.`,
+			);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change. Beside no answer, only a plain yes means that it is done.
