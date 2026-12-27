@@ -913,7 +913,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			return updateConfig(
 				{
 					access_token: tokens.access_token,
-					...(expiresAt && saveExpiry ? { expires_at: expiresAt } : {}),
+					...(saveExpiry && expiresAt ? { expires_at: expiresAt } : {}),
+					// A sign-in with no expiry replaces one that had it: the old time
+					// would send a token that never expires to renewal.
+					...(saveExpiry && !expiresAt && !expectedGrant
+						? { expires_at: null }
+						: {}),
 					...(tokens.refresh_token
 						? { refresh_token: tokens.refresh_token }
 						: {}),
