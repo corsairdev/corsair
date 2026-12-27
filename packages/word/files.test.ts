@@ -486,8 +486,14 @@ describe('input made to exhaust the machine, or to leak', () => {
 		await expect(api().create({ markdown: '>'.repeat(9000) })).rejects.toThrow(
 			'nested too deep',
 		);
-		// Many marks over many paragraphs are fine.
-		await api().create({ markdown: '**a** and *b*\n\n'.repeat(1500) });
+		// Many marks are fine in code, and over many paragraphs, items or cells.
+		for (const markdown of [
+			`\`\`\`\n${'snake_case\n'.repeat(5000)}\`\`\``,
+			'**a** and *b*\n\n'.repeat(1500),
+			'- **a** and *b*\n'.repeat(1500),
+			`| a | b |\n|---|---|\n${'| **a** | b_c |\n'.repeat(1500)}`,
+		])
+			await expect(api().create({ markdown })).resolves.toHaveProperty('file');
 	});
 
 	it('refuses endless nesting', async () => {

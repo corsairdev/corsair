@@ -25,21 +25,25 @@ type Format = {
 	link?: string;
 };
 
-/** Most Markdown marks in one paragraph: the reader's time grows with the square of them. */
+/** Most Markdown marks in one paragraph, list item or cell: the reader's time grows with the square of them. */
 const MAX_MARKS = 4000;
 
-/** Runs the Markdown reader, unless the text would take it forever or exhaust the stack. */
-function read<T>(markdown: string, lex: () => T): T {
-	const busy = markdown
-		.split(/\n\s*\n/)
-		.some((block) => (block.match(/[*_~`[]/g)?.length ?? 0) > MAX_MARKS);
-	if (busy) {
-		throw new DocxFormatError(
-			`One paragraph has more than ${MAX_MARKS} Markdown marks (* _ ~ \` [). Split it up.`,
-		);
+/** The Markdown reader, refusing text it would take forever over. Code blocks never get to inlineTokens. */
+class MarkdownLexer extends Lexer {
+	override inlineTokens(src: string, tokens?: Token[]): Token[] {
+		if ((src.match(/[*_~`[]/g)?.length ?? 0) > MAX_MARKS) {
+			throw new DocxFormatError(
+				`One paragraph has more than ${MAX_MARKS} Markdown marks (* _ ~ \` [). Split it up.`,
+			);
+		}
+		return super.inlineTokens(src, tokens);
 	}
+}
+
+/** Runs the Markdown reader, and says so when the text exhausts its stack. */
+function read<T>(lex: (lexer: Lexer) => T): T {
 	try {
-		return lex();
+		return lex(new MarkdownLexer({ gfm: true }));
 	} catch (error) {
 		if (!(error instanceof RangeError)) throw error;
 		throw new DocxFormatError('That Markdown is nested too deep to read.');
@@ -65,7 +69,7 @@ export class MarkdownWriter {
 
 	/** Block-level Markdown as paragraphs and tables. */
 	blocks(markdown: string): Element[] {
-		const tokens = read(markdown, () => new Lexer({ gfm: true }).lex(markdown));
+		const tokens = read((lexer) => lexer.lex(markdown));
 		const out: Element[] = [];
 		for (const token of tokens) out.push(...this.block(token));
 		return out;
@@ -73,9 +77,7 @@ export class MarkdownWriter {
 
 	/** Inline Markdown (bold, italic, code, links) as runs, for one paragraph's text. */
 	inline(markdown: string): Node[] {
-		const tokens = read(markdown, () =>
-			new Lexer({ gfm: true }).inlineTokens(markdown),
-		);
+		const tokens = read((lexer) => lexer.inlineTokens(markdown));
 		return this.runs(tokens, {});
 	}
 

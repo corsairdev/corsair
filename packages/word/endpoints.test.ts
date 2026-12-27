@@ -1067,6 +1067,12 @@ describe('fixes shared with the PowerPoint plugin', () => {
 			);
 			const list = await client().documents.list({ query: 'plan' });
 			expect(list.nextCursor).toBe('page2');
+			// Graph takes the name in any case.
+			await client().documents.list({ query: 'plan', cursor: list.nextCursor });
+			const next = new URL(
+				String((globalThis.fetch as jest.Mock).mock.calls.at(-1)?.[0]),
+			);
+			expect(next.searchParams.get('$skiptoken')).toBe('page2');
 		},
 	);
 
