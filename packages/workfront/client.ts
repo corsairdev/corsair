@@ -28,6 +28,10 @@ function shortCode(value: Unchecked, key: string) {
 		? ' (' + value + ')'
 		: '';
 }
+const lacksScope = (text: string, headers: Headers) =>
+	/insufficient[ _]?scope/i.test(
+		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
+	);
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
 	401: 'Reconnect the account',
@@ -53,7 +57,7 @@ function errorCode(value: Unchecked): Unchecked {
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
+function refusedFields(value: Unchecked, key: string) {
 	if (!value || typeof value !== 'object') return '';
 	const inner = 'error' in value ? value.error : undefined;
 	const all: Record<string, Unchecked> = {
@@ -67,7 +71,7 @@ function refusedFields(value: Unchecked) {
 		)
 		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
+		.filter((name) => /^[\w.]{1,80}$/.test(name) && !name.includes(key));
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
 
@@ -109,6 +113,23 @@ function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
 		);
 	});
 }
+// Whether there is anything in it beside the words for how it went. 0 as an ID, an
+// empty record and {"message":"Not saved"} show nothing.
+const shows = (value: Unchecked, isId = false): boolean =>
+	value && typeof value === 'object'
+		? Object.entries(value).some(
+				([name, item]) => !REFUSAL.includes(name) && shows(item),
+			)
+		: Boolean(value === 0 ? !isId : value) && !(isId && value === '0');
+// Finds a value by a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
@@ -123,18 +144,17 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	if (route.says && !route.tells) return false;
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(
-			([, item]) =>
-				item !== null &&
-				item !== false &&
-				item !== '' &&
-				!(Array.isArray(item) && !item.length),
-		)
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			Object.values(value).every((item) => item === null) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return (
+		!route.tells ||
+		route.tells.some((path) =>
+			shows(at(value, path), /(^|[._])(id|uuid)$|[a-z]I[dD]$/i.test(path)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -168,12 +188,29 @@ function bodyOf(route: Route, args: Fields) {
 	const { body } = args;
 	if (!body || typeof body !== 'object') return body;
 	const { custom, ...fields } = body as Fields;
+	// Without a person Workfront takes the account that is connected. JSON leaves
+	// undefined out.
+	if (route.me && fields.ownerID === 'this_connection')
+		fields.ownerID = undefined;
 	return {
+		...route.fixed,
 		...(route.bodyId ? { ID: args[route.bodyId] } : {}),
 		...fields,
 		// Checked by the schema: names that start with DE: only.
 		...(custom as Fields | undefined),
 	};
+}
+
+const HIDDEN = /^(password|apiKey|sessionID|publicToken)$/i;
+/** Takes logins and share tokens out of a reply, also when all fields were asked for. */
+function dropLogins(value: Unchecked): Unchecked {
+	if (Array.isArray(value)) return value.map(dropLogins);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => !HIDDEN.test(name))
+			.map(([name, item]) => [name, dropLogins(item)]),
+	);
 }
 
 async function readBody(response: Response) {
@@ -260,14 +297,9 @@ export async function send(
 	let body: string | FormData | undefined;
 	if (args.body instanceof FormData) body = args.body;
 	else {
-		const content = route.fixed
-			? {
-					...route.fixed,
-					// Routes with fixed values have an object body, checked by its schema.
-					...(args.body as object | undefined),
-				}
-			: bodyOf(route, args);
-		if (content !== undefined) body = JSON.stringify(content);
+		const content = bodyOf(route, args);
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -281,7 +313,30 @@ export async function send(
 			redirect: 'manual',
 			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
-	} catch {
+	} catch (error) {
+		const cause = error instanceof Error ? error.cause : undefined;
+		if (
+			cause &&
+			typeof cause === 'object' &&
+			'code' in cause &&
+			cause.code === 'ENOTFOUND'
+		) {
+			const message =
+				'No Workfront at ' +
+				app.host +
+				'. Paste the whole address you see in the browser. Workfront also has to use the Adobe sign-in.';
+			throw new ApiError(
+				{ method: route.method, url: id },
+				{
+					status: 400,
+					ok: false,
+					statusText: 'Request failed',
+					url: id,
+					body: { message },
+				},
+				'Adobe Workfront ' + id + ' failed. ' + message,
+			);
+		}
 		throw new Error('Adobe Workfront ' + id + ' connection failed.' + warning);
 	}
 	let bytes: Buffer | undefined;
@@ -318,21 +373,30 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const status = refused
+			? innerStatus(value)
+			: // A missing scope is a permission. A new token would not help.
+				response.status === 401 && lacksScope(text, response.headers)
+				? 403
+				: response.status;
+		const message =
+			(reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value, key) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Adobe Workfront ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that read the body get this sentence too, never the vendor's text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'Adobe Workfront ' + id + ' failed with ' + status + '. ' + message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -354,7 +418,7 @@ export async function send(
 		);
 	if (route.empty) return null;
 
-	return value;
+	return dropLogins(value);
 }
 
 /** Made by the key builder in index.ts: a token, or the secret that gets one. */
@@ -379,7 +443,7 @@ async function serverToServer(
 	run: (token: string) => Promise<Unchecked>,
 ) {
 	const { client_id: clientId, secret: clientSecret, scopes } = credential;
-	if (!clientSecret || !clientId)
+	if (!clientSecret || !clientId || !scopes)
 		throw new AuthMissingError('workfront', 'api_key');
 	const app = { clientId, clientSecret, scopes };
 	const token = await accessToken(app);

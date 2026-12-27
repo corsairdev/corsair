@@ -6,18 +6,18 @@ description: "Plan and run work in Adobe Workfront: projects, tasks, issues, ass
 
 Use **Adobe Workfront** through Corsair: one client, typed API calls.
 
-You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Workfront** API. Only a full admin of your Adobe organization can make one.
+You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Workfront** API. Only a system admin of your Adobe organization can make one. Being a Workfront admin is not enough. Your Workfront also has to use the Adobe sign-in.
 
-- **Server-to-server**: add an OAuth Server-to-Server credential for your Workfront instance and copy its client ID, client secret and scopes. Workfront adds a user for it with `techacct` in the name, as a contributor with little access. Raise its access level, and share projects with it.
+- **Server-to-server**: add an OAuth Server-to-Server credential for your Workfront instance and copy its client ID and client secret. The scopes stand in the cURL command on its page, after `scope=`. Workfront adds a user for it with `techacct` in the name, as a contributor with little access. Raise its access level, and share projects with it. **This account is who "you" are then, not a person:** `myWork.list` is empty, approvals and comments carry its name, and `hours.create` asks whose time it is. For a person, find the ID with `users.list` and use it in `assignedToID` or `ownerID`.
 - **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see and do what you can, in your name.
 
-The **domain** is the first part of your Workfront address: `acme` for `acme.my.workfront.adobe.com`. It is also under Setup, System, Customer Info.
+The **address** is what the browser shows when you are in Workfront, such as `acme.my.workfront.com` or `acme.my.workfront.adobe.com`. A name alone, such as `acme`, stands for `acme.my.workfront.adobe.com`.
 
 **Finding things.** Every `list` takes `filters`, such as `{"status":"CUR","name":"launch","name_Mod":"cicontains"}`. A reply has only a few fields unless you name more in `fields`, such as `plannedCompletionDate`, `owner:name` or `DE:Region` for a custom field. It returns 100 records unless `limit` says more, up to 2,000. For the next page give `first` and a `sort`.
 
 **Codes instead of words.** Statuses and priorities are codes such as `CUR` or `3`, and your admin can add more. `statuses.listProjects`, `statuses.listTasks` and `statuses.listIssues` show them.
 
-**A change can travel.** A new date on a task moves the tasks that wait for it, and Workfront tells people about new assignments. A project in planning (`PLN`) keeps quiet until its status is `CUR`.
+**A change can travel.** A new date on a task moves the tasks that wait for it, and Workfront emails people about new assignments. A new project starts in planning (`PLN`) and keeps quiet until its status is `CUR`.
 
 **Deleted projects, tasks, issues, documents, folders and templates** stay in the recycle bin for 30 days, where an admin can restore them. Deleting a portfolio deletes its programs too.
 
@@ -87,7 +87,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Before the first authenticated call, store the Adobe Workfront credentials for the selected tenant and account. Supply `api_key`, `domain`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Adobe Workfront credentials for the selected tenant and account. Supply `api_key`, `domain`, `client_id`, `scopes`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 workfront({

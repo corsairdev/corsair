@@ -35,11 +35,13 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
-	/** The list a finished delete answers with, empty or not. */
+	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
+	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
+	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -52,6 +54,8 @@ export type Route = {
 	files?: readonly string[];
 	/** The body goes out as application/x-www-form-urlencoded. Lists are joined by commas. */
 	urlencoded?: true;
+	/** ownerID can be this_connection, which stands for nobody. */
+	me?: true;
 	/** The input field with the ID, which goes into the body as ID. */
 	bodyId?: string;
 	/** Takes sort, which goes out as name_Sort=asc. */
@@ -100,8 +104,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a project. templateID builds it from a template with all its tasks. With status CUR people see their tasks at once, PLN keeps it in planning.',
-		tells: ['data'],
+			'Create a project. It starts in planning (PLN), so nobody is told about their tasks yet: projects.update with status CUR starts it. templateID builds it from a template with all its tasks.',
+		tells: ['data.ID', 'data.0.ID'],
+		fixed: { status: 'PLN' },
 	},
 	'projects.update': {
 		method: 'PUT',
@@ -109,8 +114,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a project. Fields you leave out stay. Status CUR starts the work and sends out the assignments, CPL closes it.',
-		tells: ['data'],
+			'Change a project. Fields you leave out stay. Status CUR starts the work: people are told about their assignments, some of them by email. CPL closes it.',
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'project_id',
 	},
 	'projects.delete': {
@@ -127,8 +132,9 @@ export const routes = {
 		path: '/attask/api/v22.0/project',
 		query: ['source_id'],
 		riskLevel: 'write',
-		description: 'Copy a project under a new name, with its tasks.',
-		tells: ['data'],
+		description:
+			'Copy a project under a new name, with its tasks. Adobe does not say whether people who are assigned in the copy get an email.',
+		tells: ['data.ID', 'data.0.ID'],
 		rename: { source_id: 'copySourceID' },
 	},
 	'projects.attachTemplate': {
@@ -143,6 +149,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add the tasks of a template to a project. There is no undo: added tasks have to be deleted one by one.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -153,6 +160,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Work out all dates of a project again from its tasks and their order. Dates of tasks can move.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -163,6 +171,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Work out the costs and revenue of a project again from its hours, rates and expenses.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -172,7 +181,8 @@ export const routes = {
 		query: ['auditNote', 'sendNoteAsEmail'],
 		riskLevel: 'destructive',
 		description:
-			'Approve the step of a project that waits for you, in your name. The next people are asked, or its status changes.',
+			'Approve the step of a project that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -182,7 +192,8 @@ export const routes = {
 		query: ['auditNote', 'sendNoteAsEmail'],
 		riskLevel: 'destructive',
 		description:
-			'Reject a project that waits for you, in your name. Its status goes back.',
+			'Reject a project that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -193,6 +204,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take back a request for approval of a project. Its status goes back to the one before.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -246,9 +258,10 @@ export const routes = {
 		method: 'POST',
 		path: '/attask/api/v22.0/task',
 		query: [],
-		riskLevel: 'write',
-		description: 'Create a task. An open project tells the person who gets it.',
-		tells: ['data'],
+		riskLevel: 'destructive',
+		description:
+			'Create a task. Workfront emails the person it is assigned to when the project is current, and everybody in its approval process is asked to approve.',
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'tasks.update': {
 		method: 'PUT',
@@ -257,7 +270,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a task. Fields you leave out stay. Dates of tasks that wait for this one can move. tasks.move puts it into another project.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'task_id',
 	},
 	'tasks.delete': {
@@ -300,10 +313,10 @@ export const routes = {
 		method: 'POST',
 		path: '/attask/api/v22.0/optask',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create an issue. In a request queue it is a request: queueTopicID then sends it to the right people.',
-		tells: ['data'],
+			'Create an issue. Workfront emails the person it is assigned to, and the members of a team it goes to. In a request queue it is a request: queueTopicID then sends it to the right people.',
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'issues.update': {
 		method: 'PUT',
@@ -311,7 +324,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change an issue. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'issue_id',
 	},
 	'issues.delete': {
@@ -330,6 +343,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Assign a task to people, job roles or a team. It can replace the assignments it has, and Workfront tells the people. assignments.create adds one.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -339,6 +353,7 @@ export const routes = {
 		query: ['userID'],
 		riskLevel: 'destructive',
 		description: 'Take a person off a task.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -348,7 +363,8 @@ export const routes = {
 		query: ['status'],
 		riskLevel: 'destructive',
 		description:
-			'Mark your part of a task as done, in your name. When everybody is done its status becomes complete.',
+			'Mark your part of a task as done, in your name. When everybody is done its status becomes complete. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -358,6 +374,7 @@ export const routes = {
 		query: ['assignmentID'],
 		riskLevel: 'destructive',
 		description: 'Take back that a part of a task is done.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -366,7 +383,9 @@ export const routes = {
 		path: '/attask/api/v22.0/task/{task_id}/acceptWork',
 		query: ['status'],
 		riskLevel: 'destructive',
-		description: 'Say that you work on a task, in your name.',
+		description:
+			'Say that you work on a task, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -376,7 +395,8 @@ export const routes = {
 		query: ['noteText', 'commitDate'],
 		riskLevel: 'destructive',
 		description:
-			'Answer an assignment with a note and the day you can finish, in your name.',
+			'Answer an assignment with a note and the day you can finish, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -387,6 +407,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move a task to another project or under another task. What is not allowed there, such as its approval, can be lost.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -395,7 +416,9 @@ export const routes = {
 		path: '/attask/api/v22.0/task/bulkCopy',
 		query: ['taskIDs', 'projectID', 'parentID'],
 		riskLevel: 'write',
-		description: 'Copy tasks into a project, up to 100.',
+		description:
+			'Copy tasks into a project, up to 100. Adobe does not say whether people who are assigned in the copy get an email.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -405,7 +428,8 @@ export const routes = {
 		query: ['auditNote', 'sendNoteAsEmail'],
 		riskLevel: 'destructive',
 		description:
-			'Approve the step of a task that waits for you, in your name. The next people are asked, or its status changes.',
+			'Approve the step of a task that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -415,7 +439,8 @@ export const routes = {
 		query: ['auditNote', 'sendNoteAsEmail'],
 		riskLevel: 'destructive',
 		description:
-			'Reject a task that waits for you, in your name. Its status goes back.',
+			'Reject a task that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -426,6 +451,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take back a request for approval of a task. Its status goes back to the one before.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -453,6 +479,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Assign an issue to people, job roles or a team. It can replace the assignments it has, and Workfront tells the people. assignments.create adds one.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -462,6 +489,7 @@ export const routes = {
 		query: ['userID'],
 		riskLevel: 'destructive',
 		description: 'Take a person off an issue.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -471,7 +499,8 @@ export const routes = {
 		query: ['status'],
 		riskLevel: 'destructive',
 		description:
-			'Mark your part of an issue as done, in your name. When everybody is done its status becomes complete.',
+			'Mark your part of an issue as done, in your name. When everybody is done its status becomes complete. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -481,6 +510,7 @@ export const routes = {
 		query: ['assignmentID'],
 		riskLevel: 'destructive',
 		description: 'Take back that a part of an issue is done.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -489,7 +519,9 @@ export const routes = {
 		path: '/attask/api/v22.0/optask/{issue_id}/acceptWork',
 		query: ['status'],
 		riskLevel: 'destructive',
-		description: 'Say that you work on an issue, in your name.',
+		description:
+			'Say that you work on an issue, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -499,7 +531,8 @@ export const routes = {
 		query: ['noteText', 'commitDate'],
 		riskLevel: 'destructive',
 		description:
-			'Answer an assignment with a note and the day you can finish, in your name.',
+			'Answer an assignment with a note and the day you can finish, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -510,6 +543,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move an issue to another project. Its queue and status can change there.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -518,7 +552,9 @@ export const routes = {
 		path: '/attask/api/v22.0/optask/copyIssue',
 		query: ['opTaskID', 'name', 'projectID', 'options'],
 		riskLevel: 'write',
-		description: 'Copy an issue, to another project if you name one.',
+		description:
+			'Copy an issue, to another project if you name one. Adobe does not say whether people who are assigned in the copy get an email.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -528,7 +564,8 @@ export const routes = {
 		query: ['auditNote', 'sendNoteAsEmail'],
 		riskLevel: 'destructive',
 		description:
-			'Approve the step of an issue that waits for you, in your name. The next people are asked, or its status changes.',
+			'Approve the step of an issue that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -538,7 +575,8 @@ export const routes = {
 		query: ['auditNote', 'sendNoteAsEmail'],
 		riskLevel: 'destructive',
 		description:
-			'Reject an issue that waits for you, in your name. Its status goes back.',
+			'Reject an issue that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -549,6 +587,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take back a request for approval of an issue. Its status goes back to the one before.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -576,7 +615,8 @@ export const routes = {
 		query: ['task', 'copyCategories'],
 		riskLevel: 'destructive',
 		description:
-			'Turn an issue into a task. The issue itself can be deleted by this, and an approval on it is removed.',
+			'Turn an issue into a task. Expect the issue to be deleted by this, with an approval on it: Adobe keeps it only when somebody chooses so in Workfront.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 		json: ['task'],
@@ -587,7 +627,8 @@ export const routes = {
 		query: ['project', 'copyCategories'],
 		riskLevel: 'destructive',
 		description:
-			'Turn an issue into a project, with a template if you name one. The issue itself can be deleted by this, and an approval on it is removed.',
+			'Turn an issue into a project, with a template if you name one. Expect the issue to be deleted by this, with an approval on it: Adobe keeps it only when somebody chooses so in Workfront.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 		json: ['project'],
@@ -615,10 +656,10 @@ export const routes = {
 		method: 'POST',
 		path: '/attask/api/v22.0/assignment',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create an assignment. It adds one person, role or team, and keeps the others. Workfront tells them.',
-		tells: ['data'],
+			'Create an assignment. It adds one person, role or team, and keeps the others. Workfront tells them, by email too.',
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'assignments.update': {
 		method: 'PUT',
@@ -626,7 +667,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change an assignment. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'assignment_id',
 	},
 	'assignments.delete': {
@@ -664,8 +705,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a comment. People who follow the record see it, and Workfront can email them.',
-		tells: ['data'],
+			'Create a comment. People who follow the record see it, and Workfront can email them. It stands there in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.',
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'comments.update': {
 		method: 'PUT',
@@ -673,7 +714,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a comment. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'comment_id',
 	},
 	'comments.delete': {
@@ -690,6 +731,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Like a comment, in your name.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -699,6 +741,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Take back your like of a comment.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -735,8 +778,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an hour entry. It counts for you unless ownerID names somebody else, and goes into costs and timesheets.',
-		tells: ['data'],
+			'Create an hour entry. It goes into costs and into the timesheet of the person in ownerID. Find that person with users.list.',
+		tells: ['data.ID', 'data.0.ID'],
+		me: true,
 	},
 	'hours.update': {
 		method: 'PUT',
@@ -745,7 +789,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an hour entry. Fields you leave out stay. Costs and timesheets change with it.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'hour_id',
 	},
 	'hours.delete': {
@@ -763,6 +807,7 @@ export const routes = {
 		query: ['hourID'],
 		riskLevel: 'destructive',
 		description: 'Approve an hour entry. It can then be billed.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -772,6 +817,7 @@ export const routes = {
 		query: ['hourID', 'comment'],
 		riskLevel: 'destructive',
 		description: 'Take back the approval of an hour entry, with a reason.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -801,7 +847,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a timesheet. Fields you leave out stay. S hands it in for approval, C closes it, R sends it back.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'timesheet_id',
 	},
 	'hours.summarize': {
@@ -837,9 +883,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Upload a file, up to 25 MB. Nobody sees it yet: pass the handle to documents.create or documents.addVersion.',
+			'Upload a file, up to 25 MB, from an https link or as base64. Nobody sees it yet: pass the handle to documents.create or documents.addVersion. When the answer gets lost, upload it again.',
 		files: ['uploadedFile'],
-		tells: ['handle', 'data'],
+		tells: ['handle', 'data.handle'],
 	},
 	'documents.list': {
 		method: 'GET',
@@ -868,7 +914,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a document. Fields you leave out stay. For a new file use documents.addVersion.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'document_id',
 	},
 	'documents.delete': {
@@ -887,7 +933,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put an uploaded file on a project, task, issue or other record as a new document.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'documents.addVersion': {
 		method: 'POST',
@@ -896,7 +942,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make an uploaded file the current version of a document. Older versions stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'documents.listVersions': {
 		method: 'GET',
@@ -916,6 +962,7 @@ export const routes = {
 		query: ['documentIDs', 'folderID'],
 		riskLevel: 'destructive',
 		description: 'Move documents into a folder of the same record.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -926,6 +973,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Lock documents while you work on them. Nobody else can add a version until documents.checkIn.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -935,6 +983,7 @@ export const routes = {
 		query: ['documentIDs'],
 		riskLevel: 'destructive',
 		description: 'Unlock documents.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -963,7 +1012,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a document folder.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'documentFolders.update': {
 		method: 'PUT',
@@ -971,7 +1020,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a document folder. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'folder_id',
 	},
 	'documentFolders.delete': {
@@ -1008,7 +1057,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a portfolio.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'portfolios.update': {
 		method: 'PUT',
@@ -1016,7 +1065,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a portfolio. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'portfolio_id',
 	},
 	'portfolios.delete': {
@@ -1053,7 +1102,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a program.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'programs.update': {
 		method: 'PUT',
@@ -1061,7 +1110,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a program. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'program_id',
 	},
 	'programs.delete': {
@@ -1138,7 +1187,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a risk.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'risks.update': {
 		method: 'PUT',
@@ -1146,7 +1195,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a risk. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'risk_id',
 	},
 	'risks.delete': {
@@ -1182,7 +1231,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an expense. It counts for the costs of the project.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'expenses.update': {
 		method: 'PUT',
@@ -1190,7 +1239,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change an expense. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'expense_id',
 	},
 	'expenses.delete': {
@@ -1242,7 +1291,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a baseline. It keeps the dates, work and costs of a project as they are now, to compare later.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'iterations.list': {
 		method: 'GET',
@@ -1269,7 +1318,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an iteration.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'iterations.update': {
 		method: 'PUT',
@@ -1277,7 +1326,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change an iteration. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'iteration_id',
 	},
 	'iterations.delete': {
@@ -1295,6 +1344,7 @@ export const routes = {
 		query: ['iterationID', 'teamID', 'storyIDs'],
 		riskLevel: 'destructive',
 		description: 'Move tasks into an iteration of a team.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1304,6 +1354,7 @@ export const routes = {
 		query: ['iterationID', 'teamID', 'issueIDs'],
 		riskLevel: 'destructive',
 		description: 'Move issues into an iteration of a team.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1343,7 +1394,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a person. Fields you leave out stay. isActive false takes their access away and keeps their work. Names, emails and licenses are changed in the Adobe Admin Console.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'user_id',
 	},
 	'teams.list': {
@@ -1372,7 +1423,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a team.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'teams.update': {
 		method: 'PUT',
@@ -1380,7 +1431,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a team. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'team_id',
 	},
 	'teams.delete': {
@@ -1435,7 +1486,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a company.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 	},
 	'companies.update': {
 		method: 'PUT',
@@ -1443,7 +1494,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a company. Fields you leave out stay.',
-		tells: ['data'],
+		tells: ['data.ID', 'data.0.ID'],
 		bodyId: 'company_id',
 	},
 	'jobRoles.list': {
@@ -1541,6 +1592,7 @@ export const routes = {
 		query: ['objID', 'objCode', 'categoryIDs'],
 		riskLevel: 'destructive',
 		description: 'Put custom forms on a record. Forms it has stay.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1551,6 +1603,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take custom forms off a record. What people filled in can be lost.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1604,7 +1657,8 @@ export const routes = {
 		path: '/attask/api/v22.0/work/myWork',
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
-		description: 'List the tasks and issues that are assigned to you.',
+		description:
+			'List the tasks and issues that are assigned to you. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then: take tasks.list or issues.list with assignedToID, and the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1613,7 +1667,8 @@ export const routes = {
 		path: '/attask/api/v22.0/work/myOpenRequests',
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
-		description: 'List the open requests you handed in.',
+		description:
+			'List the open requests you handed in. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then: take tasks.list or issues.list with assignedToID, and the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1623,7 +1678,7 @@ export const routes = {
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
 		description:
-			'List the tasks and issues that wait for somebody in your teams.',
+			'List the tasks and issues that wait for somebody in your teams. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then: take tasks.list or issues.list with assignedToID, and the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1632,7 +1687,8 @@ export const routes = {
 		path: '/attask/api/v22.0/work/myAccomplishments',
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
-		description: 'List what you finished.',
+		description:
+			'List what you finished. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then: take tasks.list or issues.list with assignedToID, and the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1642,7 +1698,7 @@ export const routes = {
 		query: ['objectType'],
 		riskLevel: 'read',
 		description:
-			'List what waits for your approval. objectType narrows it down.',
+			'List what waits for your approval. objectType narrows it down. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. For a person, take approvals.list with approverID.',
 	},
 	'approvals.list': {
 		method: 'GET',
@@ -1693,6 +1749,7 @@ export const routes = {
 		query: ['accessRequestID', 'actionType'],
 		riskLevel: 'destructive',
 		description: 'Give the access somebody asked for.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1702,6 +1759,7 @@ export const routes = {
 		query: ['accessRequestID'],
 		riskLevel: 'destructive',
 		description: 'Turn down a request for access.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1719,6 +1777,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let people follow a record. Workfront tells them about each change.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},
@@ -1728,6 +1787,7 @@ export const routes = {
 		query: ['userIDs', 'objID', 'objCode'],
 		riskLevel: 'destructive',
 		description: 'Stop people from following a record.',
+		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
 	},

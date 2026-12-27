@@ -12,17 +12,18 @@ connect:
   key_help:
     url: https://developer.adobe.com/console
     label: Open the Adobe Developer Console
-    steps: As an admin of your Adobe organization, create a project and add the Adobe Workfront API with an OAuth Server-to-Server credential. Copy its client ID, client secret
-      and scopes. Then give the new techacct user in Workfront the access agents need.
+    steps: You have to be a system admin of the Adobe organization, a Workfront admin is not enough. Create a project and add the Adobe Workfront API with an OAuth Server-to-Server
+      credential. Copy its client ID and client secret. The scopes are in the cURL command on the page of the credential, after scope=. Then give the new techacct user in Workfront
+      the access agents need.
     guide:
       url: https://developer.adobe.com/workfront-apis/guides/gaining-access/
       label: How to get access
   fields:
     domain:
       required: true
-      label: Workfront domain
-      placeholder: acme
-      example: acme
+      label: Workfront address, as in the browser
+      placeholder: acme.my.workfront.com
+      example: acme.my.workfront.com
     client_id:
       required: true
       label: Client ID
@@ -30,22 +31,27 @@ connect:
       required: true
       label: Client secret
     scopes:
-      needed_for: credentials with other scopes than the usual ones
-      label: Scopes
+      required: true
+      label: Scopes of the credential
+      placeholder: openid,AdobeID,...
+      example: openid,AdobeID
   check:
     op: users.getMe
     args: {}
-overviewNote: 'You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Workfront** API. Only a full admin of your
-  Adobe organization can make one.
+overviewNote: 'You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Workfront** API. Only a system admin of
+  your Adobe organization can make one. Being a Workfront admin is not enough. Your Workfront also has to use the Adobe sign-in.
 
 
-  - **Server-to-server**: add an OAuth Server-to-Server credential for your Workfront instance and copy its client ID, client secret and scopes. Workfront adds a user for it
-  with `techacct` in the name, as a contributor with little access. Raise its access level, and share projects with it.
+  - **Server-to-server**: add an OAuth Server-to-Server credential for your Workfront instance and copy its client ID and client secret. The scopes stand in the cURL command
+  on its page, after `scope=`. Workfront adds a user for it with `techacct` in the name, as a contributor with little access. Raise its access level, and share projects with
+  it. **This account is who "you" are then, not a person:** `myWork.list` is empty, approvals and comments carry its name, and `hours.create` asks whose time it is. For a person,
+  find the ID with `users.list` and use it in `assignedToID` or `ownerID`.
 
   - **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see and do what you can, in your name.
 
 
-  The **domain** is the first part of your Workfront address: `acme` for `acme.my.workfront.adobe.com`. It is also under Setup, System, Customer Info.
+  The **address** is what the browser shows when you are in Workfront, such as `acme.my.workfront.com` or `acme.my.workfront.adobe.com`. A name alone, such as `acme`, stands
+  for `acme.my.workfront.adobe.com`.
 
 
   **Finding things.** Every `list` takes `filters`, such as `{"status":"CUR","name":"launch","name_Mod":"cicontains"}`. A reply has only a few fields unless you name more in
@@ -57,8 +63,8 @@ overviewNote: 'You need a project of your own in the [Adobe Developer Console](h
   show them.
 
 
-  **A change can travel.** A new date on a task moves the tasks that wait for it, and Workfront tells people about new assignments. A project in planning (`PLN`) keeps quiet
-  until its status is `CUR`.
+  **A change can travel.** A new date on a task moves the tasks that wait for it, and Workfront emails people about new assignments. A new project starts in planning (`PLN`)
+  and keeps quiet until its status is `CUR`.
 
 
   **Deleted projects, tasks, issues, documents, folders and templates** stay in the recycle bin for 30 days, where an admin can restore them. Deleting a portfolio deletes its
@@ -139,7 +145,6 @@ apiExamples:
       body:
         name: Spring launch
         plannedStartDate: '2027-02-01'
-        status: PLN
   projects.update:
     args:
       project_id: example-project-id
@@ -451,6 +456,7 @@ apiExamples:
         entryDate: '2027-02-03'
         taskID: 4c78821c0000d6fa8d5e52f07a1d54d0
         projectID: 4c78821c0000d6fa8d5e52f07a1d54d1
+        ownerID: 4c78821c0000d6fa8d5e52f07a1d54d0
   hours.update:
     args:
       hour_id: example-hour-id

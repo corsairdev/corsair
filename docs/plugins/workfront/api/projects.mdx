@@ -13,7 +13,7 @@ Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists
 
 `projects.approve`
 
-Approve the step of a project that waits for you, in your name. The next people are asked, or its status changes.
+Approve the step of a project that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -35,7 +35,7 @@ await corsair.workfront.api.projects.approve({ project_id: 'example-project-id',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -69,7 +69,7 @@ await corsair.workfront.api.projects.attachTemplate({ project_id: 'example-proje
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -79,7 +79,7 @@ await corsair.workfront.api.projects.attachTemplate({ project_id: 'example-proje
 
 `projects.copy`
 
-Copy a project under a new name, with its tasks.
+Copy a project under a new name, with its tasks. Adobe does not say whether people who are assigned in the copy get an email.
 
 **Risk:** `write`
 
@@ -155,7 +155,7 @@ await corsair.workfront.api.projects.count({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 
 
 
@@ -184,13 +184,13 @@ await corsair.workfront.api.projects.count({
 
 `projects.create`
 
-Create a project. templateID builds it from a template with all its tasks. With status CUR people see their tasks at once, PLN keeps it in planning.
+Create a project. It starts in planning (PLN), so nobody is told about their tasks yet: projects.update with status CUR starts it. templateID builds it from a template with all its tasks.
 
 **Risk:** `write`
 
 ```ts
 await corsair.workfront.api.projects.create({
-	body: { name: 'Spring launch', plannedStartDate: '2027-02-01', status: 'PLN' },
+	body: { name: 'Spring launch', plannedStartDate: '2027-02-01' },
 });
 ```
 
@@ -207,7 +207,6 @@ await corsair.workfront.api.projects.create({
 {
   name: string,
   description?: string | null,
-  status?: string,
   priority?: number,
   condition?: string,
   conditionType?: PG | MN,
@@ -380,7 +379,7 @@ await corsair.workfront.api.projects.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 | `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
 | `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
 | `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
@@ -447,7 +446,7 @@ await corsair.workfront.api.projects.recalculateFinance({ project_id: 'example-p
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -477,7 +476,7 @@ await corsair.workfront.api.projects.recalculateTimeline({ project_id: 'example-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -507,7 +506,7 @@ await corsair.workfront.api.projects.recallApproval({ project_id: 'example-proje
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -517,7 +516,7 @@ await corsair.workfront.api.projects.recallApproval({ project_id: 'example-proje
 
 `projects.reject`
 
-Reject a project that waits for you, in your name. Its status goes back.
+Reject a project that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -539,7 +538,7 @@ await corsair.workfront.api.projects.reject({ project_id: 'example-project-id', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -641,7 +640,7 @@ await corsair.workfront.api.projects.unshare({ project_id: 'example-project-id',
 
 `projects.update`
 
-Change a project. Fields you leave out stay. Status CUR starts the work and sends out the assignments, CPL closes it.
+Change a project. Fields you leave out stay. Status CUR starts the work: people are told about their assignments, some of them by email. CPL closes it.
 
 **Risk:** `destructive`
 

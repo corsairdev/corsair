@@ -47,15 +47,16 @@ const when = z
 	.refine(exists, 'Use a date that exists');
 const text = z.string().nullable();
 const amount = z.number().nullable();
-// Passwords and keys can be named here like any other field, so they are refused.
-// owner:password, OR:1:apiKey and password_Mod name a login too.
-const isLogin = (name: string) =>
-	!name.startsWith('DE:') &&
-	name
-		.split(':')
-		.some((part) =>
-			/^(password|apiKey|sessionID|username)(_\w+)?$/i.test(part),
-		);
+// Passwords, keys and the token of a public share link can be named here like any
+// other field, so they are refused. owner:password, OR:1:apiKey and password_Mod name
+// them too. What follows DE is a custom field, whatever it is called.
+const isLogin = (name: string) => {
+	const parts = name.split(':');
+	const end = parts.indexOf('DE');
+	return (end < 0 ? parts : parts.slice(0, end)).some((part) =>
+		/^(password|apiKey|sessionID|username|publicToken)(_\w+)?$/i.test(part),
+	);
+};
 const fieldName = z
 	.string()
 	// A longer one never gets to the pattern.
@@ -88,7 +89,7 @@ const filters = z
 		'This name is not a field to search by',
 	)
 	.describe(
-		'What to look for, such as {"status":"CUR","name":"launch","name_Mod":"cicontains"}. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive.',
+		'What to look for, such as {"status":"CUR","name":"launch","name_Mod":"cicontains"}. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive.',
 	);
 const direction = z.enum(['asc', 'desc']);
 const sort = z
@@ -106,6 +107,7 @@ const custom = z
 			z.null(),
 		]),
 	)
+	.refine((v) => Object.keys(v).length > 0, 'Name at least one custom field')
 	.describe(
 		'Custom form fields by name, such as {"DE:Region":"EMEA"}. The form has to be on the record: categoryID puts it there.',
 	);
@@ -130,7 +132,27 @@ const record = z.looseObject({
 	name: z.string().nullish(),
 	objCode: z.string().nullish(),
 });
-const finished = z.looseObject({ data: z.json().optional() }).nullable();
+// Adobe does not describe these replies. A bare text is not one of them.
+const finished = z
+	.looseObject({
+		data: z
+			.union([z.record(z.string(), z.json()), z.array(z.json())])
+			.optional(),
+	})
+	.nullable();
+const made = z.looseObject({
+	data: z.union([z.record(z.string(), z.json()), z.array(z.json())]),
+});
+// Workfront counts hours for the connected account unless somebody is named.
+const whose = z
+	.union([guid, z.literal('this_connection')])
+	.describe(
+		'Whose time it is: the ID of a person from users.list. this_connection logs it for the connected account, which is a technical one with a server-to-server credential.',
+	);
+const file = FileInputSchema.refine(
+	(v) => !/^http:/i.test(typeof v === 'string' ? v : 'url' in v ? v.url : ''),
+	'Only https links are read',
+).describe('The file, or an https link to it. A plain http link is refused.');
 
 const projectsListInput = z
 	.strictObject({
@@ -171,13 +193,6 @@ const projectsCreateInput = z.strictObject({
 	body: z.strictObject({
 		name: z.string().min(1),
 		description: text.optional(),
-		status: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'CUR current, ONH on hold, PLN planning, CPL complete, DED dead, REQ requested, APR approved, REJ rejected, IDA idea. Your admin can add others: statuses.list shows them.',
-			),
 		priority: z
 			.number()
 			.int()
@@ -1150,7 +1165,7 @@ const hoursCreateInput = z.strictObject({
 			projectID: guid.nullable().optional(),
 			taskID: guid.nullable().optional(),
 			opTaskID: guid.nullable().optional(),
-			ownerID: guid.nullable().optional().describe('The person in charge.'),
+			ownerID: whose,
 			roleID: guid.nullable().optional().describe('The job role.'),
 			timesheetID: guid.nullable().optional(),
 			custom: custom.optional(),
@@ -1282,7 +1297,7 @@ const expensesSummarizeInput = z.strictObject({
 	rollup: z.boolean().optional().describe('Also give a total for each level.'),
 });
 const documentsUploadFileInput = z.strictObject({
-	body: z.strictObject({ uploadedFile: FileInputSchema }),
+	body: z.strictObject({ uploadedFile: file }),
 });
 const documentsListInput = z
 	.strictObject({
@@ -3065,7 +3080,7 @@ const tasksMarkNotDoneOutput = finished;
 const tasksAcceptWorkOutput = finished;
 const tasksReplyToAssignmentOutput = finished;
 const tasksMoveOutput = finished;
-const tasksCopyManyOutput = z.looseObject({ data: z.json() });
+const tasksCopyManyOutput = made;
 const tasksApproveOutput = finished;
 const tasksRejectOutput = finished;
 const tasksRecallApprovalOutput = finished;
@@ -3082,7 +3097,7 @@ const issuesMarkNotDoneOutput = finished;
 const issuesAcceptWorkOutput = finished;
 const issuesReplyToAssignmentOutput = finished;
 const issuesMoveOutput = finished;
-const issuesCopyOutput = z.looseObject({ data: z.json() });
+const issuesCopyOutput = made;
 const issuesApproveOutput = finished;
 const issuesRejectOutput = finished;
 const issuesRecallApprovalOutput = finished;
@@ -3092,8 +3107,8 @@ const issuesShareOutput = z.looseObject({
 const issuesUnshareOutput = z.looseObject({
 	data: z.looseObject({ success: z.boolean() }),
 });
-const issuesConvertToTaskOutput = z.looseObject({ data: z.json() });
-const issuesConvertToProjectOutput = z.looseObject({ data: z.json() });
+const issuesConvertToTaskOutput = made;
+const issuesConvertToProjectOutput = made;
 const assignmentsListOutput = z.looseObject({ data: z.array(record) });
 const assignmentsGetOutput = z.looseObject({
 	data: z.union([record, z.array(record).min(1)]),

@@ -204,10 +204,30 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('com.attask.TooMany');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('Rate limit reached');
+	expect(error.message).toBe(
+		'Adobe Workfront ' + c.id + ' failed with 429. ' + message,
+	);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, { key, _refreshAuth: refresh }).catch(
+		(e) => e,
+	);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -301,13 +321,25 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
-			expect(message).toContain('Check the outcome before retrying');
+			// Some refusals have a sentence of their own.
+			const { fails } = byId[c.id]!;
+			if (!fails || !message.includes(fails.say))
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -337,8 +369,10 @@ it.each([
 	'projects.recallApproval',
 	'projects.share',
 	'projects.unshare',
+	'tasks.create',
 	'tasks.update',
 	'tasks.delete',
+	'issues.create',
 	'issues.update',
 	'issues.delete',
 	'tasks.assign',
@@ -367,6 +401,7 @@ it.each([
 	'issues.unshare',
 	'issues.convertToTask',
 	'issues.convertToProject',
+	'assignments.create',
 	'assignments.update',
 	'assignments.delete',
 	'comments.create',
@@ -595,8 +630,23 @@ it.each<[string, Json, string]>([
 	],
 	[
 		'hours.create',
-		{ body: { hours: 1, entryDate: '2027-02-01' } },
+		{ body: { hours: 1, entryDate: '2027-02-01', ownerID: 'this_connection' } },
 		'body.taskID',
+	],
+	[
+		'projects.update',
+		{ project_id: '4c78821c0000d6fa8d5e52f07a1d54d0', body: { custom: {} } },
+		'body.custom',
+	],
+	[
+		'documents.uploadFile',
+		{ body: { uploadedFile: 'http://example.org/a.pdf' } },
+		'body.uploadedFile',
+	],
+	[
+		'documents.uploadFile',
+		{ body: { uploadedFile: { url: 'http://example.org/a.pdf' } } },
+		'body.uploadedFile',
 	],
 	[
 		'documents.create',
@@ -653,6 +703,108 @@ it('renews a refused write once and gives up on the second refusal', async () =>
 	expect(new Headers(spy.mock.calls[1]![1]?.headers).get('Authorization')).toBe(
 		'Bearer fresh',
 	);
+});
+it('keeps a new project in planning and logs hours for a named person', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ data: { ID: 'a1' } }),
+	);
+	const sent = () => JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	await call('projects.create', {
+		body: { name: 'Launch', templateID: 't1', custom: { 'DE:Region': 'EMEA' } },
+	});
+	expect(sent()).toEqual({
+		status: 'PLN',
+		name: 'Launch',
+		templateID: 't1',
+		'DE:Region': 'EMEA',
+	});
+	await expect(
+		call('projects.create', { body: { name: 'Launch', status: 'CUR' } }),
+	).rejects.toThrow('It does not take status');
+	const hour = { hours: 3, entryDate: '2027-02-03', taskID: 'a1' };
+	await expect(call('hours.create', { body: hour })).rejects.toThrow(
+		'body.ownerID',
+	);
+	await call('hours.create', { body: { ...hour, ownerID: 'u1' } });
+	expect(sent()).toEqual({ ...hour, ownerID: 'u1' });
+	await call('hours.create', { body: { ...hour, ownerID: 'this_connection' } });
+	expect(sent()).toEqual(hour);
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+it('does not take words for a finished action', async () => {
+	const approve = (body: string) => {
+		mock().mockResolvedValueOnce(new Response(body));
+		return call('projects.approve', { project_id: 'a1' });
+	};
+	// Adobe describes no reply for actions, so a blank one is fine.
+	for (const body of [
+		'',
+		'{}',
+		'{"data":{"success":true}}',
+		'{"data":{"ID":"a1"}}',
+		'{"data":{"result":"a1"}}',
+	])
+		await approve(body);
+	for (const body of [
+		'{"data":"Failed"}',
+		'{"data":{"message":"Not saved"}}',
+		'{"data":{"success":false}}',
+		'{"data":{"success":"no"}}',
+	])
+		await expect(approve(body)).rejects.toThrow('projects.approve');
+});
+it('leaves share tokens and logins out when all fields come back', async () => {
+	const saved = {
+		ID: 'a1',
+		name: 'Brief',
+		publicToken: 'private',
+		owner: { ID: 'u1', password: 'private', apiKey: 'private' },
+		'DE:Password': 'kept',
+	};
+	mock().mockResolvedValueOnce(Response.json({ data: saved }));
+	expect(
+		await call('documents.get', {
+			document_id: 'a1',
+			fields: ['*', 'owner:*'],
+		}),
+	).toEqual({
+		data: {
+			ID: 'a1',
+			name: 'Brief',
+			owner: { ID: 'u1' },
+			'DE:Password': 'kept',
+		},
+	});
+});
+it('says that a name leads to no Workfront', async () => {
+	const lost = Object.assign(new TypeError('fetch failed'), {
+		cause: Object.assign(new Error('private'), { code: 'ENOTFOUND' }),
+	});
+	mock().mockRejectedValueOnce(lost);
+	const error = await call('users.getMe', {}).catch((e) => e);
+	expect(error).toMatchObject({ status: 400 });
+	expect(error.body.message).toContain(
+		'Paste the whole address you see in the browser',
+	);
+	expect(error.message).not.toContain('private');
+	mock().mockRejectedValueOnce(new TypeError('fetch failed'));
+	await expect(call('users.getMe', {})).rejects.toThrow('connection failed');
+});
+it('reads custom fields with the name of a login', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ data: [] }),
+	);
+	await call('tasks.list', {
+		fields: ['DE:username', 'owner:DE:Password'],
+		filters: { 'OR:1:DE:Username': 'x' },
+	});
+	expect(spy).toHaveBeenCalledTimes(1);
+	await expect(
+		call('tasks.list', { fields: ['owner:password:DE:x'] }),
+	).rejects.toThrow('input at fields.0');
+	await expect(
+		call('documents.list', { fields: ['publicToken'] }),
+	).rejects.toThrow('input at fields.0');
 });
 it('looks for records with filters, more fields, a sort and a page', async () => {
 	const spy = mock().mockResolvedValueOnce(Response.json({ data: [] }));

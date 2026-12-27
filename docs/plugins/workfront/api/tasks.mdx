@@ -13,7 +13,7 @@ Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists
 
 `tasks.acceptWork`
 
-Say that you work on a task, in your name.
+Say that you work on a task, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -34,7 +34,7 @@ await corsair.workfront.api.tasks.acceptWork({ task_id: 'example-task-id', statu
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -44,7 +44,7 @@ await corsair.workfront.api.tasks.acceptWork({ task_id: 'example-task-id', statu
 
 `tasks.approve`
 
-Approve the step of a task that waits for you, in your name. The next people are asked, or its status changes.
+Approve the step of a task that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -66,7 +66,7 @@ await corsair.workfront.api.tasks.approve({ task_id: 'example-task-id', auditNot
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -102,7 +102,7 @@ await corsair.workfront.api.tasks.assign({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -112,7 +112,7 @@ await corsair.workfront.api.tasks.assign({
 
 `tasks.copyMany`
 
-Copy tasks into a project, up to 100.
+Copy tasks into a project, up to 100. Adobe does not say whether people who are assigned in the copy get an email.
 
 **Risk:** `write`
 
@@ -137,7 +137,7 @@ await corsair.workfront.api.tasks.copyMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | Yes | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 
 
 
@@ -161,7 +161,7 @@ await corsair.workfront.api.tasks.count({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 
 
 
@@ -190,9 +190,9 @@ await corsair.workfront.api.tasks.count({
 
 `tasks.create`
 
-Create a task. An open project tells the person who gets it.
+Create a task. Workfront emails the person it is assigned to when the project is current, and everybody in its approval process is asked to approve.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workfront.api.tasks.create({
@@ -391,7 +391,7 @@ await corsair.workfront.api.tasks.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 | `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
 | `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
 | `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
@@ -438,7 +438,7 @@ await corsair.workfront.api.tasks.list({
 
 `tasks.markDone`
 
-Mark your part of a task as done, in your name. When everybody is done its status becomes complete.
+Mark your part of a task as done, in your name. When everybody is done its status becomes complete. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -459,7 +459,7 @@ await corsair.workfront.api.tasks.markDone({ task_id: 'example-task-id' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -490,7 +490,7 @@ await corsair.workfront.api.tasks.markNotDone({ task_id: 'example-task-id', assi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -522,7 +522,7 @@ await corsair.workfront.api.tasks.move({ task_id: 'example-task-id', projectID: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -552,7 +552,7 @@ await corsair.workfront.api.tasks.recallApproval({ task_id: 'example-task-id' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -562,7 +562,7 @@ await corsair.workfront.api.tasks.recallApproval({ task_id: 'example-task-id' })
 
 `tasks.reject`
 
-Reject a task that waits for you, in your name. Its status goes back.
+Reject a task that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -584,7 +584,7 @@ await corsair.workfront.api.tasks.reject({ task_id: 'example-task-id', auditNote
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -594,7 +594,7 @@ await corsair.workfront.api.tasks.reject({ task_id: 'example-task-id', auditNote
 
 `tasks.replyToAssignment`
 
-Answer an assignment with a note and the day you can finish, in your name.
+Answer an assignment with a note and the day you can finish, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -616,7 +616,7 @@ await corsair.workfront.api.tasks.replyToAssignment({ task_id: 'example-task-id'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -690,7 +690,7 @@ await corsair.workfront.api.tasks.summarize({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 | `group_by` | `string[]` | Yes | Fields to group by, from the outside in, such as project:name. |
 | `sum` | `string[]` | Yes | Number fields to add up, such as workRequired. |
 | `rollup` | `boolean` | No | Also give a total for each level. |
@@ -732,7 +732,7 @@ await corsair.workfront.api.tasks.unassign({ task_id: 'example-task-id', userID:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 

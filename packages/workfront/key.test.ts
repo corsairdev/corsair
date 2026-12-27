@@ -29,7 +29,13 @@ const form = (call: Parameters<typeof fetch>) =>
 const client = (clientId?: string, key?: string) =>
 	createCorsair({
 		plugins: [
-			workfront({ clientId, key, authType: 'api_key', domain: 'acme' }),
+			workfront({
+				clientId,
+				key,
+				authType: 'api_key',
+				domain: 'acme',
+				scopes: 'openid, AdobeID',
+			}),
 		],
 	}).workfront.api;
 
@@ -48,7 +54,7 @@ it('signs in once for calls that arrive together and keeps the token', async () 
 		grant_type: 'client_credentials',
 		client_id: 'client-1',
 		client_secret: 'secret',
-		scope: 'openid,AdobeID,profile,additional_info.projectedProductContext',
+		scope: 'openid,AdobeID',
 	});
 	expect(
 		new Headers(spy.mock.calls.at(-1)![1]?.headers).get('Authorization'),
@@ -120,6 +126,7 @@ it.each(['api_key', 'client_id'] as const)(
 						clientId: 'for-' + saved,
 						authType: 'api_key',
 						domain: 'acme',
+						scopes: 'openid, AdobeID',
 					}),
 				],
 				database: db.db,
@@ -144,6 +151,8 @@ it.each(['api_key', 'client_id'] as const)(
 			await keys.set_client_id('stored-' + saved);
 			await expect(api.users.getMe({})).rejects.toThrow('domain');
 			await keys.set_domain('acme');
+			await expect(api.users.getMe({})).rejects.toThrow('scopes');
+			await keys.set_scopes('openid AdobeID');
 			await api.users.getMe({});
 			expect(form(signIns(spy)[0]!)).toMatchObject({
 				client_id: 'stored-' + saved,
@@ -174,6 +183,7 @@ it.each([
 				clientId: 'client-9',
 				key: 'secret',
 				domain,
+				scopes: 'openid',
 			}),
 		],
 	});
@@ -197,11 +207,37 @@ it.each([
 				clientId: 'client',
 				key: 'secret',
 				domain,
+				scopes: 'openid',
 			}),
 		],
 	});
 	await expect(app.workfront.api.users.getMe({})).rejects.toThrow('domain');
 	expect(spy).not.toHaveBeenCalled();
+});
+it.each([
+	'openid,AdobeID',
+	' openid  AdobeID ',
+	'scope=openid,AdobeID',
+	"'scope=openid, AdobeID'",
+])('reads the scopes in %j', async (scopes) => {
+	const spy = mock().mockImplementation(async (url) =>
+		String(url) === TOKEN_URL ? token('a') : Response.json(good),
+	);
+	const app = createCorsair({
+		plugins: [
+			workfront({
+				authType: 'api_key',
+				clientId: 'client-' + scopes.length,
+				key: 'secret',
+				domain: 'acme',
+				scopes,
+			}),
+		],
+	});
+	await app.workfront.api.users.getMe({});
+	expect(
+		new URLSearchParams(String(spy.mock.calls[0]![1]?.body)).get('scope'),
+	).toBe('openid,AdobeID');
 });
 it('says when Adobe refuses the scopes', async () => {
 	mock().mockResolvedValueOnce(

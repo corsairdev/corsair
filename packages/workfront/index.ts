@@ -27,9 +27,9 @@ export type WorkfrontPluginOptions = {
 	/** The client secret of a server-to-server credential. */
 	key?: string;
 	clientId?: string;
-	/** The first part of your Workfront address, such as acme for acme.my.workfront.adobe.com. */
+	/** Your Workfront address, such as acme.my.workfront.com. acme alone stands for acme.my.workfront.adobe.com. */
 	domain?: string;
-	/** Scopes of a server-to-server credential, as the Developer Console shows them. */
+	/** The scopes of the server-to-server credential, from its cURL command in the Developer Console. */
 	scopes?: string;
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 
@@ -68,6 +68,15 @@ async function stored(
 		throw error;
 	}
 }
+/** The scopes in what people paste: with commas or spaces, or with scope= in front. */
+const scopesOf = (pasted = '') =>
+	pasted
+		.trim()
+		.replace(/^["']?scope=/i, '')
+		.replace(/["']/g, '')
+		.split(/[\s,]+/)
+		.filter((name) => /^[\w.:/-]+$/.test(name))
+		.join(',');
 /** The host in what people paste: acme, acme.my.workfront.com or a page of it. */
 function hostOf(pasted = '') {
 	const host = pasted
@@ -200,7 +209,14 @@ export function workfront<const T extends WorkfrontPluginOptions>(
 				throw new AuthMissingError('workfront', 'client_id');
 			const host = hostOf(pasted);
 			if (!host) throw new AuthMissingError('workfront', 'domain');
-			return JSON.stringify({ host, client_id: clientId, secret: key, scopes });
+			const scope = scopesOf(scopes);
+			if (!scope) throw new AuthMissingError('workfront', 'scopes');
+			return JSON.stringify({
+				host,
+				client_id: clientId,
+				secret: key,
+				scopes: scope,
+			});
 		},
 	};
 }

@@ -10,10 +10,9 @@ const tokens = tokenStore(500);
 export type Credentials = {
 	clientId: string;
 	clientSecret: string;
-	scopes?: string;
+	/** The list the credential shows. Adobe names none for Workfront. */
+	scopes: string;
 };
-// What Adobe's Workfront services ask for. The credential shows its own list.
-const SCOPES = 'openid,AdobeID,profile,additional_info.projectedProductContext';
 
 const TOKEN_URL = 'https://ims-na1.adobelogin.com/ims/token/v3';
 
@@ -33,7 +32,7 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				grant_type: 'client_credentials',
 				client_id: credentials.clientId,
 				client_secret: credentials.clientSecret,
-				scope: credentials.scopes || SCOPES,
+				scope: credentials.scopes,
 			}).toString(),
 			redirect: 'error',
 			signal: AbortSignal.timeout(30_000),
@@ -55,6 +54,10 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		)
 			? 401
 			: response.status;
+		const message =
+			refusal?.error === 'invalid_scope'
+				? 'Adobe refused the scopes. Copy them from the cURL command of the credential in the Developer Console, where they stand after scope=.'
+				: 'Check the client ID and client secret.';
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{
@@ -62,11 +65,9 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				body: { message },
 			},
-			refusal?.error === 'invalid_scope'
-				? 'Adobe Workfront sign-in failed: Adobe refused the scopes. Copy them from the credential in the Developer Console.'
-				: `Adobe Workfront sign-in failed (${status}). Check the client ID and client secret.`,
+			`Adobe Workfront sign-in failed (${status}). ${message}`,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

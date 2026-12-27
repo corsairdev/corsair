@@ -13,7 +13,7 @@ Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists
 
 `issues.acceptWork`
 
-Say that you work on an issue, in your name.
+Say that you work on an issue, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -34,7 +34,7 @@ await corsair.workfront.api.issues.acceptWork({ issue_id: 'example-issue-id', st
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -44,7 +44,7 @@ await corsair.workfront.api.issues.acceptWork({ issue_id: 'example-issue-id', st
 
 `issues.approve`
 
-Approve the step of an issue that waits for you, in your name. The next people are asked, or its status changes.
+Approve the step of an issue that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -66,7 +66,7 @@ await corsair.workfront.api.issues.approve({ issue_id: 'example-issue-id', audit
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -102,7 +102,7 @@ await corsair.workfront.api.issues.assign({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -112,7 +112,7 @@ await corsair.workfront.api.issues.assign({
 
 `issues.convertToProject`
 
-Turn an issue into a project, with a template if you name one. The issue itself can be deleted by this, and an approval on it is removed.
+Turn an issue into a project, with a template if you name one. Expect the issue to be deleted by this, with an approval on it: Adobe keeps it only when somebody chooses so in Workfront.
 
 **Risk:** `destructive`
 
@@ -152,7 +152,7 @@ await corsair.workfront.api.issues.convertToProject({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | Yes | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 
 
 
@@ -162,7 +162,7 @@ await corsair.workfront.api.issues.convertToProject({
 
 `issues.convertToTask`
 
-Turn an issue into a task. The issue itself can be deleted by this, and an approval on it is removed.
+Turn an issue into a task. Expect the issue to be deleted by this, with an approval on it: Adobe keeps it only when somebody chooses so in Workfront.
 
 **Risk:** `destructive`
 
@@ -201,7 +201,7 @@ await corsair.workfront.api.issues.convertToTask({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | Yes | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 
 
 
@@ -211,7 +211,7 @@ await corsair.workfront.api.issues.convertToTask({
 
 `issues.copy`
 
-Copy an issue, to another project if you name one.
+Copy an issue, to another project if you name one. Adobe does not say whether people who are assigned in the copy get an email.
 
 **Risk:** `write`
 
@@ -234,7 +234,7 @@ await corsair.workfront.api.issues.copy({ opTaskID: '4c78821c0000d6fa8d5e52f07a1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | Yes | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | Yes | — |
 
 
 
@@ -258,7 +258,7 @@ await corsair.workfront.api.issues.count({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 
 
 
@@ -287,9 +287,9 @@ await corsair.workfront.api.issues.count({
 
 `issues.create`
 
-Create an issue. In a request queue it is a request: queueTopicID then sends it to the right people.
+Create an issue. Workfront emails the person it is assigned to, and the members of a team it goes to. In a request queue it is a request: queueTopicID then sends it to the right people.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workfront.api.issues.create({
@@ -480,7 +480,7 @@ await corsair.workfront.api.issues.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected person and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
 | `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
 | `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
 | `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
@@ -527,7 +527,7 @@ await corsair.workfront.api.issues.list({
 
 `issues.markDone`
 
-Mark your part of an issue as done, in your name. When everybody is done its status becomes complete.
+Mark your part of an issue as done, in your name. When everybody is done its status becomes complete. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -548,7 +548,7 @@ await corsair.workfront.api.issues.markDone({ issue_id: 'example-issue-id' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -579,7 +579,7 @@ await corsair.workfront.api.issues.markNotDone({ issue_id: 'example-issue-id', a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -610,7 +610,7 @@ await corsair.workfront.api.issues.move({ issue_id: 'example-issue-id', projectI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -640,7 +640,7 @@ await corsair.workfront.api.issues.recallApproval({ issue_id: 'example-issue-id'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -650,7 +650,7 @@ await corsair.workfront.api.issues.recallApproval({ issue_id: 'example-issue-id'
 
 `issues.reject`
 
-Reject an issue that waits for you, in your name. Its status goes back.
+Reject an issue that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -672,7 +672,7 @@ await corsair.workfront.api.issues.reject({ issue_id: 'example-issue-id', auditN
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -682,7 +682,7 @@ await corsair.workfront.api.issues.reject({ issue_id: 'example-issue-id', auditN
 
 `issues.replyToAssignment`
 
-Answer an assignment with a note and the day you can finish, in your name.
+Answer an assignment with a note and the day you can finish, in your name. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
 
 **Risk:** `destructive`
 
@@ -704,7 +704,7 @@ await corsair.workfront.api.issues.replyToAssignment({ issue_id: 'example-issue-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
@@ -784,7 +784,7 @@ await corsair.workfront.api.issues.unassign({ issue_id: 'example-issue-id', user
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `JsonValue` | No | — |
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
 
 
 
