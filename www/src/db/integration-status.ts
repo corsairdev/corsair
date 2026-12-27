@@ -4,11 +4,14 @@ import type { DB } from '@/db';
 import { user } from '@/db/auth-schema';
 import type { IntegrationPhase, IntegrationReleaseReason } from '@/db/schema';
 import { integrationStatus, integrations } from '@/db/schema';
-import type { ClaimBlockReason } from '@/lib/integration-claim-limits';
-import { canClaimMore } from '@/lib/integration-claim-limits';
+import type { UserClaimEligibility } from '@/lib/integration-claim-limits';
+import { claimEligibilityForCount } from '@/lib/integration-claim-limits';
 import { isIntegrationActivelyClaimed } from '@/lib/integration-phases';
 
-export type { ClaimBlockReason } from '@/lib/integration-claim-limits';
+export type {
+	ClaimBlockReason,
+	UserClaimEligibility,
+} from '@/lib/integration-claim-limits';
 
 export { MAX_USER_BUILT_INTEGRATIONS } from '@/lib/integration-claim-limits';
 export {
@@ -22,12 +25,6 @@ export {
 
 export const ISSUE_DEADLINE_MS = 60 * 60 * 1000;
 export const PR_DEADLINE_MS = 3 * 60 * 60 * 1000;
-
-export type UserClaimEligibility = {
-	canClaim: boolean;
-	blockReason: ClaimBlockReason | null;
-	builtCount: number;
-};
 
 export type LatestIntegrationStatus = {
 	id: string;
@@ -241,25 +238,8 @@ export async function getUserClaimEligibility(
 	db: DB,
 	userId: string,
 ): Promise<UserClaimEligibility> {
-	// Every claim the user still holds counts against the cap — in progress,
-	// ready to review, and finished alike. A slot frees up only when a claim is
-	// released, by unclaiming or by a deadline timeout.
 	const activeClaims = await getActiveClaimsForUser(db, userId);
-	const builtCount = activeClaims.length;
-
-	if (!canClaimMore(builtCount)) {
-		return {
-			canClaim: false,
-			blockReason: 'limit_reached',
-			builtCount,
-		};
-	}
-
-	return {
-		canClaim: true,
-		blockReason: null,
-		builtCount,
-	};
+	return claimEligibilityForCount(activeClaims.length);
 }
 
 export async function getActiveClaimsForUser(db: DB, userId: string) {

@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
 	canClaimMore,
+	claimEligibilityForCount,
 	MAX_USER_BUILT_INTEGRATIONS,
 } from './integration-claim-limits';
 
@@ -18,4 +19,21 @@ describe('canClaimMore', () => {
 		assert.equal(canClaimMore(MAX_USER_BUILT_INTEGRATIONS + 1), false);
 		assert.equal(canClaimMore(10), false);
 	});
+});
+
+it('returns the held count and only blocks claims at or above the cap', () => {
+	for (const builtCount of [0, 4]) {
+		assert.deepEqual(claimEligibilityForCount(builtCount), {
+			canClaim: true,
+			blockReason: null,
+			builtCount,
+		});
+	}
+	for (const builtCount of [5, 6]) {
+		assert.deepEqual(claimEligibilityForCount(builtCount), {
+			canClaim: false,
+			blockReason: 'limit_reached',
+			builtCount,
+		});
+	}
 });

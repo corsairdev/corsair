@@ -1,10 +1,8 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
 
 import { db } from '@/db';
-import {
-	getActiveClaimsForUser,
-	getUserClaimEligibility,
-} from '@/db/integration-status';
+import { getActiveClaimsForUser } from '@/db/integration-status';
+import { claimEligibilityForCount } from '@/lib/integration-claim-limits';
 import { appRouter } from '@/server/api/root';
 
 export const OSS_CACHE_TAGS = {
@@ -64,7 +62,7 @@ const getCachedIntegrationList = unstable_cache(
 	{ revalidate: 30, tags: [OSS_CACHE_TAGS.list] },
 );
 
-/** Cached list + one small query to mark the signed-in user's claims. */
+/** Add the signed-in user's claims outside the shared list cache. */
 export async function getIntegrationListForPage(
 	page: number,
 	q: string,
@@ -78,10 +76,8 @@ export async function getIntegrationListForPage(
 	if (!userId) return list;
 
 	try {
-		const [claims, claimEligibility] = await Promise.all([
-			getActiveClaimsForUser(db, userId),
-			getUserClaimEligibility(db, userId),
-		]);
+		const claims = await getActiveClaimsForUser(db, userId);
+		const claimEligibility = claimEligibilityForCount(claims.length);
 		const claimedIds = new Set(claims.map((claim) => claim.integrationId));
 		const userCanClaim = claimEligibility.canClaim;
 
