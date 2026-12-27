@@ -232,7 +232,9 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		// A look-up before a change gets the input of that change, and a GET has no body.
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		// The reference asks for it on every request, reads included.
 		headers.set('Content-Type', 'application/json');
 	}
