@@ -219,6 +219,7 @@ const timeZone = z
 		'Samoa',
 	])
 	.describe('The name BigMarker uses for the time zone.');
+// Which of these times a call has differs, and only their presence counts here.
 const zoned = (v: { time_zone?: string } & Record<string, unknown>) =>
 	v.time_zone !== undefined || TIMED.every((name) => v[name] === undefined);
 const TIMED = [
@@ -540,6 +541,7 @@ const EVENTS = [
 	'on_demand_viewer',
 ];
 // An address without its switch would do nothing, and a switch without an address neither.
+// The names are put together from EVENTS, so TypeScript can't tie a type to each.
 const paired = (v: Record<string, unknown>) =>
 	EVENTS.every(
 		(name) =>
@@ -2032,7 +2034,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe(
-						'true for someone without a BigMarker account. The plugin then sends a random first password, which nobody gets to see: they set their own with the link for a forgotten one. It needs presenter_first_name and presenter_last_name.',
+						'true for someone without a BigMarker account, who is refused otherwise. The plugin then sends a random first password, which nobody gets to see: they set their own with the link for a forgotten one. It needs presenter_first_name and presenter_last_name.',
 					),
 			})
 			.refine(

@@ -156,11 +156,15 @@ const saidBy = (value: Unchecked) =>
 		.map(plain);
 function documented(value: Unchecked) {
 	const said = saidBy(value);
-	const [, sentence] =
-		refusals.find(([, text]) => said.includes(plain(text))) ??
-		refusals.find(([code]) => code && said.includes(code)) ??
-		[];
-	return sentence?.replace(/\.$/, '');
+	const [, theirs, ours] =
+		refusals.find(([, text]) => said.includes(plain(text))) ?? [];
+	const exact = ours ?? theirs;
+	if (exact) return exact.replace(/\.$/, '');
+	// One code can stand for several refusals. Then the code itself says more than a guess.
+	const byCode = refusals.filter(([code]) => code && said.includes(code));
+	return byCode.length > 1
+		? 'BigMarker says ' + byCode[0]?.[0]
+		: byCode[0]?.[1].replace(/\.$/, '');
 }
 // BigMarker also answers 401 when someone has no rights on a channel. That is no reason
 // to connect again, so only what it says about the key stays a 401.

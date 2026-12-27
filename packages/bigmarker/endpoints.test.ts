@@ -189,11 +189,25 @@ it('keeps a refusal apart from a key that is not accepted', async () => {
 			'This is not a recurring conference',
 		],
 		[
-			{ type: 'channel_suspended', message: 'x' },
+			{ type: 'conference_already_cancelled', message: 'x' },
 			403,
-			'This channel has been suspended',
+			'has already been cancelled',
+		],
+		[
+			{
+				error:
+					"The presenter email you provided is not in our system. To create a new presenter profile, please provide the presenter's first name, last name, and temporary password.",
+			},
+			403,
+			'Send new_to_bigmarker',
 		],
 		[{ error: 'private words' }, 403, 'Your user is not allowed'],
+		// Three sentences share this code, so none of them is picked.
+		[
+			{ type: 'conflicting_auto_unpublish_params' },
+			403,
+			'says conflicting_auto_unpublish_params',
+		],
 	] as const) {
 		mock().mockResolvedValueOnce(Response.json(body, { status: 401 }));
 		const error = await refusal(c);
