@@ -120,6 +120,7 @@ const refused = () =>
 const tasks = () => Response.json({ kind: 'tasks', data: [] });
 
 /** Delivers a sign-in the way Hub does, with the rest of Wrike's token reply. */
+// unknown: processManagedOAuthDelivery takes any Corsair client, typed or not.
 const deliver = (corsair: unknown, authType: Mode, host: string) =>
 	processManagedOAuthDelivery(corsair, {
 		plugin: 'wrike',
